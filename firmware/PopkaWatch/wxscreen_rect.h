@@ -444,11 +444,19 @@ static void wx_layout_page(const FaceScreen &S, int i, int page, const WxPageVie
   WxRun &w = R.pg[page];
   const float s = P.s, k = P.k * a;
   switch (L.kind) {
-    case FL_CITY:
+    case FL_CITY: {
+#ifdef HALO_WATCH_WIDE  // the city is the screen's name: the top line's (apphead.h) — the gallery's title font and place
+      static float mid = -1;
+      if (mid < 0) mid = halo_text_mid(RG_FONT_TITLE, AH_MID_TEXT);
+      rw_text(w.it[0], RG_FONT_TITLE, wx_city[page].name, mid, 0, P.X(RG_TITLE_X + L.dx), P.Y(RG_TITLE_Y + L.dy), s, GL_TEXT, k,
+              &halo_black, 0);
+#else
       rw_text(w.it[0], *L.font, wx_city[page].name, R.mid, 0, P.X(RW_CITY_X + L.dx), P.Y(RW_CITY_Y + L.dy), s, L.color, k,
               &halo_black, L.spacing);
+#endif
       halo_view_commit(w.it[0], v);
       break;
+    }
     case FL_WXTEMP: {
       HaloRoll &r = *w.roll;
       const RwSpot at = rw_at(L, RW_AT_TEMP);
@@ -588,6 +596,9 @@ static void wx_layout_page(const FaceScreen &S, int i, int page, const WxPageVie
   }
 }
 
+#ifdef HALO_WATCH_WIDE
+static bool ah_owns(const FaceScreen &S);  // (apphead.h: an app that draws the top line itself — no second time)
+#endif
 // The layers that do not page: the time in the corner, the page dots in a row
 static void wx_layout_static(const FaceScreen &S, int i, float a, const HaloView &v0) {
   const FaceLayer &L = S.layers[i];
@@ -596,7 +607,11 @@ static void wx_layout_static(const FaceScreen &S, int i, float a, const HaloView
   v.x += L.dx * v0.s, v.y += L.dy * v0.s;
   if (L.kind == FL_ARC) {
     HaloItem &c = R.pill;
+#ifdef HALO_WATCH_WIDE
+    if (!L.font || ah_owns(S)) {
+#else
     if (!L.font) {
+#endif
       c.alpha = 0, halo_view_commit(c, v);
       return;
     }
@@ -676,7 +691,11 @@ static void wx_place(const FaceScreen &S, int i, int page, float *box, float &ax
   const FaceRun &R = S.run[i];
   const WxRun &w = R.pg[page];
   switch (L.kind) {
+#ifdef HALO_WATCH_WIDE
+    case FL_CITY: ax = RG_TITLE_X, ay = RG_TITLE_Y; break;
+#else
     case FL_CITY: ax = RW_CITY_X, ay = RW_CITY_Y; break;
+#endif
     case FL_WXTEMP: ax = rw_at(L, RW_AT_TEMP).x, ay = rw_at(L, RW_AT_TEMP).y; break;
     case FL_WXICON: ax = rw_at(L, RW_AT_ICON).x, ay = rw_at(L, RW_AT_ICON).y; break;
     case FL_WXHILO: ax = rw_at(L, RW_AT_WORD).x, ay = (rw_at(L, RW_AT_WORD).y + rw_at(L, RW_AT_HILO).y) / 2; break;

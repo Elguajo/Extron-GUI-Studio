@@ -11,7 +11,7 @@
 // the face), its cards, the Android 16 transition, back with a swipe from the left edge.
 import { BOARD, TW, TH, ROUND, WATCH, lacks } from './screen.js';
 import { SHADE_OWN, shadeLines, pagesOf, editPage } from './shade.js';
-import { state, KIND_INDEX, FX, KINDS, ICONS, TAPS, RADIO_LINKED, WFACE_PARTS, fnOf, timeOf, zoneShift, citiesOf, weatherOf, CLOCK_LOOKS, clockLook, WXLOOKS, swipeSide, AGENT_MOODS, galLook, wxLook, PAGED, morphNumbers, flowNumbers, shiftNumbers, FLOW_PARTS, VACUUM_PARTS, VACUUM_ORDERS, vpartOf, vpartFontScale, talkNumbers } from './state.js';
+import { state, KIND_INDEX, FX, KINDS, ICONS, TAPS, RADIO_LINKED, WFACE_PARTS, fnOf, timeOf, zoneShift, citiesOf, weatherOf, CLOCK_LOOKS, clockLook, WXLOOKS, swipeSide, AGENT_MOODS, galLook, wxLook, PAGED, morphNumbers, flowNumbers, shiftNumbers, FLOW_PARTS, VACUUM_PARTS, VACUUM_ORDERS, vpartOf, vpartFontScale, talkNumbers, tpartFonts, tpartFontScale, tpartNumbers } from './state.js';
 
 const PERIOD = 1000 / 60;
 // Pictures put on the page since it opened (all copies): the overlay draws again only after one (a layer's box may have
@@ -36,10 +36,12 @@ const PILLS = new Set(['weather', 'hourly', 'steps']), WX_ICONS = new Set(['weat
 const NO_FONT = new Set(['wxicon', 'dots', 'parrot', 'stchart', 'stepring', 'batring', 'dotclock', 'rline', 'fpart', 'presence', 'agent', 'wface']);  // (Dot flow's parts: its fonts; the Agent has no font)
 // A clock of sclock.h: font n of its look (studio.py SC_LOOKS), at its size
 const scKey = (l, n) => (clockLook(l)[4] > n ? `font${n + 1}|sclock|${l.look}|${l.scale}` : null);
-export const fontKey = (l) => (l.type === 'vpart' ? (vpartOf(l)[3] ? `font|vpart|${l.part}|${vpartFontScale(l)}` : null) : l.type === 'sclock' ? scKey(l, 0) : l.type === 'morph' ? 'font|morph' : l.type === 'flow' ? 'font|flow' : l.type === 'shift' ? 'font|shift' : NO_FONT.has(l.type) || KINDS[l.type].fixed ? null
+// Timer's part: its fonts at its size (none at 100 %: the engine's own, scaled)
+const tpKey = (l, n) => (tpartFonts(l) >= n && Math.abs(tpartFontScale(l) - 1) > 0.004 ? `font${n > 1 ? 2 : ''}|tpart|${l.part}|${tpartFontScale(l)}` : null);
+export const fontKey = (l) => (l.type === 'tpart' ? tpKey(l, 1) : l.type === 'vpart' ? (vpartOf(l)[3] ? `font|vpart|${l.part}|${vpartFontScale(l)}` : null) : l.type === 'sclock' ? scKey(l, 0) : l.type === 'morph' ? 'font|morph' : l.type === 'flow' ? 'font|flow' : l.type === 'shift' ? 'font|shift' : NO_FONT.has(l.type) || KINDS[l.type].fixed ? null
   : PILLS.has(l.type) ? `font|${l.type}|${l.scale}` : `font|${l.type}|${l.size}|${l.weight}|${l.width}`);
 const WXW_SMALL = new Set(['wxdigits', 'wxcurve', 'wxbaro', 'wxwear', 'wxbuddy', 'wxweek']);  // (the weather widgets' small words)
-const font2Key = (l) => (l.type === 'vpart' ? (/^room/.test(l.part) ? `font2|vpart|${l.part}|${vpartFontScale(l)}` : null) : l.type === 'sclock' ? scKey(l, 1) : l.type === 'morph' ? 'font2|morph' : l.type === 'flow' ? 'font2|flow' : l.type === 'shift' ? 'font2|shift' : l.type === 'steps' ? `font2|steps|${l.scale}`  // the Steps pill's shoe, the info line's; Dot morph's digits
+const font2Key = (l) => (l.type === 'tpart' ? tpKey(l, 2) : l.type === 'vpart' ? (/^room/.test(l.part) ? `font2|vpart|${l.part}|${vpartFontScale(l)}` : null) : l.type === 'sclock' ? scKey(l, 1) : l.type === 'morph' ? 'font2|morph' : l.type === 'flow' ? 'font2|flow' : l.type === 'shift' ? 'font2|shift' : l.type === 'steps' ? `font2|steps|${l.scale}`  // the Steps pill's shoe, the info line's; Dot morph's digits
   : WXW_SMALL.has(l.type) ? `font2|${l.type}|${l.size2}`
   : l.type === 'rname' ? `font2|rname|${l.size}|${l.weight}|${l.width}`  // (the Radio's long name: smaller, in three lines)
   : l.type === 'infoline' && l.format === 'icons' ? `font2|infoline|${l.size}`
@@ -230,6 +232,11 @@ export class Engine {
     return this.M ? this.M.UTF8ToString(this.M._studio_city(p)) : '';
   }
 
+  // Try: which of Timer's pages the watch shows (state.js TIMER_PAGES; -1 — none)
+  timerView() {
+    return this.M && this.M._studio_timer_view ? this.M._studio_timer_view() : -1;
+  }
+
   // The screen on top in Try: its index, -1 — the face, -2 — a stub (a card without a link: stubName — its title)
   openScreen() {
     return this.M ? this.M._studio_open() : -1;
@@ -297,7 +304,7 @@ export class Engine {
       let font = -1, icons = -1, font2 = -1, font3 = -1, font4 = -1, tf = [];
       if (mine) {
         if (fontKey(l)) {
-          font = this.slot('font', fontKey(l), { type: l.type, vpart: l.part, fscale: l.type === 'vpart' ? vpartFontScale(l) : undefined, size: l.size, weight: l.weight, width: l.width, scale: l.scale, look: l.look, board: BOARD.id });
+          font = this.slot('font', fontKey(l), { type: l.type, vpart: l.part, fscale: l.type === 'vpart' ? vpartFontScale(l) : l.type === 'tpart' ? tpartFontScale(l) : undefined, size: l.size, weight: l.weight, width: l.width, scale: l.scale, look: l.look, board: BOARD.id });
           if (font === undefined) font = was.font;
         }
         if (l.type === 'morph') {  // (Dot watch face's icons: its third font)
@@ -325,7 +332,7 @@ export class Engine {
           if (icons === undefined) icons = was.icons;
         }
         if (font2Key(l)) {
-          font2 = this.slot('font', font2Key(l), { type: l.type, vpart: l.part, fscale: l.type === 'vpart' ? vpartFontScale(l) : undefined, scale: l.scale, size: l.size, size2: l.size2, weight: l.weight, width: l.width, format: l.format, look: l.look, part: 'icon', board: BOARD.id });
+          font2 = this.slot('font', font2Key(l), { type: l.type, vpart: l.part, fscale: l.type === 'vpart' ? vpartFontScale(l) : l.type === 'tpart' ? tpartFontScale(l) : undefined, scale: l.scale, size: l.size, size2: l.size2, weight: l.weight, width: l.width, format: l.format, look: l.look, part: 'icon', board: BOARD.id });
           if (font2 === undefined) font2 = was.font2;
         }
         if (l.type === 'talk') {  // (the Agent: the question in five weights, the answer, its flash — at its sizes)
@@ -354,7 +361,8 @@ export class Engine {
         ...(l.type === 'morph' ? morphNumbers(l) : {}),  // (Dot morph: its own numbers — studio.py layer_numbers)
         ...(l.type === 'flow' ? flowNumbers(l) : {}),  // (Dot flow's)
         ...(l.type === 'shift' ? shiftNumbers(l) : {}),  // (Liquid's and Focus')
-        ...(l.type === 'talk' ? { ...talkNumbers(l), tf } : {}),  // (the Agent's: its margins; its seven fonts — talk.h tk_f)
+        ...(l.type === 'talk' ? { ...talkNumbers(l), tf } : {}),
+        ...(l.type === 'tpart' ? tpartNumbers(l) : {}),  // (Timer's part: which, its stretch, its corners — timer.h)  // (the Agent's: its margins; its seven fonts — talk.h tk_f)
       };
     }) }));
     const json = JSON.stringify(all);

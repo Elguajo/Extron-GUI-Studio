@@ -88,6 +88,9 @@ static float ao_pos, ao_vel, ao_from, ao_max;  // the scroll: px down the sheet,
 static bool ao_drag;
 static int ao_armed = -1;  // the hit under a finger just down
 static float ao_mid_title, ao_mid_24, ao_mid_20, ao_mid_ic;
+#ifdef HAS_APPHEAD
+static AppHead *ao_head;  // the top line of Always On (themeset.h: its own)
+#endif
 // Flash
 static Preferences ao_prefs;
 static bool ao_dirty;
@@ -228,7 +231,13 @@ static void aodset_layout(const HaloView &v) {
   const float o = ao_pos;
   const bool on = pw_ao_get(AO_ON);
   const float a = on ? 1 : AO_DIM_A;
+#ifdef HAS_APPHEAD
+  static AppHead head;  // (the watch held wide: the gallery's top line — apphead.h)
+  ah_layout(head, "Always On", o, 1, v);
+  ao_head = &head;
+#else
   ao_text(gl_title, "Always On", ao_mid_title, 0, AO_TITLE_X, AO_TITLE_Y - o, GL_TEXT, 1, &halo_black);
+#endif
   float y = AO_TOP;
   ao_pill(y, o, AO_IC[0], "Always On", on, 1, AO_ON);
   y += 84;
@@ -272,4 +281,7 @@ static void aodset_layout(const HaloView &v) {
 static void aodset_draw() {
   for (int i = 0; i < ao_n; i++)
     if (ao_it[i].alpha > 0) halo_item_draw(ao_it[i]);
+#ifdef HAS_APPHEAD
+  if (ao_head) ah_draw(*ao_head);
+#endif
 }

@@ -1253,5 +1253,5 @@ span.ytp-btn { cursor: default; color: var(--dim); }
   font-variant-numeric: tabular-nums; letter-spacing: 0.02em; user-select: none; }
 #build-tag.old { color: #f0a040; pointer-events: auto; }
 /* A copy of a ready project from the YouTube tab (main.js: ytCopy): what is there can be moved and removed, nothing new
-   added — no Add palette, no + New screen, no Reset */
-body.yt-copy :is(#palette, #add-screen, #reset) { display: none; }
+   added — no + New screen, no Reset; the palette and System offer only what the ready project has (panels.js: fits) */
+body.yt-copy :is(#add-screen, #reset) { display: none; }

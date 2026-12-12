@@ -91,7 +91,7 @@ enum : uint8_t { FK_STATIC, FK_PULSE, FK_GLOW, FK_HAND, FK_MOTE, FK_FLY, FK_EQ, 
                  // the agent's (soft: a dot rides them from 1 px and eases into their light — never snapped): a lattice
                  // dot of its light, the face's digits breathing with the voice, its name's thinking shimmer
                  FK_AGL, FK_BREATH, FK_SHIM,
-                 FK_RAY, FK_SUNC, FK_CLOUD, FK_DRIFT, FK_DROP, FK_FLAKE, FK_BOLT, FK_WIND, FK_FOG, FK_SPIN, FK_FLOW, FK_WOB, FK_BOB};
+                 FK_RAY, FK_SUNC, FK_CLOUD, FK_DRIFT, FK_DROP, FK_FLAKE, FK_BOLT, FK_WIND, FK_FOG, FK_SPIN, FK_FLOW, FK_WOB, FK_BOB, FK_LUMA};
 static inline bool fw_moving_kind(uint8_t k) { return k >= FK_RAY; }  // (a dot lands near enough on these: they never stand)
 static inline bool fw_light_kind(uint8_t k) { return k >= FK_WAVEA && k <= FK_CHASE; }  // (in place: its light never stands)
 static inline bool fw_soft_kind(uint8_t k) { return k >= FK_AGL && k <= FK_SHIM; }
@@ -103,11 +103,12 @@ enum : uint8_t { FM_GLIDE, FM_TOGETHER, FM_SPRING, FM_SOFT, FM_STREAM, FM_DIM, F
                  FM_AGENT, FM_FADEIN, FM_RISE, FM_COND };
 // who goes where: word to word — inside it by order, or by the shortest paths (the two the user kept, 28 Nov 2026)
 enum : uint8_t { FP_ELEMS, FP_ELEMS_SHORT };
-enum : uint8_t { FS_FACE, FS_NOTE, FS_MENU, FS_DONE, FS_GONE, FS_EMPTY, FS_WX, FS_PANEL, FS_AGENT };
+enum : uint8_t { FS_FACE, FS_NOTE, FS_MENU, FS_DONE, FS_GONE, FS_EMPTY, FS_WX, FS_PANEL, FS_AGENT, FS_LUMA };
+static constexpr int FW_LUMA = 3;
 enum : uint8_t { FB_MOTES, FB_FLIES };  // (the two the user kept, 28 Nov 2026)
 static const char *const FW_FLY_NAMES[] = {"glide", "together", "spring", "soft", "stream", "dim", "nearfirst", "dissolve", "wave", "swarm"};
 static const char *const FW_PAIR_NAMES[] = {"elems", "elemsShort"};
-static const char *const FW_FACE_NAMES[] = {"classic", "big", "minimal"};  // (the user kept three, 27 Nov 2026)
+static const char *const FW_FACE_NAMES[] = {"classic", "big", "minimal", "luma"};
 
 // the colors, by meaning (the stand's)
 struct FwC { uint8_t r, g, b; };
@@ -230,6 +231,8 @@ struct FwOpt {  // how a screen comes: in place (the seconds), out of the pictur
   uint8_t fm;  // a flight of its own (FM_* + 1; 0 — the layer's): the agent's
 };
 struct FwRun {
+  uint8_t luBot;
+  bool luRoom, lu12, luStill;
   FwP *p;
   FwD *now;                    // each dot as drawn (PSRAM)
   uint8_t *flag, *b0s, *b1s;   // FF_*; its first and last band (255 — not drawn): internal RAM
@@ -922,7 +925,7 @@ static void fw_clock(FwBuild &b, float cx, float left, float cy, float em, float
     fw_add(b, fw_at(L, font, dg[i], xs[i], base, em, col, fw_slot("t", i)));
   }
   FwItem c = fw_at(L, font, ":", x0 + cell * 2 + colW / 2, base, em, FC_COLON, fw_slot("colon"));
-  c.bl = 1;
+  c.bl = b.M->face != FW_LUMA;
   fw_add(b, c);
   if (em2 > 0) {
     static char sd[2][2];
@@ -1046,9 +1049,9 @@ static void fw_info(FwBuild &b, uint32_t icon, const char *text, uint8_t tfont, 
 // ---------- The faces: Classic, Big, Minimal — each of its parts ----------
 // A face's parts (a project without part layers — all of them, at their places); with part layers — as they say: which,
 // moved how far (px of the screen), how big
-static const uint8_t FW_FACE_PARTS[3][7] = {{FPT_CLOCK, FPT_DATE, FPT_WX, FPT_STEPS, FPT_HEART, FPT_BAT, 255},
+static const uint8_t FW_FACE_PARTS[4][7] = {{FPT_CLOCK, FPT_DATE, FPT_WX, FPT_STEPS, FPT_HEART, FPT_BAT, 255},
                                             {FPT_CLOCK, FPT_DATE, FPT_WX, FPT_BAT, FPT_RUN, 255},
-                                            {FPT_CLOCK, FPT_NEXT, 255}};
+                                            {FPT_CLOCK, FPT_NEXT, 255}, {255}};
 #define FW_ROW_GAP 27.0f  // (Big: between the date, the weather, the battery and the time on battery)
 #define FW_ROW_MAX 452.0f  // (Big: the row's widest — inside the glass's corners at its height; wider — all a bit smaller)
 static void fw_face(FwBuild &b, int face, const struct tm &tm) {
@@ -2495,6 +2498,159 @@ static bool fw_now(struct tm &tm) {
   localtime_r(&now, &tm);
   return true;
 }
+// Luma uses the same 4000 particles, matcher and stamps as Dot flow.
+// Only the scene targets change. Keep the navigation row in a stable slot.
+enum { LU_FACE, LU_APPS, LU_SKY, LU_VOICE, LU_QUICK, LU_POWER, LU_BOT, LU_PREF, LU_COUNT };
+static const FwC LU_MINT = {104,235,201}, LU_BLUE = {117,177,255}, LU_INK = {232,242,245},
+                 LU_DIM = {145,169,190}, LU_GOLD = {255,193,112}, LU_IRIS = {185,158,255};
+static void fw_luma(FwBuild &b, int page) {
+  FwRun &M = *b.M;
+  const FaceLayer &L = *b.L;
+  int seq = 0;
+  auto label = [&](const char *s, int x, int y, float em, FwC c, int font = 0) {
+    fw_add(b, fw_at(L, font, s, x, y, em, c, fw_slot("luText", seq++)));
+  };
+  auto shape = [&](int id, int state, int cap) {
+    return fw_dots_new(b, fw_pkey("lu", id, state), fw_slot("luShape", id), cap);
+  };
+  auto ring = [](FwG *g, float x, float y, float r, int n, FwC c, float a) {
+    for (int i = 0; i < n; i++) {
+      float u = i * 6.283185f / n;
+      fw_dot(g, x + r * fw_cos(u), y + r * fw_sin(u), 5, 1, a, c);
+    }
+  };
+  const FwWx &w = FW_WX[M.wsky];
+  char temp[12];
+  snprintf(temp, sizeof temp, "%d°", w.now);
+  if (page == LU_FACE) {
+    label(fw_day, 87, 72, 29, LU_DIM);
+    label(fw_date, 151, 72, 30, LU_INK, 1);
+    fw_add(b, fw_icon(L, fw_bat_ic, 345, 61, 34, LU_MINT, fw_slot("luBat")));
+    label(fw_pct, 405, 72, 30, LU_MINT, 1);
+    fw_clock(b, 251, -1, 169, 153, 0, 1, LU_INK);
+  } else {
+    static const char *const title[] = {"", "Apps", "Weather", "Assistant", "Controls", "Battery", "Vacuum", "Settings"};
+    label(title[page], 251, 60, 36, LU_INK);
+    label(fw_hm, 408, 57, 25, LU_DIM, 1);
+  }
+  if (page == LU_FACE || page == LU_VOICE) {
+    bool voice = page == LU_VOICE;
+    if (FwG *g = shape(2, voice, 600)) {
+      for (int i=0; i<83; i++) for (int j=0; j<7; j++) {
+        float u = (i-41)/41.0f;
+        FwT *t = fw_dot(g, 46+5*i, voice ? 190 : 282, 4.8f, 1, (1-0.85f*u*u)*(1-0.095f*j),
+                        j<2 ? LU_MINT : j<5 ? LU_BLUE : LU_IRIS, FK_LUMA);
+        if (t) t->lag = j, t->dep = voice;
+      }
+      fw_put(b,g);
+    }
+    if (voice) {
+      label(M.aph == AP_LISTEN ? "Listening" : "Thinking", 251, 313, 38, LU_MINT);
+      label(M.aph == AP_THINK || M.ademo ? "Demo" : "Release to finish", 251, 362, 25, LU_DIM);
+    } else {
+      fw_add(b, fw_icon(L, M.wsky == WS_SUN ? IC_SUN : M.wsky == WS_PARTLY ? IC_PARTLY :
+                       M.wsky == WS_SNOW ? IC_SNOWY : M.wsky == WS_RAIN ? IC_RAINY : IC_CLOUD,
+                       76, 352, 43, LU_BLUE, fw_slot("luCloud")));
+      label(temp, 132, 365, 35, LU_INK, 1);
+      label("Apps", 251, 365, 32, LU_MINT);
+      label("Voice", 399, 365, 32, LU_IRIS);
+    }
+  } else if (page == LU_APPS) {
+    static const char *const names[] = {"Weather", "Voice", "Controls", "Battery", "Vacuum", "Settings"};
+    const FwC colors[] = {LU_BLUE, LU_IRIS, LU_GOLD, LU_MINT, LU_BLUE, LU_DIM};
+    for (int i=0; i<6; i++) {
+      int x=99+i%3*152, y=146+i/3*144;
+      FwC c=colors[i];
+      label(names[i], x, y+64, 28, LU_INK);
+      if (i==0 || i==3) fw_add(b, fw_icon(L, i ? fw_bat_ic : IC_PARTLY, x,y,76,c,fw_slot("luApp",i)));
+      else if (FwG *g=shape(10+i,0,110)) {
+        if (i==1) {
+          for (int k=-5;k<=5;k++) {
+            int h=1+(int)(4*(1+fw_cos(k*1.4f))*0.5f);
+            for (int j=-h;j<=h;j++) fw_dot(g,x+k*6,y+j*5,5,1,1,c);
+          }
+        } else if (i==2) {
+          for (int j=-1;j<=1;j++) {
+            int p=j ? j*3 : 1;
+            ring(g,x+p*5,y+j*20,6,8,c,1);
+            for (int k=-6;k<=6;k++) if (abs(k-p)>1) fw_dot(g,x+k*5,y+j*20,5,1,1,c);
+          }
+        } else if (i==4) {
+          ring(g,x,y,29,36,c,1); ring(g,x,y-9,9,11,c,1);
+          for(int k=-2;k<=2;k++) fw_dot(g,x+k*5,y+14,5,1,1,c);
+        } else {
+          ring(g,x,y,12,15,c,1); ring(g,x,y,24,30,c,1);
+          for(int k=0;k<8;k++) for(int j=28;j<=33;j+=5)
+            fw_dot(g,x+j*fw_cos(k*0.785398f),y+j*fw_sin(k*0.785398f),6,1,1,c);
+        }
+        fw_put(b,g);
+      }
+    }
+  } else if (page == LU_SKY) {
+    fw_sky_put(b, M.wsky, 136, 177, 157, fw_slot("luSky"));
+    label(temp, 348, 193, 101, LU_INK, 1);
+    label(w.name, 348, 242, fw_emfit(L.font,w.name,32,218), LU_BLUE);
+    for(int i=0;i<4;i++) {
+      char hr[8], deg[8];
+      snprintf(hr,sizeof hr,"%02d:00",(fw_hour+i+1)%24);
+      snprintf(deg,sizeof deg,"%d°",w.t[i]);
+      label(hr, 86+110*i, 315, 25, LU_DIM, 1);
+      label(deg, 86+110*i, 362, 39, LU_INK, 1);
+    }
+  } else if (page == LU_QUICK) {
+    for (int i=0;i<2;i++) {
+      int y=128+i*118, n=(int)(20*(i ? fw_hw_vol() : fw_hw_bright())+0.5f);
+      FwC c=i ? LU_MINT : LU_GOLD;
+      char value[8]; snprintf(value,sizeof value,"%d%%",n*5);
+      fw_add(b,fw_text(0,i ? "Volume" : "Brightness",55,y,32,LU_INK,fw_slot("luControl",i)));
+      label(value,402,y,32,c,1);
+      if (FwG *g=shape(21+i,n,140)) {
+        for(int k=0;k<20;k++) for(int j=-3;j<=3;j++)
+          fw_dot(g,61+20*k,y+44+j*6,6,1,k<n ? 1 : 0.23f,c);
+        fw_put(b,g);
+      }
+    }
+    label("Settings",251,366,30,LU_DIM);
+  } else if (page == LU_POWER) {
+    int pc=fw_pct[0]=='-' ? -1 : atoi(fw_pct);
+    FwC c=pc>=0 && pc<20 ? LU_GOLD : LU_MINT;
+    if (FwG *g=shape(24,pc,500)) {
+      for(int i=0;i<100;i++) for(int j=0;j<5;j++) {
+        float a=2.36f+4.705f*i/99, r=118+j*5;
+        fw_dot(g,251+r*fw_cos(a),225+r*fw_sin(a),5,1,i<pc ? 1 : 0.2f,c);
+      }
+      fw_put(b,g);
+    }
+    label(fw_pct,251,243,74,LU_INK,1);
+    label(fw_bat_ic==IC_BAT_CHG ? "Charging" : fw_run_on ? "On battery" : "Last run",251,298,26,c);
+    label(fw_run,251,366,36,LU_DIM,1);
+  } else if (page == LU_BOT) {
+    const bool run=M.luBot==1;
+    if (FwG *g=shape(25,run,320)) {
+      ring(g,133,185,78,94,LU_BLUE,1); ring(g,133,185,71,87,LU_BLUE,0.45f);
+      ring(g,133,160,22,26,LU_INK,1); ring(g,133,160,15,18,LU_DIM,0.7f);
+      for(int i=-5;i<=5;i++) {
+        FwT *t = fw_dot(g,133+5*i,220,5,1,1,LU_MINT,run ? FK_WAVEA : FK_STATIC);
+        if (t) t->lag = i * 0.55f;
+      }
+      fw_put(b,g);
+    }
+    label("Demo",342,149,26,LU_DIM);
+    label(run ? "Cleaning" : M.luBot ? "Paused" : "Docked",342,207,42,LU_INK);
+    label(M.luRoom ? "Kitchen" : "All rooms",342,257,30,M.luBot ? LU_DIM : LU_BLUE);
+    label(run ? "Pause" : M.luBot ? "Resume" : "Start",133,349,38,LU_MINT);
+    label("Dock",356,349,38,LU_GOLD);
+  } else if (page == LU_PREF) {
+    const char *keys[]={"Motion","Clock","Controls"};
+    const char *values[]={M.luStill ? "Still" : "Flow",M.lu12 ? "12 h" : "24 h","Open"};
+    for(int i=0;i<3;i++) {
+      int y=145+95*i;
+      fw_add(b,fw_text(0,keys[i],56,y,35,LU_INK,fw_slot("luPref",i)));
+      label(values[i],387,y,32,LU_MINT);
+    }
+  }
+}
+
 static void fw_build(FwRun &M, const FaceLayer &L, const FwScreen &sc, FwBuild &b, bool dry = false) {
   b.M = &M, b.L = &L, b.n = 0, b.dry = dry, b.part = -1;
   struct tm tm;
@@ -2505,6 +2661,12 @@ static void fw_build(FwRun &M, const FaceLayer &L, const FwScreen &sc, FwBuild &
   snprintf(fw_date, sizeof fw_date, "%d", tm.tm_mday);
   fw_wx_now(), fw_bat_now(), fw_run_now();
   fw_hour = tm.tm_hour;
+  if (M.face == FW_LUMA) {
+    if (M.lu12) snprintf(fw_hm, sizeof fw_hm, "%02d:%02d", (tm.tm_hour+11)%12+1, tm.tm_min);
+    if (sc.s == FS_FACE) return fw_luma(b, LU_FACE);
+    if (sc.s == FS_LUMA && sc.n < LU_COUNT) return fw_luma(b, sc.n);
+    if (sc.s == FS_AGENT && M.aph != AP_ANSWER) return fw_luma(b, LU_VOICE);
+  }
   switch (sc.s) {
     case FS_WX: fw_weather(b, M.wv, M.wsky); break;
     case FS_PANEL: fw_panel(b, M.pl); break;
@@ -2525,7 +2687,20 @@ static void fw_build(FwRun &M, const FaceLayer &L, const FwScreen &sc, FwBuild &
 // ================= Where a place is now (its kind: the beating heart, the hands, the background…) =================
 static float fw_hands[3], fw_beat, fw_glow, fw_blink, fw_bell_th, fw_bell_glow, fw_flash;  // (fw_flash: the storm's bolt, 0..1)  // (the bell's swing, rad; its glow)
 static void fw_live(const FwRun &M, const FwT &t, float tt, FwL &L) {
+  if (M.face == FW_LUMA) {
+    if (M.luStill) tt = 0;
+    else if (M.scr.s == FS_LUMA && M.scr.n == LU_SKY) tt *= 0.68f;
+  }
   switch (t.kind) {
+    case FK_LUMA: {
+      const float u = (t.bx - 251) / 205, j = t.lag;
+      const float amp = t.dep ? 23 + 45 * fw_aglv : 13;
+      L.x = t.bx;
+      L.y = t.by + (j-3)*4 + amp*(1-u*u)*(fw_sin(5*u-tt*0.86f+j*0.38f)
+              + 0.42f*fw_sin(9*u+tt*0.64f-j*0.3f));
+      L.r = t.r, L.a = t.a;
+      return;
+    }
     case FK_AGL: fw_ag_light(t, L); return;
     case FK_BREATH: {  // (the agent's "breathing face": the digits float a little and light up with the voice, a wave through them)
       const float w = 0.5f + 0.5f * fw_sin(t.bx * 0.018f - tt * 1.3f), lv = fw_aglv, m = 0.6f + 1.6f * lv;
@@ -3393,9 +3568,9 @@ static FwBuild fw_pb;
 static void fw_pre_step(FwRun &M, const FaceLayer &L, uint32_t now) {
   static const char *const DONE[3] = {"Confirm", "Bought it", "OK"};
   const int i = M.pre_i;
-  const FwScreen sc = i == 0 ? fw_sc(FS_FACE) : i <= 3 ? fw_sc(FS_NOTE, i - 1) : i <= 6 ? fw_sc(FS_MENU, i - 4)
+  const FwScreen sc = M.face == FW_LUMA ? fw_sc(FS_LUMA, i % LU_COUNT) : i == 0 ? fw_sc(FS_FACE) : i <= 3 ? fw_sc(FS_NOTE, i - 1) : i <= 6 ? fw_sc(FS_MENU, i - 4)
                     : i <= 9 ? fw_sc(FS_DONE, 0, DONE[i - 7]) : i <= 11 ? fw_sc(i == 10 ? FS_GONE : FS_EMPTY) : fw_sc(FS_PANEL);
-  M.pre_i = (i + 1) % 13;  // (the panel too: its words ready before a swipe opens it)
+  M.pre_i = (i + 1) % (M.face == FW_LUMA ? LU_COUNT : 13);  // (the panel too: its words ready before a swipe opens it)
   if (!fw_pre.w) fw_pre.w = (FwWant *)heap_caps_calloc(FW_WANT, sizeof(FwWant), MALLOC_CAP_SPIRAM);
   fw_pre.n = 0;
   fw_build(M, L, sc, fw_pb, true);
@@ -3714,7 +3889,7 @@ static void fw_layer_build(const FaceScreen &S, int i) {
 struct FwSet { int face, bg, pair, refill; };
 static FwSet fw_decode(int p2, int p3) {
   FwSet s;
-  s.face = p2 % 16 % 3, s.bg = p2 / 16 % 16 % 2, s.pair = p3 / 16 % 16 % 2, s.refill = p3 / 1024 % 16;
+  s.face = p2 % 16 % 4, s.bg = p2 / 16 % 16 % 2, s.pair = p3 / 16 % 16 % 2, s.refill = p3 / 1024 % 16;
   return s;
 }
 // The sliders (p — the speed, %; color3 — start + 256 × end + 65536 × dots, %): a spring for the frame; another number of
@@ -3786,6 +3961,10 @@ static void fw_wxset(FwRun &M, const FaceLayer &L) {
   // (+ 256 × the panel's look + 4096 × the top edge opens it — 30 Nov 2026)
   M.wv = (uint8_t)(c % 16 % WV_N), M.wsky = (uint8_t)(c / 16 % 16 % WS_N), M.pl = (uint8_t)(c / 256 % 16 % PL_N), M.ptop = (uint8_t)(c / 4096 % 2);
   if (first || !M.seen) return;
+  if (M.face == FW_LUMA) {
+    if (wx) fw_show(M,L,fw_sc(FS_LUMA,LU_SKY),fw_opt(0));
+    return;
+  }
   if (ag) {  // (another look or size: on the agent — at once; on the face — a demo of it all)
     if (M.scr.s == FS_AGENT) fw_ag_show(M, L, false);
     else fw_ag_demo(M);
@@ -3843,7 +4022,7 @@ static void fw_commands(FwRun &M, const FaceLayer &L) {
   if (seen == fw_cmd_seq) return;
   seen = fw_cmd_seq;
   if (fw_cmd_pair >= 0) M.pair = fw_cmd_pair % 2, fw_cmd_pair = -1;
-  if (fw_cmd_face >= 0) M.face = fw_cmd_face % 3, M.after = 0, fw_show(M, L, fw_sc(FS_FACE), fw_opt(0)), fw_cmd_face = -1;
+  if (fw_cmd_face >= 0) M.face = fw_cmd_face % 4, M.after = 0, fw_show(M, L, fw_sc(FS_FACE), fw_opt(0)), fw_cmd_face = -1;
   if (fw_cmd_bg >= 0) M.bg = fw_cmd_bg % 2, fw_show(M, L, M.scr, fw_opt(0)), fw_cmd_bg = -1;
   if (fw_cmd_refill) fw_cmd_refill = false, fw_refill(M), M.after = 0, fw_show(M, L, fw_sc(FS_NOTE, 0), fw_opt(0));
   if (fw_cmd_font >= 0 || fw_cmd_dot >= 0 || fw_cmd_fill >= 0 || fw_cmd_one >= 0) {  // (the panel's, by hand: until Live says otherwise)
@@ -4176,7 +4355,7 @@ static void fw_layout(const FaceScreen &S, int i, float a, const HaloView &v) {
   M.was_still = fc_still;
   if (tm.tm_sec != M.sec) {
     M.sec = tm.tm_sec;
-    if (M.seen && M.scr.s == FS_FACE) {
+    if (M.seen && (M.scr.s == FS_FACE || (M.scr.s == FS_LUMA && (M.sec == 0 || M.scr.n == LU_POWER)))) {
       FwOpt o = {true, false, 0};
       fw_show(M, L, M.scr, o);
     }
@@ -4304,7 +4483,7 @@ static void fw_layout(const FaceScreen &S, int i, float a, const HaloView &v) {
     int places = 0, still = 0;
     for (int q = 0; q < M.ncur; q++) places += M.cur[q]->n;
     for (int k = 0; k < M.hi; k++) still += (M.flag[k] & FF_STILL) != 0;
-    static const char *const SCR[] = {"face", "note", "menu", "done", "gone", "empty", "weather", "panel", "agent"};
+    static const char *const SCR[] = {"face", "note", "menu", "done", "gone", "empty", "weather", "panel", "agent", "luma"};
     Serial.printf("flow: %s %s, fly %s, pair %s; %d dots (%d used, %d seen, %d flying, %d still), %d places in %d groups, "
                   "%d dropped; path %.0f px\n",
                   SCR[M.scr.s], FW_FACE_NAMES[M.face], FW_FLY_NAMES[M.fly], FW_PAIR_NAMES[M.pair], FW_MAX, M.hi, nv, nf,
@@ -4426,6 +4605,68 @@ static void fw_draw(const FaceScreen &S, int i) {
 // an edge (the left one is Halo's back); a tap; held 450 ms on a notification — its buttons
 #define FW_EDGE 70.0f  // px of the screen from its top or bottom edge where an edge swipe starts (Halo's back: OVER_ZONE)
 #define FW_SIDE 48.0f  // px from its left or right edge (the weather: in from the right, back from the left)
+static void fw_luma_input(FwRun &M, const FaceLayer &L, HaloFinger &f, float x, float y, float dx, float dy) {
+  int page = M.scr.s == FS_AGENT ? LU_VOICE : M.scr.s == FS_LUMA ? M.scr.n : LU_FACE;
+  auto go = [&](int next) {
+    M.ademo_t = 0;
+    if (next == LU_VOICE) {
+      fw_ag_listen(M,L,true);
+      fw_ag_demo(M);
+    } else fw_show(M,L,fw_sc(next == LU_FACE ? FS_FACE : FS_LUMA,next),fw_opt(0));
+  };
+  if (f.drag_start && halo_finger_claim(&M)) M.claimed = true;
+  // A short touch during the demo must not cancel its timed release.
+  if (M.ademo && M.aph == AP_LISTEN && page == LU_VOICE && !f.down && !M.ademo_t)
+    fw_ag_letgo(M,L);
+  if (f.down && !f.dragging && !f.owner && !M.held && (page==LU_FACE || page==LU_VOICE) &&
+      halo_ms()-f.t0>550 && fw_hypot(dx,dy)<12) {
+    M.held=M.aheld=true;
+    M.ademo_t=0;
+    fw_ag_listen(M,L,false);
+  }
+  if (M.aheld && !f.down) M.aheld=false, fw_ag_letgo(M,L);
+  // Reserve a horizontal drag starting at the physical left edge, even beside a slider.
+  const bool edgeBack = page != LU_FACE && f.x0 < FW_SIDE && f.horiz && M.claimed;
+  const bool slide = !edgeBack && page==LU_QUICK && y>=80 && y<326 && M.claimed && f.horiz;
+  if (edgeBack) {
+    if (f.released && !M.held && f.x - f.x0 > 40) go(page == LU_APPS ? LU_FACE : LU_APPS);
+  } else if (slide || (f.tap && !f.owner && !M.held && page==LU_QUICK && y>=80 && y<326)) {
+    float v=roundf(20*fw_c01((x+dx-51)/400))/20;
+    if (fabsf(v-(y<209 ? fw_hw_bright() : fw_hw_vol()))>0.024f) {
+      if (y<209) fw_hw_bright_set(v); else fw_hw_vol_set(v);
+      fw_show(M,L,M.scr,fw_opt(0,true));
+    }
+  } else if (f.released && M.claimed && !M.held && fw_hypot(dx,dy)>40) {
+    if (page==LU_FACE) go(f.horiz ? (dx<0 ? LU_SKY : LU_POWER) : (dy<0 ? LU_APPS : LU_QUICK));
+  } else if (f.tap && !f.owner && !M.held) {
+    if (page==LU_FACE || y>=80) switch(page) {
+      case LU_FACE: go(y<102 ? (x>260 ? LU_POWER : LU_QUICK) :
+                       y>295 && x<176 ? LU_SKY : y>295 && x>327 ? LU_VOICE : LU_APPS); break;
+      case LU_APPS: if(y>82) go(LU_SKY+(y>=225 ? 3 : 0)+(x<175 ? 0 : x<327 ? 1 : 2)); break;
+      case LU_SKY: {
+        const int skies[]={WS_RAIN,WS_SUN,WS_PARTLY,WS_CLOUD,WS_SNOW};
+        int k=0;
+        while(k<5 && M.wsky!=skies[k]) k++;
+        M.wsky=skies[(k+1)%5];
+        go(page); break;
+      }
+      case LU_QUICK: if(y>=326) go(LU_PREF); break;
+      case LU_PREF:
+        if(y>=85 && y<180) M.luStill=!M.luStill;
+        else if(y>=180 && y<275) M.lu12=!M.lu12;
+        else if(y>=275) { go(LU_QUICK); break; }
+        go(page); break;
+      case LU_BOT:
+        if(y>=295) M.luBot=x>246 ? 0 : M.luBot==1 ? 2 : 1;
+        else if(y>205 && x>220 && !M.luBot) M.luRoom=!M.luRoom;
+        go(page); break;
+      case LU_VOICE: if (M.aph==AP_ANSWER) go(LU_VOICE); break;
+      default: break;
+    }
+  }
+  if (!f.down) M.held=M.claimed=false;
+}
+
 static void fw_input(const FaceScreen &S) {
   HaloFinger &f = halo_finger;
   for (int i = S.n - 1; i >= 0; i--) {
@@ -4439,6 +4680,7 @@ static void fw_input(const FaceScreen &S) {
     const float sc = M->sc > 0 ? M->sc : 1;
     const float x = FW_CX + (f.x - M->cx) / sc, y = FW_CY + (f.y - M->cy) / sc;
     const float x0 = FW_CX + (f.x0 - M->cx) / sc, y0 = FW_CY + (f.y0 - M->cy) / sc;
+    if (M->face == FW_LUMA) return fw_luma_input(*M,L,f,x0,y0,x-x0,y-y0);
     if (f.drag_start) {
       const bool top = f.y0 < FW_EDGE, bot = f.y0 > HALO_H - FW_EDGE, left = f.x0 < FW_SIDE, right = f.x0 > HALO_W - FW_SIDE;
       const bool face = M->scr.s == FS_FACE, wx = M->scr.s == FS_WX, pnl = M->scr.s == FS_PANEL;
@@ -4505,7 +4747,7 @@ static void fw_command(const char *a) {
     return atoi(s);
   };
   if (!strcmp(a, "stat")) { fw_cmd_stat = true; return; }
-  if (!strncmp(a, "face ", 5)) fw_cmd_face = num(a + 5, FW_FACE_NAMES, 3);
+  if (!strncmp(a, "face ", 5)) fw_cmd_face = num(a + 5, FW_FACE_NAMES, 4);
   else if (!strncmp(a, "bg ", 3)) fw_cmd_bg = atoi(a + 3);
   else if (!strncmp(a, "pair ", 5)) fw_cmd_pair = num(a + 5, FW_PAIR_NAMES, 2);
   else if (!strcmp(a, "refill")) fw_cmd_refill = true;

@@ -340,6 +340,7 @@ static void bounds(const HaloItem &it, float b[4]) {
       if (it.image) hw = it.image->w * s / 2 + 1, hh = it.image->h * s / 2 + 1;
       break;
     case HI_RRECT:
+    case HI_RRECT4:
       hw = it.w * s / 2 + 1, hh = it.h * s / 2 + 1;
       break;
     case HI_CIRCLE:
@@ -561,7 +562,7 @@ void halo_item_draw(const HaloItem &it) {
   if (!hp_on) return item_draw(it, under(it));
   const uint32_t c0 = esp_cpu_get_cycle_count();
   item_draw(it, under(it));
-  hp_cyc[xPortGetCoreID()][it.kind] += esp_cpu_get_cycle_count() - c0;
+  hp_cyc[xPortGetCoreID()][it.kind == HI_RRECT4 ? HI_RRECT : it.kind] += esp_cpu_get_cycle_count() - c0;  // (as rrect)
 }
 
 static void item_draw(const HaloItem &it, int32_t bg) {
@@ -587,6 +588,11 @@ static void item_draw(const HaloItem &it, int32_t bg) {
       halo_rrect(it.x - it.w * s / 2, it.y - it.h * s / 2, it.x + it.w * s / 2, it.y + it.h * s / 2, it.r * s, it.color,
                  it.alpha);
       break;
+    case HI_RRECT4: {
+      const float r[4] = {it.r * s, it.a0 * s, it.a1 * s, it.v * s};
+      halo_rrect4(it.x - it.w * s / 2, it.y - it.h * s / 2, it.x + it.w * s / 2, it.y + it.h * s / 2, r, it.color, it.alpha);
+      break;
+    }
     case HI_CIRCLE:
       halo_circle(it.x, it.y, it.r * s, it.color, it.alpha);
       break;

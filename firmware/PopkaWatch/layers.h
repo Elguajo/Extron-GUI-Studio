@@ -33,6 +33,7 @@
 #define FN_POMODORO 0
 #define FN_VACUUM 0
 #define FN_PHONE 0
+#define FN_TIMER 0
 #define FN_WLINK 0
 #define FN_AODSET 0
 #define FN_THEMESET 0

@@ -196,6 +196,8 @@ void hp_usb_kick();                                    // as if unplugged a mome
 uint32_t ht_vbat_uv(int ms);
 void hp_cpu_pd_release();                              // the CPU's sleep copy (~13 KB) let go — a visit's Bluetooth                           // the battery's mean voltage over ms, µV (pbench's)
 int ht_vbat_burst(uint16_t *mv, uint16_t *at, int n, int64_t t0_us);  // (sbench) raw readings in a row, mV + time
+int ht_pmu_bits(uint8_t r, uint8_t set, uint8_t clear);  // the power chip's register: bits set / cleared, read back
+void hv_begin();                                       // the vibration motor's pin and commands (halo_vibe.cpp)
 int ht_pmu_rw(uint8_t r, int v);                       // (sbench) the power chip's register read / written
 void ht_touch_hibernate(bool on);                      // (sbench) the touch chip off / reset and set up again
 bool hd_dark();                                        // the panel in Sleep In now

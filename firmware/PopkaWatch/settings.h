@@ -40,6 +40,13 @@
 #else
 #define HAS_POMODORO 0
 #endif
+// Timer (timer.h): the 2.06's (a watch's: its fonts are studio.py WATCH_APP_FONTS), in a firmware with it and in a
+// watch's page
+#if (defined(HALO_WATCH_WIDE) || defined(HALO_WATCH)) && (defined(__EMSCRIPTEN__) || (defined(FN_TIMER) && FN_TIMER))
+#define HAS_TIMER 1
+#else
+#define HAS_TIMER 0
+#endif
 // Phone (phone.h): pairing with the phone app — the boards that talk to it (wxble.h: the 2.06, the round 1.75C / 1.75G),
 // in a firmware with its layer and in their pages (its fonts: studio.py PHONE_FONTS); without System → App its Pair
 // finds nobody (wxble.h's stubs)
@@ -581,6 +588,9 @@ static void battery_tick() {
 #define BW_OUTLINE 0xC9CACF
 static float bw_mid_title;
 static HaloItem bw_title, bw_out, bw_in, bw_nub, bw_fill, bw_bot;
+#ifdef HAS_APPHEAD
+static AppHead bw_head;
+#endif
 
 static void battery_layout(const HaloView &v) {
   static bool ready;
@@ -592,7 +602,11 @@ static void battery_layout(const HaloView &v) {
   const float k = halo_ease(EASE_EMPH, (halo_ms() - bt_enter_ms) / 700.0f), shown = pct * k;
   if (has) snprintf(bt_pct, sizeof(bt_pct), "%d%%", (int)lroundf(shown));
   else snprintf(bt_pct, sizeof(bt_pct), "--");
+#ifdef HAS_APPHEAD
+  ah_layout(bw_head, "Battery", 0, 1, v);  // (the top line: the gallery's — apphead.h)
+#else
   bt_text(bw_title, gl_title, "Battery", bw_mid_title, BW_TITLE_X, RG_TITLE_Y, GL_TEXT, 0, v);
+#endif
   auto box = [&](HaloItem &q, float x, float y, float w, float h, float r, uint32_t c, bool black, float a = 1) {
     q.kind = HI_RRECT, q.x = x + w / 2, q.y = y + h / 2, q.w = w, q.h = h, q.r = r, q.scale = 1, q.color = c, q.alpha = a;
     q.on_black = black, q.on = nullptr;
@@ -624,7 +638,11 @@ static void battery_layout(const HaloView &v) {
 }
 
 static void battery_draw() {
+#ifdef HAS_APPHEAD
+  ah_draw(bw_head);
+#else
   halo_item_draw(bw_title);
+#endif
   halo_item_draw(bw_out), halo_item_draw(bw_in), halo_item_draw(bw_nub), halo_item_draw(bw_fill);
   halo_item_draw(bt_pct_t), halo_item_draw(bt_line1_t), halo_item_draw(bt_line2_t), halo_item_draw(bw_bot);
 }
@@ -839,6 +857,9 @@ static void rd_other_sound();  // (radio.h: the Music or the Recorder starts —
 #if HAS_POMODORO
 #include "pomodoro.h"  // Pomodoro: focus intervals and breaks, the alert, its settings
 #endif
+#if HAS_TIMER
+#include "timer.h"  // Timer: saved timers as tiles, drums for a new one, the motor at the end, Always On's line
+#endif
 #if HAS_PHONE
 #include "phone.h"  // Phone: Pair and Unpair, whether the phone is linked
 #endif
@@ -923,6 +944,9 @@ static void settings_build() {  // the fonts' middles (face_build)
 #if HAS_POMODORO
   pomodoro_build();
 #endif
+#if HAS_TIMER
+  timer_build();
+#endif
 #if HAS_VACUUM
   vacuum_build();
 #endif
@@ -1006,6 +1030,9 @@ static void settings_tick(float dt) {  // every frame, whatever is on screen
 #if HAS_POMODORO
   pomodoro_tick(dt);  // the interval runs out with the screen closed too
 #endif
+#if HAS_TIMER
+  timer_tick(dt);  // the timer ends with the screen closed too; the ringing
+#endif
 #if HAS_VACUUM
   vacuum_tick(dt);  // the vacuum works with the screen closed too
 #endif
@@ -1028,6 +1055,9 @@ static bool settings_busy() {
 #if HAS_POMODORO
   busy |= pm_busy();  // (the alert ringing)
 #endif
+#if HAS_TIMER
+  busy |= tm_busy();  // (Time's up ringing)
+#endif
 #if HAS_PHONE
   busy |= ph_busy();  // (looking for a phone)
 #endif
@@ -1041,19 +1071,26 @@ static bool settings_busy() {
 }
 // Asleep: when something wants the board up again — ms from now (0 — nothing does): power.h sets its timer so
 static uint32_t settings_wake_ms() {
+  uint32_t ms = 0;
 #if HAS_POMODORO
-  return pm_wake_ms();  // the interval's end
-#else
-  return 0;
+  ms = pm_wake_ms();  // the interval's end
 #endif
+#if HAS_TIMER
+  const uint32_t t = tm_wake_ms();  // the timer's end
+  if (t && (!ms || t < ms)) ms = t;
+#endif
+  return ms;
 }
 // … and it is time now: power.h brings the screen back (before the frame's tick, which would let it sleep again)
 static bool settings_due() {
+  bool due = false;
 #if HAS_POMODORO
-  return pm_due();
-#else
-  return false;
+  due |= pm_due();
 #endif
+#if HAS_TIMER
+  due |= tm_due();
+#endif
+  return due;
 }
 
 // A screen with a section: opened, on top and still, laid out, drawn (face.h)
@@ -1072,6 +1109,9 @@ static void settings_enter(const FaceScreen &S) {
 #endif
 #if HAS_POMODORO
   if (st_has(S, FL_POMODORO)) pomodoro_enter();
+#endif
+#if HAS_TIMER
+  if (st_has(S, FL_TIMER)) timer_enter();
 #endif
 #if HAS_PHONE
   if (st_has(S, FL_PHONE)) phone_enter();
@@ -1113,6 +1153,9 @@ static void settings_update(const FaceScreen &S, float dt) {
 #endif
 #if HAS_POMODORO
   if (st_has(S, FL_POMODORO)) pomodoro_update(dt);
+#endif
+#if HAS_TIMER
+  if (st_has(S, FL_TIMER)) timer_update(dt);
 #endif
 #if HAS_PHONE
   if (st_has(S, FL_PHONE)) phone_update(dt);
@@ -1157,6 +1200,9 @@ static void settings_layout(FaceRun &R, uint8_t kind, const HaloView &v) {
 #endif
 #if HAS_POMODORO
   if (kind == FL_POMODORO) pomodoro_layout(v);
+#endif
+#if HAS_TIMER
+  if (kind == FL_TIMER) timer_layout(v);
 #endif
 #if HAS_PHONE
   if (kind == FL_PHONE) phone_layout(v);
@@ -1209,6 +1255,9 @@ static void settings_draw(uint8_t kind) {
 #endif
 #if HAS_POMODORO
   if (kind == FL_POMODORO) pomodoro_draw();
+#endif
+#if HAS_TIMER
+  if (kind == FL_TIMER) timer_draw();
 #endif
 #if HAS_PHONE
   if (kind == FL_PHONE) phone_draw();

@@ -24,8 +24,8 @@
 import {
   state, screens, screenById, layerById, screenOf, selected, select, change, beginGesture, emit, newLayer, links,
   activeScreen, mainScreen, KINDS, KIND_INDEX, LISTED, listed, moveInList, listIndex, wayTo, home,
-  roomFor, PAGES, PAGE_STEP, paged, span, citiesOf, isGallery, pagesOf, pageName, on, listPlace, allowedOn,
-  talkPaged,
+  roomFor, PAGES, PAGE_STEP, GAP, paged, span, citiesOf, isGallery, pagesOf, pageName, on, listPlace, allowedOn,
+  talkPaged, timerPaged, TIMER_PAGES,
 } from './state.js';
 import { Engine, engines, paints } from './engine.js';
 import { T } from './i18n.js';
@@ -91,6 +91,11 @@ export class Stage {
     liveCanvas.width = TW, liveCanvas.height = TH;
     this.live = new Engine(liveCanvas, -1);
     this.onEdit = null;  // a double click on a screen in Map: main.js opens Edit on it
+    // Try, Timer's screen open: its screens' switch where the name is (‹ the page before, › the next — "timer show N")
+    this.tryPager = document.getElementById('try-pager');
+    this.tryPager.addEventListener('pointerdown', (e) => e.stopPropagation());
+    document.getElementById('try-prev').addEventListener('click', () => this.tryTimer(-1));
+    document.getElementById('try-next').addEventListener('click', () => this.tryTimer(1));
     this.pager = document.getElementById('pager');
     this.pager.addEventListener('pointerdown', (e) => e.stopPropagation());  // (not the field's: no deselect)
     document.getElementById('page-prev').addEventListener('click', () => this.stepLeft());
@@ -447,7 +452,7 @@ export class Stage {
   // A map point in screen s: [x, y, page] — on one of its pages, that page's own pixels
   inScreen(s, mx, my) {
     let x = mx - s.x, k = 0;
-    if (paged(s) && x > TW) k = Math.min(pagesOf(s) - 1, Math.round(x / PAGE_STEP)), x -= k * PAGE_STEP;
+    if (paged(s) && x > TW) k = Math.min(pagesOf(s) - 1, Math.floor((x + GAP / 2) / PAGE_STEP)), x -= k * PAGE_STEP;  // (a page and half the gaps beside it: a wide screen's right half was the next page's)
     return [x, my - s.y, k];
   }
 
@@ -819,7 +824,7 @@ export class Stage {
   // Into Try on screen s (Edit's): the board goes to the face, then the way the watch gets to s — a swipe up to the
   // gallery, taps on the layers that open the screens on the way — each played out of sight, so Try opens on s at
   // rest, its way back as on the board. Nothing opens s — the face; false
-  tryGo(s) {
+  tryGo(s, pages = true) {
     const L = this.live, way = wayTo(s);
     if (L.openScreen() !== -1) L.command('back'), L.command('face'), L.skip(1500);
     for (const step of way || []) {
@@ -827,7 +832,8 @@ export class Stage {
       else L.tap(screens().indexOf(step.from), step.from.layers.indexOf(step.layer));
       L.skip(1500);
     }
-    if (way && paged(s)) for (let k = 0; k < Math.min(state.page, pagesOf(s) - 1); k++) L.command('swipe left'), L.skip(900);  // its page
+    if (way && pages && timerPaged(s)) L.command(`timer show ${Math.min(state.page, TIMER_PAGES.length - 2)}`), L.skip(900);  // (Timer: its page as its switch brings it — Always On from the switch)
+    else if (way && pages && paged(s)) for (let k = 0; k < Math.min(state.page, pagesOf(s) - 1); k++) L.command('swipe left'), L.skip(900);  // its page
     this.tryFrom = (way ? s : home()).id;
     return !!way;
   }
@@ -840,6 +846,51 @@ export class Stage {
     return (open > 0 && screens()[open]) || screens()[0];
   }
 
+  // Try with Timer's screen open (its page: the engine's timer.h tm_view), else -1. Always On: the watch is on its face
+  // under the timer's own sleeping screen — still the Timer's page (the switch stays, to come back)
+  tryTimerScreen() {
+    if (state.mode !== 'try') return null;
+    const open = this.live.openScreen(), s = open > 0 ? screens()[open] : null;
+    if (s && timerPaged(s)) return (this.tryTimerAt = s.id), s;
+    const t = screenById(this.tryTimerAt);
+    return open === -1 && t && timerPaged(t) && this.live.timerView() === TIMER_PAGES.length - 1 ? t : null;
+  }
+  tryTimerView() {
+    return this.tryTimerScreen() ? this.live.timerView() : -1;
+  }
+  // Try's Timer switch: the watch into the page before or after, as a finger would (a press: awake from now on —
+  // Always On is no idle sleep). Always On: the timer runs and the watch goes to sleep, as Always On set in System does;
+  // out of it — woken, back on Timer's screen (the watch wakes on its face)
+  tryTimer(d) {
+    const L = this.live, s = this.tryTimerScreen(), v = this.tryTimerView();
+    if (!s || v < 0) return;
+    const k = Math.max(0, Math.min(TIMER_PAGES.length - 1, v + d)), aod = TIMER_PAGES.length - 1;
+    L.command('wake');
+    if (v === aod) {
+      L.skip(900);
+      if (L.openScreen() <= 0) this.tryGo(s, false);
+    }
+    L.command(`timer show ${k}`);
+    if (k === aod) L.command('sleep'), L.skip(1200);
+    this.tryPagerKey = null;
+  }
+  placeTryPager() {
+    const v = this.tryTimerView(), on = v >= 0 && !!this.tryAt;
+    this.tryPager.hidden = !on;
+    if (!on) return;
+    const z = state.view.z, [left, top] = this.tryAt;
+    const x = Math.round(left + (TW * z) / 2) + 'px', y = Math.round(top - 10 * z - 38) + 'px';
+    if (this.tryPager.style.left !== x) this.tryPager.style.left = x;
+    if (this.tryPager.style.top !== y) this.tryPager.style.top = y;
+    const key = v + '|' + TIMER_PAGES.length;
+    if (key === this.tryPagerKey) return;
+    this.tryPagerKey = key;
+    document.getElementById('try-pager-text').textContent = T(TIMER_PAGES[v]);
+    document.getElementById('try-pager-count').textContent = `${v + 1} / ${TIMER_PAGES.length}`;
+    document.getElementById('try-prev').disabled = v <= 0;
+    document.getElementById('try-next').disabled = v >= TIMER_PAGES.length - 1;
+  }
+
   // The screen open on the board now, named as Edit and Map name the active screen (drawName, the same place and look);
   // the home — a house
   tryName(force = false) {
@@ -847,7 +898,8 @@ export class Stage {
     const open = this.live.openScreen(), s = open > 0 && screens()[open] ? screens()[open] : screens()[0];
     const name = open === -2 ? this.live.stubName() : s.name;  // a card without a link: its title in the middle
     if (open !== -2) this.tryFrom = s.id;  // (a stub over it: the screen it was opened from)
-    const key = (open === -2 ? '' : s.id) + '|' + name;
+    const timer = !!this.tryTimerScreen();  // (Timer's screen, its Always On too: its switch stands there instead — placeTryPager)
+    const key = (open === -2 ? '' : s.id) + '|' + name + '|' + timer;
     if (key === this.tryNameKey && !force) return;
     this.tryNameKey = key;
     const cv = document.getElementById('try-name'), b = this.tryBox.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -857,7 +909,7 @@ export class Stage {
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, w, h);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawName(c, name, left + (TW * z) / 2, top, z, s === screens()[0] && open !== -2, NAME.active);
+    if (!timer) drawName(c, name, left + (TW * z) / 2, top, z, s === screens()[0] && open !== -2, NAME.active);
   }
 
   down(e) {
@@ -1265,6 +1317,7 @@ export class Stage {
     this.sizeOverlay();  // (the window moved to a screen of another pixel density: no resize, the canvas is resized here)
     if (this.slide) this.slide(performance.now());
     this.placePager();
+    this.placeTryPager();
     const c = this.octx, dpr = window.devicePixelRatio || 1;
     const sel = state.sel, hov = this.hover, d0 = this.drag, v = state.view;
     const key = [state.mode, v.x, v.y, v.z, dpr, this.overlay.width, this.overlay.height, state.screen, state.page, this.rev,

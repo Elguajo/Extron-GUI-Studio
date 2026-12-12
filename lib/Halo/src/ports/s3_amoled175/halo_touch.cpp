@@ -801,6 +801,15 @@ int ht_pmu_rw(uint8_t r, int v) {  // the power chip's register: v < 0 — read,
   ht_bus_unlock();
   return got;
 }
+int ht_pmu_bits(uint8_t r, uint8_t set, uint8_t clear) {  // the power chip's register: bits set / cleared in one lock
+  if (!pmu) return -1;
+  ht_bus_lock();
+  const uint8_t w[2] = {r, (uint8_t)((pmu_reg(r) & ~clear) | set)};
+  i2c_master_transmit(pmu, w, 2, 20);
+  const uint8_t got = pmu_reg(r);
+  ht_bus_unlock();
+  return got;
+}
 void ht_touch_hibernate(bool on) {  // the FT3168 off (0xA5 = 3: only its reset brings it back) / reset and set up again
   ht_bus_lock();
   if (on) {
@@ -1120,6 +1129,7 @@ bool ht_begin() {
 #ifdef HALO_BOARD_AMOLED206
     pmu_rails(true);  // (the factory leaves all 13 on: only DCDC1, ALDO1, ALDO2 feed anything)
     ht_mic_chip_down(true);  // (its reset leaves all four channels powered; before, only a use of the microphone ended it)
+    hv_begin();              // the vibration motor: its pin low, its commands (halo_vibe.cpp)
 #endif
     pmu_set_bits(0x30, 0x1D), pmu_set_bits(0x68, 0x01), pmu_set_bits(0x18, 0x08);  // АЦП: батарея, USB, система,
                                                                                     // температура; поиск батареи, топливомер

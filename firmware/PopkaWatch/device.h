@@ -930,6 +930,10 @@ static void ch_rs_update(const FaceScreen &S) {
   if (ch_rs_held && now - ch_rs_ms >= CH_RS_HOLD_MS) ch_rs_held = false, ch_rs_go_ms = now | 1;
 }
 #endif
+#ifdef HAS_APPHEAD
+static AppHead ch_head;  // Power's top line: the gallery's (apphead.h)
+static bool ch_head_on;
+#endif
 static void ch_watch(DvRun &d, const HaloBattery &b, const HaloView &v) {
   static bool ready;
   static float mid_title, mid_name, mid_val, mid_ic, mid_st;
@@ -974,7 +978,12 @@ static void ch_watch(DvRun &d, const HaloBattery &b, const HaloView &v) {
 #else
   const float px = 14, pw = W - 28, sy = 149, sh = 74, tx0 = 26;
 #endif
+#ifdef HAS_APPHEAD
+  ah_layout(ch_head, "Power", 0, 1, v), ch_head_on = true;
+  (void)tx0;
+#else
   text(gl_title, "Power", mid_title, tx0, RG_TITLE_Y, DV_TEXT, 0, &halo_black);
+#endif
   const bool bolt = b.usb && b.charging;
   // (under the title, from 112 down to 486 on the 2.06: on a shorter watch that stack in proportion, its top where it was)
   const float k = (WATCH_Y(486.0f) - 112) / 374;
@@ -1200,7 +1209,16 @@ static void dv_layout(const FaceScreen &S, int i, const HaloView &v) {
 #endif
   if (!R.dv) return;
 #if HAS_CHARGE
+#ifdef HAS_APPHEAD
+  if (L.kind == FL_CHARGE) {
+    ch_head_on = false;
+    ch_layout(*R.dv, v);
+    if (!ch_head_on) ah_hide(ch_head, v);  // (Restarting: the word alone)
+    return;
+  }
+#else
   if (L.kind == FL_CHARGE) return ch_layout(*R.dv, v);
+#endif
 #endif
 #if HAS_ABOUT
   if (L.kind == FL_DEVICE) return dv_detail_layout(L, *R.dv, v);
@@ -1211,6 +1229,12 @@ static void dv_draw(const FaceScreen &S, int i) {
   const DvRun *d = S.run[i].dv;
   if (!d) return;
   for (int j = 0; j < d->used; j++) halo_item_draw(d->it[j]);
+#if HAS_CHARGE && defined(HAS_APPHEAD)
+  if (S.layers[i].kind == FL_CHARGE) ah_draw(ch_head);
+#endif
+#if HAS_ABOUT && defined(HAS_APPHEAD)
+  if (S.layers[i].kind == FL_DEVICE) ah_draw(dz_head);
+#endif
 }
 static void dv_enter(const FaceScreen &S) {  // opened: the arcs and the percent grow from 0
   for (int i = 0; i < S.n; i++)

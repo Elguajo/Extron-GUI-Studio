@@ -70,7 +70,8 @@ function picture(b, cls = '') {
 
 const thumbUrl = (p) => `/api/thumb?p=${p.id}&v=${p.thumb}`;
 // The picked board's projects of one kind: plain ones (null) or PopkaWatch ones ('popkawatch': the 2.06 worn as a watch)
-const mine = (k = null) => projects.filter((p) => p.board === board && (p.kind || null) === k);
+// (a copy from the YouTube tab — not here: it opens from its card there, the Boards tab is the working projects)
+const mine = (k = null) => projects.filter((p) => p.board === board && (p.kind || null) === k && !p.yt);
 const current = () => boards.find((b) => b.id === board);
 
 // When a project was edited: Now, 5 min ago, 3 h ago, Yesterday, 2 Nov
@@ -279,7 +280,7 @@ function renderBoards() {
     row.setAttribute('aria-pressed', String(b.id === board));
     const pic = make('span', 'pic');
     pic.append(picture(b, 'mini'));
-    const n = projects.filter((p) => p.board === b.id).length;
+    const n = projects.filter((p) => p.board === b.id && !p.yt).length;
     row.append(pic, names(b), b.soon ? make('span', 'soon', 'SOON') : make('span', 'cnt', n || ''));
     row.onclick = () => { if (board !== b.id) board = b.id, renderBoards(), renderProjects(); };
     return row;

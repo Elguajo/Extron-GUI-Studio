@@ -118,7 +118,10 @@ enum : uint8_t {
   FL_AODSET,    // Always On's settings on the watch: a screen of its own (settings.h, aodset.h; the 2.06)
   FL_TALK,      // Agent: hold a finger on the face — ask, the answer comes (talk.h; the 2.06's home)
   FL_WLINK,     // Watch: the room receiver finds the watch and keeps it, a screen of its own (settings.h, wlink.h; the 4B)
-  FL_THEMESET   // Theme's switch and schedule on the watch: a screen of its own (settings.h, themeset.h; the 2.06)
+  FL_THEMESET,  // Theme's switch and schedule on the watch: a screen of its own (settings.h, themeset.h; the 2.06)
+  FL_TIMER,     // Timer: saved timers, drums, the motor at the end, a screen of its own (settings.h, timer.h; the 2.06)
+  FL_TPART      // a part of Timer's screens (a tile, the dial's ring, a button, a line…): where it stands, its size, its
+                // corners and colors — the screen's Timer draws it (timer.h TP_*); itself it draws nothing
 };
 static inline bool fl_wxw(uint8_t k) {  // a weather widget (wxwidgets.h)
   return k >= FL_WXDIGITS && k <= FL_WXWEEK;
@@ -493,6 +496,7 @@ static void box_add(float *box, const HaloItem &it) {
 static int screen_pages(const FaceScreen &S);  // (how many pages it swipes through: the dots)
 #include "gallery.h"   // the gallery's layers
 #include "wxscreen.h"  // the Weather screen's layers
+#include "apphead.h"  // every app's top line on the watch held wide: the name at the left, the time at the right
 #include "settings.h"  // Display and Battery (HaloWatch's Settings sections)
 #if !HAS_RADIO  // (the Radio's main screen's parts: radio.h, in a firmware with the Radio)
 static inline void rd_part_free(FaceRun &) {}
@@ -620,6 +624,9 @@ static inline bool fl_section(uint8_t k) {
 #if HAS_PHONE
          || k == FL_PHONE
 #endif
+#if HAS_TIMER
+         || k == FL_TIMER
+#endif
 #if HAS_WLINK
          || k == FL_WLINK
 #endif
@@ -723,6 +730,9 @@ static void face_layer_build(const FaceScreen &S, int i) {
 #if HAS_VACUUM
   if (L.kind == FL_VPART) return;  // (Vacuum's part: Vacuum draws it, vacuum.h)
 #endif
+#if HAS_TIMER
+  if (L.kind == FL_TPART) return;  // (Timer's part: Timer draws it, timer.h)
+#endif
 #if HAS_STARS
   if (L.kind == FL_STARS) return stars_layer_build(S, i);
 #endif
@@ -793,6 +803,9 @@ static bool face_layer_rebuild(const FaceLayer &was, const FaceLayer &L) {
 #endif
 #if HAS_VACUUM
   if (L.kind == FL_VPART) return was.kind != L.kind;  // (Vacuum reads it every frame, vacuum.h)
+#endif
+#if HAS_TIMER
+  if (L.kind == FL_TPART) return was.kind != L.kind;  // (Timer reads it every frame, timer.h)
 #endif
   return was.kind != L.kind || was.font != L.font || was.font2 != L.font2 || was.spacing != L.spacing ||
          was.k != L.k || was.p != L.p || (L.kind == FL_CURVE && was.p3 != L.p3);
@@ -979,6 +992,9 @@ static void screen_layout(int s, const HaloView &v) {
 #endif
 #if HAS_VACUUM
     if (L.kind == FL_VPART) continue;  // (Vacuum's part: its box — Vacuum's, vacuum.h)
+#endif
+#if HAS_TIMER
+    if (L.kind == FL_TPART) continue;  // (Timer's part: its box — Timer's, timer.h)
 #endif
     if (fl_dev(L.kind)) {
       if (!L.hidden) dv_layout(S, i, v);
@@ -1215,6 +1231,9 @@ static void screen_draw(int s) {
 #endif
 #if HAS_VACUUM
     } else if (L.kind == FL_VPART) {  // (Vacuum draws it)
+#endif
+#if HAS_TIMER
+    } else if (L.kind == FL_TPART) {  // (Timer draws it)
 #endif
 #if HAS_SCLOCK
     } else if (L.kind == FL_SCLOCK) {

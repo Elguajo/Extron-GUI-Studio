@@ -8,6 +8,7 @@
 // Included from gallery.h in place of its list layout when HALO_ROUND is not defined.
 
 extern const HaloFont gl_r_title, gl_r_t28, gl_r_t32, gl_r_ic28, gl_r_n64;  // assets/rect_fonts.conf
+#define AH_MID_TEXT "Hx"  // the watch held wide: every screen's name stands on one line by these letters' middle (apphead.h)
 // (games.h: a game alive in its card)
 static void games_mini_layout(uint8_t kind, const HaloView &page, float x, float y, float w, float h, float a);
 static void games_mini_draw(uint8_t kind);
@@ -212,7 +213,11 @@ static inline bool rg_live(const FaceLayer &L) {
 static void rg_layer_build(const FaceScreen &S, int i) {
   const FaceLayer &L = S.layers[i];
   FaceRun &R = S.run[i];
+#ifdef HALO_WATCH_WIDE  // (one line for every name — apphead.h's: not each word's own middle)
+  if (L.kind == FL_TITLE) R.mid = halo_text_mid(RG_FONT_TITLE, AH_MID_TEXT);
+#else
   if (L.kind == FL_TITLE) R.mid = halo_text_mid(RG_FONT_TITLE, gl_str(L.text));
+#endif
   if (L.kind != FL_CARD) return;
 #if defined(HALO_WATCH)  // (a pill: the icon's middle; the live one's line is made each frame, its roll stays hidden)
   R.top = halo_text_mid(gl_w_ic30, "\uf0f3");

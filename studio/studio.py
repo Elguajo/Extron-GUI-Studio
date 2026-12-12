@@ -83,7 +83,7 @@ def bring_old_data():
             os.rmdir(src)
 
 
-VERSION = "3.3"  # PopkaStudio's version (the About window; the release notes)
+VERSION = "3.4"  # PopkaStudio's version (the About window; the release notes)
 
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import halo_assets as ha  # noqa: E402 — the board's font and image code
@@ -129,7 +129,7 @@ KINDS = {"date": 0, "clock": 1, "weather": 2,                                   
          "wxdigits": 55, "wxcurve": 56, "wxbaro": 57, "wxwear": 58, "wxbuddy": 59, "wxpixel": 60, "wxweek": 61,
          "pomodoro": 62, "agent": 63, "morph": 64, "flow": 65, "shift": 66, "fpart": 67, "vacuum": 68,
          "vpart": 69, "phone": 70, "presence": 71, "wface": 72, "aodset": 73,
-         "talk": 74, "wlink": 75, "themeset": 76}
+         "talk": 74, "wlink": 75, "themeset": 76, "timer": 77, "tpart": 78}
 # The weather widgets (wxwidgets.h; web/mockups/weather-widgets.html, the variants the user kept on 14 Nov 2026): the
 # round board's; only those a project has go into its firmware (FN_WXW: a bit a widget, from wxdigits)
 WXW = ("wxdigits", "wxcurve", "wxbaro", "wxwear", "wxbuddy", "wxpixel", "wxweek")
@@ -252,6 +252,25 @@ VACUUM_PARTS = {"robot": ("Robot", 0, None, None), "title": ("Status", 0, (32, 6
                 "block2": ("Rooms block", 2, None, None),
                 "info": ("Info", 0, None, None)}  # (the status, its line, area and time together)
 VACUUM_PART_KEYS = tuple(VACUUM_PARTS)
+# Timer's parts (kind "tpart", timer.h TP_* — the same order; state.js TIMER_PARTS; 12 Dec 2026, the user's word: every
+# element of every Timer screen his to move, size, stretch, round and colour). Each: its name, its fonts — gl_tm_* of
+# WATCH_APP_FONTS["timer"] at its size × the part's (None — none; at 100 % none either: the built-in one). The tiles'
+# parts (number, unit, "+", ×) — times the tiles' size too
+TIMER_PARTS = {"tiles": ("Tiles", None, None), "tnum": ("Tile number", "n64", None), "tunit": ("Tile unit", "t18", None),
+               "add": ("New tile", "ic44", None), "xbadge": ("Delete badge", "ic30", None), "done": ("Done", "t24", None),
+               "ticks": ("Ticks", None, None), "ring": ("Ring", None, None),
+               "nnum": ("Minutes", "n120", None), "ncap": ("Minutes caption", "t18", None),
+               "start": ("Start button", "t30", "ic30"), "cancel": ("Cancel button", "ic30", None),
+               "rtime": ("Time left", "n120", None), "rof": ("Length line", "t18", None),
+               "pause": ("Pause button", "ic30", None), "plus": ("+1 button", "t30", "t18"), "stop": ("Stop button", "ic30", None),
+               "ripples": ("Ripples", None, None), "ulabel": ("Time's up label", "t18", None), "ulen": ("Length", "n120", None),
+               "uover": ("Overtime", "t24", None), "uplus": ("+1 min button", "t30", None), "ustop": ("Stop button", "t30", "ic30"),
+               "etitle": ("Title", "t24", "ic30"), "etime": ("End time", "n120", None), "elen": ("Length line", "t18", None),
+               "erestart": ("Restart button", "t30", None), "eok": ("OK button", "t30", None),
+               "aclock": ("Time and date", "t24", "t18"), "amin": ("Minutes left", "n180", "t30"),
+               "aends": ("Ends line", "t24", "ic30")}
+TIMER_PART_KEYS = tuple(TIMER_PARTS)
+TIMER_TILE_PARTS = ("tnum", "tunit", "add", "xbadge")  # (sized with the tiles: timer.h tm_parts_read)
 # The pages' order, left to right (vacuum.h VC_ORDERS, state.js VACUUM_ORDERS — the same; the Vacuum layer's p3): by
 # default the mode left, the status in the middle (it opens there), the rooms right
 VACUUM_ORDERS = ("mode,status,rooms", "status,mode,rooms", "status,rooms,mode", "mode,rooms,status", "rooms,status,mode",
@@ -276,7 +295,7 @@ MORPH_LANGS = ("ru", "en")  # (the face's lines)
 # Dot flow (flow.h; Layers → Development; the stand "Точки под пальцем", web/mockups/watch206-flow.html, 27 Nov 2026):
 # the 2.06 wide's watch face and its notifications out of one set of dots — the same order as flow.h's FW_FACE_NAMES,
 # FB_*, FM_*, FP_*. Its letters are Dot morph's (Cyrillic); the digits with %; the icons it shows; thin digits (Minimal)
-FLOW_FACES = ("classic", "big", "minimal")  # (the user kept three, 27 Nov 2026)
+FLOW_FACES = ("classic", "big", "minimal", "luma")
 FLOW_BGS = ("motes", "flies")  # (the two the user kept, 28 Nov 2026)
 FLOW_FLY = ("swarm",)  # (the user kept only Swarm, 27 Nov 2026; the watch flies it always — flow.h ignores the number)
 FLOW_PAIRS = ("elems", "elemsShort")  # (word to word, word short: the two the user kept, 28 Nov 2026)
@@ -308,7 +327,7 @@ FLOW_PARTS = ("clock", "date", "weather", "battery", "steps", "heart", "next", "
 FLOW_PART_NAMES = {"clock": "Clock", "date": "Date", "weather": "Weather", "battery": "Battery", "steps": "Steps",
                    "heart": "Heart", "next": "Next event", "run": "On battery"}
 FLOW_FACE_PARTS = {"classic": ("clock", "date", "weather", "steps", "heart", "battery"),
-                   "big": ("clock", "date", "weather", "battery", "run"), "minimal": ("clock", "next")}
+                   "big": ("clock", "date", "weather", "battery", "run"), "minimal": ("clock", "next"), "luma": ()}
 FLOW_DIGITS = 'GoogleSansFlex.ttf  112  digits ":°−-% "  @wght=660,ROND=100'
 FLOW_THIN = 'GoogleSansFlex.ttf  112  digits ":"  @wght=380,ROND=100'
 # rainy, notifications, event, shopping_cart, directions_car, check_circle, directions_walk, favorite, music_note; the
@@ -501,6 +520,8 @@ DEFAULTS = {
     "vacuum": {"name": "Vacuum", "look": "pages", "order": "mode,status,rooms", "color": "#FFB547", "color2": "#7CC4FF", "color3": "#6DD58C"},
     # Phone (phone.h): pairing with the phone app — the boards with System → App (the 2.06, the round 1.75C / 1.75G)
     "phone": {"name": "Phone"},
+    # Timer (timer.h), the 2.06's: saved timers as tiles, drums for a new one, the motor at the end
+    "timer": {"name": "Timer"},
     # Watch (wlink.h): the room receiver finds the watch and keeps it — the square 4B with System → Receiver
     "wlink": {"name": "Watch"},
     # Always On's settings on the watch (aodset.h): the editor's Always On as chips and switches (the 2.06)
@@ -519,6 +540,10 @@ DEFAULTS = {
     # track), the accent
     "wface": {"name": "Watch face part", "part": "wxrow", "scale": 1, "color": "#FFF8EE", "color2": "#8D8A84", "color3": "#FFB547"},
     "vpart": {"name": "Vacuum part", "part": "title", "scale": 1, "color": "#FFF8EE", "color2": "#6B6E74", "color3": "#D9C7A6"},
+    # Timer's part (timer.h TP_*): which, its size, its stretch (a plate's width and height, a ring's thickness, a tick's
+    # length — ×), its corners (px; -1 — the mockup's), its colors
+    "tpart": {"name": "Timer part", "part": "tiles", "scale": 1, "sw": 1, "sh": 1, "ri": -1, "ro": -1,
+              "color": "#FFF8EE", "color2": "#9A9A9F", "color3": "#000000"},
     "video": {"name": "Video"},  # tiles and a player, clips from the microSD card (video.h): a board with a passport listing it
     # The Radio (radio.h, the round board's): the favourites — the tuner's scale at first — and Browse's folders of the
     # Radio Browser catalog. The defaults are only stations whose broadcasters publish these links for other players
@@ -805,6 +830,15 @@ WATCH_WIDE_FONTS = [
 WATCH_APP_FONTS = {
     "recorder": ["font  gl_q_n64    GoogleSansFlex.ttf  64  digits \":\"  @wght=660,ROND=100   # Recorder: the timer"],
     "pomodoro": ["font  gl_q_pm_n104  GoogleSansFlex.ttf  104  digits \":\" @wght=660,ROND=100   # Pomodoro: the time"],
+    # Timer (timer.h; web/mockups/watch206-timer10.html, layout 2 — tiles; watch206-timer-aod.html, Always On 3)
+    "timer": ["font  gl_tm_n120  GoogleSansFlex.ttf  120  digits \":\"  @wght=660,ROND=100   # Timer: Time's up, Timer ended",
+              "font  gl_tm_n180  GoogleSansFlex.ttf  180  digits \"<\"  @wght=600,ROND=100   # Timer: Always On's minutes left",
+              "font  gl_tm_t30   GoogleSansFlex.ttf  30  latin digits \"+\"  @wght=620,wdth=104,ROND=100   # Timer: Start, Stop, +1 min, min",
+              "font  gl_tm_n64   GoogleSansFlex.ttf  64  digits \":\"  @wght=660,ROND=100   # Timer: a tile, the time left",
+              "font  gl_tm_t24   GoogleSansFlex.ttf  24  latin digits punct \"+<\u00b7'\"  @wght=620,wdth=104,ROND=100   # Timer: titles, buttons, Always On's line",
+              "font  gl_tm_t18   GoogleSansFlex.ttf  18  latin digits \":'\"  @wght=620,wdth=104,ROND=100   # Timer: units, OF 05:00, TIME'S UP, the date",
+              "font  gl_tm_ic30  fa-solid-900.ttf    30  0xf067 0xf04b 0xf04c 0xf04d 0xf00c 0xf00d 0xf252   # Timer: the buttons' icons",
+              "font  gl_tm_ic44  fa-solid-900.ttf    44  0xf067 0xf252   # Timer: + and the hourglass"],
     "display": ["font  gl_w_n76    GoogleSansFlex.ttf  76  digits \"%\" @wght=660,ROND=100   # Settings held wide: the percent"],
     # Watch face parts (wface.h; the weights are the mockup's — watch206-faces-wide10.html — not the interface's one
     # style: the user picked these faces by their type); Material Symbols outlined: partly, sunny, cloud, rainy, snowy
@@ -1064,6 +1098,10 @@ def talk_fonts(qsize=31, asize=26):
 
 
 WATCH_APP_FONTS["talk"] = talk_fonts()
+# Timer's base fonts by their short names (n120, t18, ic30 …): file, size, the rest of the line — a part's font is the
+# same at its size (timer_font)
+TIMER_FONT_BASE = {m.group(1): (m.group(2), int(m.group(3)), m.group(4)) for m in
+                   (re.match(r"font\s+gl_tm_(\w+)\s+(\S+)\s+(\d+)\s+(.*?)\s+#", line) for line in WATCH_APP_FONTS["timer"]) if m}
 SQUARE_APP_FONTS["talk"] = WATCH_APP_FONTS["talk"]  # (the 4B's Agent since 7 Dec 2026 — the watch's look one to one)
 # Watch (wlink.h, the 4B's room receiver — 9 Dec 2026): the kept watch's name and the button, the pills' words, the
 # small lines (the battery, "heard 2 s ago"), Font Awesome's magnifying-glass
@@ -1127,6 +1165,7 @@ LIMITS = {"size": (8, 300, int), "weight": (1, 1000, int), "width": (25, 151, in
           "goal": (100, 100000, int), "count": (10, 200, int), "twinkle": (0, 3, float), "meteors": (0, 30, float),
           "angle": (-180, 180, float), "rainbow": (1, 5, float), "gap": (40, 330, int), "span": (2, 466, int), "span2": (2, 466, int),
           "size2": (8, 120, int),
+          "sw": (0.2, 4, float), "sh": (0.2, 4, float), "ri": (-1, 250, int), "ro": (-1, 300, int),  # (Timer's parts)
           "pm_focus": (1, 90, int), "pm_short": (1, 30, int), "pm_long": (1, 60, int), "pm_after": (2, 8, int),  # (pomodoro.h PM_ROWS)
           # the Agent (talk.h): its sizes, its margins (-1 — its own)
           "tk_qsize": (16, 60, int), "tk_asize": (14, 48, int), "tk_tsize": (-1, 40, int), "tk_qside": (-1, 160, int),
@@ -1274,6 +1313,8 @@ def clean_layer(raw):
         layer["order"] = VACUUM_ORDERS[0]
     if kind == "vpart" and layer["part"] not in VACUUM_PARTS:
         layer["part"] = "title"
+    if kind == "tpart" and layer["part"] not in TIMER_PARTS:
+        layer["part"] = "tiles"
     if kind == "shift":
         for key, names in (("look", SHIFT_LOOKS), ("tempo", SHIFT_TEMPOS)):
             if layer[key] not in names:
@@ -2242,6 +2283,8 @@ def font_spec(layer, rect=False):
             return None
         size = max(8, int(f[0] * float(layer.get("fscale", layer.get("scale", 1))) + 0.5))  # (fscale: × its block's)
         return f"GoogleSansFlex.ttf  {size}  {f[2]}  @wght={f[1]}" + (",wdth=104" if f[1] == 620 else "") + ",ROND=100"
+    if kind == "tpart":  # (Timer's part with words: its base font at its size; at 100 % — the built-in one)
+        return timer_font(layer, 1)
     chars = CHARS_RECT if rect else CHARS
     if kind not in chars:
         return None
@@ -2253,10 +2296,23 @@ def font_spec(layer, rect=False):
     return f"GoogleSansFlex.ttf  {size}  {chars[kind]}  @{axes}" + ("  +else=Nunito.ttf:700" if kind in RADIO_WORDS else "")
 
 
+def timer_font(layer, n):
+    """Timer's part's font n (1, 2) as a halo.conf line without the name: its base gl_tm_* (WATCH_APP_FONTS) at the
+    part's size — fscale: its own × the tiles' for theirs (write_sketch); None — it has none, or at 100 %."""
+    base = TIMER_PARTS.get(layer.get("part"), (0, None, None))[n]
+    k = float(layer.get("fscale", layer.get("scale", 1)))
+    if not base or abs(k - 1) < 0.005:
+        return None
+    m = TIMER_FONT_BASE[base]
+    return f"{m[0]}  {max(8, int(m[1] * k + 0.5))}  {m[2]}"
+
+
 def font2_spec(layer, rect=False):
     """A layer's second font (the Steps pill's shoe) as a halo.conf line without the name; None — it has none."""
     if layer["type"] == "sclock":
         return sc_font(layer, 1, rect)
+    if layer["type"] == "tpart":  # (its second font: an icon, a smaller word)
+        return timer_font(layer, 2)
     if layer["type"] == "vpart":  # (a room's area)
         f2 = VACUUM_PARTS.get(layer.get("part"), (0, 0, None, None))[3]
         if not f2:
@@ -2472,6 +2528,8 @@ def layer_numbers(layer):
     elif kind == "vpart":  # Vacuum's part (vacuum.h VP_*): which; p3 1 — hidden (it stays on the board: else at its place)
         p2 = VACUUM_PART_KEYS.index(layer["part"])
         p3 = 1 if layer.get("hidden") else 0
+    elif kind == "tpart":  # Timer's part (timer.h TP_*): which + 256 hidden; its stretch; its corners — tpart_numbers
+        p2, p3 = tpart_numbers(layer)[:2]
     elif kind == "shift":  # Liquid / Focus / Glow / Landing (shift.h): p2 — the look + 4 × the tempo; p3 — "bring the
         p2 = SHIFT_LOOKS.index(layer["look"]) + 8 * SHIFT_TEMPOS.index(layer["tempo"])  # notifications back" + 16 × (Glow's grain + 1)
         p3 = int(layer["refill"]) % 16 + 16 * (int(layer.get("grain", 35)) + 1)
@@ -2499,6 +2557,9 @@ def layer_numbers(layer):
                + 1048576 * FLOW_ASIZES.index(layer.get("aqsize", "100")) + 8388608 * FLOW_ASIZES.index(layer.get("aasize", "100")))  # (fw_wxset)
         return {"dx": layer["dx"], "dy": layer["dy"], "k": layer.get("scale", 1), "c": pix, "c2": wxv, "sp": 0,
                 "p": layer["speed"], "c3": layer["ease_in"] + 256 * layer["ease_out"] + 65536 * layer["dots"], "p2": p2, "p3": p3}
+    if kind == "tpart":  # (timer.h tm_parts_read: the corners in p)
+        return {"dx": layer["dx"], "dy": layer["dy"], "k": layer.get("scale", 1), "c": color("color"), "c2": color("color2"),
+                "sp": 0, "p": tpart_numbers(layer)[2], "c3": color("color3"), "p2": p2, "p3": p3}
     if kind == "talk":  # (talk.h TkCfg: the question's sides in p, the answer's left and right in p2, p3, the top and the
         # bottom in dx, dy, the top question's size in k; -1 — its own)
         g = lambda key: layer.get(key, -1)
@@ -2509,6 +2570,15 @@ def layer_numbers(layer):
                 "sp": layer["life"], "p": MORPH_PALS.index(layer["palette"]), "c3": layer["speed"], "p2": p2, "p3": p3}
     return {"dx": layer["dx"], "dy": layer["dy"], "k": layer.get("scale", 1), "c": color("color"), "c2": color("color2"),
             "sp": layer.get("spacing", 0), "p": p, "c3": color("color3") if kind in C3_KINDS or (kind == "forecast" and "color3" in layer) else 0, "p2": p2, "p3": p3}
+
+
+def tpart_numbers(layer):
+    """A Timer part's p2 (which + 256 when hidden), p3 (width % + 1000 × height %), p (inner + 1 + 1000 × (outer + 1)
+    px) — timer.h tm_parts_read; state.js tpartNumbers — the same."""
+    pct = lambda key: int(min(max(round(float(layer.get(key, 1)) * 100), 20), 400))
+    rad = lambda key: int(min(max(round(float(layer.get(key, -1))), -1), 300)) + 1
+    return (TIMER_PART_KEYS.index(layer["part"]) + (256 if layer.get("hidden") else 0), pct("sw") + 1000 * pct("sh"),
+            rad("ri") + 1000 * rad("ro"))
 
 
 def live_hash(parts, digits):
@@ -2551,13 +2621,21 @@ def write_sketch(project, folder, meta=None):
     screens = clean_screens(project)
     lacks = set(passport(project.get("board")).get("without", []))  # (the round board: no Video — it needs the P4)
     for scr in screens:
-        scr["layers"] = [layer for layer in scr["layers"] if (not layer["hidden"] or layer["type"] == "vpart") and layer["type"] not in lacks]
+        scr["layers"] = [layer for layer in scr["layers"] if (not layer["hidden"] or layer["type"] in ("vpart", "tpart")) and layer["type"] not in lacks]
     if not any(layer["type"] == "flow" for scr in screens for layer in scr["layers"]):  # (Dot flow's parts: only with it,
         for scr in screens:                                                            # face.h HAS_FLOW)
             scr["layers"] = [layer for layer in scr["layers"] if layer["type"] != "fpart"]
     if not any(layer["type"] == "vacuum" for scr in screens for layer in scr["layers"]):  # (Vacuum's parts: only with it)
         for scr in screens:
             scr["layers"] = [layer for layer in scr["layers"] if layer["type"] != "vpart"]
+    if not any(layer["type"] == "timer" for scr in screens for layer in scr["layers"]):  # (Timer's parts: only with it)
+        for scr in screens:
+            scr["layers"] = [layer for layer in scr["layers"] if layer["type"] != "tpart"]
+    for scr in screens:  # (a Timer tile part's font: its size × the tiles' — timer.h tm_parts_read)
+        tiles = next((float(layer.get("scale", 1)) for layer in scr["layers"] if layer["type"] == "tpart" and layer["part"] == "tiles"), 1)
+        for layer in scr["layers"]:
+            if layer["type"] == "tpart":
+                layer["fscale"] = float(layer.get("scale", 1)) * (tiles if layer["part"] in TIMER_TILE_PARTS else 1)
     for scr in screens:  # (a Vacuum part's font: its size × its page's block's — vacuum.h VP_BLOCK0)
         blocks = {layer["part"]: float(layer.get("scale", 1)) for layer in scr["layers"]
                   if layer["type"] == "vpart" and (layer["part"].startswith("block") or layer["part"] == "info") and not layer["hidden"]}
@@ -2572,7 +2650,7 @@ def write_sketch(project, folder, meta=None):
     if os.path.abspath(folder) != os.path.abspath(FIRMWARE):
         for name in ("PopkaWatch.ino", "face.h", "weather.h", "wxble.h", "voice.h", "agentnet.h", "beacon.h", "station.h", "station_proto.h", "wxscreen.h", "gallery.h", "wxscreen_rect.h", "gallery_rect.h", "player_rect.h", "recorder_rect.h", "settings_rect.h", "device_rect.h", "game_dots_rect.h", "power.h", "steps.h", "stars.h",
                      "pixelart.h", "parrot.h", "bt.h", "bridge.h", "wxfetch.h", "settings.h", "stepscreen.h", "widgets.h", "widgets_rect.h", "wxwidgets.h",
-                     "music.h", "music_sd.h", "player.h", "pomodoro.h", "pomodoro_rect.h", "phone.h", "wlink.h", "aodset.h", "theme.h", "themeset.h", "vacuum.h", "vacuum_px.h", "sound.h", "volume.h", "recorder.h", "radio.h", "radio_net.h", "radio_rect.h", "video.h", "video_hw.h", "video_net.h", "snake.h", "games.h", "game_dots.h",
+                     "music.h", "music_sd.h", "player.h", "pomodoro.h", "pomodoro_rect.h", "timer.h", "apphead.h", "phone.h", "wlink.h", "aodset.h", "theme.h", "themeset.h", "vacuum.h", "vacuum_px.h", "sound.h", "volume.h", "recorder.h", "radio.h", "radio_net.h", "radio_rect.h", "video.h", "video_hw.h", "video_net.h", "snake.h", "games.h", "game_dots.h",
                      "game_space.h", "game_iso.h", "live.h", "device.h", "hello.h", "ota.h", "energy.h", "boots.h", "gallery_wide.h", "gallery_value.h", "wifiscan.h", "shade_rect.h", "shade_watch.h",
                      "sclock.h", "agent.h", "morph.h", "flow.h", "pixelfonts.h", "shift.h", "presence.h", "receiver.h", "wface.h", "talk.h"):
             shutil.copy(os.path.join(FIRMWARE, name), os.path.join(folder, name))
@@ -2697,6 +2775,7 @@ def write_sketch(project, folder, meta=None):
           f"#define FN_POMODORO {1 if pomo else 0}",
           f"#define FN_VACUUM {1 if shade_vac or any(layer['type'] == 'vacuum' and not layer['hidden'] for layer in all_layers) else 0}",
           f"#define FN_PHONE {1 if any(layer['type'] == 'phone' for layer in all_layers) else 0}",
+          f"#define FN_TIMER {1 if any(layer['type'] == 'timer' for layer in all_layers) else 0}",
           f"#define FN_WLINK {1 if any(layer['type'] == 'wlink' for layer in all_layers) else 0}",
           f"#define FN_AODSET {1 if any(layer['type'] == 'aodset' for layer in all_layers) else 0}",
           f"#define FN_THEMESET {1 if fn['theme']['on'] and any(layer['type'] == 'themeset' for layer in all_layers) else 0}",
@@ -2895,27 +2974,86 @@ def empp_env():
     return env
 
 
-def build_engine(board, force=False):
-    """The page's engine of one board, one way up (a passport from variants()). -> False: there is none and nothing to
-    build it with."""
+_installed = []
+
+
+def engine_needed(board, force=False, quiet=False):
+    """Does the page's engine of one board, one way up, need building: "ready" (there, and as new as its sources),
+    "off" (missing, and nothing to build it with), "build"."""
     out = os.path.join(WEB, board["engine"], "PopkaWatch.wasm")
     env = empp_env()
-    if not force and os.path.exists(out) and installed_copy():
-        return True  # (an installed copy: the engine came with the release — rebuilt here it would differ from git's, and the
+    if not _installed:
+        _installed.append(installed_copy())  # (git once: it is asked again at every request for an engine)
+    if not force and os.path.exists(out) and _installed[0]:
+        return "ready"  # (an installed copy: the engine came with the release — rebuilt here it would differ from git's, and the
                 # update would see PopkaStudio's own files changed; found on a test update, 6 Nov 2026)
     if not force and os.path.exists(out):
         newest = max(os.path.getmtime(f) for f in engine_sources())
         if os.path.getmtime(out) >= newest:
-            return True
+            return "ready"
         if not env:  # (no Emscripten: the engine that came with PopkaStudio — only a developer rebuilds it)
-            return True
+            return "ready"
     if not env:  # (one board without its engine does not stop the others: it is shown as not ready)
-        print(f"The page's engine is missing ({os.path.relpath(out, ROOT)}) and Emscripten (em++) is not installed "
+        quiet or print(f"The page's engine is missing ({os.path.relpath(out, ROOT)}) and Emscripten (em++) is not installed "
               f"to build it: {board['short']} is off. Get PopkaStudio again (git pull / install.sh), or install Emscripten.",
               flush=True)
-        return False
-    print(f"building the page's engine for {board['short']}{' (' + board['way'] + ')' if board.get('way') else ''} (engine/build.sh) …",
-          flush=True)
+        return "off"
+    return "build"
+
+
+def build_engines(passports, force=False):
+    """The pages' engines of these passports (every board, every way up), the stale ones built side by side (12 Dec 2026:
+    one after another, 13 engines took ~4 minutes after every change of the firmware; each em++ uses one core) ->
+    {engine folder: False — there is none}. Passports sharing an engine folder build it once: the first one's."""
+    jobs, state = {}, {}
+    for v in passports:
+        if v["engine"] in state:
+            continue
+        state[v["engine"]] = engine_needed(v, force)
+        if state[v["engine"]] == "build":
+            jobs[v["engine"]] = v
+    if jobs:
+        import concurrent.futures
+        started = time.time()
+        workers = max(1, min(len(jobs), (os.cpu_count() or 4) - 2, 8))
+        print(f"building the page's engine for {len(jobs)} board{'s' if len(jobs) > 1 else ''} ({workers} at a time) …",
+              flush=True)
+        with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+            for f in concurrent.futures.as_completed([pool.submit(build_engine, v) for v in jobs.values()]):
+                f.result()
+        print(f"the pages' engines are built in {time.time() - started:.0f} s", flush=True)
+    return {e: s != "off" for e, s in state.items()}
+
+
+# Engines on demand (12 Dec 2026, the user's word: "why wait for boards I don't work on"): studio.py starts without
+# building any; an engine older than the firmware is built when the page asks for it — its board's project is opened
+# (~20 s, once) — and the last edited project's right after the start, in the background. The others wait for their turn
+# however many boards there are. studio.py --build [ID…] builds them all now, as before.
+ENGINES = {}  # engine folder (as the page asks for it) -> the first passport with it
+engine_locks, engine_locks_lock = {}, threading.Lock()
+
+
+def ensure_engine(folder):
+    """The page asks for this engine's files: built first if it is older than its sources (one build of it at a time;
+    a request that waited finds it new). A build that fails leaves the old engine to be served."""
+    v = ENGINES.get(folder)
+    if not v:
+        return
+    with engine_locks_lock:
+        lock = engine_locks.setdefault(folder, threading.Lock())
+    with lock:
+        if engine_needed(v, quiet=True) == "build":
+            try:
+                build_engine(v)
+            except Exception as e:  # (shown in the log; the page gets what is there)
+                print(f"{e}", flush=True)
+
+
+def build_engine(board):
+    """Build the page's engine of one board, one way up (engine/build.sh); its compiler's output is shown only when it
+    fails (its warnings filled the app's loading window)."""
+    env = empp_env()
+    started = time.time()
     square = board.get("compact") and board.get("shape") == "rect" and board.get("w") == board.get("h")  # (this way up's: is_square)
     fonts = ("round" if board.get("shape") == "round" else "square" if square else "watch" if board.get("watch")
              else "compact" if board.get("compact") else "rect")
@@ -2940,8 +3078,13 @@ def build_engine(board, force=False):
         if not git_bash:
             raise RuntimeError("Git Bash (bash.exe) not found: install Git for Windows to build WASM engines")
         cmd = [git_bash, *cmd]
-    subprocess.run(cmd, check=True, env={**env, "PY": PY})
-    return True
+    r = subprocess.run(cmd, env={**env, "PY": PY}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                       encoding="utf-8", errors="replace")
+    name = f"{board['short']}{' (' + board['way'] + ')' if board.get('way') else ''}"
+    if r.returncode:
+        print(r.stdout[-20000:], flush=True)
+        raise RuntimeError(f"the page's engine for {name} did not build (engine/build.sh: code {r.returncode})")
+    print(f"  {name}: built in {time.time() - started:.0f} s", flush=True)
 
 
 # ---------- Updates (6 Nov 2026): a newer PopkaStudio on GitHub — what changed since this one, and the update ----------
@@ -4198,6 +4341,8 @@ def list_projects():
         thumb = project_path(pid, ".png")
         out.append({"id": pid, "name": project_name(pid, data), "board": data.get("board", "amoled175"),
                     "orientation": orientation_of(data), **({"kind": "popkawatch"} if popkawatch(data) else {}),
+                    # a copy from the YouTube tab (youtube_use): opened from its card there, not listed under Boards
+                    **({"yt": True} if str(data.get("from") or "").startswith("youtube/") else {}),
                     "edited": os.path.getmtime(path), "thumb": os.path.getmtime(thumb) if os.path.exists(thumb) else 0})
     return sorted(out, key=lambda p: -p["edited"])
 
@@ -4403,6 +4548,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.send(200, {"projects": list_projects()})
         if url.path == "/api/youtube":
             return self.send(200, {"projects": youtube_list()})
+        if url.path == "/api/youtube/project":  # ?p= the ready project as it is in studio/youtube/ (a copy's palette offers its kit)
+            try:
+                with open(youtube_file(pid, "project.json"), encoding="utf-8") as f:
+                    return self.send(200, json.load(f))
+            except (ValueError, OSError):
+                return self.send(404, {"error": "no such project"})
         if url.path == "/api/youtube/pic":  # ?p= the ready project, ?f=screen (its watch face) or cover (the video's)
             try:
                 path = youtube_cover(pid) if q.get("f") == ["cover"] else youtube_file(pid, "screen.png")
@@ -4464,6 +4615,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                        "log": job["log"][start:], "lines": len(job["log"])})
         # Files: the page, and the font for its own interface (tools/fonts — not in git)
         rel = url.path.lstrip("/") or "index.html"
+        if rel.endswith(("/PopkaWatch.js", "/PopkaWatch.wasm")):  # (a board's engine: built first if it is old)
+            ensure_engine(rel.rsplit("/", 1)[0])
         base = os.path.join(ROOT, "tools/fonts") if rel.startswith("fonts/") else WEB
         if rel.startswith("fonts/"):
             rel = rel[len("fonts/"):]
@@ -4555,10 +4708,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return restart_soon()
             if url.path == "/api/font":  # {"type", sizes…; "part": "icon" — its second font}
                 rect = is_rect(data.get("board"))
-                layer, part = clean_layer(data | ({"part": data["vpart"]} if data.get("type") == "vpart" and data.get("vpart") else {})), data.get("part")
-                if layer and layer["type"] == "vpart" and part not in ("icon", "font3", "font4"):
-                    part = None  # (its "part" is which part of Vacuum it is, not which of its fonts)
-                if layer and layer["type"] == "vpart" and isinstance(data.get("fscale"), (int, float)):
+                layer, part = clean_layer(data | ({"part": data["vpart"]} if data.get("type") in ("vpart", "tpart") and data.get("vpart") else {})), data.get("part")
+                if layer and layer["type"] in ("vpart", "tpart") and part not in ("icon", "font3", "font4"):
+                    part = None  # (its "part" is which part of Vacuum or Timer it is, not which of its fonts)
+                if layer and layer["type"] in ("vpart", "tpart") and isinstance(data.get("fscale"), (int, float)):
                     layer["fscale"] = min(max(float(data["fscale"]), 0.1), 9)  # (its size × its block's)
                 spec = (talk_font(part, layer["tk_qsize"], layer["tk_asize"]) if layer and layer["type"] == "talk" and part in TALK_PARTS
                         else font2_spec(layer, rect) if part == "icon" else more_fonts(layer, rect)[int(part[4]) - 3]
@@ -4760,13 +4913,20 @@ def main():
         print(write_sketch(halowatch_project(), FIRMWARE))
         return
     only = sys.argv[sys.argv.index("--build") + 1:] if "--build" in sys.argv else []  # (--build [ID…]: these boards only)
-    for b in BOARDS:
-        if only and b["id"] not in only:
-            continue
-        if not all([build_engine(v, force="--build" in sys.argv) for _, v in variants(b)]):
-            b["soon"] = True  # (no engine for its page: the start window shows it, a project can't be made)
-    if "--build" in sys.argv:
+    if "--build" in sys.argv:  # (all of them now, one build per core)
+        built = build_engines([v for b in BOARDS if not only or b["id"] in only for _, v in variants(b)], force=True)
         return
+    for b in BOARDS:
+        for _, v in variants(b):
+            ENGINES.setdefault(v["engine"], v)
+    state = {e: engine_needed(v) for e, v in ENGINES.items()}
+    for b in BOARDS:
+        if any(state[v["engine"]] == "off" for _, v in variants(b)):
+            b["soon"] = True  # (no engine for its page and nothing to build it with: the start window shows it)
+    stale = [e for e, s in state.items() if s == "build"]
+    if stale:
+        print(f"{len(stale)} of the pages' engines are older than the firmware: each is built when its board is opened",
+              flush=True)
     global PORT, PROJECTS
     if "--port" in sys.argv:  # (another port: a second copy, a test)
         PORT = int(sys.argv[sys.argv.index("--port") + 1])
@@ -4774,6 +4934,14 @@ def main():
         PROJECTS = os.path.abspath(sys.argv[sys.argv.index("--projects") + 1])
     else:
         bring_old_data()
+    try:  # (the board most likely opened next: the last edited project's — its engine built now, in the background)
+        last = next(iter(list_projects()), None)
+        if last:
+            folder = variant(last["board"], last["orientation"])["engine"]
+            if folder in ENGINES:
+                threading.Thread(target=ensure_engine, args=(folder,), daemon=True).start()
+    except Exception:
+        pass
     for attempt in range(20):  # (a restart on Windows: the old process may still hold the port for a moment)
         try:
             server = Server(("127.0.0.1", PORT), Handler)

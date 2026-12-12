@@ -73,9 +73,12 @@ async function start() {
   built();
 }
 
-// A copy from the YouTube tab: no Add palette, no + New screen, no Reset (studio.css: body.yt-copy)
+// A copy from the YouTube tab: no + New screen, no Reset (studio.css: body.yt-copy); its palette — the ready project's kit
+let ytPid = null;
 function ytCopy() {
   document.body.classList.toggle('yt-copy', fromYoutube());
+  if (ytPid !== null && ytPid !== state.pid && stage) renderPalette(stage);  // (another project opened: its own palette)
+  ytPid = state.pid;
 }
 
 function history() {

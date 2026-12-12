@@ -53,24 +53,32 @@ WRAP="$TMP/PopkaWatch.sketch.cpp"
 printf '#include <Arduino.h>\n#include <sys/time.h>\nstatic int st_time_shift;\nstatic time_t st_demo_t;\nstatic inline time_t web_time(time_t *p) { time_t t = st_demo_t ? st_demo_t : (time)(nullptr) + st_time_shift; if (p) *p = t; return t; }\n#define time(p) web_time(p)\n#include "%s"\n#include "%s"\n' "$SKETCH/PopkaWatch.ino" "$ENGINE/studio_api.h" > "$WRAP"
 SRCS=("$ENGINE/halo_web.cpp" "$HALO/halo_draw.cpp" "$HALO/halo_ui.cpp" "$HALO/halo_list.cpp" "$HALO/halo_nav.cpp"
       "$HALO/halo_roll.cpp" "$SKETCH/src/halo_assets.cpp" "$WRAP")
+# The board's own fonts, baked by halo_assets.py (~4 s) only when their list, the baker or a font file changed since the
+# last build of this engine (12 Dec 2026: baked anew every time)
+bake() {  # bake DIR CONF-FLAG
+  mkdir -p "$1/assets"
+  "$PY" "$ROOT/studio/studio.py" "$2" "$1/assets/halo.conf.new"
+  if [ -f "$1/src/halo_assets.cpp" ] && cmp -s "$1/assets/halo.conf.new" "$1/assets/halo.conf" \
+     && [ -z "$(find "$ROOT/tools/halo_assets.py" "$ROOT/tools/fonts" -newer "$1/src/halo_assets.cpp" -print -quit)" ]; then
+    rm -f "$1/assets/halo.conf.new"
+  else
+    mv -f "$1/assets/halo.conf.new" "$1/assets/halo.conf"
+    "$PY" "$ROOT/tools/halo_assets.py" "$1" >/dev/null
+  fi
+  SRCS+=("$1/src/halo_assets.cpp")
+}
 if [ "$FONTS" != round ]; then  # a rectangle's own fonts (gallery_rect.h), beside the template's; a small one's — at its sizes
-  mkdir -p "$TMP/rect/assets"
-  "$PY" "$ROOT/studio/studio.py" "--$FONTS-conf" "$TMP/rect/assets/halo.conf"
-  "$PY" "$ROOT/tools/halo_assets.py" "$TMP/rect" >/dev/null
-  SRCS+=("$TMP/rect/src/halo_assets.cpp")
+  bake "$TMP/rect" "--$FONTS-conf"
 else  # the round board's own fonts (ROUND_APP_FONTS): only its firmwares with the layer have them, its page — always
-  mkdir -p "$TMP/round/assets"
-  "$PY" "$ROOT/studio/studio.py" --round-conf "$TMP/round/assets/halo.conf"
-  "$PY" "$ROOT/tools/halo_assets.py" "$TMP/round" >/dev/null
-  SRCS+=("$TMP/round/src/halo_assets.cpp")
+  bake "$TMP/round" --round-conf
 fi
 # As on the board: Halo and the sketch are built "O3, fast-math" (their #pragma GCC optimize, which clang ignores)
 FLAGS=(-O3 -ffast-math -std=gnu++17 -I"$ENGINE/shim" -I"$HALO" -I"$ROOT/lib/ArduinoJson/src"
        -I"$SKETCH" -Wno-unknown-pragmas -Wno-ignored-pragmas -Wno-ignored-attributes -Wno-unused-function
-       -Wno-unused-variable -Wno-deprecated-declarations)
+       -Wno-unused-variable -Wno-deprecated-declarations -Wno-nan-infinity-disabled)
 EXPORTS='["_main","_web_frame","_web_touch","_web_command","_web_rgba","_web_dirty","_web_clock_ms","_studio_font","_studio_icons",'
 EXPORTS+='"_studio_set","_studio_pin","_studio_boxes","_studio_radii","_studio_places","_studio_bases","_studio_open","_studio_stub",'
-EXPORTS+='"_studio_main","_studio_side","_studio_scroll","_studio_tap","_studio_fn","_studio_clock","_studio_page","_studio_pages","_studio_city","_studio_weather","_web_finger_y","_web_nav_pull","_malloc","_free"]'
+EXPORTS+='"_studio_main","_studio_side","_studio_scroll","_studio_tap","_studio_fn","_studio_clock","_studio_page","_studio_pages","_studio_city","_studio_weather","_studio_timer_view","_web_finger_y","_web_nav_pull","_malloc","_free"]'
 
 echo "building PopkaWatch for the browser…"
 em++ "${FLAGS[@]}" ${EXTRA[@]+"${EXTRA[@]}"} "${SRCS[@]}" \

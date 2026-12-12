@@ -14,6 +14,9 @@
 #define TS_IT 56
 #define TS_HITS 16
 static HaloItem *ts_it;
+#ifdef HAS_APPHEAD
+static AppHead *ts_head;  // its top line (apphead.h)
+#endif
 static AoHit ts_hit[TS_HITS];
 static int ts_n, ts_nhit, ts_armed = -1;
 static float ts_pos, ts_vel, ts_from, ts_max;
@@ -83,7 +86,13 @@ static void themeset_layout(const HaloView &v) {
   const float o = ts_pos;
   const bool sched = theme_get(TH_SCHED);
   const float a = sched ? 1 : AO_DIM_A;
+#ifdef HAS_APPHEAD
+  static AppHead head;  // (the watch held wide: the gallery's top line — apphead.h)
+  ah_layout(head, "Theme", o, 1, v);
+  ts_head = &head;
+#else
   ao_text(gl_title, "Theme", ao_mid_title, 0, AO_TITLE_X, AO_TITLE_Y - o, GL_TEXT, 1, &halo_black);
+#endif
   float y = AO_TOP;
   ao_pill(y, o, AO_IC[4], "One colour", theme_get(TH_ON), 1, TH_ON);
   y += AO_PILL_STEP;
@@ -115,4 +124,7 @@ static void themeset_draw() {
   if (!ts_it) return;
   for (int i = 0; i < ts_n; i++)
     if (ts_it[i].alpha > 0) halo_item_draw(ts_it[i]);
+#ifdef HAS_APPHEAD
+  if (ts_head) ah_draw(*ts_head);
+#endif
 }

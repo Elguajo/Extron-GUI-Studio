@@ -235,6 +235,11 @@ static const float VP_MID[VP_N][2] = {{205, 226}, {205, 70}, {205, 103}, {205, 3
                                       {205, 478}, {40, 120}, {205, 182}, {40, 262}, {205, 324}, {111.5f, 151},
                                       {298.5f, 151}, {111.5f, 331}, {298.5f, 331}, {205, 251}, {205, 251}, {205, 251},
                                       {205, 207}};
+#elif defined(HAS_APPHEAD)  // (the watch held wide: under the top line — apphead.h; the mode 12 lower, the rooms from 78)
+static const float VP_MID[VP_N][2] = {{118, 178}, {226, 100}, {226, 136}, {226, 184}, {251, 332}, {0, 0}, {0, 0}, {0, 0},
+                                      {251, 388}, {40, 88}, {251, 150}, {40, 222}, {251, 284}, {134.5f, 143},
+                                      {367.5f, 143}, {134.5f, 283}, {367.5f, 283}, {251, 205}, {251, 205}, {251, 205},
+                                      {226, 142}};
 #else
 static const float VP_MID[VP_N][2] = {{118, 178}, {226, 100}, {226, 136}, {226, 184}, {251, 332}, {0, 0}, {0, 0}, {0, 0},
                                       {251, 388}, {40, 76}, {251, 138}, {40, 210}, {251, 272}, {134.5f, 128.5f},
@@ -822,6 +827,8 @@ static VcRect vc_tile(int i) {
   const float x = 24 + (i & 1) * 222, y = 62 + (i >> 1) * 190, w = 210, h = 178;
 #elif VC_TALL
   const float x = 24 + (i & 1) * 187, y = 66 + (i >> 1) * 180, w = 175, h = 170;
+#elif defined(HAS_APPHEAD)  // (under the top line: from 78, 130 high)
+  const float x = 24 + (i & 1) * 233, y = 78 + (i >> 1) * 140, w = 221, h = 130;
 #else
   const float x = 24 + (i & 1) * 233, y = 58 + (i >> 1) * 153, w = 221, h = 141;
 #endif
@@ -1384,7 +1391,13 @@ static void vc_sub_line(VcLook &l, uint8_t look) {
     snprintf(o, n, "%s \xC2\xB7 %d m\xC2\xB2", vc_room(vs.area), (int)vs.area);
   }
 }
+#ifdef HAS_APPHEAD
+static AppHead vc_head;  // the top line: the gallery's (apphead.h)
+#endif
 static void vacuum_layout(const HaloView &v0) {
+#ifdef HAS_APPHEAD
+  ah_layout(vc_head, "Vacuum", 0, 1, v0);
+#endif
   const HaloView &v = vc_view(v0);  // (the round 1.75 G held as a rectangle: 502 x 410 shrunk to its screen)
   const uint8_t look = vc_look_of(vc_layer);
   VcLook &l = vc_get(look);
@@ -1461,4 +1474,7 @@ static void vacuum_draw() {
   halo_roll_draw(l.title);
   halo_item_draw(l.sub);
   vc_slider_draw(l.sl);
+#ifdef HAS_APPHEAD
+  ah_draw(vc_head);
+#endif
 }

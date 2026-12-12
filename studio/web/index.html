@@ -46,6 +46,12 @@
     </div>
     <div class="try" id="try" hidden>
       <canvas class="try-name" id="try-name"></canvas>
+      <!-- Try, Timer's screen open: its screens' switch where the name is (stage.js: placeTryPager) -->
+      <div class="pager try-pager" id="try-pager" hidden>
+        <button class="pager-arr" id="try-prev" aria-label="Back"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+        <span class="pager-name"><span id="try-pager-text"></span></span><span class="pager-count" id="try-pager-count"></span>
+        <button class="pager-arr" id="try-next" aria-label="Forward"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+      </div>
       <div class="device"><canvas id="live" width="466" height="466"></canvas>
         <!-- The board's two buttons on the side, pieces of the bezel's ring: a click — a press, held — a long press
              (stage.js: sideButton) -->

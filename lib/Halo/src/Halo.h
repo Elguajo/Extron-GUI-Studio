@@ -70,6 +70,23 @@ uint8_t halo_pwr_event();
 // датчики гаснут и включаются заново, как после вынутой батареи (время в чипе часов остаётся). false — не вышло
 // (тогда остаётся esp_restart). У остальных плат функции нет.
 bool halo_power_cycle();
+// Вибромотор (только 2.06: GPIO18 через транзистор, питание — линия ALDO3 чипа питания, включается лишь на время
+// вибрации). strength 1..100 — сила (напряжение линии), 0 — по умолчанию. Узор: мс вкл, мс выкл, мс вкл… (до 16 чисел).
+// Новый вызов прерывает прежний. Плата не держится от сна: звать, пока экран горит. Команда vib — пробы.
+// У остальных плат (и в превью студии) — пустышки
+#if defined(HALO_BOARD_AMOLED206) && !defined(__EMSCRIPTEN__)
+void halo_vibe(uint16_t ms, uint8_t strength = 0);
+void halo_vibe_pattern(const uint16_t *steps, uint8_t n, uint8_t strength = 0);
+void halo_vibe_stop();
+bool halo_vibe_busy();
+void halo_vibe_set_default(uint8_t strength);  // the strength used for 0 (a setting of the watch)
+#else
+inline void halo_vibe(uint16_t, uint8_t = 0) {}
+inline void halo_vibe_pattern(const uint16_t *, uint8_t, uint8_t = 0) {}
+inline void halo_vibe_stop() {}
+inline bool halo_vibe_busy() { return false; }
+inline void halo_vibe_set_default(uint8_t) {}
+#endif
 // Батарея — от того же чипа питания, раз в 2 с (из любой задачи; команда battery — в журнал). Там же — его АЦП:
 // напряжение USB (VBUS) и системы (VSYS, то, что питает плату) и температура самого чипа питания
 struct HaloBattery {
@@ -253,6 +270,9 @@ static inline void halo_span(uint16_t *row, int x0, int x1, uint16_t c) {
 // Цвета — 0xRRGGBB, alpha — 0..1. Края фигур сглажены.
 void halo_rect(int x0, int y0, int x1, int y1, uint32_t rgb);                                   // непрозрачный
 void halo_rrect(float x0, float y0, float x1, float y1, float r, uint32_t rgb, float alpha = 1);  // скруглённый
+// Свой радиус у каждого угла: r[4] — левый верхний, правый верхний, правый нижний, левый нижний (может быть больше
+// половины стороны: большой угол по стеклу у низкой кнопки)
+void halo_rrect4(float x0, float y0, float x1, float y1, const float *r, uint32_t rgb, float alpha = 1);
 void halo_circle(float cx, float cy, float r, uint32_t rgb, float alpha = 1);
 // Кольцо радиуса r (по середине толщины) толщиной w: дуга от 12 часов по часовой на долю frac (0..1) цветом rgb,
 // остальное — дорожка track (0 — без дорожки); круглые концы дуги
@@ -443,7 +463,9 @@ float halo_rubber(float d, float k = 0.55f);
 
 // ---------- Элементы: сами замечают, что изменились, и просят перерисовать старое и новое место ----------
 // В update поставь поля и вызови halo_item_commit; в draw — halo_item_draw. alpha = 0 — элемент скрыт.
-enum : uint8_t { HI_TEXT, HI_MASK, HI_IMAGE, HI_RRECT, HI_CIRCLE, HI_RING, HI_ARC, HI_EDGE, HI_PIXELS };
+// HI_RRECT4 — плашка w × h со своим радиусом у каждого угла: r — левый верхний, a0 — правый верхний, a1 — правый
+// нижний, v — левый нижний (px; поля, которых у плашки нет, — элемент не растёт)
+enum : uint8_t { HI_TEXT, HI_MASK, HI_IMAGE, HI_RRECT, HI_CIRCLE, HI_RING, HI_ARC, HI_EDGE, HI_PIXELS, HI_RRECT4 };
 struct HaloItem {
   uint8_t kind = HI_TEXT;
   float x = 0, y = 0;            // центр; у текста x — по align (0 — левый край, 1 — центр, 2 — правый), y — середина строки

@@ -57,6 +57,15 @@ static void gw_value(const FaceLayer &L, bool live, char *out, int n, int depth)
         return;
       }
 #endif
+#if HAS_TIMER
+      case FL_TIMER: {  // the running timer's time left; none — a dash
+        const int64_t s = (tm_left() + 999) / 1000;
+        if (!tm_on) snprintf(out, n, "\xE2\x80\x94");
+        else if (s >= 3600) snprintf(out, n, "%d:%02d", (int)(s / 3600), (int)(s / 60 % 60));
+        else snprintf(out, n, "%d:%02d", (int)(s / 60), (int)(s % 60));
+        return;
+      }
+#endif
 #if HAS_VACUUM
       case FL_VACUUM:  // the vacuum's battery (vacuum.h)
         snprintf(out, n, "%d%%", (int)vs.bat);

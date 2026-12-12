@@ -207,8 +207,9 @@ static void dw_shape(HaloItem &it, int kind, float x, float y, float w, float h,
   halo_view_commit(it, v);
 }
 
+static AppHead dv_head;  // the top line: the gallery's (apphead.h)
 static void display_layout(const HaloView &v) {
-  dr_text(dr_title, gl_title, "Brightness", dr_mid_title, 0, DV_X, DV_TITLE_Y, GL_TEXT, v, &halo_black);
+  ah_layout(dv_head, "Brightness", 0, 1, v);
   // The tile and its fill: from its round end alone (0) to the whole tile (1), evenly (the shade's qs_fill_len)
   const float k = halo_clamp01(dp_shown / DP_STEPS), fw = 2 * DV_R + (DV_TILE_W - 2 * DV_R) * k, ty = DV_TILE_Y + DV_TILE_H / 2;
   dw_shape(dv_tile, HI_RRECT, DV_TILE_X + DV_TILE_W / 2, ty, DV_TILE_W, DV_TILE_H, DV_R, DW_TILE, true, v);
@@ -239,7 +240,7 @@ static void display_layout(const HaloView &v) {
 }
 
 static void display_draw() {
-  halo_item_draw(dr_title);
+  ah_draw(dv_head);
   halo_item_draw(dv_tile), halo_item_draw(dv_fill), halo_item_draw(dv_sun), halo_item_draw(dr_pct);
   for (int i = 0; i < 2; i++) halo_item_draw(dw_btn[i]), halo_item_draw(dw_dot[i]), halo_item_draw(dw_word[i]);
   for (auto &d : dw_sign) halo_item_draw(d);

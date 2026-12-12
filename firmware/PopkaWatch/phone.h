@@ -70,7 +70,7 @@ extern const HaloFont gl_ph_t28, gl_ph_ic22, gl_ph_ic60;
 #define PH_BAR_H WATCH_Y(8.0f)
 #define PH_TIME_AL 2
 #define PH_TIME_X (W - WATCH_X(54.0f))
-#define PH_TIME_Y WATCH_Y(77.0f)
+#define PH_TIME_Y (PH_BAR_Y - WATCH_Y(26.0f))  // (over the bar's right end: the top line's right is the clock's — apphead.h)
 #define PH_BTN_W (W - WATCH_X(88.0f))
 #define PH_BTN_H WATCH_Y(62.0f)
 #define PH_BTN_Y WATCH_Y(347.0f)
@@ -199,6 +199,9 @@ static uint32_t ph_mix(uint32_t a, uint32_t b, float k) {
   return out;
 }
 
+#ifdef HAS_APPHEAD
+static AppHead *ph_head;
+#endif
 static void phone_layout(const HaloView &view) {
 #if defined(HALO_BOARD_AMOLED206) && !defined(__EMSCRIPTEN__)
   if (!ph_it) ph_it = items_psram<PH_IT>();
@@ -209,8 +212,15 @@ static void phone_layout(const HaloView &view) {
   HaloView v = view;  // a state just shown: from 97 % and transparent
   v.a *= in, v.s *= 0.97f + 0.03f * in;
   const bool sure = st == 2 && ph_sure_ms;
+#ifdef HAS_APPHEAD
+  static AppHead head;  // the top line: the gallery's (apphead.h)
+  ah_layout(head, st != 2 ? "Pair a phone" : "Phone", 0, 1, view);
+  ph_head = &head;
+#endif
   if (st != 2) {  // the steps
+#ifndef HAS_APPHEAD
     ph_text(gl_title, "Pair a phone", ph_mid_title, PH_TITLE_AL, PH_TITLE_X, PH_TITLE_Y, GL_TEXT, &halo_black);
+#endif
     for (int i = 0; i < 3; i++) {
       const bool done = st == 1 && i < 2;
       const float y = PH_STEP_Y + PH_STEP_DY * i;
@@ -232,6 +242,7 @@ static void phone_layout(const HaloView &view) {
     const bool lost = wxb_pair_fails() >= 2;
 #ifdef HALO_ROUND
     ph_text(gl_t24, "Phone", ph_mid_24, 1, CX, 76, GL_DIM, &halo_black);
+#elif defined(HAS_APPHEAD)
 #else
     ph_text(gl_title, "Phone", ph_mid_title, PH_TITLE_AL, PH_TITLE_X, PH_TITLE_Y, GL_TEXT, &halo_black);
 #endif
@@ -263,4 +274,7 @@ static void phone_layout(const HaloView &view) {
 
 static void phone_draw() {
   for (int i = 0; i < ph_n; i++) halo_item_draw(ph_it[i]);
+#ifdef HAS_APPHEAD
+  if (ph_head) ah_draw(*ph_head);
+#endif
 }

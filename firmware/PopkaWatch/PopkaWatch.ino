@@ -92,6 +92,9 @@ static void update(float dt) {
 #endif
   halo_nav_update(dt);   // the face, the gallery, the screens open over them, the transitions, the ways back
   power_lock_layout();   // the lock at the top — over everything
+#if HAS_TIMER
+  timer_over_layout(pw_amb.x, pw_aod_way, pw_view);  // Time's up over everything; Always On's line along the glass
+#endif
   ota_layout();          // a new firmware coming over Wi-Fi: "Updating" over everything
   st_layout();           // the weather station's screen (station.h) — over everything
 }
@@ -99,6 +102,9 @@ static void update(float dt) {
 static void draw() {  // both cores, each its part of a band
   halo_nav_draw();
   power_lock_draw();
+#if HAS_TIMER
+  timer_over_draw();
+#endif
   ota_draw();
   st_draw();
 #if HAS_THEME

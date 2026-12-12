@@ -143,6 +143,67 @@ void HALO_HOT halo_circle(float cx, float cy, float r, uint32_t rgb, float alpha
   }
 }
 
+// ---------- Прямоугольник со своим радиусом у каждого угла (12 дек 2026: плитки и кнопки по изгибу стекла 2.06) ----------
+// r[0..3] — левый верхний, правый верхний, правый нижний, левый нижний; радиус может быть больше половины стороны
+// (большой угол по стеклу у низкой кнопки): точка внутри, если она внутри рамки и внутри круга каждого угла, в чью
+// зону попала. Середина строки — заливкой, по пикселю — только края и углы
+static inline float rrect4_d(float px, float py, float x0, float y0, float x1, float y1, const float *r) {
+  float d = fmaxf(fmaxf(x0 - px, px - x1), fmaxf(y0 - py, py - y1));
+  const float cx[4] = {x0 + r[0], x1 - r[1], x1 - r[2], x0 + r[3]}, cy[4] = {y0 + r[0], y0 + r[1], y1 - r[2], y1 - r[3]};
+  for (int k = 0; k < 4; k++) {
+    if (r[k] <= 0) continue;
+    const bool in_x = k == 0 || k == 3 ? px < cx[k] : px > cx[k], in_y = k < 2 ? py < cy[k] : py > cy[k];
+    if (in_x && in_y) {
+      const float dx = px - cx[k], dy = py - cy[k];
+      d = fmaxf(d, halo_sqrt(dx * dx + dy * dy) - r[k]);
+    }
+  }
+  return d;
+}
+// Where a row's left side starts at height yy: the straight side, or the arc of a left corner whose zone yy is in
+static inline float rrect4_side(float yy, float x0, float y0, float y1, float ra, float rb, bool left) {
+  float b = 0;  // how far in from the side
+  if (ra > 0 && yy < y0 + ra) {
+    const float dy = y0 + ra - fmaxf(yy, y0), t = ra * ra - dy * dy;
+    b = fmaxf(b, ra - (t > 0 ? halo_sqrt(t) : 0));
+  }
+  if (rb > 0 && yy > y1 - rb) {
+    const float dy = fminf(yy, y1) - (y1 - rb), t = rb * rb - dy * dy;
+    b = fmaxf(b, rb - (t > 0 ? halo_sqrt(t) : 0));
+  }
+  return left ? x0 + b : x0 - b;
+}
+void halo_rrect4(  // (not HALO_HOT: a few plates a frame — 4.5 KB of IRAM on every S3 is not worth it)
+    float x0, float y0, float x1, float y1, const float *r, uint32_t rgb, float alpha) {
+  if (x1 <= x0 || y1 <= y0 || !halo_hits(x0 - 1, y0 - 1, x1 + 1, y1 + 1)) return;
+  const Paint P = paint(rgb, alpha);
+  const int ya = max(hb.y, halo_floor(y0)), yb = min(hb.y + hb.rows - 1, ceil_i(y1) - 1);
+  const int xa = max(hb.x0, halo_floor(x0)), xb = min(hb.x1, ceil_i(x1) - 1);
+  if (xa > xb) return;
+  for (int y = ya; y <= yb; y++) {
+    const float py = y + 0.5f;
+    uint16_t *row = halo_row(y);
+    if (py - 0.5f < y0 || py + 0.5f > y1) {  // a row of the top or bottom edge: every pixel
+      for (int x = xa; x <= xb; x++)
+        put(row + x, P, (int)(halo_clamp01(0.5f - rrect4_d(x + 0.5f, py, x0, y0, x1, y1, r)) * P.A));
+      continue;
+    }
+    // the sides at the row's top and bottom: between them — the edge's pixels; outside — nothing; inside — a fill
+    const float la = rrect4_side(py - 0.5f, x0, y0, y1, r[0], r[3], true), lb = rrect4_side(py + 0.5f, x0, y0, y1, r[0], r[3], true);
+    const float ra = rrect4_side(py - 0.5f, x1, y0, y1, r[1], r[2], false), rb = rrect4_side(py + 0.5f, x1, y0, y1, r[1], r[2], false);
+    const int l0 = max(xa, halo_floor(fminf(la, lb)) - 1), l1 = min(xb, ceil_i(fmaxf(la, lb)));
+    const int r0 = max(xa, halo_floor(fminf(ra, rb)) - 1), r1 = min(xb, ceil_i(fmaxf(ra, rb)));
+    if (l1 >= r0 - 1) {  // (a narrow row: the edges meet)
+      for (int x = l0; x <= r1; x++)
+        put(row + x, P, (int)(halo_clamp01(0.5f - rrect4_d(x + 0.5f, py, x0, y0, x1, y1, r)) * P.A));
+      continue;
+    }
+    for (int x = l0; x <= l1; x++) put(row + x, P, (int)(halo_clamp01(0.5f - rrect4_d(x + 0.5f, py, x0, y0, x1, y1, r)) * P.A));
+    if (max(l1 + 1, xa) <= min(r0 - 1, xb)) fill(row, y, max(l1 + 1, xa), min(r0 - 1, xb), P);
+    for (int x = r0; x <= r1; x++) put(row + x, P, (int)(halo_clamp01(0.5f - rrect4_d(x + 0.5f, py, x0, y0, x1, y1, r)) * P.A));
+  }
+}
+
 // ---------- Прямоугольник со скруглёнными углами (края x0..x1, y0..y1 — дробные) ----------
 static inline float rrect_cov(float px, float py, float cx, float cy, float hw, float hh, float r, float inv2r) {
   const float qx = fabsf(px - cx) - (hw - r), qy = fabsf(py - cy) - (hh - r);

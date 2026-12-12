@@ -99,6 +99,9 @@ static void dv_rect_update(const FaceScreen &S, float dt) {
   if (!f.down) dz_armed = -1;
 }
 
+#ifdef HAS_APPHEAD
+static AppHead dz_head;  // the top line held wide: the gallery's (apphead.h; device.h draws it)
+#endif
 static void dv_detail_layout(const FaceLayer &, DvRun &d, const HaloView &v) {
   if (!dz_ready) {
     dz_ready = true;
@@ -167,7 +170,11 @@ static void dv_detail_layout(const FaceLayer &, DvRun &d, const HaloView &v) {
     return q;
   };
   if (dz_sel < 0) {  // the tiles
+#ifdef HAS_APPHEAD
+    ah_layout(dz_head, "About", 0, 1, v);
+#else
     text(gl_title, "About", dz_mid_title, 0, DZ_X, RG_TITLE_Y, DV_TEXT, &halo_black);
+#endif
     for (int i = 0; i < 6; i++) {
       float x, y;
       dz_tile(i, x, y);
@@ -183,7 +190,11 @@ static void dv_detail_layout(const FaceLayer &, DvRun &d, const HaloView &v) {
   // One of them large
   const int what = DZ_WHAT[dz_sel];
   const uint32_t acc = DZ_COL[dz_sel];
+#ifdef HAS_APPHEAD
+  ah_layout(dz_head, DZ_NAME[dz_sel], 0, 1, v);
+#else
   text(gl_title, DZ_NAME[dz_sel], dz_mid_title, 0, DZ_X, RG_TITLE_Y, acc, &halo_black);
+#endif
   HaloItem &card = shape(HI_RRECT, HALO_W / 2.0f, DZ_CARD_Y, DZ_CARD_W, DZ_CARD_H, 40, DZ_CARD, true);
   text(gl_r_n110, d.big, dz_mid_big, 0, DZ_X + 8, DZ_BIG_Y, DV_TEXT, &card);
   text(gl_t20, d.lab_s[0], dz_mid_name, 0, DZ_X + 10, DZ_LAB_Y, DV_DIM, &card);

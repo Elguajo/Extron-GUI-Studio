@@ -83,7 +83,7 @@ def bring_old_data():
             os.rmdir(src)
 
 
-VERSION = "3.4"  # PopkaStudio's version (the About window; the release notes)
+VERSION = "3.4.1"  # PopkaStudio's version (the About window; the release notes)
 
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import halo_assets as ha  # noqa: E402 — the board's font and image code
@@ -4460,6 +4460,58 @@ def youtube_list():
     return sorted(out, key=lambda p: (p["date"], p["id"]), reverse=True)
 
 
+def youtube_catch_up(pid):
+    """A copy made before its ready project grew (12 Dec 2026, the user's word: a copy has everything its firmware
+    offers — a copy made with 3.2 had no Timer): the ready project's screens the copy has never seen are added, with the
+    cards and buttons that open them on the copy's own screens. "ytseen" — the ready screens the copy has had, so one
+    the user removed is not brought back (an older copy without it: what it has now). The caller holds project_lock;
+    -> True if the copy changed."""
+    copy = read_project(pid)
+    src = (copy or {}).get("from") or ""
+    if not src.startswith("youtube/"):
+        return False
+    try:
+        with open(youtube_file(src[8:], "project.json"), encoding="utf-8") as f:
+            ready = json.load(f)
+    except (OSError, ValueError):
+        return False
+    have = {s["id"]: s for s in copy["screens"]}
+    seen = set(copy.get("ytseen") or have)
+    new = [s for s in ready["screens"] if s["id"] not in seen and s["id"] not in have]
+    for s in new:  # (the screen as the ready project has it)
+        copy["screens"].append(json.loads(json.dumps(s)))
+        have[s["id"]] = copy["screens"][-1]
+    added = {s["id"] for s in new}
+    for rs in ready["screens"]:  # (what opens a new screen, on a screen the copy had: its card, after the one before it)
+        cs = have.get(rs["id"])
+        if not cs or rs["id"] in added:
+            continue
+        for i, l in enumerate(rs["layers"]):
+            to = (l.get("tap") or {}).get("to")
+            if to not in added or any((q.get("tap") or {}).get("to") == to for q in cs["layers"]):
+                continue
+            layer = json.loads(json.dumps(l))
+            ids = {q["id"] for q in cs["layers"]}
+            if layer["id"] in ids:
+                n = 2
+                while f"{layer['type']}{n}" in ids:
+                    n += 1
+                layer["id"] = f"{layer['type']}{n}"
+            prev = [q["id"] for q in rs["layers"][:i]]
+            at = max((k + 1 for k, q in enumerate(cs["layers"]) if q["id"] in prev), default=None)
+            if at is None:  # (after its kind's last one — a card after the cards — else where the ready one has it)
+                at = max((k + 1 for k, q in enumerate(cs["layers"]) if q["type"] == layer["type"]), default=min(i, len(cs["layers"])))
+            cs["layers"].insert(at, layer)
+    known = [s["id"] for s in ready["screens"]]
+    if not new and set(known) <= set(copy.get("ytseen") or []):
+        return False
+    copy["ytseen"] = sorted(seen | set(known))
+    if new:
+        copy["rev"] = copy.get("rev", 0) + 1
+    write_project(pid, copy)
+    return bool(new)
+
+
 def youtube_use(yid):
     """The user's own copy of a ready project -> (its id, made now): the copy made before if there is one (the last
     edited), else a new project under the card's title, with the card's picture until the page makes its own."""
@@ -4472,6 +4524,7 @@ def youtube_use(yid):
         have = list_projects()
         for p in have:  # (the last edited first)
             if (read_project(p["id"]) or {}).get("from") == src:
+                youtube_catch_up(p["id"])
                 return p["id"], False
         names, ids = {p["name"] for p in have}, {p["id"] for p in have}
         name, n = title, 2
@@ -4481,7 +4534,7 @@ def youtube_use(yid):
         pid, n = base, 2
         while pid in ids or os.path.exists(project_path(pid)):
             pid, n = f"{base}-{n}", n + 1
-        write_project(pid, {**project, "name": name, "rev": 0, "from": src})
+        write_project(pid, {**project, "name": name, "rev": 0, "from": src, "ytseen": [s["id"] for s in project["screens"]]})
         if os.path.exists(youtube_file(yid, "screen.png")):
             shutil.copyfile(youtube_file(yid, "screen.png"), project_path(pid, ".png"))
         return pid, True
@@ -4538,6 +4591,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         return self.send(404, {"error": "no picture"})
                     with open(project_path(pid, ".png"), "rb") as f:
                         return self.send(200, f.read(), "image/png")
+                if url.path == "/api/project":  # (a YouTube copy: what its ready project has grown since — youtube_catch_up)
+                    with project_lock:
+                        youtube_catch_up(pid)
                 data = read_project(pid)
             except ValueError:
                 data = None

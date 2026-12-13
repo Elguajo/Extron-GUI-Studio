@@ -1,15 +1,9 @@
-# Contributing
+# Contributing to Extron GUI Studio
 
-Thank you for wanting to help! PopkaStudio is under the [MIT license](LICENSE): by sending a pull request you agree
-that your code is published under it too.
+Start with the [adaptation plan](docs/EXTRON_ADAPTATION_PLAN.md) for the current target panel and the order of implementation.
 
-- **Bugs and ideas** — open an [issue](https://github.com/PopaSpinka/PopkaStudio/issues): what you did, what you
-  expected, what happened; a screenshot or the Load log helps a lot.
-- **Pull requests** — welcome. Say what yours does and how you tested it: on which board, in the editor's preview, on
-  the device itself, and what you couldn't try. If something changes for the boards that are already here, say that
-  too.
-- **Your board** — welcome as a pull request: its Halo port in `lib/Halo/src/ports/<board>/` and its passport in
-  `boards/<board>/board.json`. Or open an issue with its name and a link, or write to lastmail.sk@gmail.com.
-- **Not tested by me.** I may merge a pull request without trying it on real hardware — often I don't have that
-  board. Such boards are listed in the README as **community boards**: tested by the people who added them, not by
-  me. Questions about one go to its pull request or an issue, and a fix from anyone who has the board is welcome.
+- **Issues** can describe a feature or a problem in [Extron GUI Studio Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues). For a problem, include the steps, expected behavior, and actual result. A screenshot or a minimal example helps identify the affected control.
+- **Pull requests** should explain the behavior change and how it was verified. For editor changes, include the browser and the workflows you exercised. For export changes, include the panel profile, exporter version, and the results you observed in the independent verifier, GUI Designer, Global Configurator, or on a physical panel.
+- **Upstream reports** about the original ESP32 boards, watch apps, and firmware belong in [PopkaStudio Issues](https://github.com/PopaSpinka/PopkaStudio/issues).
+
+Contributions use the project's [MIT license](LICENSE). See the [upstream attribution](docs/UPSTREAM_ATTRIBUTION.md) when adapting inherited code or assets.

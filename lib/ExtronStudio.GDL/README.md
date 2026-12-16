@@ -1,0 +1,57 @@
+# ExtronStudio.GDL
+
+Независимая библиотека чтения и записи проектов Extron GUI Designer 1.28.0.7 (`.gdl`) на C#/.NET 10. Исследование 01-004, [документация](../../docs/research/gdl/README.ru.md).
+
+Не использует GUI Designer, DLL Extron, BinaryFormatter, доноры и внешние процессы. Зависимости — только базовая библиотека .NET. К основному редактору не подключена: это отдельное решение после приёмки.
+
+## Состояние
+
+| Часть | Готово | Проверка |
+| --- | --- | --- |
+| `Container` — KP, DEFLATE, CRC-32, запись TGZ4 | Да | Побайтовый round-trip всех образцов, тесты повреждений |
+| `Nrbf` — модель записей, reader, writer | Да | Побайтовый round-trip, оракул `System.Formats.Nrbf`, мутации |
+| `GdlFile` — открыть, изменить граф, сохранить | Да, на уровне графа | Переименованная копия Full-Test-Project: GUI Designer — Verify 0/0, Save, Reopen (E-014) |
+| `Generation` — схема типов, `GraphBuilder`, `HomeGenerator` | Только Home (1025M: shape, label, button, slider) | Тот же ProjectGCP, что у прототипа; GUI Designer — Open, Verify 0/0, Save, Reopen (E-014) |
+| Модель проекта (страницы, контролы, ресурсы) как типы C# | Нет | — |
+| Другие раскладки, popup, несколько страниц, профиль 300M | Нет | — |
+
+Формат описан в [GDL_FORMAT.ru.md](../../docs/research/gdl/GDL_FORMAT.ru.md), доказательства — E-013, E-014 в [журнале](../../docs/research/gdl/EXPERIMENTS.ru.md).
+
+Схема `Schema/gui-designer-1.28.0.7.types.json` — копия `tools/gdl_lab/types.json`: имена классов, членов и их типы, без данных проекта. Генератор пишет константный `idField`, поэтому GUI Designer не откроет два сгенерированных проекта одновременно (E-014).
+
+## Сборка и тесты
+
+```powershell
+$dotnet = "D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe"
+& $dotnet test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release
+```
+
+Тесты образцов берут файлы из `.research/gdl/samples` (вне Git) или из `GDL_SAMPLES`. Без образцов они печатают «NOT CHECKED», а при `GDL_REQUIRE_SAMPLES=1` падают. Тесты оракула компилируются, только если найдена `System.Formats.Nrbf.dll` (путь в свойстве `NrbfOracle` проекта тестов); в саму библиотеку оракул не входит.
+
+## CLI
+
+```powershell
+& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll inspect <file.gdl>
+& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll roundtrip <file.gdl>...
+```
+
+```powershell
+& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll create-home studio/extron/home.json <out.gdl>
+& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll rename <in.gdl> <out.gdl> "<новое имя>"
+```
+
+`inspect` показывает записи контейнера с SHA-256, библиотеки, статистику записей NRBF, страницы, popup и их контролы. `roundtrip` читает и записывает в памяти и возвращает 1, если хоть один файл отличается. `create-home` и `rename` не перезаписывают существующий файл; `rename` удаляет устаревшую сборку `.tgz4`.
+
+## Примеры
+
+```csharp
+var bytes = HomeGenerator.CreateFile(HomeSpec.Load("studio/extron/home.json"));
+```
+
+```csharp
+var gdl = GdlFile.Open("copy.gdl");
+var name = (NrbfString)gdl.Project.Resolve(gdl.Project.Root["nameField"]);
+name.Value = "Комната А";
+gdl.DropBuild();                 // сборка .tgz4 больше не соответствует проекту
+gdl.Save("copy-renamed.gdl");    // временный файл, проверка, затем перенос; существующий файл не перезаписывается
+```

@@ -13,7 +13,7 @@
 | REQUIRED_FIELDS.ru.md | Обязательность полей PBProject и связанных объектов | После фазы 3 |
 | RESOURCE_SYSTEM.ru.md | Ресурсы: обязательные, заменяемые, исключаемые | После фазы 4 |
 | OBJECT_MODEL.ru.md | Схема контролов, дублирующиеся поля, значения по умолчанию | После фазы 5 |
-| GDL_FORMAT.ru.md | KP-контейнер и NRBF в объёме GDL | При переносе в C# |
+| [GDL_FORMAT.ru.md](GDL_FORMAT.ru.md) | KP-контейнер и NRBF в объёме GDL | Готов (E-003, E-013) |
 
 Отдельные файлы создаются только когда в них есть проверенные данные.
 
@@ -30,30 +30,32 @@
 
 | Уровень | Статус | Доказательство |
 | --- | --- | --- |
-| A. Контейнер | PARTIAL | Python: чтение и запись совпадают с форматом GUI Designer (E-003). Повреждения и C# не проверены |
-| B. NRBF | PARTIAL | Python: побайтовый round-trip 8 образцов (E-002), новый граф читает Extron.Cli (E-003). C# нет |
-| C. Минимальный GDL | **PASS** | Home из JSON без доноров и DLL Extron: открытие, страница, Save, повторное открытие (E-005, E-006). Генератор пока прототип Python |
-| D. Home | **PASS** | 1025M 1280×800, Card, Title, Mute 8101 (3 состояния), Volume 8102 — нативные и редактируемые, параметры совпадают с `home.json`; итоговый генератор прошёл Verify 0/0 (E-009, E-012) |
+| A. Контейнер | **PASS** | C#: чтение и запись KP побайтово на всех образцах, включая собранные с TGZ4; CRC, заголовки, 8 видов повреждений — тесты (E-013) |
+| B. NRBF | **PASS** | C#: граф всех образцов, побайтовый round-trip, оракул System.Formats.Nrbf согласен (E-013); создание объектов, ссылок, массивов, `List<T>` и целого проекта, оракул декодирует результат (E-014) |
+| C. Минимальный GDL | **PASS** | Home из JSON без доноров и DLL Extron: открытие, страница, Save, повторное открытие (E-005, E-006); то же для генератора C# (E-014) |
+| D. Home | **PASS** | 1025M 1280×800, Card, Title, Mute 8101 (3 состояния), Volume 8102 — нативные и редактируемые, параметры совпадают с `home.json`; итоговый генератор прошёл Verify 0/0 (E-009, E-012); генератор C# пишет тот же граф и прошёл Open → Verify 0/0 → Save → Reopen (E-014) |
 | E. Оригинальный редактор | PASS (Home) | Open, Edit, Save, Reopen, Verify 0/0, Save and Build, Reopen (E-006). Другие проекты не проверены |
 | F. Независимость | NOT TESTED | — |
-| G. Совместимость | PARTIAL | Кириллица и Unicode в проекте, странице, текстах — PASS (E-010). Остальное не проверено |
+| G. Совместимость | PARTIAL | Кириллица и Unicode в проекте, странице, текстах — PASS (E-010). Правка существующего проекта (Full-Test-Project, 300M) библиотекой C# — Verify 0/0, Save, Reopen (E-014). Несколько страниц и Popup в генераторе, второй профиль — не проверены |
 
 Статус меняется только со ссылкой на эксперимент.
 
 ## Точка продолжения
 
-**16.12.2026 · уровни C, D, E на Home пройдены.** Итоговый генератор (`synthetic.py`) даёт `Home-final.gdl`, SHA-256 `EF24ABCA…`. Файл проходит Open → Verify 0/0 → Save → Reopen (E-012). `*` сразу после открытия ожидаем: GUI Designer встраивает системные шрифты Arial (E-008).
+**16.12.2026 · фаза 6 выполнена для Home.** `lib/ExtronStudio.GDL` читает и пишет все образцы побайтово (E-013), генерирует Home из `home.json` тем же графом, что прототип, и GUI Designer принимает результат: Open → Verify 0/0 → Save → Reopen. Правка существующего проекта библиотекой (переименование Full-Test-Project) проходит тот же цикл (E-014). `*` после открытия — GUI Designer добавляет шрифтовые ресурсы, и для исходных проектов тоже (E-008, E-014).
 
-Открытие: `Start-Process "GUI Designer.exe" -ArgumentList '"<путь>"'` (одноэкземплярное приложение). Заголовок окна (`Get-Process "GUI Designer"`.MainWindowTitle) показывает активный файл и `*` без кликов. Для меню и правок нужен полный контроль экрана. Варианты для экспериментов — `tools/gdl_lab/variants.py`.
+Сборка и тесты: `D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release`. CLI: `gdl.dll inspect|roundtrip|create-home|rename` (подробно — [lib/ExtronStudio.GDL/README.md](../../../lib/ExtronStudio.GDL/README.md)).
 
-Следующий шаг — фаза 6: `lib/ExtronStudio.GDL` с Container и Nrbf на C#, round-trip 8 образцов и чтение собранных файлов. Затем перенос генератора Home и проверка в GUI Designer.
+Открытие: `Start-Process "GUI Designer.exe" -ArgumentList '"<путь>"'` (одноэкземплярное приложение). Заголовок окна (`Get-Process "GUI Designer"`.MainWindowTitle) показывает активный файл и `*` без кликов. Для меню и правок нужен полный контроль экрана. Два проекта с одинаковым `idField` одновременно не открываются — закрывайте предыдущую копию (Ctrl+W).
+
+Следующий шаг — фаза 3: минимальные поля PBProject на копии Home-cs, начиная с `idField` (константный GUID мешает открыть два сгенерированных проекта сразу). Затем уровень F: пользователь включает Windows Sandbox (права администратора), после чего генератор собирается и запускается в песочнице.
 
 ## Где что лежит
 
 | Что | Путь |
 | --- | --- |
 | Образцы и прогоны (вне Git) | `.research/gdl/samples/`, `.research/gdl/runs/<дата>-E-NNN/` |
-| Будущая библиотека | `lib/ExtronStudio.GDL/` |
+| Библиотека C# | [lib/ExtronStudio.GDL](../../../lib/ExtronStudio.GDL/) — `src` (Container, Nrbf, GdlFile), `tests`, `tools` (CLI `gdl`) |
 | Прототип Python | [tools/gdl_lab](../../../tools/gdl_lab/) — `gdl.py`, `synthetic.py`, `signatures.py`, `types.json` |
 | Вход Home | [studio/extron/home.json](../../../studio/extron/home.json) |
 | Генерация | `python tools/gdl_lab/synthetic.py studio/extron/home.json <новый-путь.gdl>` (файл назначения не должен существовать) |

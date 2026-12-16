@@ -17,6 +17,8 @@
 | donors/tlp-pro-300m-portrait.gdl | 1567331 | `10D9BAA98CA65BEBBDE0DF6F5ACA970CF2FBBBEA0003E5350A2FCA498B59D636` | `A3338CA27CAE0F7D58BDA0F4F4A3C01F402C99468B6FED37D15685BCD31AFDB1` | Донор экспортёра, только эталон |
 | Home.prev-synthetic.gdl | 6090 | `A1D559CCF8D00014FA3317E896D420ED3BF197F4CDE6EBA54AAEA8538BA805C2` | `A40A88850E8443D524907ABF197158DF49BD697944DFFD8D3E1D48AF58A5E317` | Прежний синтетический Home, %TEMP%/GDL-01004-67ed2e |
 
+Добавлен 16.12.2026 (E-013): `Home-built.gdl` — копия `runs/2026-12-16-E-006/Home-built.gdl`, собранный GUI Designer файл с двумя KP-записями (`ProjectGCP` + `home-gd-saved.tgz4`), 1666394 байта, SHA-256 `05503F46379C34FCAF1A144ECB00856EB79A1AF16CF1491C787D6B0D343E67D4`, ProjectGCP `402E0D631A530D26AC582D4B545421943847000A6E37FAACB6401B5B89E1C549`.
+
 Дубликаты по SHA-256 (хранятся под своими именами для прослеживаемости): `A.01-003.gdl` и `Room-A.gui-designer-01-001.gdl` = Room-A; `B.01-003.gdl` = Room-B; `Logic-Base.gdl` и `Logic-Hints.gdl` = SharedPopup.
 
 **Важно.** Копия Room-A из каталога `gui-designer-01-001` побайтово равна исходной Room-A, то есть GUI Designer её не сохранял. Room-A/B и SharedPopup созданы экспортёром из донора и **не являются файлами, сохранёнными GUI Designer**. Единственный образец, точно записанный самим GUI Designer, — Full-Test-Project.
@@ -30,18 +32,19 @@
 | A3 сравнение с Room-A | **Выполнено**, различия ниже | E-003 |
 | A4 контейнер | **Совпадает** с Full-Test-Project и Room-A: version 20/20, flags 0, DOS-дата 0x2821 (2000-01-01 00:00), одинаковое extra-поле `NU…NUCX` + UTF-16 имя. P7 снята | E-003 |
 | A5 детерминизм | **Подтверждено.** Два прогона дают один SHA-256, равный прежнему `A1D559CC…` | E-003 |
-| A6 повреждения | Не проверено | — |
+| A6 повреждения | **Проверено в C#**: сигнатура, CRC, размер, шифрование, ZIP64, усечение, мусор перед каталогом, расхождение заголовков; NRBF — усечение на каждом смещении, мусор после MessageEnd, лимиты, 4500 случайных мутаций | E-013 |
 | P4 порядок записей | **Подтверждено расхождение.** У эталонов: 3 записи библиотек, затем корень PBProject (индекс 3). У синтетики корень — последняя запись (индекс 142). Значимость **опровергнута**: GUI Designer открывает такой граф | E-002, E-005 |
 | P5 отрицательные ID | **Подтверждено.** В эталонах value types (Color, enum-обёртки) имеют отрицательные ID, как в синтетике | E-002 |
-| P1 только однозаписный контейнер | **Подтверждено.** `payload()` отклоняет собранный файл | E-006 |
+| P1 только однозаписный контейнер | **Подтверждено** в прототипе; в C# снято — собранные файлы читаются и пишутся побайтово | E-006, E-013 |
 | P11 пустые ссылки на ресурсы | Частично: пустое имя бегунка ломает отрисовку, `Slider Thumb` исправляет | E-007 |
 | P12 Offline, preview, skin | Не обязательны для открытия, сохранения, Verify и Build | E-006 |
 | P2, P3, P6, P8–P10, P13 | Открыто | — |
 
 ## Очередь
 
-1. Фаза 6 · ExtronStudio.GDL: Container и Nrbf на C#, round-trip 8 образцов, поддержка собранных файлов (TGZ4).
-2. Фаза 3 · Минимальные поля PBProject (top-down на копии Home-final).
+1. Фаза 3 · Минимальные поля PBProject (top-down на копии Home-cs), в первую очередь `idField`: GUI Designer не открывает второй проект с тем же ID (E-014), а генератор пишет константный GUID.
+2. Уровень F · Windows Sandbox: нужен включённый компонент (действие пользователя).
+3. Фаза 3 · Минимальные поля PBProject (top-down на копии Home-final).
 3. Уровень G · несколько страниц, Popup, Image, второй профиль (300M).
 
 ## Эксперименты
@@ -157,3 +160,35 @@
 - Выход: `runs/2026-12-16-E-012/Home-final.gdl`, 6132 байта, SHA-256 `EF24ABCA81A9BEE07FAE8153F565AF4C014BAB34F257CEB86C85F0129779FFA0`, два прогона совпадают. Extron.Cli list-controls — код 0.
 - GUI Designer: открыт (`*` из-за шрифтов, Image Key Color «Transparent (0%)»), Verify 0/0 (`verify-0-errors.jpg`), Save As `Home-final-saved.gdl` (`0CA66208…`), повторное открытие без `*` (`reopen-saved.jpg`).
 - Вывод: Факт. **Уровень D — PASS** для Home на 1025M.
+
+### E-013 · ExtronStudio.GDL: контейнер и NRBF на C# · 2026-12-16
+- Вопрос: читает ли и пишет ли собственная библиотека C# все образцы побайтово, включая собранные файлы, и отвергает ли повреждённые входы без сбоев?
+- Код: `lib/ExtronStudio.GDL` — `Container/KpArchive` (KP-записи, DEFLATE, CRC32, поле `NU…NUCX`, сохранение неизменённых записей как есть), `Nrbf/NrbfReader|Writer|Document` (все записи MS-NRBF, кроме MethodCall/Return; примитивные массивы хранятся сырыми байтами; лимиты глубины, числа записей, длин), `GdlFile` (корень PBProject, библиотека `GUI Designer, Version=1.28.0.7`, `DropBuild`, сохранение через временный файл с проверкой). Зависимости — только BCL; BinaryFormatter, DLL Extron и внешние процессы не используются.
+- Оракул: `System.Formats.Nrbf` (Microsoft, MIT) подключается **только в тесты**, если найден `figma-extron-exporter/src/cli/bin/Release/net10.0/System.Formats.Nrbf.dll` (иначе тесты оракула не компилируются; NuGet-кэш офлайн его не содержит).
+- Воспроизведение (.NET SDK 10.0.402):
+  ```
+  D=D:/DEV/figma-extron-exporter/.tools/dotnet/dotnet.exe
+  $D test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release
+  $D lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll roundtrip .research/gdl/samples/*.gdl .research/gdl/samples/donors/*.gdl
+  $D lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll inspect <file.gdl>
+  ```
+  Образцы ищутся в `.research/gdl/samples` или по `GDL_SAMPLES`; без них тесты образцов пишут «NOT CHECKED», с `GDL_REQUIRE_SAMPLES=1` — падают.
+- Первая попытка: все тесты образцов упали с «no KP end-of-directory record». Причина — константы сигнатур записаны как `0x04034B4B` («KK»), правильно `0x0403504B` («KP» = 4B 50). Тест `CreatedContainerReadsBack…` поймал это на синтетике тоже (ожидалось `4B 50 03 04`).
+- Результат: 32 из 32 тестов. Побайтовый round-trip файла и ProjectGCP — 14 файлов в `samples/` (включая собранный `Home-built.gdl` с TGZ4) и 6 файлов из `runs/E-010`, `runs/E-012` (собранный `Home-ru-saved.gdl`, синтетика `Home-final.gdl`, сохранённый GUI Designer `Home-final-saved.gdl`), `gdl roundtrip` — код 0. Оракул на каждом образце: число объектов (наше + 3 библиотеки), число экземпляров каждого типа класса (50–67 типов) и множество строк совпадают; оракул декодирует и граф, созданный нашим writer с нуля (Class/SystemClass/ClassWithId, ссылки, null-серии, массивы, Char, DateTime, кириллица). Изменённый Room-A (имя проекта «Комната А») перепаковывается и читается обратно. Из 1500 мутаций реального ProjectGCP 387 читаются как допустимый граф, остальные дают `GdlFormatException`; иных исключений нет. `inspect` показывает страницы и контролы (Full-Test-Project: Main 12, Recording Controls 11 …; Home-ru-saved: «Главная», 4 контрола).
+- Вывод: Факт. **Уровень A — PASS.** Уровень B — чтение, round-trip и независимое декодирование выполнены; создание коллекций (`List<T>`) и проектов в C# ещё нет, оно придёт с переносом генератора.
+- Не проверено: файл, **изменённый** библиотекой C#, в GUI Designer (сравнение только собственным reader и оракулом — по правилу задания этого недостаточно).
+- Уверенность: высокая для формата; совместимость правок — не доказана.
+
+### E-014 · Генератор Home на C# и правка существующего проекта · 2026-12-16
+- Вопрос: (1) пишет ли C#-генератор тот же граф, что прототип, и принимает ли GUI Designer его файл со сжатием .NET? (2) принимает ли GUI Designer существующий проект, **изменённый** библиотекой C#?
+- Код: `Generation/GdlSchema` (встроенная схема `types.json` — имена классов и членов, без данных проекта), `GraphBuilder` (объекты, `List<T>` с массивом, inline value types, обёртки enum), `HomeSpec` + `HomeGenerator` (перенос `synthetic.py` в том же порядке создания объектов). CLI: `gdl create-home <home.json> <out.gdl>`, `gdl rename <in> <out> <имя>`.
+- Сравнение с прототипом: из `studio/extron/home.json` ProjectGCP C# = прототипу байт в байт — 37273 байта, `5A5F756CF5F18310F4B378D7A7DDA3DE15217B331D310F5E7CA93A633DB7F984` (как в `Home-final.gdl`, E-012). Кириллический `runs/…E-010/home-ru.json` — тоже равен текущему `synthetic.py` (`98DBF8DB…`; старый `Home-ru.gdl` из E-010 отличается, он собран до правок E-008/E-011). Файл отличается только DEFLATE: `Home-cs.gdl` 6171 байт (`AB225CDC…`) против 6132 у zlib.
+- Тесты: 39/39 (добавлены 7 тестов генератора: эталонный SHA, детерминизм, ID 8101/8102 и четыре копии геометрии, кириллица, отказ для не-Home раскладок, неверного цвета, неполных состояний, неизвестных полей и типов; оракул декодирует проект).
+- GUI Designer, Home (`runs/2026-12-16-E-014`): `Home-cs.gdl` открыт со `*` (шрифты Arial, как в E-008), Card, Title, Mute, Volume с бегунком отрисованы (`home-cs-open.jpg`). Verify — **0 ошибок, 0 предупреждений** (`home-cs-verify-0-errors.jpg`). Save As → `Home-cs-saved.gdl` (1135681 байт, `7B2C1462…`), повторное открытие без `*` (`home-cs-reopened.jpg`). Сохранённый GUI Designer файл библиотека читает и пишет побайтово, `inspect` — страница Home, 4 контрола.
+- GUI Designer, правка: `gdl rename` копии Full-Test-Project (единственный образец, сохранённый GUI Designer; 300M, 13 страниц и 6 popup, изображения, шрифт Open Sans) → «Тест C# — переименован», `Full-Test-renamed-cs.gdl` (`4C0BA383…`). Открыт: имя, страницы, изображения и шрифты на месте; `*` из-за «Add PBFontResource» (`renamed-undo-font.jpg`). Контроль — неизменённая копия `Full-Test-control.gdl` (`BA092E45…`) открывается **так же со `*`**, значит причина не в правке. Verify — **0/0** (`renamed-verify-0-errors.jpg`). Save As → `Full-Test-renamed-saved.gdl` (`FC76B85A…`), повторное открытие без `*`, имя сохранено (`renamed-reopened.jpg`).
+- Попутно: пока открыт `Full-Test-renamed-cs.gdl`, GUI Designer **молча не открывает** `Full-Test-control.gdl` (тот же `idField`); после закрытия первого открывает. Гипотеза: проекты различаются по `idField`. Следствие для генератора: константный GUID (P-гипотеза аудита) не даст открыть два сгенерированных проекта одновременно.
+- Исправлено попутно: `gdl inspect` искал popup в `popupsField` и контролы popup в `PBControlContainer+controlsField`; верные имена — `popupPagesField` и `PBPage+controlsField`.
+- Сбой процедуры: в первом Save As тройной клик не выделил имя, файл сохранён как `Home-cs.gdlHome-cs-saved.gdl`, затем переименован в `Home-cs-saved.gdl` (SHA не менялся). Во втором Save As использован Ctrl+A.
+- Вывод: Факт. Генератор C# воспроизводит проверенный граф; GUI Designer принимает файлы со сжатием .NET; правка существующего проекта библиотекой C# проходит Open → Verify 0/0 → Save → Reopen. **Уровень B — PASS.** Уровни C и D теперь подтверждены генератором C#.
+- Не проверено: Save and Build для `Home-cs` (для того же графа пройден в E-006); правки, отличные от имени проекта.
+- Уверенность: высокая.

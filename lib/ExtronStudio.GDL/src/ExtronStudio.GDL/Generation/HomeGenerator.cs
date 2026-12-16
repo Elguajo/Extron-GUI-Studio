@@ -1,0 +1,236 @@
+using System.Globalization;
+using ExtronStudio.Gdl.Container;
+using ExtronStudio.Gdl.Nrbf;
+
+namespace ExtronStudio.Gdl.Generation;
+
+/// <summary>
+/// Creates the Home project (TLP Pro 1025M, one page: shape, label, button, slider) from a <see cref="HomeSpec"/>,
+/// without donors, templates or Extron assemblies. Port of tools/gdl_lab/synthetic.py: for the same input it writes
+/// the same ProjectGCP bytes, so the GUI Designer results of E-005…E-012 apply.
+/// Scope: only the Home layout (profile tlp-pro-1025m, layers shape, label, button, slider in this order).
+/// </summary>
+public sealed class HomeGenerator
+{
+    /// <summary>KnownColor values used by GUI Designer (System.Drawing.KnownColor).</summary>
+    public const int Transparent = 27, Black = 35, White = 164;
+
+    /// <summary>Observed defaults kept from the prototype (E-003, E-012). GUI Designer replaces id and dates on Save.</summary>
+    public const string ProjectGuid = "60d08119-984b-4bf7-b137-ef7b1497f261";
+    public const long CreationTicks = 639014400000000000;
+
+    readonly GraphBuilder g;
+
+    HomeGenerator(GdlSchema? schema) => g = new GraphBuilder(schema);
+
+    /// <summary>The NRBF graph of the project.</summary>
+    public static NrbfDocument CreateDocument(HomeSpec spec, GdlSchema? schema = null) => new HomeGenerator(schema).Home(spec);
+
+    /// <summary>The ProjectGCP payload.</summary>
+    public static byte[] CreatePayload(HomeSpec spec, GdlSchema? schema = null)
+    {
+        var payload = NrbfWriter.Write(CreateDocument(spec, schema));
+        NrbfReader.Read(payload); // the result must read back under the same checks as foreign files
+        return payload;
+    }
+
+    /// <summary>A complete .gdl file (one KP entry ProjectGCP, as GUI Designer writes an unbuilt project).</summary>
+    public static byte[] CreateFile(HomeSpec spec, GdlSchema? schema = null) =>
+        KpArchive.CreateProject(CreatePayload(spec, schema)).ToBytes();
+
+    NrbfReference Color(object? color)
+    {
+        int known = color is int k ? k : 0;
+        long value = 0;
+        if (known == 0 && color is string { Length: > 0 } hex)
+        {
+            if (hex.Length != 7 || hex[0] != '#' || !int.TryParse(hex.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var rgb))
+                throw new FormatException($"color must be #RRGGBB: {hex}");
+            value = 0xFF000000L | (uint)rgb;
+        }
+        return g.Obj("PBColor",
+            ("valueField", g.Inline("Color", ("value", value), ("knownColor", known), ("state", known != 0 ? 1 : 2))),
+            ("paletteIndexField", -1), ("projectIDField", ""));
+    }
+
+    NrbfReference Resource(string kind, string name = "") => g.Obj("PBResourceReference" + kind,
+        ("PBResourceReference+resourceTypeField", kind switch { "Font" => 7, "Border" => 6, "Image" => 2, _ => throw new ArgumentException(kind) }),
+        ("PBResourceReference+resourceNameField", name), ("PBObject+typeField", 21));
+
+    NrbfReference Font(double size)
+    {
+        var style = g.Obj("PBFontStyle");
+        var reference = Resource("Font", "Arial Regular Bold Italic"); // E-011: named as GUI Designer writes it
+        return g.Obj("PBFont", ("PBObject+typeField", 22), ("nameField", "Arial"), ("pointSizeField", size),
+            ("styleField", style), ("fontResourceReferenceField", reference));
+    }
+
+    NrbfReference KeyColor() => g.Obj("PBKeyColor", ("colorField", Color(Transparent))); // E-011
+
+    /// <summary>Text and fill members shared by states and controls, created in the prototype's order.</summary>
+    List<(string Member, object? Value)> Style(string text, object? fg, object? bg, double size, int alignment, string border = "", object? fill = null)
+    {
+        var font = Font(size);
+        var textColor = Color(fg);
+        var background = Color(bg);
+        var borderRef = Resource("Border", border);
+        var borderColor = Color(null);
+        var borderFill = Color(fill ?? "");
+        var backgroundKey = KeyColor();
+        var buttonKey = KeyColor();
+        return
+        [
+            ("textField", text), ("fontField", font), ("textAlignmentField", alignment), ("textColorField", textColor),
+            ("backgroundFillColorField", background), ("borderField", borderRef), ("borderColorField", borderColor),
+            ("borderFillColorField", borderFill), ("backgroundImageAlignmentField", 3), ("buttonImageAlignmentField", 3),
+            ("backgroundImageLayoutField", 3), ("backgroundImageKeyColorField", backgroundKey), ("buttonImageKeyColorField", buttonKey),
+        ];
+    }
+
+    sealed record ControlInput(string Kind, string Key, string Name, int ObjectId, int? ControlId, int[] Rect, int? Z,
+        string? Text = null, string? TextColor = null, string? Background = null, string? FillColor = null,
+        double? FontSize = null, IReadOnlyDictionary<string, StateSpec>? States = null, double? Min = null, double? Max = null,
+        NativeSpec? Native = null);
+
+    NrbfReference Control(ControlInput x, List<NrbfRecord> resources, List<NrbfRecord>? children = null)
+    {
+        var (className, type, defaultZ) = x.Kind switch
+        {
+            "shape" => ("PBShape", 13, 0),
+            "label" => ("PBLabel", 11, 8),
+            "button" => ("PBButton", 7, 10),
+            "slider" => ("PBSlider", 27, 9),
+            "page" => ("PBPage", 4, -1),
+            _ => throw new ArgumentException($"unsupported control kind {x.Kind}"),
+        };
+        if (x.Rect.Length != 4) throw new ArgumentException($"{x.Name}: rect must have 4 numbers");
+        var v = new Dictionary<string, object?>(StringComparer.Ordinal)
+        {
+            ["PBObject+typeField"] = type,
+            ["PBControlBase+nameField"] = x.Name,
+            ["PBControlBase+idField"] = x.ObjectId,
+            ["PBControlBase+commentsField"] = "exui-key=" + x.Key,
+            ["PBControlBase+mCreationFlags"] = children is { Count: > 0 } ? 2097154 : 2,
+            ["PBControl+<TLPImageID>k__BackingField"] = -1,
+            ["PBControl+dynamicTextField"] = true,
+            ["PBControl+zOrderField"] = x.Z ?? defaultZ, // E-008: index in the page list, as GUI Designer writes
+        };
+        // GUI Designer keeps the geometry in four inherited copies and writes all of them (E-009).
+        foreach (var prefix in new[] { "", "PBControl+", "PBControlBase+", "PBDrawObject+" })
+        {
+            v[prefix + "leftField"] = x.Rect[0];
+            v[prefix + "topField"] = x.Rect[1];
+            v[prefix + "widthField"] = x.Rect[2];
+            v[prefix + "heightField"] = x.Rect[3];
+            if (prefix != "PBDrawObject+") v[prefix + "userIdField"] = x.ControlId ?? 0;
+        }
+        var states = new List<NrbfRecord>();
+        double size = x.FontSize ?? 14.25;
+        var native = x.Native ?? new NativeSpec();
+        if (x.Kind == "button")
+        {
+            var keys = new[] { "normal", "feedback", "pressed" };
+            for (int i = 0; i < keys.Length; i++)
+            {
+                if (x.States is null || !x.States.TryGetValue(keys[i], out var s))
+                    throw new ArgumentException($"{x.Name}: state {keys[i]} is missing");
+                var stateValues = new List<(string, object?)>
+                {
+                    ("PBObject+typeField", 19), ("<TLPImageID>k__BackingField", -1), ("<TLPPressFeedbackStateID>k__BackingField", -1),
+                    ("nameField", s.Name), ("idField", i), ("indexField", i),
+                };
+                stateValues.AddRange(Style(s.Text, s.TextColor, Transparent, size, 3, fill: s.Fill));
+                states.Add(g.Obj("PBState", [.. stateValues]));
+            }
+            v["<TLPPressFeedbackStateID>k__BackingField"] = 2;
+        }
+        else
+        {
+            string border = "";
+            if (x.Kind is "shape" or "slider")
+            {
+                border = "exui-border-" + x.Key;
+                var data = g.Obj("PBBorderInfo", ("typeField", 1),
+                    ("cornerRadiusField", native.Radius ?? throw new ArgumentException($"{x.Name}: native.radius is missing")),
+                    ("lightAngleField", 362), ("lightBrightnessField", 1.75));
+                resources.Add(g.Obj("PBBorderResource", ("PBResource+nameField", border), ("PBResource+languageField", "en-US"),
+                    ("PBResource+dataField", data), ("PBResource+typeField", 6), ("PBResource+sizeField", 474)));
+            }
+            object? fg = x.TextColor ?? (object)(x.Kind == "slider" ? White : Black);
+            object? bg = x.Background ?? (x.Kind == "label" ? (object)Transparent : "");
+            object? fill = native.TrackColor ?? x.FillColor ?? (object)Transparent;
+            var style = Style(x.Text ?? "", fg, bg, size, x.Kind == "label" ? 4 : 3, border, fill);
+            if (x.Kind == "label")
+            {
+                int at = style.FindIndex(p => p.Member == "borderColorField");
+                style[at] = ("borderColorField", Color(Transparent));
+            }
+            if (x.Kind == "shape") v["PBControl+dynamicTextField"] = false;
+            foreach (var (member, value) in style) v["PBControl+" + member] = value;
+        }
+        if (x.Kind == "slider")
+        {
+            v["minValueField"] = x.Min ?? 0;
+            v["maxValueField"] = x.Max ?? throw new ArgumentException($"{x.Name}: max is missing");
+            v["sliderTrackWidth"] = native.TrackWidth ?? 0;
+            v["sliderFillColorField"] = Color(x.FillColor ?? throw new ArgumentException($"{x.Name}: fillColor is missing"));
+            v["sliderThumbWidth"] = native.ThumbWidth ?? 0;
+            v["sliderThumbColorField"] = Color(native.ThumbColor ?? throw new ArgumentException($"{x.Name}: native.thumbColor is missing"));
+            v["sliderThumbHeight"] = native.ThumbHeight ?? 0;
+            v["sliderThumbImageField"] = Resource("Image", "Slider Thumb"); // E-007: thumb is drawn only with this name
+            v["<SliderThumbRectFactor>k__BackingField"] = 1.0;
+            foreach (var field in new[] { "TLPMinValueImageID", "TLPMaxValueImageID", "SliderIndicatorImageID" })
+                v["<" + field + ">k__BackingField"] = -1;
+        }
+        if (children is { Count: > 0 })
+        {
+            v["controlsField"] = g.Items("PBControl", children);
+            v["PBControl+isSizeLockedField"] = true;
+        }
+        v["PBControlBase+statesField"] = g.Obj("PBStates", ("mItems", g.Items("PBState", states)));
+        return g.Obj(className, v);
+    }
+
+    NrbfDocument Home(HomeSpec doc)
+    {
+        if (doc.Profile != "tlp-pro-1025m" || !doc.Layers.Select(l => l.Kind).SequenceEqual(["shape", "label", "button", "slider"]))
+            throw new NotSupportedException("only the Home layout is supported: tlp-pro-1025m with layers shape, label, button, slider");
+        var resources = new List<NrbfRecord>();
+        var children = new List<NrbfRecord>();
+        for (int i = 0; i < doc.Layers.Count; i++)
+        {
+            var l = doc.Layers[i];
+            children.Add(Control(new ControlInput(l.Kind, l.Key, l.Name, l.ObjectId, l.ControlId, l.Rect, i, l.Text, l.TextColor,
+                l.Background, l.FillColor, l.Font?.Size, l.States, l.Min, l.Max, l.Native), resources));
+        }
+        int pageId = doc.Page.ObjectId;
+        var page = Control(new ControlInput("page", doc.Page.Key, doc.Page.Name, pageId, pageId, [0, 0, 1280, 800], null,
+            Background: doc.Page.Background), resources, children);
+        var resolution = g.Obj("Resolution", ("resolutionX", 1280), ("resolutionY", 800), ("dpi", 149));
+        var platform = g.Obj("PBTLP1025MPlatform",
+            ("PBTouchPanelPlatformPro+supportedResolutions", g.Items("Resolution", [resolution])),
+            ("PBPlatformPro+typeField", 30), ("PBPlatformPro+horizontalResolutionField", 1280),
+            ("PBPlatformPro+verticalResolutionField", 800), ("PBPlatformPro+partNumberField", "60-1566-02"));
+        const ulong none = ulong.MaxValue;
+        var defaultLevel = g.Obj("PBObjectReference", ("projectIDField", ""), ("pageIDField", none), ("objectIDField", none),
+            ("popupPageIDField", none), ("objectTypeField", 9));
+        var resourceSet = g.Obj("PBResourceSet", ("languageField", "en-US"), ("resourcesField", g.Items("PBResource", resources)));
+        var palette = g.Obj("PBPalette", ("itemsField", g.Items("PBPaletteEntry")), ("versionField", "0.0.0"));
+        var projectFont = Font(12);
+        var contacts = g.Items("PBContact");
+        var popupGroups = g.Items("PBControlGroup");
+        var screenSize = g.Inline("Size", ("width", 1280), ("height", 800));
+        var pages = g.Items("PBPage", [page]);
+        var popups = g.Items("PBPopupPage");
+        g.Obj(GraphBuilder.ProjectKey,
+            ("PBObject+typeField", 26), ("nameField", doc.Name), ("versionInfoField", "0.0.1"),
+            ("creationDateField", CreationTicks), ("revisionDateField", CreationTicks),
+            ("applicationBuildVersionInfoField", "1.28.0.7"), ("languageField", "en-US"), ("defaultPageField", pageId),
+            ("idField", ProjectGuid), ("isVersionFormattedField", true), ("applicationCategoryField", "All-inclusive"),
+            ("buildStatusField", 1), ("defaultLevelField", defaultLevel), ("resourceSetField", resourceSet),
+            ("paletteField", palette), ("projectFont", projectFont), ("contactsField", contacts),
+            ("popupPageGroupsField", popupGroups), ("platformField", platform), ("platformTypeField", 30),
+            ("screenSizeField", screenSize), ("pagesField", pages), ("popupPagesField", popups));
+        return g.Build();
+    }
+}

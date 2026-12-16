@@ -17,7 +17,7 @@ internal static partial class Program
     static void Reject(Action action, string message)
     {
         try { action(); }
-        catch (Exception ex) when (ex is InvalidDataException or IOException ||
+        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or IOException ||
             ex.GetType().Name is "ExuiException" or "AdapterException" or "ScreenSpecException")
         {
             Console.WriteLine($"PASS {message} ({ex.Message})");
@@ -45,6 +45,7 @@ internal static partial class Program
         var home = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
         var doc = StudioDocument.Read(StudioDocument.Read(home).Serialize());
         CheckBehavior(doc, dir);
+        CheckIdentities(doc, dir);
         var original = JsonNode.Parse(home)!;
         Check(JsonNode.DeepEquals(original, StudioDocument.Read(doc.Serialize()).Snapshot()), "Home round trip");
         Reject(() => StudioDocument.Read(doc.Serialize().Replace("studio/1", "studio/99")), "unknown schema");

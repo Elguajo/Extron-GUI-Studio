@@ -1,0 +1,121 @@
+# Журнал экспериментов 01-004
+
+Протокол записи — [раздел 9 плана](IMPLEMENTATION_PLAN.ru.md#9-протокол-эксперимента). Новые записи добавляйте в конец раздела «Эксперименты». Неудачные попытки сохраняйте полностью. Пути `samples/…` и `runs/…` указаны относительно `.research/gdl/` (вне Git).
+
+## Образцы
+
+Скопированы 16.12.2026 в `samples/` (только чтение), машинный манифест — `samples/samples.json` (`python tools/gdl_lab/audit.py manifest <dir> <out.json>`). Все файлы — один KP-элемент `ProjectGCP`, CRC верен, собранных (TGZ4) среди них нет.
+
+| Файл | Байт | SHA-256 файла | SHA-256 ProjectGCP | Происхождение |
+| --- | ---: | --- | --- | --- |
+| Room-A.gdl | 1557496 | `9A01A4ABA2879C7E30514F232E4895E8308113290A95E94CE9B6B97B6DBEAB8E` | `3953665EC95F2AD1BB44E79C03706E2673740C04D279EB32BC59AD0BCFBE4C8F` | Экспортёр 0.8.8 (донор 1025M), %TEMP%/ExtronStudioResearch-5625b205 |
+| Room-B.gdl | 1557500 | `1F7E9B6684D97083AAE84F32837BF6D83A2A2311B8D28F06CB6B42A1562F375C` | `E4124AC4B16068C37C2168E7DAEA6D6CA7835556FB3BA13154C9E227F109CBC4` | Там же |
+| SharedPopup.gdl | 1559164 | `3211D486AA6794D0D56FC55FC57CC722EB1AD4792E069BDA386925480A8261D9` | `BED9840773F763F140073F202371914BB2EA1B594CD78DFFF2CA095DA1680878` | Там же |
+| Full-Test-Project.gdl | 1592701 | `BA092E45129E08A1A8E2EC601F0EA95B7F07C7670AB7693FA9F3C956AF6752E1` | `03B8AF83B00EB9F45C85AD6A7CC3E6C7F52EDD5B78D11368AFD0FE4723D1E14C` | Пользовательский проект, сохранён GUI Designer 1.28.0.7 (TLP Pro 300M) |
+| tlp-pro-300m-portrait-v2.gdl | 1558962 | `44758A169DD61C208F07E8FF7E075C3BAF0A0D0F5F63A5A6B3273BA969302A00` | `4DEB7AC2AF3E5BE3ACFCA1080E7ED0548CB433FF8D3C640843695A607AB46AED` | Фикстура экспортёра update-workflow-0.6.6 |
+| donors/tlp-pro-1025m.gdl | 1567346 | `881362FDD60FF3208D32CD1BDFF7D7F789D9B7E3BA5764E26D3F65030BE84564` | `D8C70DBA7C1E9A70BA8857BC88822B7C3C2ED05F6BC1E1D96DE7C223D6B300AD` | Донор экспортёра, только эталон |
+| donors/tlp-pro-300m-portrait.gdl | 1567331 | `10D9BAA98CA65BEBBDE0DF6F5ACA970CF2FBBBEA0003E5350A2FCA498B59D636` | `A3338CA27CAE0F7D58BDA0F4F4A3C01F402C99468B6FED37D15685BCD31AFDB1` | Донор экспортёра, только эталон |
+| Home.prev-synthetic.gdl | 6090 | `A1D559CCF8D00014FA3317E896D420ED3BF197F4CDE6EBA54AAEA8538BA805C2` | `A40A88850E8443D524907ABF197158DF49BD697944DFFD8D3E1D48AF58A5E317` | Прежний синтетический Home, %TEMP%/GDL-01004-67ed2e |
+
+Дубликаты по SHA-256 (хранятся под своими именами для прослеживаемости): `A.01-003.gdl` и `Room-A.gui-designer-01-001.gdl` = Room-A; `B.01-003.gdl` = Room-B; `Logic-Base.gdl` и `Logic-Hints.gdl` = SharedPopup.
+
+**Важно.** Копия Room-A из каталога `gui-designer-01-001` побайтово равна исходной Room-A, то есть GUI Designer её не сохранял. Room-A/B и SharedPopup созданы экспортёром из донора и **не являются файлами, сохранёнными GUI Designer**. Единственный образец, точно записанный самим GUI Designer, — Full-Test-Project.
+
+## Аудит прототипа
+
+| ID | Результат | Ссылка |
+| --- | --- | --- |
+| A1 round-trip | **Подтверждено.** Побайтово на 8 различных образцах, включая оба донора и Full-Test-Project | E-002 |
+| A2 независимое чтение | **Подтверждено.** Extron.Cli `inspect` / `list-controls` читают свежий Home: 1025M, страница Home 100, четыре контрола | E-003 |
+| A3 сравнение с Room-A | **Выполнено**, различия ниже | E-003 |
+| A4 контейнер | **Совпадает** с Full-Test-Project и Room-A: version 20/20, flags 0, DOS-дата 0x2821 (2000-01-01 00:00), одинаковое extra-поле `NU…NUCX` + UTF-16 имя. P7 снята | E-003 |
+| A5 детерминизм | **Подтверждено.** Два прогона дают один SHA-256, равный прежнему `A1D559CC…` | E-003 |
+| A6 повреждения | Не проверено | — |
+| P4 порядок записей | **Подтверждено расхождение.** У эталонов: 3 записи библиотек, затем корень PBProject (индекс 3). У синтетики корень — последняя запись (индекс 142). Значимость **опровергнута**: GUI Designer открывает такой граф | E-002, E-005 |
+| P5 отрицательные ID | **Подтверждено.** В эталонах value types (Color, enum-обёртки) имеют отрицательные ID, как в синтетике | E-002 |
+| P1 только однозаписный контейнер | **Подтверждено.** `payload()` отклоняет собранный файл | E-006 |
+| P11 пустые ссылки на ресурсы | Частично: пустое имя бегунка ломает отрисовку, `Slider Thumb` исправляет | E-007 |
+| P12 Offline, preview, skin | Не обязательны для открытия, сохранения, Verify и Build | E-006 |
+| P2, P3, P6, P8–P10, P13 | Открыто | — |
+
+## Очередь
+
+1. E-008 · Причина `*` сразу после открытия: добавить в синтетику стандартные ресурсы? Сравнить с файлом после сохранения.
+2. E-009 · Уровень D: выбрать и изменить Card и Title, проверить оформление против Room-A (key colors, cornerRadius, шрифт страницы).
+3. E-010 · Кириллица и Unicode в тексте, имени страницы и проекта.
+4. E-011 · Ссылки шрифтов: имя `Arial Regular Bold Italic` против пустого.
+
+## Эксперименты
+
+### E-001 · Устойчивые копии образцов · 2026-12-16
+- Вопрос: сохранятся ли эталоны при очистке %TEMP%?
+- Действие: копии в `samples/` с атрибутом «только чтение», манифест `samples.json`.
+- Результат: 13 файлов, 8 различных. Таблица выше.
+- Вывод: Факт. Эталоны не зависят от %TEMP%. Уверенность высокая.
+
+### E-002 · Round-trip ProjectGCP · 2026-12-16
+- Вопрос: верно ли, что gdl.py читает и записывает NRBF образцов без потерь?
+- Гипотеза: байтовое совпадение на всех образцах. Конкурирующая: совпадение только на исходных пяти.
+- Входы: 8 различных образцов (таблица выше).
+- Команда: `python tools/gdl_lab/audit.py roundtrip <файлы>` и `audit.py stats`.
+- Результат: `identical=True` для всех 8. Room-A: 2 396 100 байт, 533 записи верхнего уровня, 1299 объектов. Full-Test-Project: 2 652 133 байта, 4642 / 12 690. Встречаются записи 1, 4, 5, 6, 7, 8, 9, 10, 12, 13, 15, 17; записей 2, 3, 14, 16, 21, 22 нет ни в одном образце.
+- Вывод: Факт. Подмножество NRBF прототипа достаточно для всех образцов. Самопроверка: совместимость с GUI Designer из этого не следует.
+- Уверенность: высокая.
+
+### E-003 · Свежий Home: чтение и сравнение с Room-A · 2026-12-16
+- Вопрос: чем синтетический граф отличается от эталона, открывающегося в GUI Designer?
+- Входы: `studio/extron/home.json`, `samples/Room-A.gdl`.
+- Команды: `python tools/gdl_lab/synthetic.py studio/extron/home.json runs/2026-12-16-E-003/Home.gdl`; `dotnet Extron.Cli.dll inspect|list-controls`; `python tools/gdl_lab/dump.py` и рекурсивное сравнение деревьев.
+- Результат: Home 6090 байт, SHA-256 `A1D559CC…` (= прежний). Контейнер совпадает по формату с эталонами. Отличия графа:
+  - **PBProject:** `skinField` null (эталон `"Afterburn"`); `previewImageStreamField` null (эталон Bitmap 16 885 байт); нет Offline Page в `popupPagesField` (у эталона 1 popup «Offline Page»); палитра пустая (эталон 141 PBPaletteEntry); `paletteField.commentsField` null (эталон `""`); даты — тики без Kind (эталон с битами Kind); свой GUID.
+  - **Ресурсы:** у эталона 75 ресурсов — 33 PBBorderResource (13 стандартных «2D/3D …» и собственные), 39 PBImageResource (в том числе стандартные Button, Level, Slider Thumb, Default Image и PNG донора), 3 PBFontResource. У синтетики только собственные Border.
+  - **Ссылки на ресурсы:** у эталона шрифт ссылается на `Arial Regular Bold Italic` (страница — `Open Sans Regular Bold Italic`), бегунок Volume — на `Slider Thumb`. У синтетики имена пустые.
+  - **Контролы:** геометрия, ID, Control ID, тексты, состояния совпадают. Отличия в оформлении: key colors — `Transparent` (KnownColor 27) против пустого ARGB 0, `buttonImageLayout` 3 против 0, `Title.cornerRadiusField` 5 против 0, null против пустого PBKeyColor в `buttonImageKeyColorField`. Страница: шрифт Open Sans 13 против Arial 14.25, `mTemplateApplicationIDsField` List<UInt64> против null, `buttonImageField` ссылка против null.
+- Вывод: Факт — структура контролов почти совпадает. Гипотеза — вероятные причины отказа GUI Designer (по убыванию): null вместо объекта у полей, которые GUI разыменовывает (skin, preview, mTemplateApplicationIDs, key colors); отсутствие Offline Page; пустые имена ресурсов шрифта и бегунка; порядок записей (P4).
+- Уверенность: высокая для различий, низкая для их значимости.
+- Следующий: E-004, E-005.
+
+### E-004 · Контроль: Room-A в GUI Designer · 2026-12-16
+- Вопрос: исправно ли окружение — GUI Designer, лицензия, открытие файла?
+- Входы: `runs/2026-12-16-E-004/Room-A-control.gdl` (копия Room-A, SHA-256 `9A01A4AB…`).
+- Действие: `Start-Process "GUI Designer.exe" -ArgumentList '"<путь>"'`. Прежний экземпляр с чужим несохранённым Project1 пользователь закрыл сам.
+- Результат: проект открылся за ~20 с **без стартового диалога**. Заголовок `GUI Designer - [TLP Pro 1025M: Room-A-control.gdl*]`. В дереве Offline Page и Home, на холсте Card, Room Audio, Mute (состояния 0/1/2: Mute/Muted/Mute), Volume с бегунком. Снимок `runs/2026-12-16-E-004/room-a-opened.jpg`. Файл на диске не изменён.
+- Вывод: Факт. Окружение исправно. Путь в аргументе командной строки открывает проект, стартовый диалог не мешает. Наблюдение: сразу после открытия GUI Designer помечает проект изменённым (`*`, Undo доступен) — значит, при загрузке он что-то исправляет в графе. Что именно — выяснить сохранением (E-006).
+- Уверенность: высокая.
+
+### E-005 · Синтетический Home в GUI Designer · 2026-12-16
+- Вопрос: открывает ли GUI Designer 1.28.0.7 Home, созданный без доноров и DLL Extron?
+- Гипотеза: откроет, если NRBF и поля корректны. Конкурирующая: отказ из-за null-полей, отсутствия Offline Page или порядка записей (E-003).
+- Входы: `runs/2026-12-16-E-005/Home-synthetic.gdl`, SHA-256 `A1D559CCF8D00014FA3317E896D420ED3BF197F4CDE6EBA54AAEA8538BA805C2`, 6090 байт.
+- Действие: второй `Start-Process` с этим путём. GUI Designer работает в одном экземпляре: новый процесс завершился с кодом 0 и передал файл открытому окну.
+- Результат: **проект открылся без сообщений об ошибке.** Заголовок `GUI Designer - [TLP Pro 1025M: Home-synthetic.gdl*]`. В дереве проекта «Room Controls Research» только страница Home, Offline Page отсутствует. На холсте Card, «Room Audio», Mute, Volume. Свойства страницы: Arial 14.25, Background 18, 32, 54, Description `exui-key=home`. **У Volume не отрисован бегунок** — у ссылки `sliderThumbImageField` пустое имя ресурса (у эталона `Slider Thumb`). В журнале Windows Application ошибок нет. Снимок `runs/2026-12-16-E-005/home-opened.jpg`. Как и у Room-A, проект сразу помечен изменённым.
+- Вывод: Факт. **Открытие (первый пункт уровня C) — PASS.** Ни null-значения у skin, preview и прочих полей, ни отсутствие Offline Page и палитры, ни порядок записей (корень последним) не мешают открытию. Редактирование, сохранение и повторное открытие ещё не проверены.
+- Уверенность: высокая для открытия.
+- Следующий: E-006. Окно оказалось свёрнутым до проверки выбора элементов.
+
+### E-006 · Home: правка, Save, Reopen, Verify, Save and Build · 2026-12-16
+- Вопрос: проходит ли синтетический Home полный цикл в GUI Designer 1.28.0.7?
+- Входы: `runs/2026-12-16-E-005/Home-synthetic.gdl` (SHA-256 `A1D559CC…`), открыт в E-005.
+- Последовательность (полный контроль экрана с разрешения пользователя):
+  1. Выбор Mute на холсте → свойства Button: ID 8101, Left 112, Top 218, 172×66, Transparent Pixels Pressable, состояния [0] Normal / [1] Feedback / [2] Pressed (Mute / Muted / Mute).
+  2. Правка Left 112 → 120 в Properties, кнопка сместилась (`edit-mute-left-120.jpg`).
+  3. Выбор Volume → Slider: ID 8102, 330/230/440×40, LeftToRight, Fill Color 73,166,216, Thumb Ellipse 26×26 247,250,255, Track 69,88,114, Track Width 12, Border `exui-border-volume`.
+  4. File → Save As → `runs/2026-12-16-E-005/Home-gd-saved.gdl` без сообщений. Ctrl+W.
+  5. Повторное открытие (аргумент командной строки) → открыт без `*`.
+  6. Project → Verify → **«Build Complete – 0 error(s), 0 warning(s)»** (`runs/2026-12-16-E-006/verify-0-errors.jpg`).
+  7. File → Save and Build → без диалогов. Копия до сборки — `runs/2026-12-16-E-006/Home-gd-saved.before-build.gdl` (`9B5E3DC7…`), после — `Home-built.gdl` (`05503F46…`).
+  8. Повторное открытие собранного файла → без `*` (`reopen-built.jpg`).
+- Что GUI Designer изменил при сохранении (сравнение `dump.py`, 14 различий): `versionInfoField` 0.0.1 → 0.0.3; `revisionDateField` получил тики с Kind; новый `idField` (GUID); `zOrderField` перенумерован 0, 1, 2, 3 (у нас 0, 8, 10, 9); Left = 120 записан **во все четыре** поля `leftField`, `PBControl+`, `PBControlBase+`, `PBDrawObject+`; создан preview Bitmap 9891 байт; в ResourceSet добавлено 10 стандартных ресурсов — изображения DateTime, Button, Button Selected, Level, Level Selected, Level Multistate, Slider Thumb, Default Image и шрифты `Arial Black Regular Bold Italic`, `Arial Regular Bold Italic` (TTF из системы). ProjectGCP вырос с 37 061 до 1 675 308 байт. **Не изменились**: skin (null), палитра (пусто), Offline Page (нет), пустые имена ссылок на шрифт и бегунок.
+- После Save and Build: вторая запись `home-gd-saved.tgz4` — это обычный ZIP (`PK`), внутри `layout.json`, 9 PNG, `ariblk.ttf`, `arial.ttf`. В графе `buildStatusField` 1 → 0, `buildTypeField` 5, версия 0.0.4, `buildPathField` `C:\ProgramData\Extron\Temp\Project<GUID>`, TLPImageID контролов 1, 2, 3, 7. В layout.json `EnableOfflinePage: false`, `OfflinePageID: 65535`.
+- Вывод: Факт. **Уровни C и E на Home — PASS**: созданный без доноров и DLL Extron файл открывается, правится, сохраняется, открывается повторно, проходит Verify без ошибок и предупреждений и собирается. Обязательными для открытия **не являются** skin, preview, палитра, Offline Page, стандартные ресурсы, шрифтовые ресурсы, одинаковый порядок записей с BinaryFormatter. Стандартные ресурсы и шрифты GUI Designer добавляет сам — встраивать шрифты в генератор не нужно. Подтверждена P1: `gdl.payload()` отклоняет собранный файл, разбор обеих записей сделан отдельно.
+- Уверенность: высокая.
+
+### E-007 · Бегунок Volume · 2026-12-16
+- Вопрос: почему не рисуется бегунок и что нужно, чтобы он появился?
+- Гипотеза: нужен только `sliderThumbImageField.resourceNameField = "Slider Thumb"`, сам ресурс GUI Designer подставляет из стандартного набора. Конкурирующая: нужен ресурс изображения в ResourceSet.
+- Изменяемый параметр: одна строка в `synthetic.py` — `self.resource('Image','Slider Thumb')`.
+- Входы: `runs/2026-12-16-E-007/Home-thumbname.gdl`, 6098 байт, SHA-256 `1B2D5C97203511B642FA5BCB0BC5929D6AA345957EA4F81A90F4737386ABC0D1`. Ресурса изображения в файле нет.
+- Результат: бегунок отрисован (`thumb-visible.jpg`).
+- Вывод: Факт. Достаточно имени стандартного ресурса. Правка внесена в генератор, поэтому эталонный SHA-256 Home теперь `1B2D5C97…`, прежний `A1D559CC…` остаётся только в истории.
+- Уверенность: высокая.
+- Наблюдение: файл по-прежнему открывается с `*`. Гипотеза: при загрузке GUI Designer добавляет стандартные ресурсы и тем помечает проект изменённым (E-008).

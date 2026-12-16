@@ -28,3 +28,5 @@ installer/Output/
 install.log
 # Local copies of vendor manuals
 /docs/reference/local/
+# GDL research samples and run outputs (01-004): third-party projects, never in git
+/.research/

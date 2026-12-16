@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Core/Studio.Core.csproj" />
+    <Reference Include="Extron.Adapter;Extron.Format;Extron.Screen;System.Formats.Nrbf">
+      <HintPath>$(ExporterKit)\%(Identity).dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Content Include="$(ExporterKit)/host/ExtronAdapterHost.ps1" Link="host/ExtronAdapterHost.ps1" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(ExporterKit)/compatibility/extron.json" Link="compatibility/extron.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(ExporterKit)/licenses/Inter-LICENSE.txt" Link="licenses/Inter-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="CheckAdapter" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(ExporterKit)\Extron.Adapter.dll')" Text="Set ExporterKit to the local 0.8.8 directory containing Extron.Adapter.dll." />
+  </Target>
+</Project>

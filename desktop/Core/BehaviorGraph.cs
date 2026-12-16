@@ -1,0 +1,136 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+
+namespace Extron.Studio.Core;
+
+public enum ControlEvent { Press, Release }
+public enum StudioAction { Navigate, ShowPopup, HidePopup }
+
+// One link per arrow. Matching actions run in document order.
+public sealed record VisualLink(string Key, string Source, ControlEvent Event, StudioAction Action, string Target);
+public sealed record LinkIssue(string LinkKey, string Field, string MissingOrInvalidKey);
+
+public sealed class BehaviorGraph
+{
+    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
+    {
+        PropertyNameCaseInsensitive = false,
+        RespectRequiredConstructorParameters = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) }
+    };
+
+    private readonly Dictionary<string, string> buttonOwners = new(StringComparer.Ordinal);
+    private readonly HashSet<string> pages = new(StringComparer.Ordinal);
+    private readonly HashSet<string> popups = new(StringComparer.Ordinal);
+    public string StartPage { get; }
+    public IReadOnlyList<VisualLink> Links { get; }
+    public IReadOnlyList<LinkIssue> Issues { get; }
+
+    internal static JsonArray Encode(IEnumerable<VisualLink> links) =>
+        JsonSerializer.SerializeToNode(links, Options)!.AsArray();
+
+    internal BehaviorGraph(JsonObject data)
+    {
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        string Register(JsonNode? node)
+        {
+            string? key = node?["key"]?.GetValue<string>();
+            if (string.IsNullOrWhiteSpace(key) || !keys.Add(key))
+                throw new InvalidDataException($"Missing or duplicate object key '{key}'.");
+            return key;
+        }
+
+        void Index(string collection, HashSet<string> destinations)
+        {
+            if (data[collection] is not JsonArray screens)
+                throw new InvalidDataException($"Expected {collection} array.");
+            foreach (var screen in screens)
+            {
+                if (screen is not JsonObject { Count: 2 } || screen["layers"] is not JsonArray layers)
+                    throw new InvalidDataException($"Expected page and layers in {collection}.");
+                string owner = Register(screen["page"]);
+                destinations.Add(owner);
+                foreach (var layer in layers)
+                {
+                    string id = Register(layer);
+                    if (layer!["kind"]?.GetValue<string>() == "button") buttonOwners.Add(id, owner);
+                }
+            }
+        }
+
+        Index("pages", pages);
+        Index("popups", popups);
+        StartPage = data["startPage"]?.GetValue<string>() ?? "";
+        if (!pages.Contains(StartPage)) throw new InvalidDataException($"Unknown start page '{StartPage}'.");
+        if (data["links"] is not JsonArray array) throw new InvalidDataException("Expected links array.");
+        // Reject combined enum names rather than silently interpreting them as another action.
+        foreach (var item in array)
+        {
+            if (item is not JsonObject ||
+                item["event"]?.GetValue<string>() is not ("press" or "release") ||
+                item["action"]?.GetValue<string>() is not ("navigate" or "showPopup" or "hidePopup"))
+                throw new InvalidDataException("Unknown link event or action.");
+        }
+        var links = array.Deserialize<VisualLink[]>(Options)!;
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var issues = new List<LinkIssue>();
+        foreach (var link in links)
+        {
+            if (link is null || string.IsNullOrWhiteSpace(link.Key) || !ids.Add(link.Key) ||
+                string.IsNullOrWhiteSpace(link.Source) || string.IsNullOrWhiteSpace(link.Target))
+                throw new InvalidDataException("Each link needs a unique key, source and target.");
+            if (!buttonOwners.ContainsKey(link.Source)) issues.Add(new(link.Key, "source", link.Source));
+            var targets = link.Action == StudioAction.Navigate ? pages : popups;
+            if (!targets.Contains(link.Target)) issues.Add(new(link.Key, "target", link.Target));
+        }
+        Links = Array.AsReadOnly(links);
+        Issues = issues.AsReadOnly();
+    }
+
+    public PreviewSession StartPreview()
+    {
+        if (Issues.Count > 0) throw new InvalidOperationException($"Repair link '{Issues[0].LinkKey}' before preview.");
+        return new PreviewSession(this);
+    }
+
+    public sealed class PreviewSession
+    {
+        private readonly BehaviorGraph graph;
+        public string Page { get; private set; }
+        public string? Popup { get; private set; }
+
+        internal PreviewSession(BehaviorGraph graph)
+        {
+            this.graph = graph;
+            Page = graph.StartPage;
+        }
+
+        public bool Dispatch(string source, ControlEvent trigger)
+        {
+            if (!graph.buttonOwners.TryGetValue(source, out var owner) || owner != (Popup ?? Page))
+                return false;
+            bool handled = false;
+            foreach (var link in graph.Links)
+            {
+                if (link.Source != source || link.Event != trigger) continue;
+                handled = true;
+                switch (link.Action)
+                {
+                    case StudioAction.Navigate:
+                        Page = link.Target;
+                        Popup = null;
+                        break;
+                    case StudioAction.ShowPopup:
+                        Popup = link.Target;
+                        break;
+                    case StudioAction.HidePopup:
+                        if (Popup == link.Target) Popup = null;
+                        break;
+                }
+            }
+            return handled;
+        }
+    }
+}

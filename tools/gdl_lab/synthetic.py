@@ -59,7 +59,8 @@ class Graph:
 
     def font(self,size):
         return self.obj('PBFont',{'PBObject+typeField':22},nameField='Arial',pointSizeField=size,
-                        styleField=self.obj('PBFontStyle'),fontResourceReferenceField=self.resource('Font'))
+                        styleField=self.obj('PBFontStyle'),
+                        fontResourceReferenceField=self.resource('Font','Arial Regular Bold Italic'))  # E-011
 
     def style(self,text,fg,bg,size,alignment,border='',fill=''):
         return dict(textField=text,fontField=self.font(size),textAlignmentField=alignment,
@@ -67,8 +68,8 @@ class Graph:
                     borderField=self.resource('Border',border),borderColorField=self.color(),
                     borderFillColorField=self.color(fill),backgroundImageAlignmentField=3,
                     buttonImageAlignmentField=3,backgroundImageLayoutField=3,
-                    backgroundImageKeyColorField=self.obj('PBKeyColor',colorField=self.color()),
-                    buttonImageKeyColorField=self.obj('PBKeyColor',colorField=self.color()))
+                    backgroundImageKeyColorField=self.obj('PBKeyColor',colorField=self.color(27)),  # Transparent, E-011
+                    buttonImageKeyColorField=self.obj('PBKeyColor',colorField=self.color(27)))
 
     def control(self,x,resources,children=None):
         kind = x['kind']
@@ -79,7 +80,7 @@ class Graph:
              'PBControlBase+idField':x['objectId'],'PBControlBase+commentsField':'exui-key='+x['key'],
              'PBControlBase+mCreationFlags':2097154 if children else 2,
              'PBControl+<TLPImageID>k__BackingField':-1,'PBControl+dynamicTextField':True,
-             'PBControl+zOrderField':z}
+             'PBControl+zOrderField':x.get('z',z)}  # E-008: index in the page list, as GUI Designer writes
         for prefix in ('','PBControl+','PBControlBase+','PBDrawObject+'):
             for field,n in zip(('left','top','width','height'),x['rect'],strict=True):
                 v[prefix+field+'Field']=n
@@ -130,7 +131,7 @@ class Graph:
         require(doc['profile']=='tlp-pro-1025m' and [x['kind'] for x in doc['layers']]==
                 ['shape','label','button','slider'],'only the Home fixture')
         resources=[]
-        children=[self.control(x,resources) for x in doc['layers']]
+        children=[self.control(dict(x,z=i),resources) for i,x in enumerate(doc['layers'])]
         pid=doc['page']['objectId']
         page=self.control(dict(doc['page'],kind='page',controlId=pid,rect=[0,0,1280,800]),resources,children)
         resolution=self.obj('Resolution',resolutionX=1280,resolutionY=800,dpi=149)

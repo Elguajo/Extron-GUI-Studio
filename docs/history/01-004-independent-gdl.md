@@ -2,6 +2,13 @@
 
 [Этап 01](../DEVELOPMENT_ROADMAP.ru.md#этап-01-проверить-экспорт-редактируемого-gdl) · Побочное исследование. Home из JSON без GDL и Extron DLL на входе → открытие, правка, повторное открытие, Verify и Save and Build в GUI Designer 1.28.0.7. Штатный экспорт и задачу 02-004 не менять.
 
+## 2026-12-16 · В работе · Уровень D пройден
+
+- Card, Title, Mute, Volume нативные и редактируемые, их параметры совпадают с `home.json`. Правки Card и Title сохраняются (E-009). Кириллица в имени проекта, странице, текстах и состояниях проходит Verify и Build (E-010).
+- `*` после открытия вызван тем, что GUI Designer встраивает системные шрифты Arial («Add PBFontResource»). Гипотеза про zOrder как причину опровергнута (E-008). Встраивать шрифты Microsoft не будем, поэтому `*` после открытия считаем нормой.
+- В генератор внесены правила, как в проектах GUI Designer: zOrder = индекс, ссылки на шрифт `Arial Regular Bold Italic`, key color Transparent (E-011). Итоговый Home `EF24ABCA…` прошёл Verify 0/0, Save и Reopen (E-012). Добавлен `tools/gdl_lab/variants.py`.
+- Дальше: фаза 6 — Container и Nrbf на C# в `lib/ExtronStudio.GDL`.
+
 ## 2026-12-16 · В работе · Синтетический Home прошёл GUI Designer
 
 - Образцы перенесены в `.research/gdl/samples` с SHA-256. Round-trip прототипа подтверждён на 8 образцах. Контейнер совпадает с форматом GUI Designer ([журнал](../research/gdl/EXPERIMENTS.ru.md) E-001…E-004). Room-A/B и SharedPopup созданы экспортёром, а не GUI Designer.

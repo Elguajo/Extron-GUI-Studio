@@ -62,6 +62,16 @@ public sealed class BehaviorGraph
 
         Index("pages", pages);
         Index("popups", popups);
+        // The Offline Page owns its keys and buttons, but no link can navigate to it or show it.
+        if (data["offline"] is JsonObject offline)
+        {
+            string owner = Register(offline["page"]);
+            foreach (var layer in offline["layers"]!.AsArray())
+            {
+                string id = Register(layer);
+                if (layer!["kind"]?.GetValue<string>() == "button") buttonOwners.Add(id, owner);
+            }
+        }
         StartPage = data["startPage"]?.GetValue<string>() ?? "";
         if (!pages.Contains(StartPage)) throw new InvalidDataException($"Unknown start page '{StartPage}'.");
         if (data["links"] is not JsonArray array) throw new InvalidDataException("Expected links array.");

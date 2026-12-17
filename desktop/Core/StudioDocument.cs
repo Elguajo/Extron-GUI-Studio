@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 namespace Extron.Studio.Core;
 
 public sealed record LayerCopy(StudioDocument Document, string Key);
+public sealed record ScreenAdded(StudioDocument Document, string Key);
 
 public sealed class StudioDocument
 {
@@ -11,11 +12,26 @@ public sealed class StudioDocument
     private const string Interactive = "extron-studio/2";
     private readonly JsonObject data;
     public BehaviorGraph? Behavior { get; }
+    public PanelSize Size { get; }
+    public static IReadOnlyDictionary<string, PanelSize> Profiles => StudioRules.Profiles;
 
+    // Every edit builds a new document through here, so a document that breaks the rules never exists.
     private StudioDocument(JsonObject data, bool interactive)
     {
         this.data = data;
-        if (interactive) Behavior = new BehaviorGraph(data);
+        Size = StudioRules.Profile(data["profile"]?.GetValue<string>());
+        if (!interactive) return;
+        StudioRules.Validate(data);
+        Behavior = new BehaviorGraph(data);
+    }
+
+    // An empty project: one start page, the Offline Page switched off, no popups, resources or links.
+    public static StudioDocument Create(string profile, string name)
+    {
+        if (!StudioRules.Profiles.ContainsKey(profile)) throw new InvalidOperationException($"Unknown panel profile '{profile}'.");
+        if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A project needs a name.");
+        return new StudioDocument(Canonical(profile, name, "page-1", Offline("offline", StudioRules.OfflineObjectId),
+            new JsonArray(Screen("page-1", "Page 1", 1)), new JsonArray(), new JsonArray(), new JsonArray()), true);
     }
 
     public static StudioDocument Read(string json)
@@ -32,7 +48,7 @@ public sealed class StudioDocument
             root = root["document"] as JsonObject ?? throw new InvalidDataException("Missing document.");
         }
         string[] fields = interactive
-            ? ["profile", "name", "startPage", "pages", "popups", "links"]
+            ? ["profile", "name", "startPage", "offline", "pages", "popups", "resources", "links"]
             : ["profile", "name", "page", "layers"];
         if (root.Count != fields.Length || !fields.All(root.ContainsKey) ||
             (!interactive && (root["page"] is not JsonObject || root["layers"] is not JsonArray)) ||
@@ -49,27 +65,77 @@ public sealed class StudioDocument
         var updated = Snapshot();
         if (Behavior is null)
         {
-            var screen = new JsonObject();
-            foreach (var field in new[] { "page", "layers" })
-            {
-                updated.Remove(field, out var value);
-                screen[field] = value;
-            }
-            updated["startPage"] = screen["page"]!["key"]?.DeepClone();
-            updated["pages"] = new JsonArray(screen);
-            updated["popups"] = new JsonArray();
+            var (keys, objects, _) = Identities(Screens(updated));
+            string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => n == 1 ? "offline" : $"offline-{n}").First(k => !keys.Contains(k));
+            int id = Enumerable.Range(1, StudioRules.OfflineObjectId).Select(n => StudioRules.OfflineObjectId + 1 - n).First(n => !objects.Contains(n));
+            var screen = new JsonObject { ["page"] = updated["page"]!.DeepClone(), ["layers"] = updated["layers"]!.DeepClone() };
+            updated = Canonical(updated["profile"]!.GetValue<string>(), updated["name"]!.GetValue<string>(),
+                screen["page"]!["key"]!.GetValue<string>(), Offline(key, id), new JsonArray(screen), new JsonArray(),
+                new JsonArray(), new JsonArray());
         }
         updated["links"] = BehaviorGraph.Encode(links);
         return new StudioDocument(updated, true);
     }
 
-    // Like PopkaStudio's duplicate: the copy follows the original, shifted by 12 px, named "... copy".
-    // Unlike PopkaStudio, links stay keyed to the original, so the copy runs no actions until linked.
-    public LayerCopy DuplicateLayer(string key)
+    // A new page goes last with the next free key page-N and the next free Object ID after the last page.
+    public ScreenAdded AddPage(string name)
     {
-        var updated = Snapshot();
+        var updated = EditableCopy(nameof(AddPage));
         var screens = Screens(updated);
-        var (owner, index) = FindLayer(screens, key);
+        if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A page needs a name.");
+        if (screens.Any(screen => string.Equals(screen["page"]?["name"]?.GetValue<string>(), name, StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidOperationException($"Screen name '{name}' is already used.");
+        var (keys, objects, _) = Identities(screens);
+        string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"page-{n}").First(k => !keys.Contains(k));
+        var pages = updated["pages"]!.AsArray();
+        int id = Allocate(objects, pages[^1]!["page"]!["objectId"], "Object ID");
+        pages.Add(Screen(key, name, id));
+        return new(new StudioDocument(updated, true), key);
+    }
+
+    // Only a page can start the panel: not a popup and not the Offline Page.
+    public StudioDocument WithStartPage(string key)
+    {
+        var updated = EditableCopy(nameof(WithStartPage));
+        if (!updated["pages"]!.AsArray().Any(screen => screen?["page"]?["key"]?.GetValue<string>() == key))
+            throw new InvalidOperationException($"'{key}' is not a page.");
+        updated["startPage"] = key;
+        return new StudioDocument(updated, true);
+    }
+
+    // GDL enableOfflineField: the panel shows the Offline Page when it loses the controller.
+    public StudioDocument WithOfflinePage(bool enabled)
+    {
+        var updated = EditableCopy(nameof(WithOfflinePage));
+        updated["offline"]!["enabled"] = enabled;
+        return new StudioDocument(updated, true);
+    }
+
+    private JsonObject EditableCopy(string operation) => Behavior is not null
+        ? Snapshot()
+        : throw new InvalidOperationException($"{operation} needs a Studio/2 document.");
+
+    private static JsonObject Canonical(string profile, string name, string startPage, JsonObject offline,
+        JsonArray pages, JsonArray popups, JsonArray resources, JsonArray links) => new()
+    {
+        ["profile"] = profile, ["name"] = name, ["startPage"] = startPage, ["offline"] = offline,
+        ["pages"] = pages, ["popups"] = popups, ["resources"] = resources, ["links"] = links
+    };
+
+    private static JsonObject Screen(string key, string name, int objectId) => new()
+    {
+        ["page"] = new JsonObject { ["key"] = key, ["name"] = name, ["objectId"] = objectId },
+        ["layers"] = new JsonArray()
+    };
+
+    private static JsonObject Offline(string key, int objectId)
+    {
+        var screen = Screen(key, StudioRules.OfflineName, objectId);
+        return new JsonObject { ["enabled"] = false, ["page"] = screen["page"]!.DeepClone(), ["layers"] = new JsonArray() };
+    }
+
+    private static (HashSet<string> Keys, HashSet<int> Objects, HashSet<int> Controls) Identities(List<JsonObject> screens)
+    {
         var keys = new HashSet<string>(StringComparer.Ordinal);
         var objects = new HashSet<int>();
         var controls = new HashSet<int>();
@@ -79,6 +145,17 @@ public sealed class StudioDocument
             if (node?["objectId"] is JsonValue objectId) objects.Add(objectId.GetValue<int>());
             if (node?["controlId"] is JsonValue controlId) controls.Add(controlId.GetValue<int>());
         }
+        return (keys, objects, controls);
+    }
+
+    // Like PopkaStudio's duplicate: the copy follows the original, shifted by 12 px, named "... copy".
+    // Unlike PopkaStudio, links stay keyed to the original, so the copy runs no actions until linked.
+    public LayerCopy DuplicateLayer(string key)
+    {
+        var updated = Snapshot();
+        var screens = Screens(updated);
+        var (owner, index) = FindLayer(screens, key);
+        var (keys, objects, controls) = Identities(screens);
 
         var copy = owner[index]!.DeepClone().AsObject();
         string copyKey = Enumerable.Range(2, int.MaxValue - 2).Select(n => $"{key}-{n}").First(k => !keys.Contains(k));
@@ -142,9 +219,7 @@ public sealed class StudioDocument
         return new StudioDocument(updated, Behavior is not null);
     }
 
-    private List<JsonObject> Screens(JsonObject root) => Behavior is null
-        ? [root]
-        : root["pages"]!.AsArray().Concat(root["popups"]!.AsArray()).Select(s => s!.AsObject()).ToList();
+    private List<JsonObject> Screens(JsonObject root) => root.ContainsKey("pages") ? StudioRules.Screens(root) : [root];
 
     // Page keys are not layers: only layer lists are searched.
     private static (JsonArray Layers, int Index) FindLayer(List<JsonObject> screens, string key)

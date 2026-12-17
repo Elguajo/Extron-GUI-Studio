@@ -43,7 +43,7 @@
 
 ## Очередь
 
-1. Фаза 3 · Оставшиеся поля по [REQUIRED_FIELDS.ru.md](REQUIRED_FIELDS.ru.md): `defaultLevelField`, `platformField`/`platformTypeField`/`screenSizeField`, `resourceSetField`, `projectFont`, `skinField`, `checksum`, `buildStatusField`/`buildTypeField`, пустые коллекции против null (`pagesField`, `contactsField`, `popupPageGroupsField`), затем ID записей NRBF и разделяемые ссылки.
+1. Фаза 3 · Структура графа: ID записей NRBF (последовательные против произвольных), повтор метаданных классов (ClassWithId), разделяемые ссылки (строки, PBColor). Поля PBProject из 7.1 закрыты (E-016, E-017), кроме `skinField` не-null и Save and Build с изменёнными `buildStatusField`/`buildTypeField`.
 2. Уровень F · Windows Sandbox: нужен включённый компонент (действие пользователя).
 3. Уровень G · несколько страниц, Popup, Image, второй профиль (300M).
 
@@ -276,3 +276,57 @@
   - `enableOfflineField = true` без Offline Page допустим.
 - Уверенность: высокая для открытия и Verify; для 01/03 причина пустой страницы — гипотеза (вероятно, ключ кэша отрисовки по ID проекта).
 - Следующий эксперимент: оставшиеся поля 7.1 — `defaultLevelField`, платформа и размер экрана, `resourceSetField`, `projectFont`, `skinField`, `checksum`, `buildStatusField`/`buildTypeField`, null против пустых `pagesField`, `contactsField`, `popupPageGroupsField`.
+
+### E-017 · Поля PBProject: уровень, платформа, ресурсы, шрифт, сборка, коллекции · 2026-12-17
+- Вопрос: что GUI Designer делает с оставшимися полями PBProject из раздела 7.1: `defaultLevelField`, платформой и размером экрана, `resourceSetField`, `projectFont`, `checksum`, полями сборки, null против пустых коллекций?
+- Гипотеза: объекты, которые нужны при загрузке (платформа, ресурсы, страницы), обязательны; служебные поля (`checksum`, статус сборки) не проверяются. Конкурирующая: GUI Designer восстанавливает отсутствующие объекты, как шрифтовые ресурсы (E-008).
+- Входные данные: `runs/2026-12-17-E-017/base-Home-a.gdl` (= `Home-a.gdl` из E-015, `80421C73…`). Каждый вариант — `gdl set`, **одно поле**:
+
+  | Вариант | Изменение | SHA-256 |
+  | --- | --- | --- |
+  | 11-defaultlevel-null | `defaultLevelField = null` | `2819D369…` |
+  | 12-platform-null | `platformField = null` | `270F3329…` |
+  | 13-platformtype-44 | `platformTypeField = 44` (тип 300M из Full-Test; объект платформы — 1025M) | `04C55B26…` |
+  | 14-screen-width-320 | `screenSizeField.width = 320` | `71CE2E5D…` |
+  | 15-resourceset-null | `resourceSetField = null` | `6CC58CF2…` |
+  | 16-projectfont-null | `projectFont = null` | `005AD5CE…` |
+  | 17-checksum-12345 | `checksum = 12345` | `1B79DEE5…` |
+  | 18-buildstatus-0 | `buildStatusField = 0` (как после Verify) | `755E1976…` |
+  | 19-buildtype-5 | `buildTypeField = 5` (как после Save and Build), сборки `.tgz4` нет | `FD8F3BD1…` |
+  | 20-contacts-null | `contactsField = null` | `A39AF950…` |
+  | 21-popupgroups-null | `popupPageGroupsField = null` | `6FF3F5A2…` |
+  | 22-pages-null | `pagesField = null` | `8A153E0F…` |
+  | 23-pages-size0 | `pagesField._size = 0` (список пуст, страница 100 вне размера) | `2C72E811…` |
+
+- Последовательность, как в E-016: контроль base, затем каждый вариант отдельно → снимок → Verify → закрыть без сохранения. Save As для 13, 14, 16, 17, 20, 21 и повторное открытие. После варианта, который оставил проект наполовину загруженным, — File → Exit и новый запуск.
+- Фактический результат:
+
+  | Вариант | Открытие | Страница | Verify | Save As → поле | Reopen |
+  | --- | --- | --- | --- | --- | --- |
+  | 11 уровень null | да | да | **1 ошибка:** «Object reference not set to an instance of an object.», прогресс остановился (`11-verify-null-reference.jpg`) | — | — |
+  | 12 платформа null | **нет.** Проект повис наполовину загруженным: в Workspace есть, без заголовка, страница пустая, Close не работает (`12-half-loaded.jpg`). Журнал: `NullReferenceException` в `FileDocument.SetCaption` ← `PBSystem.AddProject`. Понадобился File → Exit | — | — | — | — |
+  | 13 тип 44 | да, заголовок «TLP Pro 1025M» (по объекту платформы) | да | 0/0 | 44 сохраняется | без `*` |
+  | 14 ширина 320 | да | да, 1280 | 0/0 | 320; **ширина страницы Home в файле 1280 → 320**, контролы не тронуты | **`*`**: страница 320 px, контролы сдвинуты и сжаты внутрь (`14-saved-reopened-320.jpg`) |
+  | 15 ресурсы null | **нет, молча.** Журнал: `NullReferenceException` в `PBSystem.a(PBProject, String&)` ← `LoadProject`. Процесс чистый | — | — | — | — |
+  | 16 шрифт null | да | да | 0/0 | **заменён на Arial Black 18** | без `*` |
+  | 17 checksum 12345 | да | да | 0/0 | 12345 сохраняется | без `*` |
+  | 18 статус 0 | да | да | 0/0 | — | — |
+  | 19 тип сборки 5 | да | да | 0/0 | — | — |
+  | 20 контакты null | да | да | 0/0 | null сохраняется | без `*` |
+  | 21 группы popup null | да | да | 0/0 | null сохраняется | без `*` |
+  | 22 страницы null | **нет, молча.** Журнал: `NullReferenceException` в `RepairProjectManager.CleanModalPopupPageReference` ← `LoadProject` | — | — | — | — |
+  | 23 страниц 0 | да, в Workspace проект без страниц | нет страниц | **1 ошибка:** «No default page exists…» (`23-verify-no-default-page.jpg`) | — | — |
+
+  Сохранённые: `13-…-saved` `1C27F20B…`, `14-…-saved` `C8D99490…`, `16-…-saved` `7C261657…`, `17-…-saved` `F346A45B…`, `20-…-saved` `897D8F47…`, `21-…-saved` `452F1C4D…` (`reopened-six-saved.jpg`). Журналы исключений — `gd-exception-logs/`. Журнал 15:26:14 (`InvalidAsynchronousStateException` в `WindowResourceManager`) — выход из процесса после варианта 12.
+- Сбой процедуры: в 16 диалог Save As открылся позже, чем был введён текст, и Enter ушёл в пустое поле. Имя введено повторно, дальше ожидание диалога — 4 с. В 19 клик не прошёл: курсор был сдвинут вручную, повтор удался.
+- Вывод: Факт.
+  - Обязательны для загрузки: `platformField`, `resourceSetField`, `pagesField` (null — отказ; платформа null к тому же портит процесс).
+  - `defaultLevelField` обязателен для Verify.
+  - `screenSizeField` — авторитетный размер страниц: Save записывает его в ширину и высоту страниц, при следующей загрузке GUI Designer сдвигает контролы внутрь. Значение должно совпадать с разрешением платформы.
+  - `platformTypeField` не используется для заголовка и Verify; несовпадение с объектом платформы сохраняется как есть.
+  - `projectFont` можно не задавать: GUI Designer подставляет Arial Black 18.
+  - `checksum`, `buildStatusField`, `buildTypeField` на открытие и Verify не влияют.
+  - `contactsField` и `popupPageGroupsField` могут быть null, а `popupPagesField` — нет (E-016).
+  - Пустой `pagesField` открывается, но без страниц нет стартовой страницы, и Verify даёт ошибку.
+- Уверенность: высокая. Для 13 и 19 не проверено влияние на Save and Build.
+- Следующий эксперимент: структура графа — ID записей и разделяемые ссылки; для 13 и 19 — Save and Build.

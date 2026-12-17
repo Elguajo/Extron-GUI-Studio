@@ -2,6 +2,13 @@
 
 [Этап 01](../DEVELOPMENT_ROADMAP.ru.md#этап-01-проверить-экспорт-редактируемого-gdl) · Побочное исследование. Home из JSON без GDL и Extron DLL на входе → открытие, правка, повторное открытие, Verify и Save and Build в GUI Designer 1.28.0.7. Штатный экспорт и задачу 02-004 не менять.
 
+## 2026-12-17 · В работе · Фаза 3: остальные поля PBProject
+
+- E-017, 13 вариантов по одному полю ([REQUIRED_FIELDS](../research/gdl/REQUIRED_FIELDS.ru.md)). Без них проект не загружается: `platformField` (при null процесс виснет, нужен File → Exit), `resourceSetField`, `pagesField`. `defaultLevelField` null ломает Verify. Пустой `pagesField` даёт ошибку Verify «No default page».
+- `screenSizeField` задаёт размер страниц: Save записал ширину 320 в страницу, при следующем открытии GUI Designer сжал контролы. `projectFont` null заменяется на Arial Black 18. `platformTypeField`, `checksum`, поля сборки, null `contactsField` и `popupPageGroupsField` на открытие и Verify не влияют.
+- Генератор правилам уже соответствует, код не менялся. Сбой процедуры: поздно открывшийся Save As проглотил имя файла; теперь перед Enter ждём 4 с и проверяем поле.
+- Дальше: структура графа (ID записей NRBF, повтор метаданных, разделяемые ссылки), Save and Build для 13 и 19, затем уровень F.
+
 ## 2026-12-17 · В работе · Фаза 3: idField и поля PBProject
 
 - `HomeGenerator.CreateFile(spec, projectId)`: по умолчанию новый GUID, явный ID воспроизводит эталон (`PrototypeProjectId`, тест SHA сохранён). CLI: `create-home --id`, новые `project` и `set` для опытов с одним полем. Тесты 41/41.

@@ -2,6 +2,14 @@
 
 [Этап 01](../DEVELOPMENT_ROADMAP.ru.md#этап-01-проверить-экспорт-редактируемого-gdl) · Побочное исследование. Home из JSON без GDL и Extron DLL на входе → открытие, правка, повторное открытие, Verify и Save and Build в GUI Designer 1.28.0.7. Штатный экспорт и задачу 02-004 не менять.
 
+## 2026-12-17 · В работе · Фаза 3: idField и поля PBProject
+
+- `HomeGenerator.CreateFile(spec, projectId)`: по умолчанию новый GUID, явный ID воспроизводит эталон (`PrototypeProjectId`, тест SHA сохранён). CLI: `create-home --id`, новые `project` и `set` для опытов с одним полем. Тесты 41/41.
+- E-015: два сгенерированных проекта открыты одновременно, Verify 0/0, Save и Save As, Reopen. Наблюдение E-014 опровергнуто. Одинаковый ID открытию не мешает: GUI Designer выдаёт второму проекту новый ID в памяти. Отказ был потерянным запросом при запуске во время загрузки. Save сохраняет ID, Save As выдаёт новый.
+- E-016 ([REQUIRED_FIELDS](../research/gdl/REQUIRED_FIELDS.ru.md)): `popupPagesField = null` — проект не открывается; `defaultPageField` на несуществующую страницу — ошибка Verify; `idField` `""` или null ломает отрисовку до перезапуска; версия, даты, палитра null и Offline без страницы допустимы. Причины отказов — в `C:\Users\Public\Documents\Extron\GUI Designer\Log` (KP-контейнер).
+- Неудачные попытки: открытие десяти вариантов подряд дало ложные отказы (гонка) и испорченную отрисовку от варианта 01. Повторено по одному проекту с перезапуском GUI Designer. Первое закрытие окна ошибок Verify кликом не сработало, сработал Enter.
+- Дальше: оставшиеся поля 7.1 (`defaultLevelField`, платформа, ресурсы, `projectFont`, коллекции null/пусто), затем уровень F после включения Windows Sandbox пользователем.
+
 ## 2026-12-16 · В работе · Генератор Home на C#
 
 - Генератор Home перенесён в `lib/ExtronStudio.GDL/src/ExtronStudio.GDL/Generation`: встроенная схема типов, `GraphBuilder` с `List<T>`, `HomeGenerator`. CLI: `create-home`, `rename`. ProjectGCP совпадает с прототипом байт в байт (`5A5F756C…`, и для кириллицы). Тесты 39/39 ([журнал](../research/gdl/EXPERIMENTS.ru.md) E-014).

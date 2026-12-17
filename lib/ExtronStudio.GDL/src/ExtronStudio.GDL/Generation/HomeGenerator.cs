@@ -15,28 +15,45 @@ public sealed class HomeGenerator
     /// <summary>KnownColor values used by GUI Designer (System.Drawing.KnownColor).</summary>
     public const int Transparent = 27, Black = 35, White = 164;
 
-    /// <summary>Observed defaults kept from the prototype (E-003, E-012). GUI Designer replaces id and dates on Save.</summary>
-    public const string ProjectGuid = "60d08119-984b-4bf7-b137-ef7b1497f261";
+    /// <summary>
+    /// Project id (<c>PBProject.idField</c>) of the prototype file checked in GUI Designer (E-003, E-012).
+    /// Pass it explicitly to reproduce that file. New projects get their own id, as GUI Designer gives one on
+    /// Save As: it names the build folder (<c>Temp\Project&lt;id&gt;</c>) after it, and a second open project with
+    /// the same id silently gets another id in memory (E-015). Any string opens; empty or null breaks drawing (E-016).
+    /// </summary>
+    public static readonly Guid PrototypeProjectId = new("60d08119-984b-4bf7-b137-ef7b1497f261");
+
+    /// <summary>Creation and revision date kept from the prototype: 2025-12-16 00:00, DateTimeKind.Unspecified (E-012).</summary>
     public const long CreationTicks = 639014400000000000;
 
     readonly GraphBuilder g;
+    readonly Guid projectId;
 
-    HomeGenerator(GdlSchema? schema) => g = new GraphBuilder(schema);
+    HomeGenerator(Guid projectId, GdlSchema? schema)
+    {
+        if (projectId == Guid.Empty) throw new ArgumentException("project id must not be empty", nameof(projectId));
+        this.projectId = projectId;
+        g = new GraphBuilder(schema);
+    }
 
     /// <summary>The NRBF graph of the project.</summary>
-    public static NrbfDocument CreateDocument(HomeSpec spec, GdlSchema? schema = null) => new HomeGenerator(schema).Home(spec);
+    /// <param name="spec">The Home layout.</param>
+    /// <param name="projectId">Value of <c>idField</c>; null creates a new random id, so every call gives a distinct project.</param>
+    /// <param name="schema">Type schema; the embedded GUI Designer 1.28.0.7 schema when null.</param>
+    public static NrbfDocument CreateDocument(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null) =>
+        new HomeGenerator(projectId ?? Guid.NewGuid(), schema).Home(spec);
 
-    /// <summary>The ProjectGCP payload.</summary>
-    public static byte[] CreatePayload(HomeSpec spec, GdlSchema? schema = null)
+    /// <summary>The ProjectGCP payload. Deterministic for a given <paramref name="projectId"/>.</summary>
+    public static byte[] CreatePayload(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null)
     {
-        var payload = NrbfWriter.Write(CreateDocument(spec, schema));
+        var payload = NrbfWriter.Write(CreateDocument(spec, projectId, schema));
         NrbfReader.Read(payload); // the result must read back under the same checks as foreign files
         return payload;
     }
 
     /// <summary>A complete .gdl file (one KP entry ProjectGCP, as GUI Designer writes an unbuilt project).</summary>
-    public static byte[] CreateFile(HomeSpec spec, GdlSchema? schema = null) =>
-        KpArchive.CreateProject(CreatePayload(spec, schema)).ToBytes();
+    public static byte[] CreateFile(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null) =>
+        KpArchive.CreateProject(CreatePayload(spec, projectId, schema)).ToBytes();
 
     NrbfReference Color(object? color)
     {
@@ -226,7 +243,7 @@ public sealed class HomeGenerator
             ("PBObject+typeField", 26), ("nameField", doc.Name), ("versionInfoField", "0.0.1"),
             ("creationDateField", CreationTicks), ("revisionDateField", CreationTicks),
             ("applicationBuildVersionInfoField", "1.28.0.7"), ("languageField", "en-US"), ("defaultPageField", pageId),
-            ("idField", ProjectGuid), ("isVersionFormattedField", true), ("applicationCategoryField", "All-inclusive"),
+            ("idField", projectId.ToString("D")), ("isVersionFormattedField", true), ("applicationCategoryField", "All-inclusive"),
             ("buildStatusField", 1), ("defaultLevelField", defaultLevel), ("resourceSetField", resourceSet),
             ("paletteField", palette), ("projectFont", projectFont), ("contactsField", contacts),
             ("popupPageGroupsField", popupGroups), ("platformField", platform), ("platformTypeField", 30),

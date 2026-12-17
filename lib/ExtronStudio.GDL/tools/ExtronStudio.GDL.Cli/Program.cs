@@ -11,8 +11,14 @@ Console.OutputEncoding = Encoding.UTF8;
 const string Usage = """
     gdl inspect <file.gdl>...      container entries, hashes, NRBF statistics, pages and controls
     gdl roundtrip <file.gdl>...    read and write back in memory; exit 1 unless every file is byte-identical
-    gdl create-home <home.json> <out.gdl>   generate the Home project; the output file must not exist
+    gdl create-home <home.json> <out.gdl> [--id <guid>]
+                                   generate the Home project with a new project id (or the given one);
+                                   the output file must not exist
     gdl rename <in.gdl> <out.gdl> <name>    copy with a new project name (drops the build entry)
+    gdl project <file.gdl>...      every PBProject member with its value (phase 3 research)
+    gdl set <in.gdl> <out.gdl> <member[.member...]> <value|null>
+                                   copy with one primitive or string member changed, or a member set to null
+                                   (drops the build entry; research only)
     """;
 
 if (args.Length < 2) { Console.Error.WriteLine(Usage); return 2; }
@@ -23,7 +29,10 @@ try
     {
         "inspect" => Inspect(files),
         "roundtrip" => RoundTrip(files),
-        "create-home" when files.Length == 2 => CreateHome(files[0], files[1]),
+        "create-home" when files.Length == 2 => CreateHome(files[0], files[1], null),
+        "create-home" when files.Length == 4 && files[2] == "--id" => CreateHome(files[0], files[1], Guid.ParseExact(files[3], "D")),
+        "project" => Project(files),
+        "set" when files.Length == 4 => Set(files[0], files[1], files[2], files[3]),
         "rename" when files.Length == 3 => Rename(files[0], files[1], files[2]),
         _ => Fail(Usage),
     };
@@ -88,13 +97,111 @@ static int RoundTrip(string[] files)
     return failed == 0 ? 0 : 1;
 }
 
-static int CreateHome(string input, string output)
+static int CreateHome(string input, string output, Guid? id)
 {
-    var bytes = HomeGenerator.CreateFile(HomeSpec.Load(input));
+    var bytes = HomeGenerator.CreateFile(HomeSpec.Load(input), id ?? Guid.NewGuid());
     using (var f = new FileStream(output, FileMode.CreateNew, FileAccess.Write))
         f.Write(bytes);
-    var payload = GdlFile.Open(output).Archive.ProjectEntry.ReadData();
+    var gdl = GdlFile.Open(output);
+    var payload = gdl.Archive.ProjectEntry.ReadData();
     Console.WriteLine($"{output}  {bytes.Length} bytes  sha256 {Sha(bytes)}  ProjectGCP {payload.Length} bytes  sha256 {Sha(payload)}");
+    Console.WriteLine($"  id {gdl.Project.String(gdl.Project.Root["idField"])}");
+    return 0;
+}
+
+static int Project(string[] files)
+{
+    foreach (var path in files)
+    {
+        var doc = GdlFile.Open(path).Project;
+        Console.WriteLine(path);
+        var root = doc.Root;
+        for (int i = 0; i < root.Values.Length; i++)
+            Console.WriteLine($"  {root.Metadata.MemberNames[i],-34} {Describe(doc, root.Values[i], 2)}");
+    }
+    return 0;
+}
+
+/// <summary>A short human-readable value: primitives and strings in full, objects with their small members.</summary>
+static string Describe(NrbfDocument doc, NrbfValue value, int depth)
+{
+    var v = doc.Resolve(value);
+    string shared = value is NrbfReference r ? $"->#{r.IdRef} " : "";
+    switch (v)
+    {
+        case NrbfNull: return "null";
+        case NrbfString s: return $"{shared}\"{s.Value}\"";
+        case NrbfPrimitive p when p.Type == PrimitiveType.DateTime:
+            var ticks = (long)((ulong)p.Value & 0x3FFFFFFFFFFFFFFF);
+            return $"DateTime {new DateTime(ticks):yyyy-MM-dd HH:mm:ss.fffffff} (kind {(ulong)p.Value >> 62})";
+        case NrbfPrimitive p: return $"{p.Type} {Convert.ToString(p.Value, System.Globalization.CultureInfo.InvariantCulture)}";
+        case NrbfArray a: return $"{shared}{a.ElementType.ClassName ?? a.ElementType.Primitive.ToString()}[{a.TotalLength}]";
+        case NrbfClass c when c.Has("_items") && c.Has("_size"):
+            return $"{shared}{c.Metadata.ShortName}#{c.Id} size {((NrbfPrimitive)c["_size"]).Value}";
+        case NrbfClass c when depth > 0:
+            var members = c.Metadata.MemberNames.Select((m, i) => $"{m}={Describe(doc, c.Values[i], depth - 1)}");
+            return $"{shared}{c.Metadata.ShortName}#{c.Id} {{ {string.Join(", ", members)} }}";
+        case NrbfClass c: return $"{shared}{c.Metadata.ShortName}#{c.Id}";
+        default: return v.ToString() ?? "?";
+    }
+}
+
+/// <summary>
+/// Research edit: changes one member reached from the root by a dotted path. Primitives keep their type,
+/// strings are replaced only when no other record refers to them, "null" clears a string or object member.
+/// </summary>
+static int Set(string input, string output, string path, string text)
+{
+    var gdl = GdlFile.Open(input);
+    var doc = gdl.Project;
+    var owner = doc.Root;
+    var parts = path.Split('.');
+    foreach (var part in parts[..^1])
+        owner = doc.Class(owner[part]) ?? throw new ArgumentException($"{part} is not an object");
+    string member = parts[^1];
+    var old = owner[member];
+    var target = doc.Resolve(old);
+    if (text == "null")
+    {
+        if (target is NrbfPrimitive) throw new ArgumentException($"{member} is a primitive and cannot be null");
+        owner[member] = NrbfNull.Instance;
+    }
+    else if (target is NrbfPrimitive p)
+    {
+        var ci = System.Globalization.CultureInfo.InvariantCulture;
+        p.Value = p.Type switch
+        {
+            PrimitiveType.Boolean => bool.Parse(text),
+            PrimitiveType.Int32 => int.Parse(text, ci),
+            PrimitiveType.Int64 or PrimitiveType.TimeSpan => long.Parse(text, ci),
+            PrimitiveType.UInt64 => ulong.Parse(text, ci),
+            PrimitiveType.DateTime => text.StartsWith("ticks:", StringComparison.Ordinal)
+                ? ulong.Parse(text[6..], ci) : (ulong)DateTime.Parse(text, ci).Ticks,
+            PrimitiveType.Double => double.Parse(text, ci),
+            PrimitiveType.Single => float.Parse(text, ci),
+            PrimitiveType.Int16 => short.Parse(text, ci),
+            PrimitiveType.UInt16 => ushort.Parse(text, ci),
+            PrimitiveType.Byte => byte.Parse(text, ci),
+            _ => throw new ArgumentException($"{member}: primitive type {p.Type} is not supported"),
+        };
+    }
+    else if (target is NrbfString s)
+    {
+        int refs = doc.Walk().OfType<NrbfReference>().Count(r => r.IdRef == s.Id);
+        if (old is NrbfReference || refs > 0) throw new ArgumentException($"{member}: the string #{s.Id} is shared ({refs} references)");
+        s.Value = text;
+    }
+    else if (target is NrbfNull)
+    {
+        int id = doc.Objects.Keys.Max() + 1;
+        owner[member] = new NrbfString { Id = id, Value = text };
+        doc.Reindex();
+    }
+    else throw new ArgumentException($"{member} is {target}; only primitives, strings and null are supported");
+    gdl.DropBuild();
+    gdl.Save(output);
+    var bytes = File.ReadAllBytes(output);
+    Console.WriteLine($"{output}  {bytes.Length} bytes  sha256 {Sha(bytes)}  {path} = {Describe(doc, owner[member], 0)}");
     return 0;
 }
 

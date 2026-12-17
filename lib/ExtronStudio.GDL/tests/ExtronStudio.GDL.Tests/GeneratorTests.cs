@@ -18,14 +18,50 @@ public class GeneratorTests
     [Fact]
     public void HomePayloadEqualsThePrototypeCheckedInGuiDesigner()
     {
-        var payload = HomeGenerator.CreatePayload(Home());
+        var payload = HomeGenerator.CreatePayload(Home(), HomeGenerator.PrototypeProjectId);
         Assert.Equal(37273, payload.Length);
         Assert.Equal(HomeFinalPayloadSha, Convert.ToHexString(SHA256.HashData(payload)));
     }
 
     [Fact]
-    public void GenerationIsDeterministic() =>
-        Assert.Equal(HomeGenerator.CreateFile(Home()), HomeGenerator.CreateFile(Home()));
+    public void GenerationIsDeterministicForAGivenProjectId()
+    {
+        var id = new Guid("0b4c4a8e-1f2d-4c3b-9a5e-6d7f8091a2b3");
+        Assert.Equal(HomeGenerator.CreateFile(Home(), id), HomeGenerator.CreateFile(Home(), id));
+    }
+
+    static string ProjectId(byte[] file)
+    {
+        var doc = GdlFile.Load(file).Project;
+        return doc.String(doc.Root["idField"])!;
+    }
+
+    [Fact]
+    public void EveryProjectGetsItsOwnIdUnlessOneIsGiven()
+    {
+        // A new project gets a new id, as GUI Designer does on Save As (E-015).
+        string a = ProjectId(HomeGenerator.CreateFile(Home())), b = ProjectId(HomeGenerator.CreateFile(Home()));
+        Assert.NotEqual(a, b);
+        foreach (var id in new[] { a, b })
+        {
+            Assert.True(Guid.TryParseExact(id, "D", out var parsed));
+            Assert.Equal(parsed.ToString("D"), id); // lower case with hyphens, as GUI Designer writes it
+            Assert.NotEqual(HomeGenerator.PrototypeProjectId, parsed);
+        }
+        var given = new Guid("0b4c4a8e-1f2d-4c3b-9a5e-6d7f8091a2b3");
+        Assert.Equal("0b4c4a8e-1f2d-4c3b-9a5e-6d7f8091a2b3", ProjectId(HomeGenerator.CreateFile(Home(), given)));
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(Home(), Guid.Empty));
+    }
+
+    [Fact]
+    public void ProjectsDifferOnlyInTheIdString()
+    {
+        // Same length and record layout: only the 36 characters of idField change (no other field depends on it).
+        var a = HomeGenerator.CreatePayload(Home(), HomeGenerator.PrototypeProjectId);
+        var b = HomeGenerator.CreatePayload(Home(), new Guid("0b4c4a8e-1f2d-4c3b-9a5e-6d7f8091a2b3"));
+        Assert.Equal(a.Length, b.Length);
+        Assert.InRange(Enumerable.Range(0, a.Length).Count(i => a[i] != b[i]), 1, 36);
+    }
 
     [Fact]
     public void GeneratedFileOpensAsAGuiDesignerProject()

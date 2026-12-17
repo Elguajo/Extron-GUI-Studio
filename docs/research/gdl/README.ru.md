@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [IMPLEMENTATION_PLAN.ru.md](IMPLEMENTATION_PLAN.ru.md) | Цель, ограничения, фазы и ворота, протокол эксперимента, критерии, риски | Готов |
 | [EXPERIMENTS.ru.md](EXPERIMENTS.ru.md) | Журнал экспериментов E-NNN, аудит прототипа | Ведётся |
-| REQUIRED_FIELDS.ru.md | Обязательность полей PBProject и связанных объектов | После фазы 3 |
+| [REQUIRED_FIELDS.ru.md](REQUIRED_FIELDS.ru.md) | Обязательность полей PBProject, правила для генератора, методика | Частично (E-015, E-016) |
 | RESOURCE_SYSTEM.ru.md | Ресурсы: обязательные, заменяемые, исключаемые | После фазы 4 |
 | OBJECT_MODEL.ru.md | Схема контролов, дублирующиеся поля, значения по умолчанию | После фазы 5 |
 | [GDL_FORMAT.ru.md](GDL_FORMAT.ru.md) | KP-контейнер и NRBF в объёме GDL | Готов (E-003, E-013) |
@@ -32,7 +32,7 @@
 | --- | --- | --- |
 | A. Контейнер | **PASS** | C#: чтение и запись KP побайтово на всех образцах, включая собранные с TGZ4; CRC, заголовки, 8 видов повреждений — тесты (E-013) |
 | B. NRBF | **PASS** | C#: граф всех образцов, побайтовый round-trip, оракул System.Formats.Nrbf согласен (E-013); создание объектов, ссылок, массивов, `List<T>` и целого проекта, оракул декодирует результат (E-014) |
-| C. Минимальный GDL | **PASS** | Home из JSON без доноров и DLL Extron: открытие, страница, Save, повторное открытие (E-005, E-006); то же для генератора C# (E-014) |
+| C. Минимальный GDL | **PASS** | Home из JSON без доноров и DLL Extron: открытие, страница, Save, повторное открытие (E-005, E-006); то же для генератора C# (E-014), в том числе два проекта одновременно (E-015). Обязательность полей PBProject — частично (E-016) |
 | D. Home | **PASS** | 1025M 1280×800, Card, Title, Mute 8101 (3 состояния), Volume 8102 — нативные и редактируемые, параметры совпадают с `home.json`; итоговый генератор прошёл Verify 0/0 (E-009, E-012); генератор C# пишет тот же граф и прошёл Open → Verify 0/0 → Save → Reopen (E-014) |
 | E. Оригинальный редактор | PASS (Home) | Open, Edit, Save, Reopen, Verify 0/0, Save and Build, Reopen (E-006). Другие проекты не проверены |
 | F. Независимость | NOT TESTED | — |
@@ -42,13 +42,15 @@
 
 ## Точка продолжения
 
+**17.12.2026 · фаза 3 начата.** Генератор пишет новый `idField` на каждый проект, явный ID воспроизводит эталон (тесты 41/41). Два сгенерированных проекта открыты одновременно, Verify 0/0, Save/Save As, Reopen (E-015). Наблюдение E-014 опровергнуто: совпадающий ID открытию не мешает, второй проект тогда получает новый ID в памяти. Отказ был потерянным запросом — GUI Designer игнорирует аргумент, пока загружает предыдущий проект. Поля PBProject (E-016, [REQUIRED_FIELDS](REQUIRED_FIELDS.ru.md)): `popupPagesField = null` — проект не открывается (исключение в журнале GUI Designer); `defaultPageField` на несуществующую страницу — ошибка Verify; пустой или null `idField` ломает отрисовку до перезапуска; версия, даты, палитра null, Offline без страницы допустимы.
+
 **16.12.2026 · фаза 6 выполнена для Home.** `lib/ExtronStudio.GDL` читает и пишет все образцы побайтово (E-013), генерирует Home из `home.json` тем же графом, что прототип, и GUI Designer принимает результат: Open → Verify 0/0 → Save → Reopen. Правка существующего проекта библиотекой (переименование Full-Test-Project) проходит тот же цикл (E-014). `*` после открытия — GUI Designer добавляет шрифтовые ресурсы, и для исходных проектов тоже (E-008, E-014).
 
-Сборка и тесты: `D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release`. CLI: `gdl.dll inspect|roundtrip|create-home|rename` (подробно — [lib/ExtronStudio.GDL/README.md](../../../lib/ExtronStudio.GDL/README.md)).
+Сборка и тесты: `D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release`. CLI: `gdl.dll inspect|roundtrip|create-home [--id]|rename|project|set` (подробно — [lib/ExtronStudio.GDL/README.md](../../../lib/ExtronStudio.GDL/README.md)).
 
-Открытие: `Start-Process "GUI Designer.exe" -ArgumentList '"<путь>"'` (одноэкземплярное приложение). Заголовок окна (`Get-Process "GUI Designer"`.MainWindowTitle) показывает активный файл и `*` без кликов. Для меню и правок нужен полный контроль экрана. Два проекта с одинаковым `idField` одновременно не открываются — закрывайте предыдущую копию (Ctrl+W).
+Открытие: `Start-Process "GUI Designer.exe" -ArgumentList '"<путь>"'` (одноэкземплярное приложение). Пока загружается предыдущий проект, следующий запрос теряется молча: ждите заголовок окна и ещё 8 с. Заголовок (`Get-Process "GUI Designer"`.MainWindowTitle) показывает активный файл и `*` без кликов; при нескольких открытых проектах активный меняется кликом по вкладке и странице, а не по Workspace. Для меню, Verify и правок нужен полный контроль экрана. Молчаливый отказ открыть файл ищите в `C:\Users\Public\Documents\Extron\GUI Designer\Log\ExceptionLog_*.log` (KP-контейнер с текстом). После варианта с пустым `idField` перезапускайте GUI Designer (File → Exit).
 
-Следующий шаг — фаза 3: минимальные поля PBProject на копии Home-cs, начиная с `idField` (константный GUID мешает открыть два сгенерированных проекта сразу). Затем уровень F: пользователь включает Windows Sandbox (права администратора), после чего генератор собирается и запускается в песочнице.
+Следующий шаг — фаза 3, оставшиеся поля по очереди в [журнале](EXPERIMENTS.ru.md#очередь): `defaultLevelField`, платформа и размер экрана, `resourceSetField`, `projectFont`, `checksum`, `buildStatusField`/`buildTypeField`, null против пустых `pagesField`, `contactsField`, `popupPageGroupsField`. Параллельно — уровень F: пользователь включает Windows Sandbox (права администратора), после чего генератор собирается и запускается в песочнице.
 
 ## Где что лежит
 

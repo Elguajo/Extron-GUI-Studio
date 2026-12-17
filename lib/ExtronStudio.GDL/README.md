@@ -17,7 +17,7 @@
 
 Формат описан в [GDL_FORMAT.ru.md](../../docs/research/gdl/GDL_FORMAT.ru.md), доказательства — E-013, E-014 в [журнале](../../docs/research/gdl/EXPERIMENTS.ru.md).
 
-Схема `Schema/gui-designer-1.28.0.7.types.json` — копия `tools/gdl_lab/types.json`: имена классов, членов и их типы, без данных проекта. Генератор пишет константный `idField`, поэтому GUI Designer не откроет два сгенерированных проекта одновременно (E-014).
+Схема `Schema/gui-designer-1.28.0.7.types.json` — копия `tools/gdl_lab/types.json`: имена классов, членов и их типы, без данных проекта. Генератор даёт каждому проекту новый `idField` (GUID), как GUI Designer при Save As. Для воспроизводимого результата передайте ID явно: эталонный файл прототипа — `HomeGenerator.PrototypeProjectId` (E-015).
 
 ## Сборка и тесты
 
@@ -36,16 +36,25 @@ $dotnet = "D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe"
 ```
 
 ```powershell
-& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll create-home studio/extron/home.json <out.gdl>
+& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll create-home studio/extron/home.json <out.gdl> [--id <guid>]
 & $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll rename <in.gdl> <out.gdl> "<новое имя>"
 ```
 
-`inspect` показывает записи контейнера с SHA-256, библиотеки, статистику записей NRBF, страницы, popup и их контролы. `roundtrip` читает и записывает в памяти и возвращает 1, если хоть один файл отличается. `create-home` и `rename` не перезаписывают существующий файл; `rename` удаляет устаревшую сборку `.tgz4`.
+```powershell
+& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll project <file.gdl>...
+& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll set <in.gdl> <out.gdl> <поле[.поле]> <значение|null>
+```
+
+`inspect` показывает записи контейнера с SHA-256, библиотеки, статистику записей NRBF, страницы, popup и их контролы. `roundtrip` читает и записывает в памяти и возвращает 1, если хоть один файл отличается. `create-home` и `rename` не перезаписывают существующий файл; `rename` удаляет устаревшую сборку `.tgz4`. `create-home` печатает `idField`; без `--id` он новый при каждом запуске.
+
+`project` и `set` — инструменты фазы 3. `project` печатает все поля PBProject со значениями. `set` меняет одно примитивное или строковое поле по пути от корня (`buildStatusField.value__`) или обнуляет поле-ссылку (`null`); общую строку менять отказывается. Результат — копия без сборки `.tgz4`.
 
 ## Примеры
 
 ```csharp
-var bytes = HomeGenerator.CreateFile(HomeSpec.Load("studio/extron/home.json"));
+var spec = HomeSpec.Load("studio/extron/home.json");
+var bytes = HomeGenerator.CreateFile(spec);                                     // новый idField
+var reference = HomeGenerator.CreateFile(spec, HomeGenerator.PrototypeProjectId); // граф эталона E-012
 ```
 
 ```csharp

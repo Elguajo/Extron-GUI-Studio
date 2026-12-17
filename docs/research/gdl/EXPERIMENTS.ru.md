@@ -37,14 +37,14 @@
 | P5 отрицательные ID | **Подтверждено.** В эталонах value types (Color, enum-обёртки) имеют отрицательные ID, как в синтетике | E-002 |
 | P1 только однозаписный контейнер | **Подтверждено** в прототипе; в C# снято — собранные файлы читаются и пишутся побайтово | E-006, E-013 |
 | P11 пустые ссылки на ресурсы | Частично: пустое имя бегунка ломает отрисовку, `Slider Thumb` исправляет | E-007 |
-| P12 Offline, preview, skin | Не обязательны для открытия, сохранения, Verify и Build | E-006 |
-| P2, P3, P6, P8–P10, P13 | Открыто | — |
+| P12 Offline, preview, skin | Не обязательны для открытия, сохранения, Verify и Build. `enableOfflineField = true` без страницы Offline тоже проходит | E-006, E-016 |
+| P6 константный ID и даты | **Снята.** ID параметризован (новый GUID по умолчанию). GUI Designer использует ID: имя папки сборки `Temp\Project<id>`, новый ID при Save As, переназначение в памяти при совпадении с уже открытым проектом. Даты-константы, включая `DateTime.MinValue`, допустимы | E-015, E-016 |
+| P2, P3, P8–P10, P13 | Открыто | — |
 
 ## Очередь
 
-1. Фаза 3 · Минимальные поля PBProject (top-down на копии Home-cs), в первую очередь `idField`: GUI Designer не открывает второй проект с тем же ID (E-014), а генератор пишет константный GUID.
+1. Фаза 3 · Оставшиеся поля по [REQUIRED_FIELDS.ru.md](REQUIRED_FIELDS.ru.md): `defaultLevelField`, `platformField`/`platformTypeField`/`screenSizeField`, `resourceSetField`, `projectFont`, `skinField`, `checksum`, `buildStatusField`/`buildTypeField`, пустые коллекции против null (`pagesField`, `contactsField`, `popupPageGroupsField`), затем ID записей NRBF и разделяемые ссылки.
 2. Уровень F · Windows Sandbox: нужен включённый компонент (действие пользователя).
-3. Фаза 3 · Минимальные поля PBProject (top-down на копии Home-final).
 3. Уровень G · несколько страниц, Popup, Image, второй профиль (300M).
 
 ## Эксперименты
@@ -187,8 +187,92 @@
 - GUI Designer, Home (`runs/2026-12-16-E-014`): `Home-cs.gdl` открыт со `*` (шрифты Arial, как в E-008), Card, Title, Mute, Volume с бегунком отрисованы (`home-cs-open.jpg`). Verify — **0 ошибок, 0 предупреждений** (`home-cs-verify-0-errors.jpg`). Save As → `Home-cs-saved.gdl` (1135681 байт, `7B2C1462…`), повторное открытие без `*` (`home-cs-reopened.jpg`). Сохранённый GUI Designer файл библиотека читает и пишет побайтово, `inspect` — страница Home, 4 контрола.
 - GUI Designer, правка: `gdl rename` копии Full-Test-Project (единственный образец, сохранённый GUI Designer; 300M, 13 страниц и 6 popup, изображения, шрифт Open Sans) → «Тест C# — переименован», `Full-Test-renamed-cs.gdl` (`4C0BA383…`). Открыт: имя, страницы, изображения и шрифты на месте; `*` из-за «Add PBFontResource» (`renamed-undo-font.jpg`). Контроль — неизменённая копия `Full-Test-control.gdl` (`BA092E45…`) открывается **так же со `*`**, значит причина не в правке. Verify — **0/0** (`renamed-verify-0-errors.jpg`). Save As → `Full-Test-renamed-saved.gdl` (`FC76B85A…`), повторное открытие без `*`, имя сохранено (`renamed-reopened.jpg`).
 - Попутно: пока открыт `Full-Test-renamed-cs.gdl`, GUI Designer **молча не открывает** `Full-Test-control.gdl` (тот же `idField`); после закрытия первого открывает. Гипотеза: проекты различаются по `idField`. Следствие для генератора: константный GUID (P-гипотеза аудита) не даст открыть два сгенерированных проекта одновременно.
+  **Опровергнуто в E-015:** две копии Full-Test с одним `idField` открываются одновременно, если второй запуск идёт после окончания загрузки первого. Отказ здесь — потерянный запрос одноэкземплярного GUI Designer (запуск во время загрузки), журнал исключений за 16.12 пуст.
 - Исправлено попутно: `gdl inspect` искал popup в `popupsField` и контролы popup в `PBControlContainer+controlsField`; верные имена — `popupPagesField` и `PBPage+controlsField`.
 - Сбой процедуры: в первом Save As тройной клик не выделил имя, файл сохранён как `Home-cs.gdlHome-cs-saved.gdl`, затем переименован в `Home-cs-saved.gdl` (SHA не менялся). Во втором Save As использован Ctrl+A.
 - Вывод: Факт. Генератор C# воспроизводит проверенный граф; GUI Designer принимает файлы со сжатием .NET; правка существующего проекта библиотекой C# проходит Open → Verify 0/0 → Save → Reopen. **Уровень B — PASS.** Уровни C и D теперь подтверждены генератором C#.
 - Не проверено: Save and Build для `Home-cs` (для того же графа пройден в E-006); правки, отличные от имени проекта.
 - Уверенность: высокая.
+
+### E-015 · Несколько сгенерированных проектов одновременно · 2026-12-16
+- Вопрос: открываются ли одновременно два проекта генератора C# с разными `idField`, проходят ли Verify, Save, Reopen? Мешает ли совпадение `idField` (наблюдение E-014)?
+- Гипотеза: разные ID — открываются оба; одинаковые — второй молча отклоняется (E-014). Конкурирующая: отказ в E-014 вызван не ID, а запуском во время загрузки первого проекта.
+- Ожидаемый результат: A и B открыты вместе; C (= A) не открывается, пока открыт A.
+- Код: `HomeGenerator.CreateFile(spec, Guid? projectId = null)` — без ID новый `Guid.NewGuid()`, явный ID воспроизводит граф; пустой GUID отвергается. Эталон `GeneratorTests.HomePayloadEqualsThePrototypeCheckedInGuiDesigner` вызывается с `HomeGenerator.PrototypeProjectId` (`60d08119…`) и по-прежнему даёт `5A5F756C…`. CLI: `gdl create-home <json> <out> [--id <guid>]`, новые `gdl project` (поля PBProject) и `gdl set` (одно поле копии). Тесты 41/41.
+- Входные данные (`runs/2026-12-16-E-015`, из `studio/extron/home.json` `6FAE4A84…`):
+  - `Home-a.gdl` — ID `7abfa14d-…`, файл `80421C73…`, ProjectGCP `1875377B…`;
+  - `Home-b.gdl` — ID `ef2d6a47-…`, файл `88DE0EFA…` (до сохранения скопирован в `Home-b.as-generated.gdl`);
+  - `Home-c-same-id-as-a.gdl` — `--id` от A, побайтово равен A; отличается от A только путём.
+  A и B различаются только 36 символами `idField` (тест `ProjectsDifferOnlyInTheIdString`).
+- Изменяемый параметр: `idField` (B против A); контроль — C с ID A.
+- Последовательность: File → Close All (в GUI Designer оставались проекты прошлых прогонов, закрыты без сохранения) → открыть A, дождаться заголовка → B → C, каждый раз ждать заголовок; Verify для C, B, A; C — Save As `Home-c-saved.gdl`; B — Save (Ctrl+S) на месте; A — Save As `Home-a-saved.gdl`; Close All → открыть три сохранённых файла. Затем две проверки причины E-014: A и B с интервалом 0,8 с; две копии Full-Test-Project (`Full-Test-1/2.gdl`, `BA092E45…`, общий ID `2cb5058d-…`) с ожиданием загрузки.
+- Фактический результат:
+  - A и B открыты одновременно (`a-and-b-open.jpg`), **C тоже** — три проекта, у C тот же `idField`, что у открытого A (`a-b-c-open-same-id.jpg`).
+  - Verify A, B, C — **0 ошибок, 0 предупреждений** (`home-a-verify-0-errors.jpg`, `home-b-verify-0-errors.jpg`).
+  - После сохранения: `Home-a-saved.gdl` `F8EEA505…`, `Home-b.gdl` `DBA20C07…`, `Home-c-saved.gdl` `B0D774E3…`. Повторное открытие трёх файлов без `*` (`reopened-three-saved.jpg`).
+  - Поля после сохранения (`gdl project`):
+
+    | Файл | Действие | `versionInfoField` | `idField` | `buildPathField` |
+    | --- | --- | --- | --- | --- |
+    | A | Verify, Save As | 0.0.1 → 0.0.3 | `7abfa14d` → `fa5f4894` | `…\Project7abfa14d-…` |
+    | B | Verify, Save | 0.0.1 → 0.0.2 | `ef2d6a47` без изменений | `…\Projectef2d6a47-…` |
+    | C (= ID A) | Verify, Save As | 0.0.1 → 0.0.3 | `7abfa14d` → `eb5c727b` | `…\Projectc3e407ee-…` |
+
+    Во всех трёх: `revisionDateField` = время сохранения (Kind Local), `creationDateField` не меняется, `buildStatusField` 1 → 0, `buildTypeField` 0 → 3, `previewImageStreamField` создан (Bitmap 10280 байт).
+  - A и B с интервалом 0,8 с: открылся только A, B **молча потерян** (`race-second-request-lost.jpg`). Журнал исключений GUI Designer за это время пуст.
+  - Full-Test-1 и Full-Test-2 с одинаковым ID, второй после загрузки первого: открыты оба (`full-test-1-and-2-same-id-open.jpg`). Копии после закрытия без сохранения не изменились.
+- Вывод: Факт. (1) Совпадение `idField` **не мешает** открытию. Если открыт проект с тем же ID, GUI Designer молча выдаёт новому другой ID в памяти: папка сборки C — `Projectc3e407ee`, а не ID файла. Этим же объясняется `buildPathField` `ecf8fb97` при ID `60d08119` в E-012. (2) Save оставляет ID, Save As выдаёт новый. Версия: Save +1, Save As +2. (3) Наблюдение E-014 — потерянный запрос: одноэкземплярное приложение не обрабатывает аргумент, пока загружает предыдущий проект. Заголовок окна появляется раньше конца загрузки, поэтому между открытиями нужна пауза. (4) Генератор с ID-параметром прошёл Open → Verify 0/0 → Save/Save As → Reopen для двух проектов одновременно.
+- Уверенность: высокая. Новый ID по умолчанию оставлен по сходству с Save As и для разных папок сборки, а не из-за открытия.
+- Следующий эксперимент: E-016, поля PBProject по разделу 7.1.
+
+### E-016 · Поля PBProject: ID, версия, дата, defaultPage, палитра, popup, Offline · 2026-12-17
+- Вопрос: какие значения полей PBProject из раздела 7.1 GUI Designer принимает и что он с ними делает при Save?
+- Гипотеза: строковые и служебные поля (`idField`, `versionInfoField`, даты) не проверяются. `defaultPageField` должен указывать на страницу. Пустые коллекции и палитру GUI Designer восстанавливает.
+- Входные данные: `runs/2026-12-16-E-016/base-Home-a.gdl` = `Home-a.gdl` из E-015 (`80421C73…`). Каждый вариант — `gdl set base <out> <поле> <значение>`, **одно поле**:
+
+  | Вариант | Изменение | SHA-256 файла |
+  | --- | --- | --- |
+  | 01-id-empty | `idField = ""` | `3974AAE6…` |
+  | 02-id-text | `idField = "not-a-guid"` | `E38C5726…` |
+  | 03-id-null | `idField = null` | `A0ABAF5D…` |
+  | 04-version-null | `versionInfoField = null` | `9EA08C3D…` |
+  | 05-version-text | `versionInfoField = "abc"` | `BD65F221…` |
+  | 06-created-min | `creationDateField = DateTime.MinValue` | `FA389BF1…` |
+  | 07-defaultpage-999 | `defaultPageField = 999` (страница 100 одна) | `D1E28650…` |
+  | 08-palette-null | `paletteField = null` | `EE675162…` |
+  | 09-popups-null | `popupPagesField = null` | `F2A3CF76…` |
+  | 10-offline-true | `enableOfflineField = true`, страницы Offline нет | `B7099C96…` |
+
+  `previewImageStreamField = null` не проверялся отдельно: в генераторе он уже null (E-005…E-015).
+- Последовательность: каждый вариант открыт отдельно (аргумент командной строки, ожидание заголовка + 8 с) → снимок → Verify → закрыть без сохранения. Для 04, 05, 08, 10 — Save As `*-saved.gdl` и повторное открытие. Контроль: `base-Home-a.gdl` до и после.
+- Фактический результат:
+
+  | Вариант | Открытие | Страница | Verify | Save As → поле | Reopen |
+  | --- | --- | --- | --- | --- | --- |
+  | 01 `id ""` | да, `*` | **не отрисована** | 0/0 | — | — |
+  | 02 `id` текст | да | да | 0/0 | — | — |
+  | 03 `id null` | да | **не отрисована** (`03-id-null-blank-canvas.jpg`) | 0/0 | — | — |
+  | 04 версия null | да | да | 0/0 | null (Save её не увеличивает) | без `*` |
+  | 05 версия `abc` | да | да | 0/0 | `abc` | без `*` |
+  | 06 `MinValue` | да | да | 0/0 | — | — |
+  | 07 `defaultPage 999` | да | да, в Workspace Home не помечена как стартовая | **1 ошибка:** «No default page exists for this project. Go to Project Properties to set a default page.» (`07-verify-no-default-page.jpg`) | — | — |
+  | 08 палитра null | да | да | 0/0 | null (не восстановлена) | без `*` |
+  | 09 popup null | **нет, молча** (4 попытки, в том числе в пустом процессе и через File → Open, `09-not-opened.jpg`) | — | — | — | — |
+  | 10 Offline true | да | да | 0/0 | `true`, страница Offline не добавлена | без `*` |
+
+  Сохранённые файлы: `04-…-saved` `2323FDBC…`, `05-…-saved` `520B7855…`, `08-…-saved` `B86D0915…`, `10-…-saved` `5B4A49CD…`; Reopen — `reopened-four-saved.jpg`.
+- Журнал исключений GUI Designer — `C:\Users\Public\Documents\Extron\GUI Designer\Log\ExceptionLog_<дата>.log`, KP-контейнер с одним текстовым файлом (копии в `gd-exception-logs/`). Для 09 каждый раз: `ArgumentNullException: Value cannot be null. Parameter name: collection` в `List.InsertRange` ← `PBProject.GetPagesAndPopups()` ← `RepairProjectManager.RepairOutsidePageBoudaryControls` ← `PBSystem.LoadProject`. Для 01 и 03 исключений нет.
+- Побочные наблюдения:
+  - Пустой или null `idField` **ломает отрисовку страниц во всём процессе**: после закрытия 01 контрольный base тоже открывается с пустой страницей. После File → Exit и запуска base рисуется, в том числе дважды подряд. В «отравленном» процессе Close All десяти проектов дал два `NullReferenceException` в `FormMain.set_ActiveView` (журналы 09:13).
+  - Первый прогон 08 «не открылся» без исключения в журнале, повтор открыл его — снова потерянный запрос. Ожидание «заголовок + 3 с» недостаточно, «заголовок + 8 с» и пауза 3 с перед запуском работают.
+  - Окно ошибок Verify (Build Manager со списком) не закрылось кликом по Close, закрылось Enter после клика по заголовку.
+- Вывод: Факт.
+  - `idField` — любая непустая строка; GUID не обязателен, но пустое и null недопустимы (страница не рисуется, процесс портится).
+  - `versionInfoField` — любая строка или null; Save увеличивает только формат `x.y.z`, остальное оставляет.
+  - `creationDateField` — любая дата.
+  - `defaultPageField` обязан ссылаться на существующую страницу, иначе Verify даёт ошибку.
+  - `paletteField` может быть null.
+  - `popupPagesField` обязан быть списком, null делает проект неоткрываемым.
+  - `enableOfflineField = true` без Offline Page допустим.
+- Уверенность: высокая для открытия и Verify; для 01/03 причина пустой страницы — гипотеза (вероятно, ключ кэша отрисовки по ID проекта).
+- Следующий эксперимент: оставшиеся поля 7.1 — `defaultLevelField`, платформа и размер экрана, `resourceSetField`, `projectFont`, `skinField`, `checksum`, `buildStatusField`/`buildTypeField`, null против пустых `pagesField`, `contactsField`, `popupPageGroupsField`.

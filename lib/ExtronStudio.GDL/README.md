@@ -9,7 +9,7 @@
 | Часть | Готово | Проверка |
 | --- | --- | --- |
 | `Container` — KP, DEFLATE, CRC-32, запись TGZ4 | Да | Побайтовый round-trip всех образцов, тесты повреждений |
-| `Nrbf` — модель записей, reader, writer | Да | Побайтовый round-trip, оракул `System.Formats.Nrbf`, мутации |
+| `Nrbf` — модель записей, reader, writer | Да | Побайтовый round-trip, оракул `System.Formats.Nrbf`, мутации; writer отвергает пару ID n / −n, которую GUI Designer не открывает (E-018) |
 | `GdlFile` — открыть, изменить граф, сохранить | Да, на уровне графа | Переименованная копия Full-Test-Project: GUI Designer — Verify 0/0, Save, Reopen (E-014) |
 | `Generation` — схема типов, `GraphBuilder`, `HomeGenerator` | Только Home (1025M: shape, label, button, slider) | Тот же ProjectGCP, что у прототипа; GUI Designer — Open, Verify 0/0, Save, Reopen (E-014) |
 | Модель проекта (страницы, контролы, ресурсы) как типы C# | Нет | — |
@@ -47,7 +47,12 @@ $dotnet = "D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe"
 
 `inspect` показывает записи контейнера с SHA-256, библиотеки, статистику записей NRBF, страницы, popup и их контролы. `roundtrip` читает и записывает в памяти и возвращает 1, если хоть один файл отличается. `create-home` и `rename` не перезаписывают существующий файл; `rename` удаляет устаревшую сборку `.tgz4`. `create-home` печатает `idField`; без `--id` он новый при каждом запуске.
 
-`project` и `set` — инструменты фазы 3. `project` печатает все поля PBProject со значениями. `set` меняет одно примитивное или строковое поле по пути от корня (`buildStatusField.value__`) или обнуляет поле-ссылку (`null`); общую строку менять отказывается. Результат — копия без сборки `.tgz4`.
+```powershell
+& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll graph-stats <file.gdl>...
+& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll graph <in.gdl> <out.gdl> <вариант>
+```
+
+`project`, `set`, `graph-stats` и `graph` — инструменты фазы 3. `project` печатает все поля PBProject со значениями. `set` меняет одно примитивное или строковое поле по пути от корня (`buildStatusField.value__`) или обнуляет поле-ссылку (`null`); общую строку менять отказывается; новой строке выдаёт ID max|id| + 1. Результат — копия без сборки `.tgz4`. `graph-stats` показывает нумерацию записей, определения классов и общие ссылки. `graph` делает копию с одним структурным изменением: `ids-dense`, `ids-dense-no-mirror`, `ids-gaps`, `ids-reverse`, `ids-mirror-one`, `ids-mirror-class`, `meta-repeat`, `share-string`, `share-color` (E-018…E-020). `inspect` печатает у страниц и контролов Object ID и Control ID.
 
 ## Примеры
 

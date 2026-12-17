@@ -2,6 +2,14 @@
 
 [Этап 01](../DEVELOPMENT_ROADMAP.ru.md#этап-01-проверить-экспорт-редактируемого-gdl) · Побочное исследование. Home из JSON без GDL и Extron DLL на входе → открытие, правка, повторное открытие, Verify и Save and Build в GUI Designer 1.28.0.7. Штатный экспорт и задачу 02-004 не менять.
 
+## 2026-12-17 · В работе · Фаза 3 закрыта: структура графа и Save and Build
+
+- Шаг 1.1b для 02-004: в GUI Designer перенос между страницей и popup — только Cut/Paste. Control ID сохраняется, `PBControlBase+idField` обнуляется, дубль ID при Paste (keep IDs the same) не запрещён. Итог — в [истории 02-004](02-004-identities.md), отправлен сессии A. В `inspect` добавлены Object ID и Control ID.
+- E-018…E-021 ([журнал](../research/gdl/EXPERIMENTS.ru.md), [REQUIRED_FIELDS](../research/gdl/REQUIRED_FIELDS.ru.md#структура-графа)). Порядок, разрывы и номер корня свободны, полные метаданные вместо `ClassWithId` и общие строки/PBColor допустимы; правка цвета в GUI Designer общий объект заменяет. Запрещена пара «объект n и value type −n» — «Unable to open» без журнала. `NrbfWriter` её отвергает, `gdl set` выдаёт max|id| + 1. Save and Build проходит для вариантов 13, 19 и `skinField = "Default"`.
+- Неудачные попытки: плотная нумерация (24) отказала, причина найдена делением (24b–24d). Первые 30/30b не открылись из-за той же пары от `gdl set` — исправлено, файлы в `failed-id-mirror/`. Скрипт снимка экрана через PowerShell блокирует антивирус — снимки берутся инструментом computer-use. Список Font в свойствах не открывается автоматизацией. Ввод через буфер обмена затирает скопированный контрол.
+- Проверено: `dotnet test` 43/43, round-trip 113 файлов `.research/gdl`, SHA эталона генератора прежний, свежий Home — Open, Verify 0/0, Save, Reopen. Новые CLI `graph-stats`, `graph`.
+- Дальше: фаза 4 — инвентаризация ResourceSet всех образцов через `inspect` без GUI Designer.
+
 ## 2026-12-17 · В работе · Фаза 3: остальные поля PBProject
 
 - E-017, 13 вариантов по одному полю ([REQUIRED_FIELDS](../research/gdl/REQUIRED_FIELDS.ru.md)). Без них проект не загружается: `platformField` (при null процесс виснет, нужен File → Exit), `resourceSetField`, `pagesField`. `defaultLevelField` null ломает Verify. Пустой `pagesField` даёт ошибку Verify «No default page».

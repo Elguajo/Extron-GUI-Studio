@@ -19,6 +19,11 @@ const string Usage = """
     gdl set <in.gdl> <out.gdl> <member[.member...]> <value|null>
                                    copy with one primitive or string member changed, or a member set to null
                                    (drops the build entry; research only)
+    gdl graph-stats <file.gdl>...  record ids, metadata definitions and shared references (phase 3)
+    gdl graph <in.gdl> <out.gdl> <variant>
+                                   copy with one structural change (research only):
+                                   ids-dense | ids-dense-no-mirror | ids-gaps | ids-reverse | ids-mirror-one |
+                                   ids-mirror-class | meta-repeat | share-string | share-color
     """;
 
 if (args.Length < 2) { Console.Error.WriteLine(Usage); return 2; }
@@ -34,6 +39,8 @@ try
         "project" => Project(files),
         "set" when files.Length == 4 => Set(files[0], files[1], files[2], files[3]),
         "rename" when files.Length == 3 => Rename(files[0], files[1], files[2]),
+        "graph-stats" => GraphStats(files),
+        "graph" when files.Length == 3 => GraphResearch.Transform(files[0], files[1], files[2]),
         _ => Fail(Usage),
     };
 }
@@ -43,6 +50,8 @@ catch (Exception e) when (e is GdlFormatException or IOException or Unauthorized
     Console.Error.WriteLine($"error: {e.Message}");
     return 1;
 }
+
+static int GraphStats(string[] files) { foreach (var f in files) GraphResearch.Stats(f); return 0; }
 
 static int Fail(string message) { Console.Error.WriteLine(message); return 2; }
 
@@ -72,9 +81,9 @@ static int Inspect(string[] files)
         foreach (var page in Pages(doc))
         {
             var controls = Children(doc, page).ToList();
-            Console.WriteLine($"  page       {Name(doc, page)} ({page.Metadata.ShortName}, {controls.Count} controls)");
+            Console.WriteLine($"  page       {Name(doc, page)} ({page.Metadata.ShortName}, object {Ids(doc, page)}, {controls.Count} controls)");
             foreach (var c in controls)
-                Console.WriteLine($"    {c.Metadata.ShortName,-14} {Name(doc, c)}");
+                Console.WriteLine($"    {c.Metadata.ShortName,-14} {Name(doc, c),-16} object {Ids(doc, c)}  record #{c.Id}");
         }
     }
     return 0;
@@ -193,7 +202,8 @@ static int Set(string input, string output, string path, string text)
     }
     else if (target is NrbfNull)
     {
-        int id = doc.Objects.Keys.Max() + 1;
+        // E-018, E-021: |id| must be unique; an inline value type may already hold -(max + 1).
+        int id = doc.Objects.Keys.Max(Math.Abs) + 1;
         owner[member] = new NrbfString { Id = id, Value = text };
         doc.Reindex();
     }
@@ -249,6 +259,21 @@ static IEnumerable<NrbfClass> ListItems(NrbfDocument doc, NrbfClass list)
         seen++;
         if (doc.Resolve(item) is NrbfClass c) yield return c;
     }
+}
+
+/// <summary>Object ID and, for controls that have one, Control ID ("103, control 8101").</summary>
+static string Ids(NrbfDocument doc, NrbfClass c)
+{
+    string? Find(Func<string, bool> match)
+    {
+        for (int i = 0; i < c.Values.Length; i++)
+            if (match(c.Metadata.MemberNames[i]) && doc.Resolve(c.Values[i]) is NrbfPrimitive p)
+                return Convert.ToString(p.Value, System.Globalization.CultureInfo.InvariantCulture);
+        return null;
+    }
+    var objectId = Find(m => m is "PBControlBase+idField" or "idField") ?? Find(m => m.EndsWith("+idField", StringComparison.Ordinal)) ?? "?";
+    var controlId = Find(m => m.EndsWith("userIdField", StringComparison.Ordinal));
+    return controlId is null ? objectId : $"{objectId}, control {controlId}";
 }
 
 static string Name(NrbfDocument doc, NrbfClass c)

@@ -110,6 +110,28 @@ public class GeneratorTests
         Assert.Throws<KeyNotFoundException>(() => new GraphBuilder().Obj("PBNoSuchType"));
     }
 
+    /// <summary>
+    /// Graph rules from phase 3 (E-018…E-020, REQUIRED_FIELDS «Структура графа»): ids unique in absolute value,
+    /// each class defined once and reused through ClassWithId (as GUI Designer writes), no shared mutable objects.
+    /// Gaps, order and the root id are free; GUI Designer accepted all of them.
+    /// </summary>
+    [Fact]
+    public void GeneratedGraphFollowsTheGuiDesignerGraphRules()
+    {
+        var doc = NrbfReader.Read(HomeGenerator.CreatePayload(Home()));
+        var ids = doc.Walk().OfType<NrbfObject>().Where(o => o is not NrbfLibrary).Select(o => Math.Abs((long)o.Id)).ToList();
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+
+        var classes = doc.Walk().OfType<NrbfClass>().ToList();
+        var definitions = classes.Where(c => c.Kind != RecordType.ClassWithId).ToList();
+        Assert.Equal(definitions.Count, definitions.Select(c => c.Metadata.Name).Distinct().Count());
+        Assert.All(classes.Where(c => c.Kind == RecordType.ClassWithId),
+            c => Assert.Same(((NrbfClass)doc.Objects[c.MetadataId]).Metadata, c.Metadata));
+
+        var shared = doc.Walk().OfType<NrbfReference>().GroupBy(r => r.IdRef).Where(g => g.Count() > 1).Select(g => g.Key);
+        Assert.DoesNotContain(shared, id => doc.Objects[id] is NrbfClass);
+    }
+
 #if NRBF_ORACLE
     [Fact]
     public void OracleDecodesTheGeneratedProject()

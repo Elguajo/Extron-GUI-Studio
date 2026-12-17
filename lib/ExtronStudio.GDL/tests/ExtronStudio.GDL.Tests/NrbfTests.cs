@@ -43,7 +43,7 @@ public class NrbfTests
     public static TheoryData<string> InvalidGraphs => new()
     {
         "duplicate-id", "dangling-reference", "metadata-after-use", "value-count", "primitive-type",
-        "array-count", "missing-library", "missing-root",
+        "array-count", "missing-library", "missing-root", "mirrored-id",
     };
 
     [Theory]
@@ -66,6 +66,7 @@ public class NrbfTests
                 case "array-count": d.Array(root["items"])!.Lengths = [7]; break;
                 case "missing-library": d.Records.RemoveAt(0); break;
                 case "missing-root": d.Header = d.Header with { RootId = 42 }; break;
+                case "mirrored-id": ((NrbfString)root["name"]).Id = -6; break; // object 6 exists (E-018)
             }
         });
         Assert.Throws<GdlFormatException>(() => NrbfWriter.Write(doc));

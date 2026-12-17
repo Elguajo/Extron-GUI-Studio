@@ -7,6 +7,9 @@ namespace ExtronStudio.Gdl.Nrbf;
 /// <summary>
 /// Writes an <see cref="NrbfDocument"/> as MS-NRBF. Before writing, the graph is checked for unique ids,
 /// metadata defined before use, resolvable references and libraries, value/member agreement and array lengths.
+/// Object ids must also be unique in absolute value: GUI Designer 1.28.0.7 refuses a project in which an object
+/// has id n and an inline value type has id -n (E-018, E-021). BinaryFormatter never writes such pairs, because
+/// it numbers both kinds from one counter.
 /// </summary>
 public sealed class NrbfWriter
 {
@@ -14,6 +17,7 @@ public sealed class NrbfWriter
 
     readonly MemoryStream output = new();
     readonly HashSet<int> objectIds = [];
+    readonly HashSet<long> objectMagnitudes = [];
     readonly HashSet<int> libraryIds = [];
     readonly Dictionary<int, ClassMetadata> metadata = [];
     readonly List<int> references = [];
@@ -231,6 +235,8 @@ public sealed class NrbfWriter
     void Id(int id)
     {
         if (!objectIds.Add(id)) throw new GdlFormatException($"duplicate object id {id}");
+        if (!objectMagnitudes.Add(Math.Abs((long)id)))
+            throw new GdlFormatException($"object ids {id} and {-(long)id} both exist; GUI Designer refuses such a project");
     }
 
     void Text(string s)

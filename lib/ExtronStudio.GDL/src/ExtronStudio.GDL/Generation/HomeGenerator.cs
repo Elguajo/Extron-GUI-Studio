@@ -28,11 +28,13 @@ public sealed class HomeGenerator
 
     readonly GraphBuilder g;
     readonly Guid projectId;
+    readonly GdlFont? font;
 
-    HomeGenerator(Guid projectId, GdlSchema? schema)
+    HomeGenerator(Guid projectId, GdlSchema? schema, GdlFont? font)
     {
         if (projectId == Guid.Empty) throw new ArgumentException("project id must not be empty", nameof(projectId));
         this.projectId = projectId;
+        this.font = font;
         g = new GraphBuilder(schema);
     }
 
@@ -40,20 +42,25 @@ public sealed class HomeGenerator
     /// <param name="spec">The Home layout.</param>
     /// <param name="projectId">Value of <c>idField</c>; null creates a new random id, so every call gives a distinct project.</param>
     /// <param name="schema">Type schema; the embedded GUI Designer 1.28.0.7 schema when null.</param>
-    public static NrbfDocument CreateDocument(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null) =>
-        new HomeGenerator(projectId ?? Guid.NewGuid(), schema).Home(spec);
+    /// <param name="font">
+    /// The project font, embedded and used by every control, button state and <c>projectFont</c> (phase 4, gate).
+    /// When null the project only names Arial, as the prototype did (E-012), and GUI Designer adds its own Arial
+    /// resource on Save; Studio passes a free font instead.
+    /// </param>
+    public static NrbfDocument CreateDocument(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null) =>
+        new HomeGenerator(projectId ?? Guid.NewGuid(), schema, font).Home(spec);
 
     /// <summary>The ProjectGCP payload. Deterministic for a given <paramref name="projectId"/>.</summary>
-    public static byte[] CreatePayload(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null)
+    public static byte[] CreatePayload(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null)
     {
-        var payload = NrbfWriter.Write(CreateDocument(spec, projectId, schema));
+        var payload = NrbfWriter.Write(CreateDocument(spec, projectId, schema, font));
         NrbfReader.Read(payload); // the result must read back under the same checks as foreign files
         return payload;
     }
 
     /// <summary>A complete .gdl file (one KP entry ProjectGCP, as GUI Designer writes an unbuilt project).</summary>
-    public static byte[] CreateFile(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null) =>
-        KpArchive.CreateProject(CreatePayload(spec, projectId, schema)).ToBytes();
+    public static byte[] CreateFile(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null) =>
+        KpArchive.CreateProject(CreatePayload(spec, projectId, schema, font)).ToBytes();
 
     NrbfReference Color(object? color)
     {
@@ -77,8 +84,9 @@ public sealed class HomeGenerator
     NrbfReference Font(double size)
     {
         var style = g.Obj("PBFontStyle");
-        var reference = Resource("Font", "Arial Regular Bold Italic"); // E-011: named as GUI Designer writes it
-        return g.Obj("PBFont", ("PBObject+typeField", 22), ("nameField", "Arial"), ("pointSizeField", size),
+        string family = font?.Family ?? "Arial";
+        var reference = Resource("Font", GdlResources.FontResourceName(family)); // E-011: named as GUI Designer writes it
+        return g.Obj("PBFont", ("PBObject+typeField", 22), ("nameField", family), ("pointSizeField", size),
             ("styleField", style), ("fontResourceReferenceField", reference));
     }
 
@@ -231,6 +239,7 @@ public sealed class HomeGenerator
         const ulong none = ulong.MaxValue;
         var defaultLevel = g.Obj("PBObjectReference", ("projectIDField", ""), ("pageIDField", none), ("objectIDField", none),
             ("popupPageIDField", none), ("objectTypeField", 9));
+        if (font is not null) resources.Add(GdlResources.FontResource(g, font));
         var resourceSet = g.Obj("PBResourceSet", ("languageField", "en-US"), ("resourcesField", g.Items("PBResource", resources)));
         var palette = g.Obj("PBPalette", ("itemsField", g.Items("PBPaletteEntry")), ("versionField", "0.0.0"));
         var projectFont = Font(12);

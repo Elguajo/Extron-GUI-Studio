@@ -65,6 +65,8 @@
 
 `GraphBuilder.Extend(doc)` добавляет объекты в существующий документ. ID продолжаются после наибольшего |id| — это правило E-018. Уже определённые классы пишутся через ClassWithId.
 
+Генератор Home встраивает свободный шрифт проекта: `HomeGenerator.CreateFile(spec, id, font: GdlFont.Load(family, path))`. `GdlFont` проверяет TrueType и лицензию в таблице `name`: принимает SIL OFL, Apache и Ubuntu Font Licence, отвергает шрифты, где указаны Microsoft или Extron. Arial отвергается: его лицензия — «Microsoft supplied font».
+
 Команды CLI для опытов: `res-prune`, `res-add-image`, `res-add-font`, `res-use-font`, `res-add-border`, `res-preview`. Справка — `gdl` без аргументов.
 
 ## Шрифты и лицензии

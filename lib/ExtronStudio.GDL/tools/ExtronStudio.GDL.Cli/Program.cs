@@ -11,8 +11,9 @@ Console.OutputEncoding = Encoding.UTF8;
 const string Usage = """
     gdl inspect <file.gdl>...      container entries, hashes, NRBF statistics, pages and controls
     gdl roundtrip <file.gdl>...    read and write back in memory; exit 1 unless every file is byte-identical
-    gdl create-home <home.json> <out.gdl> [--id <guid>]
+    gdl create-home <home.json> <out.gdl> [--id <guid>] [--font <family> <file.ttf>]
                                    generate the Home project with a new project id (or the given one);
+                                   --font embeds a free font (OFL and similar) as the project font;
                                    the output file must not exist
     gdl rename <in.gdl> <out.gdl> <name>    copy with a new project name (drops the build entry)
     gdl project <file.gdl>...      every PBProject member with its value (phase 3 research)
@@ -29,6 +30,9 @@ const string Usage = """
     gdl res-use-font <in> <out> <control> <family>  point a control's fonts (or @project) at a family
     gdl res-add-border <in> <out> <name> <radius> <thickness> [--control <name>]
     gdl res-preview <in> <out> <file.png|empty>     previewImageStreamField as a Bitmap
+    gdl classes <file.gdl>... [--class <PBName>...]
+                                   control classes and instance counts; with --class every member and its values (phase 5)
+    gdl set-control <in> <out> <control> <member=value>...   primitive members of one control (research copy)
     gdl graph-stats <file.gdl>...  record ids, metadata definitions and shared references (phase 3)
     gdl graph <in.gdl> <out.gdl> <variant>
                                    copy with one structural change (research only):
@@ -44,9 +48,10 @@ try
     {
         "inspect" => Inspect(files),
         "roundtrip" => RoundTrip(files),
-        "create-home" when files.Length == 2 => CreateHome(files[0], files[1], null),
-        "create-home" when files.Length == 4 && files[2] == "--id" => CreateHome(files[0], files[1], Guid.ParseExact(files[3], "D")),
+        "create-home" when files.Length >= 2 => CreateHome(files),
         "project" => Project(files),
+        "classes" when files.Length >= 1 => ObjectResearch.Classes(files),
+        "set-control" when files.Length >= 4 => ObjectResearch.SetControl(files),
         "set" when files.Length == 4 => Set(files[0], files[1], files[2], files[3]),
         "rename" when files.Length == 3 => Rename(files[0], files[1], files[2]),
         "graph-stats" => GraphStats(files),
@@ -133,15 +138,26 @@ static int RoundTrip(string[] files)
     return failed == 0 ? 0 : 1;
 }
 
-static int CreateHome(string input, string output, Guid? id)
+static int CreateHome(string[] a)
 {
-    var bytes = HomeGenerator.CreateFile(HomeSpec.Load(input), id ?? Guid.NewGuid());
+    string input = a[0], output = a[1];
+    Guid? id = null;
+    GdlFont? font = null;
+    for (int i = 2; i < a.Length; i++)
+    {
+        if (a[i] == "--id" && i + 1 < a.Length) id = Guid.ParseExact(a[++i], "D");
+        else if (a[i] == "--font" && i + 2 < a.Length) { font = GdlFont.Load(a[i + 1], a[i + 2]); i += 2; }
+        else throw new ArgumentException($"create-home: unexpected argument {a[i]}");
+    }
+    var bytes = HomeGenerator.CreateFile(HomeSpec.Load(input), id ?? Guid.NewGuid(), font: font);
     using (var f = new FileStream(output, FileMode.CreateNew, FileAccess.Write))
         f.Write(bytes);
     var gdl = GdlFile.Open(output);
     var payload = gdl.Archive.ProjectEntry.ReadData();
     Console.WriteLine($"{output}  {bytes.Length} bytes  sha256 {Sha(bytes)}  ProjectGCP {payload.Length} bytes  sha256 {Sha(payload)}");
     Console.WriteLine($"  id {gdl.Project.String(gdl.Project.Root["idField"])}");
+    if (font is not null)
+        Console.WriteLine($"  font {font.ResourceName} from {font.FileName}, {font.Data.Length} bytes; {font.Copyright}");
     return 0;
 }
 

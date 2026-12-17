@@ -2,6 +2,14 @@
 
 [Этап 01](../DEVELOPMENT_ROADMAP.ru.md#этап-01-проверить-экспорт-редактируемого-gdl) · Побочное исследование. Home из JSON без GDL и Extron DLL на входе → открытие, правка, повторное открытие, Verify и Save and Build в GUI Designer 1.28.0.7. Штатный экспорт и задачу 02-004 не менять.
 
+## 2026-12-17 · В работе · Шрифт проекта в генераторе, фаза 5 начата
+
+- Генератор Home: параметр `font` (`GdlFont`) и CLI `create-home --font`. Шрифт встраивается, его используют все контролы, состояния и `projectFont`. Без параметра вывод прежний, SHA эталона сохранён.
+- Защита лицензии: первая версия смотрела только copyright и пропустила Arial (там указан Monotype). Созданные с ним файлы удалены. Теперь шрифт должен заявить свободную лицензию в `name` id 13/14 — Arial отвергается («Microsoft supplied font»), Lato, Liberation Sans и Inter проходят. Тесты 54/54.
+- `runs/2026-12-17-font/Home-liberation.gdl` открывается, шрифт страницы — Liberation Sans. Verify и Save не выполнены: запрос полного контроля остался без ответа.
+- Фаза 5: [OBJECT_MODEL](../research/gdl/OBJECT_MODEL.ru.md) — иерархия, собственные поля 9 типов, дубли геометрии и `userIdField` совпадают во всех 227 объектах образцов. E-027 (разные копии `leftField`): редактор рисует по `PBDrawObject+leftField`. E-028 подготовлен. CLI: `classes`, `set-control`.
+- Дальше: с полным контролем экрана — Verify и Save для Home-liberation, E-027 и E-028 до конца, эталоны по умолчанию из нового проекта GUI Designer.
+
 ## 2026-12-17 · В работе · Фаза 4 закрыта: ресурсы
 
 - Инвентаризация (`gdl resources`). В шаблонах экспортёра 69 из 75 ресурсов не используются (1022 КБ). В Room-A встроен системный Arial (`C:\WINDOWS\Fonts\arial.ttf`). Итог — [RESOURCE_SYSTEM](../research/gdl/RESOURCE_SYSTEM.ru.md).

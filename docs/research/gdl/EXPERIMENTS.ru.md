@@ -43,8 +43,8 @@
 
 ## Очередь
 
-1. Генератор Home: свой шрифт проекта вместо ссылки на Arial (Liberation Sans или Lato, OFL) и только используемые ресурсы. Фаза 4 закрыта (E-022…E-026).
-2. Фаза 5 · Контролы ([план 7.3](IMPLEMENTATION_PLAN.ru.md#73-контролы-раздел-11)).
+1. Фаза 5 · с полным контролем экрана: Verify и Save для `runs/2026-12-17-font/Home-liberation.gdl`, затем E-027 и E-028 до конца, затем эталоны по умолчанию — новый проект 1025M с одним объектом каждого типа ([OBJECT_MODEL](OBJECT_MODEL.ru.md#следующие-шаги)).
+2. Фаза 5 · Контролы по порядку плана 7.3: Page → Shape → Label → Button → Slider → Popup Page → Image.
 3. После фазы 5 · `.tgz4` из Save and Build по документации Extron. Это ZIP (KP) с `layout.json`, PNG и TTF — по-видимому, то, что получает панель. Загрузка на панель без GCP пойдёт только через ControlScript и ControlScript Deployment Utility, после сертификации пользователя Extron Authorized Programmer. Свой загрузчик и разбор протокола загрузки не делаем. Сейчас в `.tgz4` лежат `arial.ttf` и `ariblk.ttf` от Microsoft: в своей сборке их заменяет свободный шрифт (Liberation Sans, OFL).
 4. Уровень F · Windows Sandbox: нужен включённый компонент (действие пользователя).
 5. Уровень G · несколько страниц, Popup, Image, второй профиль (300M).
@@ -466,3 +466,23 @@
 - После Save GUI Designer добавил 7 изображений по умолчанию, Arial и Arial Black — 9 неиспользуемых ресурсов на 1581 КБ. Наш `Slider Thumb` он оставил, свой не добавил. Preview сгенерирован, 150296 байт.
 - Save and Build: GUI Designer спросил «To reduce file size, automatically remove unused Resource Library items during Save and Build?» (`build-optimization-dialog.jpg`). Выбрано Remove: удалена только наша неиспользуемая рамка `exui-border-card`, ресурсы по умолчанию остались. В `.tgz4` (942023 байта): `layout.json`, 9 PNG, `lato-regular.ttf` (побайтово исходный OFL-файл), `arial.ttf`, `ariblk.ttf`. Бегунок в пакете — `8.png` 26×26, белый круг GUI Designer (`tgz4-8-slider-thumb.png`); наш PNG `Slider Thumb` не используется ни в редакторе, ни в пакете.
 - `dotnet test` — 48/48 (+5 в `ResourceTests`).
+
+### Генератор Home: шрифт проекта · 2026-12-17
+- Изменение: `HomeGenerator.CreateFile(spec, id, font: GdlFont)` встраивает свободный шрифт. Его используют все контролы, состояния и `projectFont`; ссылки на Arial нет. Без `font` вывод прежний (SHA эталона `5A5F756C…`). CLI: `create-home … --font <family> <file.ttf>`.
+- Защита `GdlFont`: шрифт обязан заявлять свободную лицензию в таблице `name` (id 13/14: SIL OFL, Apache, Ubuntu Font Licence). Шрифты, где указаны Microsoft или Extron, отвергаются. Первая версия проверяла только copyright и пропустила Arial: там указан Monotype, а лицензия — «Microsoft supplied font». Файлы с Arial сразу удалены, проверка переведена на список разрешённых лицензий. Теперь Arial отвергается, Lato, Liberation Sans и Inter проходят.
+- Файл: `runs/2026-12-17-font/Home-liberation.gdl` (`38F1CFE0…`), Liberation Sans 2.1.5 Regular (OFL-1.1, 410712 байт). 3 ресурса, ссылки на отсутствующие ресурсы: только `Slider Thumb`. Round-trip OK.
+- Результат: Open — страница, шрифт «Liberation Sans» в свойствах (`opened.jpg`). Verify и Save не выполнены: полный контроль экрана не получен.
+- Тесты: 54/54.
+
+### E-027 · Дублирующиеся поля: `leftField` · 2026-12-17
+- Вопрос: какая из четырёх копий `leftField` определяет положение контрола и что GUI Designer пишет при Save?
+- Входные данные: `40-mute-left-copies.gdl` (`7D9531B3…`) из `Home-liberation.gdl`: у Mute `leftField` 100, `PBControl+leftField` 200, `PBControlBase+leftField` 300, `PBDrawObject+leftField` 400 (было 112 во всех).
+- Последовательность: копия → Open.
+- Фактический результат: Mute нарисован около x = 400, поверх слайдера (`40-opened-mute-at-400.jpg`). Панель свойств и Save не проверены: выбрать контрол в фоне нельзя, полный контроль не получен.
+- Вывод: Гипотеза, высокая уверенность для отрисовки: редактор рисует по `PBDrawObject+leftField`.
+- Следующий эксперимент: выбрать Mute (Left в свойствах), Verify, Save, разобрать копии после сохранения.
+
+### E-028 · Дублирующиеся поля: `userIdField` · 2026-12-17
+- Вопрос: какую из трёх копий Control ID показывает и сохраняет GUI Designer?
+- Входные данные: `41-mute-userid-copies.gdl` (`299718AB…`): у Mute `userIdField` 8201, `PBControl+userIdField` 8202, `PBControlBase+userIdField` 8203.
+- Состояние: подготовлен, не выполнен — нужен полный контроль экрана (включить «Show Control Info», выбрать Mute).

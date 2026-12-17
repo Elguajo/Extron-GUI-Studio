@@ -60,21 +60,24 @@ public static class GdlResources
     /// Adds a TrueType font resource for <paramref name="family"/> under the name GUI Designer uses
     /// (<see cref="FontResourceName"/>). Only fonts whose licence allows embedding may be added (OFL and similar).
     /// </summary>
-    public static void AddFont(NrbfDocument doc, string family, byte[] ttf, string fileName)
+    public static void AddFont(NrbfDocument doc, string family, byte[] ttf, string fileName) =>
+        AddFont(doc, new GdlFont(family, ttf, fileName));
+
+    /// <inheritdoc cref="AddFont(NrbfDocument, string, byte[], string)"/>
+    public static void AddFont(NrbfDocument doc, GdlFont font)
     {
-        if (ttf.Length < 12 || BinaryPrimitives.ReadUInt32BigEndian(ttf) != 0x00010000)
-            throw new ArgumentException("font must be a TrueType file (sfnt version 1.0)");
-        string name = FontResourceName(family);
-        RequireNew(doc, name, FontType);
+        RequireNew(doc, font.ResourceName, FontType);
         var g = GraphBuilder.Extend(doc);
-        var resource = g.Obj("PBFontResource",
-            ("familyNameField", g.Strings([family])), ("styleNameField", g.Strings(["Regular Bold Italic"])),
-            ("windowsFamilyNameField", family), ("windowsStyleNameField", "Regular"),
-            ("PBResource+nameField", name), ("PBResource+typeField", FontType), ("PBResource+languageField", "en-US"),
-            ("PBResource+filenameField", fileName), ("PBResource+sizeField", ttf.Length), ("PBResource+authorField", 1),
-            ("PBResource+dataField", g.Bytes(ttf)));
-        Append(doc, g, resource);
+        Append(doc, g, FontResource(g, font));
     }
+
+    /// <summary>The PBFontResource record, as GUI Designer writes one for a user font (E-025).</summary>
+    internal static NrbfReference FontResource(GraphBuilder g, GdlFont font) => g.Obj("PBFontResource",
+        ("familyNameField", g.Strings([font.Family])), ("styleNameField", g.Strings(["Regular Bold Italic"])),
+        ("windowsFamilyNameField", font.Family), ("windowsStyleNameField", "Regular"),
+        ("PBResource+nameField", font.ResourceName), ("PBResource+typeField", FontType), ("PBResource+languageField", "en-US"),
+        ("PBResource+filenameField", font.FileName), ("PBResource+sizeField", font.Data.Length), ("PBResource+authorField", 1),
+        ("PBResource+dataField", g.Bytes(font.Data)));
 
     /// <summary>Adds a border resource (shape 1 = rectangle, style 0 = flat), as the generator writes for Home.</summary>
     public static void AddBorder(NrbfDocument doc, string name, int cornerRadius, int thickness, int depth = 0)

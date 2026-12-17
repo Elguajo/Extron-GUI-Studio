@@ -47,8 +47,10 @@ public class ResourceTests(ITestOutputHelper output)
         return ~crc;
     }
 
-    /// <summary>Not a usable font: just the sfnt header the API checks. Real fonts come from OFL files at run time.</summary>
-    static byte[] FakeTrueType() => [0x00, 0x01, 0x00, 0x00, .. new byte[60]];
+    const string Ofl = "Licensed under the SIL Open Font License, Version 1.1";
+
+    /// <summary>Not a usable font: the sfnt header and the OFL licence record the API checks. Real fonts are OFL files.</summary>
+    static byte[] FakeTrueType() => TrueTypeWith((13, Ofl));
 
     static void AssertGraphRules(NrbfDocument doc)
     {
@@ -73,7 +75,7 @@ public class ResourceTests(ITestOutputHelper output)
         Assert.Equal((GdlResources.ImageType, png.Length, png.Length), (list["studio-bg.png"].Type, list["studio-bg.png"].Size, (int)list["studio-bg.png"].DataLength));
         Assert.Equal(GdlResources.BorderType, list["studio-border"].Type);
         Assert.Equal(GdlResources.FontType, list["Lato Regular Bold Italic"].Type);
-        Assert.Equal(64, list["Lato Regular Bold Italic"].DataLength);
+        Assert.Equal(FakeTrueType().Length, list["Lato Regular Bold Italic"].DataLength);
         Assert.All(new[] { "studio-bg.png", "studio-border", "Lato Regular Bold Italic" }, n => Assert.Equal(0, list[n].References));
     }
 
@@ -127,5 +129,68 @@ public class ResourceTests(ITestOutputHelper output)
         Assert.All(after, r => Assert.True(r.References > 0, r.Name));
         Assert.Equal(GdlResources.References(GdlFile.Open(path).Project).Values.Sum(), GdlResources.References(reread.Project).Values.Sum());
         output.WriteLine($"Room-A: {before} -> {after.Count} resources, {new FileInfo(path).Length} -> {gdl.ToBytes().Length} bytes");
+    }
+
+    /// <summary>A TrueType header with only a name table (Windows, Unicode BMP, en-US, UTF-16BE strings).</summary>
+    static byte[] TrueTypeWith(params (int Id, string Text)[] records)
+    {
+        var texts = records.Select(r => System.Text.Encoding.BigEndianUnicode.GetBytes(r.Text)).ToList();
+        int stringsAt = 6 + 12 * records.Length;
+        using var s = new MemoryStream();
+        void U16(int v) => s.Write([(byte)(v >> 8), (byte)v]);
+        s.Write([0, 1, 0, 0]); U16(1); U16(16); U16(0); U16(0);                       // sfnt 1.0, one table
+        s.Write("name"u8); s.Write(new byte[4]); s.Write(BigEndian(28)); s.Write(BigEndian(stringsAt + texts.Sum(t => t.Length)));
+        U16(0); U16(records.Length); U16(stringsAt);
+        int offset = 0;
+        for (int i = 0; i < records.Length; i++)
+        {
+            U16(3); U16(1); U16(0x409); U16(records[i].Id); U16(texts[i].Length); U16(offset);
+            offset += texts[i].Length;
+        }
+        foreach (var t in texts) s.Write(t);
+        return s.ToArray();
+    }
+
+    [Theory]
+    [InlineData(0, "Copyright 2009 The Microsoft Corporation")]
+    [InlineData(0, "(c) Extron Electronics")]
+    [InlineData(13, "Microsoft supplied font. You may use this font to create, display, and print content as permitted")]
+    public void MicrosoftAndExtronFontsAreRefused(int id, string text) =>
+        Assert.Throws<ArgumentException>(() => new GdlFont("X", TrueTypeWith((id, text), (14, "http://scripts.sil.org/OFL")), "x.ttf"));
+
+    [Fact]
+    public void FontsWithoutAFreeLicenceAreRefused()
+    {
+        Assert.Throws<ArgumentException>(() => new GdlFont("X", [0x00, 0x01, 0x00, 0x00, .. new byte[60]], "x.ttf"));
+        Assert.Throws<ArgumentException>(() => new GdlFont("X", TrueTypeWith((0, "© 2026 The Monotype Corporation. All Rights Reserved.")), "arial.ttf"));
+        Assert.Throws<ArgumentException>(() => new GdlFont("X", TrueTypeWith((13, "All rights reserved, no embedding")), "x.ttf"));
+    }
+
+    [Fact]
+    public void FreeFontRecordsItsCopyrightAndLicence()
+    {
+        var font = new GdlFont("Lato", TrueTypeWith((0, "Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic"), (13, Ofl), (14, "http://scripts.sil.org/OFL")), "D:/fonts/Lato-Regular.ttf");
+        Assert.Equal("Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic", font.Copyright);
+        Assert.Equal(Ofl, font.License);
+        Assert.Equal("http://scripts.sil.org/OFL", font.LicenseUrl);
+        Assert.Equal("Lato-Regular.ttf", font.FileName);
+        Assert.Equal("Lato Regular Bold Italic", font.ResourceName);
+    }
+
+    [Fact]
+    public void GeneratedHomeEmbedsTheProjectFontAndReferencesNoMissingResource()
+    {
+        var font = new GdlFont("Lato", FakeTrueType(), "Lato-Regular.ttf");
+        var bytes = HomeGenerator.CreateFile(HomeSpec.Load(TestData.HomeJson()), HomeGenerator.PrototypeProjectId, font: font);
+        var doc = GdlFile.Load(bytes).Project;
+        AssertGraphRules(doc);
+        var fonts = doc.Classes().Where(c => c.Metadata.ShortName == "PBFont").ToList();
+        Assert.All(fonts, f => Assert.Equal("Lato", doc.String(f["nameField"])));
+        Assert.Equal("Lato", doc.String(doc.Class(doc.Root["projectFont"])!["nameField"]));
+        var list = GdlResources.List(doc).ToDictionary(r => r.Name);
+        Assert.Equal(fonts.Count, list["Lato Regular Bold Italic"].References);
+        var missing = GdlResources.References(doc).Keys.Where(k => k.Type == GdlResources.FontType && !list.ContainsKey(k.Name));
+        Assert.Empty(missing);
+        Assert.DoesNotContain(GdlResources.References(doc).Keys, k => k.Name.StartsWith("Arial", StringComparison.Ordinal));
     }
 }

@@ -12,7 +12,7 @@
 | [EXPERIMENTS.ru.md](EXPERIMENTS.ru.md) | Журнал экспериментов E-NNN, аудит прототипа | Ведётся |
 | [REQUIRED_FIELDS.ru.md](REQUIRED_FIELDS.ru.md) | Обязательность полей PBProject, структура графа NRBF, правила для генератора и writer, методика | Готов (E-015…E-021), фаза 3 закрыта |
 | [RESOURCE_SYSTEM.ru.md](RESOURCE_SYSTEM.ru.md) | Ресурсы: что создаём, исключаем, заменяем; классы, имена, API, лицензии шрифтов | Готов (E-022…E-026), фаза 4 закрыта |
-| OBJECT_MODEL.ru.md | Схема контролов, дублирующиеся поля, значения по умолчанию | После фазы 5 |
+| [OBJECT_MODEL.ru.md](OBJECT_MODEL.ru.md) | Схема контролов, дублирующиеся поля, значения по умолчанию | Начат: иерархия и поля по образцам, E-027 частично |
 | [GDL_FORMAT.ru.md](GDL_FORMAT.ru.md) | KP-контейнер и NRBF в объёме GDL | Готов (E-003, E-013) |
 
 Отдельные файлы создаются только когда в них есть проверенные данные.
@@ -42,6 +42,11 @@
 
 ## Точка продолжения
 
+**17.12.2026 · генератор на свободном шрифте, фаза 5 начата.**
+- `HomeGenerator` встраивает свободный шрифт проекта (`--font`), ссылки на Arial нет. `GdlFont` пропускает только шрифты со свободной лицензией в таблице `name`, Arial отвергает. Home с Liberation Sans открывается в GUI Designer. Тесты 54/54.
+- Фаза 5 ([OBJECT_MODEL](OBJECT_MODEL.ru.md)): иерархия PBObject → PBDrawObject → PBControlBase → PBControl → тип, собственные поля 9 типов. Дубли геометрии и `userIdField` во всех образцах совпадают. При разных копиях редактор рисует по `PBDrawObject+leftField` (E-027, только Open). CLI: `classes`, `set-control`.
+- **Следующий шаг:** с полным контролем экрана — Verify и Save для Home-liberation, затем E-027 и E-028 до конца, затем эталоны по умолчанию из нового проекта GUI Designer ([очередь](EXPERIMENTS.ru.md#очередь)).
+
 **17.12.2026 · фаза 4 «Ресурсы» закрыта (E-022…E-026, [ворота](EXPERIMENTS.ru.md#ворота-фазы-4--2026-12-17), [RESOURCE_SYSTEM](RESOURCE_SYSTEM.ru.md)).**
 - Home только со своими ресурсами проходит Open → Verify 0/0 → Save → Reopen: свой PNG-фон, `Slider Thumb`, рамка, Lato (OFL) у всех контролов и `projectFont`. Так же проходят Room-A без 69 неиспользуемых ресурсов, свой Border, шрифт без ресурса и preview.
 - Решение: пишем только используемые ресурсы, шрифты — только свободные и всегда встроенные, preview не пишем.
@@ -60,7 +65,7 @@
 
 **16.12.2026 · фаза 6 выполнена для Home.** `lib/ExtronStudio.GDL` читает и пишет все образцы побайтово (E-013), генерирует Home из `home.json` тем же графом, что прототип, и GUI Designer принимает результат: Open → Verify 0/0 → Save → Reopen. Правка существующего проекта библиотекой (переименование Full-Test-Project) проходит тот же цикл (E-014). `*` после открытия — GUI Designer добавляет шрифтовые ресурсы, и для исходных проектов тоже (E-008, E-014).
 
-Сборка и тесты: `D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release`. CLI: `gdl.dll inspect|roundtrip|create-home [--id]|rename|project|set|graph-stats|graph|resources|res-*` (подробно — [lib/ExtronStudio.GDL/README.md](../../../lib/ExtronStudio.GDL/README.md)).
+Сборка и тесты: `D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release`. CLI: `gdl.dll inspect|roundtrip|create-home [--id]|rename|project|set|graph-stats|graph|resources|res-*|classes|set-control` (подробно — [lib/ExtronStudio.GDL/README.md](../../../lib/ExtronStudio.GDL/README.md)).
 
 Открытие: `Start-Process "GUI Designer.exe" -ArgumentList '"<путь>"'` (одноэкземплярное приложение). Пока загружается предыдущий проект, следующий запрос теряется молча: ждите заголовок окна и ещё 8 с. Заголовок (`Get-Process "GUI Designer"`.MainWindowTitle) показывает активный файл и `*` без кликов; при нескольких открытых проектах активный меняется кликом по вкладке и странице, а не по Workspace. Для меню, Verify и правок нужен полный контроль экрана. Молчаливый отказ открыть файл ищите в `C:\Users\Public\Documents\Extron\GUI Designer\Log\ExceptionLog_*.log` (KP-контейнер с текстом); диалог «Unable to open this project» без журнала — признак ошибки графа NRBF (E-018). Ввод computer-use через буфер обмена затирает скопированный в GUI Designer контрол (1.1b). После вариантов с пустым `idField` или null `platformField` перезапускайте GUI Designer (File → Exit).
 

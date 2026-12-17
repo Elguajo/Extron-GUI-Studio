@@ -12,6 +12,7 @@
 | `Nrbf` — модель записей, reader, writer | Да | Побайтовый round-trip, оракул `System.Formats.Nrbf`, мутации; writer отвергает пару ID n / −n, которую GUI Designer не открывает (E-018) |
 | `GdlFile` — открыть, изменить граф, сохранить | Да, на уровне графа | Переименованная копия Full-Test-Project: GUI Designer — Verify 0/0, Save, Reopen (E-014) |
 | `Generation` — схема типов, `GraphBuilder`, `HomeGenerator` | Только Home (1025M: shape, label, button, slider) | Тот же ProjectGCP, что у прототипа; GUI Designer — Open, Verify 0/0, Save, Reopen (E-014) |
+| `Generation/GdlResources`, `GraphBuilder.Extend`, `Nrbf/NrbfCompactor` | Ресурсы проекта: список со ссылками; свой PNG, свободный TTF, Border; удаление ресурсов без ссылок | GUI Designer — Open, Verify 0/0, Save, Reopen для Home только со своими ресурсами и Room-A без неиспользуемых (E-022…E-026, [RESOURCE_SYSTEM](../../docs/research/gdl/RESOURCE_SYSTEM.ru.md)) |
 | Модель проекта (страницы, контролы, ресурсы) как типы C# | Нет | — |
 | Другие раскладки, popup, несколько страниц, профиль 300M | Нет | — |
 
@@ -53,6 +54,8 @@ $dotnet = "D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe"
 ```
 
 `project`, `set`, `graph-stats` и `graph` — инструменты фазы 3. `project` печатает все поля PBProject со значениями. `set` меняет одно примитивное или строковое поле по пути от корня (`buildStatusField.value__`) или обнуляет поле-ссылку (`null`); общую строку менять отказывается; новой строке выдаёт ID max|id| + 1. Результат — копия без сборки `.tgz4`. `graph-stats` показывает нумерацию записей, определения классов и общие ссылки. `graph` делает копию с одним структурным изменением: `ids-dense`, `ids-dense-no-mirror`, `ids-gaps`, `ids-reverse`, `ids-mirror-one`, `ids-mirror-class`, `meta-repeat`, `share-string`, `share-color` (E-018…E-020). `inspect` печатает у страниц и контролов Object ID и Control ID.
+
+`resources [--all]` — инвентаризация ресурсов: виды, размеры, ссылки, неиспользуемые данные; `resources <file> --extract <dir>` выгружает данные для локального анализа. Команды фазы 4 делают копию с одной правкой ресурсов: `res-prune` (удалить ресурсы без ссылок), `res-add-image`, `res-add-font` (только свободные шрифты), `res-use-font` (контрол или `@project`), `res-add-border`, `res-preview`.
 
 ## Примеры
 

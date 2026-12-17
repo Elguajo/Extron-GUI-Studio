@@ -3192,6 +3192,159 @@
      ]
     ]
    }
+  ],
+  "Bitmap": [
+   "System.Drawing.Bitmap",
+   4,
+   {
+    "Data": [
+     7,
+     2
+    ]
+   }
+  ],
+  "PBImageResource": [
+   "Extron.GUICPro.PBImageResource",
+   2,
+   {
+    "widthField": [
+     0,
+     8
+    ],
+    "heightField": [
+     0,
+     8
+    ],
+    "horizontalResolutionField": [
+     0,
+     8
+    ],
+    "verticalResolutionField": [
+     0,
+     8
+    ],
+    "bitDepthField": [
+     0,
+     8
+    ],
+    "frameCountField": [
+     0,
+     8
+    ],
+    "PBResource+nameField": [
+     1,
+     null
+    ],
+    "PBResource+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ResourceTypeEnum",
+      3
+     ]
+    ],
+    "PBResource+languageField": [
+     1,
+     null
+    ],
+    "PBResource+filenameField": [
+     1,
+     null
+    ],
+    "PBResource+sizeField": [
+     0,
+     8
+    ],
+    "PBResource+authorField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ResourceAuthorEnum",
+      3
+     ]
+    ],
+    "PBResource+dataField": [
+     4,
+     [
+      "System.Drawing.Bitmap",
+      4
+     ]
+    ],
+    "PBResource+indexField": [
+     0,
+     8
+    ],
+    "PBResource+mIsDefault": [
+     0,
+     1
+    ]
+   }
+  ],
+  "PBFontResource": [
+   "Extron.GUICPro.PBFontResource",
+   2,
+   {
+    "embeddedFileNameField": [
+     1,
+     null
+    ],
+    "familyNameField": [
+     3,
+     "System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "styleNameField": [
+     3,
+     "System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "windowsFamilyNameField": [
+     1,
+     null
+    ],
+    "windowsStyleNameField": [
+     1,
+     null
+    ],
+    "PBResource+nameField": [
+     1,
+     null
+    ],
+    "PBResource+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ResourceTypeEnum",
+      3
+     ]
+    ],
+    "PBResource+languageField": [
+     1,
+     null
+    ],
+    "PBResource+filenameField": [
+     1,
+     null
+    ],
+    "PBResource+sizeField": [
+     0,
+     8
+    ],
+    "PBResource+authorField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ResourceAuthorEnum",
+      3
+     ]
+    ],
+    "PBResource+dataField": [
+     2,
+     null
+    ],
+    "PBResource+indexField": [
+     0,
+     8
+    ],
+    "PBResource+mIsDefault": [
+     0,
+     1
+    ]
+   }
   ]
  }
 }

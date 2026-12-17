@@ -11,7 +11,7 @@
 | [IMPLEMENTATION_PLAN.ru.md](IMPLEMENTATION_PLAN.ru.md) | Цель, ограничения, фазы и ворота, протокол эксперимента, критерии, риски | Готов |
 | [EXPERIMENTS.ru.md](EXPERIMENTS.ru.md) | Журнал экспериментов E-NNN, аудит прототипа | Ведётся |
 | [REQUIRED_FIELDS.ru.md](REQUIRED_FIELDS.ru.md) | Обязательность полей PBProject, структура графа NRBF, правила для генератора и writer, методика | Готов (E-015…E-021), фаза 3 закрыта |
-| RESOURCE_SYSTEM.ru.md | Ресурсы: обязательные, заменяемые, исключаемые | После фазы 4 |
+| [RESOURCE_SYSTEM.ru.md](RESOURCE_SYSTEM.ru.md) | Ресурсы: что создаём, исключаем, заменяем; классы, имена, API, лицензии шрифтов | Готов (E-022…E-026), фаза 4 закрыта |
 | OBJECT_MODEL.ru.md | Схема контролов, дублирующиеся поля, значения по умолчанию | После фазы 5 |
 | [GDL_FORMAT.ru.md](GDL_FORMAT.ru.md) | KP-контейнер и NRBF в объёме GDL | Готов (E-003, E-013) |
 
@@ -42,11 +42,17 @@
 
 ## Точка продолжения
 
+**17.12.2026 · фаза 4 «Ресурсы» закрыта (E-022…E-026, [ворота](EXPERIMENTS.ru.md#ворота-фазы-4--2026-12-17), [RESOURCE_SYSTEM](RESOURCE_SYSTEM.ru.md)).**
+- Home только со своими ресурсами проходит Open → Verify 0/0 → Save → Reopen: свой PNG-фон, `Slider Thumb`, рамка, Lato (OFL) у всех контролов и `projectFont`. Так же проходят Room-A без 69 неиспользуемых ресурсов, свой Border, шрифт без ресурса и preview.
+- Решение: пишем только используемые ресурсы, шрифты — только свободные и всегда встроенные, preview не пишем.
+- Что делает GUI Designer при Save: добавляет ресурсы по умолчанию (≈1,5 МБ), перекодирует PNG, рисует preview заново. Бегунок слайдера он рисует сам, наш PNG не берёт.
+- В `.tgz4` встроенный Lato попадает побайтово, рядом всегда лежат `arial.ttf` и `ariblk.ttf`.
+- Библиотека: `GdlResources`, `GraphBuilder.Extend`, `NrbfCompactor`. CLI: `resources`, `res-*`. Тесты 48/48.
+- **Следующий шаг:** перевести генератор Home на свой шрифт проекта вместо ссылки на Arial, затем фаза 5 «Контролы».
+
 **17.12.2026 · фаза 3 закрыта (E-018…E-021, [ворота](EXPERIMENTS.ru.md#ворота-фазы-3--2026-12-17)).** Структура графа ([REQUIRED_FIELDS](REQUIRED_FIELDS.ru.md#структура-графа)): порядок, разрывы и номер корня NRBF свободны, повтор полных метаданных допустим, общие строки и PBColor допустимы. Единственный запрет — пара «объект n и встроенный value type −n»: GUI Designer молча отвечает «Unable to open this project», журнала исключений нет. `NrbfWriter` теперь отвергает такую пару, `gdl set` выдаёт новые ID как max|id| + 1 (прежний `set` на null-поле давал пару и ложный отказ). Правка Text Color в GUI Designer заменяет общий PBColor и не меняет второй контрол. Save and Build проходит при `platformTypeField` 44 (в пакет идёт `Platform.Type` 30 из объекта), при `buildTypeField` 5 без пакета и с `skinField = "Default"` (переходит в `layout.json` как `Skin`). Тесты 43/43, вывод генератора прежний, свежий Home — уровень C. CLI: `graph-stats`, `graph`, ID в `inspect`.
 
 **17.12.2026 · шаг 1.1b для 02-004.** Перенос контрола между страницей и popup в GUI Designer — только Cut/Paste; Control ID сохраняется, внутренний `idField` обнуляется, дубль ID при Paste (keep IDs the same) не запрещён. Итог — в [истории 02-004](../../history/02-004-identities.md), снимки — `runs/2026-12-17-1.1b-move/`.
-
-Следующий шаг — фаза 4, ресурсы ([очередь](EXPERIMENTS.ru.md#очередь), [план 7.2](IMPLEMENTATION_PLAN.ru.md#72-ресурсы-раздел-10)): инвентаризация ResourceSet всех образцов через `inspect` без GUI Designer, затем опыты в GUI Designer на копии Room-A. Параллельно — уровень F: пользователь включает Windows Sandbox (права администратора).
 
 **17.12.2026 · поля PBProject из 7.1 проверены (E-017).** Без них проект не загружается: `platformField` (null вешает процесс), `resourceSetField`, `pagesField`, `popupPagesField`. `defaultLevelField` нужен для Verify. `screenSizeField` задаёт размер страниц при сохранении — должен совпадать с разрешением. Не обязательны: `projectFont` (GUI Designer подставит Arial Black 18), `contactsField`, `popupPageGroupsField`, `checksum`, поля сборки, `platformTypeField` (на Verify не влияет). Генератор всем правилам уже соответствует.
 
@@ -54,7 +60,7 @@
 
 **16.12.2026 · фаза 6 выполнена для Home.** `lib/ExtronStudio.GDL` читает и пишет все образцы побайтово (E-013), генерирует Home из `home.json` тем же графом, что прототип, и GUI Designer принимает результат: Open → Verify 0/0 → Save → Reopen. Правка существующего проекта библиотекой (переименование Full-Test-Project) проходит тот же цикл (E-014). `*` после открытия — GUI Designer добавляет шрифтовые ресурсы, и для исходных проектов тоже (E-008, E-014).
 
-Сборка и тесты: `D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release`. CLI: `gdl.dll inspect|roundtrip|create-home [--id]|rename|project|set|graph-stats|graph` (подробно — [lib/ExtronStudio.GDL/README.md](../../../lib/ExtronStudio.GDL/README.md)).
+Сборка и тесты: `D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release`. CLI: `gdl.dll inspect|roundtrip|create-home [--id]|rename|project|set|graph-stats|graph|resources|res-*` (подробно — [lib/ExtronStudio.GDL/README.md](../../../lib/ExtronStudio.GDL/README.md)).
 
 Открытие: `Start-Process "GUI Designer.exe" -ArgumentList '"<путь>"'` (одноэкземплярное приложение). Пока загружается предыдущий проект, следующий запрос теряется молча: ждите заголовок окна и ещё 8 с. Заголовок (`Get-Process "GUI Designer"`.MainWindowTitle) показывает активный файл и `*` без кликов; при нескольких открытых проектах активный меняется кликом по вкладке и странице, а не по Workspace. Для меню, Verify и правок нужен полный контроль экрана. Молчаливый отказ открыть файл ищите в `C:\Users\Public\Documents\Extron\GUI Designer\Log\ExceptionLog_*.log` (KP-контейнер с текстом); диалог «Unable to open this project» без журнала — признак ошибки графа NRBF (E-018). Ввод computer-use через буфер обмена затирает скопированный в GUI Designer контрол (1.1b). После вариантов с пустым `idField` или null `platformField` перезапускайте GUI Designer (File → Exit).
 

@@ -36,16 +36,18 @@
 | P4 порядок записей | **Подтверждено расхождение.** У эталонов: 3 записи библиотек, затем корень PBProject (индекс 3). У синтетики корень — последняя запись (индекс 142). Значимость **опровергнута**: GUI Designer открывает такой граф | E-002, E-005 |
 | P5 отрицательные ID | **Подтверждено.** В эталонах value types (Color, enum-обёртки) имеют отрицательные ID, как в синтетике. Пара «объект n и value type −n» — отказ открытия; модули ID должны быть уникальны | E-002, E-018 |
 | P1 только однозаписный контейнер | **Подтверждено** в прототипе; в C# снято — собранные файлы читаются и пишутся побайтово | E-006, E-013 |
-| P11 пустые ссылки на ресурсы | Частично: пустое имя бегунка ломает отрисовку, `Slider Thumb` исправляет | E-007 |
+| P11 пустые ссылки на ресурсы | **Закрыта.** Пустые имена ссылок допустимы. Бегунку нужен ресурс `Slider Thumb`, но рисует его GUI Designer. Ссылка на шрифт без ресурса проходит Verify 0/0, шрифт подменяется. `projectFont` на Arial без ресурса — GUI Designer добавляет Arial при Save | E-007, E-025, ворота фазы 4 |
 | P12 Offline, preview, skin | Не обязательны для открытия, сохранения, Verify и Build. `enableOfflineField = true` без страницы Offline тоже проходит | E-006, E-016 |
 | P6 константный ID и даты | **Снята.** ID параметризован (новый GUID по умолчанию). GUI Designer использует ID: имя папки сборки `Temp\Project<id>`, новый ID при Save As, переназначение в памяти при совпадении с уже открытым проектом. Даты-константы, включая `DateTime.MinValue`, допустимы | E-015, E-016 |
 | P2, P3, P8–P10, P13 | Открыто | — |
 
 ## Очередь
 
-1. Фаза 4 · Ресурсы ([план 7.2](IMPLEMENTATION_PLAN.ru.md#72-ресурсы-раздел-10)): сначала инвентаризация ResourceSet во всех образцах через `inspect`, без GUI Designer; затем опыты в GUI Designer — удаление неиспользуемых ресурсов из копии Room-A, собственный PNG, Border, свободный шрифт, preview. Фаза 3 закрыта (E-015…E-021).
-2. Уровень F · Windows Sandbox: нужен включённый компонент (действие пользователя).
-3. Уровень G · несколько страниц, Popup, Image, второй профиль (300M).
+1. Генератор Home: свой шрифт проекта вместо ссылки на Arial (Liberation Sans или Lato, OFL) и только используемые ресурсы. Фаза 4 закрыта (E-022…E-026).
+2. Фаза 5 · Контролы ([план 7.3](IMPLEMENTATION_PLAN.ru.md#73-контролы-раздел-11)).
+3. После фазы 5 · `.tgz4` из Save and Build по документации Extron. Это ZIP (KP) с `layout.json`, PNG и TTF — по-видимому, то, что получает панель. Загрузка на панель без GCP пойдёт только через ControlScript и ControlScript Deployment Utility, после сертификации пользователя Extron Authorized Programmer. Свой загрузчик и разбор протокола загрузки не делаем. Сейчас в `.tgz4` лежат `arial.ttf` и `ariblk.ttf` от Microsoft: в своей сборке их заменяет свободный шрифт (Liberation Sans, OFL).
+4. Уровень F · Windows Sandbox: нужен включённый компонент (действие пользователя).
+5. Уровень G · несколько страниц, Popup, Image, второй профиль (300M).
 
 ## Эксперименты
 
@@ -414,3 +416,53 @@
 - Генератор соблюдает правила: тест `GeneratedGraphFollowsTheGuiDesignerGraphRules` (уникальные |id|, одно определение на класс, без общих объектов-классов); `NrbfWriter` отвергает пару n / −n (`WriterRejectsInvalidGraphs("mirrored-id")`). Вывод генератора не изменился: SHA эталона `5A5F756C…` прежний.
 - `dotnet test` — 43/43 (было 41: +2). Round-trip 113 файлов из `.research/gdl` с новым writer — OK; варианты с парой n / −n отвергаются с понятной ошибкой.
 - Уровень C: свежий `create-home` (`runs/2026-12-17-gate3/Home-gate3.gdl`, ProjectGCP `36D612BC…`) — Open, страница, Verify 0/0, Save (`867E38AE…`), Reopen без `*` (`Home-gate3-reopened.jpg`). **PASS сохраняется.**
+
+### E-022 · Ресурсы: удаление неиспользуемых в копии Room-A · 2026-12-17
+- Вопрос: откроет ли GUI Designer Room-A без ресурсов, на которые нет ссылок?
+- Гипотеза: ресурсы без ссылок не нужны. Конкурирующая: GUI Designer требует ресурсы по умолчанию (`mIsDefault`) или конкретные имена.
+- Входные данные: `base-Room-A.gdl` — копия Room-A (`9A01A4AB…`).
+  - `31-rooma-prune-all.gdl` (`6DD474F8…`, 723029 байт): удалены все 69 ресурсов без ссылок, осталось 6 из 75.
+  - `31b-rooma-prune-keep-defaults.gdl` (`460E2BCE…`, 1339289 байт): удалены 36, ресурсы с `mIsDefault` оставлены.
+  - Правка: `gdl res-prune` (`GdlResources.RemoveUnused` + `NrbfCompactor`). Число ссылок до и после правки одинаковое (тест `RoomAWithoutUnusedResourcesIsSmallerAndConsistent`).
+- Последовательность: копия `…-saved.gdl` → Open → Verify → Save → Close → Reopen.
+- Фактический результат: оба варианта открываются (страница Home с Card, Title, Mute и Volume, шрифт Open Sans; `31-opened.jpg`), Verify 0/0 (`31-verify-0-0.jpg`), Save, Reopen без `*`. После Save GUI Designer вернул ресурсы по умолчанию: 8 изображений и Arial Black. В итоге 14 ресурсов, файл 1384086 байт (`F7234780…`). У 31b — 40 ресурсов, 1384940 байт.
+- Вывод: Факт. Ресурсы без ссылок, в том числе по умолчанию, не нужны ни для открытия, ни для Verify и Save. Ресурсы по умолчанию GUI Designer при Save добавляет сам. Уверенность высокая.
+
+### E-023 · Ресурсы: собственный PNG · 2026-12-17
+- Вопрос: примет ли GUI Designer изображение, созданное без него?
+- Гипотеза: `PBImageResource` + `Bitmap` с байтами PNG и размерами из заголовка — достаточно.
+- Входные данные: `studio-bg.png` 1280×800 RGB, 107939 байт — сгенерирован скриптом, сторонних изображений нет. `base-Home-r.gdl` (`create-home`, ID `5b0f6f9e…`) → `32-home-png-bg.gdl` (`87F1E135…`): ресурс `studio-bg.png` и ссылка `PBControl+backgroundImageField` страницы Home.
+- Последовательность: копия → Open → Verify → Save → Reopen.
+- Фактический результат: PNG виден фоном страницы. В свойствах: Image «studio-bg.png [Image…]», Image Layout Native, Image Alignment Middle-Center (`32-opened-png-background.jpg`). Verify 0/0, Save, Reopen без `*`. После Save данные Bitmap перекодированы: 187761 байт вместо 107939. `sizeField` остался 107939.
+- Вывод: Факт. Изображение, созданное без GUI Designer, принимается полностью. Байты PNG GUI Designer при Save не сохраняет — перекодирует. Уверенность высокая.
+
+### E-024 · Ресурсы: собственный Border · 2026-12-17
+- Вопрос: примет ли GUI Designer новую рамку с новым именем?
+- Входные данные: `33-home-border-card.gdl` (`B115A9C3…`): `PBBorderResource` «studio-border-test» (форма 1, стиль 0, r30, t4), Card ссылается на неё.
+- Последовательность: копия → Open → выбрать Card → Verify → Save → Reopen.
+- Фактический результат: у Card свойство Border Type = «studio-border-test [Bord…]» (`33-card-border-type.jpg`). Verify 0/0, Save, Reopen без `*`. После Save рамка на месте.
+- Вывод: Факт. Свою рамку GUI Designer принимает и показывает в свойствах. Уверенность высокая.
+
+### E-025 · Ресурсы: свободный шрифт (OFL) · 2026-12-17
+- Вопрос: примет ли GUI Designer встроенный свободный TTF? Хватит ли ссылки на шрифт без ресурса?
+- Входные данные: Lato Regular, OFL-1.1, SHA-256 `d636e468…`, происхождение — в [RESOURCE_SYSTEM](RESOURCE_SYSTEM.ru.md#шрифты-и-лицензии).
+  - `34-home-lato-title.gdl` (`B92822F3…`): ресурс «Lato Regular Bold Italic», шрифт Title → Lato.
+  - `34b-home-lato-no-resource.gdl` (`4D63C7F1…`): шрифт Title → Lato без ресурса. Lato в системе не установлен.
+- Последовательность: копия → Open → выбрать Title → Verify → Save → Reopen.
+- Фактический результат: в обоих вариантах у Title Font = Lato (`34-title-font-lato.jpg`). Вариант 34 рисуется Lato (`34-title-zoom.jpg`), 34b — подставленным шрифтом (`34b-title-zoom.jpg`). Оба: Verify 0/0 (`34b-verify-0-0-lato-no-resource.jpg`), Save, Reopen без `*`. После Save у 34 ресурс Lato на месте. У 34b ссылка на отсутствующий «Lato Regular Bold Italic» остаётся, ресурс не появился.
+- Вывод: Факт. Встроенный свободный TTF принимается и используется. Шрифт без ресурса GUI Designer молча подменяет, Verify об этом не сообщает — это недостаток. Уверенность высокая.
+
+### E-026 · Ресурсы: preview bitmap · 2026-12-17
+- Вопрос: может ли `previewImageStreamField` быть Bitmap, созданным без GUI Designer, или пустым Bitmap? Генерирует ли GUI Designer preview сам?
+- Входные данные: `35-preview-png.gdl` (`690B3324…`, PNG 320×200, 502 байта), `35b-preview-empty.gdl` (`213EFD7B…`, Bitmap с пустым `Data`). Базовый null уже проверен (E-006, E-016).
+- Последовательность: копия → Open → Verify → Save → Reopen.
+- Фактический результат: оба варианта — Verify 0/0, Save, Reopen без `*`. После Save в обоих новый preview GUI Designer: 10280 байт, как и в вариантах с null. В варианте 32 со своим фоном preview — 148400 байт.
+- Вывод: Факт. GUI Designer при каждом Save рисует preview заново и наш игнорирует. Studio preview не пишет (null). Уверенность высокая.
+
+### Ворота фазы 4 · 2026-12-17
+- [RESOURCE_SYSTEM](RESOURCE_SYSTEM.ru.md) готов.
+- `runs/2026-12-17-gate4/Home-gate4.gdl` (`BC8EFD8E…`). Свежий Home, только свои ресурсы: фон `studio-bg.png`, `Slider Thumb` (свой PNG 40×40 RGBA), рамка `studio-card`, Lato у всех контролов, состояний и `projectFont`. Ссылок на отсутствующие ресурсы нет, round-trip OK.
+- Уровень C: Open (`opened.jpg`), Verify 0/0 (`verify-0-0.jpg`), Save (`saved.jpg`), Reopen без `*` (`reopened.jpg`). **PASS.**
+- После Save GUI Designer добавил 7 изображений по умолчанию, Arial и Arial Black — 9 неиспользуемых ресурсов на 1581 КБ. Наш `Slider Thumb` он оставил, свой не добавил. Preview сгенерирован, 150296 байт.
+- Save and Build: GUI Designer спросил «To reduce file size, automatically remove unused Resource Library items during Save and Build?» (`build-optimization-dialog.jpg`). Выбрано Remove: удалена только наша неиспользуемая рамка `exui-border-card`, ресурсы по умолчанию остались. В `.tgz4` (942023 байта): `layout.json`, 9 PNG, `lato-regular.ttf` (побайтово исходный OFL-файл), `arial.ttf`, `ariblk.ttf`. Бегунок в пакете — `8.png` 26×26, белый круг GUI Designer (`tgz4-8-slider-thumb.png`); наш PNG `Slider Thumb` не используется ни в редакторе, ни в пакете.
+- `dotnet test` — 48/48 (+5 в `ResourceTests`).

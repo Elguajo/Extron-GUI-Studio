@@ -16,6 +16,7 @@ public sealed class GraphBuilder
     readonly GdlSchema schema;
     readonly List<NrbfRecord> records = [];
     readonly Dictionary<string, (ClassMetadata Metadata, int Id)> metadata = new(StringComparer.Ordinal);
+    readonly NrbfDocument? target;
     int nextId = 5;
 
     public GraphBuilder(GdlSchema? schema = null)
@@ -23,6 +24,61 @@ public sealed class GraphBuilder
         this.schema = schema ?? GdlSchema.GuiDesigner1280;
         foreach (var lib in this.schema.Libraries)
             records.Add(new NrbfLibrary { Id = lib.Id, Name = lib.Name });
+    }
+
+    GraphBuilder(NrbfDocument target, GdlSchema schema)
+    {
+        this.schema = schema;
+        this.target = target;
+        foreach (var lib in schema.Libraries)
+            if (!target.Libraries.TryGetValue(lib.Id, out var have) || have.Name != lib.Name)
+                throw new ArgumentException($"document has no library {lib.Id} {lib.Name}");
+        var byName = schema.Types.Values.ToLookup(t => t.Metadata.Name, StringComparer.Ordinal);
+        foreach (var c in target.Walk().OfType<NrbfClass>().Where(c => c.Kind != RecordType.ClassWithId))
+            foreach (var t in byName[c.Metadata.Name])
+                if (!metadata.ContainsKey(t.Key) && t.Metadata.MemberNames.SequenceEqual(c.Metadata.MemberNames))
+                    metadata[t.Key] = (c.Metadata, c.Id);
+        nextId = target.Walk().OfType<NrbfObject>().Where(o => o is not NrbfLibrary).Select(o => Math.Abs(o.Id)).DefaultIfEmpty(0).Max();
+    }
+
+    /// <summary>
+    /// A builder that adds objects to an existing document: ids continue after the largest |id| (E-018), classes the
+    /// document already defines are written as ClassWithId. Call <see cref="Commit"/> to append the new records.
+    /// </summary>
+    public static GraphBuilder Extend(NrbfDocument document, GdlSchema? schema = null) =>
+        new(document, schema ?? GdlSchema.GuiDesigner1280);
+
+    /// <summary>Appends the records created so far to the extended document (after its existing records).</summary>
+    public void Commit()
+    {
+        if (target is null) throw new InvalidOperationException("Commit is only for builders made with Extend");
+        target.Records.AddRange(records);
+        records.Clear();
+        target.Reindex();
+    }
+
+    /// <summary>A top-level byte[] (ArraySinglePrimitive), for Bitmap data and font files.</summary>
+    public NrbfReference Bytes(byte[] data)
+    {
+        int id = Alloc();
+        records.Add(new NrbfArray
+        {
+            Id = id, Kind = RecordType.ArraySinglePrimitive, Lengths = [data.Length],
+            ElementType = new MemberType(BinaryType.Primitive, PrimitiveType.Byte), PrimitiveData = data,
+        });
+        return new NrbfReference(id);
+    }
+
+    /// <summary>A List&lt;string&gt; with its backing string[].</summary>
+    public NrbfReference Strings(IReadOnlyList<string> items)
+    {
+        int id = Alloc();
+        records.Add(new NrbfArray
+        {
+            Id = id, Kind = RecordType.ArraySingleString, Lengths = [items.Count], ElementType = new MemberType(BinaryType.String),
+            Items = [.. items.Select(s => (NrbfRecord)new NrbfString { Id = Alloc(), Value = s })],
+        });
+        return Obj("List:String", ("_items", new NrbfReference(id)), ("_size", items.Count), ("_version", items.Count));
     }
 
     int Alloc() => ++nextId;
@@ -54,6 +110,7 @@ public sealed class GraphBuilder
     /// <summary>The finished document. The project root must have been created.</summary>
     public NrbfDocument Build()
     {
+        if (target is not null) throw new InvalidOperationException("an extending builder is finished with Commit");
         if (!metadata.ContainsKey(ProjectKey)) throw new InvalidOperationException("the project root was not created");
         var doc = new NrbfDocument { Header = new NrbfHeader(1) };
         doc.Records.AddRange(records);

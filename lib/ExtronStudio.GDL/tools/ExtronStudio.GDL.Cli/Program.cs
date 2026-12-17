@@ -19,6 +19,16 @@ const string Usage = """
     gdl set <in.gdl> <out.gdl> <member[.member...]> <value|null>
                                    copy with one primitive or string member changed, or a member set to null
                                    (drops the build entry; research only)
+    gdl resources <file.gdl>... [--all]
+                                   ResourceSet inventory: kinds, sizes, references, unused data (phase 4)
+    gdl resources <file.gdl> --extract <dir>
+                                   write each resource's data bytes to dir (local analysis only)
+    gdl res-prune <in> <out> [--keep-defaults]      remove resources nothing refers to (research copy)
+    gdl res-add-image <in> <out> <name> <file.png> [--page-background <page>]
+    gdl res-add-font <in> <out> <family> <file.ttf> [--control <name>]   free fonts only (OFL and similar)
+    gdl res-use-font <in> <out> <control> <family>  point a control's fonts (or @project) at a family
+    gdl res-add-border <in> <out> <name> <radius> <thickness> [--control <name>]
+    gdl res-preview <in> <out> <file.png|empty>     previewImageStreamField as a Bitmap
     gdl graph-stats <file.gdl>...  record ids, metadata definitions and shared references (phase 3)
     gdl graph <in.gdl> <out.gdl> <variant>
                                    copy with one structural change (research only):
@@ -40,6 +50,14 @@ try
         "set" when files.Length == 4 => Set(files[0], files[1], files[2], files[3]),
         "rename" when files.Length == 3 => Rename(files[0], files[1], files[2]),
         "graph-stats" => GraphStats(files),
+        "resources" when files.Length == 3 && files[1] == "--extract" => Extract(files[0], files[2]),
+        "resources" => Resources(files),
+        "res-preview" when files.Length == 3 => ResourceResearch.Edit(args[0], files),
+        "res-prune" when files.Length >= 2 => ResourceResearch.Edit(args[0], files),
+        "res-add-image" when files.Length is 4 or 6 => ResourceResearch.Edit(args[0], files),
+        "res-add-font" when files.Length is 4 or 6 => ResourceResearch.Edit(args[0], files),
+        "res-use-font" when files.Length == 4 => ResourceResearch.Edit(args[0], files),
+        "res-add-border" when files.Length is 5 or 7 => ResourceResearch.Edit(args[0], files),
         "graph" when files.Length == 3 => GraphResearch.Transform(files[0], files[1], files[2]),
         _ => Fail(Usage),
     };
@@ -49,6 +67,15 @@ catch (Exception e) when (e is GdlFormatException or IOException or Unauthorized
 {
     Console.Error.WriteLine($"error: {e.Message}");
     return 1;
+}
+
+static int Extract(string file, string dir) { ResourceResearch.Extract(file, dir); return 0; }
+
+static int Resources(string[] files)
+{
+    bool all = files.Contains("--all");
+    foreach (var f in files.Where(f => f != "--all")) ResourceResearch.Print(f, all);
+    return 0;
 }
 
 static int GraphStats(string[] files) { foreach (var f in files) GraphResearch.Stats(f); return 0; }

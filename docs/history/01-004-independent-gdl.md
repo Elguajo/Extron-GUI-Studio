@@ -2,6 +2,20 @@
 
 [Этап 01](../DEVELOPMENT_ROADMAP.ru.md#этап-01-проверить-экспорт-редактируемого-gdl) · Побочное исследование. Home из JSON без GDL и Extron DLL на входе → открытие, правка, повторное открытие, Verify и Save and Build в GUI Designer 1.28.0.7. Штатный экспорт и задачу 02-004 не менять.
 
+## 2026-12-17 · В работе · Фаза 4 закрыта: ресурсы
+
+- Инвентаризация (`gdl resources`). В шаблонах экспортёра 69 из 75 ресурсов не используются (1022 КБ). В Room-A встроен системный Arial (`C:\WINDOWS\Fonts\arial.ttf`). Итог — [RESOURCE_SYSTEM](../research/gdl/RESOURCE_SYSTEM.ru.md).
+- Библиотека: `GdlResources` (List, AddImage, AddFont, AddBorder, RemoveUnused), `GraphBuilder.Extend` для правки существующего документа, `NrbfCompactor`. В схему добавлены `PBImageResource`, `PBFontResource`, `Bitmap`. CLI: `res-prune`, `res-add-image`, `res-add-font`, `res-use-font` (в том числе `@project`), `res-add-border`, `res-preview`. Тесты 48/48.
+- E-022…E-026 и ворота: все 9 файлов прошли Open → Verify 0/0 → Save → Reopen без `*`. `Home-gate4.gdl` содержит только свои ресурсы — уровень C PASS.
+- Что делает GUI Designer при Save:
+  - добавляет ресурсы по умолчанию (≈1,5 МБ);
+  - перекодирует PNG;
+  - заново рисует preview;
+  - ссылку на шрифт без ресурса оставляет, Verify молчит, при отрисовке шрифт подменяется.
+- Save and Build спрашивает про удаление неиспользуемых ресурсов. Remove удаляет только наши ресурсы, ресурсы по умолчанию остаются. В `.tgz4` Lato лежит побайтово, рядом Arial и Arial Black. Бегунок — отрисовка GUI Designer, наш PNG не используется.
+- Неудачи процедуры: первый запрос полного контроля остался без ответа, со второго (после разрешения пользователя) всё прошло. Ошибочный вывод «неиспользуемые ресурсы GUI Designer не удаляет никогда» исправлен: удаление есть, но только при Save and Build и без ресурсов по умолчанию.
+- Дальше: генератор Home на свой шрифт проекта, затем фаза 5.
+
 ## 2026-12-17 · В работе · Фаза 3 закрыта: структура графа и Save and Build
 
 - Шаг 1.1b для 02-004: в GUI Designer перенос между страницей и popup — только Cut/Paste. Control ID сохраняется, `PBControlBase+idField` обнуляется, дубль ID при Paste (keep IDs the same) не запрещён. Итог — в [истории 02-004](02-004-identities.md), отправлен сессии A. В `inspect` добавлены Object ID и Control ID.

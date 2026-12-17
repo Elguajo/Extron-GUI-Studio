@@ -60,6 +60,9 @@ public sealed class StudioDocument
 
     public JsonObject Snapshot() => data.DeepClone().AsObject();
 
+    internal bool SameAs(StudioDocument other) => ReferenceEquals(this, other) ||
+        ((Behavior is null) == (other.Behavior is null) && JsonNode.DeepEquals(data, other.data));
+
     public StudioDocument WithLinks(IEnumerable<VisualLink> links)
     {
         var updated = Snapshot();
@@ -86,6 +89,7 @@ public sealed class StudioDocument
         if (screens.Any(screen => string.Equals(screen["page"]?["name"]?.GetValue<string>(), name, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"Screen name '{name}' is already used.");
         var (keys, objects, _) = Identities(screens);
+        ReserveLinkEnds(keys);
         string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"page-{n}").First(k => !keys.Contains(k));
         var pages = updated["pages"]!.AsArray();
         int id = Allocate(objects, pages[^1]!["page"]!["objectId"], "Object ID");
@@ -134,6 +138,17 @@ public sealed class StudioDocument
         return new JsonObject { ["enabled"] = false, ["page"] = screen["page"]!.DeepClone(), ["layers"] = new JsonArray() };
     }
 
+    // A link that lost its end keeps the key for repair, so a new page or copy must not take that key over:
+    // the link would silently start working with another element.
+    private void ReserveLinkEnds(HashSet<string> keys)
+    {
+        foreach (var link in Behavior?.Links ?? [])
+        {
+            keys.Add(link.Source);
+            keys.Add(link.Target);
+        }
+    }
+
     private static (HashSet<string> Keys, HashSet<int> Objects, HashSet<int> Controls) Identities(List<JsonObject> screens)
     {
         var keys = new HashSet<string>(StringComparer.Ordinal);
@@ -156,6 +171,7 @@ public sealed class StudioDocument
         var screens = Screens(updated);
         var (owner, index) = FindLayer(screens, key);
         var (keys, objects, controls) = Identities(screens);
+        ReserveLinkEnds(keys);
 
         var copy = owner[index]!.DeepClone().AsObject();
         string copyKey = Enumerable.Range(2, int.MaxValue - 2).Select(n => $"{key}-{n}").First(k => !keys.Contains(k));
@@ -167,6 +183,19 @@ public sealed class StudioDocument
             for (int i = 0; i < 2; i++) rect[i] = rect[i]!.GetValue<int>() + 12;
         owner.Insert(index + 1, copy);
         return new(new StudioDocument(updated, Behavior is not null), copyKey);
+    }
+
+    // Like PopkaStudio's remove(id): the layer goes together with its arrows, because an arrow belongs to its
+    // source. Links into a screen are not touched. Undo restores both from the history by key.
+    public StudioDocument DeleteLayer(string key)
+    {
+        var updated = Snapshot();
+        var (owner, index) = FindLayer(Screens(updated), key);
+        owner.RemoveAt(index);
+        if (updated["links"] is JsonArray links)
+            foreach (var link in links.Where(link => link?["source"]?.GetValue<string>() == key).ToList())
+                links.Remove(link);
+        return new StudioDocument(updated, Behavior is not null);
     }
 
     // Like PopkaStudio's moveLayer: one command shifts the layer; keys, IDs and links stay as they are.

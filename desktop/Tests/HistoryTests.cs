@@ -1,0 +1,160 @@
+using System.IO;
+using System.Text.Json.Nodes;
+using Extron.Studio.Core;
+
+internal static partial class Program
+{
+    sealed class ManualClock : TimeProvider
+    {
+        public long Milliseconds;
+        public override long TimestampFrequency => 1000;
+        public override long GetTimestamp() => Milliseconds;
+    }
+
+    // 03-001: undo and redo like PopkaStudio's state.js: whole-document snapshots, one step per drag
+    // (beginGesture) and per series of edits with the same key within 1.5 s; Try stays outside the history.
+    static void CheckHistory(StudioDocument home)
+    {
+        var mutePress = new VisualLink("mute-home", "mute", ControlEvent.Press, StudioAction.Navigate, "home");
+        var linked = home.WithLinks([mutePress]);
+        string original = linked.Serialize();
+        var clock = new ManualClock();
+        var history = new EditHistory(linked, clock);
+        Check(!history.CanUndo && !history.CanRedo && history.Current == linked, "new history has nothing to undo");
+
+        // Delete Volume, undo: it comes back in its place with 104/8102.
+        var deleted = history.Apply(d => d.DeleteLayer("volume"));
+        Check(PageKeys(deleted).SequenceEqual(["card", "title", "mute"]) && linked.Serialize() == original,
+            "delete Volume removes only Volume");
+        Check(history.Undo() && history.Current.Serialize() == original && !history.CanUndo && history.CanRedo,
+            "undo brings Volume back with 104/8102 in its place");
+        var volume = Layer(history.Current, "volume");
+        Check(PageKeys(history.Current).SequenceEqual(["card", "title", "mute", "volume"]) &&
+            volume["objectId"]!.GetValue<int>() == 104 && volume["controlId"]!.GetValue<int>() == 8102,
+            "Volume is fourth again as 104/8102");
+        Check(history.Redo() && history.Current.Serialize() == deleted.Serialize() && history.Undo(),
+            "redo deletes Volume again, undo restores it");
+
+        // Delete Mute: its arrow goes with it (PopkaStudio keeps the tap on the layer); undo restores both by key.
+        var noMute = history.Apply(d => d.DeleteLayer("mute"));
+        Check(noMute.Behavior!.Links.Count == 0 && noMute.Behavior.Issues.Count == 0, "Mute's arrow is deleted with it");
+        history.Undo();
+        var session = history.Current.Behavior!.StartPreview();
+        Check(history.Current.Serialize() == original && history.Current.Behavior!.Links.Single() == mutePress &&
+            session.Dispatch("mute", ControlEvent.Press), "undo restores Mute and its arrow by key");
+
+        // A link that lost its end keeps the key: a new page or copy does not take it over.
+        var lostPage = home.WithLinks([mutePress with { Target = "page-1" }]);
+        var page = lostPage.AddPage("Audio");
+        Check(page.Key == "page-2" && page.Document.Behavior!.Issues.Single() == new LinkIssue("mute-home", "target", "page-1"),
+            "new page does not take a missing target's key");
+        var lostCopy = home.WithLinks([mutePress with { Source = "mute-2" }]);
+        var copy = lostCopy.DuplicateLayer("mute");
+        Check(copy.Key == "mute-3" && copy.Document.Behavior!.Issues.Single() == new LinkIssue("mute-home", "source", "mute-2"),
+            "copy does not take a missing source's key");
+
+        // A drag is one step; redo restores the coordinates and the IDs.
+        history.BeginGesture();
+        for (int i = 0; i < 3; i++) history.Apply(d => d.MoveLayer("mute", 5, 2));
+        history.EndGesture();
+        var dragged = history.Current;
+        Check(Rect(dragged, "mute").SequenceEqual([127, 224, 172, 66]), "drag moves Mute by 15,6");
+        Check(history.Undo() && history.Current.Serialize() == original && !history.CanUndo, "one undo for the whole drag");
+        Check(history.Redo() && history.Current.Serialize() == dragged.Serialize() &&
+            Layer(history.Current, "mute")["objectId"]!.GetValue<int>() == 103 &&
+            Layer(history.Current, "mute")["controlId"]!.GetValue<int>() == 8101, "redo restores the drag with 103/8101");
+        history.BeginGesture();
+        history.Apply(d => d.MoveLayer("mute", 4, 0));
+        history.Apply(d => d.MoveLayer("mute", -4, 0));
+        history.EndGesture();
+        Check(history.Current.Serialize() == dragged.Serialize() && history.Undo() && history.Current.Serialize() == original,
+            "a drag back to the start leaves no step");
+        history.Redo();
+
+        // Typing into one field is one step while edits come within 1.5 s of each other.
+        string Typed(string text) => history.Apply(d => Edit(d, data => Layer(data, "mute")["states"]!["feedback"]!["text"] = text),
+            "mute.feedback.text").Serialize();
+        clock.Milliseconds = 10_000;
+        Typed("A");
+        clock.Milliseconds += 500;
+        Typed("Au");
+        clock.Milliseconds += 1400;
+        string aud = Typed("Aud");
+        clock.Milliseconds += 1600;
+        string audio = Typed("Audio");
+        Check(history.Undo() && history.Current.Serialize() == aud, "a pause of 1.6 s starts a new step");
+        Check(history.Undo() && history.Current.Serialize() == dragged.Serialize(), "A, Au, Aud are one step");
+        Check(history.Redo() && history.Redo() && history.Current.Serialize() == audio && !history.CanRedo &&
+            JsonNode.DeepEquals(Layer(history.Current, "mute")["states"]!["normal"], Layer(dragged, "mute")["states"]!["normal"]) &&
+            Layer(history.Current, "mute")["controlId"]!.GetValue<int>() == 8101, "redo restores the states with 8101");
+        history.Undo();
+        Typed("Muted!");
+        Check(!history.CanRedo, "a new edit clears redo");
+        clock.Milliseconds += 100;
+        history.Apply(d => d.MoveLayer("mute", 1, 0), "mute.rect");
+        Check(history.Undo() && Text(history.Current) == "Muted!", "another key starts a new step");
+        history.Undo();
+        history.Undo();
+        clock.Milliseconds += 100;
+        Typed("Audio");
+        Check(history.Undo() && history.Current.Serialize() == dragged.Serialize(), "undo ends a series of edits");
+
+        // Rejected and empty edits leave the history as it was.
+        var before = history.Current;
+        bool couldUndo = history.CanUndo;
+        Reject(() => history.Apply(d => d.DeleteLayer("missing")), "delete of unknown layer");
+        Reject(() => history.Apply(d => d.DeleteLayer("home")), "page is not a layer");
+        Check(history.Current == before && history.CanUndo == couldUndo && history.CanRedo, "rejected edit adds no step");
+        history.Apply(d => d.MoveLayer("mute", 0, 0));
+        Check(history.Current == before && history.CanRedo, "edit without change adds no step");
+
+        // Arrows: create, retarget and delete are one step each.
+        var audioDoc = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var arrows = new EditHistory(audioDoc, clock);
+        var back = new VisualLink("back-home", "open-volume", ControlEvent.Release, StudioAction.Navigate, "home");
+        var created = arrows.Apply(d => d.WithLinks([.. d.Behavior!.Links, back]));
+        var retargeted = arrows.Apply(d => d.WithLinks(d.Behavior!.Links.Select(l => l.Key == "back-home" ? l with { Target = "audio" } : l)));
+        var removed = arrows.Apply(d => d.WithLinks(d.Behavior!.Links.Where(l => l.Key != "back-home")));
+        Check(created.Behavior!.Links.Count == 4 && retargeted.Behavior!.Links[3].Target == "audio" &&
+            removed.Serialize() == audioDoc.Serialize(), "create, retarget, delete arrow");
+        Check(arrows.Undo() && arrows.Current.Serialize() == retargeted.Serialize() &&
+            arrows.Undo() && arrows.Current.Serialize() == created.Serialize() &&
+            arrows.Undo() && arrows.Current.Serialize() == audioDoc.Serialize() && !arrows.CanUndo,
+            "each arrow edit is one undo step");
+
+        // Try plays on its own session: nothing it does reaches the document or the history.
+        var tried = arrows.Current;
+        var preview = tried.Behavior!.StartPreview();
+        Check(preview.Dispatch("open-audio", ControlEvent.Press) && preview.Dispatch("open-volume", ControlEvent.Press) &&
+            arrows.Current == tried && !arrows.CanUndo && arrows.CanRedo, "Try adds no step");
+
+        // PopkaStudio keeps the last 200 steps.
+        var many = new EditHistory(linked, clock);
+        for (int i = 0; i < 205; i++) many.Apply(d => d.MoveLayer("mute", 1, 0));
+        int steps = 0;
+        while (many.Undo()) steps++;
+        Check(steps == 200 && Rect(many.Current, "mute")[0] == 117, "history keeps the last 200 steps");
+        Reject(() => many.EndGesture(), "end without a gesture");
+    }
+
+    static StudioDocument Edit(StudioDocument document, Action<JsonObject> change)
+    {
+        var data = document.Snapshot();
+        change(data);
+        return StudioDocument.Read(Envelope(data));
+    }
+
+    static IEnumerable<string> PageKeys(StudioDocument document) =>
+        document.Snapshot()["pages"]![0]!["layers"]!.AsArray().Select(l => l!["key"]!.GetValue<string>());
+
+    static JsonNode Layer(StudioDocument document, string key) => Layer(document.Snapshot(), key);
+
+    static JsonNode Layer(JsonObject data, string key) =>
+        data["pages"]![0]!["layers"]!.AsArray().First(l => l!["key"]!.GetValue<string>() == key)!;
+
+    static int[] Rect(StudioDocument document, string key) =>
+        Layer(document, key)["rect"]!.AsArray().Select(v => v!.GetValue<int>()).ToArray();
+
+    static string Text(StudioDocument document) =>
+        Layer(document, "mute")["states"]!["feedback"]!["text"]!.GetValue<string>();
+}

@@ -315,7 +315,8 @@ static string Ids(NrbfDocument doc, NrbfClass c)
         return null;
     }
     var objectId = Find(m => m is "PBControlBase+idField" or "idField") ?? Find(m => m.EndsWith("+idField", StringComparison.Ordinal)) ?? "?";
-    var controlId = Find(m => m.EndsWith("userIdField", StringComparison.Ordinal));
+    // GUI Designer shows and saves the PBControlBase copy when the copies differ (E-028)
+    var controlId = Find(m => m == "PBControlBase+userIdField") ?? Find(m => m.EndsWith("userIdField", StringComparison.Ordinal));
     return controlId is null ? objectId : $"{objectId}, control {controlId}";
 }
 

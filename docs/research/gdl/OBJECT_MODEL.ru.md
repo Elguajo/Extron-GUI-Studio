@@ -2,7 +2,7 @@
 
 Фаза 5 задачи 01-004 ([план 7.3](IMPLEMENTATION_PLAN.ru.md#73-контролы-раздел-11)): схема контролов, дублирующиеся поля, значения по умолчанию. Доказательства — опыты E-027 и далее в [журнале](EXPERIMENTS.ru.md). Пути `runs/…` даны относительно `.research/gdl/` (вне Git).
 
-**Статус: начато.** Иерархия и поля собраны по образцам без GUI Designer. Опыты, где нужен полный контроль экрана, ждут его — см. «Следующие шаги».
+**Статус: в работе.** Готовы иерархия, правило дублирующихся полей (E-027, E-028) и эталон значений по умолчанию нового проекта 1025M (E-029). Дальше — разбор типов по порядку плана.
 
 ## Источники
 
@@ -12,6 +12,7 @@
 | Доноры 1025M и 300M portrait | Неизвестно, эталоны экспортёра | Те же типы, другая платформа |
 | Room-A и копии | Экспортёр | Единственный `PBSlider` — Volume |
 | Home-gate4 и прогоны фазы 4 | GUI Designer после Save | Shape, Label, Button, Slider из генератора после сохранения |
+| `runs/2026-12-18-E-029/01-new-1025m-all-types.gdl` | GUI Designer, новый проект | **Эталон значений по умолчанию**: по одному объекту 11 типов на 1025M |
 
 Команды: `gdl classes <files> [--class PBName…]` — классы, экземпляры, значения каждого поля и согласованность дублей; `gdl set-control <in> <out> <control> member=value…` — копия с изменёнными полями одного контрола.
 
@@ -32,18 +33,18 @@
 | Тип | ObjectType | Свои поля |
 | --- | ---: | --- |
 | `PBPage` | 4 | `controlsField`, `CustomImageUpload` |
-| `PBPopupPage` (наследует `PBPage`) | — | `DefaultPopupPageSize`, `DefaultModalPopupPageSize`, `popupReferencesField`, `timeoutField`, `modalField`, `hasReferencesField`, `groupNameField`, `groupIDField` |
+| `PBPopupPage` (наследует `PBPage`) | 5 | `DefaultPopupPageSize`, `DefaultModalPopupPageSize`, `popupReferencesField`, `timeoutField`, `modalField`, `hasReferencesField`, `groupNameField`, `groupIDField` |
+| `PBPopupPageReference` | 6 | `popupPageIDField` (PBPopupPageID), `modalField` |
+| `PBDateTime` | 8 | шаблон, часовой пояс (Windows и Linux), летнее время, форма, стиль и радиус рамки |
 | `PBShape` | 13 | — |
 | `PBLabel` | 11 | `shapeTypeField`, `styleField`, `cornerRadiusField` |
-| `PBImage` | — | `shapeTypeField`, `styleField`, `cornerRadiusField` |
+| `PBImage` | 10 | `shapeTypeField`, `styleField`, `cornerRadiusField` |
+| `PBLine` | 12 | `startPointField`, `startCapField`, `endPointField`, `endCapField`, `thicknessField` |
 | `PBButton` | 7 | `TLPPressFeedbackStateID`, `TLPDefaultStateID`, `HidePressFeedback`, `HideVisualFeedback`, `HideTextFeedback` |
 | `PBSlider` | 27 | ориентация, `minValueField`/`maxValueField`, заливка (цвет, изображение, тип), бегунок (тип, изображение `Slider Thumb`, цвет, размер), `sliderTrackWidth`, `showSliderTickMarksField`, `SliderThumbRectFactor`, TLP-ID изображений |
-| `PBLevel` | — | ориентация, тип отображения, диапазон, заливка, индикатор, `ebusControlIDField`, прямоугольники индикатора, `VolumeLED*` |
-| `PBLine`, `PBDateTime`, `PBPopupPageReference` | — | 11, 17 и 8 своих полей; разбор — после базовых типов |
+| `PBLevel` | 9 | ориентация, тип отображения, диапазон, заливка, индикатор, `ebusControlIDField`, прямоугольники индикатора, `VolumeLED*` |
 
 Состояния кнопки: `PBStates.mItems` — `List<PBState>`. У `PBState` 34 своих поля: текст, шрифт, цвета, изображения. Шрифт — `PBFont`: `nameField`, `pointSizeField`, `styleField`, `fontResourceReferenceField`.
-
-Пустые ячейки ObjectType пока не проверены.
 
 ## Дублирующиеся поля
 
@@ -51,19 +52,51 @@
 
 **В образцах копии всегда совпадают.** Проверено на 227 страницах и контролах (Page, Popup Page, Shape, Label, Button, Level, Image, Line, DateTime) в Full-Test-Project, обоих донорах и Room-A.
 
-| Поле | Копий | Расхождений в образцах | Что берёт GUI Designer |
-| --- | ---: | ---: | --- |
-| `leftField`, `topField`, `widthField`, `heightField` | 4 | 0 | Отрисовка по `PBDrawObject+leftField` (E-027, только Open). Панель свойств и Save — не проверены |
-| `userIdField` (Control ID) | 3 | 0 | E-028 подготовлен |
-| `_isConfigurable` | 3 | 0 (везде null) | — |
+| Поле | Копий | Расхождений в образцах | Главная копия | Доказательство |
+| --- | ---: | ---: | --- | --- |
+| `leftField`, `topField`, `widthField`, `heightField` | 4 | 0 | `PBDrawObject+…`: по ней рисует редактор и заполняет панель свойств; Save переписывает ею остальные копии | E-027 (`leftField`) |
+| `userIdField` (Control ID) | 3 | 0 | `PBControlBase+userIdField`: её показывает панель свойств; Save переписывает ею остальные копии | E-028 |
+| `_isConfigurable` | 3 | 0 (везде null) | — | — |
 
-Правило генератора до конца опытов: писать все копии одинаковыми. Так делают GUI Designer и генератор Home.
+**Правила.**
+- Генератор пишет все копии одинаковыми, как GUI Designer после Save.
+- Читатель берёт `PBDrawObject+` для геометрии и `PBControlBase+userIdField` для Control ID: при расхождении GUI Designer видит именно их. `gdl inspect` так и делает.
+- Для `topField`, `widthField` и `heightField` вывод перенесён с `leftField` по аналогии: они объявлены в тех же классах. Отдельно не проверялись.
+
+## Значения по умолчанию (E-029)
+
+Новый проект TLP Pro 1025M (Blank, шрифт проекта Arial), на Page1 по одному объекту каждого типа. Полный список полей — `runs/2026-12-18-E-029/01-defaults-by-class.txt`.
+
+**Идентификаторы.**
+- Object ID (`idField`) нумеруется с 0 в порядке добавления, отдельно для контролов страницы и для страниц. Page1 = 0, Popup Page1 = 1, Offline Page = 65535. Button1 = 0, Level1 = 1, … Popup Page Reference1 = 8.
+- Control ID (`userIdField`) GUI Designer выдаёт только Button, Level, Slider, Image и Label: 1…5 по порядку. У Line, Shape, Date/Time и Popup Page Reference он 0. Page1 — 0, Popup Page1 — 1, Offline Page — 65535.
+- `zOrderField` равен порядку добавления (0…8), у страниц −1.
+
+| Тип | ObjectType | Размер | Главное по умолчанию |
+| --- | ---: | --- | --- |
+| Page | 4 | 1280×800 | фон белый (KnownColor 164), `isSizeLockedField` true, `mCreationFlags` 1666 |
+| Popup Page | 5 | 200×160 | Fill Color белый, Border Type не задан (панель свойств), `modalField` false, `hasReferencesField` false, `mCreationFlags` 2690. Offline Page — модальная 1280×800, флаги 425986 |
+| Popup Page Reference | 6 | 100×100 | ссылка не назначена; Verify предупреждает: popup без ссылок |
+| Button | 7 | 100×70 | текст, шрифт, цвета и изображения у самого контрола null: всё лежит в двух состояниях (Off, On); `textAlignmentField` 0 |
+| Date/Time | 8 | 450×60 | шаблон `dddd, MMMM d, yyyy H:mm:…`, пояс из системы (UTC+05:00), форма 1, радиус 0 |
+| Level | 9 | 15×583 | вертикальный (ориентация 2), 0…100, фон — изображение «Level», заливка «Level Selected» |
+| Image | 10 | 100×100 | фон — изображение «Default Image» (1920×1080 из ресурсов по умолчанию) |
+| Label | 11 | 70×50 | текст «Label», форма 1, радиус 5, текст чёрный |
+| Line | 12 | 200×20 | от точки 6 к точке 2, концы 1, толщина 1 |
+| Shape | 13 | 832×50 | рамка «2D Rounded Rectangle», заливка прозрачная |
+| Slider | 27 | 60×583 | вертикальный (2), 0…100, бегунок 60×60 тип 2 с изображением «Slider Thumb», дорожка 15, изображения «Level» и «Level Selected» |
+
+Общее у всех контролов: `mCreationFlags` 8395, `isSizeLockedField` false, `dynamicTextField` true, `TLPImageID` −1, текст чёрный (35), фон прозрачный (27).
+
+**Отличия генератора Home от эталона**, которые проверка GUI Designer уже допустила (E-012, E-014, ворота фаз 3 и 4):
+- `mCreationFlags`: генератор пишет 2 у контролов и 2097154 у страницы, как в образцах экспортёра;
+- слайдер горизонтальный, с другими размерами;
+- у кнопки текст и шрифт заданы и на самом контроле.
+
+Влияет ли `mCreationFlags` на что-нибудь — открытый вопрос.
 
 ## Следующие шаги
 
-Нужен полный контроль экрана:
-
-1. E-027 до конца: выбрать Mute, прочитать Left в панели свойств, Verify, Save — какие копии GUI Designer перезаписывает.
-2. E-028: включить «Show Control Info», прочитать ID у Mute, Verify, Save.
-3. Эталоны по умолчанию: новый проект 1025M в GUI Designer, по одному объекту каждого типа (Page, Shape, Label, Button, Slider, Level, Popup Page, Popup Page Reference, Image), Save. По этому файлу — значения по умолчанию каждого типа. В библиотеку переносим только правила и числа, не бинарные заготовки.
-4. Затем по порядку плана: Page → Shape → Label → Button и состояния → Slider → Popup Page → Image. Для каждого типа — обязательные поля, значения по умолчанию, enum, что меняет Save.
+1. По порядку плана 7.3: Page → Shape → Label → Button и состояния → Slider → Popup Page → Image. Для каждого типа сравнить эталон E-029, образцы и генератор. Записать обязательные поля, enum и что меняет Save. Один опыт на тип: генератор пишет объект по эталону, GUI Designer проходит Open → Verify → Save → Reopen.
+2. `mCreationFlags`: значения эталона (8395, 1666, 2690) против значений генератора (2, 2097154).
+3. Line, Date/Time и Popup Page Reference — после базовых типов: генератор их пока не пишет.

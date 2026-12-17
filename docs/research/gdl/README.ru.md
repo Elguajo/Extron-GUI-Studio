@@ -12,7 +12,7 @@
 | [EXPERIMENTS.ru.md](EXPERIMENTS.ru.md) | Журнал экспериментов E-NNN, аудит прототипа | Ведётся |
 | [REQUIRED_FIELDS.ru.md](REQUIRED_FIELDS.ru.md) | Обязательность полей PBProject, структура графа NRBF, правила для генератора и writer, методика | Готов (E-015…E-021), фаза 3 закрыта |
 | [RESOURCE_SYSTEM.ru.md](RESOURCE_SYSTEM.ru.md) | Ресурсы: что создаём, исключаем, заменяем; классы, имена, API, лицензии шрифтов | Готов (E-022…E-026), фаза 4 закрыта |
-| [OBJECT_MODEL.ru.md](OBJECT_MODEL.ru.md) | Схема контролов, дублирующиеся поля, значения по умолчанию | Начат: иерархия и поля по образцам, E-027 частично |
+| [OBJECT_MODEL.ru.md](OBJECT_MODEL.ru.md) | Схема контролов, дублирующиеся поля, значения по умолчанию | В работе: иерархия, главные копии дублей (E-027, E-028), эталон значений по умолчанию (E-029) |
 | [GDL_FORMAT.ru.md](GDL_FORMAT.ru.md) | KP-контейнер и NRBF в объёме GDL | Готов (E-003, E-013) |
 
 Отдельные файлы создаются только когда в них есть проверенные данные.
@@ -42,10 +42,12 @@
 
 ## Точка продолжения
 
-**17.12.2026 · генератор на свободном шрифте, фаза 5 начата.**
-- `HomeGenerator` встраивает свободный шрифт проекта (`--font`), ссылки на Arial нет. `GdlFont` пропускает только шрифты со свободной лицензией в таблице `name`, Arial отвергает. Home с Liberation Sans открывается в GUI Designer. Тесты 54/54.
-- Фаза 5 ([OBJECT_MODEL](OBJECT_MODEL.ru.md)): иерархия PBObject → PBDrawObject → PBControlBase → PBControl → тип, собственные поля 9 типов. Дубли геометрии и `userIdField` во всех образцах совпадают. При разных копиях редактор рисует по `PBDrawObject+leftField` (E-027, только Open). CLI: `classes`, `set-control`.
-- **Следующий шаг:** с полным контролем экрана — Verify и Save для Home-liberation, затем E-027 и E-028 до конца, затем эталоны по умолчанию из нового проекта GUI Designer ([очередь](EXPERIMENTS.ru.md#очередь)).
+**18.12.2026 · фаза 5: дубли и эталон значений по умолчанию.**
+- Home со шрифтом Liberation Sans (OFL) из генератора прошёл Open → Verify 0/0 → Save → Reopen.
+- Дублирующиеся поля ([OBJECT_MODEL](OBJECT_MODEL.ru.md#дублирующиеся-поля)): главные копии — `PBDrawObject+` для геометрии (E-027) и `PBControlBase+userIdField` для Control ID (E-028). Остальные копии GUI Designer при Save переписывает.
+- E-029: новый проект 1025M с объектом каждого из 11 типов, сохранённый самим GUI Designer. Это эталон значений по умолчанию, ObjectType и правил выдачи ID.
+- CLI: `classes`, `set-control`; `inspect` читает главную копию Control ID. Тесты 54/54.
+- **Следующий шаг:** разбор типов по порядку плана 7.3 на основе эталона E-029, начиная с Page ([очередь](EXPERIMENTS.ru.md#очередь)).
 
 **17.12.2026 · фаза 4 «Ресурсы» закрыта (E-022…E-026, [ворота](EXPERIMENTS.ru.md#ворота-фазы-4--2026-12-17), [RESOURCE_SYSTEM](RESOURCE_SYSTEM.ru.md)).**
 - Home только со своими ресурсами проходит Open → Verify 0/0 → Save → Reopen: свой PNG-фон, `Slider Thumb`, рамка, Lato (OFL) у всех контролов и `projectFont`. Так же проходят Room-A без 69 неиспользуемых ресурсов, свой Border, шрифт без ресурса и preview.

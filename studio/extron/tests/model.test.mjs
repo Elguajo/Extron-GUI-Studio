@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { toExui } from '../../web/js/extron/model.mjs';
+import { toExui } from '../model.mjs';
 
 const home = () => JSON.parse(readFileSync(new URL('../home.json', import.meta.url)));
 

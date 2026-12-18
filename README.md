@@ -10,7 +10,7 @@ Extron GUI Studio is a planned WPF desktop editor for Windows for designing Extr
 
 Before development, check the [roadmap and acceptance criteria](docs/DEVELOPMENT_ROADMAP.ru.md). The adapter reproduced both Home GDLs. Stage 02 focuses on the Extron document after the [core audit](docs/POPKA_CORE_AUDIT.ru.md). GUI Designer acceptance for A/B remains open.
 
-The repository starts from the PopkaStudio visual editor. The checked-in application still runs the upstream ESP32 workflow. The TLP Pro 1025M is the initial profile for the Windows export check. The TLP Pro 1035M is the target for the first pilot on current hardware. Both panels have a resolution of 1280 × 800.
+The repository starts from the PopkaStudio visual editor. The ESP32 workflow, boards and firmware were removed on 18.12.2026; the PopkaStudio reference is kept at [commit 6b369e8](https://github.com/Elguajo/Extron-GUI-Studio/tree/6b369e8cd4414bb119d4c65382b450206aab61eb) and runs from a separate clone. The TLP Pro 1025M is the initial profile for the Windows export check. The TLP Pro 1035M is the target for the first pilot on current hardware. Both panels have a resolution of 1280 × 800.
 
 1. Prove native GDL export with a small layout containing a label, a shape, a Mute button with three states, and a volume slider.
 2. Adapt the canvas, inspector, and preview in WPF to the Extron project model. Preserve control IDs across visual edits and export.
@@ -23,10 +23,11 @@ The repository starts from the PopkaStudio visual editor. The checked-in applica
 
 | Path | Contents |
 | --- | --- |
-| [`studio/web/`](studio/web/) | Browser editor, canvas interactions, inspector, and preview code used as the starting point. |
-| [`studio/studio.py`](studio/studio.py) | Upstream local helper with project storage and the ESP32 build workflow. |
-| [`studio/engine/`](studio/engine/) | Inherited WASM preview engine built from PopkaStudio firmware. |
-| [`docs/`](docs/) | Adaptation plan and upstream attribution. |
+| [`desktop/`](desktop/) | WPF editor for Windows: document core, export, window and tests. |
+| [`lib/ExtronStudio.GDL/`](lib/ExtronStudio.GDL/) | Independent GDL reader and writer. |
+| [`studio/extron/`](studio/extron/) | Export adapter, Home sample and the JS reference model for A/B comparison. |
+| [`tools/gdl_lab/`](tools/gdl_lab/) | GDL research scripts. |
+| [`docs/`](docs/) | Roadmap, plans, task history and upstream attribution. |
 
 See the [contribution guide](CONTRIBUTING.md) for reporting issues and documenting verification.
 

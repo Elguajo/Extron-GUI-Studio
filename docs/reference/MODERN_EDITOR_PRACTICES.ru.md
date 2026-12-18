@@ -41,7 +41,7 @@
 
 ## Что взять из современной практики
 
-В столбце «PopkaStudio» указано то, что уже проверено по коду `studio/web/js`.
+В столбце «PopkaStudio» указано то, что уже проверено по коду `studio/web/js` [эталона 6b369e8](https://github.com/Elguajo/Extron-GUI-Studio/tree/6b369e8cd4414bb119d4c65382b450206aab61eb/studio/web/js).
 
 | Практика | Где встречается | PopkaStudio | Предложение для Studio | Этап | Проверка |
 | --- | --- | --- | --- | --- | --- |
@@ -66,7 +66,7 @@
 ## Источники
 
 - GUI Designer: [история 02-004](../history/02-004-identities.md), [журнал экспериментов](../research/gdl/EXPERIMENTS.ru.md), [README исследования](../research/gdl/README.ru.md).
-- PopkaStudio: [state.js](../../studio/web/js/state.js) — `change`, `beginGesture`, `save`. [panels.js](../../studio/web/js/panels.js) — `move`. [main.js](../../studio/web/js/main.js) — клавиатура.
+- PopkaStudio: [state.js](https://github.com/Elguajo/Extron-GUI-Studio/blob/6b369e8cd4414bb119d4c65382b450206aab61eb/studio/web/js/state.js) — `change`, `beginGesture`, `save`. [panels.js](https://github.com/Elguajo/Extron-GUI-Studio/blob/6b369e8cd4414bb119d4c65382b450206aab61eb/studio/web/js/panels.js) — `move`. [main.js](https://github.com/Elguajo/Extron-GUI-Studio/blob/6b369e8cd4414bb119d4c65382b450206aab61eb/studio/web/js/main.js) — клавиатура.
 - [Q-SYS UCI Styles](https://help.qsys.com/q-sys_9.13/Content/Schematic_Library/uci_styles.htm). [Crestron Construct](https://www.crestron.com/News/Blog/June-2023/Introducing-the-Crestron-Construct-UI-Editing-Tool), [страница продукта](https://crestron.com/model/3002272). [AMX TPDesign5](https://harman.helpjuice.com/en_US/tpdesign-5).
 - Figma: [переменные и режимы](https://help.figma.com/hc/en-us/articles/15343816063383), [выбор слоёв и Select matching layers](https://help.figma.com/hc/en-us/articles/360040449873).
 - WCAG 2.2: [2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum), [1.4.11 Non-text Contrast](https://w3.org/WAI/WCAG22/Understanding/non-text-contrast), [1.4.3 Contrast (Minimum)](https://w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).

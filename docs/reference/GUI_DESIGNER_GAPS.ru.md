@@ -115,6 +115,6 @@
 
 ## Основания
 
-- [Палитра и дублирование PopkaStudio](../../studio/web/js/panels.js), [Map и Try](../../studio/web/js/stage.js), [аудит ядра](../POPKA_CORE_AUDIT.ru.md).
+- [Палитра и дублирование PopkaStudio](https://github.com/Elguajo/Extron-GUI-Studio/blob/6b369e8cd4414bb119d4c65382b450206aab61eb/studio/web/js/panels.js), [Map и Try](https://github.com/Elguajo/Extron-GUI-Studio/blob/6b369e8cd4414bb119d4c65382b450206aab61eb/studio/web/js/stage.js), [аудит ядра](../POPKA_CORE_AUDIT.ru.md).
 - [Модель поведения Studio](../../desktop/Core/BehaviorGraph.cs), [реальный путь экспорта из JSON](../../desktop/Export/StudioExporter.cs), [отчёт проверок](../../desktop/README.ru.md).
 - Встроенная справка GUI Designer 1.28.0.7 в Help/Content/HTML_Files, в частности Appendix/ID_Rules.htm и Window_Modules/Controls. [Исследование GUI Designer, разделы 2–10](https://github.com/Elguajo/AV-GUI-Studio/blob/e65441093852936b5a28556d9b8e5ed36e66a344/docs/research/gui-designer-1.28.md) сверено по локальной копии GUI-Studio. Результаты другого редактора не засчитываются в приёмку Studio.

@@ -2,7 +2,7 @@
 
 Extron GUI Studio is based on [PopkaStudio 3.4.1](https://github.com/PopaSpinka/PopkaStudio/tree/e2b1371194e19b9e769b7c5d6268d84c04ecf1fa) by PopaSpinka and contributors. The [MIT license](../LICENSE) and the original copyright notice are retained.
 
-The credits below describe the inherited code, artwork, and dependencies. PopkaStudio's original README also documents the terms applicable to its upstream weather and radio integrations. [Original license notes](https://github.com/PopaSpinka/PopkaStudio/blob/e2b1371194e19b9e769b7c5d6268d84c04ecf1fa/README.md#license)
+On 18.12.2026 the ESP32 firmware, boards, web editor and WASM engine were removed from this repository; they remain at [commit 6b369e8](https://github.com/Elguajo/Extron-GUI-Studio/tree/6b369e8cd4414bb119d4c65382b450206aab61eb). The credits below describe the inherited code, artwork, and dependencies. PopkaStudio's original README also documents the terms applicable to its upstream weather and radio integrations. [Original license notes](https://github.com/PopaSpinka/PopkaStudio/blob/e2b1371194e19b9e769b7c5d6268d84c04ecf1fa/README.md#license)
 
 ## Original PopkaStudio credits
 
@@ -59,7 +59,7 @@ Third-party parts:
 | [ArduinoJson](https://arduinojson.org) (`lib/ArduinoJson`) | Benoît Blanchon | MIT |
 | [Emscripten](https://emscripten.org) runtime (`studio/web/build`) | Emscripten authors | MIT |
 | [Electron](https://www.electronjs.org) (the optional Mac app) | OpenJS Foundation | MIT |
-| Music — 20-second excerpts of [Musopen](https://musopen.org) recordings | see [firmware/music](../firmware/music/README.md) | public domain, CC0 |
+| Music — 20-second excerpts of [Musopen](https://musopen.org) recordings | see [firmware/music](https://github.com/Elguajo/Extron-GUI-Studio/blob/6b369e8cd4414bb119d4c65382b450206aab61eb/firmware/music/README.md) | public domain, CC0 |
 | The board photo | PopaSpinka | part of this repository |
 
 PopkaStudio is an independent project, not affiliated with or endorsed by Google, Espressif, Waveshare or Wireless-Tag.

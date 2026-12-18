@@ -275,6 +275,17 @@ public sealed class StudioDocument
         throw new InvalidOperationException($"No free {field} in 1–{Max}.");
     }
 
+    // The same envelope as Serialize, written straight into a stream without copying the document (EditHistory).
+    internal void WriteTo(Stream stream)
+    {
+        using var writer = new Utf8JsonWriter(stream);
+        writer.WriteStartObject();
+        writer.WriteString("schema", Behavior is null ? Legacy : Interactive);
+        writer.WritePropertyName("document");
+        data.WriteTo(writer);
+        writer.WriteEndObject();
+    }
+
     public string Serialize() => new JsonObject
     {
         ["schema"] = Behavior is null ? Legacy : Interactive,

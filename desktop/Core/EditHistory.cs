@@ -1,13 +1,17 @@
+using System.IO.Compression;
+using System.Text;
+
 namespace Extron.Studio.Core;
 
-// Undo and redo like PopkaStudio's state.js: a step is the whole document before an edit. Documents are immutable,
-// so a step keeps the document itself rather than a JSON string. Selection and the open screen belong to the UI.
+// Undo and redo like PopkaStudio's state.js: a step is the whole document before an edit, kept as its JSON like
+// PopkaStudio's string, and compressed: a live document of 3000 layers takes about 4.3 MB, so 200 steps took 866 MB
+// (03-003). Undo reads the step back with the usual checks. Selection and the open screen belong to the UI.
 public sealed class EditHistory
 {
     private const int Limit = 200;
     private static readonly TimeSpan Series = TimeSpan.FromMilliseconds(1500);
-    private readonly List<StudioDocument> undo = [];
-    private readonly Stack<StudioDocument> redo = new();
+    private readonly List<byte[]> undo = [];
+    private readonly Stack<byte[]> redo = new();
     private readonly TimeProvider clock;
     private string? lastKey;
     private long lastAt;
@@ -61,8 +65,8 @@ public sealed class EditHistory
     {
         if (gestureStart is not null) EndGesture();
         if (undo.Count == 0) return false;
-        redo.Push(Current);
-        Current = undo[^1];
+        redo.Push(Pack(Current));
+        Current = Unpack(undo[^1]);
         undo.RemoveAt(undo.Count - 1);
         lastKey = null;
         return true;
@@ -72,16 +76,30 @@ public sealed class EditHistory
     {
         if (gestureStart is not null) EndGesture();
         if (redo.Count == 0) return false;
-        undo.Add(Current);
-        Current = redo.Pop();
+        undo.Add(Pack(Current));
+        Current = Unpack(redo.Pop());
         lastKey = null;
         return true;
     }
 
     private void Push(StudioDocument document)
     {
-        undo.Add(document);
+        undo.Add(Pack(document));
         if (undo.Count > Limit) undo.RemoveAt(0);
         redo.Clear();
+    }
+
+    private static byte[] Pack(StudioDocument document)
+    {
+        using var packed = new MemoryStream();
+        using (var zip = new ZLibStream(packed, CompressionLevel.Fastest)) document.WriteTo(zip);
+        return packed.ToArray();
+    }
+
+    private static StudioDocument Unpack(byte[] step)
+    {
+        using var zip = new ZLibStream(new MemoryStream(step), CompressionMode.Decompress);
+        using var reader = new StreamReader(zip, Encoding.UTF8);
+        return StudioDocument.Read(reader.ReadToEnd());
     }
 }

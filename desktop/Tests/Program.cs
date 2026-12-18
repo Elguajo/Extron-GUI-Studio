@@ -50,6 +50,8 @@ internal static partial class Program
         CheckScreenMove(doc);
         CheckDocumentModel(doc);
         CheckHistory(doc);
+        CheckStorage(doc, dir);
+        CheckHistoryMemory();
         var original = JsonNode.Parse(home)!;
         Check(JsonNode.DeepEquals(original, StudioDocument.Read(doc.Serialize()).Snapshot()), "Home round trip");
         Reject(() => StudioDocument.Read(doc.Serialize().Replace("studio/1", "studio/99")), "unknown schema");

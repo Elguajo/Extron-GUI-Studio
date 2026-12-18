@@ -81,6 +81,20 @@ public sealed class GraphBuilder
         return Obj("List:String", ("_items", new NrbfReference(id)), ("_size", items.Count), ("_version", items.Count));
     }
 
+    /// <summary>A List&lt;ulong&gt; with its backing ulong[] (<c>mTemplateApplicationIDsField</c>).</summary>
+    public NrbfReference UInt64s(IReadOnlyList<ulong>? items = null)
+    {
+        items ??= [];
+        int id = Alloc();
+        records.Add(new NrbfArray
+        {
+            Id = id, Kind = RecordType.ArraySinglePrimitive, Lengths = [items.Count],
+            ElementType = new MemberType(BinaryType.Primitive, PrimitiveType.UInt64),
+            PrimitiveData = [.. items.SelectMany(BitConverter.GetBytes)],
+        });
+        return Obj("List:UInt64", ("_items", new NrbfReference(id)), ("_size", items.Count), ("_version", items.Count));
+    }
+
     int Alloc() => ++nextId;
 
     /// <summary>Creates a top-level object and returns a reference to it.</summary>

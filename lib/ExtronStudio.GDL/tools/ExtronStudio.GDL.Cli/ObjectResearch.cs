@@ -48,6 +48,48 @@ static class ObjectResearch
     }
 
     /// <summary>
+    /// Every member of one named object (page, popup or control) as "path = value" lines, nested objects included,
+    /// for diffing a generated object against one GUI Designer wrote. Other named objects (child controls) are not
+    /// entered: they show as their class and name.
+    /// </summary>
+    public static int Dump(string[] a)
+    {
+        var doc = GdlFile.Open(a[0]).Project;
+        var target = doc.Classes().FirstOrDefault(c => c.Has("PBControlBase+nameField") && doc.String(c["PBControlBase+nameField"]) == a[1])
+            ?? throw new ArgumentException($"object {a[1]} not found");
+        var seen = new HashSet<NrbfObject>();
+        void Walk(string path, NrbfValue value, bool root)
+        {
+            var v = doc.Resolve(value);
+            switch (v)
+            {
+                case NrbfClass c when !root && c.Has("PBControlBase+nameField"):
+                    Console.WriteLine($"{path} = {c.Metadata.ShortName} \"{doc.String(c["PBControlBase+nameField"])}\"");
+                    return;
+                case NrbfClass c when root || !IsLeaf(c):
+                    if (!seen.Add(c)) { Console.WriteLine($"{path} = (seen {c.Metadata.ShortName})"); return; }
+                    if (!root) Console.WriteLine($"{path} : {c.Metadata.ShortName}");
+                    for (int i = 0; i < c.Values.Length; i++)
+                        Walk(root ? c.Metadata.MemberNames[i] : $"{path}.{c.Metadata.MemberNames[i]}", c.Values[i], false);
+                    return;
+                case NrbfArray arr when arr.Items is { } items:
+                    Console.WriteLine($"{path} = {Summary(doc, arr)}");
+                    for (int i = 0; i < items.Count; i++) Walk($"{path}[{i}]", items[i], false);
+                    return;
+                default:
+                    Console.WriteLine($"{path} = {Summary(doc, v)}");
+                    return;
+            }
+        }
+        Walk(a[1], target, true);
+        return 0;
+    }
+
+    static bool IsLeaf(NrbfClass c) =>
+        (c.Has("value__") && c.Values.Length == 1) || c.Metadata.ShortName == "PBColor"
+        || c.Metadata.ShortName.StartsWith("PBResourceReference", StringComparison.Ordinal);
+
+    /// <summary>
     /// Research copy with members of one named control set to new values: pairs "member=value" (primitive members,
     /// the value keeps the member's primitive type). Drops the build entry.
     /// </summary>

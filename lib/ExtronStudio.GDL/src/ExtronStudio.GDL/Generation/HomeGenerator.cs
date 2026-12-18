@@ -29,9 +29,11 @@ public sealed class HomeGenerator
     readonly GraphBuilder g;
     readonly Guid projectId;
     readonly GdlFont? font;
+    readonly GdlDefaults defaults;
 
-    HomeGenerator(Guid projectId, GdlSchema? schema, GdlFont? font)
+    HomeGenerator(Guid projectId, GdlSchema? schema, GdlFont? font, GdlDefaults defaults)
     {
+        this.defaults = defaults;
         if (projectId == Guid.Empty) throw new ArgumentException("project id must not be empty", nameof(projectId));
         this.projectId = projectId;
         this.font = font;
@@ -47,20 +49,24 @@ public sealed class HomeGenerator
     /// When null the project only names Arial, as the prototype did (E-012), and GUI Designer adds its own Arial
     /// resource on Save; Studio passes a free font instead.
     /// </param>
-    public static NrbfDocument CreateDocument(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null) =>
-        new HomeGenerator(projectId ?? Guid.NewGuid(), schema, font).Home(spec);
+    /// <param name="defaults">Values of members the layout does not set; <see cref="GdlDefaults.Prototype"/> keeps the prototype bytes.</param>
+    public static NrbfDocument CreateDocument(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null,
+        GdlDefaults defaults = GdlDefaults.Prototype) =>
+        new HomeGenerator(projectId ?? Guid.NewGuid(), schema, font, defaults).Home(spec);
 
     /// <summary>The ProjectGCP payload. Deterministic for a given <paramref name="projectId"/>.</summary>
-    public static byte[] CreatePayload(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null)
+    public static byte[] CreatePayload(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null,
+        GdlDefaults defaults = GdlDefaults.Prototype)
     {
-        var payload = NrbfWriter.Write(CreateDocument(spec, projectId, schema, font));
+        var payload = NrbfWriter.Write(CreateDocument(spec, projectId, schema, font, defaults));
         NrbfReader.Read(payload); // the result must read back under the same checks as foreign files
         return payload;
     }
 
     /// <summary>A complete .gdl file (one KP entry ProjectGCP, as GUI Designer writes an unbuilt project).</summary>
-    public static byte[] CreateFile(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null) =>
-        KpArchive.CreateProject(CreatePayload(spec, projectId, schema, font)).ToBytes();
+    public static byte[] CreateFile(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null,
+        GdlDefaults defaults = GdlDefaults.Prototype) =>
+        KpArchive.CreateProject(CreatePayload(spec, projectId, schema, font, defaults)).ToBytes();
 
     NrbfReference Color(object? color)
     {
@@ -92,17 +98,21 @@ public sealed class HomeGenerator
 
     NrbfReference KeyColor() => g.Obj("PBKeyColor", ("colorField", Color(Transparent))); // E-011
 
-    /// <summary>Text and fill members shared by states and controls, created in the prototype's order.</summary>
-    List<(string Member, object? Value)> Style(string text, object? fg, object? bg, double size, int alignment, string border = "", object? fill = null)
+    /// <summary>
+    /// Text and fill members shared by states and controls, created in the prototype's order. For the page of
+    /// <see cref="GdlDefaults.Designer"/> (<c>designerPage</c>): transparent border colour, no button key colour.
+    /// </summary>
+    List<(string Member, object? Value)> Style(string text, object? fg, object? bg, double size, int alignment, string border = "",
+        object? fill = null, bool designerPage = false)
     {
         var font = Font(size);
         var textColor = Color(fg);
         var background = Color(bg);
         var borderRef = Resource("Border", border);
-        var borderColor = Color(null);
+        var borderColor = Color(designerPage ? Transparent : null);
         var borderFill = Color(fill ?? "");
         var backgroundKey = KeyColor();
-        var buttonKey = KeyColor();
+        NrbfReference? buttonKey = designerPage ? null : KeyColor();
         return
         [
             ("textField", text), ("fontField", font), ("textAlignmentField", alignment), ("textColorField", textColor),
@@ -184,7 +194,8 @@ public sealed class HomeGenerator
             object? fg = x.TextColor ?? (object)(x.Kind == "slider" ? White : Black);
             object? bg = x.Background ?? (x.Kind == "label" ? (object)Transparent : "");
             object? fill = native.TrackColor ?? x.FillColor ?? (object)Transparent;
-            var style = Style(x.Text ?? "", fg, bg, size, x.Kind == "label" ? 4 : 3, border, fill);
+            var style = Style(x.Text ?? "", fg, bg, size, x.Kind == "label" ? 4 : 3, border, fill,
+                designerPage: x.Kind == "page" && defaults == GdlDefaults.Designer);
             if (x.Kind == "label")
             {
                 int at = style.FindIndex(p => p.Member == "borderColorField");
@@ -211,9 +222,24 @@ public sealed class HomeGenerator
         {
             v["controlsField"] = g.Items("PBControl", children);
             v["PBControl+isSizeLockedField"] = true;
+            if (defaults == GdlDefaults.Designer) DesignerPage(v);
         }
         v["PBControlBase+statesField"] = g.Obj("PBStates", ("mItems", g.Items("PBState", states)));
         return g.Obj(className, v);
+    }
+
+    /// <summary>
+    /// The page members a new page of GUI Designer 1.28.0.7 has where the prototype differs (E-029, checked in E-030).
+    /// Layout values (name, ids, background, font) stay as the spec gives them.
+    /// </summary>
+    void DesignerPage(Dictionary<string, object?> v)
+    {
+        v["PBControlBase+mCreationFlags"] = 1666; // prototype 2097154, as in the exporter samples
+        v["PBControlBase+mTemplateApplicationIDsField"] = g.UInt64s(); // prototype null
+        v["PBControl+backgroundImageField"] = Resource("Image"); // prototype null
+        v["PBControl+buttonImageLayoutField"] = 3; // prototype 0
+        // Set in Style: borderColorField transparent (prototype Color(0)), buttonImageKeyColorField null
+        // (prototype a transparent PBKeyColor).
     }
 
     NrbfDocument Home(HomeSpec doc)

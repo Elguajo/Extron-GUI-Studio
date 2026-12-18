@@ -132,6 +132,73 @@ public class GeneratorTests
         Assert.DoesNotContain(shared, id => doc.Objects[id] is NrbfClass);
     }
 
+    static NrbfClass Page(NrbfDocument doc) =>
+        doc.Classes().Single(c => c.Metadata.ShortName == "PBPage");
+
+    static object Value(NrbfDocument doc, NrbfValue v) => doc.Resolve(v) switch
+    {
+        NrbfPrimitive p => p.Value,
+        NrbfClass c when c.Has("value__") => ((NrbfPrimitive)c["value__"]).Value,
+        var other => other,
+    };
+
+    /// <summary>
+    /// <see cref="GdlDefaults.Designer"/> gives the page the values of a new page in GUI Designer 1.28.0.7 (E-029):
+    /// creation flags 1666, an empty template list, an empty image reference, a transparent border colour, image
+    /// layout 3 and no button key colour. Layout values stay as the spec gives them.
+    /// </summary>
+    [Fact]
+    public void DesignerDefaultsGiveThePageTheValuesOfANewGuiDesignerPage()
+    {
+        var doc = NrbfReader.Read(HomeGenerator.CreatePayload(Home(), defaults: GdlDefaults.Designer));
+        var page = Page(doc);
+        Assert.Equal(1666, Convert.ToInt32(Value(doc, page["PBControlBase+mCreationFlags"])));
+        var templates = doc.Class(page["PBControlBase+mTemplateApplicationIDsField"])!;
+        Assert.Equal(0, Convert.ToInt32(Value(doc, templates["_size"])));
+        Assert.Equal(PrimitiveType.UInt64, doc.Array(templates["_items"])!.ElementType.Primitive);
+        var image = doc.Class(page["PBControl+backgroundImageField"])!;
+        Assert.Equal("", doc.String(image["PBResourceReference+resourceNameField"]));
+        Assert.Equal(2, Convert.ToInt32(Value(doc, image["PBResourceReference+resourceTypeField"])));
+        var border = doc.Class(doc.Class(page["PBControl+borderColorField"])!["valueField"])!;
+        Assert.Equal(HomeGenerator.Transparent, Convert.ToInt32(Value(doc, border["knownColor"])));
+        Assert.Equal(3, Convert.ToInt32(Value(doc, page["PBControl+buttonImageLayoutField"])));
+        Assert.IsType<NrbfNull>(doc.Resolve(page["PBControl+buttonImageKeyColorField"]));
+        Assert.Equal("Home", doc.String(page["PBControlBase+nameField"]));
+        Assert.Equal(100, Convert.ToInt32(Value(doc, page["PBControlBase+userIdField"])));
+
+        // The prototype values stay the default.
+        var prototype = NrbfReader.Read(HomeGenerator.CreatePayload(Home()));
+        Assert.Equal(2097154, Convert.ToInt32(Value(prototype, Page(prototype)["PBControlBase+mCreationFlags"])));
+        Assert.IsType<NrbfNull>(prototype.Resolve(Page(prototype)["PBControlBase+mTemplateApplicationIDsField"]));
+    }
+
+    static List<string> Unreachable(NrbfDocument doc)
+    {
+        var reached = new HashSet<int>();
+        var pending = new Stack<NrbfValue>([doc.Root]);
+        while (pending.TryPop(out var value))
+        {
+            var v = doc.Resolve(value);
+            if (v is NrbfObject o && o is not NrbfLibrary && !reached.Add(o.Id)) continue;
+            if (v is NrbfClass c) foreach (var m in c.Values) pending.Push(m);
+            if (v is NrbfArray { Items: { } items }) foreach (var i in items) pending.Push(i);
+        }
+        return [.. doc.Records.OfType<NrbfObject>().Where(o => o is not NrbfLibrary && !reached.Contains(o.Id)).Select(o => $"{o}")];
+    }
+
+    /// <summary>
+    /// The prototype leaves one record nothing refers to: the label's first border colour, replaced by a transparent
+    /// one (PBColor#81). GUI Designer accepted that file (E-012); the prototype bytes
+    /// keep it. The Designer defaults must not add more such records.
+    /// </summary>
+    [Fact]
+    public void DesignerDefaultsLeaveNoNewUnreachableRecords()
+    {
+        var prototype = Unreachable(NrbfReader.Read(HomeGenerator.CreatePayload(Home())));
+        Assert.Equal(["PBColor#81"], prototype);
+        Assert.Equal(prototype, Unreachable(NrbfReader.Read(HomeGenerator.CreatePayload(Home(), defaults: GdlDefaults.Designer))));
+    }
+
 #if NRBF_ORACLE
     [Fact]
     public void OracleDecodesTheGeneratedProject()

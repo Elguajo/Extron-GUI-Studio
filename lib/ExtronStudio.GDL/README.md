@@ -37,7 +37,7 @@ $dotnet = "D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe"
 ```
 
 ```powershell
-& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll create-home studio/extron/home.json <out.gdl> [--id <guid>]
+& $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll create-home studio/extron/home.json <out.gdl> [--id <guid>] [--font <family> <file.ttf>] [--designer-defaults]
 & $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll rename <in.gdl> <out.gdl> "<новое имя>"
 ```
 
@@ -46,7 +46,7 @@ $dotnet = "D:\DEV\figma-extron-exporter\.tools\dotnet\dotnet.exe"
 & $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll set <in.gdl> <out.gdl> <поле[.поле]> <значение|null>
 ```
 
-`inspect` показывает записи контейнера с SHA-256, библиотеки, статистику записей NRBF, страницы, popup и их контролы. `roundtrip` читает и записывает в памяти и возвращает 1, если хоть один файл отличается. `create-home` и `rename` не перезаписывают существующий файл; `rename` удаляет устаревшую сборку `.tgz4`. `create-home` печатает `idField`; без `--id` он новый при каждом запуске.
+`inspect` показывает записи контейнера с SHA-256, библиотеки, статистику записей NRBF, страницы, popup и их контролы. `roundtrip` читает и записывает в памяти и возвращает 1, если хоть один файл отличается. `create-home` и `rename` не перезаписывают существующий файл; `rename` удаляет устаревшую сборку `.tgz4`. `create-home` печатает `idField`; без `--id` он новый при каждом запуске. `--font` встраивает свободный шрифт проекта (OFL и подобные; шрифты Microsoft и Extron отклоняются). `--designer-defaults` пишет значения нового объекта GUI Designer 1.28.0.7 (E-029; пока только страница, E-030). Исследовательские команды фазы 5: `classes` — классы и значения полей, `dump` — все поля одного объекта с вложенными, `set-control` — копия с изменёнными примитивными полями контрола. Полный список — `gdl` без аргументов.
 
 ```powershell
 & $dotnet lib/ExtronStudio.GDL/tools/ExtronStudio.GDL.Cli/bin/Release/net10.0/gdl.dll graph-stats <file.gdl>...

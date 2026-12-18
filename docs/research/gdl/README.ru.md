@@ -42,6 +42,11 @@
 
 ## Точка продолжения
 
+**18.12.2026 · фаза 5: Page закрыт (E-030).**
+- Генератор получил режим `GdlDefaults.Designer`: страница пишется со значениями новой страницы GUI Designer 1.28.0.7 (E-029). По умолчанию остаётся прототип с прежними байтами. CLI: `create-home … --designer-defaults`, `dump`. Тесты 56/56.
+- Обе страницы — по эталону и прототипа — прошли Open → Verify 0/0 → Save and Build → Reopen. `layout.json` сборок совпадает, кроме имени файла, ID и даты: шесть различающихся полей, включая `mCreationFlags`, на пакет не влияют. Правила страницы — в [OBJECT_MODEL](OBJECT_MODEL.ru.md#page-e-030).
+- **Следующий шаг:** Shape по эталону E-029 ([очередь](EXPERIMENTS.ru.md#очередь)).
+
 **18.12.2026 · фаза 5: дубли и эталон значений по умолчанию.**
 - Home со шрифтом Liberation Sans (OFL) из генератора прошёл Open → Verify 0/0 → Save → Reopen.
 - Дублирующиеся поля ([OBJECT_MODEL](OBJECT_MODEL.ru.md#дублирующиеся-поля)): главные копии — `PBDrawObject+` для геометрии (E-027) и `PBControlBase+userIdField` для Control ID (E-028). Остальные копии GUI Designer при Save переписывает.

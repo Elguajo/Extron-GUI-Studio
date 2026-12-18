@@ -11,9 +11,10 @@ Console.OutputEncoding = Encoding.UTF8;
 const string Usage = """
     gdl inspect <file.gdl>...      container entries, hashes, NRBF statistics, pages and controls
     gdl roundtrip <file.gdl>...    read and write back in memory; exit 1 unless every file is byte-identical
-    gdl create-home <home.json> <out.gdl> [--id <guid>] [--font <family> <file.ttf>]
+    gdl create-home <home.json> <out.gdl> [--id <guid>] [--font <family> <file.ttf>] [--designer-defaults]
                                    generate the Home project with a new project id (or the given one);
                                    --font embeds a free font (OFL and similar) as the project font;
+                                   --designer-defaults writes what GUI Designer gives a new object (E-029; page so far);
                                    the output file must not exist
     gdl rename <in.gdl> <out.gdl> <name>    copy with a new project name (drops the build entry)
     gdl project <file.gdl>...      every PBProject member with its value (phase 3 research)
@@ -33,6 +34,7 @@ const string Usage = """
     gdl classes <file.gdl>... [--class <PBName>...]
                                    control classes and instance counts; with --class every member and its values (phase 5)
     gdl set-control <in> <out> <control> <member=value>...   primitive members of one control (research copy)
+    gdl dump <file.gdl> <object>    every member of one named page, popup or control, nested objects included
     gdl graph-stats <file.gdl>...  record ids, metadata definitions and shared references (phase 3)
     gdl graph <in.gdl> <out.gdl> <variant>
                                    copy with one structural change (research only):
@@ -52,6 +54,7 @@ try
         "project" => Project(files),
         "classes" when files.Length >= 1 => ObjectResearch.Classes(files),
         "set-control" when files.Length >= 4 => ObjectResearch.SetControl(files),
+        "dump" when files.Length == 2 => ObjectResearch.Dump(files),
         "set" when files.Length == 4 => Set(files[0], files[1], files[2], files[3]),
         "rename" when files.Length == 3 => Rename(files[0], files[1], files[2]),
         "graph-stats" => GraphStats(files),
@@ -143,13 +146,15 @@ static int CreateHome(string[] a)
     string input = a[0], output = a[1];
     Guid? id = null;
     GdlFont? font = null;
+    var defaults = GdlDefaults.Prototype;
     for (int i = 2; i < a.Length; i++)
     {
         if (a[i] == "--id" && i + 1 < a.Length) id = Guid.ParseExact(a[++i], "D");
         else if (a[i] == "--font" && i + 2 < a.Length) { font = GdlFont.Load(a[i + 1], a[i + 2]); i += 2; }
+        else if (a[i] == "--designer-defaults") defaults = GdlDefaults.Designer;
         else throw new ArgumentException($"create-home: unexpected argument {a[i]}");
     }
-    var bytes = HomeGenerator.CreateFile(HomeSpec.Load(input), id ?? Guid.NewGuid(), font: font);
+    var bytes = HomeGenerator.CreateFile(HomeSpec.Load(input), id ?? Guid.NewGuid(), font: font, defaults: defaults);
     using (var f = new FileStream(output, FileMode.CreateNew, FileAccess.Write))
         f.Write(bytes);
     var gdl = GdlFile.Open(output);

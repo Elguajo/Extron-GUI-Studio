@@ -1,0 +1,528 @@
+<Window x:Class="Extron.Studio.Windows.EditorWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="clr-namespace:Extron.Studio.Windows"
+ Title="Extron GUI Studio" Width="1440" Height="900" MinWidth="960" MinHeight="600"
+ WindowStartupLocation="CenterScreen" Background="#131416" Foreground="#ECECEE"
+ FontFamily="Segoe UI" FontSize="13" TextOptions.TextFormattingMode="Display">
+ <!-- PopkaStudio's look (studio.css): the field is the whole window, small dark groups and cards float over it
+      12 px from the edges; panels #1E1F22 with radius 8, buttons radius 6, accent #4C8DFF. -->
+ <Window.Resources>
+  <SolidColorBrush x:Key="Panel" Color="#1E1F22"/>
+  <SolidColorBrush x:Key="Panel2" Color="#26272B"/>
+  <SolidColorBrush x:Key="Panel3" Color="#2E2F34"/>
+  <SolidColorBrush x:Key="Line" Color="#303136"/>
+  <SolidColorBrush x:Key="Dim" Color="#9C9DA4"/>
+  <SolidColorBrush x:Key="Faint" Color="#6C6D74"/>
+  <SolidColorBrush x:Key="Accent" Color="#4C8DFF"/>
+  <SolidColorBrush x:Key="AccentSoft" Color="#294C8DFF"/>
+  <SolidColorBrush x:Key="Line2" Color="#3B3C42"/>
+  <!-- studio.css .card, .bar: rgba(30,31,34,0.92), radius 12, shadow 0 14px 40px rgba(0,0,0,0.45) -->
+  <Style x:Key="Flat" TargetType="Button">
+   <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Padding" Value="10,4"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+       <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{StaticResource Panel2}"/>
+        <Setter Property="Foreground" Value="#C9CAD0"/>
+       </Trigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{StaticResource Faint}"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Card" TargetType="Border">
+   <Setter Property="Background" Value="#EB1E1F22"/>
+   <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+   <Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="CornerRadius" Value="12"/>
+   <Setter Property="Effect">
+    <Setter.Value>
+     <DropShadowEffect BlurRadius="40" ShadowDepth="14" Direction="270" Opacity="0.45" Color="Black"/>
+    </Setter.Value>
+   </Setter>
+  </Style>
+
+  <!-- studio.css: a thin scrollbar, its thumb the line-2 colour on nothing -->
+  <Style TargetType="ScrollBar">
+   <Setter Property="Width" Value="6"/>
+   <Setter Property="MinWidth" Value="6"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ScrollBar">
+      <Track x:Name="PART_Track" IsDirectionReversed="True">
+       <Track.Thumb>
+        <Thumb>
+         <Thumb.Template>
+          <ControlTemplate TargetType="Thumb">
+           <Border x:Name="T" Background="#3B3C42" CornerRadius="3"/>
+           <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="T" Property="Background" Value="#6C6D74"/></Trigger>
+           </ControlTemplate.Triggers>
+          </ControlTemplate>
+         </Thumb.Template>
+        </Thumb>
+       </Track.Thumb>
+      </Track>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+
+  <!-- PopkaStudio's icons (panels.js ICON, viewBox 16, stroke 1.6, round caps); Extron kinds drawn the same way -->
+  <GeometryGroup x:Key="IconHome"><PathGeometry Figures="M2.5,7.5 L8,3 L13.5,7.5 M4,6.5 V13 H12 V6.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconPage"><RectangleGeometry Rect="2,3,12,10" RadiusX="1.5" RadiusY="1.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconPopup"><RectangleGeometry Rect="2,3,12,10" RadiusX="1.5" RadiusY="1.5"/><RectangleGeometry Rect="5.5,6,5,4.5" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconGroup"><RectangleGeometry Rect="2.5,2.5,11,4" RadiusX="2" RadiusY="2"/><RectangleGeometry Rect="2.5,9.5,11,4" RadiusX="2" RadiusY="2"/></GeometryGroup>
+  <GeometryGroup x:Key="IconOffline"><PathGeometry Figures="M8,2.5 V8 M4.6,4.6 A4.8,4.8 0 1 0 11.4,4.6"/></GeometryGroup>
+  <GeometryGroup x:Key="IconButton"><RectangleGeometry Rect="1.5,4,13,8" RadiusX="4" RadiusY="4"/><EllipseGeometry Center="5.5,8" RadiusX="1.6" RadiusY="1.6"/></GeometryGroup>
+  <GeometryGroup x:Key="IconLabel"><PathGeometry Figures="M3.5,4 H12.5 M8,4 V12.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconShape"><RectangleGeometry Rect="2.5,3.5,11,9" RadiusX="2" RadiusY="2"/></GeometryGroup>
+  <GeometryGroup x:Key="IconSlider"><PathGeometry Figures="M2,8 H4 M8,8 H14"/><EllipseGeometry Center="6,8" RadiusX="2" RadiusY="2"/></GeometryGroup>
+  <GeometryGroup x:Key="IconLayers"><PathGeometry Figures="M8,2 L14,5.2 L8,8.4 L2,5.2 Z M2,8.1 L8,11.3 L14,8.1 M2,11 L8,14.2 L14,11"/></GeometryGroup>
+  <GeometryGroup x:Key="IconImage"><RectangleGeometry Rect="2.5,3,11,10" RadiusX="2" RadiusY="2"/><PathGeometry Figures="M2.5,11 L6,7.5 L9,10.5 L10.5,9 L13.5,12"/><EllipseGeometry Center="10.5,6" RadiusX="1.2" RadiusY="1.2"/></GeometryGroup>
+  <GeometryGroup x:Key="IconSystem"><RectangleGeometry Rect="4,4,8,8" RadiusX="1.6" RadiusY="1.6"/><PathGeometry Figures="M6.5,1.8 V4 M9.5,1.8 V4 M6.5,12 V14.2 M9.5,12 V14.2 M1.8,6.5 H4 M1.8,9.5 H4 M12,6.5 H14.2 M12,9.5 H14.2"/></GeometryGroup>
+  <GeometryGroup x:Key="IconChevron"><PathGeometry Figures="M4,6 L8,10 L12,6"/></GeometryGroup>
+  <GeometryGroup x:Key="IconSettings"><PathGeometry Figures="M3,4.5 H8 M11,4.5 H13 M3,11.5 H5 M8,11.5 H13"/><EllipseGeometry Center="9.5,4.5" RadiusX="1.5" RadiusY="1.5"/><EllipseGeometry Center="6.5,11.5" RadiusX="1.5" RadiusY="1.5"/></GeometryGroup>
+  <!-- studio.css .switch: a pill 28 × 16 with a 12 px knob, accent when on -->
+  <Style x:Key="Switch" TargetType="ToggleButton">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Focusable" Value="True"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ToggleButton">
+      <Border x:Name="Pill" Width="28" Height="16" CornerRadius="8" Background="#3B3C42">
+       <Ellipse x:Name="Knob" Width="12" Height="12" Fill="#CFD0D6" HorizontalAlignment="Left" Margin="2,0,0,0"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Pill" Property="Background" Value="{StaticResource Accent}"/>
+        <Setter TargetName="Knob" Property="Fill" Value="White"/>
+        <Setter TargetName="Knob" Property="Margin" Value="14,0,0,0"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <!-- studio.css .lang-sw: EN · RU on a dark plate, the chosen one raised -->
+  <Style x:Key="Lang" TargetType="RadioButton">
+   <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+   <Setter Property="FontSize" Value="12"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="RadioButton">
+      <Border x:Name="B" Height="24" Padding="9,0" CornerRadius="7" Background="Transparent">
+       <ContentPresenter VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#ECECEE"/></Trigger>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{StaticResource Panel3}"/>
+        <Setter Property="Foreground" Value="#ECECEE"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <GeometryGroup x:Key="IconUnknown"><EllipseGeometry Center="8,8" RadiusX="5.8" RadiusY="5.8"/></GeometryGroup>
+  <Style x:Key="Icon" TargetType="Path">
+   <Setter Property="Width" Value="16"/>
+   <Setter Property="Height" Value="16"/>
+   <Setter Property="Stretch" Value="None"/>
+   <Setter Property="StrokeThickness" Value="1.6"/>
+   <Setter Property="StrokeStartLineCap" Value="Round"/>
+   <Setter Property="StrokeEndLineCap" Value="Round"/>
+   <Setter Property="StrokeLineJoin" Value="Round"/>
+   <Setter Property="SnapsToDevicePixels" Value="False"/>
+  </Style>
+
+  <!-- A row of Screens and Layers (studio.css .layer): 34 px, icon 22 px, gap 8, radius 7; hover — panel 2;
+       picked — accent-soft with a 1 px accent line -->
+  <Style x:Key="SideRow" TargetType="Button">
+   <Setter Property="Foreground" Value="#ECECEE"/>
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="Margin" Value="0,0,0,2"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="B" Height="34" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="{Binding Indent}">
+       <Grid>
+        <Grid.ColumnDefinitions>
+         <ColumnDefinition Width="22"/>
+         <ColumnDefinition Width="*"/>
+         <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <Path Style="{StaticResource Icon}" Data="{Binding Icon}" Stroke="#9C9DA4" HorizontalAlignment="Left"/>
+        <TextBlock Grid.Column="1" Margin="8,0,0,0" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <Path x:Name="Twist" Grid.Column="2" Style="{StaticResource Icon}" Data="{StaticResource IconChevron}" Stroke="#9C9DA4" Margin="0,0,6,0"
+              Visibility="{Binding TwistVisibility}" RenderTransformOrigin="0.5,0.5">
+         <Path.RenderTransform><RotateTransform Angle="{Binding TwistAngle}"/></Path.RenderTransform>
+        </Path>
+       </Grid>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{StaticResource Panel2}"/>
+       </Trigger>
+       <DataTrigger Binding="{Binding Selected}" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{StaticResource AccentSoft}"/>
+        <Setter TargetName="B" Property="BorderBrush" Value="#734C8DFF"/>
+       </DataTrigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <!-- A folder tile (studio.css .folder): 44 px, radius 9, panel 2, an icon over the name 10.5 px -->
+  <Style x:Key="Folder" TargetType="Button">
+   <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="FontSize" Value="10.5"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="B" Height="44" Background="{StaticResource Panel2}" CornerRadius="9">
+       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <Path Style="{StaticResource Icon}" Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" Width="17" Height="17" Stretch="Uniform" Margin="0,0,0,4"/>
+        <ContentPresenter HorizontalAlignment="Center"/>
+       </StackPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{StaticResource Panel3}"/>
+        <Setter Property="Foreground" Value="#ECECEE"/>
+       </Trigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="B" Property="Opacity" Value="0.7"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <!-- h2 of the left card (studio.css h2): 11 px, 600, capitals, dim -->
+  <Style x:Key="H2" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="11"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <!-- button.ghost.small: + New -->
+  <Style x:Key="Ghost" TargetType="Button" BasedOn="{StaticResource Flat}">
+   <Setter Property="FontSize" Value="11"/>
+   <Setter Property="Padding" Value="8,2"/>
+   <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+  </Style>
+  <Style x:Key="Head" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="11"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+   <Setter Property="Margin" Value="14,12,14,8"/>
+  </Style>
+  <!-- One option of the Design | Logic switch: the chosen one on a plate (studio.css .slide-thumb) -->
+  <Style x:Key="Option" TargetType="RadioButton">
+   <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="RadioButton">
+      <Border x:Name="B" Background="Transparent" CornerRadius="6" Padding="12,4">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Foreground" Value="#C9CAD0"/>
+       </Trigger>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{StaticResource Panel3}"/>
+        <Setter Property="Foreground" Value="#ECECEE"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Separator" TargetType="Border">
+   <Setter Property="Width" Value="1"/>
+   <Setter Property="Margin" Value="4,8"/>
+   <Setter Property="Background" Value="{StaticResource Line}"/>
+  </Style>
+  <!-- A row of the screens and layers lists (studio.css .layer, .layer.sel) -->
+  <Style x:Key="Row" TargetType="ListBoxItem">
+   <Setter Property="Foreground" Value="#C9CAD0"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ListBoxItem">
+      <Border x:Name="B" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" Padding="10,5" Margin="6,1">
+       <ContentPresenter/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{StaticResource Panel2}"/>
+       </Trigger>
+       <Trigger Property="IsSelected" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{StaticResource AccentSoft}"/>
+        <Setter TargetName="B" Property="BorderBrush" Value="#734C8DFF"/>
+        <Setter Property="Foreground" Value="#ECECEE"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="List" TargetType="ListBox">
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Foreground" Value="#C9CAD0"/>
+   <Setter Property="ItemContainerStyle" Value="{StaticResource Row}"/>
+   <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+  </Style>
+  <Style x:Key="Key" TargetType="TextBlock">
+   <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+   <Setter Property="Margin" Value="0,3,12,3"/>
+  </Style>
+  <Style x:Key="Value" TargetType="TextBlock">
+   <Setter Property="Margin" Value="0,3"/>
+   <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+   <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+  </Style>
+ </Window.Resources>
+
+ <Grid>
+  <local:SkiaSurface x:Name="Surface"
+                  MouseDown="SurfaceDown" MouseMove="SurfaceMove" MouseUp="SurfaceUp" MouseWheel="SurfaceWheel"
+                  MouseLeave="SurfaceLeave"/>
+
+  <!-- In the middle at the top: the file, the mode, Try and the zoom (PopkaStudio's bar) -->
+  <Border x:Name="Bar" Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0" Padding="3" Height="38">
+   <StackPanel Orientation="Horizontal">
+    <Button Style="{StaticResource Flat}" Click="OpenClick" ToolTip="{local:T OpenTip}" Content="{local:T Open}"/>
+    <Border Style="{StaticResource Separator}"/>
+    <Border Background="{StaticResource Panel2}" CornerRadius="6" Padding="2" Margin="2,0">
+     <StackPanel Orientation="Horizontal">
+      <RadioButton x:Name="DesignMode" Style="{StaticResource Option}" GroupName="Mode" Checked="ModeChecked" ToolTip="{local:T DesignTip}">Design</RadioButton>
+      <RadioButton x:Name="LogicMode" Style="{StaticResource Option}" GroupName="Mode" Checked="ModeChecked" ToolTip="{local:T LogicTip}">Logic</RadioButton>
+     </StackPanel>
+    </Border>
+    <Button x:Name="TryButton" Style="{StaticResource Flat}" Click="TryClick" ToolTip="{local:T TryTip}">▶ Try</Button>
+    <Border Style="{StaticResource Separator}"/>
+    <Button Style="{StaticResource Flat}" Click="ZoomOut" ToolTip="{local:T ZoomOut}" Padding="9,4">−</Button>
+    <Button x:Name="ZoomValue" Style="{StaticResource Flat}" Click="FitClick" ToolTip="{local:T Fit}" MinWidth="54">100%</Button>
+    <Button Style="{StaticResource Flat}" Click="ZoomIn" ToolTip="{local:T ZoomIn}" Padding="9,4">+</Button>
+    <Border Style="{StaticResource Separator}"/>
+    <Button Style="{StaticResource Flat}" Click="ExportClick" ToolTip="{local:T ExportTip}" Content="{local:T Export}"/>
+    <Border Style="{StaticResource Separator}"/>
+    <Button x:Name="SettingsButton" Style="{StaticResource Flat}" Click="SettingsClick" Padding="8,4"
+            ToolTip="{local:T SettingsTip}" AutomationProperties.Name="{local:T SettingsTip}">
+     <Path Style="{StaticResource Icon}" Data="{StaticResource IconSettings}"
+           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+    </Button>
+   </StackPanel>
+  </Border>
+
+  <!-- Settings: a card under the bar's right end, closed by a click elsewhere -->
+  <Popup x:Name="SettingsPopup" PlacementTarget="{Binding ElementName=SettingsButton}" Placement="Bottom"
+         HorizontalOffset="-236" VerticalOffset="8" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+   <Border Style="{StaticResource Card}" Width="272" Margin="0,0,28,44" Padding="14,12,14,14"
+           TextElement.Foreground="#ECECEE" TextElement.FontFamily="Segoe UI" TextElement.FontSize="13">
+    <StackPanel>
+     <TextBlock Style="{StaticResource H2}" Text="{local:T SettingsHead}" Margin="0,0,0,12"/>
+     <DockPanel Margin="0,0,0,12">
+      <Border DockPanel.Dock="Right" Padding="3" CornerRadius="10" Background="#4D000000" BorderBrush="{StaticResource Line}" BorderThickness="1">
+       <StackPanel Orientation="Horizontal">
+        <RadioButton x:Name="LangEn" Style="{StaticResource Lang}" GroupName="Lang" Checked="LanguageChecked" AutomationProperties.Name="English">EN</RadioButton>
+        <RadioButton x:Name="LangRu" Style="{StaticResource Lang}" GroupName="Lang" Checked="LanguageChecked" AutomationProperties.Name="Русский">RU</RadioButton>
+       </StackPanel>
+      </Border>
+      <TextBlock Text="{local:T Language}" VerticalAlignment="Center"/>
+     </DockPanel>
+     <DockPanel Margin="0,0,0,12" ToolTip="{local:T DottedGridTip}">
+      <ToggleButton x:Name="GridSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="SettingClick" AutomationProperties.Name="{local:T DottedGrid}"/>
+      <TextBlock Text="{local:T DottedGrid}" VerticalAlignment="Center"/>
+     </DockPanel>
+     <DockPanel Margin="0,0,0,12" ToolTip="{local:T HoverOutlineTip}">
+      <ToggleButton x:Name="HoverSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="SettingClick" AutomationProperties.Name="{local:T HoverOutline}"/>
+      <TextBlock Text="{local:T HoverOutline}" VerticalAlignment="Center"/>
+     </DockPanel>
+     <DockPanel ToolTip="{local:T ReopenLastTip}">
+      <ToggleButton x:Name="ReopenSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="SettingClick" AutomationProperties.Name="{local:T ReopenLast}"/>
+      <TextBlock Text="{local:T ReopenLast}" VerticalAlignment="Center"/>
+     </DockPanel>
+    </StackPanel>
+   </Border>
+  </Popup>
+
+  <!-- Left (index.html aside.left): head with the project, ADD and the panel's tiles, Screens, the line, Layers -->
+  <Border x:Name="LeftPanel" Style="{StaticResource Card}" HorizontalAlignment="Left" Width="256" Margin="12,12,0,12">
+   <Grid x:Name="LeftGrid">
+    <Grid.RowDefinitions>
+     <RowDefinition Height="33"/>
+     <RowDefinition Height="Auto"/>
+     <RowDefinition x:Name="ScreensRow" Height="2*" MinHeight="80"/>
+     <RowDefinition Height="9"/>
+     <RowDefinition Height="3*" MinHeight="80"/>
+    </Grid.RowDefinitions>
+
+    <!-- card-head: the app / the project -->
+    <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="2,0">
+     <DockPanel VerticalAlignment="Center" LastChildFill="True">
+      <TextBlock DockPanel.Dock="Left" Text="Extron GUI Studio" FontWeight="SemiBold" Margin="9,0,0,0" VerticalAlignment="Center"/>
+      <TextBlock DockPanel.Dock="Left" Text="/" Foreground="{StaticResource Faint}" Margin="8,0" VerticalAlignment="Center"/>
+      <TextBlock x:Name="ProjectName" Foreground="{StaticResource Dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,9,0"/>
+     </DockPanel>
+    </Border>
+
+    <!-- .folders: what can be added and, past a line, the panel -->
+    <Border x:Name="Folders" Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,10,8,8">
+     <Grid>
+      <Grid.ColumnDefinitions>
+       <ColumnDefinition Width="*"/><ColumnDefinition Width="6"/>
+       <ColumnDefinition Width="*"/><ColumnDefinition Width="6"/>
+       <ColumnDefinition Width="*"/><ColumnDefinition Width="6"/>
+       <ColumnDefinition Width="1"/><ColumnDefinition Width="6"/>
+       <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+      <StackPanel Grid.ColumnSpan="5" Orientation="Horizontal" Margin="2,0,0,8">
+       <TextBlock Style="{StaticResource H2}" Text="{local:T Add}"/>
+       <TextBlock x:Name="AddCount" Style="{StaticResource H2}" Foreground="{StaticResource Faint}" Margin="6,0,0,0"/>
+      </StackPanel>
+      <StackPanel Grid.Column="8" Orientation="Horizontal" Margin="0,0,0,8" HorizontalAlignment="Right">
+       <TextBlock Style="{StaticResource H2}" Text="{local:T Panel}"/>
+      </StackPanel>
+      <Button Grid.Row="1" Grid.Column="0" Style="{StaticResource Folder}" Tag="{StaticResource IconPage}" IsEnabled="False" ToolTip="{local:T ScreensTip}" Content="{local:T Screens}"/>
+      <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource Folder}" Tag="{StaticResource IconLayers}" IsEnabled="False" ToolTip="{local:T ControlsTip}" Content="{local:T Controls}"/>
+      <Button Grid.Row="1" Grid.Column="4" Style="{StaticResource Folder}" Tag="{StaticResource IconImage}" IsEnabled="False" ToolTip="{local:T ResourcesTip}" Content="{local:T Resources}"/>
+      <Border Grid.Row="1" Grid.Column="6" Background="{StaticResource Line2}" Margin="0,8"/>
+      <Button x:Name="PanelTile" Grid.Row="1" Grid.Column="8" Style="{StaticResource Folder}" Tag="{StaticResource IconSystem}" IsEnabled="False">1025M</Button>
+     </Grid>
+    </Border>
+
+    <!-- Screens -->
+    <DockPanel x:Name="ScreensPanel" Grid.Row="2" Margin="10,12,10,0">
+     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <Button DockPanel.Dock="Right" Style="{StaticResource Ghost}" IsEnabled="False" ToolTip="{local:T NewTip}" Margin="0,-4,-4,-4" Content="{local:T New}"/>
+      <TextBlock Style="{StaticResource H2}" Text="{local:T ScreensHead}"/>
+     </DockPanel>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl x:Name="ScreenRows">
+       <ItemsControl.ItemTemplate>
+        <DataTemplate><Button Style="{StaticResource SideRow}" Click="ScreenRowClick" AutomationProperties.Name="{Binding Name}"/></DataTemplate>
+       </ItemsControl.ItemTemplate>
+      </ItemsControl>
+     </ScrollViewer>
+    </DockPanel>
+
+    <!-- .split: the line between Screens and Layers, a grip in its middle; dragged — it stays -->
+    <GridSplitter x:Name="Split" Grid.Row="3" HorizontalAlignment="Stretch" Height="9" Background="Transparent" Focusable="True"
+                  ResizeBehavior="PreviousAndNext" Cursor="SizeNS" AutomationProperties.Name="{local:T Split}">
+     <GridSplitter.Template>
+      <ControlTemplate TargetType="GridSplitter">
+       <Grid Background="Transparent">
+        <Border x:Name="Line" Height="1" VerticalAlignment="Center" Background="{StaticResource Line}"/>
+        <Border x:Name="Grip" Width="30" Height="5" CornerRadius="3" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Background="#1E1F22" BorderBrush="{StaticResource Line2}" BorderThickness="1"/>
+       </Grid>
+       <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+         <Setter TargetName="Line" Property="Background" Value="{StaticResource Accent}"/>
+         <Setter TargetName="Grip" Property="Background" Value="{StaticResource Accent}"/>
+         <Setter TargetName="Grip" Property="BorderBrush" Value="{StaticResource Accent}"/>
+         <Setter TargetName="Grip" Property="Effect"><Setter.Value><DropShadowEffect BlurRadius="8" ShadowDepth="0" Color="#4C8DFF" Opacity="0.6"/></Setter.Value></Setter>
+        </Trigger>
+        <Trigger Property="IsDragging" Value="True">
+         <Setter TargetName="Line" Property="Background" Value="{StaticResource Accent}"/>
+         <Setter TargetName="Grip" Property="Background" Value="{StaticResource Accent}"/>
+         <Setter TargetName="Grip" Property="BorderBrush" Value="{StaticResource Accent}"/>
+        </Trigger>
+       </ControlTemplate.Triggers>
+      </ControlTemplate>
+     </GridSplitter.Template>
+    </GridSplitter>
+
+    <!-- Layers · the screen shown -->
+    <DockPanel x:Name="LayersPanel" Grid.Row="4" Margin="10,12,10,10">
+     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+      <TextBlock Style="{StaticResource H2}" Text="{local:T LayersHead}"/>
+      <TextBlock x:Name="LayersTitle" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+     </StackPanel>
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl x:Name="LayerRows">
+       <ItemsControl.ItemTemplate>
+        <DataTemplate><Button Style="{StaticResource SideRow}" Click="LayerRowClick" AutomationProperties.Name="{Binding Name}"/></DataTemplate>
+       </ItemsControl.ItemTemplate>
+      </ItemsControl>
+     </ScrollViewer>
+    </DockPanel>
+   </Grid>
+  </Border>
+
+  <!-- Right: the selection's properties; behavior is shown in Design and edited in Logic -->
+  <Border x:Name="RightPanel" Style="{StaticResource Card}" HorizontalAlignment="Right" VerticalAlignment="Top" Width="260" Margin="0,12,12,0">
+   <StackPanel Margin="0,0,0,12">
+    <TextBlock x:Name="InspectorHead" Style="{StaticResource Head}" Text="{local:T PropertiesHead}"/>
+    <TextBlock x:Name="Nothing" Margin="14,0,14,0" Foreground="{StaticResource Faint}" TextWrapping="Wrap" Text="{local:T Nothing}"/>
+    <Grid x:Name="Properties" Margin="14,0,14,0" Visibility="Collapsed">
+     <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto"/>
+      <ColumnDefinition Width="*"/>
+     </Grid.ColumnDefinitions>
+     <Grid.RowDefinitions>
+      <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+     </Grid.RowDefinitions>
+     <TextBlock Style="{StaticResource Key}" Text="{local:T Name}"/>
+     <TextBlock x:Name="NameValue" Grid.Column="1" Style="{StaticResource Value}"/>
+     <TextBlock Grid.Row="1" Style="{StaticResource Key}" Text="{local:T Type}"/>
+     <TextBlock x:Name="KindValue" Grid.Row="1" Grid.Column="1" Style="{StaticResource Value}"/>
+     <TextBlock Grid.Row="2" Style="{StaticResource Key}">Object ID</TextBlock>
+     <TextBlock x:Name="ObjectValue" Grid.Row="2" Grid.Column="1" Style="{StaticResource Value}"/>
+     <TextBlock Grid.Row="3" Style="{StaticResource Key}">Control ID</TextBlock>
+     <TextBlock x:Name="ControlValue" Grid.Row="3" Grid.Column="1" Style="{StaticResource Value}"/>
+     <TextBlock Grid.Row="4" Style="{StaticResource Key}">X, Y</TextBlock>
+     <TextBlock x:Name="PlaceValue" Grid.Row="4" Grid.Column="1" Style="{StaticResource Value}"/>
+     <TextBlock Grid.Row="5" Style="{StaticResource Key}">W × H</TextBlock>
+     <TextBlock x:Name="SizeValue" Grid.Row="5" Grid.Column="1" Style="{StaticResource Value}"/>
+    </Grid>
+    <StackPanel x:Name="BehaviorBlock" Visibility="Collapsed">
+     <Border Height="1" Background="{StaticResource Line}" Margin="0,12,0,0"/>
+     <TextBlock Style="{StaticResource Head}" Text="{local:T BehaviorHead}"/>
+     <ItemsControl x:Name="BehaviorRows" Margin="8,0,8,0">
+      <ItemsControl.ItemTemplate>
+       <DataTemplate>
+        <Button Style="{StaticResource Flat}" HorizontalContentAlignment="Left" Click="BehaviorClick" Foreground="{StaticResource Accent}" Padding="6,4">
+         <TextBlock Text="{Binding}" HorizontalAlignment="Left"/>
+        </Button>
+       </DataTemplate>
+      </ItemsControl.ItemTemplate>
+     </ItemsControl>
+     <TextBlock x:Name="BehaviorNote" Margin="14,4,14,0" Foreground="{StaticResource Faint}" TextWrapping="Wrap"/>
+    </StackPanel>
+   </StackPanel>
+  </Border>
+
+  <!-- Bottom: what is open, and Try's hint -->
+  <Border Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12" Padding="12,6">
+   <TextBlock x:Name="Status" Foreground="{StaticResource Dim}"/>
+  </Border>
+ </Grid>
+</Window>

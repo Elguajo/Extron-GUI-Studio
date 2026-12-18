@@ -24,7 +24,7 @@ public static class StudioExporter
     {
         RequireNew(output, ".gdl");
         if (string.IsNullOrWhiteSpace(registry))
-            throw new InvalidDataException("Выберите реестр donors.json.");
+            throw new InvalidDataException("Choose a donors.json registry.");
         var donors = DonorRegistry.Load(registry);
         var report = PackageGenerator.Generate(donors, package, output, new ExtronAdapter(AdapterOptions.Default()));
         var generation = report.Generation;
@@ -44,13 +44,13 @@ public static class StudioExporter
     {
         if (!Path.GetExtension(output).Equals(extension, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException($"Expected {extension} output.");
-        if (File.Exists(output)) throw new IOException($"Файл уже существует. Выберите новое имя. {output}");
+        if (File.Exists(output)) throw new IOException($"The file already exists. Choose a new name. {output}");
     }
 
     private static void WritePackage(StudioDocument document, string path)
     {
         if (document.Behavior is not null)
-            throw new InvalidDataException("Экспорт проектов Studio/2 пока недоступен. Чтобы сохранить страницы и связи, используйте формат Studio.");
+            throw new InvalidDataException("Studio/2 projects cannot be exported yet. Keep pages and links in the Studio format.");
         var data = document.Snapshot();
         var elements = data["layers"]!.AsArray();
         foreach (var node in elements)

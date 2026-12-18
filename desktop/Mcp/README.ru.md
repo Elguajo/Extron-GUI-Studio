@@ -1,0 +1,53 @@
+# Studio MCP · 04-004
+
+[Исследование и решения](../../docs/research/agents/README.ru.md) · [История](../../docs/history/04-004-agent-api.md) · 18.12.2026
+
+`Extron.Studio.Mcp.exe` — сервер [Model Context Protocol](https://modelcontextprotocol.io/) для ИИ-агентов. Агент читает и правит проекты `.studio.json` в одной папке теми же командами ядра, что и редактор: [StudioCommands](../Core/Agent/StudioCommands.cs) и [AgentWorkspace](../Core/Agent/AgentWorkspace.cs). Транспорт — только stdio, сетевой порт не открывается. Пакет `ModelContextProtocol` 2.5.0.
+
+## Инструменты
+
+| Инструмент | Что делает | Подсказка для клиента |
+| --- | --- | --- |
+| `studio_commands` | Операции правки со схемами полей, профили панелей. | только чтение |
+| `studio_overview` | Ревизия, размер панели, экраны и слои с ключами, `rect`, ID, связи, проблемы. | только чтение |
+| `studio_layer` | Все поля одного слоя. | только чтение |
+| `studio_create` | Новый пустой проект, существующий файл не заменяется. | не разрушает |
+| `studio_edit` | Пакет операций: всё или ничего, один шаг отмены, проверка ревизии, `dryRun`. | разрушающий |
+| `studio_undo`, `studio_redo` | Отмена и повтор пакетов этого сервера. | разрушающий |
+
+Операции: `addPage`, `setStartPage`, `setOfflinePage`, `moveLayer`, `placeLayer`, `reorderLayer`, `moveLayerToScreen`, `duplicateLayer`, `deleteLayer`, `addLink`, `removeLink`. Добавление контролов и правка свойств появятся на этапе 05.
+
+## Сборка и подключение
+
+~~~powershell
+$dotnet = '..\figma-extron-exporter\.tools\dotnet\dotnet.exe'
+& $dotnet publish desktop/Mcp -c Release -o build/StudioMcp
+~~~
+
+Claude Code из папки с проектами:
+
+~~~powershell
+claude mcp add extron-gui-studio -- "D:\DEV\Extron GUI Studio\build\StudioMcp\Extron.Studio.Mcp.exe" --root "D:\Projects\Panels"
+~~~
+
+Codex: в `~/.codex/config.toml`
+
+~~~toml
+[mcp_servers.extron-gui-studio]
+command = 'D:\DEV\Extron GUI Studio\build\StudioMcp\Extron.Studio.Mcp.exe'
+args = ["--root", 'D:\Projects\Panels']
+~~~
+
+Claude Desktop: в `claude_desktop_config.json` раздел `mcpServers` с теми же `command` и `args`.
+
+Порядок работы для агента описан в [навыке](skill/SKILL.md). Чтобы агент нашёл его сам, скопируйте папку `skill` в каталог навыков клиента под именем `extron-gui-studio`, например `.claude/skills/extron-gui-studio/`.
+
+## Совместная работа с редактором
+
+Сервер ведёт себя как ещё одно окно того же файла (`ProjectFile`, 03-002). Каждая правка агента сразу сохраняется с проверкой ревизии. Если редактор сохранил файл после чтения агентом, правка агента не применяется, и агент перечитывает проект. Окно редактора пока не перечитывает файл само: открытый проект после правки агента откройте заново. Слежение за файлом запланировано на этап 05.
+
+## Проверка 18.12.2026
+
+- [Тест ядра](../Tests/AgentTests.cs) — 22 проверки в полном прогоне desktop/Tests (181 PASS, A/B совпали с эталонами).
+- Обмен по stdio: `initialize`, `tools/list` (7 инструментов с подсказками), обзор Audio, пробный прогон и правка пакета «страница + стрелка + перемещение», конфликт по старой ревизии, отказ пакета с неизвестным слоем, отказ пути `../`, отмена одним шагом.
+- Не проверено: подключение из Claude Code, Codex и Claude Desktop вручную.

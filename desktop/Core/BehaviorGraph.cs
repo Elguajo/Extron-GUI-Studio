@@ -99,10 +99,12 @@ public sealed class BehaviorGraph
         Issues = issues.AsReadOnly();
     }
 
-    public PreviewSession StartPreview()
+    // page: where the run starts (the page shown in the editor); by default the start page.
+    public PreviewSession StartPreview(string? page = null)
     {
         if (Issues.Count > 0) throw new InvalidOperationException($"Repair link '{Issues[0].LinkKey}' before preview.");
-        return new PreviewSession(this);
+        if (page is not null && !pages.Contains(page)) throw new InvalidOperationException($"'{page}' is not a page.");
+        return new PreviewSession(this, page ?? StartPage);
     }
 
     public sealed class PreviewSession
@@ -111,10 +113,10 @@ public sealed class BehaviorGraph
         public string Page { get; private set; }
         public string? Popup { get; private set; }
 
-        internal PreviewSession(BehaviorGraph graph)
+        internal PreviewSession(BehaviorGraph graph, string page)
         {
             this.graph = graph;
-            Page = graph.StartPage;
+            Page = page;
         }
 
         public bool Dispatch(string source, ControlEvent trigger)

@@ -1,8 +1,27 @@
-# Экспорт из WPF · 02-003
+# Редактор и экспорт WPF
+
+## Редактор · 04-003
+
+[Этап 04](../docs/DEVELOPMENT_ROADMAP.ru.md#следующие-этапы) · 18.12.2026 · [История](../docs/history/04-003-home-canvas.md)
+
+[Extron.Studio.exe](../build/Studio/Extron.Studio.exe) после публикации открывает редактор. Без аргумента загружается пример Home, с аргументом — указанный JSON, например `Extron.Studio.exe Samples\Audio.studio.json`. Нужен Windows Desktop Runtime 10 x64.
+
+- Холст [SkiaSharp](Canvas/CanvasRenderer.cs) 4.159 рисует страницу по `rect` документа в стиле PopkaStudio. Пакет SkiaSharp.Views.WPF собран только под .NET Framework и тянет OpenTK, поэтому вывод в окно сделан своим [элементом](Windows/SkiaSurface.cs).
+- Design — один экран, выбор щелчком или в списке слоёв, в свойствах строка поведения кнопки. Logic — все страницы и popup в ряд, стрелки связей, двойной щелчок открывает экран в Design. Try (кнопка или 3) запускается из обоих режимов, Esc возвращает в исходный. Колесо — масштаб, средняя кнопка или перетаскивание поля в Logic — сдвиг.
+- Состояние редактора ведёт [EditorSession](Core/EditorSession.cs) без WPF. Правка слоёв на холсте, стрелки и инспектор с правкой появятся на этапе 05.
+- Экспорт открывается кнопкой Export… в верхней панели. Интерфейс по умолчанию на английском; язык, точечная сетка, рамка при наведении и открытие последнего проекта настраиваются кнопкой справа в верхней панели (`%LOCALAPPDATA%\Extron GUI Studio\settings.json`).
+
+## ИИ-агенты и MCP · 04-004
+
+[Этап 04](../docs/DEVELOPMENT_ROADMAP.ru.md#следующие-этапы) · 18.12.2026 · [История](../docs/history/04-004-agent-api.md) · [Исследование](../docs/research/agents/README.ru.md)
+
+[StudioCommands](Core/Agent/StudioCommands.cs) — операции правки для агентов поверх `StudioDocument`, [AgentWorkspace](Core/Agent/AgentWorkspace.cs) — файл проекта, история и ревизия без окна. [Studio MCP](Mcp/README.ru.md) открывает их ИИ-агентам по stdio. [Тест](Tests/AgentTests.cs).
+
+## Экспорт · 02-003
 
 [Этап 02](../docs/DEVELOPMENT_ROADMAP.ru.md#этап-02-аудит-ядра-и-модель-документа) · 15.12.2026
 
-Окно экспорта [Extron.Studio.exe](../build/Studio/Extron.Studio.exe) доступно после публикации. Запускайте из каталога сборки с установленным Windows Desktop Runtime 10 x64. Это отдельное окно для проверки экспорта. Холст и редактор свойств пока не подключены.
+Окно экспорта открывается из редактора. Запускайте из каталога сборки с установленным Windows Desktop Runtime 10 x64.
 
 1. Выберите пример Home, одностраничный JSON Studio или пакет EXUI/5.
 2. Для JSON можно сохранить EXUI без донора. Для GDL укажите подготовленный реестр donors.json. Окно ищет его в соседнем figma-extron-exporter/samples или использует EXTRON_STUDIO_DONORS.

@@ -15,7 +15,7 @@ public partial class ExportWindow : Window
         InitializeComponent();
         SourcePath.Text = Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json");
         RegistryPath.Text = Environment.GetEnvironmentVariable("EXTRON_STUDIO_DONORS") ?? FindLocalRegistry();
-        Status.Text = "Выбран пример Home для TLP Pro 1025M. Для экспорта укажите новое имя файла.";
+        Status.Text = Loc.T("ExportReady");
     }
 
     private static string FindLocalRegistry()
@@ -37,7 +37,7 @@ public partial class ExportWindow : Window
 
     private void ChooseRegistry(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "Реестр доноров|donors.json|JSON|*.json" };
+        var dialog = new OpenFileDialog { Filter = Loc.T("RegistryFilter") };
         if (dialog.ShowDialog(this) == true) RegistryPath.Text = dialog.FileName;
     }
 
@@ -58,12 +58,12 @@ public partial class ExportWindow : Window
         if (!File.Exists(source) || !(source.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
             || source.EndsWith(".exui", StringComparison.OrdinalIgnoreCase)))
         {
-            Status.Text = "Выберите существующий файл Studio или EXUI.";
+            Status.Text = Loc.T("PickSource");
             return;
         }
         if (gdl && !File.Exists(registry))
         {
-            Status.Text = "Выберите локальный реестр donors.json.";
+            Status.Text = Loc.T("PickRegistry");
             return;
         }
         string ext = gdl ? ".gdl" : ".exui";
@@ -71,7 +71,7 @@ public partial class ExportWindow : Window
         {
             Filter = gdl ? "GUI Designer|*.gdl" : "EXUI/5|*.exui", DefaultExt = ext,
             FileName = Path.GetFileNameWithoutExtension(source) + ext,
-            Title = "Выберите новое имя файла", OverwritePrompt = false
+            Title = Loc.T("NewName"), OverwritePrompt = false
         };
         if (dialog.ShowDialog(this) != true) return;
         string output = dialog.FileName;
@@ -80,10 +80,10 @@ public partial class ExportWindow : Window
             busy = true;
             Actions.IsEnabled = Inputs.IsEnabled = false;
             Progress.Visibility = Visibility.Visible;
-            Status.Text = "Выполняется экспорт и проверка…";
+            Status.Text = Loc.T("Exporting");
             Status.Text = await Task.Run(() => Export(source, output, registry, gdl));
         }
-        catch (Exception error) { Status.Text = "Ошибка экспорта. " + error.Message; }
+        catch (Exception error) { Status.Text = Loc.Format("ExportFailed", error.Message); }
         finally
         {
             busy = false;
@@ -97,12 +97,12 @@ public partial class ExportWindow : Window
         if (!gdl)
         {
             StudioExporter.ExportExui(StudioDocument.Read(File.ReadAllText(source)), output);
-            return $"Пакет EXUI/5 проверен и сохранён.\n{output}";
+            return Loc.Format("ExuiSaved", output);
         }
         var result = source.EndsWith(".exui", StringComparison.OrdinalIgnoreCase)
             ? StudioExporter.ConvertExui(source, output, registry)
             : StudioExporter.ExportGdl(StudioDocument.Read(File.ReadAllText(source)), output, registry);
-        return $"{result.Profile} · Пройдено проверок: {result.Checks}\n{result.Path}\nОткройте копию в GUI Designer для Verify и Save and Build.";
+        return Loc.Format("GdlSaved", result.Profile, result.Checks, result.Path);
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -110,6 +110,6 @@ public partial class ExportWindow : Window
         base.OnClosing(e);
         if (!busy) return;
         e.Cancel = true;
-        Status.Text = "Дождитесь завершения экспорта перед закрытием окна.";
+        Status.Text = Loc.T("WaitExport");
     }
 }

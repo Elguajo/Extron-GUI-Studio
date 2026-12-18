@@ -66,6 +66,9 @@ public sealed class ProjectFile : IDisposable
 
     public bool IsModified(StudioDocument current) => !current.SameAs(Saved);
 
+    // The revision of the file as it is on disk now: differs from Revision after another window or program saved it.
+    public string DiskRevision() => Hash(System.IO.File.ReadAllBytes(Path));
+
     public void Save(StudioDocument current)
     {
         if (current.SameAs(Saved)) return;

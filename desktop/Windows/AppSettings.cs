@@ -1,0 +1,55 @@
+using System.IO;
+using System.Text.Json;
+
+namespace Extron.Studio.Windows;
+
+// The application's own settings, not the project's: kept per user in %LOCALAPPDATA%\Extron GUI Studio\settings.json
+// (EXTRON_STUDIO_SETTINGS points elsewhere, for tests). A missing or broken file gives the defaults; a save goes
+// through a temporary file, so a crash never leaves half a file.
+public sealed class AppSettings
+{
+    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+
+    public string Language { get; set; } = "en";
+    public bool DottedGrid { get; set; } = true;        // PopkaStudio's field: dots 18 px apart
+    public bool HoverOutline { get; set; } = true;      // stage.js: a thin frame round the layer under the mouse
+    public bool ReopenLast { get; set; }
+    public string? LastProject { get; set; }
+
+    public static string DefaultPath => Environment.GetEnvironmentVariable("EXTRON_STUDIO_SETTINGS") is { Length: > 0 } custom
+        ? custom
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Extron GUI Studio", "settings.json");
+
+    private static AppSettings? current;
+    public static AppSettings Current => current ??= Load(DefaultPath);
+
+    public static AppSettings Load(string path)
+    {
+        try
+        {
+            var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new AppSettings();
+            if (!Loc.Languages.Contains(settings.Language)) settings.Language = "en";
+            return settings;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return new AppSettings();
+        }
+    }
+
+    public void Save(string? path = null)
+    {
+        path ??= DefaultPath;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            string temp = path + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(this, Options));
+            File.Move(temp, path, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Settings are a convenience: a read-only profile keeps them for this run only.
+        }
+    }
+}

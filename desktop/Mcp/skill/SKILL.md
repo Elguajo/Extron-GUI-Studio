@@ -1,0 +1,35 @@
+---
+name: extron-gui-studio
+description: Build and edit Extron TouchLink panel interfaces in Extron GUI Studio projects (.studio.json) through the extron-gui-studio MCP server. Use when asked to lay out panel screens, add pages, move or align buttons, or wire a button to a page or popup.
+---
+
+# Extron GUI Studio
+
+A Studio project describes a TouchLink panel: pages, popups, an Offline Page, layers (buttons, labels, shapes, sliders) with integer `rect` = `[x, y, width, height]` in panel pixels, and links (a button's press or release goes to a page, shows or hides a popup). Studio exports it to GDL for Extron GUI Designer, so the format rules are strict and the server enforces them.
+
+## Workflow
+
+1. `studio_overview` — read the project. Note `revision`, `size` (1025M is 1280 × 800), screen keys, layer keys and `issues`.
+2. Plan the whole change as one batch of operations. Address everything by key. In a batch `"$N"` is the key returned by operation N: add a page, then link to `"$0"`.
+3. `studio_edit` with `dryRun: true` — read `changes` and `issues`. Show the user what will change when the request is open-ended.
+4. `studio_edit` with the same `revision` and `dryRun: false` — saved at once, one undo step. Keep the new `revision` for the next batch.
+5. On a conflict the user or the editor saved the project: run `studio_overview` again, re-plan, repeat. Never retry with the old revision.
+6. `studio_undo` reverts the last batch if the user dislikes it.
+
+## Rules
+
+- Never set Object ID or Control ID: Studio gives them. Report the ones the answer shows (programmers bind Control IDs in Global Configurator).
+- Keep layers inside the panel: an `issues` warning on `rect` means the layer crosses the edge.
+- `navigate` targets a page; `showPopup` and `hidePopup` target a popup. Links start only at buttons.
+- Deleting a layer also deletes the links that start at it. Ask before deleting what the user did not name.
+- Geometry for alignment: centre x = `x + width / 2`. To centre a 172 × 66 button on 1280 × 800: `placeLayer` x 554, y 367.
+- New controls and property edits arrive with editor stage 05; until then say so rather than writing project JSON by hand.
+
+## Example
+
+"Add a Settings page and open it when Volume is released":
+
+```json
+[{"op":"addPage","name":"Settings"},
+ {"op":"addLink","source":"open-volume","event":"release","action":"navigate","target":"$0"}]
+```

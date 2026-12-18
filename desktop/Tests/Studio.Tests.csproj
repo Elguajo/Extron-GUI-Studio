@@ -5,7 +5,6 @@
     <UseWPF>true</UseWPF>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="../Samples/Audio.studio.json" Link="Samples/Audio.studio.json" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../Windows/Studio.Windows.csproj" />
   </ItemGroup>
 </Project>

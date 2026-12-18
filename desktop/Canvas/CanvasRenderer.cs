@@ -1,0 +1,341 @@
+using System.Text.Json.Nodes;
+using Extron.Studio.Core;
+using SkiaSharp;
+
+namespace Extron.Studio.Canvas;
+
+// PopkaStudio's look (studio.css :root, stage.js overlay): the field, the accent of selection and links.
+public static class Palette
+{
+    public static readonly SKColor Field = SKColor.Parse("#131416");
+    public static readonly SKColor Ring = SKColor.Parse("#1C1D20");
+    public static readonly SKColor Accent = SKColor.Parse("#4C8DFF");
+    public static readonly SKColor NameActive = SKColor.Parse("#C9CAD0");
+    public static readonly SKColor NameOther = SKColor.Parse("#85868D");
+    // GUI Designer: a new page is white (KnownColor 164, docs/research/gdl/OBJECT_MODEL.ru.md).
+    public static readonly SKColor Page = SKColors.White;
+}
+
+// World coordinates are panel pixels with screens placed side by side; the view is the window in DIPs.
+public readonly record struct Camera(double Scale, double X, double Y)
+{
+    public SKPoint ToView(double x, double y) => new((float)(x * Scale + X), (float)(y * Scale + Y));
+    public (double X, double Y) ToWorld(double x, double y) => ((x - X) / Scale, (y - Y) / Scale);
+}
+
+public sealed record Placed(ScreenView Screen, double X, double Y);
+
+// Room the floating panels take over the field: the fit keeps the screen clear of them.
+public readonly record struct Insets(double Left, double Top, double Right, double Bottom);
+
+public static class SceneLayout
+{
+    // Between screens in Logic (PopkaStudio's GAP is 260 for a 466 px watch; a panel is wider, the names need room).
+    public const int Gap = 240;
+
+    // Design shows the active screen, Try the page it runs, Logic every screen in one row.
+    public static IReadOnlyList<Placed> Place(EditorSession session)
+    {
+        if (session.Trying) return [new Placed(session.Screen(session.TryPage!), 0, 0)];
+        if (session.Mode == EditorMode.Design) return [new Placed(session.Screen(session.ActiveScreen), 0, 0)];
+        int step = session.Size.Width + Gap;
+        return session.Screens.Select((screen, i) => new Placed(screen, i * step, 0)).ToList();
+    }
+
+    public static Camera Fit(EditorSession session, double width, double height, Insets insets)
+    {
+        var placed = Place(session);
+        double w = placed.Max(p => p.X) + session.Size.Width, h = session.Size.Height;
+        double margin = session.Mode == EditorMode.Logic && !session.Trying ? 48 : 24;
+        double top = session.Mode == EditorMode.Logic && !session.Trying ? 40 : 0;  // the screens' names
+        double aw = Math.Max(1, width - insets.Left - insets.Right - 2 * margin);
+        double ah = Math.Max(1, height - insets.Top - insets.Bottom - 2 * margin - top);
+        double scale = Math.Min(aw / w, ah / h);
+        double x = insets.Left + margin + (aw - w * scale) / 2;
+        double y = insets.Top + margin + top + (ah - h * scale) / 2;
+        return new Camera(scale, x, y);
+    }
+
+    // The screen under a view point and the point in that screen's panel pixels.
+    public static (ScreenView Screen, double X, double Y)? Hit(EditorSession session, Camera camera, double vx, double vy)
+    {
+        var (wx, wy) = camera.ToWorld(vx, vy);
+        foreach (var p in Place(session))
+        {
+            double x = wx - p.X, y = wy - p.Y;
+            if (x >= 0 && y >= 0 && x < session.Size.Width && y < session.Size.Height) return (p.Screen, x, y);
+        }
+        return null;
+    }
+}
+
+public static class CanvasRenderer
+{
+    private const float Handle = 5;  // stage.js HANDLE
+
+    // dots: PopkaStudio's field (studio.css .viewport): a 1 px dot every 18 px, white at 5.5 %, fixed to the window.
+    public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, string? hover, bool dots = false)
+    {
+        canvas.Clear(Palette.Field);
+        if (dots) DrawDots(canvas);
+        var placed = SceneLayout.Place(session);
+        var size = session.Size;
+        bool logic = session.Mode == EditorMode.Logic && !session.Trying;
+        foreach (var p in placed)
+        {
+            var origin = camera.ToView(p.X, p.Y);
+            var rect = SKRect.Create(origin.X, origin.Y, (float)(size.Width * camera.Scale), (float)(size.Height * camera.Scale));
+            if (logic && p.Screen.Key == session.ActiveScreen)
+            {
+                // .tile.active: a dark ring 9 px out and a 2 px accent line round it
+                using var ring = new SKPaint { Color = Palette.Ring, IsAntialias = true };
+                canvas.DrawRect(Inflate(rect, 9), ring);
+                using var line = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 2, IsAntialias = true };
+                canvas.DrawRect(Inflate(rect, 10), line);
+            }
+            canvas.Save();
+            canvas.ClipRect(rect);
+            canvas.Translate(origin.X, origin.Y);
+            canvas.Scale((float)camera.Scale);
+            DrawScreen(canvas, session, p.Screen, size);
+            if (session.Trying && session.TryPopup is { } popup) DrawLayers(canvas, session, session.Screen(popup));
+            canvas.Restore();
+            if (logic) DrawName(canvas, p.Screen, rect, p.Screen.Key == session.ActiveScreen);
+        }
+        if (session.Trying) return;
+        if (logic) DrawLinks(canvas, session, camera, placed);
+        if (hover is not null && hover != session.Selection) Frame(canvas, session, camera, placed, hover, Palette.Accent.WithAlpha(178), 1, false);
+        if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, Palette.Accent, 1.5f, !logic);
+    }
+
+    public const float DotStep = 18;
+
+    private static void DrawDots(SKCanvas canvas)
+    {
+        var area = canvas.LocalClipBounds;
+        var points = new List<SKPoint>();
+        for (float y = DotStep / 2; y < area.Bottom; y += DotStep)
+            for (float x = DotStep / 2; x < area.Right; x += DotStep)
+                points.Add(new SKPoint(x, y));
+        using var dot = new SKPaint { Color = SKColors.White.WithAlpha(14), StrokeWidth = 1.6f, StrokeCap = SKStrokeCap.Round, IsAntialias = true };
+        canvas.DrawPoints(SKPointMode.Points, points.ToArray(), dot);
+    }
+
+    // One screen in its own panel pixels: background, then the layers back to front.
+    public static void DrawScreen(SKCanvas canvas, EditorSession session, ScreenView screen, PanelSize size)
+    {
+        using var fill = new SKPaint { Color = ParseColor(screen.Background) ?? Palette.Page };
+        canvas.DrawRect(0, 0, size.Width, size.Height, fill);
+        DrawLayers(canvas, session, screen);
+    }
+
+    private static void DrawLayers(SKCanvas canvas, EditorSession session, ScreenView screen)
+    {
+        foreach (var layer in screen.Layers) DrawLayer(canvas, session, layer);
+    }
+
+    private static void DrawLayer(SKCanvas canvas, EditorSession session, LayerView layer)
+    {
+        var rect = SKRect.Create(layer.X, layer.Y, layer.Width, layer.Height);
+        var data = layer.Data;
+        var native = data["native"] as JsonObject;
+        switch (layer.Kind)
+        {
+            case "shape":
+            {
+                float radius = Number(native?["radius"]);
+                bool ellipse = native?["shape"]?.GetValue<string>() == "ellipse";
+                using var paint = new SKPaint { Color = ParseColor(Text(data["fillColor"])) ?? SKColors.Gray, IsAntialias = true };
+                if (ellipse) canvas.DrawOval(rect, paint); else canvas.DrawRoundRect(rect, radius, radius, paint);
+                float thickness = Number(native?["thickness"]);
+                if (thickness > 0 && ParseColor(Text(native?["strokeColor"])) is { Alpha: > 0 } stroke)
+                {
+                    using var line = new SKPaint { Color = stroke, IsStroke = true, StrokeWidth = thickness, IsAntialias = true };
+                    var inner = Inflate(rect, -thickness / 2);
+                    if (ellipse) canvas.DrawOval(inner, line); else canvas.DrawRoundRect(inner, radius, radius, line);
+                }
+                break;
+            }
+            case "label":
+                DrawText(canvas, rect, Text(data["text"]), Text(data["textColor"]), Text(data["textAlign"]), data["font"]);
+                break;
+            case "button":
+            {
+                string role = session.Trying && session.Pressed == layer.Key ? "pressed" : "normal";
+                var state = data["states"]?[role] ?? data["states"]?["normal"];
+                float radius = Number(native?["radius"]);
+                using var paint = new SKPaint { Color = ParseColor(Text(state?["fill"])) ?? SKColors.Gray, IsAntialias = true };
+                canvas.DrawRoundRect(rect, radius, radius, paint);
+                DrawText(canvas, rect, Text(state?["text"]), Text(state?["textColor"]), Text(state?["textAlign"]) ?? "middle-center", data["font"]);
+                break;
+            }
+            case "slider":
+                DrawSlider(canvas, session, layer, rect, native);
+                break;
+            default:
+            {
+                using var line = new SKPaint { Color = Palette.NameOther, IsStroke = true, StrokeWidth = 1, PathEffect = SKPathEffect.CreateDash([4, 3], 0) };
+                canvas.DrawRect(rect, line);
+                break;
+            }
+        }
+    }
+
+    // GUI Designer's slider: a track, the filled part up to the value and the thumb (E-030 defaults in the sample).
+    private static void DrawSlider(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect, JsonObject? native)
+    {
+        string orientation = Text(layer.Data["orientation"]) ?? "left-to-right";
+        bool vertical = orientation is "bottom-to-top" or "top-to-bottom";
+        double t = session.SliderValue(layer.Key);
+        float track = Number(native?["trackWidth"], 12), radius = Number(native?["radius"], track / 2);
+        float tw = Number(native?["thumbWidth"], 26), th = Number(native?["thumbHeight"], 26);
+        var bar = vertical
+            ? SKRect.Create(rect.MidX - track / 2, rect.Top, track, rect.Height)
+            : SKRect.Create(rect.Left, rect.MidY - track / 2, rect.Width, track);
+        using var back = new SKPaint { Color = ParseColor(Text(native?["trackColor"])) ?? SKColors.DimGray, IsAntialias = true };
+        canvas.DrawRoundRect(bar, radius, radius, back);
+        float at = vertical
+            ? (float)(orientation == "top-to-bottom" ? rect.Top + t * rect.Height : rect.Bottom - t * rect.Height)
+            : (float)(orientation == "right-to-left" ? rect.Right - t * rect.Width : rect.Left + t * rect.Width);
+        var filled = vertical
+            ? (orientation == "top-to-bottom" ? new SKRect(bar.Left, bar.Top, bar.Right, at) : new SKRect(bar.Left, at, bar.Right, bar.Bottom))
+            : (orientation == "right-to-left" ? new SKRect(at, bar.Top, bar.Right, bar.Bottom) : new SKRect(bar.Left, bar.Top, at, bar.Bottom));
+        using var fill = new SKPaint { Color = ParseColor(Text(layer.Data["fillColor"])) ?? Palette.Accent, IsAntialias = true };
+        canvas.DrawRoundRect(filled, radius, radius, fill);
+        var thumb = vertical ? SKRect.Create(rect.MidX - tw / 2, at - th / 2, tw, th) : SKRect.Create(at - tw / 2, rect.MidY - th / 2, tw, th);
+        using var knob = new SKPaint { Color = ParseColor(Text(native?["thumbColor"])) ?? SKColors.White, IsAntialias = true };
+        if (Text(native?["thumbType"]) == "ellipse") canvas.DrawOval(thumb, knob); else canvas.DrawRect(thumb, knob);
+    }
+
+    private static void DrawText(SKCanvas canvas, SKRect rect, string? text, string? color, string? align, JsonNode? font)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+        string family = Text(font?["family"]) ?? "Arial";
+        bool bold = font?["bold"]?.GetValue<bool>() == true;
+        using var typeface = SKTypeface.FromFamilyName(family, bold ? SKFontStyle.Bold : SKFontStyle.Normal);
+        using var skFont = new SKFont(typeface, Number(font?["size"], 14)) { Edging = SKFontEdging.Antialias, Subpixel = true };
+        using var paint = new SKPaint { Color = ParseColor(color) ?? SKColors.Black, IsAntialias = true };
+        var parts = (align ?? "middle-left").Split('-');
+        string vertical = parts[0], horizontal = parts.Length > 1 ? parts[1] : "left";
+        const float pad = 4;
+        var (textAlign, x) = horizontal switch
+        {
+            "center" => (SKTextAlign.Center, rect.MidX),
+            "right" => (SKTextAlign.Right, rect.Right - pad),
+            _ => (SKTextAlign.Left, rect.Left + pad)
+        };
+        var m = skFont.Metrics;
+        float y = vertical switch
+        {
+            "top" => rect.Top + pad - m.Ascent,
+            "bottom" => rect.Bottom - pad - m.Descent,
+            _ => rect.MidY - (m.Ascent + m.Descent) / 2
+        };
+        canvas.DrawText(text, x, y, textAlign, skFont, paint);
+    }
+
+    // The screen's name above it (stage.js drawName: 600, 12.5 px; the picked one brighter).
+    private static void DrawName(SKCanvas canvas, ScreenView screen, SKRect rect, bool active)
+    {
+        using var typeface = SKTypeface.FromFamilyName("Segoe UI", SKFontStyle.Bold);
+        using var font = new SKFont(typeface, 12.5f) { Edging = SKFontEdging.Antialias };
+        using var paint = new SKPaint { Color = active ? Palette.NameActive : Palette.NameOther, IsAntialias = true };
+        string name = screen.Kind switch { ScreenKind.Popup => $"{screen.Name} · popup", ScreenKind.Offline => screen.Name, _ => screen.Name };
+        canvas.DrawText(name, rect.MidX, rect.Top - 24, SKTextAlign.Center, font, paint);
+    }
+
+    private static SKRect? LayerRect(EditorSession session, Camera camera, IReadOnlyList<Placed> placed, string key)
+    {
+        var owner = session.OwnerOf(key);
+        var p = placed.FirstOrDefault(item => item.Screen.Key == owner?.Key);
+        if (p is null || session.Layer(key) is not { } layer) return null;
+        var a = camera.ToView(p.X + layer.X, p.Y + layer.Y);
+        var b = camera.ToView(p.X + layer.X + layer.Width, p.Y + layer.Y + layer.Height);
+        return new SKRect(a.X, a.Y, b.X, b.Y);
+    }
+
+    // The selected layer: a 1.5 px accent frame and, in Design, white corners; hover: a thin frame (stage.js frame).
+    private static void Frame(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed,
+        string key, SKColor color, float width, bool corners)
+    {
+        if (LayerRect(session, camera, placed, key) is not { } r) return;
+        using var line = new SKPaint { Color = color, IsStroke = true, StrokeWidth = width, IsAntialias = true };
+        canvas.DrawRect(r, line);
+        if (!corners) return;
+        using var white = new SKPaint { Color = SKColors.White };
+        using var edge = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1 };
+        foreach (var (x, y) in new[] { (r.Left, r.Top), (r.Right, r.Top), (r.Right, r.Bottom), (r.Left, r.Bottom) })
+        {
+            var h = SKRect.Create(x - Handle / 2, y - Handle / 2, Handle, Handle);
+            canvas.DrawRect(h, white);
+            canvas.DrawRect(h, edge);
+        }
+    }
+
+    // Logic: one blue curve per link, as Figma's prototype connections (stage.js computeArcs, arc): out of the side
+    // of the button facing the screen it opens, into that screen's ring; a white dot at the button, an arrow at the end.
+    private static void DrawLinks(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed)
+    {
+        if (session.Document.Behavior is not { } graph) return;
+        var size = session.Size;
+        foreach (var link in graph.Links)
+        {
+            var target = placed.FirstOrDefault(p => p.Screen.Key == link.Target);
+            if (target is null || LayerRect(session, camera, placed, link.Source) is not { } b) continue;
+            var t0 = camera.ToView(target.X, target.Y);
+            var t1 = camera.ToView(target.X + size.Width, target.Y + size.Height);
+            var screen = new SKRect(t0.X - 10, t0.Y - 10, t1.X + 10, t1.Y + 10);
+            bool right = screen.MidX >= b.MidX;
+            var start = new SKPoint(right ? b.Right + 8 : b.Left - 8, b.MidY);
+            var startDir = new SKPoint(right ? 1 : -1, 0);
+            var (end, endDir) = Ring(screen, start);
+            float k = Math.Max(60, 0.42f * SKPoint.Distance(start, end));
+            using var curve = new SKPathBuilder();
+            curve.MoveTo(start);
+            curve.CubicTo(start.X + startDir.X * k, start.Y + startDir.Y * k, end.X + endDir.X * k, end.Y + endDir.Y * k, end.X, end.Y);
+            using var path = curve.Detach();
+            bool on = session.Selection == link.Source;
+            using var line = new SKPaint { Color = Palette.Accent.WithAlpha(on ? (byte)255 : (byte)204), IsStroke = true, StrokeWidth = on ? 2.5f : 1.75f, IsAntialias = true };
+            canvas.DrawPath(path, line);
+            // The arrow along the curve's last part
+            var c2 = new SKPoint(end.X + endDir.X * k, end.Y + endDir.Y * k);
+            float angle = MathF.Atan2(end.Y - c2.Y, end.X - c2.X), al = on ? 12 : 10;
+            using var tip = new SKPathBuilder();
+            tip.MoveTo(end);
+            tip.LineTo(end.X - al * MathF.Cos(angle - 0.5f), end.Y - al * MathF.Sin(angle - 0.5f));
+            tip.LineTo(end.X - al * MathF.Cos(angle + 0.5f), end.Y - al * MathF.Sin(angle + 0.5f));
+            tip.Close();
+            using var head = tip.Detach();
+            using var arrow = new SKPaint { Color = line.Color, IsAntialias = true };
+            canvas.DrawPath(head, arrow);
+            using var dot = new SKPaint { Color = SKColors.White, IsAntialias = true };
+            canvas.DrawCircle(start, on ? 4.5f : 3.5f, dot);
+            using var dotLine = new SKPaint { Color = line.Color, IsStroke = true, StrokeWidth = 1.5f, IsAntialias = true };
+            canvas.DrawCircle(start, on ? 4.5f : 3.5f, dotLine);
+        }
+    }
+
+    // Where a ray from the screen's middle toward a point leaves the frame, never straight from above (the name is
+    // there): at least 40° to the side, as stage.js ring does; the curve comes in square to that edge.
+    private static (SKPoint Point, SKPoint Dir) Ring(SKRect screen, SKPoint toward)
+    {
+        var c = new SKPoint(screen.MidX, screen.MidY);
+        double up = -Math.PI / 2, a = Math.Atan2(toward.Y - c.Y, toward.X - c.X);
+        if (Math.Abs(a - up) < 0.7) a = up + (a <= up ? -0.7 : 0.7);
+        double dx = Math.Cos(a), dy = Math.Sin(a), hw = screen.Width / 2, hh = screen.Height / 2;
+        double k = Math.Min(hw / Math.Max(Math.Abs(dx), 1e-6), hh / Math.Max(Math.Abs(dy), 1e-6));
+        var p = new SKPoint((float)(c.X + dx * k), (float)(c.Y + dy * k));
+        var dir = Math.Abs(dx) * hh > Math.Abs(dy) * hw ? new SKPoint(Math.Sign(dx), 0) : new SKPoint(0, Math.Sign(dy));
+        return (p, dir);
+    }
+
+    private static SKRect Inflate(SKRect r, float d) => new(r.Left - d, r.Top - d, r.Right + d, r.Bottom + d);
+
+    private static string? Text(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+
+    private static float Number(JsonNode? node, float fallback = 0) =>
+        node is JsonValue v && v.TryGetValue<double>(out var d) ? (float)d : fallback;
+
+    // "#RRGGBB" or "#AARRGGBB", as the document stores them.
+    public static SKColor? ParseColor(string? value) => value is not null && SKColor.TryParse(value, out var color) ? color : null;
+}

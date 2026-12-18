@@ -8,6 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Export/Studio.Export.csproj" />
+    <ProjectReference Include="../Canvas/Studio.Canvas.csproj" />
     <Content Include="../../studio/extron/home.json" Link="Samples/Home.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Samples/Audio.studio.json" Link="Samples/Audio.studio.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

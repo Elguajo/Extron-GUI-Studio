@@ -1,18 +1,74 @@
 ---
 import Site from '../layouts/Site.astro';
 import { url, repo } from '../lib/content.mjs';
+const runs = repo + '/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess';
 ---
 <Site title="Download" active="download/">
   <section class="shell article">
     <div class="label">Windows x64</div>
     <h1>Download</h1>
-    <p class="notice">The Visual Editor 0.3 is a development preview. A versioned Studio installer and Community artifact for this snapshot are pending publication.</p>
-    <h2>Follow development</h2>
-    <p>See the changes in the interactive preview or follow the source repository. The Community configuration is intended to run without a panel, GUI Designer or external exporter. Export requires the separate full build.</p>
-    <a class="button" href={url('releases/0.3/')}>Explore the preview</a>
-    <p style="margin-top:1.5rem"><a href={repo}>Source repository ↗</a> · <a href={repo + '/releases'}>Published releases ↗</a></p>
+    <p class="notice">There is no Studio release yet. Visual Editor 0.3 is an unreleased development preview. Community builds are for testing.</p>
+
+    <h2>Community build from main</h2>
+    <p>Every push to <code>main</code> runs the <a href={repo + '/blob/main/.github/workflows/community.yml'}>Community workflow</a>: the JS, GDL, desktop and MCP checks on Windows, then a Windows package without the export kit. GitHub keeps the package for seven days. You need to sign in to GitHub to download it.</p>
+    <div class="build" id="build" aria-live="polite">
+      <p id="build-state">Checking the latest successful build…</p>
+      <dl id="build-facts" hidden>
+        <dt>Commit</dt><dd><a id="build-commit"></a> <span id="build-title"></span></dd>
+        <dt>Built</dt><dd id="build-date"></dd>
+        <dt>Package</dt><dd id="build-package"></dd>
+      </dl>
+      <a class="button" id="build-link" href={runs}>Open successful builds ↗</a>
+    </div>
+    <p>Extract the entire archive and run <code>Extron.Studio.exe</code> with the .NET 10 Desktop Runtime x64. Export is disabled in Community. The inspector, settings window, Hand and Space navigation and the GPU canvas in the <a href={url('releases/0.3/')}>0.3 preview</a> are still awaiting publication on <code>main</code>.</p>
+
+    <h2>Build from source</h2>
+    <p>With Windows x64, Git and the .NET 10 SDK x64, run these commands in PowerShell.</p>
+    <pre><code>git clone {repo}.git
+cd Extron-GUI-Studio
+dotnet run --project desktop/Windows -c Community</code></pre>
+    <p>See the <a href={url('contribute/')}>contribution guide</a> for tests and the full build with the export kit.</p>
+
     <h2>Requirements</h2>
     <ul><li>Windows x64 and .NET 10 Desktop Runtime for the Community executable.</li><li>Git and .NET 10 SDK for building from source.</li></ul>
-    <p>See the <a href={url('contribute/')} >contribution guide</a> for the development build procedure. Check the release status before running the commands.</p>
+    <p><a href={repo}>Source repository ↗</a> · <a href={repo + '/releases'}>Published releases ↗</a></p>
   </section>
+  <style>
+    .build{border:1px solid #33405a;border-radius:.7rem;padding:1rem 1.2rem;margin:1.2rem 0}
+    .build dl{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1rem;margin:0 0 1rem}
+    .build dt{color:#9fb0cc}
+    .build dd{margin:0;overflow-wrap:anywhere}
+  </style>
+  <script is:inline define:vars={{ api: 'https://api.github.com/repos/Elguajo/Extron-GUI-Studio', repo }}>
+    // The latest successful push to main. Unauthenticated GitHub API calls are rate limited per visitor,
+    // so the static link to the run list stays as the fallback.
+    const $ = (id) => document.getElementById(id);
+    const state = $('build-state');
+    (async () => {
+      try {
+        const get = async (path) => {
+          const response = await fetch(path, { headers: { Accept: 'application/vnd.github+json' } });
+          if (!response.ok) throw new Error(String(response.status));
+          return response.json();
+        };
+        const { workflow_runs: [run] } = await get(api + '/actions/workflows/community.yml/runs?branch=main&event=push&status=success&per_page=1');
+        if (!run) { state.textContent = 'No successful build from main yet.'; return; }
+        const { artifacts } = await get(run.artifacts_url);
+        const live = artifacts.find((a) => !a.expired);
+        $('build-commit').textContent = run.head_sha.slice(0, 7);
+        $('build-commit').href = repo + '/commit/' + run.head_sha;
+        $('build-title').textContent = run.head_commit?.message.split('\n')[0] ?? '';
+        $('build-date').textContent = new Date(run.updated_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+        $('build-package').textContent = live
+          ? `${(live.size_in_bytes / 1048576).toFixed(1)} MB, kept until ${new Date(live.expires_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}`
+          : 'Expired. A newer push to main creates a new package.';
+        $('build-link').href = run.html_url;
+        $('build-link').textContent = live ? 'Download from GitHub ↗' : 'Open the build ↗';
+        $('build-facts').hidden = false;
+        state.textContent = 'Latest successful build';
+      } catch {
+        state.textContent = 'Build details are unavailable right now. Open the list of successful builds instead.';
+      }
+    })();
+  </script>
 </Site>

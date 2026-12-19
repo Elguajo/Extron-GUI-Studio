@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/Elguajo/Extron-GUI-Studio/discussions/categories/q-a
+    about: Building, running Community or following an article. Use issues for reproducible bugs and test results.
+  - name: Share an early idea
+    url: https://github.com/Elguajo/Extron-GUI-Studio/discussions/categories/ideas
+    about: A scenario that is not yet a proposal with an acceptance check.

@@ -6,14 +6,17 @@ A five-minute test on your Windows machine can help us catch problems before a r
 
 ## First contributions
 
-Search [existing issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) first. Add your evidence there or [open a report](https://github.com/Elguajo/Extron-GUI-Studio/issues/new/choose). These are suggested starting points. Check the latest issue activity before taking one on.
+Pick an issue labelled [good first issue](https://github.com/Elguajo/Extron-GUI-Studio/labels/good%20first%20issue) or [no hardware](https://github.com/Elguajo/Extron-GUI-Studio/labels/no%20hardware) and comment that you are taking it. Add your evidence there or [open a report](https://github.com/Elguajo/Extron-GUI-Studio/issues/new/choose). Ask questions in [Discussions](https://github.com/Elguajo/Extron-GUI-Studio/discussions/categories/q-a).
 
 | Choose a task | What to do | Useful result |
 | --- | --- | --- |
-| Test navigation · 04 | Select Mute. Hold Space, drag across it, release Space and click Volume. Repeat in Logic. | Report whether panning preserved Mute and the final click selected Volume. Include scaling and input device. |
-| Review translation · 04 | Switch between English and Russian with Ctrl+, at 150% Windows scaling. Inspect Mute and the screen with nothing selected. | A cropped screenshot of any clipped label, the current text and a shorter translation. See [Loc.cs](desktop/Windows/Loc.cs). |
-| Write a regression test · 04 | In [EditorTests](desktop/Tests/EditorTests.cs), cover returning from Try with Hand active and a popup open on Audio. | Show that the popup closes, the tool and selection return and the saved document is unchanged. |
+| [Build from a clean clone](https://github.com/Elguajo/Extron-GUI-Studio/issues/3) · Documentation | Follow the steps below on a machine that has never built Studio. | PASS count, exit code and any unclear step. |
+| [Check display scaling](https://github.com/Elguajo/Extron-GUI-Studio/issues/4) · UI & UX | Compare the window at 100% and 150% Windows scaling. | Cropped screenshot pairs of anything clipped or moved. |
+| [Review the website on a phone](https://github.com/Elguajo/Extron-GUI-Studio/issues/5) · Website | Open each page at about 390 px and use it by touch. | Device, browser and a screenshot per problem. |
+| [Connect an MCP client](https://github.com/Elguajo/Extron-GUI-Studio/issues/6) · AI & MCP | Edit a disposable project, change it outside the server, edit again. | The refused call and proof the outside change survived. |
 | Verify Home A/B · 01 | With authorized access to the full kit and GUI Designer, check the [acceptance list](docs/DEVELOPMENT_ROADMAP.ru.md#критерии-приёмки). | Record versions, profile, native object editing, IDs after reopening, Verify and Save and Build results for A and B separately. |
+
+Checks for Hand and Space navigation and for the Russian interface at 150% open when the [04-003](docs/history/04-003-home-canvas.md) window update is published on `main`.
 
 ## Build and test
 

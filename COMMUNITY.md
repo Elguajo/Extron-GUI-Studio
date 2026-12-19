@@ -6,7 +6,11 @@ This work runs alongside the [editor roadmap](ROADMAP.md). A designer with a lap
 
 ## Join a test
 
+Open checks that need no panel are [labelled no hardware](https://github.com/Elguajo/Extron-GUI-Studio/labels/no%20hardware). Comment on the issue before you start.
+
 ### Verify temporary Hand with Space in Design and Logic
+
+Hand and Space are part of the window update awaiting publication on `main` ([04-006](docs/history/04-006-bottom-toolbar.md)). Run this check once a Community build includes it.
 
 1. [Run Community](README.md#run-the-editor). In Design on Home, press V for Move and select Mute.
 2. Hold Space. Drag across Mute with the left mouse button. Release the mouse, then Space.
@@ -23,10 +27,10 @@ Use one issue for the reproducible example. A reviewer identifies the module and
 
 | Channel | Status on 19 December 2026 | What belongs there |
 | --- | --- | --- |
-| [GitHub Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) | Enabled | Bugs, test results and proposals. [Forms](.github/ISSUE_TEMPLATE/) are ready in this checkout. |
-| GitHub Projects | Feature enabled, Studio board proposed | Track existing issues by status, module and milestone. |
-| GitHub Discussions | Disabled | Future design conversations and questions. Use Issues for now. |
-| [GitHub Actions](.github/workflows/community.yml) | Workflow prepared locally | Run checks on pull requests and keep short-lived Community builds from main. |
+| [GitHub Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) | Enabled, four first issues | Bugs, test results and proposals. [Forms](.github/ISSUE_TEMPLATE/) and module labels. |
+| GitHub Projects | Studio board awaiting setup | Track existing issues by status, module and milestone. |
+| [GitHub Discussions](https://github.com/Elguajo/Extron-GUI-Studio/discussions) | Enabled | Questions, early ideas and announcements. [Where to post](https://github.com/Elguajo/Extron-GUI-Studio/discussions/2). Decisions stay in issues. |
+| [GitHub Actions](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml) | Running on pull requests and `main` | Checks on every pull request. Each successful `main` build keeps a Community package for seven days. |
 | [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases) | No Studio release yet | Versioned builds, release notes, known limits and contributor credits. |
 | [GitHub Pages + Astro](https://elguajo.github.io/Extron-GUI-Studio/) | First website | Render the roadmap, notes and articles directly from the repository. |
 | Discord | Proposed | Live help and office hours. Record decisions on GitHub. |

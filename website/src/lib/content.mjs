@@ -40,7 +40,7 @@ export function link(target, source) {
   // These two files belong to editor changes awaiting publication.
   if (path === 'desktop/Windows/Inspector.cs') return repo + '/blob/main/docs/history/04-003-home-canvas.md';
   if (path === 'desktop/Windows/Card.cs') return repo + '/blob/main/docs/history/04-005-canvas-speed.md';
-  if (path === '.github/workflows/community.yml') return repo + '/actions';
+  if (path === '.github/workflows/community.yml') return repo + '/actions/workflows/community.yml';
   return repo + (file.endsWith('/') ? '/tree/main/' : '/blob/main/') + path + anchor;
 }
 

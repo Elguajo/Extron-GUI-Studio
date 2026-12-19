@@ -40,7 +40,7 @@ An AI assistant is an exploration for a possible 3.0. The [MCP command server](d
 
 ## Community & Open Development
 
-Alongside the editor milestones, [Community & Open Development](COMMUNITY.md) helps people find a [module](GOVERNANCE.md#modules), reproduce a test and share evidence. The [developer blog](docs/blog/README.md) explains the design and implementation behind the samples.
+Alongside the editor milestones, [Community & Open Development](COMMUNITY.md) helps people find a [module](GOVERNANCE.md#modules), reproduce a test and share evidence. The [developer blog](docs/blog/README.md) explains the design and implementation behind the samples. The [compatibility matrix](COMPATIBILITY.md) lists which panels and GUI Designer versions have been checked.
 
 ## How the map changes
 

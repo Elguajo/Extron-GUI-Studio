@@ -14,6 +14,7 @@ export const pages = {
   'CONTRIBUTING.md': 'contribute/',
   'GOVERNANCE.md': 'governance/',
   'CODE_OF_CONDUCT.md': 'conduct/',
+  'COMPATIBILITY.md': 'compatibility/',
   'docs/blog/README.md': 'blog/',
   'docs/blog/origins.md': 'blog/origins/',
   'docs/blog/canvas.md': 'blog/canvas/',

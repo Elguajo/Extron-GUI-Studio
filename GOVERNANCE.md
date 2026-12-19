@@ -16,7 +16,7 @@ The [repository owner](https://github.com/Elguajo) is the initial review contact
 | Logic & Simulation | Control system developers | Reproduce the [press and release sequence](docs/blog/modes.md) and report mismatched events. |
 | Localization | Translators | Compare English and Russian labels in [Loc.cs](desktop/Windows/Loc.cs) with the running window. |
 | Documentation | Technical writers | Follow a [developer article](docs/blog/README.md) from a clean checkout and clarify a confusing step. |
-| Hardware Testing | Panel owners | Describe a reproducible check for the planned 1035M pilot. Include model and firmware, omit serial numbers. |
+| Hardware Testing | Panel owners | Fill a gap in the [compatibility matrix](COMPATIBILITY.md) or describe a reproducible check for the planned 1035M pilot. Include model and firmware, omit serial numbers. |
 | Website | Web developers | Review [the Astro website](website/README.md) and test navigation on mobile. |
 | AI & MCP | Tool developers | Test a revision conflict with the [command server](docs/blog/agents.md) using a disposable project. |
 

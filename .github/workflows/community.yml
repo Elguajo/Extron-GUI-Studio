@@ -1,4 +1,5 @@
-name: Community
+# One build for everyone (04-013). The file keeps its name: the website and README link to it.
+name: Studio
 on:
   push:
     branches: [main]
@@ -28,26 +29,27 @@ jobs:
         run: dotnet test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release
       - name: Build the MCP server
         run: dotnet build desktop/Mcp -c Release
-      - name: Test the editor without ExporterKit
-        run: dotnet run --project desktop/Tests -c Community
-      - name: Publish the Community editor locally
-        run: dotnet publish desktop/Windows -c Community -o build/Community
+      # The runner has no ExporterKit and no GUI Designer: export checks are skipped and reported as SKIP.
+      - name: Test the editor
+        run: dotnet run --project desktop/Tests -c Release
+      - name: Publish the editor locally
+        run: dotnet publish desktop/Windows -c Release -o build/Studio
       - name: Check samples and package contents
         shell: pwsh
         run: |
           foreach ($file in 'Extron.Studio.exe', 'Samples/Home.json', 'Samples/Audio.studio.json') {
-            if (!(Test-Path "build/Community/$file")) { throw "Missing $file" }
+            if (!(Test-Path "build/Studio/$file")) { throw "Missing $file" }
           }
-          if (Get-ChildItem build/Community -Recurse -Include Extron.Adapter.dll,Studio.Export.dll,*.gdl) {
-            throw 'Unexpected export dependency or GDL file in Community'
+          if (Get-ChildItem build/Studio -Recurse -Include Extron.Adapter.dll,Extron.Format.dll,Extron.Screen.dll,Extron.Cli.dll,ExtronAdapterHost.ps1,*.gdl) {
+            throw 'ExporterKit files or a GDL file got into the package'
           }
-          Copy-Item LICENSE build/Community/
-          Copy-Item docs/UPSTREAM_ATTRIBUTION.md build/Community/
+          Copy-Item LICENSE build/Studio/
+          Copy-Item docs/UPSTREAM_ATTRIBUTION.md build/Studio/
       - name: Keep a preview build from main
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: Studio-Community-win-x64-${{ github.sha }}
-          path: build/Community/
+          name: Studio-win-x64-${{ github.sha }}
+          path: build/Studio/
           if-no-files-found: error
           retention-days: 7

@@ -33,11 +33,8 @@ public sealed class Loc : INotifyPropertyChanged
         ["SliderToolTip"] = ("Slider: stage 05", "Ползунок: этап 05"),
         ["LinkToolTip"] = ("Link (L) — from a button to a page or popup: next in stage 04", "Связь (L) — от кнопки к странице или popup: следующий шаг этапа 04"),
         ["ExportName"] = ("Export", "Экспорт"),
-#if COMMUNITY
-        ["ExportTip"] = ("Export requires a build with ExporterKit", "Для экспорта нужна сборка с ExporterKit"),
-#else
         ["ExportTip"] = ("Save the project as EXUI/5 or GDL", "Сохранить проект как EXUI/5 или GDL"),
-#endif
+        ["ExportKitMissing"] = ("Export needs ExporterKit 0.8.8.", "Для экспорта нужен ExporterKit 0.8.8."),
         ["SettingsTip"] = ("Settings (Ctrl+,)", "Настройки (Ctrl+,)"),
         ["SettingsTitle"] = ("Settings", "Настройки"),
         ["GeneralTab"] = ("General", "Общие"),

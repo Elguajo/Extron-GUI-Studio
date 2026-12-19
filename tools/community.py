@@ -66,7 +66,7 @@ def github_week(since=None):
         "issues opened or closed": ["issue", "list", "--state", "all", "--search", f"updated:>={since}",
                                     "--json", "number,title,state,labels",
                                     "--jq", ".[] | \"#\\(.number) \\(.state) \\(.title) [\\([.labels[].name] | join(\", \"))]\""],
-        "Community builds on main": ["run", "list", "--branch", "main", "--workflow", "community.yml",
+        "builds on main": ["run", "list", "--branch", "main", "--workflow", "community.yml",
                                      "--created", f">={since}", "--json", "conclusion,headSha,createdAt",
                                      "--jq", ".[] | \"\\(.createdAt[:10]) \\(.headSha[:7]) \\(.conclusion)\""],
     }

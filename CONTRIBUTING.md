@@ -16,35 +16,34 @@ Pick an issue labelled [good first issue](https://github.com/Elguajo/Extron-GUI-
 | [Connect an MCP client](https://github.com/Elguajo/Extron-GUI-Studio/issues/6) · AI & MCP | Edit a disposable project, change it outside the server, edit again. | The refused call and proof the outside change survived. |
 | Verify Home A/B · 01 | With authorized access to the full kit and GUI Designer, check the [acceptance list](docs/DEVELOPMENT_ROADMAP.ru.md#критерии-приёмки). | Record versions, profile, native object editing, IDs after reopening, Verify and Save and Build results for A and B separately. |
 
-Hand and Space navigation and the Russian interface at 150% can be checked on any Community build from `main`. See [Join a test](COMMUNITY.md#join-a-test).
+Hand and Space navigation and the Russian interface at 150% can be checked on any build from `main`. See [Join a test](COMMUNITY.md#join-a-test).
 
 ## Build and test
 
-Use Windows x64, Git and .NET 10 SDK x64. Run from the checkout root in PowerShell. The JS reference tests also need Node.js (CI uses 24). No external exporter, account or hardware is needed for Community.
+Use Windows x64, Git and .NET 10 SDK x64. Run from the checkout root in PowerShell. The JS reference tests also need Node.js (CI uses 24). There is one build. It needs no external exporter, account or hardware: without ExporterKit the editor works and only **Export** is disabled.
 
 ```powershell
-dotnet run --project desktop/Windows -c Community
+dotnet run --project desktop/Windows -c Release
 ```
 
 Close the editor after the [Home walkthrough](README.md#run-the-editor). Run the checks relevant to your change.
 
 ```powershell
-dotnet run --project desktop/Tests -c Community
+dotnet run --project desktop/Tests -c Release
 dotnet test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release
 node --test studio/extron/tests/model.test.mjs
 dotnet build desktop/Mcp -c Release
-dotnet publish desktop/Windows -c Community -o build/Community
+dotnet publish desktop/Windows -c Release -o build/Studio
 ```
 
-The desktop runner is an executable. Expect PASS lines, an explicit export exclusion and exit code 0. The GDL library tests use a separate test runner. Launch the published editor with `.\build\Community\Extron.Studio.exe`. To diagnose display issues, set `$env:EXTRON_STUDIO_CANVAS = 'cpu'` in a fresh PowerShell window and compare the same sample.
+The desktop runner is an executable. Expect PASS lines and exit code 0. Without the kit it prints one SKIP line for the EXUI and GDL export checks. The GDL library tests use a separate test runner. Launch the published editor with `.\build\Studio\Extron.Studio.exe`. To diagnose display issues, set `$env:EXTRON_STUDIO_CANVAS = 'cpu'` in a fresh PowerShell window and compare the same sample.
 
 ### Full export checks
 
-Release and Debug require a separately obtained [figma-extron-exporter](https://github.com/Elguajo/figma-extron-exporter) 0.8.8 kit. Set `ExporterKit` to the CLI folder containing `Extron.Adapter.dll` and the host, licenses and compatibility directories. For A/B use a prepared donor registry. The example assumes the sibling checkout layout specified in [desktop build notes](desktop/README.ru.md#сборка-и-проверка).
+Export uses a separately obtained [figma-extron-exporter](https://github.com/Elguajo/figma-extron-exporter) 0.8.8 kit and, for GDL, an installed GUI Designer. Studio finds the kit when it starts and runs its `Extron.Cli.dll` in a separate process. Nothing from the kit is built into Studio. Studio looks in `ExporterKit` (the CLI folder with `Extron.Cli.dll` and `Extron.Adapter.dll`), then in an `exporter` folder next to `Extron.Studio.exe`, then in a sibling `figma-extron-exporter` checkout. For A/B use a prepared donor registry. The example assumes the sibling checkout layout specified in [desktop build notes](desktop/README.ru.md#сборка-и-проверка).
 
 ```powershell
 $env:ExporterKit = (Resolve-Path ../figma-extron-exporter/output/releases/0.8.8/smoke-kit/cli).Path
-dotnet publish desktop/Windows -c Release -o build/Studio
 node studio/extron/prepare.mjs studio/extron/home.json | Set-Content build/Home-reference.json -Encoding utf8
 dotnet run -c Release --project desktop/Tests -- ../figma-extron-exporter/samples/donors.json build/Home-reference.json
 ```

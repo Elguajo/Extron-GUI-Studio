@@ -7,10 +7,10 @@ const runs = repo + '/actions/workflows/community.yml?query=branch%3Amain+is%3As
   <section class="shell article">
     <div class="label">Windows x64</div>
     <h1>Download</h1>
-    <p class="notice">There is no Studio release yet. Visual Editor 0.3 is an unreleased development preview. Community builds are for testing.</p>
+    <p class="notice">There is no Studio release yet. Visual Editor 0.3 is an unreleased development preview. Builds from <code>main</code> are for testing.</p>
 
-    <h2>Community build from main</h2>
-    <p>Every push to <code>main</code> runs the <a href={repo + '/blob/main/.github/workflows/community.yml'}>Community workflow</a>: the JS, GDL, desktop and MCP checks on Windows, then a Windows package without the export kit. GitHub keeps the package for seven days. You need to sign in to GitHub to download it.</p>
+    <h2>Build from main</h2>
+    <p>Every push to <code>main</code> runs the <a href={repo + '/blob/main/.github/workflows/community.yml'}>build workflow</a>: the JS, GDL, desktop and MCP checks on Windows, then a Windows package. There is one build. The export kit is not included: <strong>Export</strong> turns on when Studio finds ExporterKit 0.8.8 on your machine. GitHub keeps the package for seven days. You need to sign in to GitHub to download it.</p>
     <div class="build" id="build" aria-live="polite">
       <p id="build-state">Checking the latest successful build…</p>
       <dl id="build-facts" hidden>
@@ -20,14 +20,14 @@ const runs = repo + '/actions/workflows/community.yml?query=branch%3Amain+is%3As
       </dl>
       <a class="button" id="build-link" href={runs}>Open successful builds ↗</a>
     </div>
-    <p>Extract the entire archive and run <code>Extron.Studio.exe</code> with the .NET 10 Desktop Runtime x64. Export is disabled in Community. Builds from <code>main</code> include the editor shown in the <a href={url('releases/0.3/')}>0.3 preview</a>.</p>
+    <p>Extract the entire archive and run <code>Extron.Studio.exe</code> with the .NET 10 Desktop Runtime x64. Export stays disabled until Studio finds ExporterKit 0.8.8. Builds from <code>main</code> include the editor shown in the <a href={url('releases/0.3/')}>0.3 preview</a>.</p>
 
     <h2>Build from source</h2>
     <p>With Windows x64, Git and the .NET 10 SDK x64, run these commands in PowerShell.</p>
     <pre><code>git clone {repo}.git
 cd Extron-GUI-Studio
-dotnet run --project desktop/Windows -c Community</code></pre>
-    <p>See the <a href={url('contribute/')}>contribution guide</a> for tests and the full build with the export kit.</p>
+dotnet run --project desktop/Windows -c Release</code></pre>
+    <p>See the <a href={url('contribute/')}>contribution guide</a> for tests and the export checks with the kit.</p>
 
     <h2>Requirements</h2>
     <ul><li>Windows x64 and .NET 10 Desktop Runtime for the Community executable.</li><li>Git and .NET 10 SDK for building from source.</li></ul>

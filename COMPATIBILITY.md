@@ -19,7 +19,7 @@ Other TouchLink Pro models are not supported. Their files may open in Studio onl
 | Component | Checked version | Where |
 | --- | --- | --- |
 | GUI Designer | 1.28.0.7 | GDL research E-004…E-030 |
-| Windows | Windows 11 x64; `windows-latest` in CI | Local runs and [Community workflow](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml) |
+| Windows | Windows 11 x64; `windows-latest` in CI | Local runs and [build workflow](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml) |
 | .NET | SDK 10.0.402 locally, 10.0.x in CI | [04-011](docs/history/04-011-github-open-development.md) |
 | Global Configurator, ControlScript Deployment Utility | Not used before stage 10 | [Roadmap](ROADMAP.md#milestones) |
 

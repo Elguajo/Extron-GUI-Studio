@@ -36,12 +36,12 @@ Open [Audio](desktop/Samples/Audio.studio.json) and switch to **Logic**. Start *
 
 The core supports [undo and redo](docs/history/03-001-history.md), [revision checks and recovery](docs/history/03-002-local-storage.md). The [MCP server](desktop/Mcp/README.ru.md) exposes project operations over stdio. Some commands are still available only through code.
 
-The [Community workflow](.github/workflows/community.yml) builds the editor and MCP server and runs the desktop, GDL library and JS reference checks on Windows. [Build configurations and test results](docs/history/04-007-open-development.md)
+The [build workflow](.github/workflows/community.yml) builds the editor and MCP server and runs the desktop, GDL library and JS reference checks on Windows. [Build configurations and test results](docs/history/04-007-open-development.md)
 
 ### Compatibility and limits
 
 - The inspector displays properties. Creating controls, drawing new links and editing their events are still on the [roadmap](ROADMAP.md).
-- Community disables **Export**. The full build uses ExporterKit 0.8.8. Single-page Home A/B passed the [reference checks](studio/extron/README.ru.md). Manual editing, Verify and Save and Build in GUI Designer remain [open](docs/history/01-001-home-ab.md).
+- There is one build. **Export** turns on when Studio finds ExporterKit 0.8.8 at start ([04-013](docs/history/04-013-single-build.md)); without it the button is disabled and says why. GDL also needs an installed GUI Designer. Single-page Home A/B passed the [reference checks](studio/extron/README.ru.md). Manual editing, Verify and Save and Build in GUI Designer remain [open](docs/history/01-001-home-ab.md).
 - Multi-page interactive documents are rejected by the export window to protect pages and behavior. No physical panel certification is claimed.
 - The former ESP32 workflow remains in [PopkaStudio history](docs/UPSTREAM_ATTRIBUTION.md). Studio focuses on TouchLink Pro.
 

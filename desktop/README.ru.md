@@ -59,13 +59,13 @@
 
 [StudioDocument](Core/StudioDocument.cs) принимает исходный Home и оболочку extron-studio/1 с полем document. Данные хранятся в JSON, полную проверку контролов выполняет адаптер при экспорте. Для JSON поддержана одна страница без внешних ресурсов, shape, label, button и slider. [StudioExporter](Export/StudioExporter.cs) принимает документ в памяти либо готовый EXUI. [WPF](Windows/ExportWindow.xaml.cs) запускает конвертацию вне потока интерфейса.
 
-Библиотека Extron.Adapter из комплекта 0.8.8 вызывается напрямую. WPF и формирование EXUI работают в x64. Для GDL адаптер запускает отдельный Windows PowerShell 5.1 x86 с ExtronAdapterHost.ps1. Установленная сборка GUI Designer.exe 1.28.0.7 имеет флаг Requires32Bit. Хост загружает её для записи. Figma, Node.js, Python и Extron.Cli.exe для работы окна не требуются. Комплект для сборки берётся локально. Библиотеки GUI Designer и доноры в сборку не копируются.
+Сборка одна ([04-013](../docs/history/04-013-single-build.md)). Studio сама формирует EXUI/5 в x64, а проверку пакета и запись GDL выполняет комплект figma-extron-exporter 0.8.8. Его [ExporterKit](Export/ExporterKit.cs) находит при запуске: сначала переменная `ExporterKit`, затем папка `exporter` рядом с Extron.Studio.exe, затем соседний клон figma-extron-exporter. Studio запускает `Extron.Cli.dll` (`validate-package`, `convert-package`) отдельным процессом через тот же dotnet. Без комплекта кнопка Export неактивна и подсказка называет причину. Для GDL адаптер комплекта запускает отдельный Windows PowerShell 5.1 x86 с ExtronAdapterHost.ps1. Установленная сборка GUI Designer.exe 1.28.0.7 имеет флаг Requires32Bit, хост загружает её для записи. Библиотеки Extron, хост, GUI Designer и доноры в сборку не входят.
 
 ## Сборка и проверка
 
-Для работы без экспортёра из корня на Windows x64 с .NET 10 SDK x64 выполните `dotnet run --project desktop/Windows -c Community`. Проверки этой конфигурации запускаются через `dotnet run --project desktop/Tests -c Community`. В ней отключён экспорт EXUI и GDL. Для полной проверки используйте Release.
+Конфигурация одна для всех, комплект при сборке не нужен. Из корня на Windows x64 с .NET 10 SDK x64: `dotnet run --project desktop/Windows -c Release`, проверки — `dotnet run --project desktop/Tests -c Release`. Если комплект не найден, тесты печатают одну строку SKIP вместо проверок экспорта EXUI и GDL.
 
-В PowerShell из корня с .NET 10 SDK x64. На рабочей машине SDK доступен в соседнем проекте. Для другого расположения библиотек задайте переменную ExporterKit с каталогом Extron.Adapter.dll и подкаталогами host, licenses и compatibility.
+Для полной проверки с экспортом нужен комплект. На рабочей машине SDK и комплект лежат в соседнем проекте и находятся сами. Другое расположение комплекта задайте переменной ExporterKit: каталог с Extron.Cli.dll, Extron.Adapter.dll и подкаталогами host и compatibility.
 
 ~~~powershell
 $dotnet = '..\figma-extron-exporter\.tools\dotnet\dotnet.exe'
@@ -74,6 +74,6 @@ node studio/extron/prepare.mjs studio/extron/home.json | Set-Content build/Home-
 & $dotnet run -c Release --project desktop/Tests -- ../figma-extron-exporter/samples/donors.json build/Home-reference.json
 ~~~
 
-Node нужен только для сравнения с JS-эталоном. Без аргументов тесты пропускают сравнение и генерацию GDL.
+Node нужен только для сравнения с JS-эталоном. Без аргументов тесты пропускают сравнение и генерацию GDL. С аргументами и без комплекта тесты завершаются ошибкой.
 
 **Результаты 15.12.2026.** 13 проверок прошли. Подтверждены x64 процесса тестов и AMD64 опубликованного EXE, загрузка XAML, повторное чтение Home, равенство manifest и screen с JS, отказ для неизвестной версии, дубликата ID и занятых путей. Home A из документа и B через EXUI прошли по 71 проверке, оба SHA-256 совпали с [эталонами](../studio/extron/README.ru.md). Диалоги вручную не проверялись. Приёмка в GUI Designer остаётся в [01-001](../docs/history/01-001-home-ab.md).

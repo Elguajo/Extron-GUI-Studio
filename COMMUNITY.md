@@ -36,7 +36,7 @@ Use one issue for the reproducible example. A reviewer identifies the module and
 
 ## Tracking work with Issues
 
-The Community build on `main` has been verified. Until the owner resumes Projects, track the status and acceptance evidence in the existing GitHub issues. The board will require `project` access for the GitHub CLI when setup resumes.
+The Windows build from `main` has been verified. Until the owner resumes Projects, track the status and acceptance evidence in the existing GitHub issues. The board will require `project` access for the GitHub CLI when setup resumes.
 
 Start with three [existing checks](ROADMAP.md#where-help-matters-now) — Hand and Space, inspector scaling, and Home A/B acceptance. Mark the first two as accessible without equipment. The third needs the full kit and GUI Designer. Review whether a newcomer can pick up one check and submit a useful report before adding more channels.
 
@@ -63,6 +63,6 @@ ollama serve
 
 In a second terminal run `python tools/community.py issue --port 11435`. Stop the separate server with Ctrl+C after use.
 
-Choose `issue`, `release`, `roadmap`, `blog` or `weekly`. The [helper](tools/community.py) sends only the brief, task instructions and the listed documents to the local API. Weekly also includes the last seven days of non-merge commit subjects and, when the GitHub CLI is signed in, merged pull requests, updated issues and Community builds on `main`. These are read-only `gh` queries. Check them before use. Post a reviewed weekly note in [Announcements](https://github.com/Elguajo/Extron-GUI-Studio/discussions/categories/announcements). To disable Ollama cloud features, set `OLLAMA_NO_CLOUD=1` in the server environment before starting it. [Ollama configuration](https://docs.ollama.com/faq)
+Choose `issue`, `release`, `roadmap`, `blog` or `weekly`. The [helper](tools/community.py) sends only the brief, task instructions and the listed documents to the local API. Weekly also includes the last seven days of non-merge commit subjects and, when the GitHub CLI is signed in, merged pull requests, updated issues and builds on `main`. These are read-only `gh` queries. Check them before use. Post a reviewed weekly note in [Announcements](https://github.com/Elguajo/Extron-GUI-Studio/discussions/categories/announcements). To disable Ollama cloud features, set `OLLAMA_NO_CLOUD=1` in the server environment before starting it. [Ollama configuration](https://docs.ollama.com/faq)
 
 The model receives no shell, file or GitHub tools. Its text goes to standard output. The reviewer verifies the draft against tests, the working tree and GitHub before applying it. Passing a draft into a hosted Codex or Claude Code session shares that text with the session. Keep customer information out of briefs and sources. Run `python tools/test_community.py` for offline checks.

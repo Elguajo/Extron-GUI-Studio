@@ -2,13 +2,13 @@ using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Extron.Studio.Core;
-using ExtronExporter.Adapter;
-using ExtronExporter.Screen;
 
 namespace Extron.Studio.Export;
 
 public sealed record ExportResult(string Profile, string Path, int Checks, string Sha256);
 
+// Studio writes the EXUI/5 package itself; checking it and converting it to GDL is the job of ExporterKit,
+// found at run time (04-013). Studio-side refusals come first, so they work without the kit.
 public static class StudioExporter
 {
     public static ExportResult ExportGdl(StudioDocument document, string output, string registry)
@@ -19,16 +19,23 @@ public static class StudioExporter
         return ConvertExui(temp.FileName, output, registry);
     }
 
-    // The adapter verifies the generated container and publishes its report alongside the GDL.
+    // The kit verifies the generated container and publishes its report alongside the GDL.
     public static ExportResult ConvertExui(string package, string output, string registry)
     {
         RequireNew(output, ".gdl");
         if (string.IsNullOrWhiteSpace(registry))
             throw new InvalidDataException("Choose a donors.json registry.");
-        var donors = DonorRegistry.Load(registry);
-        var report = PackageGenerator.Generate(donors, package, output, new ExtronAdapter(AdapterOptions.Default()));
-        var generation = report.Generation;
-        return new(report.Profile, generation.Output, generation.Checks.Count, generation.OutputSha256);
+        var kit = ExporterKit.Require();
+        var stdout = kit.Run("convert-package", Path.GetFullPath(package), Path.GetFullPath(output),
+            "--registry", Path.GetFullPath(registry));
+        JsonNode? report;
+        try { report = JsonNode.Parse(stdout); }
+        catch (JsonException) { throw new InvalidDataException($"Unexpected ExporterKit output: {stdout.Trim()}"); }
+        var checks = report?["checks"]?.GetValue<string>().Split(' ')[0].Split('/');
+        if (report is null || checks is not [var passed, var total] || passed != total)
+            throw new InvalidDataException($"ExporterKit did not confirm every check: {report?["checks"]}");
+        return new(report["Profile"]!.GetValue<string>(), report["Output"]!.GetValue<string>(), int.Parse(total),
+            report["OutputSha256"]!.GetValue<string>());
     }
 
     public static void ExportExui(StudioDocument document, string output)
@@ -36,7 +43,7 @@ public static class StudioExporter
         RequireNew(output, ".exui");
         using var temp = new TemporaryPackage(Path.GetDirectoryName(Path.GetFullPath(output)));
         WritePackage(document, temp.FileName);
-        using (ExuiPackage.Load(temp.FileName)) { }
+        ExporterKit.Require().Run("validate-package", temp.FileName);
         File.Move(temp.FileName, output);
     }
 

@@ -38,6 +38,10 @@ Versions group related work. They are provisional targets. Only [published relea
 
 An AI assistant is an exploration for a possible 3.0. The [MCP command server](desktop/Mcp/) already works with project files. Equipment and processor integration stay in stage 10.
 
+## Independent GDL export
+
+The [stages 04–09 plan](docs/DEVELOPMENT_ROADMAP.ru.md#независимый-экспорт-gdl) starts with [Home on the TLP Pro 1025M](docs/history/04-015-native-home.md). We plan to connect single-page export to the editor, then cover controls, resources, pages and popups, compare previews and test edits to existing GDL files. We will retire ExporterKit from the editor once each supported profile passes editing, Verify, Save and Build, and reopening in GUI Designer. The goal is to create editable files on Windows without installing GUI Designer or supplying a donor project.
+
 ## Community & Open Development
 
 Alongside the editor milestones, [Community & Open Development](COMMUNITY.md) helps people find a [module](GOVERNANCE.md#modules), reproduce a test and share evidence. The [developer blog](docs/blog/README.md) explains the design and implementation behind the samples. The [compatibility matrix](COMPATIBILITY.md) lists which panels and GUI Designer versions have been checked.

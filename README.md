@@ -8,7 +8,7 @@
   An independent Windows editor for AV designers and integrators who build Extron TouchLink Pro interfaces.
 </p>
 
-[![Community build](https://img.shields.io/github/actions/workflow/status/Elguajo/Extron-GUI-Studio/community.yml?branch=main&style=flat&logo=github&label=Community%20build&color=3B82F6)](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain)
+[![Build](https://img.shields.io/github/actions/workflow/status/Elguajo/Extron-GUI-Studio/community.yml?branch=main&style=flat&logo=github&label=Build&color=3B82F6)](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain)
 [![Stage](https://img.shields.io/badge/stage-04%20·%20preview-3B82F6?style=flat)](ROADMAP.md)
 [![Platform](https://img.shields.io/badge/Windows%20x64-.NET%2010-0B1A33?style=flat&logo=dotnet&logoColor=white)](#install)
 [![License](https://img.shields.io/badge/license-MIT-0B1A33?style=flat)](LICENSE)
@@ -77,11 +77,11 @@ Studio makes no compatibility claim until a check is recorded. The [compatibilit
 
 ## Install
 
-There is no Studio release yet. Use a preview build or run the editor from source. Both need Windows x64. The [download page](https://elguajo.github.io/Extron-GUI-Studio/download/) shows the latest Community build.
+There is no Studio release yet. Use a preview build or run the editor from source. Both need Windows x64. The [download page](https://elguajo.github.io/Extron-GUI-Studio/download/) shows the latest build.
 
 | Option | You need | Get it |
 | :-- | :-- | :-- |
-| Preview build | .NET 10 Desktop Runtime x64 and a GitHub account | Artifact of a successful [Community run on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), kept for seven days. Extract the whole archive and run `Extron.Studio.exe`. |
+| Preview build | .NET 10 Desktop Runtime x64 and a GitHub account | Artifact of a successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), kept for seven days. Extract the whole archive and run `Extron.Studio.exe`. |
 | From source | Git and .NET 10 SDK x64 | The commands below. |
 
 Preview builds are for testing.
@@ -92,14 +92,14 @@ Preview builds are for testing.
 # Windows x64 · Git · .NET 10 SDK x64
 git clone https://github.com/Elguajo/Extron-GUI-Studio.git
 cd Extron-GUI-Studio
-dotnet run --project desktop/Windows -c Community
+dotnet run --project desktop/Windows -c Release
 ```
 
 Select **Mute** on Home. Switch to **Logic** and find Control ID **8101**. Start **Try**, then press **Esc**. You return to Logic with Mute still selected.
 
 For a second demo, open [Audio.studio.json](desktop/Samples/Audio.studio.json) with **Ctrl+O** and [follow the popup sequence](RELEASE_NOTES.md#follow-a-link-without-connecting-equipment).
 
-The Community configuration includes the editor and samples. Export is disabled there. [Build and test](CONTRIBUTING.md#build-and-test) explains the external kit and the A/B export checks.
+There is one build with the editor and samples. **Export** turns on when Studio finds ExporterKit 0.8.8 on your machine; without it the button is disabled and says why. [Build and test](CONTRIBUTING.md#build-and-test) explains the external kit and the A/B export checks.
 
 ## Documentation
 

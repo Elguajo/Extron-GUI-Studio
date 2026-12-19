@@ -8,7 +8,7 @@
   Независимый редактор для Windows. Для дизайнеров и AV-интеграторов, которые создают интерфейсы Extron TouchLink Pro.
 </p>
 
-[![Сборка Community](https://img.shields.io/github/actions/workflow/status/Elguajo/Extron-GUI-Studio/community.yml?branch=main&style=flat&logo=github&label=Community%20build&color=3B82F6)](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain)
+[![Сборка](https://img.shields.io/github/actions/workflow/status/Elguajo/Extron-GUI-Studio/community.yml?branch=main&style=flat&logo=github&label=Build&color=3B82F6)](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain)
 [![Этап](https://img.shields.io/badge/stage-04%20·%20preview-3B82F6?style=flat)](ROADMAP.md)
 [![Платформа](https://img.shields.io/badge/Windows%20x64-.NET%2010-0B1A33?style=flat&logo=dotnet&logoColor=white)](#установка)
 [![Лицензия](https://img.shields.io/badge/license-MIT-0B1A33?style=flat)](LICENSE)
@@ -77,11 +77,11 @@ Studio не заявляет совместимость, пока проверк
 
 ## Установка
 
-Выпуска Studio пока нет. Запустите тестовую сборку или редактор из исходников. Оба варианта требуют Windows x64. Последняя сборка Community — на [странице загрузки](https://elguajo.github.io/Extron-GUI-Studio/download/).
+Выпуска Studio пока нет. Запустите тестовую сборку или редактор из исходников. Оба варианта требуют Windows x64. Последняя сборка — на [странице загрузки](https://elguajo.github.io/Extron-GUI-Studio/download/).
 
 | Вариант | Что нужно | Где взять |
 | :-- | :-- | :-- |
-| Тестовая сборка | .NET 10 Desktop Runtime x64 и аккаунт GitHub | Артефакт успешного [запуска Community на `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), хранится семь дней. Распакуйте архив целиком и запустите `Extron.Studio.exe`. |
+| Тестовая сборка | .NET 10 Desktop Runtime x64 и аккаунт GitHub | Артефакт успешной [сборки на `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), хранится семь дней. Распакуйте архив целиком и запустите `Extron.Studio.exe`. |
 | Из исходников | Git и .NET 10 SDK x64 | Команды ниже. |
 
 Тестовые сборки предназначены для проверки.
@@ -92,14 +92,14 @@ Studio не заявляет совместимость, пока проверк
 # Windows x64 · Git · .NET 10 SDK x64
 git clone https://github.com/Elguajo/Extron-GUI-Studio.git
 cd Extron-GUI-Studio
-dotnet run --project desktop/Windows -c Community
+dotnet run --project desktop/Windows -c Release
 ```
 
 Выберите **Mute** на Home. Перейдите в **Logic** и найдите Control ID **8101**. Запустите **Try** и нажмите **Esc**. Откроется Logic с той же выбранной кнопкой.
 
 Через **Ctrl+O** откройте [Audio.studio.json](desktop/Samples/Audio.studio.json). В Try нажмите «Аудио», затем «Громкость». Всплывающее окно закроется при отпускании кнопки «Закрыть».
 
-В конфигурации Community есть редактор и примеры, экспорт отключён. Для [полной сборки и сверки A/B](desktop/README.ru.md#сборка-и-проверка) нужен отдельный ExporterKit.
+Сборка одна, в ней редактор и примеры. **Экспорт** включается, когда Studio находит на компьютере ExporterKit 0.8.8; без него кнопка неактивна и подсказка называет причину. Для [сверки экспорта A/B](desktop/README.ru.md#сборка-и-проверка) нужен отдельный ExporterKit.
 
 ## Документация
 

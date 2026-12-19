@@ -10,7 +10,7 @@ The [repository owner](https://github.com/Elguajo) is the initial review contact
 | --- | --- | --- |
 | Core | C# developers | Check that undo preserves IDs in [history tests](desktop/Tests/HistoryTests.cs). |
 | Canvas & Rendering | SkiaSharp and GPU developers | Compare CPU and GPU panning on [Audio](docs/blog/canvas.md). |
-| UI & UX | Designers and WPF developers | Check the [inspector](desktop/Windows/Inspector.cs) at 150% scaling with and without a selection. |
+| UI & UX | Designers and WPF developers | Compare the editor panels at 100% and 150% Windows scaling ([04-003](docs/history/04-003-home-canvas.md)). |
 | GDL Compatibility | Extron programmers | Check [Home A/B](docs/blog/gdl.md) in GUI Designer and document the exact versions. |
 | Component Library · stage 06 | AV integrators and designers | Document one control’s states against the [reference material](docs/reference/README.ru.md) for later review. |
 | Logic & Simulation | Control system developers | Reproduce the [press and release sequence](docs/blog/modes.md) and report mismatched events. |

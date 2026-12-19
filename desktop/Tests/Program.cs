@@ -3,7 +3,9 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Extron.Studio.Core;
+#if !COMMUNITY
 using Extron.Studio.Export;
+#endif
 using Extron.Studio.Windows;
 
 internal static partial class Program
@@ -31,10 +33,12 @@ internal static partial class Program
     {
         Check(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
             System.Runtime.InteropServices.Architecture.X64, "x64 Windows process");
+#if !COMMUNITY
         var window = new ExportWindow();
         window.Measure(new System.Windows.Size(740, 500));
         Check(window.Content != null, "WPF XAML loaded");
         window.Close();
+#endif
         var dir = Directory.CreateTempSubdirectory("StudioTests-");
         try { Run(dir.FullName, args); }
         finally { dir.Delete(true); }
@@ -57,6 +61,10 @@ internal static partial class Program
         var original = JsonNode.Parse(home)!;
         Check(JsonNode.DeepEquals(original, StudioDocument.Read(doc.Serialize()).Snapshot()), "Home round trip");
         Reject(() => StudioDocument.Read(doc.Serialize().Replace("studio/1", "studio/99")), "unknown schema");
+#if COMMUNITY
+        if (args.Length != 0) throw new ArgumentException("Export checks require Release with ExporterKit.");
+        Console.WriteLine("Community build: EXUI and GDL export checks excluded.");
+#else
         var package = Path.Combine(dir, "A.exui");
         StudioExporter.ExportExui(doc, package);
         Check(JsonNode.DeepEquals(original, doc.Snapshot()), "source unchanged");
@@ -95,12 +103,15 @@ internal static partial class Program
         StudioExporter.ExportExui(StudioDocument.Read(b.ToJsonString()), packageB);
         Verify(StudioExporter.ConvertExui(packageB, Path.Combine(dir, "B.gdl"), registry),
             "1F7E9B6684D97083AAE84F32837BF6D83A2A2311B8D28F06CB6B42A1562F375C");
+#endif
     }
 
+#if !COMMUNITY
     static void Verify(ExportResult result, string digest)
     {
         Check(result.Checks == 71 && File.Exists(result.Path + ".report.json") &&
             result.Sha256 == digest && Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(result.Path))) == digest,
             $"{Path.GetFileName(result.Path)} report, 71 checks and reference hash");
     }
+#endif
 }

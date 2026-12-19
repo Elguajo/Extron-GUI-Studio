@@ -106,6 +106,14 @@ internal static partial class Program
         var window = new EditorWindow();
         Check(window.Session.Screens.Count == 1 && window.Session.Mode == EditorMode.Design && Loc.Instance.Language == "en",
             "editor window opens Home in Design, in English");
+
+        var export = (System.Windows.Controls.Button)window.FindName("ExportButton");
+#if COMMUNITY
+        Check(!export.IsEnabled && export.ToolTip?.ToString()?.Contains("ExporterKit") == true,
+            "Community explains why export is disabled");
+#else
+        Check(export.IsEnabled, "export available with ExporterKit");
+#endif
         window.Close();
         settingsDir.Delete(true);
     }

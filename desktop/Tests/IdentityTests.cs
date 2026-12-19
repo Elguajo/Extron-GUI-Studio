@@ -2,7 +2,9 @@ using System.IO;
 using System.IO.Compression;
 using System.Text.Json.Nodes;
 using Extron.Studio.Core;
+#if !COMMUNITY
 using Extron.Studio.Export;
+#endif
 
 internal static partial class Program
 {
@@ -28,10 +30,11 @@ internal static partial class Program
         var reopened = StudioDocument.Read(second.Document.Serialize());
         Check(Ids(reopened).SequenceEqual(Ids(second.Document)) &&
             JsonNode.DeepEquals(reopened.Snapshot(), second.Document.Snapshot()), "save and reopen keep keys and IDs");
+#if !COMMUNITY
         string package = Path.Combine(dir, "duplicate.exui");
         StudioExporter.ExportExui(copy.Document, package);
         Check(File.Exists(package), "EXUI/5 accepts the copy");
-
+#endif
         var linked = home.WithLinks([new("mute-home", "mute", ControlEvent.Press, StudioAction.Navigate, "home")]);
         var linkedCopy = linked.DuplicateLayer("mute");
         var graph = linkedCopy.Document.Behavior!;
@@ -90,6 +93,7 @@ internal static partial class Program
         var reopened = StudioDocument.Read(moved.Serialize());
         Check(SameIds(reopened, home) && JsonNode.DeepEquals(reopened.Snapshot(), moved.Snapshot()),
             "moved and reordered Home reopens with the same keys and IDs");
+#if !COMMUNITY
         string package = Path.Combine(dir, "arranged.exui");
         StudioExporter.ExportExui(reopened, package);
         using (var zip = ZipFile.OpenRead(package))
@@ -99,7 +103,7 @@ internal static partial class Program
                 .Select(e => e!["controlId"]?.GetValue<int>()).Where(id => id != null);
             Check(controls.SequenceEqual([8102, 8101]), "EXUI/5 accepts the new order");
         }
-
+#endif
         var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
         var pair = audio.DuplicateLayer("open-audio").Document;
         var arranged = StudioDocument.Read(pair.ReorderLayer("open-audio", "open-audio-2", above: true)

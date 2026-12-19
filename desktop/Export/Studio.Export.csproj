@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- No Extron assemblies at build time: ExporterKit is found and run as a separate process (04-013). -->
+  <!-- ExtronStudio.GDL writes GDL without the kit; used by NativeHomeExport, not yet by the Export button (04-015). -->
   <ItemGroup>
     <ProjectReference Include="../Core/Studio.Core.csproj" />
+    <ProjectReference Include="../../lib/ExtronStudio.GDL/src/ExtronStudio.GDL/ExtronStudio.GDL.csproj" />
   </ItemGroup>
 </Project>

@@ -26,7 +26,7 @@ Use one issue for the reproducible example. A reviewer identifies the module and
 | Channel | Status on 19 December 2026 | What belongs there |
 | --- | --- | --- |
 | [GitHub Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) | Enabled, four first issues | Bugs, test results and proposals. [Forms](.github/ISSUE_TEMPLATE/) and module labels. |
-| GitHub Projects | Studio board awaiting setup | Track existing issues by status, module and milestone. |
+| GitHub Projects | Postponed by the owner | Use Issues with module labels until the board is resumed. |
 | [GitHub Discussions](https://github.com/Elguajo/Extron-GUI-Studio/discussions) | Enabled | Questions, early ideas and announcements. [Where to post](https://github.com/Elguajo/Extron-GUI-Studio/discussions/2). Decisions stay in issues. |
 | [GitHub Actions](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml) | Running on pull requests and `main` | Checks on every pull request. Each successful `main` build keeps a Community package for seven days. |
 | [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases) | No Studio release yet | Versioned builds, release notes, known limits and contributor credits. |
@@ -34,9 +34,9 @@ Use one issue for the reproducible example. A reviewer identifies the module and
 | Discord | Proposed | Live help and office hours. Record decisions on GitHub. |
 | YouTube | Proposed | Short demos with the exact build, sample and steps in the description. |
 
-## First board
+## Tracking work with Issues
 
-After the repository changes land, verify a Community build from main. Then pilot a board with **Proposed → Ready → In progress → In review → Verified**. Use the existing issue as the card and link evidence before moving it to Verified.
+The Community build on `main` has been verified. Until the owner resumes Projects, track the status and acceptance evidence in the existing GitHub issues. The board will require `project` access for the GitHub CLI when setup resumes.
 
 Start with three [existing checks](ROADMAP.md#where-help-matters-now) — Hand and Space, inspector scaling, and Home A/B acceptance. Mark the first two as accessible without equipment. The third needs the full kit and GUI Designer. Review whether a newcomer can pick up one check and submit a useful report before adding more channels.
 

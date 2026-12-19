@@ -4,21 +4,21 @@
 
 ## Modules
 
-The [repository owner](https://github.com/Elguajo) is the initial review contact across modules. Contributors can volunteer for recurring review by linking past work in an issue. List additional maintainers here when they agree to the role.
+Until a module has its own maintainer, the [repository owner](https://github.com/Elguajo) reviews it, shown as *Owner (interim)*. To volunteer for recurring review of a module, open an issue that links your past work there. When you agree to the role, your public name replaces the interim entry in that row.
 
-| Module | Who can help | First contribution |
-| --- | --- | --- |
-| Core | C# developers | Check that undo preserves IDs in [history tests](desktop/Tests/HistoryTests.cs). |
-| Canvas & Rendering | SkiaSharp and GPU developers | Compare CPU and GPU panning on [Audio](docs/blog/canvas.md). |
-| UI & UX | Designers and WPF developers | Compare the editor panels at 100% and 150% Windows scaling ([04-003](docs/history/04-003-home-canvas.md)). |
-| GDL Compatibility | Extron programmers | Check [Home A/B](docs/blog/gdl.md) in GUI Designer and document the exact versions. |
-| Component Library · stage 06 | AV integrators and designers | Document one control’s states against the [reference material](docs/reference/README.ru.md) for later review. |
-| Logic & Simulation | Control system developers | Reproduce the [press and release sequence](docs/blog/modes.md) and report mismatched events. |
-| Localization | Translators | Compare English and Russian labels in [Loc.cs](desktop/Windows/Loc.cs) with the running window. |
-| Documentation | Technical writers | Follow a [developer article](docs/blog/README.md) from a clean checkout and clarify a confusing step. |
-| Hardware Testing | Panel owners | Fill a gap in the [compatibility matrix](COMPATIBILITY.md) or describe a reproducible check for the planned 1035M pilot. Include model and firmware, omit serial numbers. |
-| Website | Web developers | Review [the Astro website](website/README.md) and test navigation on mobile. |
-| AI & MCP | Tool developers | Test a revision conflict with the [command server](docs/blog/agents.md) using a disposable project. |
+| Module | Who can help | First contribution | Maintainer |
+| --- | --- | --- | --- |
+| Core | C# developers | Check that undo preserves IDs in [history tests](desktop/Tests/HistoryTests.cs). | Owner (interim) |
+| Canvas & Rendering | SkiaSharp and GPU developers | Compare CPU and GPU panning on [Audio](docs/blog/canvas.md). | Owner (interim) |
+| UI & UX | Designers and WPF developers | Compare the editor panels at 100% and 150% Windows scaling ([04-003](docs/history/04-003-home-canvas.md)). | Owner (interim) |
+| GDL Compatibility | Extron programmers | Check [Home A/B](docs/blog/gdl.md) in GUI Designer and document the exact versions. | Owner (interim) |
+| Component Library · stage 06 | AV integrators and designers | Document one control’s states against the [reference material](docs/reference/README.ru.md) for later review. | Owner (interim) |
+| Logic & Simulation | Control system developers | Reproduce the [press and release sequence](docs/blog/modes.md) and report mismatched events. | Owner (interim) |
+| Localization | Translators | Compare English and Russian labels in [Loc.cs](desktop/Windows/Loc.cs) with the running window. | Owner (interim) |
+| Documentation | Technical writers | Follow a [developer article](docs/blog/README.md) from a clean checkout and clarify a confusing step. | Owner (interim) |
+| Hardware Testing | Panel owners | Fill a gap in the [compatibility matrix](COMPATIBILITY.md) or describe a reproducible check for the planned 1035M pilot. Include model and firmware, omit serial numbers. | Owner (interim) |
+| Website | Web developers | Review [the Astro website](website/README.md) and test navigation on mobile. | Owner (interim) |
+| AI & MCP | Tool developers | Test a revision conflict with the [command server](docs/blog/agents.md) using a disposable project. | Owner (interim) |
 
 A module maintainer reviews contributions, helps newcomers reproduce problems and keeps release notes accurate. A review role does not automatically grant repository permissions. See [Community & Open Development](COMMUNITY.md) for the coordination plan.
 

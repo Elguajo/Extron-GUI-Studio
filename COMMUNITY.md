@@ -44,17 +44,17 @@ Start with three [existing checks](ROADMAP.md#where-help-matters-now) — Hand a
 
 ## Local drafting with Ollama
 
-The optional [studio-community skill](.agents/skills/studio-community/SKILL.md) lets a Codex reviewer delegate a draft to a local model. It runs on demand. It has no publishing step or recurring schedule.
+The [studio-community skill](.agents/skills/studio-community/SKILL.md) lets a reviewing agent delegate a draft to a local model. Codex reads it from `.agents/skills/`, Claude Code from an identical copy in `.claude/skills/`. [AGENTS.md](AGENTS.md#локальная-модель) makes it the first step for issues, articles, release notes, weekly notes and roadmap checks. It runs on demand. It has no publishing step or recurring schedule.
 
-With Python 3.10+, a local Ollama server on 127.0.0.1 port 11434 and an installed Qwen3 8B model, run from the repository root.
+The standard setup is the Ollama desktop server on 127.0.0.1 port 11434 with Qwen3 8B installed. With Python 3.10+, run from the repository root. `tools/ollama_status.py` reports in one line whether the model is ready. Claude Code runs it at session start through the project hook in `.claude/settings.json`.
 
 ```powershell
-ollama list
+python tools/ollama_status.py
 python tools/community.py issue --plan
 python tools/community.py issue --brief "Write a first issue for testing Space and Hand on Home."
 ```
 
-If a running desktop server still points to a previous model folder, start a separate server in PowerShell. This example reads your Windows user setting and leaves the desktop server alone.
+Fallback only: if the desktop server still points to a previous model folder, start a separate server in PowerShell. This example reads your Windows user setting and leaves the desktop server alone.
 
 ```powershell
 $env:OLLAMA_MODELS = [Environment]::GetEnvironmentVariable('OLLAMA_MODELS', 'User')
@@ -67,4 +67,4 @@ In a second terminal run `python tools/community.py issue --port 11435`. Stop th
 
 Choose `issue`, `release`, `roadmap`, `blog` or `weekly`. The [helper](tools/community.py) sends only the brief, task instructions and the listed documents to the local API. Weekly also includes the last seven days of non-merge commit subjects and, when the GitHub CLI is signed in, merged pull requests, updated issues and Community builds on `main`. These are read-only `gh` queries. Check them before use. Post a reviewed weekly note in [Announcements](https://github.com/Elguajo/Extron-GUI-Studio/discussions/categories/announcements). To disable Ollama cloud features, set `OLLAMA_NO_CLOUD=1` in the server environment before starting it. [Ollama configuration](https://docs.ollama.com/faq)
 
-The model receives no shell, file or GitHub tools. Its text goes to standard output. The reviewer verifies the draft against tests, the working tree and GitHub before applying it. Passing a draft into a hosted Codex session shares that text with the session. Keep customer information out of briefs and sources. Run `python tools/test_community.py` for offline checks.
+The model receives no shell, file or GitHub tools. Its text goes to standard output. The reviewer verifies the draft against tests, the working tree and GitHub before applying it. Passing a draft into a hosted Codex or Claude Code session shares that text with the session. Keep customer information out of briefs and sources. Run `python tools/test_community.py` for offline checks.

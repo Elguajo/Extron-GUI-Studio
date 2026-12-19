@@ -1,9 +1,11 @@
 """Offline checks for the community helper. Run with python tools/test_community.py."""
 
 import unittest
+import unittest.mock
 from unittest.mock import patch
 
 import community
+import ollama_status
 
 
 class CommunityTests(unittest.TestCase):
@@ -32,6 +34,26 @@ class CommunityTests(unittest.TestCase):
             facts = community.github_week("2026-12-13")
         self.assertEqual(facts.count("unavailable"), 3)
         self.assertIn("merged pull requests:", facts)
+
+    def test_skill_copies_match(self):
+        codex = community.ROOT / ".agents/skills/studio-community/SKILL.md"
+        claude = community.ROOT / ".claude/skills/studio-community/SKILL.md"
+        self.assertEqual(codex.read_bytes(), claude.read_bytes())
+
+    def test_status_reports_missing_server_and_model(self):
+        with patch.object(ollama_status, "build_opener", side_effect=OSError("refused")):
+            ready, line = ollama_status.status()
+        self.assertFalse(ready)
+        self.assertIn("no answer", line)
+        reply = unittest.mock.MagicMock()
+        reply.__enter__.return_value = reply
+        opener = unittest.mock.MagicMock()
+        opener.open.return_value = reply
+        with patch.object(ollama_status, "build_opener", return_value=opener), \
+             patch.object(ollama_status.json, "load", return_value={"models": [{"name": "llama3:8b"}]}):
+            ready, line = ollama_status.status()
+        self.assertFalse(ready)
+        self.assertIn("qwen3:8b is missing", line)
 
     def test_redirect_rejected(self):
         with self.assertRaises(ValueError):

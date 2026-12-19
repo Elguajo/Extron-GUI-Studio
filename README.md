@@ -12,7 +12,7 @@ An independent Windows editor for AV designers and integrators working with Extr
 
 ## Run the editor
 
-The inspector, settings window, Hand and Space navigation and the GPU canvas described in the [0.3 preview](https://elguajo.github.io/Extron-GUI-Studio/releases/0.3/) are awaiting publication on `main`. The [download page](https://elguajo.github.io/Extron-GUI-Studio/download/) shows the latest Community build.
+`main` contains the editor described in the [0.3 preview](https://elguajo.github.io/Extron-GUI-Studio/releases/0.3/). Visual acceptance at 100% and 150% Windows scaling is still open. The [download page](https://elguajo.github.io/Extron-GUI-Studio/download/) shows the latest Community build.
 
 **Preview builds** · Each successful [Community workflow](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess) run on `main` keeps a Windows artifact for seven days. Sign in to GitHub to download it. Extract the entire archive and run `Extron.Studio.exe` with .NET 10 Desktop Runtime x64 installed. These builds are for testing.
 

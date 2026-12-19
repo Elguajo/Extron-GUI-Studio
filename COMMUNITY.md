@@ -10,8 +10,6 @@ Open checks that need no panel are [labelled no hardware](https://github.com/Elg
 
 ### Verify temporary Hand with Space in Design and Logic
 
-Hand and Space are part of the window update awaiting publication on `main` ([04-006](docs/history/04-006-bottom-toolbar.md)). Run this check once a Community build includes it.
-
 1. [Run Community](README.md#run-the-editor). In Design on Home, press V for Move and select Mute.
 2. Hold Space. Drag across Mute with the left mouse button. Release the mouse, then Space.
 3. Check that the canvas panned, Mute stayed selected and the toolbar returned to Move. Click the Volume slider on the canvas. Volume should now be selected.

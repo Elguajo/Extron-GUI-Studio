@@ -38,9 +38,6 @@ export function link(target, source) {
   if (path === 'docs/releases/0.3/index.html') return url('releases/0.3/') + anchor;
   if (pages[path]) return url(pages[path]) + anchor;
   if (localMedia.has(posix.basename(path))) return url('media/' + posix.basename(path));
-  // These two files belong to editor changes awaiting publication.
-  if (path === 'desktop/Windows/Inspector.cs') return repo + '/blob/main/docs/history/04-003-home-canvas.md';
-  if (path === 'desktop/Windows/Card.cs') return repo + '/blob/main/docs/history/04-005-canvas-speed.md';
   if (path === '.github/workflows/community.yml') return repo + '/actions/workflows/community.yml';
   return repo + (file.endsWith('/') ? '/tree/main/' : '/blob/main/') + path + anchor;
 }

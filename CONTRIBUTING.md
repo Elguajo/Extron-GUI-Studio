@@ -16,7 +16,7 @@ Pick an issue labelled [good first issue](https://github.com/Elguajo/Extron-GUI-
 | [Connect an MCP client](https://github.com/Elguajo/Extron-GUI-Studio/issues/6) · AI & MCP | Edit a disposable project, change it outside the server, edit again. | The refused call and proof the outside change survived. |
 | Verify Home A/B · 01 | With authorized access to the full kit and GUI Designer, check the [acceptance list](docs/DEVELOPMENT_ROADMAP.ru.md#критерии-приёмки). | Record versions, profile, native object editing, IDs after reopening, Verify and Save and Build results for A and B separately. |
 
-Checks for Hand and Space navigation and for the Russian interface at 150% open when the [04-003](docs/history/04-003-home-canvas.md) window update is published on `main`.
+Hand and Space navigation and the Russian interface at 150% can be checked on any Community build from `main`. See [Join a test](COMMUNITY.md#join-a-test).
 
 ## Build and test
 

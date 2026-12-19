@@ -15,7 +15,7 @@ We held the scene and camera motion steady and changed what WPF had to composite
 | Shadows and canvas off | About 58 fps |
 | Cached panels and canvas, shadows visible | About 60 fps |
 
-The floating panels barely changed, yet WPF kept recalculating their blurred shadows as the canvas moved behind them. Caching the panel itself left the effect outside the cache. The new `Card` element, awaiting publication with the [canvas measurements](../history/04-005-canvas-speed.md), now draws the background, border and shadow into a bitmap when the size changes. Text stays separate.
+The floating panels barely changed, yet WPF kept recalculating their blurred shadows as the canvas moved behind them. Caching the panel itself left the effect outside the cache. [Card.cs](../../desktop/Windows/Card.cs) now draws the background, border and shadow into a bitmap when the size changes. Text stays separate.
 
 The dotted grid cost roughly 6 of Skia’s 7 ms. A shader experiment made the CPU path slower, at 19 ms per frame. Reusing a grid image brought the complete Skia draw down to 1.6 ms in the recorded 1440p run. The [renderer](../../desktop/Canvas/CanvasRenderer.cs) also replays recorded screen content and refreshes it when preview state changes.
 

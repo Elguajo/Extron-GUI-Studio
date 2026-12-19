@@ -4,12 +4,14 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+from datetime import date, timedelta
 import sys
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PORT = 11434
+REPO = "Elguajo/Extron-GUI-Studio"
 TASKS = {
     "issue": ("One newcomer issue with title, steps, expected result and evidence to report.",
               ("COMMUNITY.md", "ROADMAP.md")),
@@ -49,9 +51,34 @@ def sources(task):
             ["git", "log", "--since=7 days ago", "--format=%as %h %s", "--no-merges"],
             cwd=ROOT, encoding="utf-8",
         ).strip()
+        result["GitHub (last seven days)"] = github_week()
     if sum(map(len, result.values())) > 16000:
         raise ValueError("Source bundle too large. Narrow the selected documents before drafting.")
     return result
+
+
+def github_week(since=None):
+    """Merged PRs, issues and main builds from the gh CLI. Read-only; missing gh is reported, not fatal."""
+    since = since or (date.today() - timedelta(days=7)).isoformat()
+    queries = {
+        "merged pull requests": ["pr", "list", "--state", "merged", "--search", f"merged:>={since}",
+                                 "--json", "number,title,mergedAt", "--jq", ".[] | \"#\\(.number) \\(.mergedAt[:10]) \\(.title)\""],
+        "issues opened or closed": ["issue", "list", "--state", "all", "--search", f"updated:>={since}",
+                                    "--json", "number,title,state,labels",
+                                    "--jq", ".[] | \"#\\(.number) \\(.state) \\(.title) [\\([.labels[].name] | join(\", \"))]\""],
+        "Community builds on main": ["run", "list", "--branch", "main", "--workflow", "community.yml",
+                                     "--created", f">={since}", "--json", "conclusion,headSha,createdAt",
+                                     "--jq", ".[] | \"\\(.createdAt[:10]) \\(.headSha[:7]) \\(.conclusion)\""],
+    }
+    lines = []
+    for name, query in queries.items():
+        try:
+            out = subprocess.check_output(["gh", *query, "-R", REPO, "--limit", "30"], cwd=ROOT,
+                                          encoding="utf-8", stderr=subprocess.DEVNULL, timeout=60).strip()
+        except (OSError, subprocess.SubprocessError):
+            out = "unavailable (gh missing or not signed in)"
+        lines.append(f"{name}:\n{out or 'none'}")
+    return "\n\n".join(lines)
 
 
 def draft(task, model, brief, docs, port=DEFAULT_PORT):

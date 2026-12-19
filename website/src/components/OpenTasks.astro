@@ -1,0 +1,72 @@
+---
+// Live open issues by module label. The roadmap document stays the source for milestones;
+// this block only shows which issues anyone can pick up now.
+import { repo } from '../lib/content.mjs';
+---
+<section class="tasks" aria-labelledby="tasks-title">
+  <h2 id="tasks-title">Open tasks</h2>
+  <p>Issues on GitHub right now, grouped by module. Comment on an issue before you start.</p>
+  <fieldset class="filters" id="task-filters" hidden>
+    <legend>Filter by module</legend>
+    <div class="chips" id="task-modules"></div>
+    <label class="toggle"><input type="checkbox" id="task-nohw" /> No hardware needed</label>
+  </fieldset>
+  <p id="task-state" aria-live="polite">Loading open issues…</p>
+  <ul class="task-list" id="task-list"></ul>
+  <p><a href={repo + '/issues'}>All issues on GitHub ↗</a></p>
+</section>
+<style is:global>
+  .tasks{margin-top:3rem;border-top:1px solid var(--line);padding-top:1rem}
+  .tasks .filters{border:0;padding:0;margin:0 0 1rem}
+  .tasks .filters legend{color:var(--muted);font-size:.9rem;margin-bottom:.5rem}
+  .tasks .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem}
+  .tasks .chips button{font:inherit;font-size:.88rem;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem;cursor:pointer;min-height:2.25rem}
+  .tasks .chips button[aria-pressed="true"]{background:#2b65da;border-color:#2b65da}
+  .tasks .chips button:focus-visible,.tasks .toggle input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .tasks .toggle{color:var(--muted);font-size:.92rem;display:inline-flex;gap:.5rem;align-items:center;min-height:2.25rem}
+  .tasks .task-list{list-style:none;padding:0;margin:0 0 1rem}
+  .tasks .task-list li{border:1px solid var(--line);border-radius:.6rem;padding:.8rem 1rem;margin-bottom:.6rem}
+  .tasks .task-list a{font-weight:650;text-decoration:none}
+  .tasks .task-meta{display:block;color:var(--muted);font-size:.86rem;margin-top:.25rem}
+</style>
+<script is:inline define:vars={{ api: 'https://api.github.com/repos/Elguajo/Extron-GUI-Studio/issues?state=open&per_page=100' }}>
+  const $ = (id) => document.getElementById(id);
+  const state = $('task-state'), list = $('task-list'), modules = $('task-modules'), nohw = $('task-nohw');
+  let issues = [], selected = 'All';
+  const moduleOf = (issue) => issue.labels.map((l) => l.name).find((n) => n.startsWith('module: '))?.slice(8) ?? 'Unassigned';
+  const render = () => {
+    const shown = issues.filter((i) => (selected === 'All' || moduleOf(i) === selected) &&
+      (!nohw.checked || i.labels.some((l) => l.name === 'no hardware')));
+    list.replaceChildren(...shown.map((i) => {
+      const item = document.createElement('li'), link = document.createElement('a'), meta = document.createElement('span');
+      link.href = i.html_url; link.textContent = '#' + i.number + ' ' + i.title;
+      meta.className = 'task-meta';
+      meta.textContent = [moduleOf(i), ...i.labels.map((l) => l.name).filter((n) => !n.startsWith('module: '))].join(' · ');
+      item.append(link, meta); return item;
+    }));
+    state.textContent = shown.length ? shown.length + ' open ' + (shown.length === 1 ? 'issue' : 'issues') : 'No open issues match this filter.';
+  };
+  (async () => {
+    try {
+      const response = await fetch(api, { headers: { Accept: 'application/vnd.github+json' } });
+      if (!response.ok) throw new Error(String(response.status));
+      issues = (await response.json()).filter((i) => !i.pull_request);
+      const names = ['All', ...new Set(issues.map(moduleOf).sort())];
+      modules.replaceChildren(...names.map((name) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.textContent = name; button.setAttribute('aria-pressed', String(name === selected));
+        button.addEventListener('click', () => {
+          selected = name;
+          for (const b of modules.children) b.setAttribute('aria-pressed', String(b === button));
+          render();
+        });
+        return button;
+      }));
+      nohw.addEventListener('change', render);
+      $('task-filters').hidden = false;
+      render();
+    } catch {
+      state.textContent = 'Open issues are unavailable right now. Use the link below.';
+    }
+  })();
+</script>

@@ -27,6 +27,12 @@ class CommunityTests(unittest.TestCase):
                 community.draft("issue", "local", "brief", {})
             self.assertNotIn("tools", api.call_args.args[1])
 
+    def test_github_facts_degrade_without_gh(self):
+        with patch.object(community.subprocess, "check_output", side_effect=FileNotFoundError("gh")):
+            facts = community.github_week("2026-12-13")
+        self.assertEqual(facts.count("unavailable"), 3)
+        self.assertIn("merged pull requests:", facts)
+
     def test_redirect_rejected(self):
         with self.assertRaises(ValueError):
             community.LocalOnly().redirect_request(None, None, 302, "", {}, "https://example.org")

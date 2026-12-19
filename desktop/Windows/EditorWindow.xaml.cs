@@ -34,12 +34,23 @@ public partial class EditorWindow : Window
     private bool handTool, spaceHand;
     private bool Hand => (handTool || spaceHand) && !session.Trying;
     private bool updating;
+    // A move or resize under way (05-003): what is held, where the pointer went down and the rect it started from.
+    // It becomes a gesture only once the pointer has gone 3 px, so a click that selects never moves anything.
+    private sealed record Drag(string Key, Grip Grip, Point From, PixelRect Start)
+    {
+        public bool Started { get; set; }
+    }
+    private Drag? drag;
+    private const double DragThreshold = 3;
 
     public EditorWindow() : this(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json")) { }
 
     public EditorWindow(string file)
     {
         InitializeComponent();
+        IconStyleOptions.ItemsSource = AppIcons.Options;
+        Icon = AppIcons.Find(settings.AppIcon).Image;
+        IconStyleOptions.SelectedItem = AppIcons.Find(settings.AppIcon);
         // Export needs no ExporterKit since 05-001: Studio writes the GDL itself; the kit path stays in the
         // export window for comparison until stage 09.
         Loc.Instance.Language = settings.Language;
@@ -52,9 +63,18 @@ public partial class EditorWindow : Window
         PreviewKeyDown += KeyPressed;
         PreviewKeyUp += KeyReleased;
         Deactivated += (_, _) => { if (spaceHand) { spaceHand = false; ShowTool(); } };
+        // Another window took the mouse mid-drag: the drag ends where it is, as one step
+        Surface.LostMouseCapture += (_, _) => { if (drag is not null) EndDrag(); };
     }
 
     public EditorSession Session => session;
+
+    // The view: panel pixels to window DIPs (for tests, which set the zoom without a mouse wheel)
+    public Camera View
+    {
+        get => camera;
+        set { camera = value; fitted = false; Surface.Invalidate(); }
+    }
 
     // 1440 × 900 does not fit a laptop's work area at 125–150 %: the title bar with its buttons went above the
     // screen. The window takes at most the work area less a margin, centered in it.
@@ -283,7 +303,7 @@ public partial class EditorWindow : Window
         SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, grow);
         SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, grow);
         SettingsLayer.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
-        (GeneralTab.IsChecked == true ? GeneralTab : CanvasTab).Focus();
+        (GeneralTab.IsChecked == true ? GeneralTab : CanvasTab.IsChecked == true ? CanvasTab : AppIconTab).Focus();
     }
 
     private void SettingsCloseClick(object sender, RoutedEventArgs e) => ShowSettings(false);
@@ -291,9 +311,18 @@ public partial class EditorWindow : Window
 
     private void SettingsTabChecked(object sender, RoutedEventArgs e)
     {
-        if (GeneralPane is null) return;  // (while the window is being built)
+        if (AppIconPane is null) return;  // (while the window is being built)
         GeneralPane.Visibility = sender == GeneralTab ? Visibility.Visible : Visibility.Collapsed;
         CanvasPane.Visibility = sender == CanvasTab ? Visibility.Visible : Visibility.Collapsed;
+        AppIconPane.Visibility = sender == AppIconTab ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void IconStyleChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is not ListBox { SelectedItem: AppIcon selected } || settings.AppIcon == selected.Name) return;
+        Icon = selected.Image;
+        settings.AppIcon = selected.Name;
+        settings.Save();
     }
 
     private void LanguageChecked(object sender, RoutedEventArgs e)
@@ -385,6 +414,7 @@ public partial class EditorWindow : Window
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.OemComma) { if (SettingsOpen) ShowSettings(false); else SettingsClick(this, e); e.Handled = true; return; }
         if (SettingsOpen) { if (e.Key == Key.Escape) { ShowSettings(false); e.Handled = true; } return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.O) { OpenClick(this, e); e.Handled = true; return; }
+        if (EditKey(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
         if (Keyboard.Modifiers != ModifierKeys.None) return;
         if (ToolKey(e.Key, down: true, e.IsRepeat)) { e.Handled = true; return; }
         switch (e.Key)
@@ -402,6 +432,26 @@ public partial class EditorWindow : Window
     private void KeyReleased(object sender, KeyEventArgs e)
     {
         if (!SettingsOpen && ToolKey(e.Key, down: false)) e.Handled = true;
+    }
+
+    // Undo and redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), the arrows (1 px, Shift 10 px, as PopkaStudio main.js) and Esc
+    // during a drag. Not in a text field; nothing while a drag is under way but Esc. Public for the tests.
+    public bool EditKey(Key key, ModifierKeys modifiers)
+    {
+        if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return false;
+        if (drag is not null) { if (key == Key.Escape) CancelDrag(); return true; }
+        bool ctrl = modifiers == ModifierKeys.Control, ctrlShift = modifiers == (ModifierKeys.Control | ModifierKeys.Shift);
+        if (ctrl && key == Key.Z) { session.Undo(); return true; }
+        if ((ctrl && key == Key.Y) || (ctrlShift && key == Key.Z)) { session.Redo(); return true; }
+        if (modifiers is not (ModifierKeys.None or ModifierKeys.Shift) || !session.CanEdit || session.Selection is null) return false;
+        int step = modifiers == ModifierKeys.Shift ? 10 : 1;
+        (int dx, int dy) = key switch
+        {
+            Key.Left => (-step, 0), Key.Right => (step, 0), Key.Up => (0, -step), Key.Down => (0, step), _ => (0, 0)
+        };
+        if (dx == 0 && dy == 0) return false;
+        session.Nudge(dx, dy);
+        return true;
     }
 
     // ---------- The bottom bar's tools ----------
@@ -451,6 +501,12 @@ public partial class EditorWindow : Window
         if (e.ChangedButton == MouseButton.Middle) { StartPan(at); return; }
         if (e.ChangedButton != MouseButton.Left) return;
         if (Hand) { StartPan(at); return; }
+        // The selected layer's corners and sides resize it, even where they stand outside the screen
+        if (SceneLayout.GripAt(session, camera, at.X, at.Y) is var grip && grip != Grip.None)
+        {
+            StartDrag(session.Selection!, grip, at);
+            return;
+        }
         var hit = SceneLayout.Hit(session, camera, at.X, at.Y);
         if (session.Trying)
         {
@@ -472,6 +528,7 @@ public partial class EditorWindow : Window
         var key = EditorSession.HitTest(spot.Screen, spot.X, spot.Y);
         if (key is not null) session.Select(key);
         else session.ShowScreen(spot.Screen.Key);
+        if (key is not null && session.CanEdit) StartDrag(key, Grip.None, at);
     }
 
     private void SurfaceMove(object sender, MouseEventArgs e)
@@ -494,7 +551,9 @@ public partial class EditorWindow : Window
             }
             return;
         }
+        if (drag is not null) { DragTo(at, Keyboard.Modifiers); return; }
         if (Hand) return;
+        Surface.Cursor = GripCursor(SceneLayout.GripAt(session, camera, at.X, at.Y));
         var hit = SceneLayout.Hit(session, camera, at.X, at.Y);
         var over = hit is { } h ? EditorSession.HitTest(h.Screen, h.X, h.Y) : null;
         if (over != hover)
@@ -507,6 +566,7 @@ public partial class EditorWindow : Window
     private void SurfaceUp(object sender, MouseButtonEventArgs e)
     {
         if (panFrom is not null) { panFrom = null; Surface.ReleaseMouseCapture(); return; }
+        if (drag is not null) { EndDrag(); return; }
         if (session.Trying && session.Pressed is not null) session.TryRelease();
         Surface.ReleaseMouseCapture();
     }
@@ -517,6 +577,61 @@ public partial class EditorWindow : Window
         hover = null;
         Surface.Invalidate();
     }
+
+    // ---------- Move and resize (05-003) ----------
+
+    // Public with DragTo and EndDrag for the tests, which have no mouse: the handlers call the same three.
+    public void StartDrag(string key, Grip grip, Point at)
+    {
+        drag = new Drag(key, grip, at, session.RectOf(key));
+        Surface.CaptureMouse();
+    }
+
+    // The pointer's way in panel pixels is the view's divided by the zoom; LayerGeometry rounds the result, so the
+    // rect is whole at any zoom. Shift: one axis for a move, the proportions for a resize; Alt: from the centre.
+    public void DragTo(Point at, ModifierKeys modifiers)
+    {
+        if (drag is not { } d) return;
+        double vx = at.X - d.From.X, vy = at.Y - d.From.Y;
+        if (!d.Started)
+        {
+            if (Math.Abs(vx) < DragThreshold && Math.Abs(vy) < DragThreshold) return;
+            session.BeginGesture();
+            d.Started = true;
+        }
+        double dx = vx / camera.Scale, dy = vy / camera.Scale;
+        bool shift = modifiers.HasFlag(ModifierKeys.Shift), alt = modifiers.HasFlag(ModifierKeys.Alt);
+        var rect = d.Grip == Grip.None
+            ? LayerGeometry.Move(d.Start, dx, dy, oneAxis: shift)
+            : LayerGeometry.Resize(d.Start, d.Grip, dx, dy, keepRatio: shift, fromCenter: alt);
+        session.SetRect(d.Key, rect);
+    }
+
+    public void EndDrag()
+    {
+        var d = drag;
+        drag = null;
+        Surface.ReleaseMouseCapture();
+        if (d?.Started == true) session.EndGesture();
+    }
+
+    // Esc puts the layer back where the drag began; the gesture then leaves no step.
+    private void CancelDrag()
+    {
+        if (drag is { Started: true } d) session.SetRect(d.Key, d.Start);
+        EndDrag();
+    }
+
+    public bool Dragging => drag is not null;
+
+    private static Cursor? GripCursor(Grip grip) => grip switch
+    {
+        Grip.Left | Grip.Top or Grip.Right | Grip.Bottom => Cursors.SizeNWSE,
+        Grip.Right | Grip.Top or Grip.Left | Grip.Bottom => Cursors.SizeNESW,
+        Grip.Left or Grip.Right => Cursors.SizeWE,
+        Grip.Top or Grip.Bottom => Cursors.SizeNS,
+        _ => null
+    };
 
     private void SurfaceWheel(object sender, MouseWheelEventArgs e) => ZoomAt(Math.Exp(e.Delta / 120.0 * 0.15), e.GetPosition(Surface));
 
@@ -625,5 +740,5 @@ public partial class EditorWindow : Window
 
     // The session's document, not the file: once the editor gets edit commands, their result is what is exported.
     private void ExportClick(object sender, RoutedEventArgs e) =>
-        new ExportWindow(session.Document, path) { Owner = this }.ShowDialog();
+        new ExportWindow(session.Document, path) { Owner = this, Icon = Icon }.ShowDialog();
 }

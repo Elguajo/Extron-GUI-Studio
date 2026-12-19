@@ -854,6 +854,8 @@
                     Tag="{StaticResource IconSettings}" Content="{local:T GeneralTab}"/>
        <RadioButton x:Name="CanvasTab" Style="{StaticResource NavItem}" GroupName="SettingsTab" Checked="SettingsTabChecked"
                     Tag="{StaticResource IconLayers}" Content="{local:T CanvasTab}"/>
+       <RadioButton x:Name="AppIconTab" Style="{StaticResource NavItem}" GroupName="SettingsTab" Checked="SettingsTabChecked"
+                    Tag="{StaticResource IconImage}" Content="{local:T AppIconTab}"/>
       </StackPanel>
      </Border>
      <Grid Grid.Column="1" Margin="26,20,16,20">
@@ -888,6 +890,50 @@
         <ToggleButton x:Name="HoverSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="SettingClick" VerticalAlignment="Center" AutomationProperties.Name="{local:T HoverOutline}"/>
         <StackPanel><TextBlock Text="{local:T HoverOutline}"/><TextBlock Style="{StaticResource SettingHint}" Text="{local:T HoverOutlineTip}"/></StackPanel>
        </DockPanel>
+      </StackPanel>
+      <StackPanel x:Name="AppIconPane" Margin="0,0,10,0" Visibility="Collapsed">
+       <TextBlock Text="{local:T AppIconTab}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
+       <TextBlock Style="{StaticResource SettingHint}" Text="{local:T AppIconTip}" Margin="0,0,0,12"/>
+       <ListBox x:Name="IconStyleOptions" SelectionChanged="IconStyleChanged" Background="Transparent"
+                BorderThickness="0" Padding="0" AutomationProperties.Name="{local:T AppIconTab}">
+        <ListBox.ItemsPanel>
+         <ItemsPanelTemplate><UniformGrid Columns="3"/></ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemContainerStyle>
+         <Style TargetType="ListBoxItem">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+          <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
+          <Setter Property="Cursor" Value="Hand"/>
+          <Setter Property="Margin" Value="0,0,6,6"/>
+          <Setter Property="Template">
+           <Setter.Value>
+            <ControlTemplate TargetType="ListBoxItem">
+             <Border x:Name="Tile" CornerRadius="10" BorderThickness="1" BorderBrush="Transparent"
+                     Background="{StaticResource Panel2}" Padding="6,8">
+              <ContentPresenter HorizontalAlignment="Center"/>
+             </Border>
+             <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="{StaticResource Panel3}"/></Trigger>
+              <Trigger Property="IsSelected" Value="True">
+               <Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource Accent}"/>
+               <Setter TargetName="Tile" Property="Background" Value="{StaticResource AccentSoft}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+             </ControlTemplate.Triggers>
+            </ControlTemplate>
+           </Setter.Value>
+          </Setter>
+         </Style>
+        </ListBox.ItemContainerStyle>
+        <ListBox.ItemTemplate>
+         <DataTemplate>
+          <StackPanel>
+           <Image Source="{Binding Image}" Width="78" Height="78" RenderOptions.BitmapScalingMode="HighQuality"/>
+           <TextBlock Text="{Binding Name}" Foreground="#ECECEE" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+          </StackPanel>
+         </DataTemplate>
+        </ListBox.ItemTemplate>
+       </ListBox>
       </StackPanel>
      </Grid>
     </Grid>

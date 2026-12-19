@@ -29,7 +29,7 @@ Versions group related work. They are provisional targets. Only [published relea
 | --- | --- | --- | --- |
 | 0.1 | 01 | Awaiting GUI Designer | Edit four native objects in Home A and B, preserve IDs and build both projects. |
 | 0.2 | 02–03 | Complete in the core | Reopen a project, undo an edit and recover a conflicting save while preserving IDs and links. |
-| **0.3** | **04–05** | **04 active · 05 planned** | Build Home with the inspector, layers and page tree. Test a link and undo its removal. |
+| **0.3** | **04–05** | **04 active · 05 planned** | Build Home with the inspector, layers and page tree. Move, resize, snap, align and distribute controls in whole panel pixels. Test a link and undo its removal. |
 | 0.4–0.5 | 06 | Planned | Use native controls, states and resources. Open and close one shared popup from two pages. |
 | 0.6 | 07 | Planned | Trace events in Try and distinguish a press from delayed or missing device feedback. |
 | 0.7 | 08 | Planned | Import an existing GDL, edit it and reopen the result in GUI Designer. |

@@ -56,6 +56,32 @@ public static class SceneLayout
         return new Camera(scale, x, y);
     }
 
+    // The part of the selected layer's frame under a view point (05-003): a corner within 8 px of its square, as
+    // stage.js handleAt ((HANDLE + 3) / zoom), or a side within 4 px of its line, as Figma's frame. Inside a small
+    // control the sides reach in by a quarter of its size at most, so the middle still moves it.
+    public static Grip GripAt(EditorSession session, Camera camera, double vx, double vy)
+    {
+        if (!session.CanEdit || session.Selection is not { } key || session.Layer(key) is not { } layer) return Grip.None;
+        var screen = Place(session).FirstOrDefault(p => p.Screen.Key == session.OwnerOf(key)?.Key);
+        if (screen is null) return Grip.None;
+        var a = camera.ToView(screen.X + layer.X, screen.Y + layer.Y);
+        var b = camera.ToView(screen.X + layer.X + layer.Width, screen.Y + layer.Y + layer.Height);
+        const double Corner = 8, Side = 4;
+        double w = b.X - a.X, h = b.Y - a.Y;
+        double inX = Math.Min(Side, w / 4), inY = Math.Min(Side, h / 4);
+        double cornerX = Math.Min(Corner, w / 4), cornerY = Math.Min(Corner, h / 4);
+        bool nearLeft = vx >= a.X - Corner && vx <= a.X + cornerX, nearRight = vx <= b.X + Corner && vx >= b.X - cornerX;
+        bool nearTop = vy >= a.Y - Corner && vy <= a.Y + cornerY, nearBottom = vy <= b.Y + Corner && vy >= b.Y - cornerY;
+        if ((nearLeft || nearRight) && (nearTop || nearBottom))
+            return (nearLeft ? Grip.Left : Grip.Right) | (nearTop ? Grip.Top : Grip.Bottom);
+        bool alongX = vx >= a.X && vx <= b.X, alongY = vy >= a.Y && vy <= b.Y;
+        if (alongY && vx >= a.X - Side && vx <= a.X + inX) return Grip.Left;
+        if (alongY && vx <= b.X + Side && vx >= b.X - inX) return Grip.Right;
+        if (alongX && vy >= a.Y - Side && vy <= a.Y + inY) return Grip.Top;
+        if (alongX && vy <= b.Y + Side && vy >= b.Y - inY) return Grip.Bottom;
+        return Grip.None;
+    }
+
     // The screen under a view point and the point in that screen's panel pixels.
     public static (ScreenView Screen, double X, double Y)? Hit(EditorSession session, Camera camera, double vx, double vy)
     {

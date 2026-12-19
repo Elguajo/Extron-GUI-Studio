@@ -211,6 +211,20 @@ public sealed class StudioDocument
         return new StudioDocument(updated, Behavior is not null);
     }
 
+    // The canvas's drag and resize (05-003): the whole rect at once, in whole panel pixels as GDL keeps them.
+    // A control is at least 1 × 1; bounds against the profile are left to export validation, as for MoveLayer.
+    public StudioDocument WithRect(string key, PixelRect rect)
+    {
+        if (rect.Width < 1 || rect.Height < 1)
+            throw new InvalidOperationException($"Layer '{key}' needs a size of at least 1 × 1, not {rect.Width} × {rect.Height}.");
+        var updated = Snapshot();
+        var (owner, index) = FindLayer(Screens(updated), key);
+        if (owner[index]!["rect"] is not JsonArray { Count: 4 })
+            throw new InvalidDataException($"Layer '{key}' has no rect.");
+        owner[index]!["rect"] = new JsonArray(rect.X, rect.Y, rect.Width, rect.Height);
+        return new StudioDocument(updated, Behavior is not null);
+    }
+
     // Like PopkaStudio's move(id, targetId, above): only within one screen; the front layer is the last one,
     // so "above" puts the layer right after the target and "below" right before it.
     public StudioDocument ReorderLayer(string key, string targetKey, bool above)

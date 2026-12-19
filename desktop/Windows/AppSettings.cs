@@ -15,6 +15,7 @@ public sealed class AppSettings
     public bool HoverOutline { get; set; } = true;      // stage.js: a thin frame round the layer under the mouse
     public bool ReopenLast { get; set; }
     public string? LastProject { get; set; }
+    public string AppIcon { get; set; } = AppIcons.Default;
 
     public static string DefaultPath => Environment.GetEnvironmentVariable("EXTRON_STUDIO_SETTINGS") is { Length: > 0 } custom
         ? custom
@@ -29,6 +30,7 @@ public sealed class AppSettings
         {
             var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new AppSettings();
             if (!Loc.Languages.Contains(settings.Language)) settings.Language = "en";
+            if (!AppIcons.IsSupported(settings.AppIcon)) settings.AppIcon = AppIcons.Default;
             return settings;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)

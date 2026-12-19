@@ -38,6 +38,8 @@ public sealed class Loc : INotifyPropertyChanged
         ["SettingsTitle"] = ("Settings", "Настройки"),
         ["GeneralTab"] = ("General", "Общие"),
         ["CanvasTab"] = ("Canvas", "Холст"),
+        ["AppIconTab"] = ("App icon", "Иконка приложения"),
+        ["AppIconTip"] = ("Choose how Studio appears in the title bar and taskbar.", "Выберите вид Studio в заголовке окна и на панели задач."),
         ["Close"] = ("Close (Esc)", "Закрыть (Esc)"),
         ["LanguageTip"] = ("The interface language. It changes at once; projects stay as they are.", "Язык интерфейса. Меняется сразу, проекты не затрагивает."),
         ["Add"] = ("ADD", "ДОБАВИТЬ"),

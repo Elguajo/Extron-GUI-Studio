@@ -15,12 +15,16 @@ internal static partial class Program
         string settingsPath = Path.Combine(settingsDir.FullName, "settings.json");
         Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", settingsPath);
         var fresh = AppSettings.Load(settingsPath);
-        Check(fresh.Language == "en" && fresh.DottedGrid && fresh.HoverOutline && !fresh.ReopenLast,
+        Check(fresh.Language == "en" && fresh.DottedGrid && fresh.HoverOutline && !fresh.ReopenLast && fresh.AppIcon == "Outline",
             "settings default to English, dotted grid and hover outline on");
-        new AppSettings { Language = "ru", DottedGrid = false, ReopenLast = true, LastProject = "C:\\x.json" }.Save(settingsPath);
+        new AppSettings { Language = "ru", DottedGrid = false, ReopenLast = true, LastProject = "C:\\x.json", AppIcon = "Frost" }.Save(settingsPath);
         var kept = AppSettings.Load(settingsPath);
         Check(kept.Language == "ru" && !kept.DottedGrid && kept.ReopenLast && kept.LastProject == "C:\\x.json" &&
-            !File.Exists(settingsPath + ".tmp"), "settings survive a restart");
+            kept.AppIcon == "Frost" && !File.Exists(settingsPath + ".tmp"), "settings survive a restart");
+        File.WriteAllText(settingsPath, "{\"Language\":\"ru\"}");
+        Check(AppSettings.Load(settingsPath).AppIcon == "Outline", "old settings get the default app icon");
+        File.WriteAllText(settingsPath, "{\"AppIcon\":\"unknown\"}");
+        Check(AppSettings.Load(settingsPath).AppIcon == "Outline", "unknown icon preference falls back to Outline");
         File.WriteAllText(settingsPath, "{ broken");
         Check(AppSettings.Load(settingsPath).Language == "en", "a broken settings file gives the defaults");
         File.Delete(settingsPath);
@@ -216,6 +220,17 @@ internal static partial class Program
         bool closed = !window.SettingsOpen;
         window.ShowSettings(true);
         bool opened = window.SettingsOpen && window.Session.Selection == "mute";
+        var iconOptions = (System.Windows.Controls.ListBox)window.FindName("IconStyleOptions");
+        Check(AppIcons.Options.Select(icon => icon.Name).SequenceEqual(new[] { "Outline", "Frost", "Indigo", "Ceramic", "Fluent" }) &&
+            AppIcons.Options.All(icon => icon.Image is System.Windows.Media.Imaging.BitmapSource { PixelWidth: 256, PixelHeight: 256 }),
+            "five app icon resources load at their highest resolution");
+        foreach (var option in AppIcons.Options)
+        {
+            iconOptions.SelectedItem = option;
+            Check(ReferenceEquals(window.Icon, option.Image) && AppSettings.Load(settingsPath).AppIcon == option.Name,
+                $"app icon selection {option.Name} updates the window and saves settings");
+        }
+        iconOptions.SelectedItem = AppIcons.Find("Outline");
         window.ShowSettings(false);
         Check(closed && opened && !window.SettingsOpen, "settings open in their own window over the editor and close; the selection stays");
         window.Close();

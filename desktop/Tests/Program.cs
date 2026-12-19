@@ -56,6 +56,7 @@ internal static partial class Program
         CheckStorage(doc, dir);
         CheckHistoryMemory();
         CheckEditor(doc);
+        CheckMoveResize(doc);
         CheckAgent(dir);
         CheckNativeExport(doc, dir);
         var original = JsonNode.Parse(home)!;

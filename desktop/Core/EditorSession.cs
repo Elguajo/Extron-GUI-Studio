@@ -28,9 +28,10 @@ public sealed class EditorSession
     private BehaviorGraph.PreviewSession? preview;
     private readonly Dictionary<string, double> sliders = new(StringComparer.Ordinal);
     private string? tryPage;
+    private readonly EditHistory history;
 
-    public StudioDocument Document { get; }
-    public IReadOnlyList<ScreenView> Screens { get; }
+    public StudioDocument Document => history.Current;
+    public IReadOnlyList<ScreenView> Screens { get; private set; }
     public EditorMode Mode { get; private set; }
     public string? Selection { get; private set; }
     public string ActiveScreen { get; private set; }
@@ -38,9 +39,9 @@ public sealed class EditorSession
     public string? Pressed { get; private set; }
     public event Action? Changed;
 
-    public EditorSession(StudioDocument document)
+    public EditorSession(StudioDocument document, TimeProvider? clock = null)
     {
-        Document = document;
+        history = new EditHistory(document, clock);
         Screens = Read(document.Snapshot());
         ActiveScreen = document.Behavior?.StartPage ?? Screens[0].Key;
     }
@@ -95,6 +96,80 @@ public sealed class EditorSession
         Document.Behavior is { } graph ? graph.Links.Where(link => link.Target == screen).ToList() : [];
 
     public string? StartPage => Document.Behavior?.StartPage;
+
+    // ---------- Editing (05-003) ----------
+
+    // Layers are moved and resized in Design only: Logic moves screens and links (PopkaStudio's Map), Try is a run
+    // that leaves the document as it was.
+    public bool CanEdit => Mode == EditorMode.Design && !Trying;
+    public bool CanUndo => history.CanUndo;
+    public bool CanRedo => history.CanRedo;
+
+    public PixelRect RectOf(string key) => Layer(key) is { } layer
+        ? new PixelRect(layer.X, layer.Y, layer.Width, layer.Height)
+        : throw new InvalidOperationException($"Unknown layer '{key}'.");
+
+    // A drag is one gesture: every SetRect inside it lands in one undo step, and a drag back to the start leaves none.
+    public void BeginGesture()
+    {
+        RequireEdit();
+        history.BeginGesture();
+    }
+
+    public void EndGesture()
+    {
+        history.EndGesture();
+        Notify();
+    }
+
+    // seriesKey joins edits made within 1.5 s into one step, as PopkaStudio's change(fn, { key: id + 'nudge' }).
+    public void SetRect(string key, PixelRect rect, string? seriesKey = null)
+    {
+        RequireEdit();
+        if (RectOf(key) == rect) return;
+        Commit(history.Apply(document => document.WithRect(key, rect), seriesKey));
+    }
+
+    // The arrow keys: 1 px, with Shift 10 px (PopkaStudio main.js); presses in a row are one step.
+    public void Nudge(int dx, int dy)
+    {
+        if (Selection is not { } key) return;
+        var rect = RectOf(key);
+        SetRect(key, rect with { X = rect.X + dx, Y = rect.Y + dy }, key + "nudge");
+    }
+
+    public bool Undo()
+    {
+        if (Trying || !history.Undo()) return false;
+        Commit(history.Current);
+        return true;
+    }
+
+    public bool Redo()
+    {
+        if (Trying || !history.Redo()) return false;
+        Commit(history.Current);
+        return true;
+    }
+
+    private void RequireEdit()
+    {
+        if (!CanEdit) throw new InvalidOperationException("Layers are moved and resized in Design, not in Logic or Try.");
+    }
+
+    // The canvas reads the document again; the selection and the screen stay while their keys exist (an undo of
+    // a copy may take the selected layer away).
+    private void Commit(StudioDocument document)
+    {
+        Screens = Read(document.Snapshot());
+        if (!Screens.Any(screen => screen.Key == ActiveScreen)) ActiveScreen = document.Behavior?.StartPage ?? Screens[0].Key;
+        if (Selection is not null)
+        {
+            if (OwnerOf(Selection) is { } owner) ActiveScreen = owner.Key;
+            else Selection = null;
+        }
+        Notify();
+    }
 
     // ---------- Try ----------
 

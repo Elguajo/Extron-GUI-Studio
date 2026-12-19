@@ -11,6 +11,8 @@
 - Состояние редактора ведёт [EditorSession](Core/EditorSession.cs) без WPF. Правка слоёв на холсте, стрелки и инспектор с правкой появятся на этапе 05.
 - Экспорт открывается кнопкой Export в верхней панели. С [05-001](../docs/history/05-001-native-export-button.md) основное действие окна записывает GDL из открытого документа без ExporterKit и GUI Designer ([NativeHomeExport](Export/NativeHomeExport.cs)): одна страница Studio/1 на TLP Pro 1025M, прямоугольники, надписи, кнопки и ползунки в любом числе и порядке. Для остальных данных окно объясняет причину на языке интерфейса и не создаёт файл. Путь через ExporterKit остаётся ниже в том же окне для сравнения до этапа 09. Интерфейс по умолчанию на английском; язык, точечная сетка, рамка при наведении и открытие последнего проекта настраиваются кнопкой справа в верхней панели (`%LOCALAPPDATA%\Extron GUI Studio\settings.json`).
 
+- Settings → App icon позволяет выбрать Outline, Frost, Indigo, Ceramic или Fluent. Выбор применяется к окну и сохраняется в настройках пользователя. Outline используется как встроенная иконка EXE. [04-016](../docs/history/04-016-application-icons.md)
+
 ## ИИ-агенты и MCP · 04-004
 
 [Этап 04](../docs/DEVELOPMENT_ROADMAP.ru.md#следующие-этапы) · 18.12.2026 · [История](../docs/history/04-004-agent-api.md) · [Исследование](../docs/research/agents/README.ru.md)
@@ -62,6 +64,8 @@
 Сборка одна ([04-013](../docs/history/04-013-single-build.md)). Studio сама формирует EXUI/5 в x64, а проверку пакета и запись GDL выполняет комплект figma-extron-exporter 0.8.8. Его [ExporterKit](Export/ExporterKit.cs) находит при запуске: сначала переменная `ExporterKit`, затем папка `exporter` рядом с Extron.Studio.exe, затем соседний клон figma-extron-exporter. Studio запускает `Extron.Cli.dll` (`validate-package`, `convert-package`) отдельным процессом через тот же dotnet. Без комплекта в окне экспорта выключен только блок сравнения через ExporterKit, с причиной; кнопка Export работает (05-001). Для GDL адаптер комплекта запускает отдельный Windows PowerShell 5.1 x86 с ExtronAdapterHost.ps1. Установленная сборка GUI Designer.exe 1.28.0.7 имеет флаг Requires32Bit, хост загружает её для записи. Библиотеки Extron, хост, GUI Designer и доноры в сборку не входят.
 
 ## Сборка и проверка
+
+Для установки на Windows x64 доступна сборка [автономного установщика](Installer/README.ru.md) с ярлыками в «Пуск» и на рабочем столе.
 
 Конфигурация одна для всех, комплект при сборке не нужен. Из корня на Windows x64 с .NET 10 SDK x64: `dotnet run --project desktop/Windows -c Release`, проверки — `dotnet run --project desktop/Tests -c Release`. Если комплект не найден, тесты печатают одну строку SKIP вместо проверок экспорта EXUI и GDL.
 

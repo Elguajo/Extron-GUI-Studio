@@ -1,0 +1,53 @@
+name: Community
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Check the Home reference model
+        run: node --test studio/extron/tests/model.test.mjs
+      - name: Test the independent GDL library
+        run: dotnet test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release
+      - name: Build the MCP server
+        run: dotnet build desktop/Mcp -c Release
+      - name: Test the editor without ExporterKit
+        run: dotnet run --project desktop/Tests -c Community
+      - name: Publish the Community editor locally
+        run: dotnet publish desktop/Windows -c Community -o build/Community
+      - name: Check samples and package contents
+        shell: pwsh
+        run: |
+          foreach ($file in 'Extron.Studio.exe', 'Samples/Home.json', 'Samples/Audio.studio.json') {
+            if (!(Test-Path "build/Community/$file")) { throw "Missing $file" }
+          }
+          if (Get-ChildItem build/Community -Recurse -Include Extron.Adapter.dll,Studio.Export.dll,*.gdl) {
+            throw 'Unexpected export dependency or GDL file in Community'
+          }
+          Copy-Item LICENSE build/Community/
+          Copy-Item docs/UPSTREAM_ATTRIBUTION.md build/Community/
+      - name: Keep a preview build from main
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Studio-Community-win-x64-${{ github.sha }}
+          path: build/Community/
+          if-no-files-found: error
+          retention-days: 7

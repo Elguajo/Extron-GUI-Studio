@@ -330,7 +330,7 @@
     <Button x:Name="ZoomValue" Style="{StaticResource Flat}" Click="FitClick" ToolTip="{local:T Fit}" MinWidth="54">100%</Button>
     <Button Style="{StaticResource Flat}" Click="ZoomIn" ToolTip="{local:T ZoomIn}" Padding="9,4">+</Button>
     <Border Style="{StaticResource Separator}"/>
-    <Button Style="{StaticResource Flat}" Click="ExportClick" ToolTip="{local:T ExportTip}" Content="{local:T Export}"/>
+    <Button x:Name="ExportButton" Style="{StaticResource Flat}" Click="ExportClick" ToolTip="{local:T ExportTip}" Content="{local:T Export}"/>
     <Border Style="{StaticResource Separator}"/>
     <Button x:Name="SettingsButton" Style="{StaticResource Flat}" Click="SettingsClick" Padding="8,4"
             ToolTip="{local:T SettingsTip}" AutomationProperties.Name="{local:T SettingsTip}">

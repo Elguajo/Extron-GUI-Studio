@@ -7,7 +7,9 @@
     <AssemblyName>Extron.Studio</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Export/Studio.Export.csproj" />
+    <ProjectReference Include="../Export/Studio.Export.csproj" Condition="'$(Configuration)' != 'Community'" />
+    <Page Remove="ExportWindow.xaml" Condition="'$(Configuration)' == 'Community'" />
+    <Compile Remove="ExportWindow.xaml.cs" Condition="'$(Configuration)' == 'Community'" />
     <ProjectReference Include="../Canvas/Studio.Canvas.csproj" />
     <Content Include="../../studio/extron/home.json" Link="Samples/Home.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../Samples/Audio.studio.json" Link="Samples/Audio.studio.json" CopyToOutputDirectory="PreserveNewest" />

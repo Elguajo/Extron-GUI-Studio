@@ -35,6 +35,11 @@ public partial class EditorWindow : Window
     public EditorWindow(string file)
     {
         InitializeComponent();
+#if COMMUNITY
+        ExportButton.IsEnabled = false;
+        ExportButton.Opacity = 0.45;
+        ToolTipService.SetShowOnDisabled(ExportButton, true);
+#endif
         Loc.Instance.Language = settings.Language;
         Loc.Instance.PropertyChanged += (_, _) => { if (session is not null) Refresh(); };
         FitToScreen();
@@ -434,8 +439,10 @@ public partial class EditorWindow : Window
 
     private void ExportClick(object sender, RoutedEventArgs e)
     {
+#if !COMMUNITY
         var window = new ExportWindow { Owner = this };
         if (path is not null) window.SourcePath.Text = path;
         window.ShowDialog();
+#endif
     }
 }

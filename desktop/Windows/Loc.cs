@@ -25,7 +25,11 @@ public sealed class Loc : INotifyPropertyChanged
         ["ZoomIn"] = ("Zoom in", "Увеличить"),
         ["Fit"] = ("Fit", "Вписать"),
         ["Export"] = ("Export…", "Экспорт…"),
+#if COMMUNITY
+        ["ExportTip"] = ("Export requires a build with ExporterKit", "Для экспорта нужна сборка с ExporterKit"),
+#else
         ["ExportTip"] = ("EXUI/5 and GDL", "EXUI/5 и GDL"),
+#endif
         ["SettingsTip"] = ("Settings", "Настройки"),
         ["Add"] = ("ADD", "ДОБАВИТЬ"),
         ["Panel"] = ("PANEL", "ПАНЕЛЬ"),

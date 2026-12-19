@@ -63,6 +63,8 @@
 
 ## Сборка и проверка
 
+Для работы без экспортёра из корня на Windows x64 с .NET 10 SDK x64 выполните `dotnet run --project desktop/Windows -c Community`. Проверки этой конфигурации запускаются через `dotnet run --project desktop/Tests -c Community`. В ней отключён экспорт EXUI и GDL. Для полной проверки используйте Release.
+
 В PowerShell из корня с .NET 10 SDK x64. На рабочей машине SDK доступен в соседнем проекте. Для другого расположения библиотек задайте переменную ExporterKit с каталогом Extron.Adapter.dll и подкаталогами host, licenses и compatibility.
 
 ~~~powershell

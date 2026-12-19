@@ -16,7 +16,7 @@ Open [Home](studio/extron/home.json) and select **Mute**. Design shows its posit
 
 ![Home with Mute selected, its three button states and Control ID 8101](docs/screenshots/studio-design.png)
 
-[Editor and inspector changes](docs/history/04-003-home-canvas.md) · [Inspector source](desktop/Windows/Inspector.cs)
+[Editor and inspector changes](docs/history/04-003-home-canvas.md) · The inspector source is awaiting publication.
 
 ### Follow a link without connecting equipment
 

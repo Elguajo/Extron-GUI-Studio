@@ -18,6 +18,6 @@ The implementation changed. [StudioDocument](../../desktop/Core/StudioDocument.c
 
 For interaction decisions, we can still run [the preserved PopkaStudio revision](https://github.com/Elguajo/Extron-GUI-Studio/tree/6b369e8cd4414bb119d4c65382b450206aab61eb). For file behavior, the test is whether GUI Designer recognizes the exported controls and preserves their identities. That distinction lets us change the inspector without changing what Mute means in a customer project.
 
-On 18 December we [removed the ESP32 workflow](../history/03-004-home-without-boards.md). The next practical barrier was the external export kit. The [Community build](../../README.md#run-the-editor) now lets contributors run Home without that dependency. Try selecting Mute and switching modes. That small interaction crosses all three layers of the new editor.
+On 18 December we [removed the ESP32 workflow](../history/03-004-home-without-boards.md). The next practical barrier was the external export kit. The [Studio build](../../README.md#run-from-source) now lets contributors run Home without that dependency. Try selecting Mute and switching modes. That small interaction crosses all three layers of the new editor.
 
 [Upstream credits](../UPSTREAM_ATTRIBUTION.md) · [Next: the canvas](canvas.md)

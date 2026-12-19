@@ -6,9 +6,9 @@
 
 [Visual preview of 0.3](https://elguajo.github.io/Extron-GUI-Studio/releases/0.3/) · Play the frame-rate comparison and switch between the Design and Logic inspectors. [Source HTML](docs/releases/0.3/index.html).
 
-**Development preview for Windows x64** · [Build from source](README.md#run-the-editor)
+**Development preview for Windows x64** · [Build from source](README.md#run-from-source)
 
-You can now explore a room controller on the canvas and follow its interactions across screens. The Community configuration runs without a panel, GUI Designer or the external exporter.
+You can now explore a room controller on the canvas and follow its interactions across screens. The Studio build runs without a panel, GUI Designer or the external exporter. Export becomes available when Studio finds ExporterKit 0.8.8.
 
 ### Inspect a button in two modes
 

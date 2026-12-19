@@ -14,9 +14,9 @@ Pick an issue labelled [good first issue](https://github.com/Elguajo/Extron-GUI-
 | [Check display scaling](https://github.com/Elguajo/Extron-GUI-Studio/issues/4) · UI & UX | Compare the window at 100% and 150% Windows scaling. | Cropped screenshot pairs of anything clipped or moved. |
 | [Review the website on a phone](https://github.com/Elguajo/Extron-GUI-Studio/issues/5) · Website | Open each page at about 390 px and use it by touch. | Device, browser and a screenshot per problem. |
 | [Connect an MCP client](https://github.com/Elguajo/Extron-GUI-Studio/issues/6) · AI & MCP | Edit a disposable project, change it outside the server, edit again. | The refused call and proof the outside change survived. |
-| Verify Home A/B · 01 | With authorized access to the full kit and GUI Designer, check the [acceptance list](docs/DEVELOPMENT_ROADMAP.ru.md#критерии-приёмки). | Record versions, profile, native object editing, IDs after reopening, Verify and Save and Build results for A and B separately. |
+| [Verify Home A/B](https://github.com/Elguajo/Extron-GUI-Studio/issues/9) · GDL Compatibility | With authorized access to the full kit and GUI Designer, check the [acceptance list](docs/DEVELOPMENT_ROADMAP.ru.md#критерии-приёмки). | Record versions, profile, native object editing, IDs after reopening, Verify and Save and Build results for A and B separately. |
 
-Hand and Space navigation and the Russian interface at 150% can be checked on any build from `main`. See [Join a test](COMMUNITY.md#join-a-test).
+The [module task list](GOVERNANCE.md#modules) also includes small C# regression tests, localization, rendering, Hand and Space, and research for future stages.
 
 ## Build and test
 
@@ -26,7 +26,7 @@ Use Windows x64, Git and .NET 10 SDK x64. Run from the checkout root in PowerShe
 dotnet run --project desktop/Windows -c Release
 ```
 
-Close the editor after the [Home walkthrough](README.md#run-the-editor). Run the checks relevant to your change.
+Close the editor after the [Home walkthrough](README.md#run-from-source). Run the checks relevant to your change.
 
 ```powershell
 dotnet run --project desktop/Tests -c Release
@@ -56,7 +56,7 @@ Without arguments the Release runner skips donor generation and the JS compariso
 2. Fork the repository, branch from `main` and make one focused change. Keep existing IDs and document behavior stable. Add a regression test for a bug when possible.
 3. Share the sample, steps, OS and relevant versions, observed results and outstanding checks. For UI changes add a screenshot or short clip. A maintainer can run the full export checks if you lack the kit.
 4. For user-visible changes add a short entry to [Unreleased](RELEASE_NOTES.md) with a reproducible example and a link to the issue, PR or source. Update the [roadmap](ROADMAP.md) when acceptance evidence changes.
-5. Open a pull request against `main`. Link the issue and respond to review in the same thread.
+5. Open a pull request against `main`. Link the issue and respond to review in the same thread. The owner invokes the module maintainer agent and records the review evidence according to [Governance](GOVERNANCE.md#module-responsibilities).
 
 ## Commit attribution
 

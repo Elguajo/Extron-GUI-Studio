@@ -4,23 +4,32 @@
 
 ## Modules
 
-Until a module has its own maintainer, the [repository owner](https://github.com/Elguajo) reviews it, shown as *Owner (interim)*. To volunteer for recurring review of a module, open an issue that links your past work there. When you agree to the role, your public name replaces the interim entry in that row.
+Codex and Claude Code are the module maintainers. The table gives each module a default agent, and the [repository owner](https://github.com/Elguajo) can assign either agent to a particular issue. These are agents invoked for a work or review session by the owner. GitHub permissions and final decisions belong to the owner.
 
 | Module | Who can help | First contribution | Maintainer |
 | --- | --- | --- | --- |
-| Core | C# developers | Check that undo preserves IDs in [history tests](desktop/Tests/HistoryTests.cs). | Owner (interim) |
-| Canvas & Rendering | SkiaSharp and GPU developers | Compare CPU and GPU panning on [Audio](docs/blog/canvas.md). | Owner (interim) |
-| UI & UX | Designers and WPF developers | Compare the editor panels at 100% and 150% Windows scaling ([04-003](docs/history/04-003-home-canvas.md)). | Owner (interim) |
-| GDL Compatibility | Extron programmers | Check [Home A/B](docs/blog/gdl.md) in GUI Designer and document the exact versions. | Owner (interim) |
-| Component Library · stage 06 | AV integrators and designers | Document one control’s states against the [reference material](docs/reference/README.ru.md) for later review. | Owner (interim) |
-| Logic & Simulation | Control system developers | Reproduce the [press and release sequence](docs/blog/modes.md) and report mismatched events. | Owner (interim) |
-| Localization | Translators | Compare English and Russian labels in [Loc.cs](desktop/Windows/Loc.cs) with the running window. | Owner (interim) |
-| Documentation | Technical writers | Follow a [developer article](docs/blog/README.md) from a clean checkout and clarify a confusing step. | Owner (interim) |
-| Hardware Testing | Panel owners | Fill a gap in the [compatibility matrix](COMPATIBILITY.md) or describe a reproducible check for the planned 1035M pilot. Include model and firmware, omit serial numbers. | Owner (interim) |
-| Website | Web developers | Review [the Astro website](website/README.md) and test navigation on mobile. | Owner (interim) |
-| AI & MCP | Tool developers | Test a revision conflict with the [command server](docs/blog/agents.md) using a disposable project. | Owner (interim) |
+| Core | C# developers | [#7 — Add an ID and history regression test](https://github.com/Elguajo/Extron-GUI-Studio/issues/7) | Codex |
+| Canvas & Rendering | SkiaSharp and GPU developers | [#8 — Compare CPU and GPU panning](https://github.com/Elguajo/Extron-GUI-Studio/issues/8) | Codex |
+| UI & UX | Designers and WPF developers | [#4 — Check display scaling](https://github.com/Elguajo/Extron-GUI-Studio/issues/4), [#14 — Test Hand and Space](https://github.com/Elguajo/Extron-GUI-Studio/issues/14) | Claude Code |
+| GDL Compatibility | Extron programmers | [#9 — Complete Home A/B acceptance](https://github.com/Elguajo/Extron-GUI-Studio/issues/9) | Codex |
+| Component Library · stage 06 | AV integrators and designers | [#10 — Research native slider states and properties](https://github.com/Elguajo/Extron-GUI-Studio/issues/10) | Claude Code |
+| Logic & Simulation | Control system developers | [#11 — Test interruption of a Press/Release sequence](https://github.com/Elguajo/Extron-GUI-Studio/issues/11) | Codex |
+| Localization | Translators | [#12 — Check English and Russian captions](https://github.com/Elguajo/Extron-GUI-Studio/issues/12) | Claude Code |
+| Documentation | Technical writers | [#3 — Build from a clean clone](https://github.com/Elguajo/Extron-GUI-Studio/issues/3) | Claude Code |
+| Hardware Testing | Panel owners | [#13 — Prepare a 1035M pilot protocol](https://github.com/Elguajo/Extron-GUI-Studio/issues/13) | Claude Code |
+| Website | Web developers | [#5 — Review the website on a phone](https://github.com/Elguajo/Extron-GUI-Studio/issues/5) | Claude Code |
+| AI & MCP | Tool developers | [#6 — Reproduce an external revision conflict](https://github.com/Elguajo/Extron-GUI-Studio/issues/6) | Codex |
 
-A module maintainer reviews contributions, helps newcomers reproduce problems and keeps release notes accurate. A review role does not automatically grant repository permissions. See [Community & Open Development](COMMUNITY.md) for the coordination plan.
+See [all current module issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) for further tasks.
+
+### Module responsibilities
+
+- A maintainer helps reproduce reports, checks proposed work against the roadmap, keeps module issues ready for contributors, reviews code and test evidence, and keeps release notes accurate.
+- The owner starts the relevant agent session and records the agent, reviewed commit, findings and remaining checks in the issue or pull request. If an agent implemented the change, the owner can ask the other agent to review it independently.
+- Human contributors choose issues, supply reports or patches, and receive credit. The maintainer can help prepare follow-up work. The owner accepts changes, resolves cross-module decisions and authorizes publication.
+- Evidence requiring a device, GUI Designer or manual inspection stays pending until someone with the required environment performs it.
+
+See [Community & Open Development](COMMUNITY.md) for the coordination plan.
 
 ## Decisions
 

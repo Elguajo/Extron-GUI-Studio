@@ -20,8 +20,7 @@
 ## Сборка и подключение
 
 ~~~powershell
-$dotnet = '..\figma-extron-exporter\.tools\dotnet\dotnet.exe'
-& $dotnet publish desktop/Mcp -c Release -o build/StudioMcp
+dotnet publish desktop/Mcp -c Release -o build/StudioMcp
 ~~~
 
 Claude Code из папки с проектами:

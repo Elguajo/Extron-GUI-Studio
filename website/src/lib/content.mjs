@@ -34,7 +34,7 @@ export function link(target, source) {
   const [file, fragment] = target.split('#');
   const anchor = fragment ? '#' + fragment : '';
   const path = posix.normalize(posix.join(posix.dirname(source), decodeURI(file)));
-  if (path === 'README.md') return url(fragment === 'run-the-editor' ? 'download/' : '');
+  if (path === 'README.md') return url(fragment === 'run-from-source' || fragment === 'run-the-editor' ? 'download/' : '');
   if (path === 'docs/releases/0.3/index.html') return url('releases/0.3/') + anchor;
   if (pages[path]) return url(pages[path]) + anchor;
   if (localMedia.has(posix.basename(path))) return url('media/' + posix.basename(path));

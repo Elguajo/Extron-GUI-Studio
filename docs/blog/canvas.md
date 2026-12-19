@@ -25,7 +25,7 @@ By then the CPU path was already reaching the display limit. With [GPU rendering
 
 ## Repeat the comparison
 
-Open [Audio](../../desktop/Samples/Audio.studio.json) in [the editor](../../README.md#run-the-editor). Pan in Logic for four seconds. Close the window. In a fresh PowerShell session, force CPU rendering and repeat at the same zoom and window size.
+Open [Audio](../../desktop/Samples/Audio.studio.json) in [the editor](../../README.md#run-from-source). Pan in Logic for four seconds. Close the window. In a fresh PowerShell session, force CPU rendering and repeat at the same zoom and window size.
 
 ```powershell
 $env:EXTRON_STUDIO_CANVAS = 'cpu'

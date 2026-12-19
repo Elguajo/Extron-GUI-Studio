@@ -10,25 +10,25 @@ Open checks that need no panel are [labelled no hardware](https://github.com/Elg
 
 ### Verify temporary Hand with Space in Design and Logic
 
-1. [Run Community](README.md#run-the-editor). In Design on Home, press V for Move and select Mute.
+1. [Run Studio](README.md#run-from-source). In Design on Home, press V for Move and select Mute.
 2. Hold Space. Drag across Mute with the left mouse button. Release the mouse, then Space.
 3. Check that the canvas panned, Mute stayed selected and the toolbar returned to Move. Click the Volume slider on the canvas. Volume should now be selected.
 4. Switch to Logic, select Mute again and repeat steps 2 and 3. Report the outcome for each mode separately.
 
-Look for an [existing report](https://github.com/Elguajo/Extron-GUI-Studio/issues). Include the build commit, Windows scaling, input device and selection after each step. If behavior differs at 100% and 150%, attach two cropped screenshots at the same window size. Remove identifying details. A successful check on a new configuration is useful too.
+Take [issue #14](https://github.com/Elguajo/Extron-GUI-Studio/issues/14). Include the build commit, Windows scaling, input device and selection after each step. If behavior differs at 100% and 150%, attach two cropped screenshots at the same window size. Remove identifying details. A successful check on a new configuration is useful too.
 
 ## How work moves
 
-Use one issue for the reproducible example. A reviewer identifies the module and stage. Link the PR, attach test evidence, then record user-visible changes in [Unreleased](RELEASE_NOTES.md). Keep milestone decisions in the [engineering roadmap](docs/DEVELOPMENT_ROADMAP.ru.md). See [review responsibilities](GOVERNANCE.md#modules).
+Use one issue for the reproducible example. Each module has a default maintainer agent (Codex or Claude Code), listed in [Governance](GOVERNANCE.md#modules). The owner starts the agent for the issue or PR. The review records the agent, reviewed commit, findings, and checks still needed. Link the PR, attach test evidence, then record user-visible changes in [Unreleased](RELEASE_NOTES.md). The owner approves changes and keeps milestone decisions in the [engineering roadmap](docs/DEVELOPMENT_ROADMAP.ru.md).
 
 ## Channels and rollout
 
 | Channel | Status on 19 December 2026 | What belongs there |
 | --- | --- | --- |
-| [GitHub Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) | Enabled, four first issues | Bugs, test results and proposals. [Forms](.github/ISSUE_TEMPLATE/) and module labels. |
+| [GitHub Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) | Enabled, tasks for all 11 modules | Bugs, test results and proposals. [Forms](.github/ISSUE_TEMPLATE/) and module labels. |
 | GitHub Projects | Postponed by the owner | Use Issues with module labels until the board is resumed. |
 | [GitHub Discussions](https://github.com/Elguajo/Extron-GUI-Studio/discussions) | Enabled | Questions, early ideas and announcements. [Where to post](https://github.com/Elguajo/Extron-GUI-Studio/discussions/2). Decisions stay in issues. |
-| [GitHub Actions](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml) | Running on pull requests and `main` | Checks on every pull request. Each successful `main` build keeps a Community package for seven days. |
+| [GitHub Actions](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml) | Running on pull requests and `main` | Checks on every pull request. Each successful `main` build keeps a Studio package for seven days. |
 | [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases) | No Studio release yet | Versioned builds, release notes, known limits and contributor credits. |
 | [GitHub Pages + Astro](https://elguajo.github.io/Extron-GUI-Studio/) | First website | Render the roadmap, notes and articles directly from the repository. |
 | Discord | Proposed | Live help and office hours. Record decisions on GitHub. |
@@ -38,7 +38,7 @@ Use one issue for the reproducible example. A reviewer identifies the module and
 
 The Windows build from `main` has been verified. Until the owner resumes Projects, track the status and acceptance evidence in the existing GitHub issues. The board will require `project` access for the GitHub CLI when setup resumes.
 
-Start with three [existing checks](ROADMAP.md#where-help-matters-now) — Hand and Space, inspector scaling, and Home A/B acceptance. Mark the first two as accessible without equipment. The third needs the full kit and GUI Designer. Review whether a newcomer can pick up one check and submit a useful report before adding more channels.
+Start with the [module task list](GOVERNANCE.md#modules). Each task identifies its scope, required environment and expected evidence. Hand and Space, display scaling and several developer tasks need no equipment. Home A/B acceptance needs the full kit and GUI Designer. Component and 1035M pilot research stay within their later-stage scope. Review whether a newcomer can pick up one task and submit a useful report before adding more channels.
 
 ## Local drafting with Ollama
 

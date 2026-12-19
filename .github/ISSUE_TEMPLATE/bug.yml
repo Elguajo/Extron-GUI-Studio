@@ -9,7 +9,7 @@ body:
     id: bug-1
     attributes:
       label: Environment
-      description: Commit or version, Community or Release, Windows version, display scaling and panel profile if relevant.
+      description: Commit or version, build configuration, Windows version, display scaling and panel profile if relevant.
     validations:
       required: true
   - type: textarea

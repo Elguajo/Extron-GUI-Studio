@@ -1,0 +1,66 @@
+# Community & Open Development
+
+[Choose a module](GOVERNANCE.md#modules) · [First contributions](CONTRIBUTING.md#first-contributions) · [Developer blog](docs/blog/README.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+
+This work runs alongside the [editor roadmap](ROADMAP.md). A designer with a laptop can help with screen scaling today. A developer can investigate the same problem in WPF. Both can share a single issue and agree on the example that proves the fix.
+
+## Join a test
+
+### Verify temporary Hand with Space in Design and Logic
+
+1. [Run Community](README.md#run-the-editor). In Design on Home, press V for Move and select Mute.
+2. Hold Space. Drag across Mute with the left mouse button. Release the mouse, then Space.
+3. Check that the canvas panned, Mute stayed selected and the toolbar returned to Move. Click the Volume slider on the canvas. Volume should now be selected.
+4. Switch to Logic, select Mute again and repeat steps 2 and 3. Report the outcome for each mode separately.
+
+Look for an [existing report](https://github.com/Elguajo/Extron-GUI-Studio/issues). Include the build commit, Windows scaling, input device and selection after each step. If behavior differs at 100% and 150%, attach two cropped screenshots at the same window size. Remove identifying details. A successful check on a new configuration is useful too.
+
+## How work moves
+
+Use one issue for the reproducible example. A reviewer identifies the module and stage. Link the PR, attach test evidence, then record user-visible changes in [Unreleased](RELEASE_NOTES.md). Keep milestone decisions in the [engineering roadmap](docs/DEVELOPMENT_ROADMAP.ru.md). See [review responsibilities](GOVERNANCE.md#modules).
+
+## Channels and rollout
+
+| Channel | Status on 19 December 2026 | What belongs there |
+| --- | --- | --- |
+| [GitHub Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) | Enabled | Bugs, test results and proposals. [Forms](.github/ISSUE_TEMPLATE/) are ready in this checkout. |
+| GitHub Projects | Feature enabled, Studio board proposed | Track existing issues by status, module and milestone. |
+| GitHub Discussions | Disabled | Future design conversations and questions. Use Issues for now. |
+| [GitHub Actions](.github/workflows/community.yml) | Workflow prepared locally | Run checks on pull requests and keep short-lived Community builds from main. |
+| [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases) | No Studio release yet | Versioned builds, release notes, known limits and contributor credits. |
+| [GitHub Pages + Astro](https://elguajo.github.io/Extron-GUI-Studio/) | First website | Render the roadmap, notes and articles directly from the repository. |
+| Discord | Proposed | Live help and office hours. Record decisions on GitHub. |
+| YouTube | Proposed | Short demos with the exact build, sample and steps in the description. |
+
+## First board
+
+After the repository changes land, verify a Community build from main. Then pilot a board with **Proposed → Ready → In progress → In review → Verified**. Use the existing issue as the card and link evidence before moving it to Verified.
+
+Start with three [existing checks](ROADMAP.md#where-help-matters-now) — Hand and Space, inspector scaling, and Home A/B acceptance. Mark the first two as accessible without equipment. The third needs the full kit and GUI Designer. Review whether a newcomer can pick up one check and submit a useful report before adding more channels.
+
+## Local drafting with Ollama
+
+The optional [studio-community skill](.agents/skills/studio-community/SKILL.md) lets a Codex reviewer delegate a draft to a local model. It runs on demand. It has no publishing step or recurring schedule.
+
+With Python 3.10+, a local Ollama server on 127.0.0.1 port 11434 and an installed Qwen3 8B model, run from the repository root.
+
+```powershell
+ollama list
+python tools/community.py issue --plan
+python tools/community.py issue --brief "Write a first issue for testing Space and Hand on Home."
+```
+
+If a running desktop server still points to a previous model folder, start a separate server in PowerShell. This example reads your Windows user setting and leaves the desktop server alone.
+
+```powershell
+$env:OLLAMA_MODELS = [Environment]::GetEnvironmentVariable('OLLAMA_MODELS', 'User')
+$env:OLLAMA_NO_CLOUD = '1'
+$env:OLLAMA_HOST = '127.0.0.1:11435'
+ollama serve
+```
+
+In a second terminal run `python tools/community.py issue --port 11435`. Stop the separate server with Ctrl+C after use.
+
+Choose `issue`, `release`, `roadmap`, `blog` or `weekly`. The [helper](tools/community.py) sends only the brief, task instructions and the listed documents to the local API. Weekly also includes the last seven days of non-merge commit subjects. Check them before use. To disable Ollama cloud features, set `OLLAMA_NO_CLOUD=1` in the server environment before starting it. [Ollama configuration](https://docs.ollama.com/faq)
+
+The model receives no shell, file or GitHub tools. Its text goes to standard output. The reviewer verifies the draft against tests, the working tree and GitHub before applying it. Passing a draft into a hosted Codex session shares that text with the session. Keep customer information out of briefs and sources. Run `python tools/test_community.py` for offline checks.

@@ -1,25 +1,36 @@
 # Extron GUI Studio
 
-[English](README.md)
+[Сайт проекта](https://elguajo.github.io/Extron-GUI-Studio/) · [Визуальная страница 0.3](https://elguajo.github.io/Extron-GUI-Studio/releases/0.3/)
 
-Extron GUI Studio — настольный редактор интерфейсов панелей Extron TouchLink Pro для Windows. Для разработки выбраны C#, .NET 10, WPF и SkiaSharp. Цель — дать дизайнерам и AV-интеграторам возможность собрать интерфейс на холсте и получить редактируемый проект GDL для Extron GUI Designer.
+[English](README.md) · [Дорожная карта](ROADMAP.md) · [Что нового](RELEASE_NOTES.md) · [Блог разработки](docs/blog/README.md) · [Сообщество](COMMUNITY.md) · [Как помочь](CONTRIBUTING.md) · [Задачи](https://github.com/Elguajo/Extron-GUI-Studio/issues)
 
-## Состояние проекта
+Независимый редактор интерфейсов Extron TouchLink Pro для дизайнеров и AV-интеграторов. В **Design** можно изучить макет, в **Logic** — связи кнопок, в **Try** — проверить переходы без оборудования.
 
-[Окно экспорта WPF для Windows x64](desktop/README.ru.md) · Сборка, зависимости и проверка Home A/B.
+![Экран Home в Design со слоями и свойствами выбранной кнопки Mute](docs/screenshots/studio-design.png)
 
-Перед разработкой сверяйтесь с [порядком работ и критериями приёмки](docs/DEVELOPMENT_ROADMAP.ru.md). Адаптер воспроизвёл оба GDL Home. После [аудита ядра](docs/POPKA_CORE_AUDIT.ru.md) на этапе 02 проектируем документ Extron. Ручная проверка A/B в GUI Designer остаётся открытой.
+**Предварительная сборка · [Этап 04](docs/DEVELOPMENT_ROADMAP.ru.md#следующие-этапы)**. Правка свойств и создание связей ещё в планах. Экспорт Home для TLP Pro 1025M прошёл автоматическую сверку. Ручная [приёмка в GUI Designer](docs/history/01-001-home-ab.md) остаётся открытой. Пилот на 1035M запланирован.
 
-[Справочник по руководствам Extron](docs/reference/README.ru.md) содержит ссылки на страницы, ограничения профилей и сценарии проверок по этапам.
+## Запуск редактора
 
-В основе репозитория — визуальный редактор PopkaStudio. Сценарий ESP32, платы и прошивки удалены 18.12.2026. Эталон PopkaStudio сохранён в [коммите 6b369e8](https://github.com/Elguajo/Extron-GUI-Studio/tree/6b369e8cd4414bb119d4c65382b450206aab61eb) и запускается из отдельного клона. Для первых проверок экспорта на Windows используем TLP Pro 1025M. Цель пилота на современной панели — TLP Pro 1035M. У обеих панелей разрешение 1280 × 800.
+Сайт описывает разрабатываемый снимок 0.3. Обновлённый исходный код редактора и сборка Community ожидают публикации. Проверяйте [доступность загрузок](https://elguajo.github.io/Extron-GUI-Studio/download/) перед запуском команд.
 
-1. Проверить нативный экспорт GDL на небольшом экране с надписью, фигурой, кнопкой Mute в трёх состояниях и ползунком громкости.
-2. Реализовать холст, панель свойств и предпросмотр в WPF на основе модели Extron. Сохранять идентификаторы контролов при визуальных правках и повторном экспорте.
-3. Достичь полного паритета с GUI Designer по применимым функциям каждого заявленного профиля. Проверить нативные контролы, страницы, ресурсы и редактирование существующих GDL.
-4. После приёмки паритета добавить функции Global Configurator и проверить команды и обратную связь.
+После успешного запуска [Community в GitHub Actions](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml) на ветке `main` тестовая сборка доступна семь дней. Войдите в GitHub, скачайте архив из раздела Artifacts, распакуйте его целиком и запустите `Extron.Studio.exe`. Требуется .NET 10 Desktop Runtime x64.
 
-[План адаптации](docs/EXTRON_ADAPTATION_PLAN.md) · [Оценка реализуемости и сроки](docs/EXTRON_FEASIBILITY_AND_ROADMAP.ru.md) · [Extron GUI Designer](https://www.extron.com/product/software/guidesigner)
+Для сборки из исходников на Windows x64 нужны Git и .NET 10 SDK x64. В PowerShell выполните следующие команды.
+
+```powershell
+git clone https://github.com/Elguajo/Extron-GUI-Studio.git
+cd Extron-GUI-Studio
+dotnet run --project desktop/Windows -c Community
+```
+
+Выберите Mute на Home. Перейдите в Logic и найдите Control ID 8101. Запустите Try и нажмите Esc. Откроется Logic с той же выбранной кнопкой.
+
+Через Ctrl+O откройте [Audio.studio.json](desktop/Samples/Audio.studio.json). В Try нажмите «Аудио», затем «Громкость». Всплывающее окно закроется при отпускании кнопки «Закрыть».
+
+В Community экспорт отключён. Для [полной сборки и сверки A/B](desktop/README.ru.md#сборка-и-проверка) нужен отдельный ExporterKit.
+
+[Текущая задача](docs/CURRENT.md) · [Порядок разработки и приёмка](docs/DEVELOPMENT_ROADMAP.ru.md) · [Справочник Extron](docs/reference/README.ru.md) · [Направления работы](GOVERNANCE.md#modules)
 
 ## Структура репозитория
 

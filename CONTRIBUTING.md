@@ -1,10 +1,59 @@
 # Contributing to Extron GUI Studio
 
-Start with the [development roadmap](docs/DEVELOPMENT_ROADMAP.ru.md) for the current stage and acceptance criteria. Link the relevant stage in the task and pull request, and record both completed and outstanding checks. See the [adaptation plan](docs/EXTRON_ADAPTATION_PLAN.md) for implementation details.
-Use the [feasibility assessment and roadmap](docs/EXTRON_FEASIBILITY_AND_ROADMAP.ru.md) when discussing project priorities, compatibility risks, or timelines.
+[Roadmap](ROADMAP.md) · [Release notes](RELEASE_NOTES.md) · [Modules and decisions](GOVERNANCE.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
-- **Issues** can describe a feature or a problem in [Extron GUI Studio Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues). For a problem, include the steps, expected behavior, and actual result. A screenshot or a minimal example helps identify the affected control.
-- **Pull requests** should explain the behavior change and how it was verified. For editor changes, include the Windows and .NET versions, along with the workflows you exercised. For export changes, include the panel profile, exporter version, and the results you observed in the independent verifier, GUI Designer, Global Configurator, or on a physical panel.
-- **Upstream reports** about the original ESP32 boards, watch apps, and firmware belong in [PopkaStudio Issues](https://github.com/PopaSpinka/PopkaStudio/issues).
+A five-minute test on your Windows machine can help us catch problems before a release. English and Russian reports are welcome. Use the included samples and keep customer data, credentials, licensed files and vendor binaries out of public reports.
 
-Contributions use the project's [MIT license](LICENSE). See the [upstream attribution](docs/UPSTREAM_ATTRIBUTION.md) when adapting inherited code or assets.
+## First contributions
+
+Search [existing issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) first. Add your evidence there or [open a report](https://github.com/Elguajo/Extron-GUI-Studio/issues/new/choose). These are suggested starting points. Check the latest issue activity before taking one on.
+
+| Choose a task | What to do | Useful result |
+| --- | --- | --- |
+| Test navigation · 04 | Select Mute. Hold Space, drag across it, release Space and click Volume. Repeat in Logic. | Report whether panning preserved Mute and the final click selected Volume. Include scaling and input device. |
+| Review translation · 04 | Switch between English and Russian with Ctrl+, at 150% Windows scaling. Inspect Mute and the screen with nothing selected. | A cropped screenshot of any clipped label, the current text and a shorter translation. See [Loc.cs](desktop/Windows/Loc.cs). |
+| Write a regression test · 04 | In [EditorTests](desktop/Tests/EditorTests.cs), cover returning from Try with Hand active and a popup open on Audio. | Show that the popup closes, the tool and selection return and the saved document is unchanged. |
+| Verify Home A/B · 01 | With authorized access to the full kit and GUI Designer, check the [acceptance list](docs/DEVELOPMENT_ROADMAP.ru.md#критерии-приёмки). | Record versions, profile, native object editing, IDs after reopening, Verify and Save and Build results for A and B separately. |
+
+## Build and test
+
+Use Windows x64, Git and .NET 10 SDK x64. Run from the checkout root in PowerShell. The JS reference tests also need Node.js (CI uses 24). No external exporter, account or hardware is needed for Community.
+
+```powershell
+dotnet run --project desktop/Windows -c Community
+```
+
+Close the editor after the [Home walkthrough](README.md#run-the-editor). Run the checks relevant to your change.
+
+```powershell
+dotnet run --project desktop/Tests -c Community
+dotnet test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release
+node --test studio/extron/tests/model.test.mjs
+dotnet build desktop/Mcp -c Release
+dotnet publish desktop/Windows -c Community -o build/Community
+```
+
+The desktop runner is an executable. Expect PASS lines, an explicit export exclusion and exit code 0. The GDL library tests use a separate test runner. Launch the published editor with `.\build\Community\Extron.Studio.exe`. To diagnose display issues, set `$env:EXTRON_STUDIO_CANVAS = 'cpu'` in a fresh PowerShell window and compare the same sample.
+
+### Full export checks
+
+Release and Debug require a separately obtained [figma-extron-exporter](https://github.com/Elguajo/figma-extron-exporter) 0.8.8 kit. Set `ExporterKit` to the CLI folder containing `Extron.Adapter.dll` and the host, licenses and compatibility directories. For A/B use a prepared donor registry. The example assumes the sibling checkout layout specified in [desktop build notes](desktop/README.ru.md#сборка-и-проверка).
+
+```powershell
+$env:ExporterKit = (Resolve-Path ../figma-extron-exporter/output/releases/0.8.8/smoke-kit/cli).Path
+dotnet publish desktop/Windows -c Release -o build/Studio
+node studio/extron/prepare.mjs studio/extron/home.json | Set-Content build/Home-reference.json -Encoding utf8
+dotnet run -c Release --project desktop/Tests -- ../figma-extron-exporter/samples/donors.json build/Home-reference.json
+```
+
+Without arguments the Release runner skips donor generation and the JS comparison. Report GUI Designer and physical panel checks separately. Never commit donor files or the kit.
+
+## From proposal to pull request
+
+1. For a new interaction or format change, describe a concrete input and expected outcome in an issue first. Include the [stage](ROADMAP.md) and any compatibility constraints. Small fixes can go straight to a pull request.
+2. Fork the repository, branch from `main` and make one focused change. Keep existing IDs and document behavior stable. Add a regression test for a bug when possible.
+3. Share the sample, steps, OS and relevant versions, observed results and outstanding checks. For UI changes add a screenshot or short clip. A maintainer can run the full export checks if you lack the kit.
+4. For user-visible changes add a short entry to [Unreleased](RELEASE_NOTES.md) with a reproducible example and a link to the issue, PR or source. Update the [roadmap](ROADMAP.md) when acceptance evidence changes.
+5. Open a pull request against `main`. Link the issue and respond to review in the same thread.
+
+Contributions use the [MIT license](LICENSE). Preserve [upstream notices](docs/UPSTREAM_ATTRIBUTION.md). Report issues with the original ESP32, watch apps or firmware to [PopkaStudio](https://github.com/PopaSpinka/PopkaStudio/issues).

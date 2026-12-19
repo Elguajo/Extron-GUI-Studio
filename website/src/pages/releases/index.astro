@@ -1,0 +1,22 @@
+---
+import Site from '../../layouts/Site.astro';
+import { url, repo } from '../../lib/content.mjs';
+---
+<Site title="Release notes" active="releases/">
+  <section class="shell section">
+    <div class="label">Development releases</div>
+    <h1>What's new</h1>
+    <a class="preview" href={url('releases/0.3/')}>
+      <img src={url('media/studio-design.png')} alt="Visual Editor 0.3 preview" />
+      <div><p class="label">0.3 · Unreleased preview</p><h2>The Visual Editor</h2><p>A faster canvas, Logic and Try, and an interactive inspector comparison.</p><strong>Explore the preview ↗</strong></div>
+    </a>
+    <p class="links"><a href={url('releases/notes/')}>Full written release notes</a> · <a href={repo + '/releases'}>GitHub releases</a></p>
+  </section>
+</Site>
+<style>
+  .preview{display:grid;grid-template-columns:1.45fr 1fr;gap:2rem;align-items:center;padding:1.5rem;background:var(--panel);border:1px solid var(--line);border-radius:1rem;text-decoration:none;color:var(--text)}
+  .preview img{width:100%;border-radius:.5rem}
+  .preview strong{color:var(--blue)}
+  .links{margin-top:2rem}
+  @media(max-width:740px){.preview{grid-template-columns:1fr;padding:1rem}}
+</style>

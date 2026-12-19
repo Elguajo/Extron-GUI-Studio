@@ -1,0 +1,16 @@
+# Project website
+
+The Astro project builds a static site for GitHub Pages at https://elguajo.github.io/Extron-GUI-Studio/.
+
+From the repository root, with a Node.js version supported by the pinned Astro package:
+
+```bash
+npm ci --prefix website
+npm run dev --prefix website
+npm run build --prefix website
+npm run preview --prefix website
+```
+
+Open the base path `/Extron-GUI-Studio/` on the local server. The Markdown pages use the repository's published roadmap, release notes, blog and community documents. The 0.3 preview reads its HTML from `docs/releases/0.3/index.html`. The media step copies the five existing release images and video assets and the original stylesheet.
+
+The Website workflow builds on changes to these inputs on main and deploys only `website/dist`. Files outside the generated site stay in the repository. GitHub Pages must use GitHub Actions as its publishing source.

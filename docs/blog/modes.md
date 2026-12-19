@@ -1,0 +1,31 @@
+# Design, Logic and Try
+
+[Developer blog](README.md) · December 2026 · UI & UX
+
+Select Mute on Home. In Design the inspector shows three visual states. Switch to Logic and the same button has a Control ID, a JSON record and no actions. That last detail matters. A button can look finished before it has anything to do.
+
+The Home sample tests layout and export. For behavior, open [Audio.studio.json](../../desktop/Samples/Audio.studio.json) in the [Community editor](../../README.md#run-the-editor). The button labels are Russian even with the English interface. They belong to the project.
+
+![The Home button in Logic targets Audio, which opens the Volume popup](../screenshots/studio-logic.png)
+
+## A small experiment with a mouse
+
+Select **Аудио** on Home, switch to Logic and start Try. Follow these steps slowly. The instant you release the mouse is part of the test.
+
+| Gesture | Expected result |
+| --- | --- |
+| Press Аудио | The active page changes to Audio. |
+| Press Громкость | Volume opens over Audio. |
+| Press and hold Закрыть | The popup remains visible. |
+| Release Закрыть | Volume closes. Audio stays visible. |
+| Press Esc | Logic returns with the original button selected. |
+
+Repeat from Design. Escape should now return to Design. Try needs a temporary active page, popup and pressed state of its own. Otherwise visiting Audio during the preview could quietly change the author’s working context.
+
+## What the test protects
+
+[EditorSession](../../desktop/Core/EditorSession.cs) connects the editor to the [behavior graph](../../desktop/Core/BehaviorGraph.cs). The [editor tests](../../desktop/Tests/EditorTests.cs) check the popup before and after release and compare the serialized document with its original contents. A screenshot of the final frame would miss a popup that closed too early.
+
+The next [stage 04 interaction](../../ROADMAP.md) is to draw a new link and change its event in Logic. The existing sample gives us a way to check the result before that editing tool is ready.
+
+[Next: what counts as a native export](gdl.md)

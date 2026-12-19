@@ -1,23 +1,38 @@
 # Extron GUI Studio
 
-[Русская версия](README.ru.md)
+[Project website](https://elguajo.github.io/Extron-GUI-Studio/) · [Visual Editor 0.3 preview](https://elguajo.github.io/Extron-GUI-Studio/releases/0.3/)
 
-Extron GUI Studio is a planned WPF desktop editor for Windows for designing Extron TouchLink Pro interfaces. The goal is to give AV designers and integrators a direct path from a visual layout to an editable GDL project for Extron GUI Designer.
+[Roadmap](ROADMAP.md) · [Release notes](RELEASE_NOTES.md) · [Developer blog](docs/blog/README.md) · [Community](COMMUNITY.md) · [Get involved](CONTRIBUTING.md) · [Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) · [Русский](README.ru.md)
 
-## Project status
+An independent Windows editor for AV designers and integrators working with Extron TouchLink Pro panels. Explore a layout in **Design**, inspect button actions in **Logic** and run the interaction in **Try** without connecting hardware.
 
-[WPF export window for Windows x64](desktop/README.ru.md) · Build and verification notes in Russian.
+![Design mode showing Home, layers and the inspector for Mute](docs/screenshots/studio-design.png)
 
-Before development, check the [roadmap and acceptance criteria](docs/DEVELOPMENT_ROADMAP.ru.md). The adapter reproduced both Home GDLs. Stage 02 focuses on the Extron document after the [core audit](docs/POPKA_CORE_AUDIT.ru.md). GUI Designer acceptance for A/B remains open.
+**Development preview · Stage 04** — The samples are interactive. Property editing and drawing links are still planned. Our goal is editable GDL projects for [GUI Designer](https://www.extron.com/product/software/guidesigner). Manual acceptance of Home exports is open.
 
-The repository starts from the PopkaStudio visual editor. The ESP32 workflow, boards and firmware were removed on 18.12.2026; the PopkaStudio reference is kept at [commit 6b369e8](https://github.com/Elguajo/Extron-GUI-Studio/tree/6b369e8cd4414bb119d4c65382b450206aab61eb) and runs from a separate clone. The TLP Pro 1025M is the initial profile for the Windows export check. The TLP Pro 1035M is the target for the first pilot on current hardware. Both panels have a resolution of 1280 × 800.
+## Run the editor
 
-1. Prove native GDL export with a small layout containing a label, a shape, a Mute button with three states, and a volume slider.
-2. Adapt the canvas, inspector, and preview in WPF to the Extron project model. Preserve control IDs across visual edits and export.
-3. Reach full GUI Designer parity for every supported panel profile. Verify native controls, pages, resources, and editing existing GDL files.
-4. After accepting GUI Designer parity, add Global Configurator features and verify actions and feedback.
+The website describes a development snapshot whose updated editor source and Community binaries are awaiting publication. See [download availability](https://elguajo.github.io/Extron-GUI-Studio/download/) before following the build instructions.
 
-[Adaptation plan](docs/EXTRON_ADAPTATION_PLAN.md) · [Feasibility assessment and roadmap (Russian)](docs/EXTRON_FEASIBILITY_AND_ROADMAP.ru.md) · [Extron GUI Designer](https://www.extron.com/product/software/guidesigner)
+**Preview builds** · Once a [Community workflow](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml) run on `main` succeeds, signed-in users can download its Windows artifact for seven days. Extract the entire archive and run `Extron.Studio.exe` with .NET 10 Desktop Runtime x64 installed. These builds are for testing.
+
+On Windows x64 with Git and the **.NET 10 SDK x64**, run these commands in PowerShell.
+
+```powershell
+git clone https://github.com/Elguajo/Extron-GUI-Studio.git
+cd Extron-GUI-Studio
+dotnet run --project desktop/Windows -c Community
+```
+
+Select **Mute** on Home. Switch to **Logic** and look for Control ID **8101**. Start **Try**, then press **Esc**. You should return to Logic with Mute still selected.
+
+For a second demo, open [Audio.studio.json](desktop/Samples/Audio.studio.json) with **Ctrl+O** and [try the popup sequence](RELEASE_NOTES.md#follow-a-link-without-connecting-equipment).
+
+Community includes the editor and samples. Export is disabled in this configuration. See [Build and test](CONTRIBUTING.md#build-and-test) for the external kit and A/B verification.
+
+## Help with the next milestone
+
+[Try a first task](CONTRIBUTING.md#first-contributions), [find a module](GOVERNANCE.md#modules) or review the [engineering criteria (RU)](docs/DEVELOPMENT_ROADMAP.ru.md). The TLP Pro 1025M is our initial reference profile. The 1035M is a planned hardware pilot.
 
 ## Source layout
 

@@ -1,0 +1,28 @@
+name: Share test results
+description: Report a successful check, discrepancy or untested case.
+title: "[Test] "
+body:
+  - type: markdown
+    attributes:
+      value: Search existing issues first. Use sanitized samples. Omit customer data, credentials, donor files and vendor binaries.
+  - type: textarea
+    id: verification-1
+    attributes:
+      label: Test environment
+      description: Commit, configuration, Windows scaling, sample and relevant panel or GUI Designer versions.
+    validations:
+      required: true
+  - type: textarea
+    id: verification-2
+    attributes:
+      label: Procedure
+      description: Identify the roadmap check and reproducible steps. For export, distinguish A from B.
+    validations:
+      required: true
+  - type: textarea
+    id: verification-3
+    attributes:
+      label: Evidence
+      description: Record pass, fail or untested per step. Separate simulation, GUI Designer and physical hardware.
+    validations:
+      required: true

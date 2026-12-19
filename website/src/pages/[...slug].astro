@@ -1,0 +1,19 @@
+---
+import Site from '../layouts/Site.astro';
+import { article, pages, url } from '../lib/content.mjs';
+export function getStaticPaths() {
+  return Object.entries(pages).map(([source, path]) => ({
+    params: { slug: path.replace(/\/$/, '') },
+    props: { source, path },
+  }));
+}
+const { source, path } = Astro.props;
+const document = article(source);
+---
+<Site title={document.title} active={path.startsWith('blog/') ? 'blog/' : path}>
+  <article class="shell article">
+    <h1>{document.title}</h1>
+    {['CONTRIBUTING.md', 'COMMUNITY.md', 'RELEASE_NOTES.md'].includes(source) && <p class="notice">The documentation describes the in-development 0.3 snapshot. Check <a href={url('download/')}>download availability</a> before following build or test instructions.</p>}
+    <Fragment set:html={document.html} />
+  </article>
+</Site>

@@ -1,0 +1,18 @@
+---
+import Site from '../layouts/Site.astro';
+import { url, repo } from '../lib/content.mjs';
+---
+<Site title="Download" active="download/">
+  <section class="shell article">
+    <div class="label">Windows x64</div>
+    <h1>Download</h1>
+    <p class="notice">The Visual Editor 0.3 is a development preview. A versioned Studio installer and Community artifact for this snapshot are pending publication.</p>
+    <h2>Follow development</h2>
+    <p>See the changes in the interactive preview or follow the source repository. The Community configuration is intended to run without a panel, GUI Designer or external exporter. Export requires the separate full build.</p>
+    <a class="button" href={url('releases/0.3/')}>Explore the preview</a>
+    <p style="margin-top:1.5rem"><a href={repo}>Source repository ↗</a> · <a href={repo + '/releases'}>Published releases ↗</a></p>
+    <h2>Requirements</h2>
+    <ul><li>Windows x64 and .NET 10 Desktop Runtime for the Community executable.</li><li>Git and .NET 10 SDK for building from source.</li></ul>
+    <p>See the <a href={url('contribute/')} >contribution guide</a> for the development build procedure. Check the release status before running the commands.</p>
+  </section>
+</Site>

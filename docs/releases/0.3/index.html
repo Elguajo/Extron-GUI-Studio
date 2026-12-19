@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Visual Editor · Extron GUI Studio 0.3 preview</title>
+<link rel="stylesheet" href="release.css">
+<header><nav>
+  <a class="brand" href="../../../README.md"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 9 16 2 30 9 16 16Z" fill="#8bbaff"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7" fill="none" stroke="#4c8dff" stroke-width="3"/></svg>Extron GUI Studio</a>
+  <a href="#canvas">Canvas</a><a href="#logic">Logic</a><a href="#inspector">Inspector</a>
+  <a class="road" href="../../../ROADMAP.md">Roadmap ↗</a>
+</nav></header>
+<main>
+<section class="hero">
+  <div class="intro">
+    <div class="label">Extron GUI Studio 0.3 &nbsp; / &nbsp; Unreleased preview</div>
+    <h1>The Visual Editor</h1>
+    <p>Inspect a touchpanel, follow its connections and try the controls on one canvas.</p>
+    <a class="button" href="../../../README.md#run-the-editor">Build for Windows x64 ↗</a>
+    <a class="jump" href="#canvas">Explore the changes ↓</a>
+  </div>
+  <a class="shot" href="../../screenshots/studio-design.png"><img src="../../screenshots/studio-design.png" width="1426" height="863" alt="The Studio window in Design, with Mute selected on Home. Open the full screenshot."></a>
+</section>
+
+<section class="wrap" id="canvas">
+  <div class="label">Rendering</div>
+  <h2>A faster canvas</h2>
+  <div class="split">
+    <p>During a pan, the grid and panel shadows used to be redrawn every frame. Caching them brought the Audio sample up to the display’s refresh rate. GPU rendering then cut the time spent drawing on the UI thread from 2.0 to 0.3 ms.</p>
+    <table><caption>Audio · Radeon 780M · 135% scaling · 60 Hz</caption>
+    <thead><tr><th scope="col">Metric</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+    <tbody><tr><th scope="row">Frame rate</th><td>30 fps</td><td>60 fps</td></tr>
+    <tr><th scope="row">Median frame</th><td>33.4 ms</td><td>16.7 ms</td></tr></tbody></table>
+  </div>
+  <figure>
+    <div class="rates"><span>30 fps</span><span>60 fps</span></div>
+    <video controls muted loop playsinline preload="auto" aria-label="Home panning at 30 frames per second on the left and 60 on the right" src="pan.mp4"></video>
+    <figcaption>Illustration · The current renderer pans across Home at two frame rates. The table reports separate live measurements on Audio. <a href="../../blog/canvas.md">Read the benchmark ↗</a></figcaption>
+  </figure>
+</section>
+
+<section class="band" id="logic"><div class="wrap">
+  <div class="label">Logic + Try</div>
+  <h2>Follow the signal</h2>
+  <p>Open <a href="../../../desktop/Samples/Audio.studio.json">Audio</a> and select the first button. Logic shows where each action goes. Try runs those links without a physical panel. Drawing new links and changing events are still planned.</p>
+  <a class="shot" href="../../screenshots/studio-logic.png"><img src="../../screenshots/studio-logic.png" alt="Logic overview of Home, Audio and the Volume popup"></a>
+  <div class="flow">
+    <div><b>Press Аудио</b><p>Home opens the Audio page.</p></div>
+    <div><b>Press Громкость</b><p>Volume opens over Audio.</p></div>
+    <div><b>Release Закрыть</b><p>The popup stays until you let go.</p></div>
+  </div>
+  <a href="../../blog/modes.md">Repeat the walkthrough ↗</a>
+</div></section>
+
+<section class="wrap compare" id="inspector">
+  <div>
+    <div class="label">Redesigned inspector</div>
+    <h2>One button.<br>Two views.</h2>
+    <p>Switch between Design and Logic. Mute stays selected in both views.</p>
+    <fieldset>
+      <legend>Compare the Mute inspector</legend>
+      <label><input type="radio" name="mode" value="design" checked>Design</label>
+      <label><input type="radio" name="mode" value="logic">Logic</label>
+    </fieldset>
+    <p class="design">Compare the Normal, Feedback and Pressed colors. Mute has its own fill and text color for each state.</p>
+    <p class="logic">Check Object ID 103, Control ID 8101 and the project record. This Home sample has no action assigned to Mute.</p>
+  </div>
+  <div class="panel">
+    <img class="design" src="design.png" alt="Design inspector for Mute showing position, layout, states and typography">
+    <img class="logic" src="logic.png" alt="Logic inspector for Mute showing behavior, IDs, bounds, colors and the start of its JSON record">
+  </div>
+</section>
+
+<section class="wrap more">
+  <h2>Also in this preview</h2>
+  <details open><summary>Navigation and keyboard shortcuts</summary><p><kbd>V</kbd> selects. <kbd>H</kbd> pans. Hold <kbd>Space</kbd> for a temporary hand. Press <kbd>Esc</kbd> in Try to return to your previous mode. Open settings with <kbd>Ctrl</kbd> + <kbd>,</kbd> to change language or grid visibility.</p></details>
+  <details><summary>Interface fixes</summary><p>Switching to Logic by keyboard or screen reader now updates the canvas. Layer rows announce their names. The window fits the available desktop so its title bar stays within reach at higher scaling.</p></details>
+  <details><summary>Compatibility and known limitations</summary><p>Community requires Windows x64 and .NET 10 Desktop Runtime. Export needs the separate full build. Both Home references match their expected hashes. Native editing, Verify and Save and Build still need confirmation in GUI Designer.</p><p>The inspector displays properties. Editing them and creating controls remain on the <a href="../../../ROADMAP.md">roadmap</a>. Interactive multi-page export is blocked to protect project data.</p></details>
+  <details><summary>For developers</summary><p>Explore the <a href="../../blog/agents.md">MCP command server</a>, <a href="../../blog/gdl.md">native export checks</a> and <a href="../../../CONTRIBUTING.md#build-and-test">Community test suite</a>.</p></details>
+</section>
+<section class="credits"><div class="wrap">
+  <div class="label">Credits so far</div>
+  <h2>Contributors</h2>
+  <p><a href="https://github.com/Elguajo">Elguajo</a> develops Extron GUI Studio. The editor builds on the work of <a href="../../UPSTREAM_ATTRIBUTION.md">PopaSpinka and the PopkaStudio contributors</a>.</p>
+  <a class="button" href="../../../CONTRIBUTING.md#first-contributions">Help test the preview ↗</a>
+  <a class="jump" href="../../../RELEASE_NOTES.md">Full release notes ↗</a>
+</div></section>
+</main>
+</html>

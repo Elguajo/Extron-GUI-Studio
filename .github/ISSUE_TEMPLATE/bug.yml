@@ -1,0 +1,35 @@
+name: Report a bug
+description: Describe a reproducible problem in Studio.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Search existing issues first. Use sanitized samples. Omit customer data, credentials, donor files and vendor binaries.
+  - type: textarea
+    id: bug-1
+    attributes:
+      label: Environment
+      description: Commit or version, Community or Release, Windows version, display scaling and panel profile if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: bug-2
+    attributes:
+      label: Steps to reproduce
+      description: Start from Home or Audio when possible. Include the selected layer and mode.
+    validations:
+      required: true
+  - type: textarea
+    id: bug-3
+    attributes:
+      label: Expected behavior
+      description: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: bug-4
+    attributes:
+      label: Observed behavior
+      description: What happened instead? Include any error text.
+    validations:
+      required: true

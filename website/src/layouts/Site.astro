@@ -1,0 +1,76 @@
+---
+import { url, repo } from '../lib/content.mjs';
+const { title, description = 'An independent Windows touchpanel editor in development.', active = '' } = Astro.props;
+const navigation = [['Roadmap', 'roadmap/'], ['Release notes', 'releases/'], ['Developer blog', 'blog/'], ['Community', 'community/'], ['Download', 'download/']];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} | Extron GUI Studio</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="shell" aria-label="Main navigation">
+        <a class="brand" href={url()}><span class="brand-mark" aria-hidden="true">▰</span>Extron GUI Studio</a>
+        <div class="nav-links">
+          {navigation.map(([label, path]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}>{label}</a>)}
+          <a href={repo} class="github">GitHub ↗</a>
+        </div>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer class="shell footer">
+      <div><strong>Extron GUI Studio</strong><p>Independent open-source project under the MIT license. Unaffiliated with Extron.</p></div>
+      <div><a href={repo + '/blob/main/LICENSE'}>License</a><a href={url('governance/')}>Governance</a><a href={url('conduct/')}>Code of conduct</a></div>
+    </footer>
+  </body>
+</html>
+<style is:global>
+  :root{color-scheme:dark;--bg:#101217;--panel:#1b2538;--blue:#94c0ff;--text:#f4f7ff;--muted:#b7c3d7;--line:#30394a}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
+  a{color:var(--blue);text-underline-offset:4px}
+  a:hover{color:white}
+  a:focus-visible,button:focus-visible{outline:2px solid #ffd388;outline-offset:5px}
+  p{color:var(--muted);margin:0 0 1.25rem}
+  h1,h2,h3{line-height:1.12;letter-spacing:-.04em;margin:0 0 1rem;text-wrap:balance}
+  h1{font-size:clamp(2.6rem,6vw,5.75rem);font-weight:750}
+  h2{font-size:clamp(2rem,3.7vw,3.5rem);font-weight:700}
+  h3{font-size:1.45rem}
+  .shell{width:min(1200px,92%);margin-inline:auto}
+  .site-header{background:#11151d;border-bottom:1px solid var(--line)}
+  nav{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:80px}
+  .brand{font-weight:750;font-size:1.12rem;white-space:nowrap;display:flex;align-items:center;gap:.65rem;color:var(--text);text-decoration:none}
+  .brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#2b65da;color:#eaf2ff}
+  .nav-links{display:flex;flex-wrap:wrap;gap:clamp(.7rem,1.8vw,1.65rem)}
+  .nav-links a{font-size:.9rem;text-decoration:none;color:var(--muted)}
+  .nav-links [aria-current],.nav-links a:hover{color:white}
+  .github{font-weight:700}
+  .label{color:var(--blue);font:700 .78rem/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem}
+  .button{display:inline-block;background:var(--text);color:#142342;font-weight:700;text-decoration:none;padding:.85rem 1.25rem;border-radius:.55rem}
+  .button:hover{background:var(--blue);color:#142342}
+  .secondary{display:inline-block;padding:.85rem 1rem;font-weight:600}
+  .section{padding:clamp(3rem,7vw,6rem) 0}
+  .footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:2rem;padding:2.5rem 0;font-size:.9rem}
+  .footer p{margin:.4rem 0 0;max-width:46ch}
+  .footer>div:last-child{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
+  .article{max-width:950px;padding-block:clamp(3rem,7vw,5rem)}
+  .article h1{font-size:clamp(2.5rem,5vw,4.5rem);margin-bottom:2rem}
+  .article h2{font-size:clamp(1.75rem,3vw,2.65rem);margin-top:2.5rem}
+  .article h3{margin-top:1.8rem}
+  .article img{display:block;max-width:100%;height:auto;border-radius:.65rem}
+  .article li{margin-bottom:.6rem;color:var(--muted)}
+  .article table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:.94rem}
+  .article th,.article td{border-bottom:1px solid var(--line);padding:1rem;text-align:left;min-width:115px;vertical-align:top}
+  .article th{background:var(--panel)}
+  .article pre{overflow:auto;background:#1b2332;padding:1.25rem;border:1px solid var(--line);border-radius:.5rem}
+  .article code{color:#cce0ff;overflow-wrap:anywhere}
+  .article pre code{overflow-wrap:normal}
+  .notice{border-left:3px solid #e2b56b;padding:.7rem 1rem;margin-bottom:1.7rem;background:#262332;color:#e8d7ba}
+  @media(max-width:850px){nav{align-items:flex-start;flex-direction:column;padding:1rem 0;gap:.7rem}.nav-links{gap:.6rem 1.05rem}.footer{flex-direction:column}}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>

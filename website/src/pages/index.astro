@@ -1,0 +1,57 @@
+---
+import Site from '../layouts/Site.astro';
+import { url } from '../lib/content.mjs';
+---
+<Site title="Open-source touchpanel editor">
+  <section class="hero">
+    <div class="shell hero-copy">
+      <p class="label">Windows · Open source · Development preview</p>
+      <h1>Design an interface.<br /><span>Follow its logic.</span></h1>
+      <p>Explore a room controller on the canvas and follow its interactions across screens. Inspect controls in Design and Logic, then test interactions in Try without connecting equipment.</p>
+      <a class="button" href={url('releases/0.3/')}>Explore the 0.3 preview ↗</a>
+      <a class="secondary" href={url('download/')}>Download & build</a>
+    </div>
+    <div class="shell hero-image">
+      <img src={url('media/studio-design.png')} width="1426" height="863" alt="Studio Design window with Mute selected, layers, canvas and property inspector" />
+      <p>Home sample · Visual Editor 0.3 development snapshot</p>
+    </div>
+  </section>
+  <section class="shell section">
+    <div class="label">The editor</div>
+    <h2>One canvas, three ways to work.</h2>
+    <div class="features">
+      <div><h3>Design</h3><p>Inspect control positions, visual states and type settings.</p></div>
+      <div><h3>Logic</h3><p>Follow existing links and inspect behavior, Object IDs and JSON.</p></div>
+      <div><h3>Try</h3><p>Run interactions without changing the project document.</p></div>
+    </div>
+    <p>Creating controls, property editing and drawing new links are planned. <a href={url('roadmap/')}>See the development roadmap.</a></p>
+  </section>
+  <section class="feature-section">
+    <div class="shell section feature-grid">
+      <img src={url('media/studio-logic.png')} width="1426" height="863" alt="Logic view with links between Home, Audio and Volume" loading="lazy" />
+      <div><p class="label">What's new · 0.3 preview</p><h2>The Visual Editor</h2><p>Explore the faster canvas, inspect an existing connection and compare Design with Logic. This preview includes measured performance and known limitations.</p><a class="button" href={url('releases/0.3/')}>Read the release preview</a></div>
+    </div>
+  </section>
+  <section class="shell section">
+    <div class="label">Open development</div>
+    <h2>Build it together.</h2>
+    <div class="features">
+      <div><h3>Roadmap</h3><p>Follow the milestones leading to GUI Designer compatibility.</p><a href={url('roadmap/')}>Explore the roadmap ↗</a></div>
+      <div><h3>Developer blog</h3><p>Read about the canvas, GDL and the command server.</p><a href={url('blog/')}>Read the articles ↗</a></div>
+      <div><h3>Community</h3><p>Choose a module, reproduce a check and share your findings.</p><a href={url('community/')}>Get involved ↗</a></div>
+    </div>
+  </section>
+</Site>
+<style>
+  .hero{background:radial-gradient(ellipse at 70% 40%,#2450a4 0,transparent 60%),radial-gradient(#d1e1ff25 1px,transparent 1.5px) 0 0/24px 24px,#131c30;padding-bottom:3rem}
+  .hero-copy{padding:clamp(3rem,7vw,6.5rem) 0 2rem}
+  .hero h1 span{color:#a9cdff}
+  .hero-copy>p:not(.label){font-size:clamp(1.05rem,2vw,1.35rem);max-width:55ch;color:#d5e4fc}
+  .hero-image img,.feature-grid img{width:100%;height:auto;display:block;border:1px solid #6c8ab35c;border-radius:.85rem;box-shadow:0 20px 60px #0005}
+  .hero-image p{font-size:.85rem;margin:.85rem 0 0}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin:2.5rem 0}
+  .features>div{border-top:2px solid #4c8dff;padding-top:1.2rem}
+  .feature-section{background:#192335}
+  .feature-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:3rem;align-items:center}
+  @media(max-width:760px){.features,.feature-grid{grid-template-columns:1fr;gap:1.5rem}}
+</style>

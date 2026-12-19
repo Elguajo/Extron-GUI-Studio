@@ -40,16 +40,10 @@ public partial class EditorWindow : Window
     public EditorWindow(string file)
     {
         InitializeComponent();
-        // One build for everyone (04-013): Export works where ExporterKit is found at run time.
-        if (ExporterKit.Find(out var exportProblem) is null)
-        {
-            ExportButton.IsEnabled = false;
-            ExportButton.Opacity = 0.45;
-            ToolTipService.SetShowOnDisabled(ExportButton, true);
-        }
+        // Export needs no ExporterKit since 05-001: Studio writes the GDL itself; the kit path stays in the
+        // export window for comparison until stage 09.
         Loc.Instance.Language = settings.Language;
-        ShowExportTip(exportProblem);
-        Loc.Instance.PropertyChanged += (_, _) => { ShowExportTip(exportProblem); if (session is not null) Refresh(); };
+        Loc.Instance.PropertyChanged += (_, _) => { if (session is not null) Refresh(); };
         FitToScreen();
         SourceInitialized += (_, _) => DarkCaption();
         Open(file);
@@ -629,14 +623,7 @@ public partial class EditorWindow : Window
         }
     }
 
-    // Without the kit the disabled button says what is missing; with it, what Export does.
-    private void ShowExportTip(string problem) =>
-        ExportButton.ToolTip = problem.Length == 0 ? Loc.T("ExportTip") : Loc.T("ExportKitMissing") + "\n" + problem;
-
-    private void ExportClick(object sender, RoutedEventArgs e)
-    {
-        var window = new ExportWindow { Owner = this };
-        if (path is not null) window.SourcePath.Text = path;
-        window.ShowDialog();
-    }
+    // The session's document, not the file: once the editor gets edit commands, their result is what is exported.
+    private void ExportClick(object sender, RoutedEventArgs e) =>
+        new ExportWindow(session.Document, path) { Owner = this }.ShowDialog();
 }

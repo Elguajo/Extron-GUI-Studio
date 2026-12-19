@@ -99,7 +99,7 @@ Select **Mute** on Home. Switch to **Logic** and find Control ID **8101**. Start
 
 For a second demo, open [Audio.studio.json](desktop/Samples/Audio.studio.json) with **Ctrl+O** and [follow the popup sequence](RELEASE_NOTES.md#follow-a-link-without-connecting-equipment).
 
-There is one build with the editor and samples. **Export** turns on when Studio finds ExporterKit 0.8.8 on your machine; without it the button is disabled and says why. [Build and test](CONTRIBUTING.md#build-and-test) explains the external kit and the A/B export checks.
+There is one build with the editor and samples. **Export** writes a GDL for GUI Designer from the open one-page project on TLP Pro 1025M: shapes, labels, buttons and sliders in any number and order. It needs no GUI Designer or ExporterKit. For anything it cannot carry over yet, it explains why and writes no file. The previous export through ExporterKit 0.8.8 stays in the same window for comparison; [Build and test](CONTRIBUTING.md#build-and-test) explains the external kit and the A/B export checks.
 
 ## Documentation
 

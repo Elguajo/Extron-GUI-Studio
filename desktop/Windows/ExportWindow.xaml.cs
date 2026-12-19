@@ -10,12 +10,97 @@ namespace Extron.Studio.Windows;
 public partial class ExportWindow : Window
 {
     private bool busy;
-    public ExportWindow()
+    private readonly StudioDocument? document;
+    private readonly string fileName;
+
+    public ExportWindow() : this(null, null) { }
+
+    /// <param name="document">The editor's document: the independent export writes it, not the file (05-001).</param>
+    /// <param name="source">Its file, if any: the default file name and the ExporterKit source.</param>
+    public ExportWindow(StudioDocument? document, string? source)
     {
         InitializeComponent();
-        SourcePath.Text = Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json");
+        this.document = document;
+        SourcePath.Text = source ?? Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json");
+        fileName = BaseName(SourcePath.Text);
         RegistryPath.Text = Environment.GetEnvironmentVariable("EXTRON_STUDIO_DONORS") ?? FindLocalRegistry();
-        Status.Text = Loc.T("ExportReady");
+        // The kit path stays for comparison and regressions until stage 09; without the kit it is off and says why.
+        bool kit = ExporterKit.Find(out var problem) is not null;
+        KitSection.IsEnabled = kit;
+        KitNote.Text = kit ? Loc.T("KitNote") : Loc.T("KitMissingNote") + " " + problem;
+        var (ready, summary) = Check(document);
+        NativeGdl.IsEnabled = ready;
+        NativeSummary.Text = summary;
+    }
+
+    // Home.json → Home, Audio.studio.json → Audio
+    private static string BaseName(string source)
+    {
+        var name = Path.GetFileNameWithoutExtension(source);
+        return name.EndsWith(".studio", StringComparison.OrdinalIgnoreCase) ? name[..^7] : name;
+    }
+
+    /// <summary>Whether the independent export can write <paramref name="document"/>, and what to tell the user.</summary>
+    public static (bool Ready, string Text) Check(StudioDocument? document)
+    {
+        if (document is null) return (false, Loc.T("NativeNoDocument"));
+        try
+        {
+            var spec = NativeHomeExport.ToHomeSpec(document);
+            return (true, Loc.Format("NativeReady", spec.Page.Name, spec.Layers.Count));
+        }
+        catch (NativeExportRefusedException refusal) { return (false, Loc.Format("NativeRefused", Explain(refusal))); }
+    }
+
+    /// <summary>The refusal in the interface language; the English message where no text is known.</summary>
+    public static string Explain(NativeExportRefusedException refusal)
+    {
+        string key = "Refuse." + refusal.Reason;
+        if (!Loc.Complete(key)) return refusal.Message;
+        var args = refusal.Args.ToArray<object>();
+        if (refusal.Reason == "Fixed" && Loc.Complete("Prop." + args[1])) args[1] = Loc.T("Prop." + args[1]);
+        return Loc.Format(key, args);
+    }
+
+    /// <summary>Writes the GDL without ExporterKit or any other process; refusals leave no file.</summary>
+    public static string ExportNative(StudioDocument document, string output)
+    {
+        var result = NativeHomeExport.ExportGdl(document, output);
+        return Loc.Format("NativeSaved", result.Controls, result.Path, result.ProjectId);
+    }
+
+    private async void SaveNative(object sender, RoutedEventArgs e)
+    {
+        if (busy || document is null) return;
+        var dialog = new SaveFileDialog
+        {
+            Filter = "GUI Designer|*.gdl", DefaultExt = ".gdl", FileName = fileName + ".gdl",
+            Title = Loc.T("NewName"), OverwritePrompt = false
+        };
+        if (dialog.ShowDialog(this) != true) return;
+        var output = dialog.FileName;
+        await Run(() => ExportNative(document, output));
+    }
+
+    private async Task Run(Func<string> export)
+    {
+        try
+        {
+            busy = true;
+            NativeGdl.IsEnabled = KitSection.IsEnabled = false;
+            Progress.Visibility = Visibility.Visible;
+            Status.Text = Loc.T("Exporting");
+            Status.Text = await Task.Run(export);
+        }
+        catch (NativeExportRefusedException refusal) { Status.Text = Loc.Format("NativeRefused", Explain(refusal)); }
+        catch (Exception error) { Status.Text = Loc.Format("ExportFailed", error.Message); }
+        finally
+        {
+            busy = false;
+            NativeGdl.IsEnabled = Check(document).Ready;
+            KitSection.IsEnabled = ExporterKit.Find(out _) is not null;
+            Progress.Visibility = Visibility.Hidden;
+        }
     }
 
     private static string FindLocalRegistry()
@@ -49,7 +134,7 @@ public partial class ExportWindow : Window
     }
 
     private async void SaveExui(object sender, RoutedEventArgs e) => await SaveAsync(false);
-    private async void SaveGdl(object sender, RoutedEventArgs e) => await SaveAsync(true);
+    private async void SaveKitGdl(object sender, RoutedEventArgs e) => await SaveAsync(true);
 
     private async Task SaveAsync(bool gdl)
     {
@@ -70,26 +155,12 @@ public partial class ExportWindow : Window
         var dialog = new SaveFileDialog
         {
             Filter = gdl ? "GUI Designer|*.gdl" : "EXUI/5|*.exui", DefaultExt = ext,
-            FileName = Path.GetFileNameWithoutExtension(source) + ext,
+            FileName = BaseName(source) + (gdl ? "-kit" : "") + ext,
             Title = Loc.T("NewName"), OverwritePrompt = false
         };
         if (dialog.ShowDialog(this) != true) return;
         string output = dialog.FileName;
-        try
-        {
-            busy = true;
-            Actions.IsEnabled = Inputs.IsEnabled = false;
-            Progress.Visibility = Visibility.Visible;
-            Status.Text = Loc.T("Exporting");
-            Status.Text = await Task.Run(() => Export(source, output, registry, gdl));
-        }
-        catch (Exception error) { Status.Text = Loc.Format("ExportFailed", error.Message); }
-        finally
-        {
-            busy = false;
-            Actions.IsEnabled = Inputs.IsEnabled = true;
-            Progress.Visibility = Visibility.Hidden;
-        }
+        await Run(() => Export(source, output, registry, gdl));
     }
 
     internal static string Export(string source, string output, string registry, bool gdl)

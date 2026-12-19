@@ -20,7 +20,7 @@ The [module task list](GOVERNANCE.md#modules) also includes small C# regression 
 
 ## Build and test
 
-Use Windows x64, Git and .NET 10 SDK x64. Run from the checkout root in PowerShell. The JS reference tests also need Node.js (CI uses 24). There is one build. It needs no external exporter, account or hardware: without ExporterKit the editor works and only **Export** is disabled.
+Use Windows x64, Git and .NET 10 SDK x64. Run from the checkout root in PowerShell. The JS reference tests also need Node.js (CI uses 24). There is one build. It needs no external exporter, account or hardware: **Export** writes GDL itself, and without ExporterKit only the comparison path through the kit is off.
 
 ```powershell
 dotnet run --project desktop/Windows -c Release
@@ -40,7 +40,7 @@ The desktop runner is an executable. Expect PASS lines and exit code 0. Without 
 
 ### Full export checks
 
-Export uses a separately obtained [figma-extron-exporter](https://github.com/Elguajo/figma-extron-exporter) 0.8.8 kit and, for GDL, an installed GUI Designer. Studio finds the kit when it starts and runs its `Extron.Cli.dll` in a separate process. Nothing from the kit is built into Studio. Studio looks in `ExporterKit` (the CLI folder with `Extron.Cli.dll` and `Extron.Adapter.dll`), then in an `exporter` folder next to `Extron.Studio.exe`, then in a sibling `figma-extron-exporter` checkout. For A/B use a prepared donor registry. The example assumes the sibling checkout layout specified in [desktop build notes](desktop/README.ru.md#сборка-и-проверка).
+The comparison export and the A/B checks use a separately obtained [figma-extron-exporter](https://github.com/Elguajo/figma-extron-exporter) 0.8.8 kit and, for GDL, an installed GUI Designer. Studio finds the kit when it starts and runs its `Extron.Cli.dll` in a separate process. Nothing from the kit is built into Studio. Studio looks in `ExporterKit` (the CLI folder with `Extron.Cli.dll` and `Extron.Adapter.dll`), then in an `exporter` folder next to `Extron.Studio.exe`, then in a sibling `figma-extron-exporter` checkout. For A/B use a prepared donor registry. The example assumes the sibling checkout layout specified in [desktop build notes](desktop/README.ru.md#сборка-и-проверка).
 
 ```powershell
 $env:ExporterKit = (Resolve-Path ../figma-extron-exporter/output/releases/0.8.8/smoke-kit/cli).Path

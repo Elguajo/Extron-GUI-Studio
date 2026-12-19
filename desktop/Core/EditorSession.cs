@@ -17,7 +17,8 @@ public sealed record LayerView(string Key, string Kind, string Name, int X, int 
 
 public sealed record BehaviorStep(ControlEvent Event, StudioAction Action, string Target);
 
-public sealed record ScreenView(string Key, string Name, ScreenKind Kind, string? Background, IReadOnlyList<LayerView> Layers);
+// Page is the screen's own record (key, name, objectId, background), cloned as a layer's Data is.
+public sealed record ScreenView(string Key, string Name, ScreenKind Kind, string? Background, IReadOnlyList<LayerView> Layers, JsonObject Page);
 
 // The editor's state over one document: mode, selection, the screen shown in Design and the Try run.
 // As in PopkaStudio (stage.js): Edit shows one screen, Map all screens and the links; in Studio these are
@@ -88,6 +89,12 @@ public sealed class EditorSession
         return graph.Links.Where(link => link.Source == key)
             .Select(link => new BehaviorStep(link.Event, link.Action, Name(link.Target))).ToList();
     }
+
+    // The links that open or close this screen, in document order: the right card shows them with nothing selected
+    public IReadOnlyList<VisualLink> LinksTo(string screen) =>
+        Document.Behavior is { } graph ? graph.Links.Where(link => link.Target == screen).ToList() : [];
+
+    public string? StartPage => Document.Behavior?.StartPage;
 
     // ---------- Try ----------
 
@@ -214,6 +221,6 @@ public sealed class EditorSession
                 layer["name"]?.GetValue<string>() ?? "", rect[0], rect[1], rect[2], rect[3], layer.DeepClone().AsObject());
         }).ToList();
         return new ScreenView(page["key"]!.GetValue<string>(), page["name"]?.GetValue<string>() ?? "", kind,
-            page["background"]?.GetValue<string>(), layers.AsReadOnly());
+            page["background"]?.GetValue<string>(), layers.AsReadOnly(), page.DeepClone().AsObject());
     }
 }

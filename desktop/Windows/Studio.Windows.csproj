@@ -7,6 +7,10 @@
     <AssemblyName>Extron.Studio</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The canvas on the GPU: Skia draws with OpenGL into a Direct3D surface that WPF shows as a D3DImage -->
+    <PackageReference Include="OpenTK.GLWpfControl" Version="4.3.6" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../Export/Studio.Export.csproj" Condition="'$(Configuration)' != 'Community'" />
     <Page Remove="ExportWindow.xaml" Condition="'$(Configuration)' == 'Community'" />
     <Compile Remove="ExportWindow.xaml.cs" Condition="'$(Configuration)' == 'Community'" />

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -28,6 +29,9 @@ public partial class EditorWindow : Window
     private bool fitted = true;          // the view follows the window until the user zooms or pans
     private string? hover;
     private Point? panFrom;
+    // The bottom bar's tool (04-006): Hand chosen, or Space held for a moment, as in Figma
+    private bool handTool, spaceHand;
+    private bool Hand => (handTool || spaceHand) && !session.Trying;
     private bool updating;
 
     public EditorWindow() : this(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json")) { }
@@ -48,6 +52,8 @@ public partial class EditorWindow : Window
         Surface.Paint += Paint;
         Surface.SizeChanged += (_, _) => { if (fitted) Fit(); };
         PreviewKeyDown += KeyPressed;
+        PreviewKeyUp += KeyReleased;
+        Deactivated += (_, _) => { if (spaceHand) { spaceHand = false; ShowTool(); } };
     }
 
     public EditorSession Session => session;
@@ -98,7 +104,6 @@ public partial class EditorWindow : Window
         DesignMode.IsChecked = session.Mode == EditorMode.Design;
         LogicMode.IsChecked = session.Mode == EditorMode.Logic;
         TryButton.Content = Loc.T(session.Trying ? "Stop" : "Try");
-        RightPanel.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
         ShowLeftBody(!session.Trying);
 
         ProjectName.Text = session.Document.Snapshot()["name"]?.GetValue<string>() ?? "";
@@ -110,6 +115,8 @@ public partial class EditorWindow : Window
             var other => other ?? ""
         };
         PanelTile.ToolTip = Loc.Format("PanelTip", session.Size.Width, session.Size.Height);
+        PanelName.Text = "TLP Pro " + PanelTile.Content;
+        PanelButton.ToolTip = Loc.Format("PanelButtonTip", PanelName.Text, session.Size.Width, session.Size.Height);
         ScreenRows.ItemsSource = ScreenTree();
         LayersTitle.Text = session.Screen(session.ActiveScreen).Name;
         // The front layer on top, as PopkaStudio's list
@@ -117,31 +124,133 @@ public partial class EditorWindow : Window
             .Select(l => new SideRow(l.Key, l.Name, KindIcon(l.Kind), 0, l.Key == session.Selection)).ToList();
 
         var layer = session.Layer(session.Selection);
-        Nothing.Visibility = layer is null ? Visibility.Visible : Visibility.Collapsed;
-        Properties.Visibility = layer is null ? Visibility.Collapsed : Visibility.Visible;
+        var screen = session.Screen(session.ActiveScreen);
+        // In Try the card is its head alone, as PopkaStudio's .right.bare. With nothing selected it shows the screen
+        // and the project, as Figma's right panel shows the page (a departure from PopkaStudio, which shows the head alone)
+        Props.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
+        List<BehaviorRow> behavior;
         if (layer is not null)
         {
-            NameValue.Text = layer.Name;
-            KindValue.Text = layer.Kind;
-            ObjectValue.Text = layer.Data["objectId"]?.ToString() ?? "—";
-            ControlValue.Text = layer.Data["controlId"]?.ToString() ?? "—";
-            PlaceValue.Text = $"{layer.X}, {layer.Y}";
-            SizeValue.Text = $"{layer.Width} × {layer.Height}";
+            PropsIcon.Data = KindIcon(layer.Kind);
+            PropsTitle.Text = layer.Name;
+            string kind = Loc.T("Kind." + layer.Kind);
+            PropsKind.Text = $"{(kind.StartsWith("Kind.", StringComparison.Ordinal) ? layer.Kind : kind)} · {screen.Name}";
+            PropSections.ItemsSource = Inspector.Design(layer);
+            CodeSections.ItemsSource = Inspector.Code(layer);
+            ShowCode(Inspector.Json(layer.Data));
+            behavior = layer.Kind == "button" ? session.BehaviorOf(layer.Key).Select(s => new BehaviorRow(Describe(s))).ToList() : [];
+            BehaviorBlock.Visibility = layer.Kind == "button" ? Visibility.Visible : Visibility.Collapsed;
+            BehaviorTitle.Text = Loc.T("BehaviorHead");
+            BehaviorNote.Text = behavior.Count == 0
+                ? Loc.T("NoActions")
+                : session.Mode == EditorMode.Design ? Loc.T("OpensLogic") : "";
         }
-        List<string> behavior = layer is { Kind: "button" } ? session.BehaviorOf(layer.Key).Select(Describe).ToList() : [];
-        BehaviorBlock.Visibility = layer is { Kind: "button" } ? Visibility.Visible : Visibility.Collapsed;
+        else
+        {
+            bool start = screen.Key == (session.StartPage ?? session.Screens[0].Key);
+            PropsIcon.Data = Glyph(screen.Kind switch
+            {
+                ScreenKind.Popup => "IconPopup",
+                ScreenKind.Offline => "IconOffline",
+                _ => start ? "IconHome" : "IconPage",
+            });
+            PropsTitle.Text = screen.Name;
+            PropsKind.Text = Loc.T("Screen." + screen.Kind) + (start ? " · " + Loc.T("StartPageNote") : "");
+            PropSections.ItemsSource = Inspector.ScreenDesign(session, screen, PanelName.Text);
+            CodeSections.ItemsSource = Inspector.ScreenCode(session, screen);
+            ShowCode(Inspector.Json(screen.Page));
+            // The links that lead here ("Громкость · Press → show Volume"): a row selects that button
+            behavior = session.LinksTo(screen.Key).Select(link => new BehaviorRow(
+                $"{session.Layer(link.Source)?.Name ?? link.Source} · {Describe(new BehaviorStep(link.Event, link.Action, screen.Name))}", link.Source)).ToList();
+            BehaviorBlock.Visibility = Visibility.Visible;
+            BehaviorTitle.Text = Loc.T("OpenedByHead");
+            BehaviorNote.Text = behavior.Count > 0 ? Loc.T("SelectsSource") : start ? Loc.T("StartOpensFirst") : Loc.T("NothingOpens");
+        }
+        PropSections.ToolTip = Loc.T("ReadOnlyTip");
         BehaviorRows.ItemsSource = behavior;
-        BehaviorNote.Text = behavior.Count == 0
-            ? Loc.T("NoActions")
-            : session.Mode == EditorMode.Design ? Loc.T("OpensLogic") : "";
+        bool logic = session.Mode == EditorMode.Logic;
+        PropertiesBody.Visibility = logic ? Visibility.Collapsed : Visibility.Visible;
+        CodeBody.Visibility = logic ? Visibility.Visible : Visibility.Collapsed;
 
         string file = path is null ? "" : Path.GetFileName(path);
         Status.Text = session.Trying
             ? Loc.Format("TryStatus", session.Screen(session.TryPage!).Name + (session.TryPopup is { } p ? $" + {session.Screen(p).Name}" : ""))
             : $"{file} · {session.Size.Width} × {session.Size.Height}";
         ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
+        // The bottom bar: hidden in Try (Status takes its place); its tools follow the mode, as Figma's in Dev Mode
+        ToolBar.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
+        DesignTools.Visibility = logic ? Visibility.Collapsed : Visibility.Visible;
+        LogicTools.Visibility = logic ? Visibility.Visible : Visibility.Collapsed;
+        StatusCard.Margin = new Thickness(0, 0, 0, session.Trying ? 12 : 64);
+        ShowTool();
         updating = false;
-        Surface.InvalidateVisual();
+        Surface.Invalidate();
+    }
+
+    // The right card's head line as shown ("Mute | Button · Home"), null while the card is its head alone (for tests)
+    public string? InspectorLine => Props.Visibility == Visibility.Visible ? $"{PropsTitle.Text} | {PropsKind.Text}" : null;
+
+    // What the two tabs hold for the selection (for tests)
+    public IReadOnlyList<InspectorSection> InspectorSections => PropSections.ItemsSource as IReadOnlyList<InspectorSection> ?? [];
+    public IReadOnlyList<InspectorSection> CodeValues => CodeSections.ItemsSource as IReadOnlyList<InspectorSection> ?? [];
+    public string InspectorCode { get; private set; } = "";
+    public IReadOnlyList<BehaviorRow> BehaviorLines => BehaviorRows.ItemsSource as IReadOnlyList<BehaviorRow> ?? [];
+
+    // Logic shows the code (Dev Mode), Design the properties
+    public bool CodeShown => Props.Visibility == Visibility.Visible && CodeBody.Visibility == Visibility.Visible;
+
+    // Dev Mode's code block: keys, strings, numbers and literals each in their colour
+    private static readonly Dictionary<CodeKind, System.Windows.Media.Brush> CodeBrushes = new()
+    {
+        [CodeKind.Plain] = Frozen("#9C9DA4"),
+        [CodeKind.Key] = Frozen("#8FB6FF"),
+        [CodeKind.Text] = Frozen("#E9B98A"),
+        [CodeKind.Number] = Frozen("#A8D8A0"),
+        [CodeKind.Literal] = Frozen("#D3A6F2"),
+    };
+
+    private static System.Windows.Media.Brush Frozen(string hex)
+    {
+        var brush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
+        brush.Freeze();
+        return brush;
+    }
+
+    private void ShowCode(IReadOnlyList<(string Text, CodeKind Kind)> tokens)
+    {
+        InspectorCode = Inspector.Text(tokens);
+        CodeText.Inlines.Clear();
+        foreach (var (text, kind) in tokens)
+            CodeText.Inlines.Add(new System.Windows.Documents.Run(text) { Foreground = CodeBrushes[kind] });
+    }
+
+    private void CopyValueClick(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is ValueRow row) Copy(row.Value);
+    }
+
+    private void CopyCodeClick(object sender, RoutedEventArgs e) => Copy(InspectorCode);
+
+    // The bottom card says what was copied for a moment, as Figma's "Copied to clipboard"
+    private System.Windows.Threading.DispatcherTimer? copiedTimer;
+
+    private void Copy(string text)
+    {
+        try { Clipboard.SetText(text); }
+        catch (System.Runtime.InteropServices.ExternalException) { Status.Text = Loc.T("CopyFailed"); return; }
+        string first = text.Split('\n')[0];
+        Status.Text = Loc.Format("Copied", text.Contains('\n') ? Loc.T("CodeHead") : first);
+        copiedTimer ??= new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.6) };
+        copiedTimer.Tick -= CopiedOver;
+        copiedTimer.Tick += CopiedOver;
+        copiedTimer.Stop();
+        copiedTimer.Start();
+    }
+
+    private void CopiedOver(object? sender, EventArgs e)
+    {
+        copiedTimer!.Stop();
+        Refresh();
     }
 
     private void Paint(SkiaSharp.SKCanvas canvas) =>
@@ -158,7 +267,35 @@ public partial class EditorWindow : Window
         HoverSwitch.IsChecked = settings.HoverOutline;
         ReopenSwitch.IsChecked = settings.ReopenLast;
         updating = false;
-        SettingsPopup.IsOpen = !SettingsPopup.IsOpen;
+        ShowSettings(true);
+    }
+
+    public bool SettingsOpen => SettingsLayer.Visibility == Visibility.Visible;
+
+    // PopkaStudio's .start: the field blurs and dims, the window grows from 97 % and fades in
+    public void ShowSettings(bool show)
+    {
+        if (show == SettingsOpen) return;
+        SettingsLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        Workspace.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
+        Workspace.IsHitTestVisible = !show;
+        if (!show) { SettingsButton.Focus(); return; }
+        var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+        var grow = new System.Windows.Media.Animation.DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(250)) { EasingFunction = ease };
+        SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, grow);
+        SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, grow);
+        SettingsLayer.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
+        (GeneralTab.IsChecked == true ? GeneralTab : CanvasTab).Focus();
+    }
+
+    private void SettingsCloseClick(object sender, RoutedEventArgs e) => ShowSettings(false);
+    private void SettingsBackdropDown(object sender, MouseButtonEventArgs e) => ShowSettings(false);
+
+    private void SettingsTabChecked(object sender, RoutedEventArgs e)
+    {
+        if (GeneralPane is null) return;  // (while the window is being built)
+        GeneralPane.Visibility = sender == GeneralTab ? Visibility.Visible : Visibility.Collapsed;
+        CanvasPane.Visibility = sender == CanvasTab ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void LanguageChecked(object sender, RoutedEventArgs e)
@@ -175,13 +312,13 @@ public partial class EditorWindow : Window
         settings.HoverOutline = HoverSwitch.IsChecked == true;
         settings.ReopenLast = ReopenSwitch.IsChecked == true;
         settings.Save();
-        Surface.InvalidateVisual();
+        Surface.Invalidate();
     }
 
     // The floating panels cover the field: the fit keeps the screen clear of them.
     private Insets Covered() => session.Trying
         ? new Insets(0, 62, 0, 52)
-        : new Insets(280, 62, 284, 52);
+        : new Insets(280, 62, 300, 104);
 
     private void Fit()
     {
@@ -189,7 +326,7 @@ public partial class EditorWindow : Window
         camera = SceneLayout.Fit(session, Surface.ActualWidth, Surface.ActualHeight, Covered());
         fitted = true;
         ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
-        Surface.InvalidateVisual();
+        Surface.Invalidate();
     }
 
     private void ZoomAt(double factor, Point at)
@@ -199,7 +336,7 @@ public partial class EditorWindow : Window
         camera = new Camera(scale, at.X - (at.X - camera.X) * k, at.Y - (at.Y - camera.Y) * k);
         fitted = false;
         ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
-        Surface.InvalidateVisual();
+        Surface.Invalidate();
     }
 
     // ---------- Modes and Try ----------
@@ -237,15 +374,21 @@ public partial class EditorWindow : Window
         if (mode != session.Mode || session.Trying) SetMode(mode);
     }
     private void TryClick(object sender, RoutedEventArgs e) => ToggleTry();
+    // A button's own row opens Logic; a row of "Opened by" selects the button that opens this screen
     private void BehaviorClick(object sender, RoutedEventArgs e)
     {
-        if (session.Mode == EditorMode.Design) SetMode(EditorMode.Logic);
+        if ((sender as FrameworkElement)?.DataContext is BehaviorRow { Source: { } source }) session.Select(source);
+        else if (session.Mode == EditorMode.Design) SetMode(EditorMode.Logic);
     }
 
     private void KeyPressed(object sender, KeyEventArgs e)
     {
+        // Settings: Ctrl+, opens and closes it; while open, Esc closes it and the editor's keys wait (the selection stays)
+        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.OemComma) { if (SettingsOpen) ShowSettings(false); else SettingsClick(this, e); e.Handled = true; return; }
+        if (SettingsOpen) { if (e.Key == Key.Escape) { ShowSettings(false); e.Handled = true; } return; }
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.O) { OpenClick(this, e); e.Handled = true; return; }
         if (Keyboard.Modifiers != ModifierKeys.None) return;
+        if (ToolKey(e.Key, down: true, e.IsRepeat)) { e.Handled = true; return; }
         switch (e.Key)
         {
             case Key.D1 or Key.NumPad1: SetMode(EditorMode.Design); break;
@@ -258,6 +401,49 @@ public partial class EditorWindow : Window
         e.Handled = true;
     }
 
+    private void KeyReleased(object sender, KeyEventArgs e)
+    {
+        if (!SettingsOpen && ToolKey(e.Key, down: false)) e.Handled = true;
+    }
+
+    // ---------- The bottom bar's tools ----------
+
+    // V and H choose Move and Hand; Space holds Hand while it is down, then Move (or Hand) is back, as in Figma.
+    // Not in a text field and not in Try (Try's mouse is a finger). Public for the tests, which have no keyboard.
+    public bool ToolKey(Key key, bool down, bool repeat = false)
+    {
+        if (session.Trying || Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return false;
+        switch (key)
+        {
+            case Key.V when down: MoveTool.IsChecked = true; return true;
+            case Key.H when down: HandTool.IsChecked = true; return true;
+            case Key.Space:
+                if (repeat) return true;
+                spaceHand = down;
+                ShowTool();
+                return true;
+            default: return false;
+        }
+    }
+
+    private void ToolChecked(object sender, RoutedEventArgs e)
+    {
+        handTool = sender == HandTool;
+        ShowTool();
+    }
+
+    // Hand: the view moves under the mouse and nothing is outlined. WPF has no open hand; SizeAll says "moves".
+    private void ShowTool()
+    {
+        Surface.Cursor = Hand ? Cursors.SizeAll : null;
+        if (Hand && hover is not null) { hover = null; Surface.Invalidate(); }
+    }
+
+    // What the bar shows (for tests)
+    public string ActiveTool => Hand ? "Hand" : "Move";
+    public bool ToolBarShown => ToolBar.Visibility == Visibility.Visible;
+    public string ModeTools => DesignTools.Visibility == Visibility.Visible ? "Design" : LogicTools.Visibility == Visibility.Visible ? "Logic" : "";
+
     // ---------- The canvas ----------
 
     private void SurfaceDown(object sender, MouseButtonEventArgs e)
@@ -266,6 +452,7 @@ public partial class EditorWindow : Window
         var at = e.GetPosition(Surface);
         if (e.ChangedButton == MouseButton.Middle) { StartPan(at); return; }
         if (e.ChangedButton != MouseButton.Left) return;
+        if (Hand) { StartPan(at); return; }
         var hit = SceneLayout.Hit(session, camera, at.X, at.Y);
         if (session.Trying)
         {
@@ -297,7 +484,7 @@ public partial class EditorWindow : Window
             camera = camera with { X = camera.X + at.X - from.X, Y = camera.Y + at.Y - from.Y };
             panFrom = at;
             fitted = false;
-            Surface.InvalidateVisual();
+            Surface.Invalidate();
             return;
         }
         if (session.Trying)
@@ -309,12 +496,13 @@ public partial class EditorWindow : Window
             }
             return;
         }
+        if (Hand) return;
         var hit = SceneLayout.Hit(session, camera, at.X, at.Y);
         var over = hit is { } h ? EditorSession.HitTest(h.Screen, h.X, h.Y) : null;
         if (over != hover)
         {
             hover = over;
-            Surface.InvalidateVisual();
+            Surface.Invalidate();
         }
     }
 
@@ -329,7 +517,7 @@ public partial class EditorWindow : Window
     {
         if (hover is null) return;
         hover = null;
-        Surface.InvalidateVisual();
+        Surface.Invalidate();
     }
 
     private void SurfaceWheel(object sender, MouseWheelEventArgs e) => ZoomAt(Math.Exp(e.Delta / 120.0 * 0.15), e.GetPosition(Surface));

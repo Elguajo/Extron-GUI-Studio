@@ -76,8 +76,7 @@ public static class CanvasRenderer
     // dots: PopkaStudio's field (studio.css .viewport): a 1 px dot every 18 px, white at 5.5 %, fixed to the window.
     public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, string? hover, bool dots = false)
     {
-        canvas.Clear(Palette.Field);
-        if (dots) DrawDots(canvas);
+        DrawField(canvas, dots);
         var placed = SceneLayout.Place(session);
         var size = session.Size;
         bool logic = session.Mode == EditorMode.Logic && !session.Trying;
@@ -110,6 +109,34 @@ public static class CanvasRenderer
 
     public const float DotStep = 18;
 
+    // The field with its dots is fixed to the window, so it is drawn once per surface size and scale and then only
+    // copied: thousands of antialiased points took 6 ms of a frame at 1440p; a tiling picture shader took 19 ms.
+    [ThreadStatic] private static (SKSizeI Size, SKMatrix Matrix, SKImage Image)? field;
+
+    private static void DrawField(SKCanvas canvas, bool dots)
+    {
+        if (!dots)
+        {
+            canvas.Clear(Palette.Field);
+            return;
+        }
+        var size = canvas.DeviceClipBounds.Size;
+        var matrix = canvas.TotalMatrix;
+        if (field is not { } cached || cached.Size != size || cached.Matrix != matrix)
+        {
+            field?.Image.Dispose();
+            using var surface = SKSurface.Create(new SKImageInfo(size.Width, size.Height, SKImageInfo.PlatformColorType, SKAlphaType.Premul));
+            surface.Canvas.SetMatrix(matrix);
+            surface.Canvas.Clear(Palette.Field);
+            DrawDots(surface.Canvas);
+            field = cached = (size, matrix, surface.Snapshot());
+        }
+        canvas.Save();
+        canvas.ResetMatrix();
+        canvas.DrawImage(cached.Image, 0, 0, new SKSamplingOptions(SKFilterMode.Nearest));
+        canvas.Restore();
+    }
+
     private static void DrawDots(SKCanvas canvas)
     {
         var area = canvas.LocalClipBounds;
@@ -129,9 +156,37 @@ public static class CanvasRenderer
         DrawLayers(canvas, session, screen);
     }
 
+    // A screen's layers are recorded once into a picture and replayed every frame: panning, zooming and hover redraw
+    // the canvas without reading the layers' JSON or shaping text again. A ScreenView is immutable, so the picture
+    // belongs to it; what Try changes in it (the pressed button, slider values) is part of the key.
+    private sealed record Recorded(string State, SKPicture Picture);
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ScreenView, Recorded> Pictures = new();
+
     private static void DrawLayers(SKCanvas canvas, EditorSession session, ScreenView screen)
     {
-        foreach (var layer in screen.Layers) DrawLayer(canvas, session, layer);
+        string state = LayerState(session, screen);
+        if (!Pictures.TryGetValue(screen, out var recorded) || recorded.State != state)
+        {
+            using var recorder = new SKPictureRecorder();
+            var target = recorder.BeginRecording(SKRect.Create(0, 0, session.Size.Width, session.Size.Height));
+            foreach (var layer in screen.Layers) DrawLayer(target, session, layer);
+            recorded = new Recorded(state, recorder.EndRecording());
+            Pictures.AddOrUpdate(screen, recorded);
+        }
+        canvas.DrawPicture(recorded.Picture);
+    }
+
+    // What of the session the layers' look depends on besides the ScreenView itself.
+    private static string LayerState(EditorSession session, ScreenView screen)
+    {
+        string state = "";
+        foreach (var layer in screen.Layers)
+        {
+            if (layer.Kind == "slider") state += $"{layer.Key}={session.SliderValue(layer.Key):R};";
+            else if (layer.Kind == "button" && session.Trying && session.Pressed == layer.Key) state += $"{layer.Key}!;";
+        }
+        return state;
     }
 
     private static void DrawLayer(SKCanvas canvas, EditorSession session, LayerView layer)
@@ -212,8 +267,7 @@ public static class CanvasRenderer
         if (string.IsNullOrEmpty(text)) return;
         string family = Text(font?["family"]) ?? "Arial";
         bool bold = font?["bold"]?.GetValue<bool>() == true;
-        using var typeface = SKTypeface.FromFamilyName(family, bold ? SKFontStyle.Bold : SKFontStyle.Normal);
-        using var skFont = new SKFont(typeface, Number(font?["size"], 14)) { Edging = SKFontEdging.Antialias, Subpixel = true };
+        var skFont = Font(family, bold, Number(font?["size"], 14), subpixel: true);
         using var paint = new SKPaint { Color = ParseColor(color) ?? SKColors.Black, IsAntialias = true };
         var parts = (align ?? "middle-left").Split('-');
         string vertical = parts[0], horizontal = parts.Length > 1 ? parts[1] : "left";
@@ -237,8 +291,7 @@ public static class CanvasRenderer
     // The screen's name above it (stage.js drawName: 600, 12.5 px; the picked one brighter).
     private static void DrawName(SKCanvas canvas, ScreenView screen, SKRect rect, bool active)
     {
-        using var typeface = SKTypeface.FromFamilyName("Segoe UI", SKFontStyle.Bold);
-        using var font = new SKFont(typeface, 12.5f) { Edging = SKFontEdging.Antialias };
+        var font = Font("Segoe UI", true, 12.5f, subpixel: false);
         using var paint = new SKPaint { Color = active ? Palette.NameActive : Palette.NameOther, IsAntialias = true };
         string name = screen.Kind switch { ScreenKind.Popup => $"{screen.Name} · popup", ScreenKind.Offline => screen.Name, _ => screen.Name };
         canvas.DrawText(name, rect.MidX, rect.Top - 24, SKTextAlign.Center, font, paint);
@@ -328,6 +381,15 @@ public static class CanvasRenderer
         var dir = Math.Abs(dx) * hh > Math.Abs(dy) * hw ? new SKPoint(Math.Sign(dx), 0) : new SKPoint(0, Math.Sign(dy));
         return (p, dir);
     }
+
+    // Looking a family up in the system's fonts is the slow part of text; each typeface and font is made once.
+    // Kept for the process: a project uses a handful of families and sizes.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, bool, float, bool), SKFont> Fonts = new();
+
+    private static SKFont Font(string family, bool bold, float size, bool subpixel) =>
+        Fonts.GetOrAdd((family, bold, size, subpixel), key =>
+            new SKFont(SKTypeface.FromFamilyName(key.Item1, key.Item2 ? SKFontStyle.Bold : SKFontStyle.Normal), key.Item3)
+            { Edging = SKFontEdging.Antialias, Subpixel = key.Item4 });
 
     private static SKRect Inflate(SKRect r, float d) => new(r.Left - d, r.Top - d, r.Right + d, r.Bottom + d);
 

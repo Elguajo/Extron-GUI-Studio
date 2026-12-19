@@ -42,6 +42,31 @@ internal static partial class Program
         using (var dotted = Render(session, EditorMode.Design, camera: new Camera(0.25, 900, 600), dots: true))
             Check(Near(plain.GetPixel(9, 9), "#131416") && dotted.GetPixel(9, 9).Red > plain.GetPixel(9, 9).Red + 3,
                 "dotted grid draws PopkaStudio's dots on the field");
+
+        // 04-005: a screen is recorded once and replayed; what Try changes in it must still show.
+        {
+            var trial = new EditorSession(home);
+            SKColor Mute() { using var b = Render(trial, EditorMode.Design); return b.GetPixel(120, 280); }
+            var normal = Mute();
+            trial.StartTry();
+            trial.TryPress(120, 280);
+            var pressed = Mute();
+            trial.TryRelease();
+            var released = Mute();
+            Check(pressed != normal && released == normal, "recorded screen follows Try: Mute pressed and released");
+        }
+
+        // 04-005: frame time of the canvas at 1920 × 1200 with the dotted grid, as the window pans (not a pass/fail check)
+        {
+            var timing = new EditorSession(home);
+            var info = new SKImageInfo(1920, 1200, SKColorType.Bgra8888, SKAlphaType.Premul);
+            using var surface = SKSurface.Create(info);
+            var camera = SceneLayout.Fit(timing, 1920, 1200, new Insets(280, 62, 300, 52));
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 100; i++)
+                CanvasRenderer.Draw(surface.Canvas, timing, camera with { X = camera.X + i % 40 }, i % 2 == 0 ? "mute" : null, dots: true);
+            Console.WriteLine($"MEASURE canvas 1920 × 1200 with dots: {watch.Elapsed.TotalMilliseconds / 100:F2} ms per frame");
+        }
         session.Select("mute");
         using (var bitmap = Render(session, EditorMode.Design))
         {
@@ -114,7 +139,86 @@ internal static partial class Program
 #else
         Check(export.IsEnabled, "export available with ExporterKit");
 #endif
+
+        // 04-005: the canvas draws on the GPU where the driver allows; otherwise on the CPU, saying why
+        var canvasSurface = (SkiaSurface)window.FindName("Surface");
+        Environment.SetEnvironmentVariable("EXTRON_STUDIO_CANVAS", "cpu");
+        var forced = new SkiaSurface();
+        Environment.SetEnvironmentVariable("EXTRON_STUDIO_CANVAS", null);
+        Check((canvasSurface.Backend == "gpu" || !string.IsNullOrEmpty(canvasSurface.FallbackReason)) &&
+            forced.Backend == "cpu" && forced.FallbackReason == "EXTRON_STUDIO_CANVAS=cpu",
+            $"canvas backend: {canvasSurface.Backend}{(canvasSurface.FallbackReason is { } why ? $" ({why})" : "")}; EXTRON_STUDIO_CANVAS=cpu forces the CPU");
+        // Nothing selected: the screen and the project, as Figma's panel shows the page; in Try the head alone
+        string? screenLine = window.InspectorLine;
+        var screenTitles = window.InspectorSections.Select(s => s.Title).ToList();
+        window.Session.Select("mute");
+        string? line = window.InspectorLine;
+        window.Session.StartTry();
+        bool bareInTry = window.InspectorLine is null;
+        window.Session.StopTry();
+        Check(screenLine == "Home | Page · start page" && screenTitles.SequenceEqual(["Background", "Panel", "Project", "IDs"]) &&
+            line == $"Mute | Button · {window.Session.Screen(window.Session.ActiveScreen).Name}" && bareInTry,
+            $"right card: the screen with nothing selected ({string.Join(", ", screenTitles)}), name and kind for a layer, the head alone in Try");
+
+        // Properties as Figma's Design panel: sections for the kind; a button's three states as fill and text colour
+        window.Session.Select("mute");
+        var titles = window.InspectorSections.Select(s => s.Title).ToList();
+        var states = window.InspectorSections.FirstOrDefault(s => s.Title == "States")?.Rows.OfType<ColorRow>().ToList() ?? [];
+        Check(titles.SequenceEqual(["Position", "Layout", "States", "Text", "IDs"]) && states.Count == 3 &&
+            states[0].Label == "Normal" && states[1].First.Hex == "9E223D" && states[0].Second?.Hex == "F7FAFF",
+            $"properties of Mute: {string.Join(", ", titles)}; three states with fill and text colour");
+        window.Session.Select("card");
+        var shapeTitles = window.InspectorSections.Select(s => s.Title).ToList();
+        Check(shapeTitles.SequenceEqual(["Position", "Layout", "Appearance", "Fill", "IDs"]),
+            $"properties of a shape without a stroke: {string.Join(", ", shapeTitles)}");
+        // Logic shows Code as Dev Mode: the IDs a program needs, the colours and the record itself; Design the properties
+        window.Session.Select("mute");
+        bool propertiesInDesign = !window.CodeShown;
+        window.Session.SetMode(EditorMode.Logic);
+        var values = window.CodeValues.SelectMany(s => s.Rows).OfType<ValueRow>().ToList();
+        Check(propertiesInDesign && window.CodeShown && window.Session.Selection == "mute" && values.Any(v => v.Key == "Control ID" && v.Value == "8101") && values.Any(v => v.Value == "#9E223D") &&
+            window.InspectorCode.Contains("\"controlId\": 8101") && window.InspectorCode.Contains("[112, 218, 172, 66]"),
+            "Logic shows code: Control ID 8101, the feedback fill and the record with its rect on one line; Design shows properties");
+        window.Session.SetMode(EditorMode.Design);
+
+        // 04-006: the bottom bar as Figma's — Move by default, H and V choose, Space holds Hand; its tools follow the
+        // mode; hidden in Try, back with the same tool after it
+        string toolFirst = window.ActiveTool, designTools = window.ModeTools;
+        window.ToolKey(System.Windows.Input.Key.H, down: true);
+        string afterH = window.ActiveTool;
+        window.ToolKey(System.Windows.Input.Key.V, down: true);
+        window.ToolKey(System.Windows.Input.Key.Space, down: true);
+        string spaceHeld = window.ActiveTool;
+        window.ToolKey(System.Windows.Input.Key.Space, down: true, repeat: true);
+        window.ToolKey(System.Windows.Input.Key.Space, down: false);
+        string spaceUp = window.ActiveTool;
+        window.Session.SetMode(EditorMode.Logic);
+        string logicTools = window.ModeTools;
+        window.ToolKey(System.Windows.Input.Key.H, down: true);
+        window.Session.StartTry();
+        bool hiddenInTry = !window.ToolBarShown && window.ActiveTool == "Move" && !window.ToolKey(System.Windows.Input.Key.V, down: true);
+        window.Session.StopTry();
+        Check(toolFirst == "Move" && designTools == "Design" && afterH == "Hand" && spaceHeld == "Hand" && spaceUp == "Move" &&
+            logicTools == "Logic" && hiddenInTry && window.ToolBarShown && window.ActiveTool == "Hand" && window.Session.Selection == "mute",
+            $"bottom bar: {toolFirst} first, H → {afterH}, Space held → {spaceHeld}, released → {spaceUp}; tools of {designTools} and {logicTools}; hidden in Try, Hand again after it");
+        window.ToolKey(System.Windows.Input.Key.V, down: true);
+        window.Session.SetMode(EditorMode.Design);
+        bool closed = !window.SettingsOpen;
+        window.ShowSettings(true);
+        bool opened = window.SettingsOpen && window.Session.Selection == "mute";
+        window.ShowSettings(false);
+        Check(closed && opened && !window.SettingsOpen, "settings open in their own window over the editor and close; the selection stays");
         window.Close();
+
+        // Links here: a screen lists the buttons that open or hide it; a row selects that button
+        var audioWindow = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
+        audioWindow.Session.ShowScreen("volume");
+        var here = audioWindow.BehaviorLines.ToList();
+        bool linksHere = here.Count == 2 && here[0].Source == "open-volume" && here[0].Text.Contains("Press") && here[1].Source == "close-volume";
+        audioWindow.Session.Select(here[0].Source);
+        Check(linksHere && audioWindow.Session.ActiveScreen == "audio" && audioWindow.InspectorLine?.StartsWith("Громкость |") == true,
+            $"links here on Volume: {string.Join("; ", here.Select(h => h.Text))}; the row's button is selected on its own screen");
+        audioWindow.Close();
         settingsDir.Delete(true);
     }
 

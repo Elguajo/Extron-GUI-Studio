@@ -114,6 +114,24 @@ internal static partial class Program
         flow.TryRelease();
         Check(flow.TryPopup is null && audio.Serialize() == original, "Try: Release on Close hides the popup, document unchanged");
         flow.StopTry();
+
+        // Stopping Try while Close is still held resets pressed state, popup and restores editor selection.
+        flow.Select("open-audio");
+        flow.StartTry();
+        flow.TryPress(150, 250);
+        flow.TryRelease();
+        flow.TryPress(150, 250);
+        flow.TryRelease();
+        flow.TryPress(30, 30);
+        Check(flow.TryPage == "audio" && flow.TryPopup == "volume" && flow.Pressed == "close-volume",
+            "Try: holding Close keeps Volume popup visible");
+        flow.StopTry();
+        Check(!flow.Trying && flow.Pressed is null && flow.TryPopup is null && flow.Selection == "open-audio" && audio.Serialize() == original,
+            "stopping Try while Close is pressed clears preview state and restores selection");
+        flow.StartTry();
+        Check(flow.Trying && flow.TryPage == "home" && flow.TryPopup is null && flow.Pressed is null && audio.Serialize() == original,
+            "fresh Try starts clean on Home without stale pressed key or popup");
+        flow.StopTry();
         flow.ShowScreen("audio");
         flow.StartTry();
         Check(flow.TryPage == "audio", "Try starts on the page shown in Design");

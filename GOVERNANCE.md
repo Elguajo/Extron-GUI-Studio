@@ -20,7 +20,7 @@ Codex and Claude Code are the module maintainers. The table gives each module a 
 | Website | Web developers | [#5 — Review the website on a phone](https://github.com/Elguajo/Extron-GUI-Studio/issues/5) | Claude Code |
 | AI & MCP | Tool developers | [#6 — Reproduce an external revision conflict](https://github.com/Elguajo/Extron-GUI-Studio/issues/6) | Codex |
 
-See [all current module issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) for further tasks.
+See [all current module issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) for further tasks. The [maintainer: Codex](https://github.com/Elguajo/Extron-GUI-Studio/labels/maintainer%3A%20Codex) and [maintainer: Claude Code](https://github.com/Elguajo/Extron-GUI-Studio/labels/maintainer%3A%20Claude%20Code) labels identify the responsible review agent. The owner changes the label when switching agents. The GitHub assignee field remains available for the contributor working on the task.
 
 ### Module responsibilities
 

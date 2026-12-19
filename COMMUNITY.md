@@ -25,7 +25,7 @@ Use one issue for the reproducible example. Each module has a default maintainer
 
 | Channel | Status on 19 December 2026 | What belongs there |
 | --- | --- | --- |
-| [GitHub Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) | Enabled, tasks for all 11 modules | Bugs, test results and proposals. [Forms](.github/ISSUE_TEMPLATE/) and module labels. |
+| [GitHub Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) | Enabled, tasks for all 11 modules | Bugs, test results and proposals. [Forms](.github/ISSUE_TEMPLATE/), module and maintainer labels. |
 | GitHub Projects | Postponed by the owner | Use Issues with module labels until the board is resumed. |
 | [GitHub Discussions](https://github.com/Elguajo/Extron-GUI-Studio/discussions) | Enabled | Questions, early ideas and announcements. [Where to post](https://github.com/Elguajo/Extron-GUI-Studio/discussions/2). Decisions stay in issues. |
 | [GitHub Actions](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml) | Running on pull requests and `main` | Checks on every pull request. Each successful `main` build keeps a Studio package for seven days. |

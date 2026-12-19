@@ -59,4 +59,8 @@ Without arguments the Release runner skips donor generation and the JS compariso
 4. For user-visible changes add a short entry to [Unreleased](RELEASE_NOTES.md) with a reproducible example and a link to the issue, PR or source. Update the [roadmap](ROADMAP.md) when acceptance evidence changes.
 5. Open a pull request against `main`. Link the issue and respond to review in the same thread.
 
+## Commit attribution
+
+When another contributor helped create a change, keep their `Co-authored-by: Name <email>` trailer in the commit message, including when squashing a pull request. Use the email associated with their GitHub account. Credit a contributor on the commit that contains their work. GitHub excludes empty commits from its [Contributors graph](https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-a-projects-contributors).
+
 Contributions use the [MIT license](LICENSE). Preserve [upstream notices](docs/UPSTREAM_ATTRIBUTION.md). Report issues with the original ESP32, watch apps or firmware to [PopkaStudio](https://github.com/PopaSpinka/PopkaStudio/issues).

@@ -122,6 +122,35 @@ internal static partial class Program
             arrows.Undo() && arrows.Current.Serialize() == audioDoc.Serialize() && !arrows.CanUndo,
             "each arrow edit is one undo step");
 
+        // Moving a linked layer between screens is one history step and preserves its key, IDs and link.
+        string audioOriginal = audioDoc.Serialize();
+        var movedHistory = new EditHistory(audioDoc, clock);
+        var movedDoc = movedHistory.Apply(d => d.MoveLayerToScreen("open-audio", "audio", 1));
+        string movedSerialized = movedDoc.Serialize();
+        var movedSnap = movedDoc.Snapshot();
+        var allMovedLayers = movedSnap["pages"]!.AsArray()
+            .Concat(movedSnap["popups"]!.AsArray())
+            .SelectMany(screen => screen!["layers"]!.AsArray())
+            .Where(l => l!["key"]!.GetValue<string>() == "open-audio")
+            .ToArray();
+        var homeLayersAfterMove = movedSnap["pages"]![0]!["layers"]!.AsArray().Select(l => l!["key"]!.GetValue<string>());
+        var audioLayersAfterMove = movedSnap["pages"]![1]!["layers"]!.AsArray().Select(l => l!["key"]!.GetValue<string>());
+        var movedLink = movedDoc.Behavior!.Links.Single(l => l.Key == "to-audio");
+        Check(allMovedLayers.Length == 1 &&
+            !homeLayersAfterMove.Contains("open-audio") &&
+            audioLayersAfterMove.SequenceEqual(["open-volume", "open-audio"]) &&
+            allMovedLayers[0]!["key"]!.GetValue<string>() == "open-audio" &&
+            allMovedLayers[0]!["objectId"]!.GetValue<int>() == 101 &&
+            allMovedLayers[0]!["controlId"]!.GetValue<int>() == 8101 &&
+            movedLink.Source == "open-audio" &&
+            movedLink.Target == "audio" &&
+            movedDoc.Behavior.Issues.Count == 0,
+            "move linked open-audio to Audio keeps key, 101/8101 and to-audio link");
+        Check(movedHistory.Undo() && movedHistory.Current.Serialize() == audioOriginal && !movedHistory.CanUndo && movedHistory.CanRedo,
+            "undo restores original Audio document after cross-screen move");
+        Check(movedHistory.Redo() && movedHistory.Current.Serialize() == movedSerialized && movedHistory.CanUndo && !movedHistory.CanRedo,
+            "redo restores moved Audio document after cross-screen move");
+
         // Try plays on its own session: nothing it does reaches the document or the history.
         var tried = arrows.Current;
         var preview = tried.Behavior!.StartPreview();

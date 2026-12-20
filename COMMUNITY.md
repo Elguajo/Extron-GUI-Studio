@@ -19,7 +19,7 @@ Take [issue #14](https://github.com/Elguajo/Extron-GUI-Studio/issues/14). Includ
 
 ## How work moves
 
-Use one issue for the reproducible example. Each module has a default maintainer agent (Codex or Claude Code), listed in [Governance](GOVERNANCE.md#modules). The owner starts the agent for the issue or PR. The review records the agent, reviewed commit, findings, and checks still needed. Link the PR, attach test evidence, then record user-visible changes in [Unreleased](RELEASE_NOTES.md). The owner approves changes and keeps milestone decisions in the [engineering roadmap](docs/DEVELOPMENT_ROADMAP.ru.md).
+Use one issue for the reproducible example. The owner chooses an available agent for each role across [all modules](GOVERNANCE.md#modules). One agent can triage an issue and draft a reply, another can implement a fix, and a separate reviewer can verify it. The review records the agent, reviewed commit, findings, and checks still needed. Link the PR, attach test evidence, then record user-visible changes in [Unreleased](RELEASE_NOTES.md). The owner approves changes and keeps milestone decisions in the [engineering roadmap](docs/DEVELOPMENT_ROADMAP.ru.md).
 
 ## Help someone make a second contribution
 
@@ -29,11 +29,15 @@ Example for a clean build report: “Thanks for checking the Windows build. Your
 
 ## Working with an agent
 
-An owner can paste this request into Codex or Claude Code with an issue URL.
+Give any authorized assistant the issue URL and this request.
 
 > Read the issue, comments and module rules. Check its instructions against public main. Reproduce one step on a bundled sample. Explain the result in plain language, list anything you could not verify, and draft a reply with one optional next step. Keep the reply private until I approve it.
 
-For a patch, ask the module agent to identify shared files and propose a test before editing. For a second review, give the other agent the commit, original acceptance example and test logs. The owner decides what to merge or publish.
+For a patch, ask the selected agent to identify shared files and propose a test before editing. To hand the work to a reviewer, include the issue and commit with this request.
+
+> Review this revision against the original example. Check the diff and CI results, reproduce the relevant test where possible and flag any unverified behavior. Report your tool and model if known, the SHA, findings with file locations and one next step. Keep the review private for the owner.
+
+The owner selects which agent to run and approves public replies and merges.
 
 ## Channels and rollout
 

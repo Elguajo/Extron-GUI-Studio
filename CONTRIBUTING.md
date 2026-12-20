@@ -17,7 +17,7 @@ Pick a [good first issue](https://github.com/Elguajo/Extron-GUI-Studio/labels/go
 | 30 min | Reproduce a reported problem with a bundled sample. Include the first step that differs. |
 | 1 hour | Connect an MCP client and confirm a revision conflict in [#6](https://github.com/Elguajo/Extron-GUI-Studio/issues/6). |
 | 2–4 hours | Fix a confirmed small defect with its regression test. |
-| Several days | Agree on a self-contained feature with the module owner and submit it in reviewable steps. |
+| Several days | Agree on a self-contained feature with the project owner and submit it in reviewable steps. |
 
 These are estimates. A partial report needs no pull request. For example, “Home opens on Windows 11 at 150%. Mute stays selected after Try. Audio untested.” Include your commit or build number.
 
@@ -72,7 +72,7 @@ Without arguments the Release runner skips donor generation and the JS compariso
 2. Fork the repository, branch from `main` and make one focused change. Keep existing IDs and document behavior stable. Add a regression test for a bug when possible.
 3. Share the sample, steps, OS and relevant versions, observed results and outstanding checks. For UI changes add a screenshot or short clip. A maintainer can run the full export checks if you lack the kit.
 4. For user-visible changes add a short entry to [Unreleased](RELEASE_NOTES.md) with a reproducible example and a link to the issue, PR or source. Update the [roadmap](ROADMAP.md) when acceptance evidence changes.
-5. Open a pull request against `main`. Link the issue and respond to review in the same thread. The owner invokes the module maintainer agent and records the review evidence according to [Governance](GOVERNANCE.md#module-responsibilities).
+5. Open a pull request against `main`. Link the issue and respond to review in the same thread. The owner selects a reviewer for this change and records the review evidence according to [Governance](GOVERNANCE.md#module-responsibilities).
 
 ## Commit attribution
 

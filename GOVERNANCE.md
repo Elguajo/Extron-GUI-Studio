@@ -4,28 +4,29 @@
 
 ## Modules
 
-Codex and Claude Code are the module maintainers. The table gives each module a default agent, and the [repository owner](https://github.com/Elguajo) can assign either agent to a particular issue. These are agents invoked for a work or review session by the owner. GitHub permissions and final decisions belong to the owner.
+The [repository owner](https://github.com/Elguajo) can choose any available, authorized agent or human contributor for any module. Choose separately for triage, drafting replies, implementation and review. Match the work to the tools and evidence it needs. For example, a reviewer with source access can inspect a canvas change, while a tester with a Windows build checks pointer capture.
 
-| Module | Who can help | First contribution | Maintainer |
-| --- | --- | --- | --- |
-| Core | C# developers | [Open Core tasks](https://github.com/Elguajo/Extron-GUI-Studio/labels/module%3A%20Core) | Codex |
-| Canvas & Rendering | SkiaSharp and GPU developers | [#8 — Compare CPU and GPU panning](https://github.com/Elguajo/Extron-GUI-Studio/issues/8) | Codex |
-| UI & UX | Designers and WPF developers | [#4 — Check display scaling](https://github.com/Elguajo/Extron-GUI-Studio/issues/4), [#14 — Test Hand and Space](https://github.com/Elguajo/Extron-GUI-Studio/issues/14) | Claude Code |
-| GDL Compatibility | Extron programmers | [#9 — Complete Home A/B acceptance](https://github.com/Elguajo/Extron-GUI-Studio/issues/9) | Codex |
-| Component Library · stage 06 | AV integrators and designers | [#10 — Research native slider states and properties](https://github.com/Elguajo/Extron-GUI-Studio/issues/10) | Claude Code |
-| Logic & Simulation | Control system developers | [Open Logic tasks](https://github.com/Elguajo/Extron-GUI-Studio/labels/module%3A%20Logic%20%26%20Simulation) | Codex |
-| Localization | Translators | [#12 — Check English and Russian captions](https://github.com/Elguajo/Extron-GUI-Studio/issues/12) | Claude Code |
-| Documentation | Technical writers | [#3 — Build from a clean clone](https://github.com/Elguajo/Extron-GUI-Studio/issues/3) | Claude Code |
-| Hardware Testing | Panel owners | [#13 — Prepare a 1035M pilot protocol](https://github.com/Elguajo/Extron-GUI-Studio/issues/13) | Claude Code |
-| Website | Web developers | [#5 — Review the website on a phone](https://github.com/Elguajo/Extron-GUI-Studio/issues/5) | Claude Code |
-| AI & MCP | Tool developers | [#6 — Reproduce an external revision conflict](https://github.com/Elguajo/Extron-GUI-Studio/issues/6) | Codex |
+| Module | Who can help | First contribution |
+| --- | --- | --- |
+| Core | C# developers | [Open Core tasks](https://github.com/Elguajo/Extron-GUI-Studio/labels/module%3A%20Core) |
+| Canvas & Rendering | SkiaSharp and GPU developers | [#8 — Compare CPU and GPU panning](https://github.com/Elguajo/Extron-GUI-Studio/issues/8) |
+| UI & UX | Designers and WPF developers | [#4 — Check display scaling](https://github.com/Elguajo/Extron-GUI-Studio/issues/4), [#14 — Test Hand and Space](https://github.com/Elguajo/Extron-GUI-Studio/issues/14) |
+| GDL Compatibility | Extron programmers | [#9 — Complete Home A/B acceptance](https://github.com/Elguajo/Extron-GUI-Studio/issues/9) |
+| Component Library · stage 06 | AV integrators and designers | [#10 — Research native slider states and properties](https://github.com/Elguajo/Extron-GUI-Studio/issues/10) |
+| Logic & Simulation | Control system developers | [Open Logic tasks](https://github.com/Elguajo/Extron-GUI-Studio/labels/module%3A%20Logic%20%26%20Simulation) |
+| Localization | Translators | [#12 — Check English and Russian captions](https://github.com/Elguajo/Extron-GUI-Studio/issues/12) |
+| Documentation | Technical writers | [#3 — Build from a clean clone](https://github.com/Elguajo/Extron-GUI-Studio/issues/3) |
+| Hardware Testing | Panel owners | [#13 — Prepare a 1035M pilot protocol](https://github.com/Elguajo/Extron-GUI-Studio/issues/13) |
+| Website | Web developers | [#5 — Review the website on a phone](https://github.com/Elguajo/Extron-GUI-Studio/issues/5) |
+| AI & MCP | Tool developers | [#6 — Reproduce an external revision conflict](https://github.com/Elguajo/Extron-GUI-Studio/issues/6) |
 
-See [all current module issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) for further tasks. The [maintainer: Codex](https://github.com/Elguajo/Extron-GUI-Studio/labels/maintainer%3A%20Codex) and [maintainer: Claude Code](https://github.com/Elguajo/Extron-GUI-Studio/labels/maintainer%3A%20Claude%20Code) labels identify the responsible review agent. The owner changes the label when switching agents. The GitHub assignee field remains available for the contributor working on the task.
+Use the module labels on [open issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) to find work. Existing `maintainer:` labels suggest an initial contact. The owner can switch agents without relabeling the issue. GitHub assignees identify human contributors. The task record below identifies who performed each role.
 
 ### Module responsibilities
 
 - A maintainer helps reproduce reports, checks proposed work against the roadmap, keeps module issues ready for contributors, reviews code and test evidence, and keeps release notes accurate.
-- The owner starts the relevant agent session and records the agent, reviewed commit, findings and remaining checks in the issue or pull request. If an agent implemented the change, the owner can ask the other agent to review it independently.
+- Record the implementer and reviewer separately. Include the tool and model when known, reviewed commit, checks run, results and gaps. A different model or a human can review the same commit. Mark self-checks as such.
+- When handing off work, share the issue, acceptance example, commit, changed files, test results and one next step. Verify the commit before continuing. Keep one writer per shared file. The owner controls GitHub permissions, public replies and merges.
 - Human contributors choose issues, supply reports or patches, and receive credit. The maintainer can help prepare follow-up work. The owner accepts changes, resolves cross-module decisions and authorizes publication.
 - Evidence requiring a device, GUI Designer or manual inspection stays pending until someone with the required environment performs it.
 

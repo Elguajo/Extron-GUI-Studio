@@ -9,7 +9,7 @@ Name the module, any dependency on another change and shared files that need coo
 - Configuration, OS and relevant versions
 - Commands or manual steps and results
 - Remaining checks, including GUI Designer or hardware when applicable
-- If an agent helped, what did it do and what did you verify?
+- If agents helped, list each role, tool and model if known. Identify the reviewed commit and distinguish self-checks from independent review.
 
 Attach a cropped screenshot for UI changes. Remove customer data and licensed assets.
 

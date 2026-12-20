@@ -34,6 +34,7 @@ internal static partial class Program
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
             CheckSharedCanvas();
             CheckGroupSelection(doc);
+            CheckCanvasTools(doc);
             return;
         }
         // The run's parts share only the sample, so separate processes can take them at once (desktop/README.ru.md)
@@ -53,6 +54,7 @@ internal static partial class Program
         CheckMoveResize(doc);
         CheckSharedCanvas();
         CheckGroupSelection(doc);
+        CheckCanvasTools(doc);
         CheckPanelActions(doc);
     }
 

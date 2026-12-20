@@ -48,18 +48,17 @@ public partial class EditorWindow : Window
     private bool handTool, spaceHand;
     private string? createKind;
     private bool linkTool;
-    private (string Kind, string Screen, Point From, Point ViewFrom)? placement;
-    private string? linkSource;
-    private Point? gesturePointer;
     private bool Hand => (handTool || spaceHand) && !session.Trying;
     private bool updating;
     private sealed record InspectorLayout(string Key, ObservableCollection<InspectorSectionSlot> Slots, ItemsControl View);
     private const int InspectorCacheLimit = 8;
     private readonly List<InspectorLayout> propertyLayouts = [];
     private readonly List<InspectorLayout> codeLayouts = [];
-    private MoveResizeTool? drag;
+    // The gesture under way, at most one. BeginTool starts it, EndTool is the only way out.
+    private ICanvasTool? tool;
+    private MoveResizeTool? drag => tool as MoveResizeTool;
+    private MarqueeTool? marquee => tool as MarqueeTool;
     private SelectionAction pressed;     // what a release without a movement does to the selection
-    private MarqueeTool? marquee;
     private bool committingGeometry;
     private const double DragThreshold = MoveResizeTool.Threshold;
 
@@ -102,8 +101,8 @@ public partial class EditorWindow : Window
         PreviewKeyDown += KeyPressed;
         PreviewKeyUp += KeyReleased;
         Deactivated += (_, _) => { if (spaceHand) { spaceHand = false; ShowTool(); } };
-        // Another window took the mouse mid-drag: the drag ends where it is, as one step
-        Surface.LostMouseCapture += (_, _) => { if (drag is not null) EndDrag(); marquee = null; placement = null; linkSource = null; gesturePointer = null; panFrom = null; Surface.Invalidate(); };
+        // Another window took the mouse mid-drag: the drag ends where it is, as one step; other gestures are dropped
+        Surface.LostMouseCapture += (_, _) => { EndTool(commit: drag is not null); panFrom = null; Surface.Invalidate(); };
         Closed += (_, _) =>
         {
             Loc.Instance.PropertyChanged -= languageChanged;
@@ -111,7 +110,7 @@ public partial class EditorWindow : Window
             draftTimer.Stop();
             project?.Dispose();
             copiedTimer?.Stop();
-            CancelDrag();
+            EndTool(commit: false);
         };
     }
 
@@ -153,8 +152,7 @@ public partial class EditorWindow : Window
 
     private void SessionChanged()
     {
-        if (drag is { IsCurrent: false }) CancelDrag();
-        if (marquee is { IsCurrent: false }) EndMarquee(commit: false);
+        if (tool is { IsCurrent: false }) EndTool(commit: false);
         TrackDocument();
         // While Try runs, its press/slider/page changes only affect the canvas and status. The editor panels
         // are hidden, and the regular refresh restores them when Try ends.
@@ -445,23 +443,7 @@ public partial class EditorWindow : Window
     private void Paint(SkiaSharp.SKCanvas canvas)
     {
         CanvasRenderer.Draw(canvas, session, camera, settings.HoverOutline ? hover : null, settings.DottedGrid, drag?.Preview, marquee);
-        if (gesturePointer is not { } at) return;
-        using var pen = new SkiaSharp.SKPaint { Color = Palette.Accent, IsAntialias = true, Style = SkiaSharp.SKPaintStyle.Stroke, StrokeWidth = 1.5f };
-        if (placement is { } add)
-        {
-            var (x, y) = camera.ToWorld(at.X, at.Y);
-            var page = SceneLayout.Place(session).First(p => p.Screen.Key == add.Screen);
-            var rect = PlacementRect(add.Kind, add.From, new Point(x - page.X, y - page.Y), (at - add.ViewFrom).Length < DragThreshold);
-            var first = camera.ToView(page.X + rect.X, page.Y + rect.Y);
-            var last = camera.ToView(page.X + rect.Right, page.Y + rect.Bottom);
-            canvas.DrawRect(new SkiaSharp.SKRect(first.X, first.Y, last.X, last.Y), pen);
-        }
-        else if (linkSource is { } source && session.Layer(source) is { } layer &&
-            SceneLayout.Place(session).FirstOrDefault(p => p.Screen.Key == session.OwnerOf(source)?.Key) is { } owner)
-        {
-            var start = camera.ToView(owner.X + layer.X + layer.Width / 2.0, owner.Y + layer.Y + layer.Height / 2.0);
-            canvas.DrawLine(start.X, start.Y, (float)at.X, (float)at.Y, pen);
-        }
+        tool?.DrawOver(canvas, camera);
     }
 
     // ---------- Settings ----------
@@ -681,12 +663,11 @@ public partial class EditorWindow : Window
     }
 
     // Undo and redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), the arrows (1 px, Shift 10 px, as PopkaStudio main.js) and Esc
-    // during a drag. Not in a text field; nothing while a drag is under way but Esc. Public for the tests.
+    // during a drag. Not in a text field; nothing while a gesture is under way but Esc. Public for the tests.
     public bool EditKey(Key key, ModifierKeys modifiers)
     {
         if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return false;
-        if (drag is not null) { if (key == Key.Escape) CancelDrag(); return true; }
-        if (marquee is not null) { if (key == Key.Escape) EndMarquee(commit: false); return true; }
+        if (tool is not null) { if (key == Key.Escape) FinishTool(commit: false); return true; }
         bool ctrl = modifiers == ModifierKeys.Control, ctrlShift = modifiers == (ModifierKeys.Control | ModifierKeys.Shift);
         if (ctrl && key == Key.Z) { session.Undo(); return true; }
         if ((ctrl && key == Key.Y) || (ctrlShift && key == Key.Z)) { session.Redo(); return true; }
@@ -731,7 +712,7 @@ public partial class EditorWindow : Window
             case Key.S when down && session.CanEdit: SliderTool.IsChecked = true; return true;
             case Key.L when down && session.Mode == EditorMode.Logic: LinkTool.IsChecked = true; return true;
             case Key.Escape when down && (createKind is not null || linkTool):
-                placement = null; linkSource = null; gesturePointer = null; Surface.ReleaseMouseCapture(); MoveTool.IsChecked = true; Surface.Invalidate(); return true;
+                MoveTool.IsChecked = true; return true;
             case Key.Space:
                 if (repeat) return true;
                 spaceHand = down;
@@ -770,37 +751,6 @@ public partial class EditorWindow : Window
         if (e.ChangedButton == MouseButton.Middle) { StartPan(at); return; }
         if (e.ChangedButton != MouseButton.Left) return;
         if (Hand) { StartPan(at); return; }
-        if (session.CanEdit && createKind is { } kind)
-        {
-            if (SceneLayout.Hit(session, camera, at.X, at.Y) is { } placementSpot)
-            {
-                if (session.ActiveScreen != placementSpot.Screen.Key) session.ShowScreen(placementSpot.Screen.Key);
-                placement = (kind, placementSpot.Screen.Key, new Point(placementSpot.X, placementSpot.Y), at);
-                gesturePointer = at;
-                Surface.CaptureMouse();
-                Surface.Invalidate();
-            }
-            return;
-        }
-        if (!session.Trying && linkTool)
-        {
-            if (SceneLayout.Hit(session, camera, at.X, at.Y) is { } source &&
-                EditorSession.HitTest(source.Screen, source.X, source.Y) is { } sourceKey && session.Layer(sourceKey)?.Kind == "button")
-            {
-                session.Select(sourceKey);
-                linkSource = sourceKey;
-                gesturePointer = at;
-                Surface.CaptureMouse();
-                Surface.Invalidate();
-            }
-            return;
-        }
-        // The selected layer's corners and sides resize it, even where they stand outside the screen
-        if (SceneLayout.GripAt(session, camera, at.X, at.Y) is var grip && grip != Grip.None)
-        {
-            StartDrag(session.Selection!, grip, at);
-            return;
-        }
         if (session.Trying)
         {
             if (SceneLayout.Hit(session, camera, at.X, at.Y) is { } h)
@@ -813,9 +763,26 @@ public partial class EditorWindow : Window
         Press(at, Keyboard.Modifiers, e.ClickCount == 2);
     }
 
-    // The Move tool's press. Public with MarqueeTo and EndMarquee for the tests, as StartDrag below.
+    // The left button went down with the tool the bar shows. Public with DragTo and Release for the tests, which have
+    // no mouse: the handlers call the same three.
     public void Press(Point at, ModifierKeys modifiers, bool twice = false)
     {
+        if (session.CanEdit && createKind is { } kind)
+        {
+            BeginTool(CreateControlTool.Begin(session, camera, kind, at.X, at.Y));
+            return;
+        }
+        if (linkTool)
+        {
+            BeginTool(DrawLinkTool.Begin(session, camera, at.X, at.Y));
+            return;
+        }
+        // The selected layer's corners and sides resize it, even where they stand outside the screen
+        if (SceneLayout.GripAt(session, camera, at.X, at.Y) is var grip && grip != Grip.None)
+        {
+            StartDrag(session.Selection!, grip, at);
+            return;
+        }
         bool shift = modifiers.HasFlag(ModifierKeys.Shift);
         var action = SelectionTool.Press(session, camera, at.X, at.Y, twice, shift);
         switch (action)
@@ -825,8 +792,7 @@ public partial class EditorWindow : Window
                 pressed = action;
                 break;
             case SelectionAction.Marquee:
-                marquee = new MarqueeTool(session, camera, at.X, at.Y, shift);
-                Surface.CaptureMouse();
+                BeginTool(new MarqueeTool(session, camera, at.X, at.Y, shift));
                 break;
             case SelectionAction.Pan: StartPan(at); break;
             case SelectionAction.FocusScreen: FocusScreen(); break;
@@ -853,9 +819,7 @@ public partial class EditorWindow : Window
             }
             return;
         }
-        if (drag is not null) { DragTo(at, Keyboard.Modifiers); return; }
-        if (marquee is not null) { MarqueeTo(at); return; }
-        if (placement is not null || linkSource is not null) { gesturePointer = at; Surface.Invalidate(); return; }
+        if (tool is not null) { DragTo(at, Keyboard.Modifiers); return; }
         if (Hand || createKind is not null || linkTool) return;
         Surface.Cursor = GripCursor(SceneLayout.GripAt(session, camera, at.X, at.Y));
         var hit = SceneLayout.Hit(session, camera, at.X, at.Y);
@@ -870,48 +834,13 @@ public partial class EditorWindow : Window
     private void SurfaceUp(object sender, MouseButtonEventArgs e)
     {
         if (panFrom is not null) { panFrom = null; Surface.ReleaseMouseCapture(); return; }
-        if (drag is not null)
+        if (tool is not null)
         {
             if (e.ChangedButton == MouseButton.Left)
             {
                 DragTo(e.GetPosition(Surface), Keyboard.Modifiers);
                 Release();
             }
-            return;
-        }
-        if (marquee is not null)
-        {
-            if (e.ChangedButton == MouseButton.Left)
-            {
-                MarqueeTo(e.GetPosition(Surface));
-                EndMarquee();
-            }
-            return;
-        }
-        if (placement is { } add && e.ChangedButton == MouseButton.Left)
-        {
-            placement = null;
-            gesturePointer = null;
-            Surface.ReleaseMouseCapture();
-            var at = e.GetPosition(Surface);
-            double dx = (at.X - add.ViewFrom.X) / camera.Scale, dy = (at.Y - add.ViewFrom.Y) / camera.Scale;
-            bool click = (at - add.ViewFrom).Length < DragThreshold;
-            var rect = PlacementRect(add.Kind, add.From, new Point(add.From.X + dx, add.From.Y + dy), click);
-            if (session.CanEdit && session.ActiveScreen == add.Screen) session.AddLayer(add.Kind, rect);
-            MoveTool.IsChecked = true;
-            Surface.Invalidate();
-            return;
-        }
-        if (linkSource is { } source && e.ChangedButton == MouseButton.Left)
-        {
-            linkSource = null;
-            gesturePointer = null;
-            Surface.ReleaseMouseCapture();
-            var at = e.GetPosition(Surface);
-            if (SceneLayout.Hit(session, camera, at.X, at.Y) is { } target && target.Screen.Kind != ScreenKind.Offline)
-                session.CreateLink(source, target.Screen.Key);
-            MoveTool.IsChecked = true;
-            Surface.Invalidate();
             return;
         }
         if (session.Trying && session.Pressed is not null) session.TryRelease();
@@ -925,42 +854,58 @@ public partial class EditorWindow : Window
         Surface.Invalidate();
     }
 
-    public PixelRect PlacementRect(string kind, Point from, Point to, bool click)
+    public PixelRect PlacementRect(string kind, Point from, Point to, bool click) =>
+        CreateControlTool.RectFor(session.Size, kind, from.X, from.Y, to.X, to.Y, click);
+
+    // ---------- The gesture under way ----------
+
+    private void BeginTool(ICanvasTool? next)
     {
-        int Round(double n) => (int)Math.Round(n, MidpointRounding.AwayFromZero);
-        int x = Math.Clamp(Round(click ? from.X : Math.Min(from.X, to.X)), 0, session.Size.Width - 1);
-        int y = Math.Clamp(Round(click ? from.Y : Math.Min(from.Y, to.Y)), 0, session.Size.Height - 1);
-        (int width, int height) = kind switch { "button" => (172, 66), "label" => (200, 48), "shape" => (160, 100), _ => (240, 40) };
-        if (click)
-        {
-            x = Math.Min(x, Math.Max(0, session.Size.Width - width));
-            y = Math.Min(y, Math.Max(0, session.Size.Height - height));
-        }
-        else
-        {
-            width = Math.Max(1, Round(Math.Max(from.X, to.X)) - x);
-            height = Math.Max(1, Round(Math.Max(from.Y, to.Y)) - y);
-        }
-        return new(x, y, Math.Min(width, session.Size.Width - x), Math.Min(height, session.Size.Height - y));
+        if (next is null) return;
+        EndTool(commit: false);
+        tool = next;
+        Surface.CaptureMouse();
+        Surface.Invalidate();
     }
 
-    // ---------- Move and resize (05-003) ----------
+    // The only way out of a gesture: a release, Esc, a lost mouse, Try, another mode or document.
+    private void EndTool(bool commit)
+    {
+        if (tool is not { } ended) return;
+        tool = null;  // first: what it commits refreshes the window
+        try
+        {
+            if (ended is MoveResizeTool move) EndMove(move, commit);
+            else if (commit) ended.Commit();
+        }
+        finally
+        {
+            ended.Dispose();
+            Surface.ReleaseMouseCapture();
+            Surface.Invalidate();
+        }
+    }
 
-    // Public with DragTo and EndDrag for the tests, which have no mouse: the handlers call the same three.
+    // A control or a link is drawn once, then the Move tool is back, as in Figma.
+    private void FinishTool(bool commit)
+    {
+        bool once = tool is CreateControlTool or DrawLinkTool;
+        EndTool(commit);
+        if (once) MoveTool.IsChecked = true;
+    }
+
     public void StartDrag(string key, Grip grip, Point at)
     {
         if (!session.CanEdit) return;
-        CancelDrag();
+        EndTool(commit: false);
         pressed = SelectionAction.None;
-        drag = new MoveResizeTool(session, key, grip, at.X, at.Y);
-        Surface.CaptureMouse();
+        BeginTool(new MoveResizeTool(session, key, grip, at.X, at.Y));
     }
 
     public void DragTo(Point at, ModifierKeys modifiers)
     {
-        if (drag is not { } tool || !tool.Update(camera, at.X, at.Y,
-            modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt))) return;
-        UpdateGeometryInspector(tool.Key, tool.Preview!.Rect);
+        if (tool?.Update(camera, at.X, at.Y, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)) != true) return;
+        if (drag is { Preview: { } preview } move) UpdateGeometryInspector(move.Key, preview.Rect);
         Surface.Invalidate();
     }
 
@@ -974,67 +919,40 @@ public partial class EditorWindow : Window
         }
     }
 
-    public void EndDrag() => FinishDrag(commit: true);
+    public void EndDrag() => EndTool(commit: true);
 
     // The button went up: a press that never became a drag was a click, and now it settles the selection.
     public void Release()
     {
-        if (drag is not { } tool) return;
-        bool click = tool.Preview is null;
+        if (drag is not { } move) { FinishTool(commit: true); return; }
+        bool click = move.Preview is null;
         var action = pressed;
-        EndDrag();
+        EndTool(commit: true);
         if (!click) return;
-        if (action == SelectionAction.MoveOrToggle) session.ToggleSelection(tool.Key);
-        else if (action == SelectionAction.MoveOrSelect) session.Select(tool.Key);
+        if (action == SelectionAction.MoveOrToggle) session.ToggleSelection(move.Key);
+        else if (action == SelectionAction.MoveOrSelect) session.Select(move.Key);
     }
 
-    public void MarqueeTo(Point at)
+    private void EndMove(MoveResizeTool move, bool commit)
     {
-        if (marquee?.Update(camera, at.X, at.Y) == true) Surface.Invalidate();
-    }
-
-    public void EndMarquee(bool commit = true)
-    {
-        if (marquee is not { } tool) return;
-        marquee = null;  // first: the selection it makes refreshes the window
-        if (commit) tool.Commit();
-        Surface.ReleaseMouseCapture();
-        Surface.Invalidate();
-    }
-
-    public bool Marqueeing => marquee is not null;
-
-    private void CancelDrag() => FinishDrag(commit: false);
-
-    private void FinishDrag(bool commit)
-    {
-        if (drag is not { } tool) return;
-        drag = null;
-        try
+        if (!commit || move.Preview is { InGap: true })
+            UpdateGeometryInspector(move.Key, move.Start);
+        else if (move.ChangesPage)
         {
-            if (!commit || tool.Preview is { InGap: true })
-                UpdateGeometryInspector(tool.Key, tool.Start);
-            else if (tool.ChangesPage)
+            try { move.Commit(); }
+            catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
             {
-                try { tool.Commit(); }
-                catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
-                {
-                    UpdateGeometryInspector(tool.Key, tool.Start);
-                    Warn(ex.Message);
-                }
+                UpdateGeometryInspector(move.Key, move.Start);
+                Warn(ex.Message);
             }
-            else CommitGeometry(tool.Commit);
         }
-        finally
-        {
-            tool.Dispose();
-            Surface.ReleaseMouseCapture();
-            Surface.Invalidate();
-        }
+        else CommitGeometry(move.Commit);
     }
 
     public SnapGuides Guides => drag?.Preview?.Guides ?? default;
+    public bool Gesture => tool is not null;
     public bool Dragging => drag is not null;
+    public bool Marqueeing => marquee is not null;
 
     private static Cursor? GripCursor(Grip grip) => grip switch
     {

@@ -3,7 +3,7 @@ using Extron.Studio.Core;
 namespace Extron.Studio.Canvas;
 
 // One pointer gesture: moves the selection, or resizes a single layer. Only Commit writes to the session. Disposing without a commit cancels it.
-public sealed class MoveResizeTool : IDisposable
+public sealed class MoveResizeTool : ICanvasTool
 {
     public const double Threshold = 3;
     private readonly EditorSession session;

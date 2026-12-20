@@ -29,10 +29,22 @@ internal static partial class Program
         window.EditKey(Key.Y, ModifierKeys.Control);
         Check(undone && window.Session.RectOf("open-audio") == moved, "main scenario: undo and redo");
 
-        window.Session.ShowScreen("audio");
-        string back = window.Session.AddLayer("button", new PixelRect(700, 500, 160, 60));
+        // A button drawn on the second screen, then an arrow from it to the first
+        int audio = window.Session.Size.Width + SceneLayout.Gap;
+        window.ToolKey(Key.B, down: true);
+        window.Press(new Point(audio + 700, 500), ModifierKeys.None);
+        window.DragTo(new Point(audio + 860, 560), ModifierKeys.None);
+        window.Release();
+        string back = window.Session.Selection!;
+        Check(window.Session.ActiveScreen == "audio" && window.Session.RectOf(back) == new PixelRect(700, 500, 160, 60) && window.ActiveTool == "Move",
+            "main scenario: a button is drawn on the second screen");
         window.Session.SetMode(EditorMode.Logic);
-        window.Session.CreateLink(back, "home");
+        window.ToolKey(Key.L, down: true);
+        window.Press(new Point(audio + 710, 510), ModifierKeys.None);
+        window.DragTo(new Point(640, 700), ModifierKeys.None);
+        window.Release();
+        Check(window.Session.Document.Behavior!.Links[^1] is { Action: StudioAction.Navigate, Target: "home" } arrow && arrow.Source == back,
+            "main scenario: an arrow from it links to the first screen");
         window.SaveProject();
         string saved = window.Session.Document.Serialize();
         window.Open(file);

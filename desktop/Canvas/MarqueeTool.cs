@@ -5,7 +5,7 @@ namespace Extron.Studio.Canvas;
 
 // The selection frame, drawn from empty space in Design. It takes the layers it covers whole (DESIGN_TOOLS). Until
 // Commit the session keeps its selection, so dropping the tool cancels the gesture.
-public sealed class MarqueeTool
+public sealed class MarqueeTool : ICanvasTool
 {
     private readonly EditorSession session;
     private readonly IReadOnlyList<ScreenView> screens;
@@ -33,8 +33,8 @@ public sealed class MarqueeTool
 
     public bool IsCurrent => session.CanEdit && ReferenceEquals(screens, session.Screens);
 
-    // Return true only when the canvas needs repainting.
-    public bool Update(Camera camera, double x, double y)
+    // Shift counts at the press, so the keys held later change nothing.
+    public bool Update(Camera camera, double x, double y, bool shift = false, bool alt = false)
     {
         if (!IsCurrent) return false;
         if (!Active && Math.Abs(x - viewX) < MoveResizeTool.Threshold && Math.Abs(y - viewY) < MoveResizeTool.Threshold) return false;
@@ -59,6 +59,8 @@ public sealed class MarqueeTool
         if (!IsCurrent || (!Active && shift)) return;
         session.SelectMany(Active ? Keys : []);
     }
+
+    public void Dispose() { }
 
     internal void Draw(SKCanvas canvas, Camera camera)
     {

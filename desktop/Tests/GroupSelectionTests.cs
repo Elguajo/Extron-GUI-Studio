@@ -88,7 +88,7 @@ internal static partial class Program
         var w = window.Session;
         window.View = new Camera(1, 0, 0);
         Point At(string key) { var r = w.RectOf(key); return new(r.X + 5, r.Y + 5); }
-        void Click(Point at, ModifierKeys keys = ModifierKeys.None) { window.Press(at, keys); window.Release(); window.EndMarquee(); }
+        void Click(Point at, ModifierKeys keys = ModifierKeys.None) { window.Press(at, keys); window.Release(); window.Release(); }
         Click(At("mute"));
         Click(At("volume"), ModifierKeys.Shift);
         var rows = (IReadOnlyList<SideRow>)((System.Windows.Controls.ItemsControl)window.FindName("LayerRows")).ItemsSource;
@@ -130,24 +130,24 @@ internal static partial class Program
             w.Select(null);
             // From the gap left of the page, so that the press does not land on a layer
             window.Press(View(-20, target.Y - 3), ModifierKeys.None);
-            window.MarqueeTo(View(target.Right + 3, target.Bottom + 3));
+            window.DragTo(View(target.Right + 3, target.Bottom + 3), ModifierKeys.None);
             bool waits = window.Marqueeing && w.Selection is null;
-            window.EndMarquee();
+            window.Release();
             Check(waits && w.Selected.Order().SequenceEqual(["mute", "volume"]) && !w.CanUndo, $"a frame round Mute and Volume selects both on release at {scale:P0}");
             window.Press(View(-20, target.Bottom + 3), ModifierKeys.None);
-            window.MarqueeTo(View(target.Right - 3, target.Y + 3));
-            window.EndMarquee();
+            window.DragTo(View(target.Right - 3, target.Y + 3), ModifierKeys.None);
+            window.Release();
             Check(w.Selection is null, $"layers the frame only touches stay out at {scale:P0}");
         }
         var view = window.View = new Camera(1, 0, 0);
         w.Select("title");
         window.Press(new(-20, target.Y - 3), ModifierKeys.Shift);
-        window.MarqueeTo(new(target.Right + 3, target.Bottom + 3));
+        window.DragTo(new(target.Right + 3, target.Bottom + 3), ModifierKeys.None);
         window.EditKey(Key.Escape, ModifierKeys.None);
         Check(!window.Marqueeing && w.Selected.SequenceEqual(["title"]), "Esc drops the frame and keeps the selection");
         window.Press(new(-20, target.Y - 3), ModifierKeys.Shift);
-        window.MarqueeTo(new(target.Right + 3, target.Bottom + 3));
-        window.EndMarquee();
+        window.DragTo(new(target.Right + 3, target.Bottom + 3), ModifierKeys.None);
+        window.Release();
         Check(w.Selected.Order().SequenceEqual(["mute", "title", "volume"]), "with Shift the frame adds to the selection");
         Click(new(-20, 10), ModifierKeys.Shift);
         Check(w.Selected.Count == 3, "Shift+click on empty space keeps the group");

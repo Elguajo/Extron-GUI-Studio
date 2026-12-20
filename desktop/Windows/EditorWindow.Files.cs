@@ -62,7 +62,7 @@ public partial class EditorWindow
 
     private bool FileKey(Key key, ModifierKeys modifiers)
     {
-        if (drag is not null || marquee is not null || placement is not null || linkSource is not null) return false;
+        if (tool is not null) return false;
         if (modifiers == ModifierKeys.Control && key == Key.N) ShowWelcome();
         else if (modifiers == ModifierKeys.Control && key == Key.O) OpenClick(this, new());
         else if (!WelcomeOpen && key == Key.S && (modifiers == ModifierKeys.Control ||
@@ -141,7 +141,7 @@ public partial class EditorWindow
     private void Attach(ProjectFile next)
     {
         var fresh = new EditorSession(next.Saved);
-        CancelDrag();
+        EndTool(commit: false);
         handTool = spaceHand = linkTool = false;
         MoveTool.IsChecked = true;
         createKind = null;

@@ -89,7 +89,8 @@ public sealed partial class StudioDocument
     {
         var updated = Snapshot();
         var screens = Screens(updated);
-        var node = screen ? screens.First(s => s["page"]?["key"]?.GetValue<string>() == key)["page"]!.AsObject()
+        var node = screen ? (screens.FirstOrDefault(s => s["page"]?["key"]?.GetValue<string>() == key)
+                ?? throw new InvalidOperationException($"Unknown screen '{key}'."))["page"]!.AsObject()
             : GetLayer();
         JsonObject GetLayer() { var (layers, index) = FindLayer(screens, key); return layers[index]!.AsObject(); }
 
@@ -97,6 +98,8 @@ public sealed partial class StudioDocument
         JsonObject parent = node;
         foreach (var part in parts[..^1]) parent = parent[part] as JsonObject ?? throw new InvalidOperationException($"Missing property '{field}'.");
         string member = parts[^1];
+        // Only the screen background may be added when absent; all other fields belong to an existing control.
+        if (!parent.ContainsKey(member) && !(screen && field == "background")) throw new InvalidOperationException($"Missing property '{field}'.");
         string trimmed = value.Trim();
         JsonNode parsed;
         if (field == "name")
@@ -129,8 +132,6 @@ public sealed partial class StudioDocument
         }
         else if (member == "text") parsed = JsonValue.Create(value);
         else throw new InvalidOperationException($"Property '{field}' cannot be edited.");
-        // Only the screen background may be added when absent; all other fields belong to an existing control.
-        if (!parent.ContainsKey(member) && !(screen && field == "background")) throw new InvalidOperationException($"Missing property '{field}'.");
         parent[member] = parsed;
         return new StudioDocument(updated, Behavior is not null);
     }

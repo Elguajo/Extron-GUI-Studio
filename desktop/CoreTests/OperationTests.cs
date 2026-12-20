@@ -34,5 +34,9 @@ internal static partial class Program
         var repeated = Editor("open-audio", "audio");
         Check(repeated.Document.Behavior!.Links.Count == 3 && !repeated.Session.CanUndo && again.Document.Behavior!.Links.Count == 3 &&
             again.Result["key"]!.GetValue<string>() == "to-audio", "a link that exists is not added twice; an agent gets its key");
+
+        // The inspector offers only fields the layer has; any other caller gets a reason, not a crash
+        Reject(() => audio.WithProperty("open-audio", "min", "1"), "a property the layer does not have");
+        Reject(() => audio.WithProperty("nowhere", "name", "Hall", screen: true), "a property of an unknown screen");
     }
 }

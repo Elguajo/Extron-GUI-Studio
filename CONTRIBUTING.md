@@ -26,7 +26,7 @@ Use Windows x64, Git and .NET 10 SDK x64. Run from the checkout root in PowerShe
 dotnet run --project desktop/Windows -c Release
 ```
 
-Close the editor after the [Home walkthrough](README.md#run-from-source). Run the checks relevant to your change.
+Close the editor after the [walkthrough](README.md#run-from-source). Run the checks relevant to your change.
 
 ```powershell
 dotnet run --project desktop/Tests -c Release

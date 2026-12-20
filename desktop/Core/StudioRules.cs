@@ -72,9 +72,9 @@ internal static partial class StudioRules
 
         foreach (var layer in screens.SelectMany(screen => screen["layers"]!.AsArray()))
         {
-            if (layer?["kind"]?.GetValue<string>() != "button") continue;
+            if (ControlCatalog.Find(layer?["kind"]?.GetValue<string>()) is not { HasStates: true }) continue;
             string? key = Text(layer, "key");
-            if (layer["states"] is not JsonObject states || states.Count != Roles.Length || !Roles.All(states.ContainsKey))
+            if (layer!["states"] is not JsonObject states || states.Count != Roles.Length || !Roles.All(states.ContainsKey))
                 throw new InvalidDataException($"Button '{key}' needs normal, feedback and pressed states.");
             var stateNames = new HashSet<string>(StringComparer.Ordinal);
             foreach (var role in Roles)

@@ -11,6 +11,9 @@ public sealed record ExportResult(string Profile, string Path, int Checks, strin
 // found at run time (04-013). Studio-side refusals come first, so they work without the kit.
 public static class StudioExporter
 {
+    // What EXUI/5 carries; a kind added to the catalog is refused until the package and the kit know it
+    private static readonly string[] Supported = ["shape", "label", "button", "slider"];
+
     public static ExportResult ExportGdl(StudioDocument document, string output, string registry)
     {
         RequireNew(output, ".gdl");
@@ -63,26 +66,22 @@ public static class StudioExporter
         foreach (var node in elements)
         {
             var layer = node as JsonObject ?? throw new InvalidDataException("Expected a layer.");
-            switch (layer["kind"]?.GetValue<string>())
+            if (layer["kind"]?.GetValue<string>() is not { } kind || !Supported.Contains(kind))
+                throw new InvalidDataException($"Unsupported layer: {layer["name"]}");
+            if (!ControlCatalog.Get(kind).HasStates) continue;
+            var states = layer["states"] as JsonObject;
+            if (states?.Count != 3) throw new InvalidDataException("Expected normal, feedback and pressed states.");
+            var ordered = new JsonArray();
+            foreach (string role in new[] { "normal", "feedback", "pressed" })
             {
-                case "shape": case "label": case "slider": break;
-                case "button":
-                    var states = layer["states"] as JsonObject;
-                    if (states?.Count != 3) throw new InvalidDataException("Expected normal, feedback and pressed states.");
-                    var ordered = new JsonArray();
-                    foreach (string role in new[] { "normal", "feedback", "pressed" })
-                    {
-                        var state = states[role]?.DeepClone() as JsonObject
-                            ?? throw new InvalidDataException($"Missing button state {role}.");
-                        state["role"] = role;
-                        state["stateId"] = ordered.Count;
-                        ordered.Add(state);
-                    }
-                    layer["states"] = ordered;
-                    layer["press"] = states["pressed"]!["name"]?.GetValue<string>();
-                    break;
-                default: throw new InvalidDataException($"Unsupported layer: {layer["name"]}");
+                var state = states[role]?.DeepClone() as JsonObject
+                    ?? throw new InvalidDataException($"Missing button state {role}.");
+                state["role"] = role;
+                state["stateId"] = ordered.Count;
+                ordered.Add(state);
             }
+            layer["states"] = ordered;
+            layer["press"] = states["pressed"]!["name"]?.GetValue<string>();
         }
         var manifest = new { schema = "exui/5", profile = data["profile"], screen = "screen.json", resources = Array.Empty<string>() };
         var screen = new { schema = "exui-screen/5", project = new { name = data["name"] }, page = data["page"], assets = Array.Empty<string>(), elements };

@@ -2,7 +2,7 @@
 
 Независимая библиотека чтения и записи проектов Extron GUI Designer 1.28.0.7 (`.gdl`) на C#/.NET 10. Исследование 01-004, [документация](../../docs/research/gdl/README.ru.md).
 
-Не использует GUI Designer, DLL Extron, BinaryFormatter, доноры и внешние процессы. Зависимости — только базовая библиотека .NET. Модуль экспорта редактора использует её в [NativeHomeExport](../../desktop/Export/NativeHomeExport.cs) для Home ([04-015](../../docs/history/04-015-native-home.md)). К кнопке Export она не подключена: это этап 05 после проверки в GUI Designer.
+Не использует GUI Designer, DLL Extron, BinaryFormatter, доноры и внешние процессы. Зависимости — только базовая библиотека .NET. Модуль экспорта редактора использует её в [NativeHomeExport](../../desktop/Export/NativeHomeExport.cs) ([04-015](../../docs/history/04-015-native-home.md)), кнопка Export редактора работает через неё с [05-001](../../docs/history/05-001-native-export-button.md).
 
 ## Состояние
 
@@ -11,10 +11,10 @@
 | `Container` — KP, DEFLATE, CRC-32, запись TGZ4 | Да | Побайтовый round-trip всех образцов, тесты повреждений |
 | `Nrbf` — модель записей, reader, writer | Да | Побайтовый round-trip, оракул `System.Formats.Nrbf`, мутации; writer отвергает пару ID n / −n, которую GUI Designer не открывает (E-018) |
 | `GdlFile` — открыть, изменить граф, сохранить | Да, на уровне графа | Переименованная копия Full-Test-Project: GUI Designer — Verify 0/0, Save, Reopen (E-014) |
-| `Generation` — схема типов, `GraphBuilder`, `HomeGenerator` | Только Home (1025M: shape, label, button, slider) | Тот же ProjectGCP, что у прототипа; GUI Designer — Open, Verify 0/0, Save, Reopen (E-014) |
+| `Generation` — схема типов, `GraphBuilder`, `HomeGenerator` | Одна страница 1025M: shape, label, button, slider в любом числе (от одного) и порядке (05-001) | Для Home тот же ProjectGCP, что у прототипа (E-014). Пять раскладок 05-001 — GUI Designer: Open, свойства, Verify 0/0, Save and Build, Reopen |
 | `Generation/GdlResources`, `GraphBuilder.Extend`, `Nrbf/NrbfCompactor` | Ресурсы проекта: список со ссылками; свой PNG, свободный TTF, Border; удаление ресурсов без ссылок | GUI Designer — Open, Verify 0/0, Save, Reopen для Home только со своими ресурсами и Room-A без неиспользуемых (E-022…E-026, [RESOURCE_SYSTEM](../../docs/research/gdl/RESOURCE_SYSTEM.ru.md)) |
 | Модель проекта (страницы, контролы, ресурсы) как типы C# | Нет | — |
-| Другие раскладки, popup, несколько страниц, профиль 300M | Нет | — |
+| Другие контролы, popup, несколько страниц, профиль 300M | Нет | — |
 
 Формат описан в [GDL_FORMAT.ru.md](../../docs/research/gdl/GDL_FORMAT.ru.md), доказательства — E-013, E-014 в [журнале](../../docs/research/gdl/EXPERIMENTS.ru.md).
 

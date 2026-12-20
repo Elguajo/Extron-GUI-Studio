@@ -1,143 +1,158 @@
 <div align="center">
 
+<img src="docs/screenshots/studio-logo.png" alt="" width="80" />
+
 <h1>Extron GUI Studio</h1>
 
-<h4>Макет панели TouchLink Pro, её логика и проверка нажатий без оборудования.</h4>
+<h4>Соберите панель TouchLink Pro, свяжите экраны и нажмите кнопки. Без оборудования.</h4>
 
-<p>
-  Независимый редактор для Windows. Для дизайнеров и AV-интеграторов, которые создают интерфейсы Extron TouchLink Pro.
-</p>
+<p>Независимый редактор для Windows. Для дизайнеров и AV-интеграторов, которые создают интерфейсы Extron TouchLink Pro.</p>
 
-[![Сборка](https://img.shields.io/github/actions/workflow/status/Elguajo/Extron-GUI-Studio/community.yml?branch=main&style=flat&logo=github&label=Build&color=3B82F6)](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain)
-[![Этап](https://img.shields.io/badge/stage-04%20·%20preview-3B82F6?style=flat)](ROADMAP.md)
-[![Платформа](https://img.shields.io/badge/Windows%20x64-.NET%2010-0B1A33?style=flat&logo=dotnet&logoColor=white)](#установка)
-[![Лицензия](https://img.shields.io/badge/license-MIT-0B1A33?style=flat)](LICENSE)
-[![Обсуждения](https://img.shields.io/badge/GitHub-Discussions-0B1A33?style=flat&logo=github&logoColor=white)](https://github.com/Elguajo/Extron-GUI-Studio/discussions)
+[![Build](https://img.shields.io/github/actions/workflow/status/Elguajo/Extron-GUI-Studio/community.yml?branch=main&style=flat&logo=github&label=Build&color=3B82F6)](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain)
+[![Stage](https://img.shields.io/badge/stage-05%20·%20preview-3B82F6?style=flat)](ROADMAP.md)
+[![Platform](https://img.shields.io/badge/Windows%20x64-.NET%2010-0B1A33?style=flat&logo=dotnet&logoColor=white)](#установка)
+[![License](https://img.shields.io/badge/license-MIT-0B1A33?style=flat)](LICENSE)
 
-<br />
-
-[**Сайт**](https://elguajo.github.io/Extron-GUI-Studio/)&nbsp;&bull;&nbsp;[Снимок 0.3](https://elguajo.github.io/Extron-GUI-Studio/releases/0.3/)&nbsp;&bull;&nbsp;[Дорожная карта](ROADMAP.md)&nbsp;&bull;&nbsp;[Что нового](RELEASE_NOTES.md)&nbsp;&bull;&nbsp;[Блог разработки](docs/blog/README.md)&nbsp;&bull;&nbsp;[Как помочь](CONTRIBUTING.md)
+[**Сайт**](https://elguajo.github.io/Extron-GUI-Studio/)&nbsp;&bull;&nbsp;[Установка](#установка)&nbsp;&bull;&nbsp;[Дорожная карта](ROADMAP.md)&nbsp;&bull;&nbsp;[Блог разработки](docs/blog/README.md)&nbsp;&bull;&nbsp;[Обсуждения](https://github.com/Elguajo/Extron-GUI-Studio/discussions)&nbsp;&bull;&nbsp;[Как помочь](CONTRIBUTING.md)
 
 [English](README.md) · **Русский**
 
 <br />
 
-<img src="docs/screenshots/studio-logic.png" alt="Пример Audio в Logic: Home ведёт на Audio, Audio открывает всплывающее окно Volume, справа действие, ID и JSON выбранной кнопки" width="100%" />
+<img src="docs/screenshots/studio-home-design.png" alt="Панель Boardroom в Design: на холсте кнопки источников, громкость и дисплей, слева слои, справа положение, состояния и ID выбранной кнопки Mute" width="100%" />
 
 </div>
 
 <br />
 
-## Зачем Extron GUI Studio
+Extron GUI Designer задаёт формат проекта TouchLink Pro: контролы, Object ID и Control ID, файлы GDL, которые должны проходить Verify и Save and Build. Studio сохраняет этот формат, а работу с макетом строит иначе. Холст один, режимов два: **Design** для макета и **Logic** для поведения. Из обоих запускается **Try**.
 
-GUI Designer задаёт, что такое проект TouchLink Pro: контролы, Object ID и Control ID, файлы GDL, которые должны проходить Verify и Save and Build. Studio точно повторяет этот формат, а работу с макетом строит на одном холсте с двумя режимами из [PopkaStudio](https://github.com/PopaSpinka/PopkaStudio). Цель — проект GDL, который после правки в Studio открывается, проходит Verify и собирается в [GUI Designer](https://www.extron.com/product/software/guidesigner).
+> [!NOTE]
+> **Предварительная версия.** Уже сейчас можно собрать, связать, проверить и сохранить многостраничный проект. Экспорт в GDL работает для одностраничных проектов TLP Pro 1025M. Что дальше, показывает [дорожная карта](ROADMAP.md).
 
-**Предварительная сборка · [Этап 04](docs/DEVELOPMENT_ROADMAP.ru.md#следующие-этапы).** Примеры интерактивны. Правка свойств и создание связей ещё в планах. Ручная [приёмка экспорта Home в GUI Designer](docs/history/01-001-home-ab.md) остаётся открытой. Что дальше — в [дорожной карте](ROADMAP.md).
+## Design
 
-## Возможности
+Рисуйте кнопки, надписи, фигуры и ползунки. В инспекторе меняйте положение, текст, цвета и состояния Normal, Feedback и Pressed. Выделите несколько слоёв рамкой или с **Shift**, чтобы вместе перемещать их, копировать и менять порядок.
 
-### Design: макет и свойства
+Края и центры притягиваются к экрану и соседним контролам, у равных промежутков виден размер. Удерживайте **Alt**, чтобы двигать свободно.
 
-Выберите контрол на холсте или в списке слоёв. Инспектор покажет положение, размер, состояния Normal, Feedback и Pressed, настройки текста и оба ID. В Design поведение кнопки только отображается. Действия правятся в Logic.
+<div align="center">
+<img src="docs/screenshots/studio-snapping.png" alt="Кнопка Blank встаёт в ряд с On и Off: направляющие отмечают общие края и два равных промежутка по 32 пикселя" width="80%" />
+</div>
 
-<img src="docs/screenshots/studio-design.png" alt="Home в Design с выбранной кнопкой Mute; в инспекторе положение, три состояния, текст и Control ID 8101" width="100%" />
+## Logic
 
-### Logic: связи между экранами
+Все страницы и всплывающие окна видны рядом, каждая связь показана стрелкой. Нажмите **L** и протяните линию от кнопки к экрану. Строка поведения в инспекторе меняет событие и удаляет связь. Там же Object ID, Control ID и Studio JSON.
 
-При смене режима выделение сохраняется. Logic показывает все страницы и всплывающие окна рядом, каждая связь — стрелка. Для той же кнопки инспектор показывает событие и цель, Object ID, Control ID и Studio JSON. Снимите выделение, чтобы увидеть, какие контролы ведут на текущий экран.
+<img src="docs/screenshots/studio-boardroom-logic.png" alt="Logic с экранами Home, Audio, Lighting и всплывающим окном End meeting: стрелки показывают, какая кнопка какой экран открывает, в инспекторе действие Press → Audio" width="100%" />
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/releases/0.3/design.png" alt="Mute в инспекторе Design: положение, размер, состояния, текст и ID" width="276" /><br /><b>Mute в Design</b></td>
-    <td align="center"><img src="docs/releases/0.3/logic.png" alt="Mute в инспекторе Logic: поведение, ID, цвета и Studio JSON" width="276" /><br /><b>Mute в Logic</b></td>
-  </tr>
-</table>
+## Try
 
-### Try: нажатия без панели
+Нажимайте кнопки, как на панели. Страницы переключаются, всплывающие окна открываются и закрываются, ползунки двигаются. **Esc** возвращает в исходный режим, проект остаётся прежним.
 
-**Try** запускается из любого режима. Кнопки откликаются на нажатия, страницы переключаются, всплывающие окна открываются и закрываются. **Esc** возвращает в исходный режим с тем же выделением. Try не меняет документ проекта.
+<div align="center">
+<img src="docs/screenshots/studio-try.gif" alt="Работа Try: Audio открывает свою страницу, уровень Program растёт, Home возвращает назад, End meeting открывает окно подтверждения, Cancel закрывает его" width="80%" />
+<br />
+<sub>Записано в Studio. Круг отмечает касание.</sub>
+</div>
 
-### Отзывчивый холст
+## Файлы, экспорт и агенты
 
-**H** — рука для перемещения, **V** — выбор, удерживайте **Space** для временной руки. **Ctrl+,** открывает настройки: язык интерфейса (английский или русский), сетка и открытие последнего проекта. Кэширование отрисовки подняло пример Audio с 30 до примерно 60 fps при масштабе 135% ([замеры](docs/history/04-005-canvas-speed.md)).
+- **Работа не теряется.** Отмена и повтор действуют для каждой правки. Через две секунды после изменения Studio пишет черновик, после сбоя предлагает его восстановить и [не затирает файл, изменённый другой программой](docs/history/05-006-project-files.md).
+- **Экспорт без GUI Designer.** Studio записывает GDL из одностраничного проекта 1025M с фигурами, надписями, кнопками и ползунками. Пять проверочных макетов прошли Verify без ошибок и предупреждений, затем Save and Build в [GUI Designer 1.28.0.7](docs/history/05-001-native-export-button.md). Если что-то пока нельзя перенести, Studio объясняет причину и не создаёт файл.
+- **Доступно ИИ-агентам.** Через [MCP-сервер](desktop/Mcp/README.ru.md) агенты читают и правят проекты по stdio теми же операциями ядра, что и редактор.
 
-### На формате GUI Designer
+### Поддерживаемые панели
 
-Независимая [библиотека GDL](lib/ExtronStudio.GDL/) читает и записывает файлы GUI Designer. Экспорт Home для TLP Pro 1025M проходит 71 автоматическую проверку для каждого из двух эталонных проектов, их хеши совпадают. Ядро поддерживает [отмену и повтор](docs/history/03-001-history.md), [проверку ревизий и восстановление](docs/history/03-002-local-storage.md). [MCP-сервер](desktop/Mcp/README.ru.md) открывает операции с проектом ИИ-агентам через stdio.
-
-#### Поддерживаемые панели
-
-Studio не заявляет совместимость, пока проверка не записана. [Матрица совместимости](COMPATIBILITY.md) ссылается на доказательство для каждой ячейки.
-
-| Панель | Профиль | Состояние |
+| Панель | Правка и Try | Экспорт в GDL |
 | :-- | :-- | :-- |
-| TLP Pro 1025M · 1280 × 800 | `tlp-pro-1025m` | Эталонный профиль. Примеры Home и Audio работают в Design, Logic и Try. |
-| TLP Pro 300M · 320 × 480, портрет | `tlp-pro-300m-portrait` | Только размер страницы. |
-| TLP Pro 1035M | — | Аппаратный пилот на этапе 09. |
+| **TLP Pro 1025M** · 1280 × 800 | Да, эталонная панель | Одностраничные проекты |
+| **TLP Pro 300M** · 320 × 480, портрет | Новый проект получает верный размер, холст ещё не проверен | Пока нет |
+| **TLP Pro 1035M** | Запланирован аппаратный пилот | Пока нет |
+
+На физической панели файлы ещё не проверялись. Доказательства каждой проверки собраны в [матрице совместимости](COMPATIBILITY.md).
 
 ## Установка
 
-Выпуска Studio пока нет. Запустите тестовую сборку или редактор из исходников. Оба варианта требуют Windows x64. Последняя сборка — на [странице загрузки](https://elguajo.github.io/Extron-GUI-Studio/download/).
+Studio работает в Windows x64. Стабильного выпуска пока нет.
 
-| Вариант | Что нужно | Где взять |
+| Вариант | Что нужно | Как |
 | :-- | :-- | :-- |
-| Тестовая сборка | .NET 10 Desktop Runtime x64 и аккаунт GitHub | Артефакт успешной [сборки на `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), хранится семь дней. Распакуйте архив целиком и запустите `Extron.Studio.exe`. |
-| Из исходников | Git и .NET 10 SDK x64 | Команды ниже. |
-
-Тестовые сборки предназначены для проверки.
+| **Тестовая сборка** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) и аккаунт GitHub | Откройте последнюю успешную [сборку `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), скачайте артефакт (хранится семь дней), распакуйте и запустите `Extron.Studio.exe`. |
+| **Из исходников** | Git и [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Выполните команды ниже. |
+| **Свой установщик** | .NET 10 SDK, PowerShell 7 и NSIS 3.13 | По [инструкции установщика](desktop/Installer/README.ru.md). |
 
 ### Запуск из исходников
 
 ```powershell
-# Windows x64 · Git · .NET 10 SDK x64
 git clone https://github.com/Elguajo/Extron-GUI-Studio.git
 cd Extron-GUI-Studio
 dotnet run --project desktop/Windows -c Release
 ```
 
-Выберите **Mute** на Home. Перейдите в **Logic** и найдите Control ID **8101**. Запустите **Try** и нажмите **Esc**. Откроется Logic с той же выбранной кнопкой.
+### Первые две минуты
 
-Через **Ctrl+O** откройте [Audio.studio.json](desktop/Samples/Audio.studio.json). В Try нажмите «Аудио», затем «Громкость». Всплывающее окно закроется при отпускании кнопки «Закрыть».
+1. Нажмите **Ctrl+O** и откройте [`desktop/Samples/Boardroom.studio.json`](desktop/Samples/Boardroom.studio.json). Это проект с картинок.
+2. Перетащите кнопку в **Design** и посмотрите на направляющие.
+3. Перейдите в **Logic** и проследите стрелки от Home.
+4. Запустите **Try**, нажмите **End meeting**, затем **Cancel**.
 
-Сборка одна, в ней редактор и примеры. **Экспорт** включается, когда Studio находит на компьютере ExporterKit 0.8.8; без него кнопка неактивна и подсказка называет причину. Для [сверки экспорта A/B](desktop/README.ru.md#сборка-и-проверка) нужен отдельный ExporterKit.
+<details>
+<summary><b>Горячие клавиши</b></summary>
+<br />
+
+| Клавиши | Действие |
+| :-- | :-- |
+| **1** · **2** · **3** | Design · Logic · Try |
+| **V** · **H** · удерживать **Space** | Выбор · рука · временная рука |
+| **B** · **T** · **R** · **S** | Нарисовать кнопку · надпись · фигуру · ползунок |
+| **L** | Провести связь в Logic |
+| **Стрелки** · **Shift+стрелки** | Сдвиг на 1 px · 10 px |
+| **Ctrl+A** · **Ctrl+D** · **Delete** | Выделить весь экран · дублировать · удалить |
+| **Ctrl+Z** · **Ctrl+Y** | Отменить · повторить |
+| **Ctrl+N** · **Ctrl+O** · **Ctrl+S** | Создать · открыть · сохранить |
+| **Ctrl+,** | Настройки, в том числе русский или английский интерфейс |
+
+</details>
 
 ## Документация
 
-| Документ | Когда открывать |
+| Документ | Что в нём |
 | :-- | :-- |
-| [Дорожная карта](ROADMAP.md) | Вехи, текущий этап и где сейчас нужна помощь |
-| [Что нового](RELEASE_NOTES.md) | Изменения редактора и как их попробовать |
-| [Совместимость](COMPATIBILITY.md) | Какие панели и версии GUI Designer проверены |
-| [Блог разработки](docs/blog/README.md) | Как устроены и сделаны примеры |
-| [Порядок разработки и приёмка](docs/DEVELOPMENT_ROADMAP.ru.md) | Критерии этапов и приёмка |
-| [Текущая задача](docs/CURRENT.md) | Следующая инженерная проверка |
+| [Дорожная карта](ROADMAP.md) | Вехи и где сейчас нужна помощь |
+| [Что нового](RELEASE_NOTES.md) | Изменения редактора |
+| [Совместимость](COMPATIBILITY.md) | Проверенные панели и версии GUI Designer |
+| [Блог разработки](docs/blog/README.md) | Как задуман и устроен редактор |
 | [Исследование GDL](docs/research/gdl/README.ru.md) | Как изучали формат GUI Designer, эксперимент за экспериментом |
-| [Справочник Extron](docs/reference/README.ru.md) | Функции GUI Designer в сравнении со Studio и сценарии проверок |
+| [Порядок разработки](docs/DEVELOPMENT_ROADMAP.ru.md) | Этапы и критерии приёмки |
+| [Текущая задача](docs/CURRENT.md) | Над чем работа идёт сейчас |
 
 ## Как помочь
 
-Дизайнер с ноутбуком может уже сейчас проверить масштабирование экрана, а разработчик — разобрать ту же проблему в WPF. Начните с [первого вклада](CONTRIBUTING.md#first-contributions), [выберите направление](GOVERNANCE.md#modules) или возьмите проверку с меткой [no hardware](https://github.com/Elguajo/Extron-GUI-Studio/labels/no%20hardware).
+Помочь можно без панели и без кода: проверьте окно при масштабе Windows 100 % и 150 % или откройте экспортированный файл в GUI Designer. Разработчики могут [выбрать модуль](GOVERNANCE.md#modules).
 
-Каждый pull request запускает проверки редактора, библиотеки GDL и JS-эталона на Windows. Как работа проходит ревью и записывается — в разделе [From proposal to pull request](CONTRIBUTING.md#from-proposal-to-pull-request).
+- [Сделайте первый вклад](CONTRIBUTING.md#first-contributions) или возьмите проверку с меткой [no hardware](https://github.com/Elguajo/Extron-GUI-Studio/labels/no%20hardware).
+- [Сообщите об ошибке](https://github.com/Elguajo/Extron-GUI-Studio/issues/new/choose) или [пришлите результат проверки](https://github.com/Elguajo/Extron-GUI-Studio/issues/new?template=verification.yml). Не указывайте серийные номера, имена заказчиков и файлы, которыми нельзя делиться.
+- Вопросы и идеи приносите в [Discussions](https://github.com/Elguajo/Extron-GUI-Studio/discussions). Для всех действует [кодекс поведения](CODE_OF_CONDUCT.md).
 
-### Сообщить об ошибке или результате проверки
-
-Сначала поищите среди [существующих задач](https://github.com/Elguajo/Extron-GUI-Studio/issues), затем выберите [форму](https://github.com/Elguajo/Extron-GUI-Studio/issues/new/choose). Результаты с реальной панели или из GUI Designer отправляйте через [форму результатов проверки](https://github.com/Elguajo/Extron-GUI-Studio/issues/new?template=verification.yml). Не указывайте серийные номера, имена заказчиков и файлы проектов, которыми нельзя делиться.
-
-### Структура репозитория
+<details>
+<summary><b>Структура репозитория</b></summary>
+<br />
 
 | Путь | Содержимое |
 | :-- | :-- |
-| [`desktop/`](desktop/) | Редактор WPF для Windows: ядро документа, экспорт, окно и тесты |
+| [`desktop/`](desktop/) | Редактор WPF: ядро документа, холст, экспорт, окно, MCP-сервер, установщик и тесты |
 | [`lib/ExtronStudio.GDL/`](lib/ExtronStudio.GDL/) | Независимое чтение и запись GDL |
-| [`studio/extron/`](studio/extron/) | Адаптер экспорта, пример Home и JS-эталон модели для сверки A/B |
+| [`studio/extron/`](studio/extron/) | Пример Home, адаптер экспорта и JS-эталон модели |
 | [`tools/gdl_lab/`](tools/gdl_lab/) | Скрипты исследования GDL |
-| [`docs/`](docs/) | Дорожная карта, планы, история задач и авторство исходного проекта |
+| [`docs/`](docs/) | Планы, исследования, история задач и авторство |
 
-## Сообщество
+Проверки перед pull request описаны в [Build and test](CONTRIBUTING.md#build-and-test).
 
-Вопросы и идеи — в [GitHub Discussions](https://github.com/Elguajo/Extron-GUI-Studio/discussions). Ошибки, результаты проверок и предложения — в [GitHub Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues). Открытые проверки и порядок работы описаны в [Community & Open Development](COMMUNITY.md). Для всех действует [кодекс поведения](CODE_OF_CONDUCT.md).
+</details>
 
-## Лицензия
+## Лицензия и авторы
 
-Код распространяется по [лицензии MIT](LICENSE). Основа Extron GUI Studio — [PopkaStudio](https://github.com/PopaSpinka/PopkaStudio), созданный PopaSpinka и контрибьюторами; см. [авторов и лицензии сторонних компонентов](docs/UPSTREAM_ATTRIBUTION.md). Studio — независимый проект, не связанный с Extron и не одобренный ею.
+[MIT](LICENSE). Концепция и механика редактора пришли из [PopkaStudio](https://github.com/PopaSpinka/PopkaStudio), созданного PopaSpinka и контрибьюторами; см. [авторов и лицензии сторонних компонентов](docs/UPSTREAM_ATTRIBUTION.md).
+
+Extron GUI Studio — независимый проект, не связанный с Extron и не одобренный ею.

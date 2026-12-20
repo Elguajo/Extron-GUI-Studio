@@ -6,6 +6,8 @@ on:
     paths:
       - 'website/**'
       - 'docs/blog/**'
+      - 'docs/development/**'
+      - 'CONTRIBUTORS.md'
       - 'docs/releases/**'
       - 'docs/screenshots/studio-*.png'
       - 'ROADMAP.md'

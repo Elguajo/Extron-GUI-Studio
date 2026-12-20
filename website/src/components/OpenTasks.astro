@@ -3,17 +3,17 @@
 // this block only shows which issues anyone can pick up now.
 import { repo } from '../lib/content.mjs';
 ---
-<section class="tasks" aria-labelledby="tasks-title">
+<section class="tasks" id="open-tasks" aria-labelledby="tasks-title">
   <h2 id="tasks-title">Open tasks</h2>
-  <p>Issues on GitHub right now, grouped by module. Comment on an issue before you start.</p>
+  <p>Issues on GitHub right now, grouped by module. Share a result directly on the issue. For a patch, comment before starting.</p>
   <fieldset class="filters" id="task-filters" hidden>
     <legend>Filter by module</legend>
     <div class="chips" id="task-modules"></div>
     <label class="toggle"><input type="checkbox" id="task-nohw" /> No hardware needed</label>
   </fieldset>
-  <p id="task-state" aria-live="polite">Loading open issues…</p>
+  <p id="task-state" aria-live="polite">Loading open issues…</p><noscript><p>Use the GitHub issue links below to browse current tasks.</p></noscript>
   <ul class="task-list" id="task-list"></ul>
-  <p><a href={repo + '/issues'}>All issues on GitHub ↗</a></p>
+  <p><a href={repo + '/issues'}>All issues on GitHub ↗</a> · <a href={repo + '/labels/good%20first%20issue'}>Good first issues ↗</a></p>
 </section>
 <style is:global>
   .tasks{margin-top:3rem;border-top:1px solid var(--line);padding-top:1rem}

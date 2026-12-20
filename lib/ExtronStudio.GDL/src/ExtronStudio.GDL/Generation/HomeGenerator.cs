@@ -5,10 +5,11 @@ using ExtronStudio.Gdl.Nrbf;
 namespace ExtronStudio.Gdl.Generation;
 
 /// <summary>
-/// Creates the Home project (TLP Pro 1025M, one page: shape, label, button, slider) from a <see cref="HomeSpec"/>,
-/// without donors, templates or Extron assemblies. Port of tools/gdl_lab/synthetic.py: for the same input it writes
-/// the same ProjectGCP bytes, so the GUI Designer results of E-005…E-012 apply.
-/// Scope: only the Home layout (profile tlp-pro-1025m, layers shape, label, button, slider in this order).
+/// Creates a one-page project on TLP Pro 1025M from a <see cref="HomeSpec"/>, without donors, templates or Extron
+/// assemblies. Port of tools/gdl_lab/synthetic.py: for the Home layout (shape, label, button, slider) it writes the
+/// same ProjectGCP bytes, so the GUI Designer results of E-005…E-012 apply.
+/// Scope: profile tlp-pro-1025m, one page with one or more shapes, labels, buttons and sliders in any number and
+/// order (05-001). The list order is the z order, back to front, as GUI Designer numbers it (E-008).
 /// </summary>
 public sealed class HomeGenerator
 {
@@ -242,10 +243,35 @@ public sealed class HomeGenerator
         // (prototype a transparent PBKeyColor).
     }
 
+    /// <summary>Control kinds the generator writes; any number and order on the one page (05-001).</summary>
+    public static readonly IReadOnlyList<string> Kinds = ["shape", "label", "button", "slider"];
+
+    /// <summary>
+    /// The scope checks: profile, at least one control, known kinds, and keys and ids that stay unique in the file.
+    /// The key names the border resource of a shape or slider (unique per type, RESOURCE_SYSTEM) and the comment
+    /// GUI Designer keeps; Object IDs include the page's, Control IDs only those given.
+    /// </summary>
+    static void Scope(HomeSpec doc)
+    {
+        if (doc.Profile != "tlp-pro-1025m")
+            throw new NotSupportedException($"only tlp-pro-1025m is supported, not {doc.Profile}");
+        if (doc.Layers.Count == 0) throw new NotSupportedException("the page needs at least one control");
+        if (doc.Layers.FirstOrDefault(l => !Kinds.Contains(l.Kind)) is { } other)
+            throw new NotSupportedException($"{other.Name}: unsupported control kind {other.Kind}; supported: {string.Join(", ", Kinds)}");
+        var keys = new HashSet<string>(StringComparer.Ordinal) { doc.Page.Key };
+        var objects = new HashSet<int> { doc.Page.ObjectId };
+        var controls = new HashSet<int>();
+        foreach (var l in doc.Layers)
+        {
+            if (!keys.Add(l.Key)) throw new ArgumentException($"{l.Name}: key {l.Key} is used twice");
+            if (!objects.Add(l.ObjectId)) throw new ArgumentException($"{l.Name}: Object ID {l.ObjectId} is used twice");
+            if (l.ControlId is int id && id != 0 && !controls.Add(id)) throw new ArgumentException($"{l.Name}: Control ID {id} is used twice");
+        }
+    }
+
     NrbfDocument Home(HomeSpec doc)
     {
-        if (doc.Profile != "tlp-pro-1025m" || !doc.Layers.Select(l => l.Kind).SequenceEqual(["shape", "label", "button", "slider"]))
-            throw new NotSupportedException("only the Home layout is supported: tlp-pro-1025m with layers shape, label, button, slider");
+        Scope(doc);
         var resources = new List<NrbfRecord>();
         var children = new List<NrbfRecord>();
         for (int i = 0; i < doc.Layers.Count; i++)

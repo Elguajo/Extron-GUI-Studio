@@ -36,7 +36,7 @@ public sealed partial class StudioDocument
     public LinkAdded AddLink(string source, ControlEvent trigger, StudioAction action, string target)
     {
         var graph = Behavior ?? throw new InvalidOperationException($"{nameof(AddLink)} needs a Studio/2 document.");
-        if (graph.Links.FirstOrDefault(l => l.Source == source && l.Event == trigger && l.Action == action && l.Target == target) is { } same)
+        if (graph.FindEquivalentLink(source, trigger, action, target) is { } same)
             return new(this, same.Key);
         var (taken, _, _) = Identities(Screens(data));
         foreach (var link in graph.Links) taken.Add(link.Key);
@@ -51,6 +51,8 @@ public sealed partial class StudioDocument
     public StudioDocument EditLink(string key, ControlEvent trigger, StudioAction action)
     {
         var link = Link(key);
+        // Keep both distinct actions and their keys when the requested edit would duplicate another link.
+        if (Behavior!.FindEquivalentLink(link.Source, trigger, action, link.Target, key) is not null) return this;
         var updated = WithLinks(Behavior!.Links.Select(l => l == link ? l with { Event = trigger, Action = action } : l));
         if (link.Action != action && updated.Behavior!.Issues.FirstOrDefault(issue => issue.LinkKey == key && issue.Field == "target") is { } broken)
             throw Unfit(broken, action);

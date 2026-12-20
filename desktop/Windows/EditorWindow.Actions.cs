@@ -71,6 +71,14 @@ public partial class EditorWindow
         e.Handled = true;
     }
 
+    // Let focus select the entire value on the first click. Subsequent clicks can place the caret.
+    private void FieldMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not TextBox { Tag: string, IsKeyboardFocusWithin: false, IsReadOnly: false } box) return;
+        e.Handled = true;
+        box.Focus();
+    }
+
     private void FieldFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (sender is not TextBox { Tag: string field } box || inspector.Begin(field, box.Text) is not { } edit) return;

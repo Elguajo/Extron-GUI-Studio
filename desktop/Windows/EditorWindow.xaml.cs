@@ -585,13 +585,14 @@ public partial class EditorWindow : Window
         if ((sender as FrameworkElement)?.DataContext is BehaviorRow { Source: { } source }) { session.Select(source); FocusScreen(); }
         else if (session.Mode == EditorMode.Design) SetMode(EditorMode.Logic);
         else if (sender is FrameworkElement element && element.DataContext is BehaviorRow { LinkKey: { } key } &&
-                 session.Document.Behavior?.Links.FirstOrDefault(l => l.Key == key) is { } link)
+                 session.Document.Behavior is { } graph && graph.Links.FirstOrDefault(l => l.Key == key) is { } link)
         {
             var menu = Menu(element);
-            Item(menu, "Press", () => session.EditLink(key, ControlEvent.Press));
-            Item(menu, "Release", () => session.EditLink(key, ControlEvent.Release));
+            bool Available(ControlEvent trigger, StudioAction action) => graph.FindEquivalentLink(link.Source, trigger, action, link.Target, key) is null;
+            Item(menu, "Press", () => session.EditLink(key, ControlEvent.Press), Available(ControlEvent.Press, link.Action));
+            Item(menu, "Release", () => session.EditLink(key, ControlEvent.Release), Available(ControlEvent.Release, link.Action));
             foreach (var action in inspector.ActionsFor(key))
-                Item(menu, Loc.T(action.ToString()), () => session.EditLink(key, link.Event, action));
+                Item(menu, Loc.T(action.ToString()), () => session.EditLink(key, link.Event, action), Available(link.Event, action));
             Item(menu, Loc.T("DeleteAction"), () => session.EditLink(key, null));
             menu.IsOpen = true;
         }

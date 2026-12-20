@@ -322,6 +322,7 @@
    <Setter Property="BorderThickness" Value="0"/>
    <Setter Property="Padding" Value="0"/>
    <Setter Property="VerticalContentAlignment" Value="Center"/>
+   <EventSetter Event="PreviewMouseLeftButtonDown" Handler="FieldMouseDown"/>
    <EventSetter Event="GotKeyboardFocus" Handler="FieldFocus"/>
    <EventSetter Event="LostKeyboardFocus" Handler="FieldLostFocus"/>
    <EventSetter Event="PreviewKeyDown" Handler="FieldKeyDown"/>

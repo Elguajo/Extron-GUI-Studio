@@ -126,7 +126,11 @@ internal static partial class Program
         void Press(Key key) => name.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
         name.ApplyTemplate();
         session.Select(bare);
+        var firstClick = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = UIElement.PreviewMouseLeftButtonDownEvent };
+        name.RaiseEvent(firstClick);
+        Check(firstClick.Handled, "the first click on an unfocused inspector field is consumed before TextBox can move the caret");
         Focus();
+        Check(name.SelectedText == name.Text, "keyboard focus selects the complete inspector field");
         name.Text = "Back";
         Press(Key.Enter);
         bool entered = session.Layer(bare)!.Name == "Back";

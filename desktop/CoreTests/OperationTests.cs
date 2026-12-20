@@ -35,6 +35,15 @@ internal static partial class Program
         Check(repeated.Document.Behavior!.Links.Count == 3 && !repeated.Session.CanUndo && again.Document.Behavior!.Links.Count == 3 &&
             again.Result["key"]!.GetValue<string>() == "to-audio", "a link that exists is not added twice; an agent gets its key");
 
+        var release = audio.AddLink("open-audio", ControlEvent.Release, StudioAction.Navigate, "audio");
+        var distinct = release.Document;
+        var collision = new EditorSession(distinct);
+        collision.SetMode(EditorMode.Logic);
+        collision.EditLink(release.Key, ControlEvent.Press);
+        var (agentCollision, _) = StudioCommands.ApplyAll(distinct, JsonNode.Parse($$"""[{"op":"editLink","link":"{{release.Key}}","event":"press","action":"navigate"}]""")!.AsArray());
+        Check(collision.Document.Serialize() == distinct.Serialize() && !collision.CanUndo && agentCollision.Serialize() == distinct.Serialize(),
+            "editing a link into an existing action leaves both distinct links and history intact, for the editor and agent");
+
         // The inspector offers only fields the layer has; any other caller gets a reason, not a crash
         Reject(() => audio.WithProperty("open-audio", "min", "1"), "a property the layer does not have");
         Reject(() => audio.WithProperty("nowhere", "name", "Hall", screen: true), "a property of an unknown screen");

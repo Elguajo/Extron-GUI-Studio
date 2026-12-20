@@ -28,6 +28,9 @@ public sealed class BehaviorGraph
     public IReadOnlyList<VisualLink> Links { get; }
     public IReadOnlyList<LinkIssue> Issues { get; }
 
+    public VisualLink? FindEquivalentLink(string source, ControlEvent trigger, StudioAction action, string target, string? exceptKey = null) =>
+        Links.FirstOrDefault(l => l.Key != exceptKey && l.Source == source && l.Event == trigger && l.Action == action && l.Target == target);
+
     internal static JsonArray Encode(IEnumerable<VisualLink> links) =>
         JsonSerializer.SerializeToNode(links, Options)!.AsArray();
 

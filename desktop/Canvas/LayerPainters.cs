@@ -131,8 +131,7 @@ public static class LayerPainters
 
     private static string? Text(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 
-    private static float Number(JsonNode? node, float fallback = 0) =>
-        node is JsonValue v && v.TryGetValue<double>(out var d) ? (float)d : fallback;
+    private static float Number(JsonNode? node, float fallback = 0) => (float)(LayerView.Number(node) ?? fallback);
 
     private static SKColor? Color(JsonNode? node) => CanvasRenderer.ParseColor(Text(node));
 }

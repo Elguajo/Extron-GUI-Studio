@@ -13,6 +13,11 @@ public sealed record LayerView(string Key, string Kind, string Name, int X, int 
 
     public bool Contains(double x, double y) => x >= X && y >= Y && x < X + Width && y < Y + Height;
 
+    // A number of the layer's Data: one read from a file comes as any number, one the editor wrote as an int, which
+    // JsonValue does not give as a double.
+    public static double? Number(JsonNode? node) => node is not JsonValue value ? null
+        : value.TryGetValue<double>(out double number) ? number : value.TryGetValue<int>(out int whole) ? whole : null;
+
     // Lists and screen readers show the layer by its name.
     public override string ToString() => Name;
 }

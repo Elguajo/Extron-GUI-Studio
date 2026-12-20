@@ -143,7 +143,7 @@ public static class Inspector
                     look.Add(new FieldPair(Loc.T("ShapeKey"), Str(native?["shape"]) ?? "rectangle", Loc.T("RadiusKey"), Str(native?["radius"]) ?? "0", RightProperty: native?["radius"] is null ? null : "native.radius"));
                 if (look.Count > 0) sections.Add(new(Loc.T("AppearanceHead"), look));
                 if (Color(Str(data["fillColor"])) is { } fill) sections.Add(new(Loc.T("FillHead"), [new ColorRow(null, fill with { Property = "fillColor" })]));
-                if (Number(native?["thickness"]) > 0 && Color(Str(native?["strokeColor"])) is { } stroke)
+                if (LayerView.Number(native?["thickness"]) > 0 && Color(Str(native?["strokeColor"])) is { } stroke)
                     sections.Add(new(Loc.T("StrokeHead"), [new ColorRow(null, stroke with { Property = "native.strokeColor" }), new FieldPair(Loc.T("ThicknessKey"), Str(native?["thickness"])!, LeftProperty: "native.thickness")]));
                 break;
             }
@@ -356,7 +356,6 @@ public static class Inspector
     }
 
     private static string Num(int value) => value.ToString(CultureInfo.InvariantCulture);
-    private static float Number(JsonNode? node) => node is JsonValue v && v.TryGetValue<double>(out double d) ? (float)d : 0;
 
     private static string? Str(JsonNode? node) => node switch
     {

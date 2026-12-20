@@ -42,6 +42,33 @@ internal static partial class Program
                 $"{kind.Key}: the picture follows the finger in Try and is as before after it");
         }
 
+        // A new or edited control looks at once as it does after undo or opening the file: the canvas passed over the
+        // whole numbers the editor itself writes, so a new text was 14 instead of 24 (found by hand on 20.12.2026)
+        foreach (var kind in ControlCatalog.All)
+        {
+            var added = StudioDocument.Create("tlp-pro-1025m", "Room").AddLayer("page-1", kind.Key, new PixelRect(100, 100, 300, 120));
+            static byte[] Look(StudioDocument document)
+            {
+                using var bitmap = new SKBitmap(1280, 800);
+                using var canvas = new SKCanvas(bitmap);
+                CanvasRenderer.Draw(canvas, new EditorSession(document), new Camera(1, 0, 0), null);
+                return bitmap.GetPixelSpan().ToArray();
+            }
+            static string Card(StudioDocument document) => string.Join("; ", Inspector.Design(new EditorSession(document).Screens[0].Layers[0])
+                .Select(section => $"{section.Title} {section.Rows.Count}"));
+            bool Settled(StudioDocument document) => StudioDocument.Read(document.Serialize()) is var read &&
+                Look(document).SequenceEqual(Look(read)) && Card(document) == Card(read);
+            var wrong = new List<string>();
+            if (!Settled(added.Document)) wrong.Add("new");
+            var stroked = kind.Key == "shape" ? added.Document.WithProperty(added.Key, "native.strokeColor", "#FF0000") : added.Document;
+            foreach (string path in kind.Properties.Where(rule => rule.Value is PropertyRule.NotNegative or PropertyRule.Positive).Select(rule => rule.Key))
+            {
+                if (path == "native.radius" && kind.Key == "button") continue;  // a button has no radius until GDL gives one
+                if (!Settled(stroked.WithProperty(added.Key, path, "17"))) wrong.Add(path);
+            }
+            Check(wrong.Count == 0, $"{kind.Key}: a new or edited one looks as it does after the file is read {string.Join(", ", wrong)}".TrimEnd());
+        }
+
         var window = new EditorWindow();
         var layers = (ItemsControl)window.FindName("LayerRows");
         Check(((TextBlock)window.FindName("AddCount")).Text == ControlCatalog.All.Count.ToString(), "the window offers as many controls as the catalog has");

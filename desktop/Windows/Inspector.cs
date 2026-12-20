@@ -63,6 +63,11 @@ public sealed record FieldPair(string LeftKey, string LeftValue, string? RightKe
     public string? RightValue { get; private set; } = RightValue;
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    // A row that changes is itself, not its values: WPF keeps the old object when the new one equals it, and the
+    // field on screen would then miss every update sent to the new row.
+    public bool Equals(FieldPair? other) => ReferenceEquals(this, other);
+    public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+
     public void UpdateValues(string left, string right)
     {
         if (LeftValue != left)
@@ -112,6 +117,13 @@ public sealed record BehaviorRow(string Text, string? Source = null, string? Lin
 public static class Inspector
 {
     private static readonly string[] Roles = ["normal", "feedback", "pressed"];
+
+    // Several layers: the frame around them, read-only. The rows match a layer's, so a drag updates them the same way.
+    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds) =>
+    [
+        new(Loc.T("PositionHead"), [new FieldPair("X", Num(bounds.X), "Y", Num(bounds.Y))]),
+        new(Loc.T("LayoutHead"), [new FieldPair("W", Num(bounds.Width), "H", Num(bounds.Height))]),
+    ];
 
     public static IReadOnlyList<InspectorSection> Design(LayerView layer)
     {

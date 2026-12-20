@@ -47,6 +47,7 @@ public partial class EditorWindow
         if (session.CanEdit && e.Data.GetData(ControlDragFormat) is string kind && kind is "button" or "label" or "shape" or "slider" &&
             SceneLayout.Hit(session, camera, at.X, at.Y) is { } hit)
         {
+            if (session.ActiveScreen != hit.Screen.Key) session.ShowScreen(hit.Screen.Key);
             var from = new Point(hit.X, hit.Y);
             session.AddLayer(kind, PlacementRect(kind, from, from, true));
             e.Effects = DragDropEffects.Copy;
@@ -119,7 +120,7 @@ public partial class EditorWindow
     {
         if (popup) popupsOpen = true;
         session.AddScreen(popup);
-        Fit();
+        FocusScreen();
     }
 
     private void ControlsMenuClick(object sender, RoutedEventArgs e)
@@ -145,7 +146,7 @@ public partial class EditorWindow
     {
         if (!session.CanEdit || sender is not FrameworkElement { DataContext: SideRow { Key: { } key } } element) return;
         session.ShowScreen(key);
-        Fit();
+        FocusScreen();
         var menu = Menu(this);
         menu.Placement = PlacementMode.MousePoint;
         Item(menu, Loc.T("MakeStartPage"), session.SetStartPage, session.Screen(key).Kind == ScreenKind.Page && key != (session.StartPage ?? session.Screens[0].Key));
@@ -157,14 +158,13 @@ public partial class EditorWindow
     private void LayerMenu(object sender, MouseButtonEventArgs e)
     {
         if (!session.CanEdit || sender is not FrameworkElement { DataContext: SideRow { Key: { } key } } element) return;
-        session.Select(key);
+        if (!session.IsSelected(key)) session.Select(key);  // a row of the selection opens the menu for all of it
         var menu = Menu(this);
         menu.Placement = PlacementMode.MousePoint;
-        var layers = session.Screen(session.ActiveScreen).Layers;
-        Item(menu, Loc.T("RenameAction"), () => { PropsTitle.Focus(); PropsTitle.SelectAll(); });
+        Item(menu, Loc.T("RenameAction"), () => { PropsTitle.Focus(); PropsTitle.SelectAll(); }, session.Selected.Count == 1);
         Item(menu, Loc.T("DuplicateAction"), session.DuplicateSelection);
-        Item(menu, Loc.T("BringForward"), () => session.ReorderSelection(true), layers[^1].Key != key);
-        Item(menu, Loc.T("SendBackward"), () => session.ReorderSelection(false), layers[0].Key != key);
+        Item(menu, Loc.T("BringForward"), () => session.ReorderSelection(true), session.CanReorder(true));
+        Item(menu, Loc.T("SendBackward"), () => session.ReorderSelection(false), session.CanReorder(false));
         Item(menu, Loc.T("DeleteAction"), session.DeleteSelection);
         menu.IsOpen = true;
         e.Handled = true;

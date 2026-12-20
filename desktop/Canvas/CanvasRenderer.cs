@@ -33,11 +33,10 @@ public static class SceneLayout
     // Between screens in Logic (PopkaStudio's GAP is 260 for a 466 px watch; a panel is wider, the names need room).
     public const int Gap = 240;
 
-    // Design shows the active screen, Try the page it runs, Logic every screen in one row.
+    // Design and Logic share world coordinates. Only Try isolates the running panel.
     public static IReadOnlyList<Placed> Place(EditorSession session)
     {
         if (session.Trying) return [new Placed(session.Screen(session.TryPage!), 0, 0)];
-        if (session.Mode == EditorMode.Design) return [new Placed(session.Screen(session.ActiveScreen), 0, 0)];
         int step = session.Size.Width + Gap;
         return session.Screens.Select((screen, i) => new Placed(screen, i * step, 0)).ToList();
     }
@@ -46,8 +45,8 @@ public static class SceneLayout
     {
         var placed = Place(session);
         double w = placed.Max(p => p.X) + session.Size.Width, h = session.Size.Height;
-        double margin = session.Mode == EditorMode.Logic && !session.Trying ? 48 : 24;
-        double top = session.Mode == EditorMode.Logic && !session.Trying ? 40 : 0;  // the screens' names
+        double margin = placed.Count > 1 ? 48 : 24;
+        double top = placed.Count > 1 ? 40 : 0;  // the screens' names
         double aw = Math.Max(1, width - insets.Left - insets.Right - 2 * margin);
         double ah = Math.Max(1, height - insets.Top - insets.Bottom - 2 * margin - top);
         double scale = Math.Min(aw / w, ah / h);
@@ -61,7 +60,8 @@ public static class SceneLayout
     // control the sides reach in by a quarter of its size at most, so the middle still moves it.
     public static Grip GripAt(EditorSession session, Camera camera, double vx, double vy)
     {
-        if (!session.CanEdit || session.Selection is not { } key || session.Layer(key) is not { } layer) return Grip.None;
+        // A group has no grips: it is moved, not scaled
+        if (!session.CanEdit || session.Selected.Count != 1 || session.Selection is not { } key || session.Layer(key) is not { } layer) return Grip.None;
         var screen = Place(session).FirstOrDefault(p => p.Screen.Key == session.OwnerOf(key)?.Key);
         if (screen is null) return Grip.None;
         var a = camera.ToView(screen.X + layer.X, screen.Y + layer.Y);
@@ -101,7 +101,7 @@ public static class CanvasRenderer
 
     // dots: PopkaStudio's field (studio.css .viewport): a 1 px dot every 18 px, white at 5.5 %, fixed to the window.
     public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, string? hover, bool dots = false,
-        DragPreview? drag = null)
+        DragPreview? drag = null, MarqueeTool? marquee = null)
     {
         DrawField(canvas, dots);
         var placed = SceneLayout.Place(session);
@@ -111,7 +111,7 @@ public static class CanvasRenderer
         {
             var origin = camera.ToView(p.X, p.Y);
             var rect = SKRect.Create(origin.X, origin.Y, (float)(size.Width * camera.Scale), (float)(size.Height * camera.Scale));
-            if (logic && p.Screen.Key == session.ActiveScreen)
+            if ((logic || placed.Count > 1) && p.Screen.Key == session.ActiveScreen)
             {
                 // .tile.active: a dark ring 9 px out and a 2 px accent line round it
                 using var ring = new SKPaint { Color = Palette.Ring, IsAntialias = true };
@@ -126,12 +126,34 @@ public static class CanvasRenderer
             DrawScreen(canvas, session, p.Screen, size, drag);
             if (session.Trying && session.TryPopup is { } popup) DrawLayers(canvas, session, session.Screen(popup));
             canvas.Restore();
-            if (logic) DrawName(canvas, p.Screen, rect, p.Screen.Key == session.ActiveScreen);
+            if (logic || placed.Count > 1) DrawName(canvas, p.Screen, rect, p.Screen.Key == session.ActiveScreen);
         }
         if (session.Trying) return;
         if (logic) DrawLinks(canvas, session, camera, placed);
-        if (hover is not null && hover != session.Selection) Frame(canvas, session, camera, placed, hover, Palette.Accent.WithAlpha(178), 1, false);
-        if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, Palette.Accent, 1.5f, !logic, drag);
+        if (drag is not null)
+        {
+            var target = placed.First(p => p.Screen == drag.Target);
+            if (drag.InGap)
+            {
+                var at = camera.ToView(target.X, target.Y);
+                canvas.Save();
+                canvas.Translate(at.X, at.Y);
+                canvas.Scale((float)camera.Scale);
+                drag.DrawMoving(canvas, session);
+                canvas.Restore();
+            }
+            drag.Guides.Draw(canvas, camera, target);
+        }
+        if (marquee?.Active == true)
+        {
+            // The frames show what release will select; the selection itself waits until then
+            foreach (var key in marquee.Keys) Frame(canvas, session, camera, placed, key, Palette.Accent, 1, false);
+            marquee.Draw(canvas, camera);
+            return;
+        }
+        if (hover is not null && !session.IsSelected(hover)) Frame(canvas, session, camera, placed, hover, Palette.Accent.WithAlpha(178), 1, false);
+        if (session.Selected.Count > 1) GroupFrame(canvas, session, camera, placed, drag);
+        else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, Palette.Accent, 1.5f, !logic, drag);
     }
 
     public const float DotStep = 18;
@@ -181,40 +203,81 @@ public static class CanvasRenderer
         using var fill = new SKPaint { Color = ParseColor(screen.Background) ?? Palette.Page };
         canvas.DrawRect(0, 0, size.Width, size.Height, fill);
         if (drag is not null && ReferenceEquals(drag.Screen, screen)) drag.Draw(canvas, session);
-        else DrawLayers(canvas, session, screen);
+        else
+        {
+            DrawLayers(canvas, session, screen);
+            if (drag is not null && ReferenceEquals(drag.Target, screen)) drag.DrawMoving(canvas, session);
+        }
     }
 
-    // During a drag the document is unchanged. Record the layers below and above the moving layer once,
-    // preserving the stacking order, and draw only that layer with its new geometry on each frame.
+    // During a drag the document is unchanged. Record the runs of still and of moving layers once, preserving the
+    // stacking order. A frame replays them: a group's runs are shifted, a single layer is drawn with its new geometry.
     public sealed class DragPreview : IDisposable
     {
-        private readonly LayerView layer;
-        private readonly SKPicture below;
-        private readonly SKPicture above;
+        private readonly Dictionary<string, LayerView> moving;
+        private readonly LayerView? single;
+        private readonly List<(bool Moving, SKPicture Picture)> runs = [];
         public ScreenView Screen { get; }
-        public string Key => layer.Key;
+        public ScreenView Target { get; set; }
+        public SnapGuides Guides { get; set; }
+        public bool InGap { get; set; }
+        // The frame around everything that moves: the layer's own rect when it is alone
+        public PixelRect Start { get; }
         public PixelRect Rect { get; set; }
 
-        public DragPreview(EditorSession session, string key)
+        public DragPreview(EditorSession session, params IReadOnlyCollection<string> keys)
         {
-            layer = session.Layer(key) ?? throw new InvalidOperationException($"Unknown layer '{key}'.");
-            Screen = session.OwnerOf(key)!;
-            Rect = session.RectOf(key);
-            below = RecordLayers(session, Screen.Layers.TakeWhile(item => item.Key != key));
-            above = RecordLayers(session, Screen.Layers.SkipWhile(item => item.Key != key).Skip(1));
+            Target = Screen = session.OwnerOf(keys.First()) ?? throw new InvalidOperationException($"Unknown layer '{keys.First()}'.");
+            var wanted = keys.ToHashSet(StringComparer.Ordinal);
+            moving = Screen.Layers.Where(layer => wanted.Contains(layer.Key)).ToDictionary(layer => layer.Key, StringComparer.Ordinal);
+            single = moving.Count == 1 ? moving.Values.First() : null;
+            Rect = Start = LayerGeometry.Bounds(moving.Values.Select(layer => layer.Rect))!.Value;
+            for (int i = 0; i < Screen.Layers.Count;)
+            {
+                bool held = moving.ContainsKey(Screen.Layers[i].Key);
+                var run = Screen.Layers.Skip(i).TakeWhile(layer => moving.ContainsKey(layer.Key) == held).ToList();
+                runs.Add((held, RecordLayers(session, run, held ? Everywhere : null)));
+                i += run.Count;
+            }
+        }
+
+        // A moving layer may start outside the panel and be dragged in, so its picture is not cut to the panel.
+        private static readonly SKRect Everywhere = new(-100_000, -100_000, 100_000, 100_000);
+
+        public bool Moves(string key) => moving.ContainsKey(key);
+
+        public PixelRect RectOf(LayerView layer) => single is not null ? Rect
+            : layer.Rect with { X = layer.X + Rect.X - Start.X, Y = layer.Y + Rect.Y - Start.Y };
+
+        // Where every moving layer lands, by key
+        public Dictionary<string, PixelRect> Rects() => moving.ToDictionary(pair => pair.Key, pair => RectOf(pair.Value), StringComparer.Ordinal);
+
+        internal void DrawMoving(SKCanvas canvas, EditorSession session)
+        {
+            foreach (var run in runs)
+                if (run.Moving) DrawRun(canvas, session, run.Picture);
+        }
+
+        private void DrawRun(SKCanvas canvas, EditorSession session, SKPicture picture)
+        {
+            if (single is not null) DrawLayer(canvas, session, single, Rect);
+            else canvas.DrawPicture(picture, Rect.X - Start.X, Rect.Y - Start.Y);
         }
 
         internal void Draw(SKCanvas canvas, EditorSession session)
         {
-            canvas.DrawPicture(below);
-            DrawLayer(canvas, session, layer, Rect);
-            canvas.DrawPicture(above);
+            bool here = ReferenceEquals(Target, Screen) && !InGap;
+            foreach (var run in runs)
+            {
+                if (!run.Moving) canvas.DrawPicture(run.Picture);
+                else if (here) DrawRun(canvas, session, run.Picture);
+            }
         }
 
         public void Dispose()
         {
-            below.Dispose();
-            above.Dispose();
+            foreach (var run in runs) run.Picture.Dispose();
+            runs.Clear();
         }
     }
 
@@ -236,10 +299,10 @@ public static class CanvasRenderer
         canvas.DrawPicture(recorded.Picture);
     }
 
-    private static SKPicture RecordLayers(EditorSession session, IEnumerable<LayerView> layers)
+    private static SKPicture RecordLayers(EditorSession session, IEnumerable<LayerView> layers, SKRect? bounds = null)
     {
         using var recorder = new SKPictureRecorder();
-        var target = recorder.BeginRecording(SKRect.Create(0, 0, session.Size.Width, session.Size.Height));
+        var target = recorder.BeginRecording(bounds ?? SKRect.Create(0, 0, session.Size.Width, session.Size.Height));
         foreach (var layer in layers) DrawLayer(target, session, layer);
         return recorder.EndRecording();
     }
@@ -258,7 +321,7 @@ public static class CanvasRenderer
 
     private static void DrawLayer(SKCanvas canvas, EditorSession session, LayerView layer, PixelRect? preview = null)
     {
-        var geometry = preview ?? new PixelRect(layer.X, layer.Y, layer.Width, layer.Height);
+        var geometry = preview ?? layer.Rect;
         var rect = SKRect.Create(geometry.X, geometry.Y, geometry.Width, geometry.Height);
         var data = layer.Data;
         var native = data["native"] as JsonObject;
@@ -369,13 +432,29 @@ public static class CanvasRenderer
         DragPreview? drag = null)
     {
         var owner = session.OwnerOf(key);
-        var p = placed.FirstOrDefault(item => item.Screen.Key == owner?.Key);
-        if (p is null || session.Layer(key) is not { } layer) return null;
-        var rect = drag?.Key == key && ReferenceEquals(drag.Screen, owner)
-            ? drag.Rect : new PixelRect(layer.X, layer.Y, layer.Width, layer.Height);
-        var a = camera.ToView(p.X + rect.X, p.Y + rect.Y);
-        var b = camera.ToView(p.X + rect.Right, p.Y + rect.Bottom);
+        bool moves = drag?.Moves(key) == true;
+        var p = placed.FirstOrDefault(item => item.Screen.Key == (moves ? drag!.Target.Key : owner?.Key));
+        if (p is null || owner?.Layers.FirstOrDefault(item => item.Key == key) is not { } layer) return null;
+        return ToView(camera, p, moves && ReferenceEquals(drag!.Screen, owner) ? drag.RectOf(layer) : layer.Rect);
+    }
+
+    private static SKRect ToView(Camera camera, Placed page, PixelRect rect)
+    {
+        var a = camera.ToView(page.X + rect.X, page.Y + rect.Y);
+        var b = camera.ToView(page.X + rect.Right, page.Y + rect.Bottom);
         return new SKRect(a.X, a.Y, b.X, b.Y);
+    }
+
+    // Several selected layers: a thin frame on each and one around them all, as Figma. No corners: a group is not scaled.
+    private static void GroupFrame(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed, DragPreview? drag)
+    {
+        var layers = session.SelectedLayers;
+        string? page = drag?.Target.Key ?? session.OwnerOf(session.Selection!)?.Key;
+        if (layers.Count == 0 || placed.FirstOrDefault(item => item.Screen.Key == page) is not { } p) return;
+        using var thin = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1, IsAntialias = true };
+        foreach (var layer in layers) canvas.DrawRect(ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), thin);
+        using var line = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1.5f, IsAntialias = true };
+        canvas.DrawRect(ToView(camera, p, drag?.Rect ?? session.SelectionBounds!.Value), line);
     }
 
     // The selected layer: a 1.5 px accent frame and, in Design, white corners; hover: a thin frame (stage.js frame).

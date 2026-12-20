@@ -42,6 +42,15 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <ControlTemplate x:Key="PanelGrip" TargetType="Thumb">
+   <Border Background="Transparent">
+    <Path x:Name="Dots" Fill="#81838C" HorizontalAlignment="Center" VerticalAlignment="Center"
+          Data="M0,0h2v2h-2Z M4,0h2v2h-2Z M0,4h2v2h-2Z M4,4h2v2h-2Z M0,8h2v2h-2Z M4,8h2v2h-2Z M0,12h2v2h-2Z M4,12h2v2h-2Z"/>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Dots" Property="Fill" Value="#ECECEE"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>
   <Style x:Key="Card" TargetType="local:Card">
    <Setter Property="Background" Value="#EB1E1F22"/>
    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
@@ -556,7 +565,7 @@
   <!-- In the middle at the top: the file, the mode and Try (PopkaStudio's bar) -->
   <local:Card x:Name="Bar" Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0" Padding="3" Height="38">
    <StackPanel Orientation="Horizontal">
-    <Button Style="{StaticResource Flat}" Click="OpenClick" ToolTip="{local:T OpenTip}" Content="{local:T Open}"/>
+    <Button Style="{StaticResource Flat}" Click="FileMenuClick" Content="{local:T FileMenu}"/>
     <Border Style="{StaticResource Separator}"/>
     <Border Background="{StaticResource Panel2}" CornerRadius="6" Padding="2" Margin="2,0">
      <StackPanel Orientation="Horizontal">
@@ -886,8 +895,58 @@
   </local:Card>
   </Grid>
 
-  <!-- Settings: PopkaStudio's start window and About (studio.css .start, .start-win): the field dimmed and blurred, a
-       window in the middle, sections at its left as start-home's column. Esc, × or a click outside close it. -->
+  <ScrollViewer x:Name="WelcomeLayer" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Background="#131416">
+   <Grid MaxWidth="920" Margin="48,44" VerticalAlignment="Center">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,36">
+     <Button x:Name="WelcomeSettings" DockPanel.Dock="Right" Style="{StaticResource Flat}" Content="{local:T SettingsTitle}" Click="SettingsClick"/>
+     <Button DockPanel.Dock="Right" x:Name="ResumeButton" Style="{StaticResource Flat}" Content="{local:T BackProject}" Click="ResumeClick"/>
+     <Image DockPanel.Dock="Left" Source="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}" Width="38" Height="38" Margin="0,0,14,0"/>
+     <TextBlock Text="Extron GUI Studio" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    </DockPanel>
+    <Grid Grid.Row="1">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="36"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <StackPanel>
+      <TextBlock Text="{local:T ChoosePanel}" Foreground="{StaticResource Dim}" Margin="0,0,0,14"/>
+      <Button Style="{StaticResource Flat}" Background="{StaticResource Panel}" Padding="18,16" HorizontalContentAlignment="Left" Click="NewClick" AutomationProperties.Name="TLP Pro 1025M" Tag="tlp-pro-1025m">
+       <StackPanel Orientation="Horizontal">
+        <Grid Width="56"><Border Width="50" Height="32" BorderBrush="#8FB6FF" BorderThickness="2" CornerRadius="4" Background="{StaticResource AccentSoft}"/></Grid>
+        <StackPanel Margin="16,0,0,0"><TextBlock Text="TLP Pro 1025M" Foreground="#ECECEE" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="1280 × 800" Margin="0,3,0,0"/></StackPanel>
+       </StackPanel>
+      </Button>
+      <Button Style="{StaticResource Flat}" Background="{StaticResource Panel}" Padding="18,16" Margin="0,8,0,18" HorizontalContentAlignment="Left" Click="NewClick" AutomationProperties.Name="TLP Pro 300M" Tag="tlp-pro-300m-portrait">
+       <StackPanel Orientation="Horizontal">
+        <Grid Width="56"><Border Width="26" Height="39" BorderBrush="#8FB6FF" BorderThickness="2" CornerRadius="4" Background="{StaticResource AccentSoft}"/></Grid>
+        <StackPanel Margin="16,0,0,0"><TextBlock Text="TLP Pro 300M" Foreground="#ECECEE" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="320 × 480" Margin="0,3,0,0"/></StackPanel>
+       </StackPanel>
+      </Button>
+      <Button Style="{StaticResource Primary}" Height="40" Click="OpenClick" ToolTip="{local:T OpenTip}" Content="{local:T Open}"/>
+      <TextBlock Text="{local:T Samples}" Foreground="{StaticResource Dim}" Margin="0,30,0,8"/>
+      <StackPanel Orientation="Horizontal">
+       <Button Style="{StaticResource Flat}" Click="SampleClick" Tag="Home.json" Content="Home" Foreground="#ECECEE"/>
+       <Button Style="{StaticResource Flat}" Click="SampleClick" Tag="Audio.studio.json" Content="Audio" Foreground="#ECECEE"/>
+      </StackPanel>
+     </StackPanel>
+     <StackPanel Grid.Column="2">
+      <TextBlock Text="{local:T Recent}" FontWeight="SemiBold" FontSize="18" Margin="0,0,0,12"/>
+      <TextBlock x:Name="EmptyRecent" Text="{local:T NoRecent}" Foreground="{StaticResource Dim}" TextWrapping="Wrap"/>
+      <ItemsControl x:Name="RecentList">
+       <ItemsControl.ItemTemplate>
+        <DataTemplate>
+         <Button Style="{StaticResource Flat}" HorizontalContentAlignment="Stretch" Padding="12,10" Tag="{Binding Path}" AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Path}" Click="RecentClick">
+          <StackPanel>
+           <TextBlock Text="{Binding Name}" Foreground="#ECECEE" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+           <TextBlock Text="{Binding Path}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+         </Button>
+        </DataTemplate>
+       </ItemsControl.ItemTemplate>
+      </ItemsControl>
+     </StackPanel>
+    </Grid>
+   </Grid>
+  </ScrollViewer>
+
   <Grid x:Name="SettingsLayer" Visibility="Collapsed">
    <Border Background="#610A0A0C" MouseDown="SettingsBackdropDown"/>
    <Border x:Name="SettingsWindow" Width="640" Height="400" Margin="16" CornerRadius="18" Background="#F01E1F22"

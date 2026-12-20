@@ -45,8 +45,29 @@ internal static partial class Program
 
     static void Run(string dir, string[] args)
     {
+        // Looked up here: the export checks point the kit's variable at a wrong folder for a while, and a part that
+        // starts with them would otherwise take that for the answer.
+        Console.WriteLine($"ExporterKit {(Kit ? "found" : "not found")}");
         var home = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
         var doc = StudioDocument.Read(StudioDocument.Read(home).Serialize());
+        if (args is ["--canvas"])
+        {
+            Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
+            CheckSharedCanvas();
+            CheckGroupSelection(doc);
+            return;
+        }
+        // The run's parts share only the sample, so separate processes can take them at once (desktop/README.ru.md)
+        if (args is ["--core"]) { CheckCore(doc, dir); return; }
+        if (args is ["--window"]) { CheckWindow(doc, dir); return; }
+        if (args is ["--export", .. var rest]) { CheckExport(home, doc, dir, rest); return; }
+        CheckCore(doc, dir);
+        CheckWindow(doc, dir);
+        CheckExport(home, doc, dir, args);
+    }
+
+    static void CheckCore(StudioDocument doc, string dir)
+    {
         CheckBehavior(doc, dir);
         CheckIdentities(doc, dir);
         CheckArrangement(doc, dir);
@@ -55,10 +76,21 @@ internal static partial class Program
         CheckHistory(doc);
         CheckStorage(doc, dir);
         CheckHistoryMemory();
-        CheckEditor(doc);
-        CheckMoveResize(doc);
-        CheckPanelActions(doc);
         CheckAgent(dir);
+    }
+
+    static void CheckWindow(StudioDocument doc, string dir)
+    {
+        CheckEditor(doc);
+        CheckProjectWindow(dir);
+        CheckMoveResize(doc);
+        CheckSharedCanvas();
+        CheckGroupSelection(doc);
+        CheckPanelActions(doc);
+    }
+
+    static void CheckExport(string home, StudioDocument doc, string dir, string[] args)
+    {
         CheckNativeExport(doc, dir);
         var original = JsonNode.Parse(home)!;
         Check(JsonNode.DeepEquals(original, StudioDocument.Read(doc.Serialize()).Snapshot()), "Home round trip");

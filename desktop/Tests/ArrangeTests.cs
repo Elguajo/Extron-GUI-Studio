@@ -70,7 +70,7 @@ internal static partial class Program
             window.StartDrag("mute", Grip.None, new System.Windows.Point(mx, my));
             window.DragTo(new System.Windows.Point(mx + 1, my + 1), System.Windows.Input.ModifierKeys.None);
             bool still = w.RectOf("mute") == mute;
-            window.DragTo(new System.Windows.Point(mx + 33.3, my - 17.7), System.Windows.Input.ModifierKeys.None);
+            window.DragTo(new System.Windows.Point(mx + 33.3, my - 17.7), System.Windows.Input.ModifierKeys.Alt);
             window.EndDrag();
             var got = w.RectOf("mute");
             var want = mute with
@@ -79,7 +79,7 @@ internal static partial class Program
                 Y = mute.Y + (int)Math.Round(-17.7 / scale, MidpointRounding.AwayFromZero)
             };
             results.Add($"{scale:P0} {got.X},{got.Y}");
-            Check(still && got == want, $"at {scale:P0} a drag of 33.3, −17.7 px moves Mute to {got.X}, {got.Y}: whole pixels, a 1 px wobble does nothing");
+            Check(still && got == want, $"at {scale:P0} an unsnapped Alt drag of 33.3, −17.7 px moves Mute to {got.X}, {got.Y}: whole pixels, a 1 px wobble does nothing");
             w.Undo();
         }
         Check(w.RectOf("mute") == mute && !w.CanUndo, "each drag was one step: three undos bring Mute back");
@@ -99,7 +99,7 @@ internal static partial class Program
         w.Changed += CountChange;
         window.StartDrag("mute", Grip.None, new System.Windows.Point(200, 240));
         for (int i = 3; i <= 100; i++)
-            window.DragTo(new System.Windows.Point(200 + i, 240 - i), System.Windows.Input.ModifierKeys.None);
+            window.DragTo(new System.Windows.Point(200 + i, 240 - i), System.Windows.Input.ModifierKeys.Alt);
         Check(ReferenceEquals(initial, w.Document) && changes == 0 &&
             ReferenceEquals(position, window.InspectorSections[0].Rows[0]) &&
             position.LeftValue == (mute.X + 100).ToString() && position.RightValue == (mute.Y - 100).ToString(),
@@ -149,14 +149,14 @@ internal static partial class Program
         window.StartDrag("mute", side, new System.Windows.Point(mute.Right, mute.Y + 10));
         window.DragTo(new System.Windows.Point(mute.Right + 24, mute.Y + 40), System.Windows.Input.ModifierKeys.None);
         window.EndDrag();
-        Check(w.RectOf("mute") == mute with { Width = mute.Width + 24 }, "dragging the right side changes the width only");
+        Check(w.RectOf("mute") == mute with { Width = mute.Width + 23 }, "right side snaps to Title centre at x=307 without changing the height");
 
         // Esc mid-drag puts Mute back and leaves no new step; the arrows nudge by 1 and 10
         int before = UndoDepth(w);
         window.StartDrag("mute", Grip.None, new System.Windows.Point(200, 240));
         window.DragTo(new System.Windows.Point(260, 300), System.Windows.Input.ModifierKeys.None);
         bool handled = window.EditKey(System.Windows.Input.Key.Escape, System.Windows.Input.ModifierKeys.None);
-        Check(handled && !window.Dragging && w.RectOf("mute") == mute with { Width = mute.Width + 24 } && UndoDepth(w) == before,
+        Check(handled && !window.Dragging && w.RectOf("mute") == mute with { Width = mute.Width + 23 } && UndoDepth(w) == before,
             "Esc during a drag puts Mute back, no step added");
         var here = w.RectOf("mute");
         window.EditKey(System.Windows.Input.Key.Right, System.Windows.Input.ModifierKeys.None);

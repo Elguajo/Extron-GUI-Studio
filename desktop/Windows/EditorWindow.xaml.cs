@@ -8,7 +8,6 @@ using System.Windows.Input;
 using Extron.Studio.Canvas;
 using Extron.Studio.Core;
 using Extron.Studio.Export;
-using Microsoft.Win32;
 
 namespace Extron.Studio.Windows;
 
@@ -40,7 +39,7 @@ public partial class EditorWindow : Window
 {
     private EditorSession session = null!;
     private readonly AppSettings settings = AppSettings.Current;
-    private string? path;
+    private string path = "";
     private Camera camera = new(1, 0, 0);
     private bool fitted = true;          // the view follows the window until the user zooms or pans
     private string? hover;
@@ -58,19 +57,15 @@ public partial class EditorWindow : Window
     private const int InspectorCacheLimit = 8;
     private readonly List<InspectorLayout> propertyLayouts = [];
     private readonly List<InspectorLayout> codeLayouts = [];
-    // A move or resize under way (05-003): what is held, where the pointer went down and the rect it started from.
-    // It becomes a gesture only once the pointer has gone 3 px, so a click that selects never moves anything.
-    private sealed record Drag(string Key, Grip Grip, Point From, PixelRect Start)
-    {
-        public CanvasRenderer.DragPreview? Preview { get; set; }
-    }
-    private Drag? drag;
+    private MoveResizeTool? drag;
+    private SelectionAction pressed;     // what a release without a movement does to the selection
+    private MarqueeTool? marquee;
     private bool committingGeometry;
-    private const double DragThreshold = 3;
+    private const double DragThreshold = MoveResizeTool.Threshold;
 
     public EditorWindow() : this(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json")) { }
 
-    public EditorWindow(string file)
+    public EditorWindow(string? file)
     {
         InitializeComponent();
         IconStyleOptions.ItemsSource = AppIcons.Options;
@@ -79,23 +74,42 @@ public partial class EditorWindow : Window
         // Export needs no ExporterKit since 05-001: Studio writes the GDL itself; the kit path stays in the
         // export window for comparison until stage 09.
         Loc.Instance.Language = settings.Language;
-        PropertyChangedEventHandler languageChanged = (_, _) => { if (session is not null) Refresh(); };
+        PropertyChangedEventHandler languageChanged = (_, _) =>
+        {
+            foreach (var bar in bars) LabelBar(bar);
+            if (session is not null) Refresh();
+        };
         Loc.Instance.PropertyChanged += languageChanged;
         FitToScreen();
+        SetupBars();
         SourceInitialized += (_, _) => DarkCaption();
-        Open(file);
-        Loaded += (_, _) => PrepareInspectorLayouts();
+        if (file is null)
+        {
+            SetSession(new EditorSession(StudioDocument.Create("tlp-pro-1025m", "Studio")));
+            ShowWelcome();
+        }
+        else LoadProject(file);
+        Closing += ConfirmClose;
+        draftTimer.Tick += (_, _) => FlushDraft();
+        Loaded += (_, _) =>
+        {
+            if (WelcomeOpen) return;
+            OfferRecovery();
+            PrepareInspectorLayouts();
+        };
         Surface.Paint += Paint;
         Surface.SizeChanged += (_, _) => { if (fitted) Fit(); };
         PreviewKeyDown += KeyPressed;
         PreviewKeyUp += KeyReleased;
         Deactivated += (_, _) => { if (spaceHand) { spaceHand = false; ShowTool(); } };
         // Another window took the mouse mid-drag: the drag ends where it is, as one step
-        Surface.LostMouseCapture += (_, _) => { if (drag is not null) EndDrag(); placement = null; linkSource = null; gesturePointer = null; panFrom = null; Surface.Invalidate(); };
+        Surface.LostMouseCapture += (_, _) => { if (drag is not null) EndDrag(); marquee = null; placement = null; linkSource = null; gesturePointer = null; panFrom = null; Surface.Invalidate(); };
         Closed += (_, _) =>
         {
             Loc.Instance.PropertyChanged -= languageChanged;
             session.Changed -= SessionChanged;
+            draftTimer.Stop();
+            project?.Dispose();
             copiedTimer?.Stop();
             CancelDrag();
         };
@@ -135,26 +149,13 @@ public partial class EditorWindow : Window
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
-    public void Open(string file)
-    {
-        var document = StudioDocument.Read(File.ReadAllText(file));
-        CancelDrag();
-        if (session is not null) session.Changed -= SessionChanged;
-        session = new EditorSession(document);
-        session.Changed += SessionChanged;
-        path = file;
-        hover = null;
-        settings.LastProject = Path.GetFullPath(file);
-        settings.Save();
-        Fit();
-        Refresh();
-        if (IsLoaded) PrepareInspectorLayouts();
-    }
-
     // ---------- What the window shows ----------
 
     private void SessionChanged()
     {
+        if (drag is { IsCurrent: false }) CancelDrag();
+        if (marquee is { IsCurrent: false }) EndMarquee(commit: false);
+        TrackDocument();
         // While Try runs, its press/slider/page changes only affect the canvas and status. The editor panels
         // are hidden, and the regular refresh restores them when Try ends.
         if (session.Trying && !ToolBarShown)
@@ -168,18 +169,15 @@ public partial class EditorWindow : Window
 
     private void Refresh()
     {
-        // A move/resize or arrow key only changes the selected layer's geometry.
+        // A move/resize or arrow key only changes the selected layers' geometry.
         if (committingGeometry && session.Layer(session.Selection) is { } moved)
         {
             committingGeometry = false;
-            UpdateGeometryInspector(moved.Key, session.RectOf(moved.Key));
-            ShowCode(Inspector.Code(moved), Inspector.Json(moved.Data));
+            UpdateGeometryInspector(moved.Key, session.SelectionBounds!.Value);
+            if (session.Selected.Count == 1) ShowCode(Inspector.Code(moved), Inspector.Json(moved.Data));
             Surface.Invalidate();
             return;
         }
-        if (drag?.Preview is { } preview && (!session.CanEdit || session.Selection != preview.Key ||
-            !ReferenceEquals(preview.Screen, session.OwnerOf(preview.Key))))
-            CancelDrag();
         updating = true;
         if (fieldEdit is { } edit && (edit.Session != session || edit.Key != (session.Selection ?? session.ActiveScreen)))
         {
@@ -206,7 +204,7 @@ public partial class EditorWindow : Window
         LayersTitle.Text = session.Screen(session.ActiveScreen).Name;
         // The front layer on top, as PopkaStudio's list
         UpdateSideRows(LayerRows, session.Screen(session.ActiveScreen).Layers.Reverse()
-            .Select(l => new SideRow(l.Key, l.Name, KindIcon(l.Kind), 0, l.Key == session.Selection)).ToList());
+            .Select(l => new SideRow(l.Key, l.Name, KindIcon(l.Kind), 0, session.IsSelected(l.Key))).ToList());
 
         var layer = session.Layer(session.Selection);
         var screen = session.Screen(session.ActiveScreen);
@@ -214,7 +212,19 @@ public partial class EditorWindow : Window
         // and the project, as Figma's right panel shows the page (a departure from PopkaStudio, which shows the head alone)
         Props.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
         List<BehaviorRow> behavior;
-        if (layer is not null)
+        bool several = session.Selected.Count > 1;
+        if (several)
+        {
+            // Several layers: how many and the frame around them. Their shared properties come with "mixed" values later.
+            PropsIcon.Data = Glyph("IconGroup");
+            PropsTitle.Text = Loc.Format("SelectedLayers", session.Selected.Count);
+            PropsKind.Text = screen.Name;
+            ShowProperties(Inspector.Group(session.SelectionBounds!.Value));
+            ShowCode([], []);
+            behavior = [];
+            BehaviorBlock.Visibility = Visibility.Collapsed;
+        }
+        else if (layer is not null)
         {
             PropsIcon.Data = KindIcon(layer.Kind);
             PropsTitle.Text = layer.Name;
@@ -250,13 +260,13 @@ public partial class EditorWindow : Window
             BehaviorTitle.Text = Loc.T("OpenedByHead");
             BehaviorNote.Text = behavior.Count > 0 ? Loc.T("SelectsSource") : start ? Loc.T("StartOpensFirst") : Loc.T("NothingOpens");
         }
-        PropsTitle.Tag = session.CanEdit && (layer is not null || screen.Kind != ScreenKind.Offline) ? "name" : null;
+        PropsTitle.Tag = session.CanEdit && !several && (layer is not null || screen.Kind != ScreenKind.Offline) ? "name" : null;
         ScreensTile.IsEnabled = ControlsTile.IsEnabled = NewScreenButton.IsEnabled = session.CanEdit;
         PanelButton.IsEnabled = PanelTile.IsEnabled = session.CanEdit;
         BehaviorRows.ItemsSource = behavior;
         bool logic = session.Mode == EditorMode.Logic;
         PropertiesBody.Visibility = logic ? Visibility.Collapsed : Visibility.Visible;
-        CodeBody.Visibility = logic ? Visibility.Visible : Visibility.Collapsed;
+        CodeBody.Visibility = logic && !several ? Visibility.Visible : Visibility.Collapsed;
 
         UpdateStatus();
         ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
@@ -268,7 +278,7 @@ public partial class EditorWindow : Window
         StatusCard.Margin = new Thickness(0, 0, 0, session.Trying ? 12 : 64);
         ShowTool();
         updating = false;
-        if (drag?.Preview is { } current) UpdateGeometryInspector(current.Key, current.Rect);
+        if (drag is { Preview: { } current } held) UpdateGeometryInspector(held.Key, current.Rect);
         Surface.Invalidate();
     }
 
@@ -434,15 +444,16 @@ public partial class EditorWindow : Window
 
     private void Paint(SkiaSharp.SKCanvas canvas)
     {
-        CanvasRenderer.Draw(canvas, session, camera, settings.HoverOutline ? hover : null, settings.DottedGrid, drag?.Preview);
+        CanvasRenderer.Draw(canvas, session, camera, settings.HoverOutline ? hover : null, settings.DottedGrid, drag?.Preview, marquee);
         if (gesturePointer is not { } at) return;
         using var pen = new SkiaSharp.SKPaint { Color = Palette.Accent, IsAntialias = true, Style = SkiaSharp.SKPaintStyle.Stroke, StrokeWidth = 1.5f };
         if (placement is { } add)
         {
             var (x, y) = camera.ToWorld(at.X, at.Y);
-            var rect = PlacementRect(add.Kind, add.From, new Point(x, y), (at - add.ViewFrom).Length < DragThreshold);
-            var first = camera.ToView(rect.X, rect.Y);
-            var last = camera.ToView(rect.Right, rect.Bottom);
+            var page = SceneLayout.Place(session).First(p => p.Screen.Key == add.Screen);
+            var rect = PlacementRect(add.Kind, add.From, new Point(x - page.X, y - page.Y), (at - add.ViewFrom).Length < DragThreshold);
+            var first = camera.ToView(page.X + rect.X, page.Y + rect.Y);
+            var last = camera.ToView(page.X + rect.Right, page.Y + rect.Bottom);
             canvas.DrawRect(new SkiaSharp.SKRect(first.X, first.Y, last.X, last.Y), pen);
         }
         else if (linkSource is { } source && session.Layer(source) is { } layer &&
@@ -476,7 +487,7 @@ public partial class EditorWindow : Window
         SettingsLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         Workspace.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
         Workspace.IsHitTestVisible = !show;
-        if (!show) { SettingsButton.Focus(); return; }
+        if (!show) { (WelcomeOpen ? WelcomeSettings : SettingsButton).Focus(); return; }
         var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
         var grow = new System.Windows.Media.Animation.DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(250)) { EasingFunction = ease };
         SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, grow);
@@ -524,7 +535,7 @@ public partial class EditorWindow : Window
     // The floating panels cover the field: the fit keeps the screen clear of them.
     private Insets Covered() => session.Trying
         ? new Insets(0, 62, 0, 52)
-        : new Insets(280, 62, 300, 104);
+        : new Insets(Folded(LeftPanel) ? 60 : 280, 62, Folded(RightPanel) ? 60 : 300, 104);
 
     private void Fit()
     {
@@ -547,10 +558,28 @@ public partial class EditorWindow : Window
 
     // ---------- Modes and Try ----------
 
+    private (Camera View, bool Fitted)? beforeTry;
+
     private void SetMode(EditorMode mode)
     {
+        if (session.Trying) ToggleTry();
         session.SetMode(mode);
-        Fit();
+    }
+
+    private void FocusScreen()
+    {
+        if (session.Trying || Surface.ActualWidth <= 0) return;
+        var page = SceneLayout.Place(session).First(p => p.Screen.Key == session.ActiveScreen);
+        var inset = Covered();
+        double cx = (Surface.ActualWidth + inset.Left - inset.Right) / 2;
+        double cy = (Surface.ActualHeight + inset.Top - inset.Bottom) / 2;
+        double scale = Math.Min(Math.Max(1, Surface.ActualWidth - inset.Left - inset.Right - 48) / session.Size.Width,
+            Math.Max(1, Surface.ActualHeight - inset.Top - inset.Bottom - 96) / session.Size.Height);
+        camera = new Camera(scale, cx - (page.X + session.Size.Width / 2.0) * scale,
+            cy - (page.Y + session.Size.Height / 2.0) * scale);
+        ZoomValue.Content = $"{Math.Round(scale * 100)}%";
+        fitted = false;
+        Surface.Invalidate();
     }
 
     private void ToggleTry()
@@ -558,11 +587,19 @@ public partial class EditorWindow : Window
         if (session.Trying)
         {
             session.StopTry();
-            Fit();
+            if (beforeTry is { } previous)
+            {
+                (camera, fitted) = previous;
+                beforeTry = null;
+                ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
+                Surface.Invalidate();
+            }
+            else Fit();
             return;
         }
         try
         {
+            beforeTry = (camera, fitted);
             session.StartTry();
             Fit();
         }
@@ -583,7 +620,7 @@ public partial class EditorWindow : Window
     // A button's own row opens Logic; a row of "Opened by" selects the button that opens this screen
     private void BehaviorClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is BehaviorRow { Source: { } source }) session.Select(source);
+        if ((sender as FrameworkElement)?.DataContext is BehaviorRow { Source: { } source }) { session.Select(source); FocusScreen(); }
         else if (session.Mode == EditorMode.Design) SetMode(EditorMode.Logic);
         else if (sender is FrameworkElement element && element.DataContext is BehaviorRow { LinkKey: { } key } &&
                  session.Document.Behavior?.Links.FirstOrDefault(l => l.Key == key) is { } link)
@@ -603,10 +640,24 @@ public partial class EditorWindow : Window
 
     private void KeyPressed(object sender, KeyEventArgs e)
     {
+        if (drag is { } current && (e.Key == Key.System ? e.SystemKey : e.Key) is Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt)
+        {
+            DragTo(new Point(current.LastX, current.LastY), Keyboard.Modifiers);
+            e.Handled = true;
+            return;
+        }
+        if (!WelcomeOpen && !SettingsOpen && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Alt) &&
+            (e.Key == Key.System ? e.SystemKey : e.Key) == Key.D0)
+        {
+            ResetBars();
+            e.Handled = true;
+            return;
+        }
         // Settings: Ctrl+, opens and closes it; while open, Esc closes it and the editor's keys wait (the selection stays)
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.OemComma) { if (SettingsOpen) ShowSettings(false); else SettingsClick(this, e); e.Handled = true; return; }
         if (SettingsOpen) { if (e.Key == Key.Escape) { ShowSettings(false); e.Handled = true; } return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.O) { OpenClick(this, e); e.Handled = true; return; }
+        if (FileKey(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
+        if (WelcomeOpen) return;
         if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return;
         if (EditKey(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
         if (Keyboard.Modifiers != ModifierKeys.None) return;
@@ -625,7 +676,8 @@ public partial class EditorWindow : Window
 
     private void KeyReleased(object sender, KeyEventArgs e)
     {
-        if (!SettingsOpen && ToolKey(e.Key, down: false)) e.Handled = true;
+        if (drag is { } current) DragTo(new Point(current.LastX, current.LastY), Keyboard.Modifiers);
+        if (!SettingsOpen && !WelcomeOpen && ToolKey(e.Key, down: false)) e.Handled = true;
     }
 
     // Undo and redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), the arrows (1 px, Shift 10 px, as PopkaStudio main.js) and Esc
@@ -634,9 +686,11 @@ public partial class EditorWindow : Window
     {
         if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return false;
         if (drag is not null) { if (key == Key.Escape) CancelDrag(); return true; }
+        if (marquee is not null) { if (key == Key.Escape) EndMarquee(commit: false); return true; }
         bool ctrl = modifiers == ModifierKeys.Control, ctrlShift = modifiers == (ModifierKeys.Control | ModifierKeys.Shift);
         if (ctrl && key == Key.Z) { session.Undo(); return true; }
         if ((ctrl && key == Key.Y) || (ctrlShift && key == Key.Z)) { session.Redo(); return true; }
+        if (session.CanEdit && ctrl && key == Key.A) { session.SelectAll(); return true; }
         if (session.CanEdit && session.Selection is not null)
         {
             if (ctrl && key == Key.D) { session.DuplicateSelection(); return true; }
@@ -720,6 +774,7 @@ public partial class EditorWindow : Window
         {
             if (SceneLayout.Hit(session, camera, at.X, at.Y) is { } placementSpot)
             {
+                if (session.ActiveScreen != placementSpot.Screen.Key) session.ShowScreen(placementSpot.Screen.Key);
                 placement = (kind, placementSpot.Screen.Key, new Point(placementSpot.X, placementSpot.Y), at);
                 gesturePointer = at;
                 Surface.CaptureMouse();
@@ -746,28 +801,36 @@ public partial class EditorWindow : Window
             StartDrag(session.Selection!, grip, at);
             return;
         }
-        var hit = SceneLayout.Hit(session, camera, at.X, at.Y);
         if (session.Trying)
         {
-            if (hit is { } h) { session.TryPress(h.X, h.Y); Surface.CaptureMouse(); }
+            if (SceneLayout.Hit(session, camera, at.X, at.Y) is { } h)
+            {
+                session.TryPress(h.X, h.Y);
+                Surface.CaptureMouse();
+            }
             return;
         }
-        if (hit is not { } spot)
+        Press(at, Keyboard.Modifiers, e.ClickCount == 2);
+    }
+
+    // The Move tool's press. Public with MarqueeTo and EndMarquee for the tests, as StartDrag below.
+    public void Press(Point at, ModifierKeys modifiers, bool twice = false)
+    {
+        bool shift = modifiers.HasFlag(ModifierKeys.Shift);
+        var action = SelectionTool.Press(session, camera, at.X, at.Y, twice, shift);
+        switch (action)
         {
-            if (session.Mode == EditorMode.Logic) StartPan(at); else session.Select(null);
-            return;
+            case SelectionAction.Move or SelectionAction.MoveOrToggle or SelectionAction.MoveOrSelect:
+                StartDrag(session.Selection!, Grip.None, at);
+                pressed = action;
+                break;
+            case SelectionAction.Marquee:
+                marquee = new MarqueeTool(session, camera, at.X, at.Y, shift);
+                Surface.CaptureMouse();
+                break;
+            case SelectionAction.Pan: StartPan(at); break;
+            case SelectionAction.FocusScreen: FocusScreen(); break;
         }
-        // A double click on a screen in Logic opens it in Design (PopkaStudio: Map → Edit)
-        if (e.ClickCount == 2 && session.Mode == EditorMode.Logic)
-        {
-            if (session.Selection is null || session.OwnerOf(session.Selection)?.Key != spot.Screen.Key) session.ShowScreen(spot.Screen.Key);
-            SetMode(EditorMode.Design);
-            return;
-        }
-        var key = EditorSession.HitTest(spot.Screen, spot.X, spot.Y);
-        if (key is null) session.ShowScreen(spot.Screen.Key);
-        else if (key != session.Selection) session.Select(key);
-        if (key is not null && session.CanEdit) StartDrag(key, Grip.None, at);
     }
 
     private void SurfaceMove(object sender, MouseEventArgs e)
@@ -791,6 +854,7 @@ public partial class EditorWindow : Window
             return;
         }
         if (drag is not null) { DragTo(at, Keyboard.Modifiers); return; }
+        if (marquee is not null) { MarqueeTo(at); return; }
         if (placement is not null || linkSource is not null) { gesturePointer = at; Surface.Invalidate(); return; }
         if (Hand || createKind is not null || linkTool) return;
         Surface.Cursor = GripCursor(SceneLayout.GripAt(session, camera, at.X, at.Y));
@@ -811,7 +875,16 @@ public partial class EditorWindow : Window
             if (e.ChangedButton == MouseButton.Left)
             {
                 DragTo(e.GetPosition(Surface), Keyboard.Modifiers);
-                EndDrag();
+                Release();
+            }
+            return;
+        }
+        if (marquee is not null)
+        {
+            if (e.ChangedButton == MouseButton.Left)
+            {
+                MarqueeTo(e.GetPosition(Surface));
+                EndMarquee();
             }
             return;
         }
@@ -878,29 +951,16 @@ public partial class EditorWindow : Window
     {
         if (!session.CanEdit) return;
         CancelDrag();
-        drag = new Drag(key, grip, at, session.RectOf(key));
+        pressed = SelectionAction.None;
+        drag = new MoveResizeTool(session, key, grip, at.X, at.Y);
         Surface.CaptureMouse();
     }
 
-    // The pointer's way in panel pixels is the view's divided by the zoom; LayerGeometry rounds the result, so the
-    // rect is whole at any zoom. Shift: one axis for a move, the proportions for a resize; Alt: from the centre.
     public void DragTo(Point at, ModifierKeys modifiers)
     {
-        if (drag is not { } d) return;
-        double vx = at.X - d.From.X, vy = at.Y - d.From.Y;
-        if (d.Preview is null)
-        {
-            if (Math.Abs(vx) < DragThreshold && Math.Abs(vy) < DragThreshold) return;
-            d.Preview = new CanvasRenderer.DragPreview(session, d.Key);
-        }
-        double dx = vx / camera.Scale, dy = vy / camera.Scale;
-        bool shift = modifiers.HasFlag(ModifierKeys.Shift), alt = modifiers.HasFlag(ModifierKeys.Alt);
-        var rect = d.Grip == Grip.None
-            ? LayerGeometry.Move(d.Start, dx, dy, oneAxis: shift)
-            : LayerGeometry.Resize(d.Start, d.Grip, dx, dy, keepRatio: shift, fromCenter: alt);
-        if (d.Preview.Rect == rect) return;
-        d.Preview.Rect = rect;
-        UpdateGeometryInspector(d.Key, rect);
+        if (drag is not { } tool || !tool.Update(camera, at.X, at.Y,
+            modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt))) return;
+        UpdateGeometryInspector(tool.Key, tool.Preview!.Rect);
         Surface.Invalidate();
     }
 
@@ -914,37 +974,66 @@ public partial class EditorWindow : Window
         }
     }
 
-    public void EndDrag()
+    public void EndDrag() => FinishDrag(commit: true);
+
+    // The button went up: a press that never became a drag was a click, and now it settles the selection.
+    public void Release()
     {
-        var d = drag;
+        if (drag is not { } tool) return;
+        bool click = tool.Preview is null;
+        var action = pressed;
+        EndDrag();
+        if (!click) return;
+        if (action == SelectionAction.MoveOrToggle) session.ToggleSelection(tool.Key);
+        else if (action == SelectionAction.MoveOrSelect) session.Select(tool.Key);
+    }
+
+    public void MarqueeTo(Point at)
+    {
+        if (marquee?.Update(camera, at.X, at.Y) == true) Surface.Invalidate();
+    }
+
+    public void EndMarquee(bool commit = true)
+    {
+        if (marquee is not { } tool) return;
+        marquee = null;  // first: the selection it makes refreshes the window
+        if (commit) tool.Commit();
+        Surface.ReleaseMouseCapture();
+        Surface.Invalidate();
+    }
+
+    public bool Marqueeing => marquee is not null;
+
+    private void CancelDrag() => FinishDrag(commit: false);
+
+    private void FinishDrag(bool commit)
+    {
+        if (drag is not { } tool) return;
         drag = null;
         try
         {
-            if (d?.Preview is { } preview && session.CanEdit && ReferenceEquals(preview.Screen, session.OwnerOf(d.Key)))
+            if (!commit || tool.Preview is { InGap: true })
+                UpdateGeometryInspector(tool.Key, tool.Start);
+            else if (tool.ChangesPage)
             {
-                if (session.Selection == d.Key) CommitGeometry(() => session.SetRect(d.Key, preview.Rect));
-                else session.SetRect(d.Key, preview.Rect);
+                try { tool.Commit(); }
+                catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
+                {
+                    UpdateGeometryInspector(tool.Key, tool.Start);
+                    Warn(ex.Message);
+                }
             }
+            else CommitGeometry(tool.Commit);
         }
         finally
         {
-            d?.Preview?.Dispose();
+            tool.Dispose();
             Surface.ReleaseMouseCapture();
             Surface.Invalidate();
         }
     }
 
-    // Esc discards the temporary geometry; no document edit or history step was made.
-    private void CancelDrag()
-    {
-        if (drag is not { } d) return;
-        drag = null;
-        d.Preview?.Dispose();
-        UpdateGeometryInspector(d.Key, d.Start);
-        Surface.ReleaseMouseCapture();
-        Surface.Invalidate();
-    }
-
+    public SnapGuides Guides => drag?.Preview?.Guides ?? default;
     public bool Dragging => drag is not null;
 
     private static Cursor? GripCursor(Grip grip) => grip switch
@@ -1027,7 +1116,7 @@ public partial class EditorWindow : Window
         }
         foreach (UIElement part in new UIElement[] { Folders, ScreensPanel, Split, LayersPanel })
             part.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        LeftPanel.VerticalAlignment = show ? VerticalAlignment.Stretch : VerticalAlignment.Top;
+        LeftPanel.VerticalAlignment = show && !Folded(LeftPanel) ? VerticalAlignment.Stretch : VerticalAlignment.Top;
     }
 
     private void ScreenRowClick(object sender, RoutedEventArgs e)
@@ -1040,26 +1129,33 @@ public partial class EditorWindow : Window
             return;
         }
         session.ShowScreen(row.Key);
-        if (session.Mode == EditorMode.Design) Fit();
+        FocusScreen();
     }
 
     private void LayerRowClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is SideRow { Key: { } key }) session.Select(key);
+        if ((sender as FrameworkElement)?.DataContext is SideRow { Key: { } key }) PickLayer(key, Keyboard.Modifiers);
+    }
+
+    // The list as Figma's layers: Ctrl adds or takes out a layer, Shift selects the rows from the main layer to this one.
+    public void PickLayer(string key, ModifierKeys modifiers)
+    {
+        if (session.CanEdit && modifiers.HasFlag(ModifierKeys.Shift) && session.Selection is { } main)
+        {
+            var keys = session.Screen(session.ActiveScreen).Layers.Select(layer => layer.Key).ToList();
+            int from = keys.IndexOf(main), to = keys.IndexOf(key);
+            if (from >= 0 && to >= 0)
+            {
+                // The row the range began at stays the main one, so the next Shift+click stretches the same range
+                session.SelectMany(keys.GetRange(Math.Min(from, to), Math.Abs(to - from) + 1), main);
+                return;
+            }
+        }
+        if (session.CanEdit && modifiers.HasFlag(ModifierKeys.Control)) session.ToggleSelection(key);
+        else session.Select(key);
     }
 
     // ---------- Files ----------
-
-    private void OpenClick(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFileDialog { Filter = Loc.T("Filter"), InitialDirectory = Path.GetDirectoryName(path) };
-        if (dialog.ShowDialog(this) != true) return;
-        try { Open(dialog.FileName); }
-        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or System.Text.Json.JsonException or IOException)
-        {
-            MessageBox.Show(this, ex.Message, Loc.T("Open").TrimEnd('…'), MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-    }
 
     // The session's document, not the file: once the editor gets edit commands, their result is what is exported.
     private void ExportClick(object sender, RoutedEventArgs e) =>

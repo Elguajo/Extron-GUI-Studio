@@ -16,6 +16,19 @@ public enum Grip { None = 0, Left = 1, Top = 2, Right = 4, Bottom = 8 }
 // lands on the same pixels as the same movement made in panel pixels. dx and dy are in panel pixels, not rounded.
 public static class LayerGeometry
 {
+    // The smallest frame around several layers; null for none
+    public static PixelRect? Bounds(IEnumerable<PixelRect> rects)
+    {
+        PixelRect? bounds = null;
+        foreach (var rect in rects)
+        {
+            if (bounds is not { } b) { bounds = rect; continue; }
+            int x = Math.Min(b.X, rect.X), y = Math.Min(b.Y, rect.Y);
+            bounds = new PixelRect(x, y, Math.Max(b.Right, rect.Right) - x, Math.Max(b.Bottom, rect.Bottom) - y);
+        }
+        return bounds;
+    }
+
     private static int Round(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
 
     // Shift keeps the move on one axis, the one the pointer went further along (Figma).

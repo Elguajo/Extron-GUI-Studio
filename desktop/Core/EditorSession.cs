@@ -9,6 +9,8 @@ public enum ScreenKind { Page, Popup, Offline }
 // so drawing can never change the document.
 public sealed record LayerView(string Key, string Kind, string Name, int X, int Y, int Width, int Height, JsonObject Data)
 {
+    public PixelRect Rect => new(X, Y, Width, Height);
+
     public bool Contains(double x, double y) => x >= X && y >= Y && x < X + Width && y < Y + Height;
 
     // Lists and screen readers show the layer by its name.
@@ -20,20 +22,32 @@ public sealed record BehaviorStep(ControlEvent Event, StudioAction Action, strin
 // Page is the screen's own record (key, name, objectId, background), cloned as a layer's Data is.
 public sealed record ScreenView(string Key, string Name, ScreenKind Kind, string? Background, IReadOnlyList<LayerView> Layers, JsonObject Page);
 
-// The editor's state over one document: mode, selection, the screen shown in Design and the Try run.
-// As in PopkaStudio (stage.js): Edit shows one screen, Map all screens and the links; in Studio these are
-// Design and Logic, and Try is a run from either that leaves the document untouched and returns to the mode.
+// Design and Logic share all screens. ActiveScreen drives the side panels and the entry point to Try.
+// Try runs from either mode without changing the document.
 public sealed class EditorSession
 {
     private BehaviorGraph.PreviewSession? preview;
     private readonly Dictionary<string, double> sliders = new(StringComparer.Ordinal);
     private string? tryPage;
     private readonly EditHistory history;
+    private IReadOnlyList<string> selected = [];
+    private HashSet<string> selectedSet = [];
 
     public StudioDocument Document => history.Current;
     public IReadOnlyList<ScreenView> Screens { get; private set; }
     public EditorMode Mode { get; private set; }
-    public string? Selection { get; private set; }
+    // The selected layers of one screen in the order they were chosen. Selection is the main one, the last chosen:
+    // the inspector's head, the drag and the links take it, as before with a single layer.
+    public IReadOnlyList<string> Selected
+    {
+        get => selected;
+        private set
+        {
+            selected = value;
+            selectedSet = value.ToHashSet(StringComparer.Ordinal);
+        }
+    }
+    public string? Selection => Selected.Count == 0 ? null : Selected[^1];
     public string ActiveScreen { get; private set; }
     public bool Trying => tryPage is not null;
     public string? Pressed { get; private set; }
@@ -61,15 +75,57 @@ public sealed class EditorSession
     public void Select(string? key)
     {
         if (key is not null) ActiveScreen = (OwnerOf(key) ?? throw new InvalidOperationException($"Unknown layer '{key}'.")).Key;
-        Selection = key;
+        Selected = key is null ? [] : [key];
         Notify();
     }
+
+    public bool IsSelected(string key) => selectedSet.Contains(key);
+
+    // Several layers at once (the marquee, a range in the list, Ctrl+A). They share a screen: a group moves, lines up
+    // and is stacked within one GDL page. main becomes the main layer. The same selection again notifies nobody.
+    public void SelectMany(IReadOnlyCollection<string> keys, string? main = null)
+    {
+        if (main is not null && !keys.Contains(main)) throw new InvalidOperationException($"Layer '{main}' is not in the selection.");
+        var next = keys.Where(key => key != main).Distinct(StringComparer.Ordinal).ToList();
+        if (main is not null) next.Add(main);
+        if (next.SequenceEqual(Selected)) return;
+        if (next.Count > 0)
+        {
+            var owner = OwnerOf(next[^1]) ?? throw new InvalidOperationException($"Unknown layer '{next[^1]}'.");
+            var there = owner.Layers.Select(layer => layer.Key).ToHashSet(StringComparer.Ordinal);
+            if (next.Find(key => !there.Contains(key)) is { } stray)
+                throw new InvalidOperationException($"Layer '{stray}' is not on '{owner.Name}'.");
+            ActiveScreen = owner.Key;
+        }
+        Selected = next;
+        Notify();
+    }
+
+    // Shift+click: adds the layer or takes it out. A layer of another screen starts a new selection there.
+    public void ToggleSelection(string key)
+    {
+        if (IsSelected(key)) SelectMany(Selected.Where(other => other != key).ToList());
+        else if (Selection is null || OwnerOf(key)?.Key != OwnerOf(Selection)?.Key) Select(key);
+        else SelectMany([.. Selected, key], key);
+    }
+
+    public void SelectAll()
+    {
+        var keys = Screen(ActiveScreen).Layers.Select(layer => layer.Key).ToList();
+        if (keys.Count > 0) SelectMany(keys, Selection ?? keys[^1]);
+    }
+
+    // The selected layers back to front, and the frame around them all
+    public IReadOnlyList<LayerView> SelectedLayers => Selection is null || OwnerOf(Selection) is not { } owner ? []
+        : Selected.Count == 1 ? [Layer(Selection)!] : owner.Layers.Where(layer => IsSelected(layer.Key)).ToList();
+
+    public PixelRect? SelectionBounds => Selected.Count == 0 ? null : LayerGeometry.Bounds(SelectedLayers.Select(layer => layer.Rect));
 
     public void ShowScreen(string key)
     {
         _ = Screen(key);
         ActiveScreen = key;
-        if (Selection is not null && OwnerOf(Selection)?.Key != key) Selection = null;
+        if (Selection is not null && OwnerOf(Selection)?.Key != key) Selected = [];
         Notify();
     }
 
@@ -106,7 +162,7 @@ public sealed class EditorSession
     public bool CanRedo => history.CanRedo;
 
     public PixelRect RectOf(string key) => Layer(key) is { } layer
-        ? new PixelRect(layer.X, layer.Y, layer.Width, layer.Height)
+        ? layer.Rect
         : throw new InvalidOperationException($"Unknown layer '{key}'.");
 
     // A drag is one gesture: every SetRect inside it lands in one undo step, and a drag back to the start leaves none.
@@ -130,11 +186,26 @@ public sealed class EditorSession
         Commit(history.Apply(document => document.WithRect(key, rect), seriesKey));
     }
 
+    // A group's move is one document edit and one undo step; a rect the document refuses leaves every layer in place.
+    public void SetRects(IReadOnlyDictionary<string, PixelRect> rects, string? seriesKey = null)
+    {
+        RequireEdit();
+        if (rects.All(pair => RectOf(pair.Key) == pair.Value)) return;
+        Commit(history.Apply(document => document.WithRects(rects), seriesKey));
+    }
+
+    // A single history entry keeps the screen, local coordinates and identity together.
+    public void TransferLayers(IReadOnlyDictionary<string, PixelRect> rects, string target)
+    {
+        RequireEdit();
+        Commit(history.Apply(d => d.MoveLayersToScreen(rects.Keys.ToList(), target).WithRects(rects)));
+    }
+
     public string AddLayer(string kind, PixelRect rect)
     {
         RequireEdit();
         var added = Document.AddLayer(ActiveScreen, kind, rect);
-        Selection = added.Key;
+        Selected = [added.Key];
         Commit(history.Apply(_ => added.Document));
         return added.Key;
     }
@@ -146,7 +217,7 @@ public sealed class EditorSession
         string prefix = popup ? "Popup" : "Page";
         int n = Enumerable.Range(1, int.MaxValue - 1).First(n => !Screens.Any(s => string.Equals(s.Name, $"{prefix} {n}", StringComparison.OrdinalIgnoreCase)));
         var added = popup ? document.AddPopup($"{prefix} {n}") : document.AddPage($"{prefix} {n}");
-        Selection = null;
+        Selected = [];
         ActiveScreen = added.Key;
         Commit(history.Apply(_ => added.Document));
     }
@@ -167,26 +238,30 @@ public sealed class EditorSession
     public void DuplicateSelection()
     {
         RequireEdit();
-        if (Selection is not { } key) return;
-        var copy = Document.DuplicateLayer(key);
-        Selection = copy.Key;
-        Commit(history.Apply(_ => copy.Document));
+        if (Selected.Count == 0) return;
+        var copies = Document.DuplicateLayers(Selected);
+        Selected = copies.Keys;
+        Commit(history.Apply(_ => copies.Document));
     }
 
     public void DeleteSelection()
     {
         RequireEdit();
-        if (Selection is not { } key) return;
-        Commit(history.Apply(d => d.DeleteLayer(key)));
+        if (Selected.Count == 0) return;
+        Commit(history.Apply(d => d.DeleteLayers(Selected)));
     }
 
     public void ReorderSelection(bool up)
     {
         RequireEdit();
-        if (Selection is not { } key) return;
-        var layers = Screen(ActiveScreen).Layers;
-        int index = layers.ToList().FindIndex(l => l.Key == key), target = index + (up ? 1 : -1);
-        if (target >= 0 && target < layers.Count) Commit(history.Apply(d => d.ReorderLayer(key, layers[target].Key, up)));
+        if (CanReorder(up)) Commit(history.Apply(d => d.StepLayers(Selected, up)));
+    }
+
+    // False once the selection already stands together at the front (or the back)
+    public bool CanReorder(bool up)
+    {
+        if (Selection is null || OwnerOf(Selection) is not { } owner) return false;
+        return (up ? owner.Layers.TakeLast(Selected.Count) : owner.Layers.Take(Selected.Count)).Any(layer => !IsSelected(layer.Key));
     }
 
     public void SetStartPage()
@@ -225,9 +300,9 @@ public sealed class EditorSession
     // The arrow keys: 1 px, with Shift 10 px (PopkaStudio main.js); presses in a row are one step.
     public void Nudge(int dx, int dy)
     {
-        if (Selection is not { } key) return;
-        var rect = RectOf(key);
-        SetRect(key, rect with { X = rect.X + dx, Y = rect.Y + dy }, key + "nudge");
+        if (Selected.Count == 0) return;
+        var rects = SelectedLayers.ToDictionary(layer => layer.Key, layer => layer.Rect with { X = layer.X + dx, Y = layer.Y + dy });
+        SetRects(rects, string.Join('\n', rects.Keys) + "nudge");
     }
 
     public bool Undo()
@@ -257,8 +332,11 @@ public sealed class EditorSession
         if (!Screens.Any(screen => screen.Key == ActiveScreen)) ActiveScreen = document.Behavior?.StartPage ?? Screens[0].Key;
         if (Selection is not null)
         {
-            if (OwnerOf(Selection) is { } owner) ActiveScreen = owner.Key;
-            else Selection = null;
+            // The main layer may be gone (an undone copy) or on another screen again (an undone transfer)
+            var owner = Selected.Reverse().Select(OwnerOf).FirstOrDefault(screen => screen is not null);
+            if (owner is not null) ActiveScreen = owner.Key;
+            var left = Selected.Where(key => owner?.Layers.Any(layer => layer.Key == key) == true).ToList();
+            if (left.Count < Selected.Count) Selected = left;
         }
         Notify();
     }

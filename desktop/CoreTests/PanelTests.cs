@@ -12,8 +12,10 @@ internal static partial class Program
         string file = Path.Combine(dir, "Panels.studio.json");
         File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"), file);
         using var project = ProjectFile.Open(file);
-        CheckLayerList(project);
-        CheckScreenList(project);
+        var sample = project.Saved;
+        CheckLayerList(project, sample);
+        CheckScreenList(project, sample);
+        CheckInspector(project, sample);
     }
 
     static EditorSession Reopened(ProjectFile project, EditorSession session)
@@ -23,9 +25,82 @@ internal static partial class Program
         return new EditorSession(copy.Saved);
     }
 
-    static void CheckScreenList(ProjectFile project)
+    static void CheckInspector(ProjectFile project, StudioDocument sample)
     {
-        var session = new EditorSession(project.Saved);
+        var session = new EditorSession(sample);
+        var card = new InspectorModel(session);
+        // What the card says of the selection against the document's own record
+        static bool Matches(InspectorModel panel, EditorSession s)
+        {
+            var state = panel.Read();
+            var data = s.Document.Snapshot();
+            var screens = data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Append(data["offline"]).ToList();
+            var screen = screens.Single(n => (string)n!["page"]!["key"]! == s.ActiveScreen)!;
+            if (!JsonNode.DeepEquals(state.Screen.Page, screen["page"])) return false;
+            var layers = screen["layers"]!.AsArray().Where(l => s.Selected.Contains((string)l!["key"]!)).ToList();
+            var links = data["links"]!.AsArray();
+            string Name(JsonNode? key) => (string)screens.Single(n => (string)n!["page"]!["key"]! == (string)key!)!["page"]!["name"]!;
+            return state.Subject switch
+            {
+                InspectorSubject.Layer => layers.Count == 1 && JsonNode.DeepEquals(state.Layer!.Data, layers[0]) &&
+                    state.HasBehavior == ((string)layers[0]!["kind"]! == "button") &&
+                    state.Behavior.Select(b => (b.LinkKey, b.Step.Target)).SequenceEqual(links.Where(l => (string)l!["source"]! == state.Layer.Key)
+                        .Select(l => ((string?)l!["key"], Name(l["target"])))),
+                InspectorSubject.Layers => layers.Count == state.Count && state.Layer is null && !state.HasBehavior && !state.CanRename,
+                _ => layers.Count == 0 && state.Start == (s.ActiveScreen == (string)data["startPage"]!) &&
+                    state.Behavior.Select(b => b.Source).SequenceEqual(links.Where(l => (string)l!["target"]! == s.ActiveScreen).Select(l => (string?)l!["source"]))
+            };
+        }
+
+        Check(Matches(card, session) && card.Read() is { Subject: InspectorSubject.Screen, Start: true, Hint: BehaviorHint.StartOpensFirst, CanRename: true } &&
+            card is { Shown: true, ShowsProperties: true, ShowsCode: false }, "inspector: with nothing selected, the start page");
+        session.ShowScreen("volume");
+        Check(Matches(card, session) && card.Read() is { Hint: BehaviorHint.SelectsSource, Behavior: [{ Source: "open-volume", SourceName: "Громкость", LinkKey: null }, _] },
+            "inspector: a popup lists the buttons that show and hide it");
+        session.Select("open-audio");
+        bool layer = Matches(card, session) && card.Read() is { Hint: BehaviorHint.OpensLogic, Behavior: [{ LinkKey: "to-audio", Source: null }] };
+
+        // A field: only a changed text is an edit, a refused one changes nothing, another selection drops it
+        var width = card.Begin("W", "172")!;
+        card.Apply(width, "172");
+        bool still = !session.CanUndo;
+        card.Apply(width, "200");
+        bool wide = session.RectOf("open-audio").Width == 200 && Matches(card, session);
+        Reject(() => card.Apply(card.Begin("states.normal.fill", "#284266")!, "red"), "inspector: a field with a bad colour");
+        var name = card.Begin("name", "Аудио")!;
+        bool held = card.Holds(name);
+        card.Apply(name, "Sound");
+        session.Select(null);
+        Check(layer && still && wide && held && !card.Holds(name) && session.Layer("open-audio")!.Name == "Sound",
+            "inspector: a button's fields are written to the document once, and only while it has the card");
+        var page = card.Begin("name", "Home")!;
+        card.Apply(page, "Lobby");
+        Check(page.Screen && session.Screen("home").Name == "Lobby" && Matches(card, session), "inspector: with nothing selected a field belongs to the screen");
+        string label = session.AddLayer("label", new PixelRect(1, 2, 30, 40));
+        bool plain = Matches(card, session) && card.Read() is { HasBehavior: false, Behavior.Count: 0 };
+        session.SelectMany([label, "open-audio"]);
+        Check(plain && Matches(card, session) && card.Read() is { Subject: InspectorSubject.Layers, Count: 2 } state && state.Bounds == session.SelectionBounds,
+            "inspector: a label has no behaviour; two layers show their count and frame");
+        var again = Reopened(project, session);
+        var fresh = new InspectorModel(again);
+        again.Select("open-audio");
+        session.Select("open-audio");
+        Check(Matches(fresh, again) && JsonNode.DeepEquals(fresh.Read().Layer!.Data, card.Read().Layer!.Data), "inspector: the same after save and reopen");
+        while (session.Undo()) if (!Matches(card, session)) throw new Exception("the inspector lost the document after an undo");
+        Check(Matches(card, session) && card.Read() is { Layer.Name: "Аудио", Bounds.Width: 172 }, "inspector: follows every undo back to the opened file");
+
+        session.SetMode(EditorMode.Logic);
+        bool logic = card is { ShowsProperties: false, ShowsCode: true } && card.Read() is { CanRename: false, Hint: BehaviorHint.None } && card.Begin("W", "172") is null &&
+            card.ActionsFor("to-audio").Count == 0 && card.ActionsFor("show-volume").SequenceEqual([StudioAction.ShowPopup, StudioAction.HidePopup]);
+        session.StartTry();
+        bool hidden = !card.Shown;
+        session.StopTry();
+        Check(logic && hidden && card.Shown, "inspector: Logic shows the record and the link's actions, Try only the head");
+    }
+
+    static void CheckScreenList(ProjectFile project, StudioDocument sample)
+    {
+        var session = new EditorSession(sample);
         var tree = new ScreenList(session);
         // The document's pages, its popups under the group and the Offline Page when it is on
         static bool Matches(ScreenList panel, EditorSession s)
@@ -80,9 +155,9 @@ internal static partial class Program
         Check(single.Rows().Single() is { Key: "home", Kind: "start", Selected: true }, "screen list: the single page of a Studio/1 project starts the panel");
     }
 
-    static void CheckLayerList(ProjectFile project)
+    static void CheckLayerList(ProjectFile project, StudioDocument sample)
     {
-        var session = new EditorSession(project.Saved);
+        var session = new EditorSession(sample);
         var list = new LayerList(session);
         // The document's layers of the screen shown, front first, with their names and kinds
         bool Matches(LayerList panel, EditorSession s)

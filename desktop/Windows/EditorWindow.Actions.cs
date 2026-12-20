@@ -4,13 +4,15 @@ using System.Windows.Input;
 using System.Windows.Controls.Primitives;
 using Extron.Studio.Canvas;
 using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
 
 namespace Extron.Studio.Windows;
 
 public partial class EditorWindow
 {
-    private sealed record FieldEdit(TextBox Box, EditorSession Session, string Key, string Field, string Original, bool Screen);
-    private FieldEdit? fieldEdit;
+    // The box typed into, and whose card it belongs to: opening another project replaces the model
+    private sealed record OpenField(TextBox Box, InspectorModel Card, FieldEdit Edit);
+    private OpenField? openField;
     private (string Kind, Point From)? controlToolDrag;
     private const string ControlDragFormat = "Extron.Studio.ControlKind";
 
@@ -58,35 +60,35 @@ public partial class EditorWindow
 
     private void FieldFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
-        if (sender is not TextBox { Tag: string field } box || !session.CanEdit) return;
-        fieldEdit = new(box, session, session.Selection ?? session.ActiveScreen, field, box.Text, session.Selection is null);
+        if (sender is not TextBox { Tag: string field } box || inspector.Begin(field, box.Text) is not { } edit) return;
+        openField = new(box, inspector, edit);
         box.SelectAll();
     }
 
     private void FieldLostFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
-        if (fieldEdit is not { } edit || !ReferenceEquals(edit.Box, sender)) return;
-        fieldEdit = null;
-        if (!updating) ApplyField(edit);
+        if (openField is not { } field || !ReferenceEquals(field.Box, sender)) return;
+        openField = null;
+        if (!updating) ApplyField(field);
     }
 
     private void FieldKeyDown(object sender, KeyEventArgs e)
     {
-        if (fieldEdit is not { } edit || !ReferenceEquals(edit.Box, sender)) return;
+        if (openField is not { } field || !ReferenceEquals(field.Box, sender)) return;
         if (e.Key is not (Key.Enter or Key.Escape)) return;
-        fieldEdit = null;
-        if (e.Key == Key.Enter) ApplyField(edit); else edit.Box.Text = edit.Original;
+        openField = null;
+        if (e.Key == Key.Enter) ApplyField(field); else field.Box.Text = field.Edit.Original;
         Surface.Focus();
         e.Handled = true;
     }
 
-    private void ApplyField(FieldEdit edit)
+    private void ApplyField(OpenField field)
     {
-        if (edit.Session != session || !session.CanEdit || edit.Original == edit.Box.Text) return;
-        try { session.EditProperty(edit.Key, edit.Field, edit.Box.Text, edit.Screen); }
+        if (field.Card != inspector) return;
+        try { inspector.Apply(field.Edit, field.Box.Text); }
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.InvalidDataException)
         {
-            edit.Box.Text = edit.Original;
+            field.Box.Text = field.Edit.Original;
             MessageBox.Show(this, ex.Message, Loc.T("InvalidProperty"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }

@@ -139,13 +139,13 @@ public sealed class EditorSession
 
     // What the button does, in document order: Design shows it as "Press → Audio"; actions are edited only in Logic.
     // The words are the window's (its language), the core gives the facts.
-    public IReadOnlyList<BehaviorStep> BehaviorOf(string key)
-    {
-        if (Document.Behavior is not { } graph) return [];
-        string Name(string screen) => Screens.FirstOrDefault(s => s.Key == screen)?.Name ?? screen;
-        return graph.Links.Where(link => link.Source == key)
-            .Select(link => new BehaviorStep(link.Event, link.Action, Name(link.Target))).ToList();
-    }
+    public IReadOnlyList<BehaviorStep> BehaviorOf(string key) => LinksFrom(key).Select(StepOf).ToList();
+
+    public BehaviorStep StepOf(VisualLink link) =>
+        new(link.Event, link.Action, Screens.FirstOrDefault(screen => screen.Key == link.Target)?.Name ?? link.Target);
+
+    public IReadOnlyList<VisualLink> LinksFrom(string button) =>
+        Document.Behavior is { } graph ? graph.Links.Where(link => link.Source == button).ToList() : [];
 
     // The links that open or close this screen, in document order: the right card shows them with nothing selected
     public IReadOnlyList<VisualLink> LinksTo(string screen) =>

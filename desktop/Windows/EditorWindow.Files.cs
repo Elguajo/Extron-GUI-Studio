@@ -28,7 +28,7 @@ public partial class EditorWindow
 
     public void ShowWelcome()
     {
-        if (fieldEdit is not null) Surface.Focus();
+        if (openField is not null) Surface.Focus();
         canResume = project is not null;
         ResumeButton.Visibility = canResume ? Visibility.Visible : Visibility.Collapsed;
         var recent = settings.RecentProjects.Where(f => !string.IsNullOrWhiteSpace(f))
@@ -162,6 +162,7 @@ public partial class EditorWindow
         if (session is not null) session.Changed -= SessionChanged;
         session = fresh;
         layerList = new(session);
+        inspector = new(session);
         screenList = new(session, screenList?.PopupsOpen ?? true);
         session.Changed += SessionChanged;
     }
@@ -274,7 +275,7 @@ public partial class EditorWindow
 
     private bool SaveInteractive(bool saveAs = false)
     {
-        if (fieldEdit is not null) Surface.Focus();
+        if (openField is not null) Surface.Focus();
         try
         {
             if (saveAs || copyOnly)
@@ -295,7 +296,7 @@ public partial class EditorWindow
 
     private bool MayLeave()
     {
-        if (fieldEdit is not null) Surface.Focus();
+        if (openField is not null) Surface.Focus();
         if (!Modified) return true;
         return MessageBox.Show(this, Loc.Format("SavePrompt", Path.GetFileName(path)), "Extron GUI Studio",
             MessageBoxButton.YesNoCancel, MessageBoxImage.Question) switch

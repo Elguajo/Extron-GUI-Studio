@@ -30,6 +30,7 @@ public partial class EditorWindow : Window
     private EditorSession session = null!;
     private LayerList layerList = null!;
     private ScreenList screenList = null!;
+    private InspectorModel inspector = null!;
     private readonly AppSettings settings = AppSettings.Current;
     private string path = "";
     private Camera camera = new(1, 0, 0);
@@ -169,9 +170,9 @@ public partial class EditorWindow : Window
             return;
         }
         updating = true;
-        if (fieldEdit is { } edit && (edit.Session != session || edit.Key != (session.Selection ?? session.ActiveScreen)))
+        if (openField is { } field && (field.Card != inspector || !inspector.Holds(field.Edit)))
         {
-            fieldEdit = null;
+            openField = null;
             Surface.Focus(); // A reused input must not keep the previous selection's editing context.
         }
         DesignMode.IsChecked = session.Mode == EditorMode.Design;
@@ -194,68 +195,10 @@ public partial class EditorWindow : Window
         LayersTitle.Text = layerList.Title;
         ShowRows(LayerRows, layerList.Rows(), KindIcon);
 
-        var layer = session.Layer(session.Selection);
-        var screen = session.Screen(session.ActiveScreen);
-        // In Try the card is its head alone, as PopkaStudio's .right.bare. With nothing selected it shows the screen
-        // and the project, as Figma's right panel shows the page (a departure from PopkaStudio, which shows the head alone)
-        Props.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
-        List<BehaviorRow> behavior;
-        bool several = session.Selected.Count > 1;
-        if (several)
-        {
-            // Several layers: how many and the frame around them. Their shared properties come with "mixed" values later.
-            PropsIcon.Data = Glyph("IconGroup");
-            PropsTitle.Text = Loc.Format("SelectedLayers", session.Selected.Count);
-            PropsKind.Text = screen.Name;
-            ShowProperties(Inspector.Group(session.SelectionBounds!.Value));
-            ShowCode([], []);
-            behavior = [];
-            BehaviorBlock.Visibility = Visibility.Collapsed;
-        }
-        else if (layer is not null)
-        {
-            PropsIcon.Data = KindIcon(layer.Kind);
-            PropsTitle.Text = layer.Name;
-            string kind = Loc.T("Kind." + layer.Kind);
-            PropsKind.Text = $"{(kind.StartsWith("Kind.", StringComparison.Ordinal) ? layer.Kind : kind)} · {screen.Name}";
-            ShowProperties(Inspector.Design(layer));
-            ShowCode(Inspector.Code(layer), Inspector.Json(layer.Data));
-            behavior = layer.Kind == "button" ? session.BehaviorOf(layer.Key).Zip(
-                session.Document.Behavior?.Links.Where(l => l.Source == layer.Key) ?? [], (s, l) => new BehaviorRow(Describe(s), LinkKey: l.Key)).ToList() : [];
-            BehaviorBlock.Visibility = layer.Kind == "button" ? Visibility.Visible : Visibility.Collapsed;
-            BehaviorTitle.Text = Loc.T("BehaviorHead");
-            BehaviorNote.Text = behavior.Count == 0
-                ? Loc.T("NoActions")
-                : session.Mode == EditorMode.Design ? Loc.T("OpensLogic") : "";
-        }
-        else
-        {
-            bool start = session.IsStart(screen.Key);
-            PropsIcon.Data = Glyph(screen.Kind switch
-            {
-                ScreenKind.Popup => "IconPopup",
-                ScreenKind.Offline => "IconOffline",
-                _ => start ? "IconHome" : "IconPage",
-            });
-            PropsTitle.Text = screen.Name;
-            PropsKind.Text = Loc.T("Screen." + screen.Kind) + (start ? " · " + Loc.T("StartPageNote") : "");
-            ShowProperties(Inspector.ScreenDesign(session, screen, PanelName.Text));
-            ShowCode(Inspector.ScreenCode(session, screen), Inspector.Json(screen.Page));
-            // The links that lead here ("Громкость · Press → show Volume"): a row selects that button
-            behavior = session.LinksTo(screen.Key).Select(link => new BehaviorRow(
-                $"{session.Layer(link.Source)?.Name ?? link.Source} · {Describe(new BehaviorStep(link.Event, link.Action, screen.Name))}", link.Source)).ToList();
-            BehaviorBlock.Visibility = Visibility.Visible;
-            BehaviorTitle.Text = Loc.T("OpenedByHead");
-            BehaviorNote.Text = behavior.Count > 0 ? Loc.T("SelectsSource") : start ? Loc.T("StartOpensFirst") : Loc.T("NothingOpens");
-        }
-        PropsTitle.Tag = session.CanEdit && !several && (layer is not null || screen.Kind != ScreenKind.Offline) ? "name" : null;
+        ShowInspector();
         ScreensTile.IsEnabled = ControlsTile.IsEnabled = NewScreenButton.IsEnabled = session.CanEdit;
         PanelButton.IsEnabled = PanelTile.IsEnabled = session.CanEdit;
-        BehaviorRows.ItemsSource = behavior;
         bool logic = session.Mode == EditorMode.Logic;
-        PropertiesBody.Visibility = logic ? Visibility.Collapsed : Visibility.Visible;
-        CodeBody.Visibility = logic && !several ? Visibility.Visible : Visibility.Collapsed;
-
         UpdateStatus();
         ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
         // The bottom bar: hidden in Try (Status takes its place); its tools follow the mode, as Figma's in Dev Mode
@@ -268,6 +211,58 @@ public partial class EditorWindow : Window
         updating = false;
         if (drag is { Preview: { } current } held) UpdateGeometryInspector(held.Key, current.Rect);
         Surface.Invalidate();
+    }
+
+    // The right card: InspectorModel says what it holds, here it gets its icons, words and fields. In Try the card is
+    // its head alone, as PopkaStudio's .right.bare. With nothing selected it shows the screen and the project, as
+    // Figma's right panel shows the page (a departure from PopkaStudio, which shows the head alone).
+    private void ShowInspector()
+    {
+        var state = inspector.Read();
+        Props.Visibility = Show(inspector.Shown);
+        switch (state)
+        {
+            case { Subject: InspectorSubject.Layers }:
+                // How many and the frame around them. Their shared properties come with "mixed" values later.
+                PropsIcon.Data = Glyph("IconGroup");
+                PropsTitle.Text = Loc.Format("SelectedLayers", state.Count);
+                PropsKind.Text = state.Screen.Name;
+                ShowProperties(Inspector.Group(state.Bounds!.Value));
+                ShowCode([], []);
+                break;
+            case { Layer: { } layer }:
+                PropsIcon.Data = KindIcon(layer.Kind);
+                PropsTitle.Text = layer.Name;
+                string kind = Loc.T("Kind." + layer.Kind);
+                PropsKind.Text = $"{(kind.StartsWith("Kind.", StringComparison.Ordinal) ? layer.Kind : kind)} · {state.Screen.Name}";
+                ShowProperties(Inspector.Design(layer));
+                ShowCode(Inspector.Code(layer), Inspector.Json(layer.Data));
+                BehaviorTitle.Text = Loc.T("BehaviorHead");
+                break;
+            default:
+                PropsIcon.Data = ScreenIcon(state.Screen.Kind switch
+                {
+                    ScreenKind.Popup => "popup",
+                    ScreenKind.Offline => "offline",
+                    _ => state.Start ? "start" : "page",
+                });
+                PropsTitle.Text = state.Screen.Name;
+                PropsKind.Text = Loc.T("Screen." + state.Screen.Kind) + (state.Start ? " · " + Loc.T("StartPageNote") : "");
+                ShowProperties(Inspector.ScreenDesign(session, state.Screen, PanelName.Text));
+                ShowCode(Inspector.ScreenCode(session, state.Screen), Inspector.Json(state.Screen.Page));
+                BehaviorTitle.Text = Loc.T("OpenedByHead");
+                break;
+        }
+        BehaviorBlock.Visibility = Show(state.HasBehavior);
+        // "Громкость · Press → show Volume" for a link into the screen, "Press → Audio" for the button's own
+        BehaviorRows.ItemsSource = state.Behavior.Select(entry => new BehaviorRow(
+            (entry.SourceName is { } from ? $"{from} · " : "") + Describe(entry.Step), entry.Source, entry.LinkKey)).ToList();
+        BehaviorNote.Text = state.Hint == BehaviorHint.None ? "" : Loc.T(state.Hint.ToString());
+        PropsTitle.Tag = state.CanRename ? "name" : null;
+        PropertiesBody.Visibility = Show(inspector.ShowsProperties);
+        CodeBody.Visibility = Show(inspector.ShowsCode);
+
+        static Visibility Show(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void UpdateStatus()
@@ -310,7 +305,7 @@ public partial class EditorWindow : Window
     private void ShowProperties(IReadOnlyList<InspectorSection> sections)
     {
         InspectorSections = sections;
-        if (!session.Trying && session.Mode == EditorMode.Design)
+        if (inspector.Shown && inspector.ShowsProperties)
             ShowLayout(PropSections, propertyLayouts, sections, "PropertySection");
     }
 
@@ -390,7 +385,7 @@ public partial class EditorWindow : Window
     {
         CodeValues = sections;
         InspectorCode = Inspector.Text(tokens);
-        if (session.Trying || session.Mode != EditorMode.Logic) return;
+        if (!inspector.Shown || !inspector.ShowsCode) return;
         ShowLayout(CodeSections, codeLayouts, sections, "CodeSection");
         CodeText.Show(InspectorCode, tokens);
     }
@@ -594,11 +589,8 @@ public partial class EditorWindow : Window
             var menu = Menu(element);
             Item(menu, "Press", () => session.EditLink(key, ControlEvent.Press));
             Item(menu, "Release", () => session.EditLink(key, ControlEvent.Release));
-            if (link.Action != StudioAction.Navigate)
-            {
-                Item(menu, Loc.T("ShowPopup"), () => session.EditLink(key, link.Event, StudioAction.ShowPopup));
-                Item(menu, Loc.T("HidePopup"), () => session.EditLink(key, link.Event, StudioAction.HidePopup));
-            }
+            foreach (var action in inspector.ActionsFor(key))
+                Item(menu, Loc.T(action.ToString()), () => session.EditLink(key, link.Event, action));
             Item(menu, Loc.T("DeleteAction"), () => session.EditLink(key, null));
             menu.IsOpen = true;
         }

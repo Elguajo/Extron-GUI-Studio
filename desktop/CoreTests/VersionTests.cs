@@ -1,0 +1,56 @@
+using System.IO;
+using System.Text.Json.Nodes;
+using Extron.Studio.Core;
+
+// 05-008, step 6: files of every format version open, and a copy saved by this Studio keeps what they hold.
+internal static partial class Program
+{
+    static void CheckVersions(string root)
+    {
+        string dir = Directory.CreateDirectory(Path.Combine(root, "versions")).FullName;
+        var expected = new (string File, string Ids)[]
+        {
+            ("home-no-envelope.json", HomeIds), ("home-studio-1.json", HomeIds),
+            ("audio-studio-2.json", "home=100/- open-audio=101/8101 audio=200/- open-volume=201/8201 volume=300/- close-volume=301/8301 offline=65535/- " +
+                "to-audio:open-audio:Press:Navigate:audio show-volume:open-volume:Press:ShowPopup:volume hide-volume:close-volume:Release:HidePopup:volume")
+        };
+        string samples = Path.Combine(AppContext.BaseDirectory, "Versions");
+        Check(Directory.GetFiles(samples, "*.json").Select(Path.GetFileName).Order().SequenceEqual(expected.Select(e => e.File).Order()),
+            "every sample of an older format is checked");
+        foreach (var (file, ids) in expected)
+        {
+            string path = Path.Combine(dir, file), copy = Path.Combine(dir, "copy-" + file);
+            File.Copy(Path.Combine(samples, file), path);
+            byte[] bytes = File.ReadAllBytes(path);
+            string first;
+            using (var old = ProjectFile.Open(path))
+            {
+                first = Holds(old.Saved);
+                old.SaveCopy(old.Saved, copy).Dispose();
+            }
+            Check(first == ids && ProjectFile.Open(copy).Use(f => Holds(f.Saved)) == ids && File.ReadAllBytes(path).SequenceEqual(bytes),
+                $"{file} opens; its copy keeps IDs and links, the original is untouched");
+        }
+
+        // A file from a later Studio: said plainly, and left alone
+        string newer = Path.Combine(dir, "newer.studio.json");
+        File.WriteAllText(newer, """{"schema":"extron-studio/3","document":{}}""");
+        string? said = null;
+        try { ProjectFile.Open(newer).Dispose(); }
+        catch (InvalidDataException ex) { said = ex.Message; }
+        Check(said?.Contains("newer version of Studio") == true && File.ReadAllText(newer).Contains("studio/3"), $"a newer format is refused with the reason ({said})");
+    }
+
+    const string HomeIds = "home=100/- card=101/- title=102/- mute=103/8101 volume=104/8102";
+
+    // Every Object ID and Control ID with its key, then the links
+    static string Holds(StudioDocument document)
+    {
+        var data = document.Snapshot();
+        var screens = document.Behavior is null ? [data]
+            : data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Append(data["offline"]).Select(s => s!.AsObject());
+        var ids = screens.SelectMany(s => s["layers"]!.AsArray().Prepend(s["page"])).Select(n => $"{n!["key"]}={n["objectId"]}/{n["controlId"]?.ToString() ?? "-"}");
+        var links = document.Behavior?.Links.Select(l => $"{l.Key}:{l.Source}:{l.Event}:{l.Action}:{l.Target}") ?? [];
+        return string.Join(' ', ids.Concat(links));
+    }
+}

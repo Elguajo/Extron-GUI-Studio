@@ -10,6 +10,9 @@ public sealed record LinkAdded(StudioDocument Document, string Key);
 
 public sealed partial class StudioDocument
 {
+    // Files of both versions are in use since 20.12.2026: a new top-level field or a new meaning needs the next number
+    // and a step that converts the version before it (desktop/CoreTests/Versions).
+    private const string Family = "extron-studio/";
     private const string Legacy = "extron-studio/1";
     private const string Interactive = "extron-studio/2";
     private readonly JsonObject data;
@@ -46,6 +49,9 @@ public sealed partial class StudioDocument
         if (root.ContainsKey("schema"))
         {
             string? schema = root["schema"]?.GetValue<string>();
+            if (schema is not null && schema.StartsWith(Family, StringComparison.Ordinal) &&
+                int.TryParse(schema.AsSpan(Family.Length), System.Globalization.NumberStyles.None, null, out int version) && version > 2)
+                throw new InvalidDataException($"This project was saved by a newer version of Studio ({schema}). Update Studio to open it; the file was not changed.");
             if (schema is not (Legacy or Interactive) || root.Count != 2)
                 throw new InvalidDataException("Unsupported Studio document version or envelope.");
             interactive = schema == Interactive;

@@ -79,10 +79,14 @@ internal static partial class Program
         var d = ProjectFile.Open(path);
         string kept = File.ReadAllText(path);
         var local = d.Saved.MoveLayer("mute", 0, 7);
-        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-            Reject(() => d.Save(local), "write to a busy file fails with the reason");
-        Check(File.ReadAllText(path) == kept && Leftovers(dir).Count == 1 && Leftovers(dir)[0].EndsWith(".draft"),
-            "failed write leaves the old file and a draft, no temporary file");
+        // Only Windows refuses to replace a file another program holds open
+        if (OperatingSystem.IsWindows())
+        {
+            using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                Reject(() => d.Save(local), "write to a busy file fails with the reason");
+            Check(File.ReadAllText(path) == kept && Leftovers(dir).Count == 1 && Leftovers(dir)[0].EndsWith(".draft"),
+                "failed write leaves the old file and a draft, no temporary file");
+        }
         d.Save(local);
         Check(StudioDocument.Read(File.ReadAllText(path)).Serialize() == local.Serialize() && Leftovers(dir).Count == 0,
             "next save succeeds and removes the draft");

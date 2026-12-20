@@ -8,27 +8,6 @@ using Extron.Studio.Windows;
 
 internal static partial class Program
 {
-    // 04-013: one build. Checks that need ExporterKit run only where the kit is found; Studio-side checks run everywhere.
-    static readonly bool Kit = ExporterKit.Find(out _) is not null;
-
-    static void Check(bool condition, string message)
-    {
-        if (!condition) throw new Exception(message);
-        Console.WriteLine($"PASS {message}");
-    }
-
-    static void Reject(Action action, string message)
-    {
-        try { action(); }
-        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or IOException ||
-            ex.GetType().Name is "ExuiException" or "AdapterException" or "ScreenSpecException")
-        {
-            Console.WriteLine($"PASS {message} ({ex.Message})");
-            return;
-        }
-        throw new Exception($"Accepted invalid case: {message}");
-    }
-
     [STAThread]
     static void Main(string[] args)
     {
@@ -48,7 +27,7 @@ internal static partial class Program
         // Looked up here: the export checks point the kit's variable at a wrong folder for a while, and a part that
         // starts with them would otherwise take that for the answer.
         Console.WriteLine($"ExporterKit {(Kit ? "found" : "not found")}");
-        var home = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
+        var home = ReadHome();
         var doc = StudioDocument.Read(StudioDocument.Read(home).Serialize());
         if (args is ["--canvas"])
         {
@@ -64,19 +43,6 @@ internal static partial class Program
         CheckCore(doc, dir);
         CheckWindow(doc, dir);
         CheckExport(home, doc, dir, args);
-    }
-
-    static void CheckCore(StudioDocument doc, string dir)
-    {
-        CheckBehavior(doc, dir);
-        CheckIdentities(doc, dir);
-        CheckArrangement(doc, dir);
-        CheckScreenMove(doc);
-        CheckDocumentModel(doc);
-        CheckHistory(doc);
-        CheckStorage(doc, dir);
-        CheckHistoryMemory();
-        CheckAgent(dir);
     }
 
     static void CheckWindow(StudioDocument doc, string dir)

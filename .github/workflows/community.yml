@@ -10,6 +10,19 @@ permissions:
   contents: read
 
 jobs:
+  # The core knows no window, so its checks run without Windows too (05-008).
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test the core without WPF
+        run: dotnet run --project desktop/CoreTests -c Release
   windows:
     runs-on: windows-latest
     timeout-minutes: 20

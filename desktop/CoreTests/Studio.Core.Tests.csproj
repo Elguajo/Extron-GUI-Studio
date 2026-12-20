@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The core's checks without a window: no WPF, so they also run on Linux (05-008). desktop/Tests compiles the same
+       files for the full run on Windows. Export is here for the checks that a document is refused or accepted by it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Canvas/Studio.Canvas.csproj" />
+    <ProjectReference Include="../Export/Studio.Export.csproj" />
+    <Content Include="../../studio/extron/home.json" Link="Samples/Home.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Samples/Audio.studio.json" Link="Samples/Audio.studio.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

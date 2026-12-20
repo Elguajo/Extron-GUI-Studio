@@ -82,7 +82,7 @@ node studio/extron/prepare.mjs studio/extron/home.json | Set-Content build/Home-
 & $dotnet run -c Release --project desktop/Tests -- ../figma-extron-exporter/samples/donors.json build/Home-reference.json
 ~~~
 
-Независимые части можно запустить одновременно, каждая в своём процессе: `--core`, `--window` и `--export` с теми же двумя путями. Вместе они равны полному прогону. `--canvas` проверяет только холст и выбор.
+Независимые части можно запустить одновременно, каждая в своём процессе: `--core`, `--window` и `--export` с теми же двумя путями. Вместе они равны полному прогону. `--canvas` проверяет только холст и выбор. Проверки ядра без WPF и Windows лежат в `desktop/CoreTests`: `dotnet run --project desktop/CoreTests -c Release`. Полный прогон включает их же.
 
 Node нужен только для сравнения с JS-эталоном. Без аргументов тесты пропускают сравнение и генерацию GDL. С аргументами и без комплекта тесты завершаются ошибкой.
 

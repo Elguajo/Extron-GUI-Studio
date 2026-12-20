@@ -4,7 +4,7 @@
 
 An agent wants to add a Settings page and link a button to it. The page does not exist yet. Guessing its key could connect the button to the wrong screen. Saving the page first could leave an orphan if the second operation fails.
 
-Studio lets the second operation refer to the result of the first. This is the operations array from the [agent tests](../../desktop/Tests/AgentTests.cs) for a copy of [Audio](../../desktop/Samples/Audio.studio.json).
+Studio lets the second operation refer to the result of the first. This is the operations array from the [agent tests](../../desktop/CoreTests/AgentTests.cs) for a copy of [Audio](../../desktop/Samples/Audio.studio.json).
 
 ```json
 [

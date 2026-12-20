@@ -7,37 +7,28 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Extron.Studio.Canvas;
 using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
 using Extron.Studio.Export;
 
 namespace Extron.Studio.Windows;
 
 // The editor: one canvas for Design and Logic, Try started from either (decision of 18.12.2026). The canvas is
 // drawn by CanvasRenderer; everything it shows comes from EditorSession, so the window holds no document state.
-// A row of the left card: a screen, the popup group (Key null) or a layer.
-public sealed record SideRow(string? Key, string Name, System.Windows.Media.Geometry Icon, int Level, bool Selected) : INotifyPropertyChanged
+// How a row of the left card looks; the panel's model holds what it says. Row tells the template when its highlight changes.
+public sealed record SideRow(PanelRow Row, System.Windows.Media.Geometry Icon)
 {
-    private bool selected = Selected;
-    public bool Selected
-    {
-        get => selected;
-        set
-        {
-            if (selected == value) return;
-            selected = value;
-            PropertyChanged?.Invoke(this, new(nameof(Selected)));
-        }
-    }
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    public double Twist { get; init; } = double.NaN;
-    public Thickness Indent => new(8 + Level * 20, 0, 4, 0);
-    public Visibility TwistVisibility => double.IsNaN(Twist) ? Visibility.Collapsed : Visibility.Visible;
-    public double TwistAngle => double.IsNaN(Twist) ? 0 : Twist;
+    public string? Key => Row.Key;
+    public string Name => Row.Name;
+    public bool Selected => Row.Selected;
+    public Thickness Indent => new(8 + Row.Level * 20, 0, 4, 0);
+    public Visibility TwistVisibility => Row.Open is null ? Visibility.Collapsed : Visibility.Visible;
+    public double TwistAngle => Row.Open == false ? -90 : 0;
 }
 
 public partial class EditorWindow : Window
 {
     private EditorSession session = null!;
+    private LayerList layerList = null!;
     private readonly AppSettings settings = AppSettings.Current;
     private string path = "";
     private Camera camera = new(1, 0, 0);
@@ -198,11 +189,10 @@ public partial class EditorWindow : Window
         PanelTile.ToolTip = Loc.Format("PanelTip", session.Size.Width, session.Size.Height);
         PanelName.Text = "TLP Pro " + PanelTile.Content;
         PanelButton.ToolTip = Loc.Format("PanelButtonTip", PanelName.Text, session.Size.Width, session.Size.Height);
-        UpdateSideRows(ScreenRows, ScreenTree());
-        LayersTitle.Text = session.Screen(session.ActiveScreen).Name;
-        // The front layer on top, as PopkaStudio's list
-        UpdateSideRows(LayerRows, session.Screen(session.ActiveScreen).Layers.Reverse()
-            .Select(l => new SideRow(l.Key, l.Name, KindIcon(l.Kind), 0, session.IsSelected(l.Key))).ToList());
+        screenRows = PanelRow.Keep(screenRows, ScreenTree());
+        ShowRows(ScreenRows, screenRows, ScreenIcon);
+        LayersTitle.Text = layerList.Title;
+        ShowRows(LayerRows, layerList.Rows(), KindIcon);
 
         var layer = session.Layer(session.Selection);
         var screen = session.Screen(session.ActiveScreen);
@@ -287,18 +277,12 @@ public partial class EditorWindow : Window
             : $"{Path.GetFileName(path)} · {session.Size.Width} × {session.Size.Height}";
     }
 
-    // A geometry edit or a selection leaves the tree structure the same. Keep its WPF item containers,
-    // and change only the selection highlights; add, delete, rename and reorder still rebuild the list.
-    private static void UpdateSideRows(ItemsControl control, IReadOnlyList<SideRow> rows)
+    // The model gives the same list while only highlights change; its WPF item containers then stay.
+    private static void ShowRows(ItemsControl control, IReadOnlyList<PanelRow> rows, Func<string, System.Windows.Media.Geometry> icon)
     {
-        if (control.ItemsSource is IReadOnlyList<SideRow> previous && previous.Count == rows.Count &&
-            previous.Zip(rows).All(pair => pair.First.Key == pair.Second.Key && pair.First.Name == pair.Second.Name &&
-                pair.First.Icon == pair.Second.Icon && pair.First.Level == pair.Second.Level && pair.First.Twist.Equals(pair.Second.Twist)))
-        {
-            for (int i = 0; i < rows.Count; i++) previous[i].Selected = rows[i].Selected;
-            return;
-        }
-        control.ItemsSource = rows;
+        if (ReferenceEquals(control.Tag, rows)) return;
+        control.Tag = rows;
+        control.ItemsSource = rows.Select(row => new SideRow(row, icon(row.Kind))).ToList();
     }
 
     // The right card's head line as shown ("Mute | Button · Home"), null while the card is its head alone (for tests)
@@ -986,26 +970,36 @@ public partial class EditorWindow : Window
     // ---------- The left card ----------
 
     private bool popupsOpen = true;
+    private IReadOnlyList<PanelRow> screenRows = [];
     private GridLength[]? bodyRows;
 
     // Screens as PopkaStudio's tree: the pages (the start page with a house), the popups in a group behind a twist,
     // the Offline Page when it is on.
-    private List<SideRow> ScreenTree()
+    private List<PanelRow> ScreenTree()
     {
         string start = session.Document.Behavior?.StartPage ?? session.Screens[0].Key;
         var rows = session.Screens.Where(s => s.Kind == ScreenKind.Page)
-            .Select(s => new SideRow(s.Key, s.Name, Glyph(s.Key == start ? "IconHome" : "IconPage"), 0, s.Key == session.ActiveScreen)).ToList();
+            .Select(s => new PanelRow(s.Key, s.Name, s.Key == start ? "start" : "page", 0, s.Key == session.ActiveScreen)).ToList();
         var popups = session.Screens.Where(s => s.Kind == ScreenKind.Popup).ToList();
         if (popups.Count > 0)
         {
-            rows.Add(new SideRow(null, "Popup", Glyph("IconGroup"), 0, false) { Twist = popupsOpen ? 0 : -90 });
+            rows.Add(new PanelRow(null, "Popup", "popups", 0, false, popupsOpen));
             if (popupsOpen)
-                rows.AddRange(popups.Select(s => new SideRow(s.Key, s.Name, Glyph("IconPopup"), 1, s.Key == session.ActiveScreen)));
+                rows.AddRange(popups.Select(s => new PanelRow(s.Key, s.Name, "popup", 1, s.Key == session.ActiveScreen)));
         }
         rows.AddRange(session.Screens.Where(s => s.Kind == ScreenKind.Offline)
-            .Select(s => new SideRow(s.Key, s.Name, Glyph("IconOffline"), 0, s.Key == session.ActiveScreen)));
+            .Select(s => new PanelRow(s.Key, s.Name, "offline", 0, s.Key == session.ActiveScreen)));
         return rows;
     }
+
+    private System.Windows.Media.Geometry ScreenIcon(string kind) => Glyph(kind switch
+    {
+        "start" => "IconHome",
+        "popups" => "IconGroup",
+        "popup" => "IconPopup",
+        "offline" => "IconOffline",
+        _ => "IconPage"
+    });
 
     private System.Windows.Media.Geometry Glyph(string key) => (System.Windows.Media.Geometry)FindResource(key);
 
@@ -1055,23 +1049,8 @@ public partial class EditorWindow : Window
         if ((sender as FrameworkElement)?.DataContext is SideRow { Key: { } key }) PickLayer(key, Keyboard.Modifiers);
     }
 
-    // The list as Figma's layers: Ctrl adds or takes out a layer, Shift selects the rows from the main layer to this one.
-    public void PickLayer(string key, ModifierKeys modifiers)
-    {
-        if (session.CanEdit && modifiers.HasFlag(ModifierKeys.Shift) && session.Selection is { } main)
-        {
-            var keys = session.Screen(session.ActiveScreen).Layers.Select(layer => layer.Key).ToList();
-            int from = keys.IndexOf(main), to = keys.IndexOf(key);
-            if (from >= 0 && to >= 0)
-            {
-                // The row the range began at stays the main one, so the next Shift+click stretches the same range
-                session.SelectMany(keys.GetRange(Math.Min(from, to), Math.Abs(to - from) + 1), main);
-                return;
-            }
-        }
-        if (session.CanEdit && modifiers.HasFlag(ModifierKeys.Control)) session.ToggleSelection(key);
-        else session.Select(key);
-    }
+    public void PickLayer(string key, ModifierKeys modifiers) =>
+        layerList.Pick(key, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Control));
 
     // ---------- Files ----------
 

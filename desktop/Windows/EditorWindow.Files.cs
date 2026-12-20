@@ -161,6 +161,7 @@ public partial class EditorWindow
     {
         if (session is not null) session.Changed -= SessionChanged;
         session = fresh;
+        layerList = new(session);
         session.Changed += SessionChanged;
     }
 

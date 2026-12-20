@@ -42,5 +42,6 @@ internal static partial class Program
         CheckHistoryMemory();
         CheckAgent(dir);
         CheckOperations();
+        CheckPanels(dir);
     }
 }

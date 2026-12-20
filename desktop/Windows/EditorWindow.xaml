@@ -190,7 +190,7 @@
        <Trigger Property="IsMouseOver" Value="True">
         <Setter TargetName="B" Property="Background" Value="{StaticResource Panel2}"/>
        </Trigger>
-       <DataTrigger Binding="{Binding Selected}" Value="True">
+       <DataTrigger Binding="{Binding Row.Selected}" Value="True">
         <Setter TargetName="B" Property="Background" Value="{StaticResource AccentSoft}"/>
         <Setter TargetName="B" Property="BorderBrush" Value="#734C8DFF"/>
        </DataTrigger>

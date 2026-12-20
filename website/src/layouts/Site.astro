@@ -1,7 +1,7 @@
 ---
 import { url, repo } from '../lib/content.mjs';
 const { title, description = 'An independent Windows touchpanel editor in development.', active = '' } = Astro.props;
-const navigation = [['Roadmap', 'roadmap/'], ['Release notes', 'releases/'], ['Developer blog', 'blog/'], ['Community', 'community/'], ['Download', 'download/']];
+const navigation = [['Roadmap', 'roadmap/'], ['Release notes', 'releases/'], ['Developer blog', 'blog/'], ['Community', 'community/'], ['Contributing', 'contribute/'], ['Download', 'download/']];
 ---
 <!doctype html>
 <html lang="en">
@@ -24,7 +24,7 @@ const navigation = [['Roadmap', 'roadmap/'], ['Release notes', 'releases/'], ['D
     <main><slot /></main>
     <footer class="shell footer">
       <div><strong>Extron GUI Studio</strong><p>Independent open-source project under the MIT license. Unaffiliated with Extron.</p></div>
-      <div><a href={repo + '/blob/main/LICENSE'}>License</a><a href={url('governance/')}>Governance</a><a href={url('conduct/')}>Code of conduct</a></div>
+      <div><a href={repo + '/blob/main/LICENSE'}>License</a><a href={url('contribute/')}>Contributing</a><a href={url('contributors/')}>Contributors</a><a href={url('governance/')}>Governance</a><a href={url('conduct/')}>Code of conduct</a></div>
     </footer>
   </body>
 </html>

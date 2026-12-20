@@ -2,6 +2,11 @@
 
 [Этап 04](../DEVELOPMENT_ROADMAP.ru.md#следующие-этапы) · Побочная задача к [04-007](04-007-open-development.md) и [04-010](04-010-website.md). Цель: участник находит задачу без оборудования, собирает Community из `main` или скачивает сборку и отчитывается в issue. Каналы: Issues, Discussions, Projects и Actions. Критерий готовности: PR и `main` проходят Community на GitHub, на сайте видна последняя сборка, открыты первые задачи с метками модулей, доска Projects ведёт их по статусам. Основной шаг 04-003 и карточка CURRENT не меняются.
 
+## 2026-12-20 · Первые обновления Dependabot слиты
+
+- С согласия владельца слиты PR 19 (`af00ab5`), 20 (`996a59a`) и 17 (`2f47349`). После 19 и 20 дерево `main` совпало с вариантом, проверенным локально: 656 PASS с A/B.
+- На `2f47349` прошли [Studio](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/50649977497) и [Website](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/50649977597). Сборка для Windows сохранена в артефакте (100,5 МБ, как и прежде), сайт опубликован и открывается. Предупреждений о Node.js 20 в проверке Studio нет.
+
 ## 2026-12-20 · В работе · Первые обновления Dependabot проверены
 
 - Claude Code проверил [PR 17](https://github.com/Elguajo/Extron-GUI-Studio/pull/17) (`775cb7e`), [PR 19](https://github.com/Elguajo/Extron-GUI-Studio/pull/19) (`fcffd44`) и [PR 20](https://github.com/Elguajo/Extron-GUI-Studio/pull/20) (`c313226`) на `893dea0`. Рекомендация: принять все три.

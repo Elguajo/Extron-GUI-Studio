@@ -4,7 +4,7 @@ title: "[Test] "
 body:
   - type: markdown
     attributes:
-      value: Search existing issues first. Use sanitized samples. Omit customer data, credentials, donor files and vendor binaries.
+      value: One step is useful. Reply on the existing issue if there is one. No PR needed. Use bundled samples and omit private data, credentials, donor files and vendor binaries.
   - type: textarea
     id: verification-1
     attributes:
@@ -16,7 +16,7 @@ body:
     id: verification-2
     attributes:
       label: Procedure
-      description: Identify the roadmap check and reproducible steps. For export, distinguish A from B.
+      description: What did you try? One step is enough. For export, distinguish native output from kit comparisons A and B.
     validations:
       required: true
   - type: textarea
@@ -26,3 +26,8 @@ body:
       description: Record pass, fail or untested per step. Separate simulation, GUI Designer and physical hardware.
     validations:
       required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: What was unclear? (optional)
+      description: A missing step, confusing term or broken link helps us improve the guide.

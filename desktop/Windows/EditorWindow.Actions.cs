@@ -118,8 +118,7 @@ public partial class EditorWindow
 
     private void AddScreen(bool popup)
     {
-        if (popup) popupsOpen = true;
-        session.AddScreen(popup);
+        screenList.Add(popup);
         FocusScreen();
     }
 
@@ -136,9 +135,8 @@ public partial class EditorWindow
     {
         if (sender is not FrameworkElement element || !session.CanEdit) return;
         var menu = Menu(element);
-        Item(menu, Loc.T("MakeStartPage"), session.SetStartPage, session.Screen(session.ActiveScreen).Kind == ScreenKind.Page &&
-            session.ActiveScreen != (session.StartPage ?? session.Screens[0].Key));
-        Item(menu, Loc.T(session.Screens.Any(s => s.Kind == ScreenKind.Offline) ? "DisableOffline" : "EnableOffline"), session.ToggleOfflinePage);
+        Item(menu, Loc.T("MakeStartPage"), session.SetStartPage, screenList.CanStart(session.ActiveScreen));
+        Item(menu, Loc.T(screenList.OfflineOn ? "DisableOffline" : "EnableOffline"), session.ToggleOfflinePage);
         menu.IsOpen = true;
     }
 
@@ -149,8 +147,8 @@ public partial class EditorWindow
         FocusScreen();
         var menu = Menu(this);
         menu.Placement = PlacementMode.MousePoint;
-        Item(menu, Loc.T("MakeStartPage"), session.SetStartPage, session.Screen(key).Kind == ScreenKind.Page && key != (session.StartPage ?? session.Screens[0].Key));
-        Item(menu, Loc.T("RenameAction"), () => { PropsTitle.Focus(); PropsTitle.SelectAll(); }, session.Screen(key).Kind != ScreenKind.Offline);
+        Item(menu, Loc.T("MakeStartPage"), session.SetStartPage, screenList.CanStart(key));
+        Item(menu, Loc.T("RenameAction"), () => { PropsTitle.Focus(); PropsTitle.SelectAll(); }, screenList.CanRename(key));
         menu.IsOpen = true;
         e.Handled = true;
     }

@@ -24,7 +24,7 @@ public sealed class PanelRow(string? key, string name, string kind, int level, b
 
     // A selection or a move leaves the list as it was: the same list comes back with its highlights changed, so the
     // window keeps its rows. Add, delete, rename and reorder give a new list.
-    public static IReadOnlyList<PanelRow> Keep(IReadOnlyList<PanelRow> shown, List<PanelRow> now)
+    internal static IReadOnlyList<PanelRow> Keep(IReadOnlyList<PanelRow> shown, List<PanelRow> now)
     {
         if (shown.Count != now.Count || !shown.Zip(now).All(pair => pair.First.Same(pair.Second))) return now;
         for (int i = 0; i < now.Count; i++) shown[i].Select(now[i].Selected);

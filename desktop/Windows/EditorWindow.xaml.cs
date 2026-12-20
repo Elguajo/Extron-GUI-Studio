@@ -29,6 +29,7 @@ public partial class EditorWindow : Window
 {
     private EditorSession session = null!;
     private LayerList layerList = null!;
+    private ScreenList screenList = null!;
     private readonly AppSettings settings = AppSettings.Current;
     private string path = "";
     private Camera camera = new(1, 0, 0);
@@ -189,8 +190,7 @@ public partial class EditorWindow : Window
         PanelTile.ToolTip = Loc.Format("PanelTip", session.Size.Width, session.Size.Height);
         PanelName.Text = "TLP Pro " + PanelTile.Content;
         PanelButton.ToolTip = Loc.Format("PanelButtonTip", PanelName.Text, session.Size.Width, session.Size.Height);
-        screenRows = PanelRow.Keep(screenRows, ScreenTree());
-        ShowRows(ScreenRows, screenRows, ScreenIcon);
+        ShowRows(ScreenRows, screenList.Rows(), ScreenIcon);
         LayersTitle.Text = layerList.Title;
         ShowRows(LayerRows, layerList.Rows(), KindIcon);
 
@@ -230,7 +230,7 @@ public partial class EditorWindow : Window
         }
         else
         {
-            bool start = screen.Key == (session.StartPage ?? session.Screens[0].Key);
+            bool start = session.IsStart(screen.Key);
             PropsIcon.Data = Glyph(screen.Kind switch
             {
                 ScreenKind.Popup => "IconPopup",
@@ -969,28 +969,7 @@ public partial class EditorWindow : Window
 
     // ---------- The left card ----------
 
-    private bool popupsOpen = true;
-    private IReadOnlyList<PanelRow> screenRows = [];
     private GridLength[]? bodyRows;
-
-    // Screens as PopkaStudio's tree: the pages (the start page with a house), the popups in a group behind a twist,
-    // the Offline Page when it is on.
-    private List<PanelRow> ScreenTree()
-    {
-        string start = session.Document.Behavior?.StartPage ?? session.Screens[0].Key;
-        var rows = session.Screens.Where(s => s.Kind == ScreenKind.Page)
-            .Select(s => new PanelRow(s.Key, s.Name, s.Key == start ? "start" : "page", 0, s.Key == session.ActiveScreen)).ToList();
-        var popups = session.Screens.Where(s => s.Kind == ScreenKind.Popup).ToList();
-        if (popups.Count > 0)
-        {
-            rows.Add(new PanelRow(null, "Popup", "popups", 0, false, popupsOpen));
-            if (popupsOpen)
-                rows.AddRange(popups.Select(s => new PanelRow(s.Key, s.Name, "popup", 1, s.Key == session.ActiveScreen)));
-        }
-        rows.AddRange(session.Screens.Where(s => s.Kind == ScreenKind.Offline)
-            .Select(s => new PanelRow(s.Key, s.Name, "offline", 0, s.Key == session.ActiveScreen)));
-        return rows;
-    }
 
     private System.Windows.Media.Geometry ScreenIcon(string kind) => Glyph(kind switch
     {
@@ -1036,7 +1015,7 @@ public partial class EditorWindow : Window
         if ((sender as FrameworkElement)?.DataContext is not SideRow row) return;
         if (row.Key is null)
         {
-            popupsOpen = !popupsOpen;
+            screenList.TogglePopups();
             Refresh();
             return;
         }

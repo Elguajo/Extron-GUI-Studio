@@ -153,6 +153,9 @@ public sealed class EditorSession
 
     public string? StartPage => Document.Behavior?.StartPage;
 
+    // A Studio/1 document has one page, and it is the one the panel starts on.
+    public bool IsStart(string screen) => screen == (StartPage ?? Screens[0].Key);
+
     // ---------- Editing (05-003) ----------
 
     // Layers are moved and resized in Design only: Logic moves screens and links (PopkaStudio's Map), Try is a run

@@ -7,10 +7,18 @@
 Нужны .NET 10 SDK x64, PowerShell 7 и [NSIS 3.13](https://nsis.sourceforge.io/Download). Из корня репозитория:
 
 ```powershell
-pwsh -File desktop/Installer/build.ps1 -MakeNSIS 'C:\Path\To\NSIS\makensis.exe'
+.\desktop\Installer\build.cmd
 ```
 
-Если SDK находится вне `PATH`, передайте его CLI через `-Dotnet`. Параметр `-Version` задаёт версию установщика, по умолчанию `0.3.0-preview`.
+Скрипт сначала проверяет каталог `TOOLS` рядом с репозиторием (`D:\DEV\TOOLS` на рабочей машине).
+
+- `powershell\pwsh.exe`
+- `dotnet\dotnet.exe`
+- `nsis-3.13\makensis.exe`
+
+Если нужного инструмента нет в `TOOLS`, используются `PATH` или стандартные каталоги установки Windows. Явные параметры `-Dotnet` и `-MakeNSIS` позволяют указать другие пути. Параметр `-Version` задаёт версию установщика, по умолчанию `0.3.0-preview`.
+
+Для проверки выбранных путей и версий без сборки выполните `.\desktop\Installer\build.cmd -CheckTools`.
 
 Результат — `build/Installer/Extron-GUI-Studio-Setup-0.3.0-preview.exe`. Для установки без окна мастера используется `/S`. Установщик для текущего пользователя регистрируется в Windows и при обновлении запускает предыдущий штатный деинсталлятор. Деинсталлятор удаляет файлы, ярлыки и запись программы, созданные установщиком. Установщик локальной тестовой сборки не подписан.
 

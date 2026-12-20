@@ -1,13 +1,50 @@
+#Requires -Version 7.0
 param(
-    [string]$Dotnet = 'dotnet',
-    [string]$MakeNSIS = 'makensis.exe',
+    [string]$Dotnet,
+    [string]$MakeNSIS,
     [ValidatePattern('^\d+\.\d+\.\d+(-[A-Za-z0-9.-]+)?$')]
-    [string]$Version = '0.3.0-preview'
+    [string]$Version = '0.3.0-preview',
+    [switch]$CheckTools
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$toolsRoot = Join-Path (Split-Path -Parent $repo) 'TOOLS'
+
+function Resolve-BuildTool([string]$parameter, [string]$override, [string[]]$defaults) {
+    $candidates = if ($override) { @($override) } else { $defaults }
+    foreach ($candidate in $candidates) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            return (Resolve-Path -LiteralPath $candidate).Path
+        }
+        $command = Get-Command -Name $candidate -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($command) { return $command.Source }
+    }
+    throw "Build tool not found. Supply its executable path via -$parameter. Tried: $($candidates -join ', ')"
+}
+
+$Dotnet = Resolve-BuildTool 'Dotnet' $Dotnet @(
+    (Join-Path $toolsRoot 'dotnet\dotnet.exe')
+    'dotnet.exe'
+    (Join-Path ([Environment]::GetFolderPath('ProgramFiles')) 'dotnet\dotnet.exe')
+)
+$MakeNSIS = Resolve-BuildTool 'MakeNSIS' $MakeNSIS @(
+    (Join-Path $toolsRoot 'nsis-3.13\makensis.exe')
+    'makensis.exe'
+    (Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'NSIS\makensis.exe')
+    (Join-Path $repo 'build\tools\nsis-3.13\nsis-3.13\makensis.exe')
+)
+
+$sdkVersion = & $Dotnet --version
+if ($LASTEXITCODE -ne 0) { throw "No usable .NET SDK at $Dotnet. Supply an SDK via -Dotnet." }
+$nsisVersion = & $MakeNSIS /VERSION
+if ($LASTEXITCODE -ne 0) { throw "NSIS could not start at $MakeNSIS." }
+Write-Host "PowerShell $($PSVersionTable.PSVersion): $(Join-Path $PSHOME 'pwsh.exe')"
+Write-Host ".NET SDK ${sdkVersion}: $Dotnet"
+Write-Host "NSIS ${nsisVersion}: $MakeNSIS"
+if ($CheckTools) { return }
+
 $output = Join-Path $repo 'build\Installer'
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 $work = [IO.Directory]::CreateTempSubdirectory('StudioSetup-').FullName

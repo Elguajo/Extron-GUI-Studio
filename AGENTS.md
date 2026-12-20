@@ -28,6 +28,10 @@ PopkaStudio задаёт концепцию, внешний вид и механ
 
 При работе над публичным issue или PR проверьте модуль и его ответственного агента в [GOVERNANCE.md](GOVERNANCE.md#modules). Владелец вызывает Codex или Claude Code для работы и ревью. В issue или PR фиксируйте, какой агент проверял, коммит, результаты и оставшиеся проверки. Если агент реализовал изменение, владелец может поручить независимую проверку другому агенту. Слияние и приёмка остаются за владельцем.
 
+## Сборка установщика
+
+Из корня репозитория запускайте `.\desktop\Installer\build.cmd`, для проверки инструментов — `.\desktop\Installer\build.cmd -CheckTools`. Рабочие копии PowerShell 7, .NET SDK и NSIS 3.13 находятся в `D:\DEV\TOOLS`. [Порядок сборки](desktop/Installer/README.ru.md).
+
 ## Локальная модель
 
 Черновики для сообщества сначала пишет локальная модель: issues, статьи блога, Release Notes, недельные отчёты и сверка Roadmap. Порядок — в навыке [studio-community](.agents/skills/studio-community/SKILL.md): `python tools/community.py <issue|blog|release|weekly|roadmap> --brief "…"`. Ollama на `127.0.0.1:11434`, модель `qwen3:8b`. Состояние сервера в начале сеанса Claude Code сообщает хук `tools/ollama_status.py`.

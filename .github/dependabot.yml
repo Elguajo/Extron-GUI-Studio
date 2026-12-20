@@ -1,0 +1,28 @@
+# Once a month Dependabot opens pull requests with new versions; CI checks them. CI has no ExporterKit, so before a
+# merge repeat the full run with A/B on the owner's machine (docs/DEVELOPMENT_ROADMAP.ru.md, architecture rules).
+# .NET itself comes with the SDK: desktop/Installer/RuntimeCheck.ps1 watches it.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    # The projects with a PackageReference; add a new one here
+    directories:
+      - /desktop/Canvas
+      - /desktop/Mcp
+      - /desktop/Windows
+      - /lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests
+    schedule:
+      interval: monthly
+    groups:
+      # The library and its native part must have one version
+      skia:
+        patterns: ['SkiaSharp*']
+      # A major version of anything else comes in a pull request of its own
+      compatible:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

@@ -55,8 +55,10 @@ internal static partial class Program
             Check(!Red(225, 0) && !Red(1279, 270), "finishing a drag clears guides outside the page");
         }
 
-        string[] smallBars = ["Bar", "ToolBar", "ZoomBar"];
-        foreach (string name in smallBars) AppSettings.Current.Panels[name] = new(Folded: true);
+        // What the builds that moved and folded every card may have left in the settings
+        string[] fixedBars = ["LeftPanel", "RightPanel", "ToolBar", "ZoomBar"];
+        foreach (string name in fixedBars) AppSettings.Current.Panels[name] = new(Folded: name.EndsWith("Bar"), X: .5, Y: .5);
+        AppSettings.Current.Panels["Bar"] = new(Folded: true);
         var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
         var session = window.Session;
         var pages = SceneLayout.Place(session);
@@ -101,24 +103,36 @@ internal static partial class Program
         toggle.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
         Check(chevron.Visibility == Visibility.Visible && symbols.Children[0].Visibility == Visibility.Visible &&
             Angle() - collapseAngle == 180, "folded panel shows its icon and a reversed expand arrow");
-        window.MoveBar(panel, 300, 450);
+        window.MoveBar(300, 450);
         AppSettings.Current.Save();
         var stored = AppSettings.Load(AppSettings.DefaultPath);
         Check(group.Children[1].Visibility == Visibility.Collapsed &&
-            stored.Panels["LeftPanel"] is { Folded: true, X: >= 0 and <= 1, Y: >= 0 and <= 1 },
-            "folding and moving a panel persists bounded coordinates in app settings");
-        foreach (string name in smallBars)
-        {
-            var parts = (System.Windows.Controls.DockPanel)((Card)window.FindName(name)).Child;
-            Check(((System.Windows.Controls.DockPanel)parts.Children[0]).Children is [System.Windows.Controls.Primitives.Thumb] &&
-                parts.Children[1].Visibility == Visibility.Visible,
-                name + " has no fold button and opens expanded from settings that folded it");
-        }
+            stored.Panels["LeftPanel"] is { Folded: true, X: null, Y: null } &&
+            stored.Panels["Bar"] is { Folded: false, X: >= 0 and <= 1, Y: >= 0 and <= 1 },
+            "folding a panel and moving the modes persist, the coordinates bounded and only for the modes");
+        var modes = (System.Windows.Controls.DockPanel)((Card)window.FindName("Bar")).Child;
+        Check(((System.Windows.Controls.DockPanel)modes.Children[0]).Children is [System.Windows.Controls.Primitives.Thumb] &&
+            modes.Children[1].Visibility == Visibility.Visible,
+            "Bar has no fold button and opens expanded from settings that folded it");
+        CheckFixedBars(window, fixedBars);
         window.ResetBars();
         Check(chevron.Visibility == Visibility.Visible && symbols.Children[0].Visibility == Visibility.Collapsed &&
             Angle() == collapseAngle, "expanded panel keeps its collapse arrow");
         Check(group.Children[1].Visibility == Visibility.Visible && AppSettings.Load(AppSettings.DefaultPath).Panels.Count == 0 &&
             session.Document.Serialize() == before, "reset restores expanded panels without touching the project");
         window.Close();
+    }
+
+    // The side panels, the tools and the zoom have no grip and stay at their edges whatever the settings hold
+    private static void CheckFixedBars(EditorWindow window, string[] names)
+    {
+        foreach (string name in names)
+        {
+            var card = (Card)window.FindName(name);
+            bool grip = card.Child is System.Windows.Controls.DockPanel { Children: [System.Windows.Controls.DockPanel header, ..] } &&
+                header.Children.OfType<System.Windows.Controls.Primitives.Thumb>().Any();
+            Check(!grip && card.RenderTransform.Value.IsIdentity && card.Child.Visibility == Visibility.Visible,
+                name + " cannot be dragged and ignores a saved place");
+        }
     }
 }

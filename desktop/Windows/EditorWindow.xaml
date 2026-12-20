@@ -580,7 +580,7 @@
 
   <!-- Bottom right: the zoom, under the right card (as Miro's and tldraw's corner zoom) -->
   <local:Card x:Name="ZoomBar" Style="{StaticResource Card}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,12" Padding="3" Height="40">
-   <StackPanel Orientation="Horizontal">
+   <StackPanel Orientation="Horizontal" AutomationProperties.Name="{local:T ZoomBarName}">
     <Button Style="{StaticResource Flat}" Click="ZoomOut" ToolTip="{local:T ZoomOut}" Padding="9,4">−</Button>
     <Button x:Name="ZoomValue" Style="{StaticResource Flat}" Click="FitClick" ToolTip="{local:T Fit}" MinWidth="54">100%</Button>
     <Button Style="{StaticResource Flat}" Click="ZoomIn" ToolTip="{local:T ZoomIn}" Padding="9,4">+</Button>

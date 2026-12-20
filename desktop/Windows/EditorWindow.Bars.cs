@@ -10,36 +10,39 @@ namespace Extron.Studio.Windows;
 public partial class EditorWindow
 {
     // Keep the original cards and controls alive. Only their chrome and position change.
-    // Only the side panels fold: the modes, tools and zoom bars are small and always needed, so they just move.
-    private sealed record FloatingBar(Card Card, UIElement Body, Thumb Grip, DockPanel Header,
+    // The side panels stay at their edges and only fold, the bar with the modes only moves. The tools and the zoom
+    // are fixed and need nothing from here.
+    private sealed record FloatingBar(Card Card, UIElement Body, Thumb? Grip, DockPanel Header,
         string Label, double Width, FoldButton? Fold);
     private sealed record FoldButton(Button Toggle, TextBlock Symbol, System.Windows.Shapes.Path Chevron);
     private readonly List<FloatingBar> bars = [];
-    private int topBar;
 
     private void SetupBars()
     {
         AddBar(LeftPanel, "LayersBar", "\uE8FD");
         AddBar(RightPanel, "InspectorBar", "\uE9E9");
         AddBar(Bar, "ModesBar");
-        AddBar(ToolBar, "ToolsName");
-        AddBar(ZoomBar, "ZoomBarName");
-        Workspace.SizeChanged += (_, _) => { foreach (var bar in bars) PositionBar(bar); };
+        Panel.SetZIndex(Bar, 1);    // the only card that can land on another: it stays above, so it is never lost
+        Bar.SizeChanged += (_, _) => PositionBar();
+        Workspace.SizeChanged += (_, _) => PositionBar();
     }
 
-    private PanelLayout LayoutOf(Card card) => settings.Panels.GetValueOrDefault(card.Name) ?? new();
-    // Settings written while every bar could fold may still hold a folded small bar: it opens expanded.
-    private bool Folded(Card card) => (card == LeftPanel || card == RightPanel) && LayoutOf(card).Folded;
+    // Settings written while every card could move and fold may still hold a place for a side panel or a folded
+    // bar: both are ignored.
+    private PanelLayout LayoutOf(Card card)
+    {
+        var layout = settings.Panels.GetValueOrDefault(card.Name) ?? new();
+        return card == Bar ? layout with { Folded = false } : new(layout.Folded);
+    }
+    private bool Folded(Card card) => LayoutOf(card).Folded;
 
     private void AddBar(Card card, string label, string? foldSymbol = null)
     {
         var body = card.Child;
         card.Child = null;
         var group = new DockPanel();
-        var header = new DockPanel();
-        var grip = new Thumb { Template = (ControlTemplate)FindResource("PanelGrip"), Cursor = Cursors.SizeAll,
-            Focusable = false, MinWidth = 15, MinHeight = 18 };
-        AutomationProperties.SetAutomationId(grip, card.Name + "Grip");
+        var header = new DockPanel { LastChildFill = false };
+        var grip = foldSymbol is null ? CreateGrip(card) : null;
         var fold = foldSymbol is null ? null : CreateFold(card, foldSymbol);
         var bar = new FloatingBar(card, body, grip, header, label, card.Width, fold);
         bars.Add(bar);
@@ -49,27 +52,36 @@ public partial class EditorWindow
             header.Children.Add(fold.Toggle);
             fold.Toggle.Click += (_, _) => SetBar(bar, LayoutOf(card) with { Folded = !Folded(card) });
         }
-        header.Children.Add(grip);
+        if (grip is not null) header.Children.Add(grip);
         group.Children.Add(header);
         group.Children.Add(body);
         card.Child = group;
-        card.RenderTransform = new TranslateTransform();
-        card.SizeChanged += (_, _) => PositionBar(bar);
-        card.PreviewMouseDown += (_, _) => Panel.SetZIndex(card, ++topBar);
+        if (grip is not null)
+        {
+            card.RenderTransform = new TranslateTransform();
+            grip.PreviewMouseDoubleClick += (_, e) =>
+            {
+                e.Handled = true;
+                SetBar(bar, new());
+            };
+        }
+        ApplyBar(bar);
+    }
+
+    private Thumb CreateGrip(Card card)
+    {
+        var grip = new Thumb { Template = (ControlTemplate)FindResource("PanelGrip"), Cursor = Cursors.SizeAll,
+            Focusable = false, MinWidth = 15, MinHeight = 18 };
+        AutomationProperties.SetAutomationId(grip, card.Name + "Grip");
         Point offset = default;
         grip.DragStarted += (_, _) => offset = Mouse.GetPosition(card);
         grip.DragDelta += (_, _) =>
         {
             var at = Mouse.GetPosition(Workspace);
-            MoveBar(card, at.X - offset.X, at.Y - offset.Y);
+            MoveBar(at.X - offset.X, at.Y - offset.Y);
         };
         grip.DragCompleted += (_, _) => settings.Save();
-        grip.PreviewMouseDoubleClick += (_, e) =>
-        {
-            e.Handled = true;
-            SetBar(bar, new());
-        };
-        ApplyBar(bar);
+        return grip;
     }
 
     private FoldButton CreateFold(Card card, string symbol)
@@ -111,7 +123,6 @@ public partial class EditorWindow
         bool headerAbove = bar.Fold is not null && !folded;
         DockPanel.SetDock(bar.Header, headerAbove ? Dock.Top : Dock.Left);
         bar.Header.Height = headerAbove ? 24 : double.NaN;
-        bar.Grip.LayoutTransform = headerAbove ? new RotateTransform(90) : Transform.Identity;
         if (bar.Fold is { } fold)
         {
             // Point toward the panel's own edge when collapsing, back into the workspace when opening.
@@ -123,7 +134,7 @@ public partial class EditorWindow
         if (bar.Card == LeftPanel) LeftPanel.VerticalAlignment = folded || session?.Trying == true
             ? VerticalAlignment.Top : VerticalAlignment.Stretch;
         LabelBar(bar);
-        PositionBar(bar);
+        if (bar.Card == Bar) PositionBar();
     }
 
     private void LabelBar(FloatingBar bar)
@@ -134,37 +145,29 @@ public partial class EditorWindow
             fold.Toggle.ToolTip = tip;
             AutomationProperties.SetName(fold.Toggle, tip);
         }
-        bar.Grip.ToolTip = Loc.T("DragBar");
-        AutomationProperties.SetName(bar.Grip, Loc.T(bar.Label));
+        if (bar.Grip is not { } grip) return;
+        grip.ToolTip = Loc.T("DragBar");
+        AutomationProperties.SetName(grip, Loc.T(bar.Label));
     }
 
-    // Fractions of the remaining travel preserve edge alignment when a card changes size or DPI.
-    public void MoveBar(Card card, double x, double y)
+    // Fractions of the remaining travel preserve edge alignment when the bar changes size or DPI.
+    public void MoveBar(double x, double y)
     {
-        var bar = bars.Single(b => b.Card == card);
-        var layout = LayoutOf(card);
-        double width = Math.Max(1, Workspace.ActualWidth - card.ActualWidth - 16);
-        double height = Math.Max(1, Workspace.ActualHeight - BarHeight(bar) - 16);
-        settings.Panels[card.Name] = layout with { X = Math.Clamp((x - 8) / width, 0, 1), Y = Math.Clamp((y - 8) / height, 0, 1) };
-        PositionBar(bar);
+        double width = Math.Max(1, Workspace.ActualWidth - Bar.ActualWidth - 16);
+        double height = Math.Max(1, Workspace.ActualHeight - Bar.ActualHeight - 16);
+        settings.Panels[Bar.Name] = new(X: Math.Clamp((x - 8) / width, 0, 1), Y: Math.Clamp((y - 8) / height, 0, 1));
+        PositionBar();
     }
 
-    private double BarHeight(FloatingBar bar) => bar.Card == LeftPanel && !Folded(LeftPanel) && !session.Trying
-        ? Math.Max(250, Workspace.ActualHeight - 100) : bar.Card.ActualHeight;
-
-    private void PositionBar(FloatingBar bar)
+    private void PositionBar()
     {
-        var card = bar.Card;
-        var layout = LayoutOf(card);
-        var shift = (TranslateTransform)card.RenderTransform;
-        bool moved = layout.X.HasValue && layout.Y.HasValue;
-        if (card == LeftPanel) card.MaxHeight = moved && !Folded(card) && session?.Trying == false
-            ? Math.Max(250, Workspace.ActualHeight - 100) : double.PositiveInfinity;
-        if (!moved) { shift.X = shift.Y = 0; return; }
-        if (!card.IsVisible || !card.IsArrangeValid) return;
-        var origin = card.TranslatePoint(new Point(), Workspace);
-        shift.X += 8 + Math.Clamp(layout.X!.Value, 0, 1) * Math.Max(0, Workspace.ActualWidth - card.ActualWidth - 16) - origin.X;
-        shift.Y += 8 + Math.Clamp(layout.Y!.Value, 0, 1) * Math.Max(0, Workspace.ActualHeight - card.ActualHeight - 16) - origin.Y;
+        var layout = LayoutOf(Bar);
+        var shift = (TranslateTransform)Bar.RenderTransform;
+        if (layout is not { X: { } x, Y: { } y }) { shift.X = shift.Y = 0; return; }
+        if (!Bar.IsVisible || !Bar.IsArrangeValid) return;
+        var origin = Bar.TranslatePoint(new Point(), Workspace);
+        shift.X += 8 + Math.Clamp(x, 0, 1) * Math.Max(0, Workspace.ActualWidth - Bar.ActualWidth - 16) - origin.X;
+        shift.Y += 8 + Math.Clamp(y, 0, 1) * Math.Max(0, Workspace.ActualHeight - Bar.ActualHeight - 16) - origin.Y;
     }
 
     public void ResetBars()

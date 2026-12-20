@@ -52,7 +52,7 @@ Open [Audio](desktop/Samples/Audio.studio.json) and switch to **Logic**. Start *
 
 - Press **H** to pan with the left mouse button. **V** returns to selection. Hold **Space** for a temporary hand. Try hides the toolbar. [Toolbar notes](docs/history/04-006-bottom-toolbar.md)
 - Open settings with **Ctrl+,** to switch between English and Russian, toggle the grid or reopen the last project. [Window implementation](desktop/Windows/EditorWindow.xaml.cs)
-- Drag a panel by its dots to move it. The double arrow folds the side panels.
+- Drag the File and modes bar by its dots to move it. The other panels stay in place. The double arrow folds the side panels.
 - Selecting a control on a 304-layer project takes about 13–15 ms on average, down from 90 ms. [Measurements](docs/history/05-005-editor-responsiveness.md)
 - Cached shadows, grid and screen drawing took the Audio sample from 30 to about 60 fps on a Radeon 780M at 135% scaling on a 60 Hz display. Both cached CPU and GPU paths reached the display limit. [Measurements and remaining driver checks](docs/history/04-005-canvas-speed.md)
 

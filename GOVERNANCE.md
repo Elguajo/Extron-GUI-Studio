@@ -50,9 +50,9 @@ Studio has two channels. **Dev** is for development and testing. **Stable** is f
 
 Before promoting a build, run the regression suite and verify the main editing workflow in the candidate. Open projects from supported earlier versions, save copies, reopen them and check IDs, links and supported exports. Compare performance with the previous Stable build on the same projects and hardware. For the first Stable release, record a baseline. A broken critical workflow, data loss or an unexplained significant slowdown blocks promotion.
 
-The [0.3 visual preview](docs/releases/0.3/index.html) accompanies the written notes. For each feature, pair a reproducible example with a capture from the target build. Label simulations separately from live measurements. Check both inspector states, video playback, links and credits before publishing.
+The [0.3 visual preview](docs/releases/0.3/index.html) accompanies the written notes and is the website's Features page. For each feature, pair a reproducible example with a capture from the target build. Label simulations separately from live measurements. Check both inspector states, video playback, links and credits before publishing.
 
-1. During development, keep [Unreleased](RELEASE_NOTES.md) organized by user task. Include a sample, screenshot where useful, source or PR link, limitations and contributor credit.
+1. During development, keep [Unreleased](RELEASE_NOTES.md) organized by user task. Its heading reads `## <version> · <name> · Unreleased`, and the release date replaces `Unreleased`. The website builds one page per version from these headings. Include a sample, screenshot where useful, source or PR link, limitations and contributor credit.
 2. Before tagging, review the milestone against [stage criteria](docs/DEVELOPMENT_ROADMAP.ru.md). Record the commit, build configuration, passing checks and unverified environments. Keep unsupported compatibility claims out of the release.
 3. The owner selects a version and date, moves shipped entries to a dated section, credits authors and testers by their chosen public names with their consent and publishes the matching tag and GitHub release. Carry unfinished work forward.
 4. Keep a fresh Unreleased section above the dated history. Link the release from the roadmap. A successful CI build alone does not mark a milestone complete.

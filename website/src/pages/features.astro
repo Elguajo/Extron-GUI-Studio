@@ -1,0 +1,12 @@
+---
+import Site from '../layouts/Site.astro';
+import { read, rewrite, url } from '../lib/content.mjs';
+const source = 'docs/releases/0.3/index.html';
+const content = rewrite(read(source), source).match(/<main>([\s\S]*)<\/main>/)[1];
+const html = content.replace('href="' + url('download/') + '">Build for Windows x64', 'href="' + url('download/') + '">Download &amp; build');
+---
+<Site title="Features" active="features/" description="Draw a touchpanel, link its screens and press its buttons on one canvas. Features of the Extron GUI Studio 0.3 preview.">
+  <!-- In the body so the page styles come after the site styles. -->
+  <link rel="stylesheet" href={url('media/release.css')} />
+  <Fragment set:html={html} />
+</Site>

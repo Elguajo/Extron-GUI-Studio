@@ -1,0 +1,31 @@
+---
+import Site from '../../../layouts/Site.astro';
+import { releases, repo, url } from '../../../lib/content.mjs';
+const all = releases();
+const current = all.find(({ released }) => released);
+const active = all.filter((release) => !release.released || release === current);
+const previous = all.filter((release) => !active.includes(release));
+---
+<Site title="Release notes" active="download/" description="What changed in each version of Extron GUI Studio, for developers and testers.">
+  <section class="shell article">
+    <p><a href={url('download/')}>← Download</a></p>
+    <h1>Release notes</h1>
+    <p>What changed in each version, for developers and testers. For a tour with screenshots, see <a href={url('features/')}>Features</a>.</p>
+
+    <h2 id="currently-active">Currently active</h2>
+    <ul>
+      {active.map(({ version, name, status, released, path }) => (
+        <li><a href={url(path)}>Studio {version}</a> · {name} <em>({released ? 'current release, ' + status : 'in development, unreleased'})</em></li>
+      ))}
+    </ul>
+
+    <h2 id="previous-versions">Previous versions</h2>
+    {previous.length > 0
+      ? <ul>{previous.map(({ version, name, status, path }) => <li><a href={url(path)}>Studio {version}</a> · {name} <em>({status})</em></li>)}</ul>
+      : <p>None yet. Published versions will also appear on <a href={repo + '/releases'}>GitHub Releases ↗</a>.</p>}
+
+    <h2 id="compatibility">Compatibility</h2>
+    <p>The <a href={url('compatibility/')}>compatibility matrix</a> lists the panels, GUI Designer versions and export features that have been tested.</p>
+    <p>The <a href={url('blog/')}>developer blog</a> explains how the larger changes were made.</p>
+  </section>
+</Site>

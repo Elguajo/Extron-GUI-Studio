@@ -1,0 +1,38 @@
+---
+import Site from '../../../layouts/Site.astro';
+import { releaseHtml, releases, url } from '../../../lib/content.mjs';
+export function getStaticPaths() {
+  return releases().map((release) => ({ params: { version: release.version }, props: { release } }));
+}
+const { release } = Astro.props;
+const { version, name, status, released, topics } = release;
+---
+<Site title={version + ' release notes'} active="download/" description={'Changes in Extron GUI Studio ' + version + ' by topic, with samples, measurements and source links.'}>
+  <div class="shell article notes">
+    <header>
+      <p><a href={url('download/release-notes/')}>← All release notes</a></p>
+      <h1>{version} release notes</h1>
+      {released
+        ? <p>{name} · Released {status}</p>
+        : <p class="notice">{name} · In development, unreleased. Check <a href={url('download/')}>download availability</a> before following build or test instructions.</p>}
+    </header>
+    <aside>
+      <strong id="topics">On this page</strong>
+      <ul aria-labelledby="topics">{topics.map(({ id, title }) => <li><a href={'#' + id}>{title}</a></li>)}</ul>
+    </aside>
+    <article><Fragment set:html={releaseHtml(release)} /></article>
+  </div>
+</Site>
+<style>
+  .notes{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 15rem;column-gap:3rem;align-items:start}
+  aside{grid-area:1/2/3/3;position:sticky;top:2rem;max-height:calc(100vh - 4rem);overflow:auto;font-size:.9rem}
+  ul{list-style:none;margin:.8rem 0 0;padding:0}
+  aside li{margin-bottom:.45rem}
+  aside a{color:var(--muted);text-decoration:none}
+  aside a:hover{color:white;text-decoration:underline}
+  @media(max-width:950px){
+    .notes{grid-template-columns:minmax(0,1fr)}
+    aside{grid-area:auto;position:static;max-height:none;margin-bottom:2rem}
+    ul{columns:2 12rem}
+  }
+</style>

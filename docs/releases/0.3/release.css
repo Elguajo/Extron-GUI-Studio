@@ -4,12 +4,12 @@ body{margin:0;background:var(--ink);color:var(--paper);font:18px/1.55 "Segoe UI"
 a{color:var(--blue);text-underline-offset:4px}
 a:hover{color:white}
 :focus-visible,label:has(:focus-visible){outline:3px solid #ffd388;outline-offset:5px}
-nav,.wrap,.shot{width:min(1120px,90%);margin:auto}
-nav,.brand,.flow,.rates{display:flex;align-items:center}
-nav{height:74px;gap:32px;font-size:15px}
-nav a,.button,.jump{text-decoration:none;font-weight:600;color:var(--paper)}
-.brand{gap:12px;margin-right:auto;font-size:19px;letter-spacing:-.5px}
-.road{color:var(--blue)}
+.page-nav,.wrap,.shot{width:min(1120px,90%);margin:auto}
+.page-nav,.page-nav .brand,.flow,.rates{display:flex;align-items:center}
+.page-nav{height:74px;gap:32px;font-size:15px}
+.page-nav a,.button,.jump{text-decoration:none;font-weight:600;color:var(--paper)}
+.page-nav .brand{gap:12px;margin-right:auto;font-size:19px;letter-spacing:-.5px}
+.page-nav .road{color:var(--blue)}
 .hero,.credits{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse 74% 54% at 50% 50%,#346fff 0%,#183d90 50%,transparent 100%),#101a32}
 .hero:before,.credits:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#b4d2ff38 1px,transparent 1.3px) center/21px 21px;mask-image:linear-gradient(90deg,black,transparent 48%,black)}
 .hero:after{content:"";position:absolute;inset:60% 0 0;z-index:-1;background:linear-gradient(transparent,var(--ink))}
@@ -25,10 +25,10 @@ p{max-width:65ch;color:#c0c9da;margin:0 0 24px}
 .button,.jump{display:inline-block;padding:14px 22px;font-size:16px;border-radius:10px}
 .button{background:var(--paper);color:#122146}
 .button:hover{background:#c6deff;color:#122146}
-.jump:hover,nav a:hover{text-decoration:underline}
+.jump:hover,.page-nav a:hover{text-decoration:underline}
 .shot{display:block;border-radius:15px;overflow:hidden;box-shadow:0 24px 58px #02061366;border:1px solid #ffffff38}
-img,video{display:block;width:100%;height:auto}
-.brand img{width:32px}
+main img,main video{display:block;width:100%;height:auto}
+.page-nav .brand img{width:32px}
 .wrap{padding:clamp(64px,8vw,120px) 0}
 .split,.compare{display:grid;grid-template-columns:1fr 1fr;gap:8%;align-items:center}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -61,10 +61,10 @@ kbd{color:white;background:#283140;padding:2px 7px;border-radius:4px}
 .credits{background-position:center;background-size:150% 260%}
 .credits a:not(.button){color:white}
 @media(max-width:760px){
- nav{gap:10px;height:64px}
- nav>a:not(.brand,.road){display:none}
- .brand{font-size:16px;gap:6px}
- .brand img{width:25px}
+ .page-nav{gap:10px;height:64px}
+ .page-nav>a:not(.brand,.road){display:none}
+ .page-nav .brand{font-size:16px;gap:6px}
+ .page-nav .brand img{width:25px}
  .split,.compare,.flow{display:flex;flex-direction:column;align-items:stretch;gap:18px}
  .flow{gap:0}
  body{font-size:16px}

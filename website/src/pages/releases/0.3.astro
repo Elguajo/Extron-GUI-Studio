@@ -1,7 +1,0 @@
----
-import { read, rewrite, url } from '../../lib/content.mjs';
-const original = read('docs/releases/0.3/index.html');
-const content = rewrite(original, 'docs/releases/0.3/index.html');
-const html = content.replace('href="' + url('download/') + '">Build for Windows x64', 'href="' + url('download/') + '">Download &amp; build');
----
-<Fragment set:html={html} />

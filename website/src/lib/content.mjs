@@ -10,7 +10,7 @@ export const repo = 'https://github.com/Elguajo/Extron-GUI-Studio';
 
 export const pages = {
   'ROADMAP.md': 'roadmap/',
-  'RELEASE_NOTES.md': 'releases/notes/',
+  'RELEASE_NOTES.md': 'download/release-notes/',
   'COMMUNITY.md': 'community/',
   'CONTRIBUTING.md': 'contribute/',
   'CONTRIBUTORS.md': 'contributors/',
@@ -45,7 +45,8 @@ export function link(target, source) {
   const anchor = fragment ? '#' + fragment : '';
   const path = posix.normalize(posix.join(posix.dirname(source), decodeURI(file)));
   if (path === 'README.md') return url(fragment === 'run-from-source' || fragment === 'run-the-editor' ? 'download/' : '');
-  if (path === 'docs/releases/0.3/index.html') return url('releases/0.3/') + anchor;
+  if (path === 'docs/releases/0.3/index.html') return url('features/') + anchor;
+  if (path === 'RELEASE_NOTES.md' && fragment) return releaseLink(fragment);
   if (pages[path]) return url(pages[path]) + anchor;
   if (localMedia.has(path)) return url('media/' + posix.basename(path));
   if (path === '.github/workflows/community.yml') return repo + '/actions/workflows/community.yml';
@@ -56,14 +57,46 @@ export function rewrite(html, source) {
   return html.replace(/\b(href|src)="([^"]+)"/g, (_, name, target) => name + '="' + link(target.replaceAll('&amp;', '&'), source) + '"');
 }
 
+// The same anchors GitHub gives the headings, so one link works in both places.
+const slug = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s/g, '-');
+
+function render(markdown, source) {
+  const renderer = new marked.Renderer();
+  renderer.heading = function ({ tokens, depth, text }) {
+    return '<h' + depth + ' id="' + slug(text) + '">' + this.parser.parseInline(tokens) + '</h' + depth + '>';
+  };
+  return rewrite(marked.parse(markdown, { renderer }), source);
+}
+
 export function article(source) {
   const raw = read(source);
   const title = raw.match(/^# (.+)$/m)?.[1].trim() ?? source;
-  const markdown = raw.replace(/^# .+\r?\n/, '');
-  const renderer = new marked.Renderer();
-  renderer.heading = function ({ tokens, depth, text }) {
-    const id = text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s/g, '-');
-    return '<h' + depth + ' id="' + id + '">' + this.parser.parseInline(tokens) + '</h' + depth + '>';
-  };
-  return { title, html: rewrite(marked.parse(markdown, { renderer }), source) };
+  return { title, html: render(raw.replace(/^# .+\r?\n/, ''), source) };
+}
+
+// Each "## 0.3 · Visual editor · Unreleased" section of RELEASE_NOTES.md is one version,
+// newest first. The last part becomes the release date once the version ships.
+export function releases() {
+  return read('RELEASE_NOTES.md').replace(/\r\n/g, '\n').split(/^## /m).slice(1).map((section) => {
+    const [heading, ...rest] = section.split('\n');
+    const [version, name, status] = heading.split(' · ').map((part) => part.trim());
+    if (!/^\d+(\.\d+)+$/.test(version) || !name || !status) {
+      throw new Error('RELEASE_NOTES.md: expected "## <version> · <name> · <Unreleased or date>", found "## ' + heading + '"');
+    }
+    // On its own page the version is the h1, so its topics move up one level.
+    const markdown = rest.join('\n').replace(/^#(?=##)/gm, '');
+    const topics = [...markdown.matchAll(/^## (.+)$/gm)].map(([, title]) => ({ title, id: slug(title) }));
+    return { version, name, status, released: status !== 'Unreleased', anchor: slug(heading), markdown, topics, path: 'download/release-notes/' + version + '/' };
+  });
+}
+
+export const releaseHtml = (release) => render(release.markdown, 'RELEASE_NOTES.md');
+
+// Sends a RELEASE_NOTES.md anchor to the page of the version that holds it.
+function releaseLink(fragment) {
+  for (const { anchor, topics, path } of releases()) {
+    if (anchor === fragment) return url(path);
+    if (topics.some(({ id }) => id === fragment)) return url(path) + '#' + fragment;
+  }
+  throw new Error('RELEASE_NOTES.md has no heading for #' + fragment);
 }

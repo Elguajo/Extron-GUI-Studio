@@ -2,9 +2,9 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## Unreleased · Visual editor
+## 0.3 · Visual editor · Unreleased
 
-[Visual preview of 0.3](https://elguajo.github.io/Extron-GUI-Studio/releases/0.3/) · Play the frame-rate comparison and switch between the Design and Logic inspectors. [Source HTML](docs/releases/0.3/index.html).
+[Features with screenshots](https://elguajo.github.io/Extron-GUI-Studio/features/) · Play the frame-rate comparison and switch between the Design and Logic inspectors. [Source HTML](docs/releases/0.3/index.html).
 
 **Development preview for Windows x64** · [Build from source](README.md#run-from-source)
 

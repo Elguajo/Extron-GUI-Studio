@@ -69,7 +69,8 @@ public sealed class CreateControlTool : ICanvasTool
         static int Round(double n) => (int)Math.Round(n, MidpointRounding.AwayFromZero);
         int x = Math.Clamp(Round(click ? fromX : Math.Min(fromX, toX)), 0, size.Width - 1);
         int y = Math.Clamp(Round(click ? fromY : Math.Min(fromY, toY)), 0, size.Height - 1);
-        (int width, int height) = kind switch { "button" => (172, 66), "label" => (200, 48), "shape" => (160, 100), _ => (240, 40) };
+        var usual = ControlCatalog.Get(kind);
+        (int width, int height) = (usual.Width, usual.Height);
         if (click)
         {
             x = Math.Min(x, Math.Max(0, size.Width - width));

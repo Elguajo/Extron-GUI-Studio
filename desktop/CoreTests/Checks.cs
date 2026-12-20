@@ -43,5 +43,6 @@ internal static partial class Program
         CheckAgent(dir);
         CheckOperations();
         CheckPanels(dir);
+        CheckCatalog();
     }
 }

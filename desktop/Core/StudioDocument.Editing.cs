@@ -8,6 +8,7 @@ public sealed partial class StudioDocument
     public LayerCopy AddLayer(string screenKey, string kind, PixelRect rect)
     {
         if (rect.Width < 1 || rect.Height < 1) throw new InvalidOperationException("A control needs a positive size.");
+        var control = ControlCatalog.Get(kind);
         var updated = Snapshot();
         var screens = Screens(updated);
         var target = screens.FirstOrDefault(s => s["page"]?["key"]?.GetValue<string>() == screenKey)
@@ -22,33 +23,10 @@ public sealed partial class StudioDocument
         {
             ["key"] = key, ["kind"] = kind, ["name"] = $"{title} {n}",
             ["objectId"] = FirstAvailable(objects, "Object ID"),
-            ["controlId"] = kind is "button" or "slider" ? JsonValue.Create(FirstAvailable(controls, "Control ID")) : null,
+            ["controlId"] = control.NeedsControlId ? JsonValue.Create(FirstAvailable(controls, "Control ID")) : null,
             ["rect"] = new JsonArray(rect.X, rect.Y, rect.Width, rect.Height)
         };
-        JsonObject Font() => new() { ["family"] = "Arial", ["size"] = 24, ["bold"] = false };
-        JsonObject State(string name, string fill) => new()
-        {
-            ["name"] = name, ["text"] = title, ["fill"] = fill, ["textColor"] = "#F7FAFF", ["textAlign"] = "middle-center"
-        };
-        switch (kind)
-        {
-            case "button":
-                layer["font"] = Font();
-                layer["states"] = new JsonObject { ["normal"] = State("Normal", "#284266"), ["feedback"] = State("Feedback", "#9E223D"), ["pressed"] = State("Pressed", "#3B5780") };
-                break;
-            case "label":
-                layer["text"] = title; layer["textColor"] = DefaultTextColor(target["page"]?["background"]?.GetValue<string>()); layer["textAlign"] = "middle-left"; layer["font"] = Font();
-                break;
-            case "shape":
-                layer["fillColor"] = "#284266";
-                layer["native"] = new JsonObject { ["shape"] = "rectangle", ["radius"] = 0, ["strokeColor"] = "#00000000", ["thickness"] = 0 };
-                break;
-            case "slider":
-                layer["orientation"] = "left-to-right"; layer["min"] = 0; layer["max"] = 100; layer["fillColor"] = "#49A6D8";
-                layer["native"] = new JsonObject { ["trackColor"] = "#455872", ["trackWidth"] = 12, ["thumbColor"] = "#F7FAFF", ["thumbWidth"] = 26, ["thumbHeight"] = 26, ["thumbType"] = "ellipse", ["radius"] = 6 };
-                break;
-            default: throw new InvalidOperationException($"Unknown control kind '{kind}'.");
-        }
+        control.Fill(layer, title, target["page"]?["background"]?.GetValue<string>());
         target["layers"]!.AsArray().Add(layer);
         return new(new StudioDocument(updated, Behavior is not null), key);
     }
@@ -95,16 +73,6 @@ public sealed partial class StudioDocument
     private static int FirstAvailable(HashSet<int> used, string field) => Enumerable.Range(1, 65535).FirstOrDefault(n => !used.Contains(n)) is int id && id > 0
         ? id : throw new InvalidOperationException($"No free {field} in 1–65535.");
 
-    private static string DefaultTextColor(string? background)
-    {
-        if (background is { Length: 7 or 9 } && uint.TryParse(background[^6..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint rgb))
-        {
-            double brightness = ((rgb >> 16) & 255) * 0.299 + ((rgb >> 8) & 255) * 0.587 + (rgb & 255) * 0.114;
-            if (brightness < 128) return "#F7FAFF";
-        }
-        return "#172033";
-    }
-
     // The inspector edits known fields of a layer or screen, preserving keys and unrelated native data.
     public StudioDocument WithProperty(string key, string field, string value, bool screen = false)
     {
@@ -130,30 +98,39 @@ public sealed partial class StudioDocument
                 throw new InvalidOperationException("Enter a unique, nonempty screen name or a nonempty layer name.");
             parsed = JsonValue.Create(trimmed);
         }
-        else if (member is "background" or "textColor" or "fillColor" or "fill" or "strokeColor" or "trackColor" or "thumbColor")
-        {
-            string color = trimmed.StartsWith('#') ? trimmed : "#" + trimmed;
-            if (color.Length is not (7 or 9) || !color[1..].All(Uri.IsHexDigit)) throw new InvalidOperationException("Enter a color as #RRGGBB or #AARRGGBB.");
-            parsed = JsonValue.Create(color.ToUpperInvariant());
-        }
-        else if (field == "controlId")
+        else if (!screen && field == "controlId")
         {
             if (node[member] is null || !int.TryParse(trimmed, out int id) || id is < 1 or > 65535 ||
                 screens.SelectMany(s => s["layers"]!.AsArray()).Any(l => l?["key"]?.GetValue<string>() != key && l?[member]?.GetValue<int>() == id))
                 throw new InvalidOperationException("Enter an unused Control ID from 1 to 65535.");
             parsed = JsonValue.Create(id);
         }
-        else if (member is "radius" or "thickness" or "size" or "min" or "max")
-        {
-            if (!int.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) ||
-                (member is "radius" or "thickness" && number < 0) || (member == "size" && number <= 0) ||
-                (member == "min" && number >= node["max"]!.GetValue<int>()) || (member == "max" && number <= node["min"]!.GetValue<int>()))
-                throw new InvalidOperationException($"Invalid value for {field}.");
-            parsed = JsonValue.Create(number);
-        }
-        else if (member == "text") parsed = JsonValue.Create(value);
+        else if (screen && field == "background") parsed = Parse(PropertyRule.Color, field, value, node);
+        else if (!screen && ControlCatalog.Find(node["kind"]?.GetValue<string>())?.Properties.TryGetValue(field, out var rule) == true)
+            parsed = Parse(rule, field, value, node);
         else throw new InvalidOperationException($"Property '{field}' cannot be edited.");
         parent[member] = parsed;
         return new StudioDocument(updated, Behavior is not null);
+    }
+
+    // The text a person or an agent gave for one property, as the document keeps it
+    private static JsonValue Parse(PropertyRule rule, string field, string value, JsonObject control)
+    {
+        if (rule == PropertyRule.Text) return JsonValue.Create(value);
+        string trimmed = value.Trim();
+        if (rule == PropertyRule.Color)
+        {
+            string color = trimmed.StartsWith('#') ? trimmed : "#" + trimmed;
+            if (color.Length is not (7 or 9) || !color[1..].All(Uri.IsHexDigit)) throw new InvalidOperationException("Enter a color as #RRGGBB or #AARRGGBB.");
+            return JsonValue.Create(color.ToUpperInvariant());
+        }
+        bool fits = int.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number) && rule switch
+        {
+            PropertyRule.NotNegative => number >= 0,
+            PropertyRule.Positive => number > 0,
+            PropertyRule.RangeStart => !(number >= control["max"]?.GetValue<int>()),
+            _ => !(number <= control["min"]?.GetValue<int>())
+        };
+        return fits ? JsonValue.Create(number) : throw new InvalidOperationException($"Invalid value for {field}.");
     }
 }

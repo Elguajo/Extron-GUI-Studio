@@ -79,7 +79,8 @@ public static class NativeHomeExport
             Only(layer, name, [.. Common, .. Members[kind]]);
             if (layer["native"] is JsonObject native) Only(native, name, NativeMembers[kind], "native.");
             if (layer["font"] is JsonObject font) Only(font, name, ["family", "size", "bold"], "font.");
-            if (kind == "button") States(layer, name);
+            var control = ControlCatalog.Get(kind);
+            if (control.HasStates) States(layer, name);
             foreach (var (fixedKind, path, value) in Fixed.Where(f => f.Kind == kind))
                 if (!JsonNode.DeepEquals(At(layer, path), value))
                     throw path == "font.bold"
@@ -90,7 +91,7 @@ public static class NativeHomeExport
                 throw Refused("ObjectIdTwice", $"{name}: Object ID {layer["objectId"]} is used twice.", name, layer["objectId"]!.ToString());
             if (layer["controlId"] is JsonValue && !controlIds.Add(Id(layer, "controlId", name)))
                 throw Refused("ControlIdTwice", $"{name}: Control ID {layer["controlId"]} is used twice.", name, layer["controlId"]!.ToString());
-            if (kind is "button" or "slider" && layer["controlId"] is null)
+            if (control.NeedsControlId && layer["controlId"] is null)
                 throw Refused("NoControlId", $"{name}: a {kind} needs a Control ID; without it the processor cannot address it.", name);
             Rect(layer, name);
         }

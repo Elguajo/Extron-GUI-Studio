@@ -55,7 +55,7 @@ public sealed class BehaviorGraph
                 foreach (var layer in layers)
                 {
                     string id = Register(layer);
-                    if (layer!["kind"]?.GetValue<string>() == "button") buttonOwners.Add(id, owner);
+                    if (ControlCatalog.RunsLinks(layer!["kind"]?.GetValue<string>())) buttonOwners.Add(id, owner);
                 }
             }
         }
@@ -69,7 +69,7 @@ public sealed class BehaviorGraph
             foreach (var layer in offline["layers"]!.AsArray())
             {
                 string id = Register(layer);
-                if (layer!["kind"]?.GetValue<string>() == "button") buttonOwners.Add(id, owner);
+                if (ControlCatalog.RunsLinks(layer!["kind"]?.GetValue<string>())) buttonOwners.Add(id, owner);
             }
         }
         StartPage = data["startPage"]?.GetValue<string>() ?? "";

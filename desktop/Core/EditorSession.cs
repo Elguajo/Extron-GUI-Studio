@@ -283,7 +283,7 @@ public sealed class EditorSession
 
     public void CreateLink(string source, string target)
     {
-        if (Trying || Mode != EditorMode.Logic || Layer(source)?.Kind != "button" || Screen(target).Kind == ScreenKind.Offline)
+        if (Trying || Mode != EditorMode.Logic || !ControlCatalog.RunsLinks(Layer(source)?.Kind) || Screen(target).Kind == ScreenKind.Offline)
             throw new InvalidOperationException("Choose a button and a page or popup in Logic.");
         var document = Document.Behavior is null ? Document.WithLinks([]) : Document;
         var action = Screen(target).Kind == ScreenKind.Popup ? StudioAction.ShowPopup : StudioAction.Navigate;
@@ -387,12 +387,13 @@ public sealed class EditorSession
         {
             if (HitTest(screen, x, y) is not { } key) continue;
             var layer = Layer(key)!;
-            if (layer.Kind == "button")
+            var kind = ControlCatalog.Find(layer.Kind);
+            if (kind is { RunsLinks: true })
             {
                 Pressed = key;
                 Dispatch(key, ControlEvent.Press);
             }
-            else if (layer.Kind == "slider")
+            else if (kind is { SetsValue: true })
             {
                 Pressed = key;
                 SetSlider(layer, x, y);
@@ -404,7 +405,7 @@ public sealed class EditorSession
 
     public void TryMove(double x, double y)
     {
-        if (Layer(Pressed) is { Kind: "slider" } layer)
+        if (Layer(Pressed) is { } layer && ControlCatalog.Find(layer.Kind) is { SetsValue: true })
         {
             SetSlider(layer, x, y);
             Notify();
@@ -413,7 +414,7 @@ public sealed class EditorSession
 
     public void TryRelease()
     {
-        if (Pressed is { } key && Layer(key)?.Kind == "button") Dispatch(key, ControlEvent.Release);
+        if (Pressed is { } key && ControlCatalog.RunsLinks(Layer(key)?.Kind)) Dispatch(key, ControlEvent.Release);
         Pressed = null;
         Notify();
     }

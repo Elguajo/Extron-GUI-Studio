@@ -25,7 +25,7 @@ public sealed class DrawLinkTool : ICanvasTool
     public static DrawLinkTool? Begin(EditorSession session, Camera camera, double x, double y)
     {
         if (session.Trying || session.Mode != EditorMode.Logic || SceneLayout.Hit(session, camera, x, y) is not { } at ||
-            EditorSession.HitTest(at.Screen, at.X, at.Y) is not { } key || session.Layer(key)?.Kind != "button") return null;
+            EditorSession.HitTest(at.Screen, at.X, at.Y) is not { } key || !ControlCatalog.RunsLinks(session.Layer(key)?.Kind)) return null;
         session.Select(key);
         return new(session, camera, key, x, y);
     }

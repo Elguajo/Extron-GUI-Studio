@@ -30,7 +30,7 @@ public sealed class InspectorModel(EditorSession session)
             return new(InspectorSubject.Layers, screen, null, session.Selected.Count, session.SelectionBounds, false, false, [], BehaviorHint.None, false);
         if (session.Layer(session.Selection) is { } layer)
         {
-            bool button = layer.Kind == "button";
+            bool button = ControlCatalog.RunsLinks(layer.Kind);
             List<BehaviorEntry> own = button ? [.. session.LinksFrom(layer.Key).Select(link => new BehaviorEntry(session.StepOf(link), LinkKey: link.Key))] : [];
             return new(InspectorSubject.Layer, screen, layer, 1, layer.Rect, false, button, own,
                 own.Count == 0 ? BehaviorHint.NoActions : session.Mode == EditorMode.Design ? BehaviorHint.OpensLogic : BehaviorHint.None, session.CanEdit);

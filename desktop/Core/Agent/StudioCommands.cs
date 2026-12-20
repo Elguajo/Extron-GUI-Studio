@@ -16,6 +16,7 @@ public static class StudioCommands
 {
     private const string LayerField = "The layer's key, as studio_overview lists it.";
     private const string LayersField = "The layers' keys, all on one screen.";
+    private static readonly string Kinds = string.Join(", ", ControlCatalog.All.SkipLast(1).Select(kind => kind.Key)) + " or " + ControlCatalog.All[^1].Key;
     private const string Value = "The new value as text: words, a whole number or a colour #RRGGBB or #AARRGGBB.";
 
     public static readonly IReadOnlyList<CommandInfo> Operations =
@@ -30,8 +31,8 @@ public static class StudioCommands
             Schema(("enabled", "boolean", "Whether the panel shows the Offline Page when it loses the controller."))),
         new("setScreenProperty", "Renames a page or popup or sets a screen's background.", CommandEffect.Edit,
             Schema(("screen", "string", "The page or popup key."), ("field", "string", "name or background."), ("value", "string", Value))),
-        new("addControl", "Adds a button, label, shape or slider in front of a screen's layers; Studio gives its key, Object ID and Control ID. Result: key.", CommandEffect.Edit,
-            Schema(("screen", "string", "The page or popup key."), ("kind", "string", "button, label, shape or slider."),
+        new("addControl", $"Adds a {Kinds} in front of a screen's layers; Studio gives its key, Object ID and Control ID. Result: key.", CommandEffect.Edit,
+            Schema(("screen", "string", "The page or popup key."), ("kind", "string", Kinds + "."),
                 ("x", "integer", "Left edge in panel pixels."), ("y", "integer", "Top edge in panel pixels."),
                 ("width", "integer", "At least 1."), ("height", "integer", "At least 1."))),
         new("setProperty", "Changes one field of a layer. Read the layer first: only fields it has can change; its IDs cannot.", CommandEffect.Edit,

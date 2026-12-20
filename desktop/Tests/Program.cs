@@ -83,6 +83,7 @@ internal static partial class Program
     {
         CheckEditor(doc);
         CheckProjectWindow(dir);
+        CheckMainScenario(doc, dir);
         CheckMoveResize(doc);
         CheckSharedCanvas();
         CheckGroupSelection(doc);

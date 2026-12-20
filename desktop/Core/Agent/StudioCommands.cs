@@ -38,7 +38,7 @@ public static class StudioCommands
             Schema(("layer", "string", LayerField))),
         new("deleteLayer", "Deletes a layer together with the links that start at it.", CommandEffect.Delete,
             Schema(("layer", "string", LayerField))),
-        new("addLink", "Adds an action to a button: go to a page, show or hide a popup. Result: key.", CommandEffect.Edit,
+        new("addLink", "Adds an action to a button: go to a page, show or hide a popup. An action that exists is not added twice. Result: key.", CommandEffect.Edit,
             Schema(("source", "string", "The button's key."), ("event", "string", "press or release."),
                 ("action", "string", "navigate (target: page), showPopup or hidePopup (target: popup)."),
                 ("target", "string", "The page or popup key."))),
@@ -119,10 +119,9 @@ public static class StudioCommands
         }
     }
 
-    // The core keeps a link whose end went missing, for repair; an agent may not create one.
     private static (StudioDocument, JsonObject) AddLink(StudioDocument document, JsonObject op, Func<string?, JsonObject> done)
     {
-        var graph = Graph(document, "addLink");
+        _ = Graph(document, "addLink");
         var trigger = Text(op, "event") switch
         {
             "press" => ControlEvent.Press,
@@ -136,19 +135,8 @@ public static class StudioCommands
             "hidePopup" => StudioAction.HidePopup,
             var other => throw new InvalidOperationException($"Unknown action '{other}': navigate, showPopup or hidePopup.")
         };
-        var taken = new HashSet<string>(graph.Links.Select(link => link.Key), StringComparer.Ordinal);
-        foreach (var screen in StudioRules.Screens(document.Snapshot()))
-        {
-            taken.Add(screen["page"]!["key"]!.GetValue<string>());
-            foreach (var layer in screen["layers"]!.AsArray()) taken.Add(layer!["key"]!.GetValue<string>());
-        }
-        string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"link-{n}").First(k => !taken.Contains(k));
-        var updated = document.WithLinks([.. graph.Links, new VisualLink(key, Text(op, "source"), trigger, action, Text(op, "target"))]);
-        if (updated.Behavior!.Issues.FirstOrDefault(issue => issue.LinkKey == key) is { } broken)
-            throw new InvalidOperationException(broken.Field == "source"
-                ? $"'{broken.MissingOrInvalidKey}' is not a button."
-                : $"'{broken.MissingOrInvalidKey}' is not a {(action == StudioAction.Navigate ? "page" : "popup")}.");
-        return (updated, done(key));
+        var added = document.AddLink(Text(op, "source"), trigger, action, Text(op, "target"));
+        return (added.Document, done(added.Key));
     }
 
     // ---------- Reading ----------

@@ -53,6 +53,24 @@ public sealed partial class StudioDocument
         return new(new StudioDocument(updated, Behavior is not null), key);
     }
 
+    // One action more for a button. The same source, event, action and target again is the link that is there already.
+    // Loading keeps a link whose end went missing, for repair; a new link needs both ends.
+    public LinkAdded AddLink(string source, ControlEvent trigger, StudioAction action, string target)
+    {
+        var graph = Behavior ?? throw new InvalidOperationException($"{nameof(AddLink)} needs a Studio/2 document.");
+        if (graph.Links.FirstOrDefault(l => l.Source == source && l.Event == trigger && l.Action == action && l.Target == target) is { } same)
+            return new(this, same.Key);
+        var (taken, _, _) = Identities(Screens(data));
+        foreach (var link in graph.Links) taken.Add(link.Key);
+        string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"link-{n}").First(k => !taken.Contains(k));
+        var updated = WithLinks([.. graph.Links, new VisualLink(key, source, trigger, action, target)]);
+        if (updated.Behavior!.Issues.FirstOrDefault(issue => issue.LinkKey == key) is { } broken)
+            throw new InvalidOperationException(broken.Field == "source"
+                ? $"'{broken.MissingOrInvalidKey}' is not a button."
+                : $"'{broken.MissingOrInvalidKey}' is not a {(action == StudioAction.Navigate ? "page" : "popup")}.");
+        return new(updated, key);
+    }
+
     private static int FirstAvailable(HashSet<int> used, string field) => Enumerable.Range(1, 65535).FirstOrDefault(n => !used.Contains(n)) is int id && id > 0
         ? id : throw new InvalidOperationException($"No free {field} in 1–65535.");
 

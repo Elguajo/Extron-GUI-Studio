@@ -40,5 +40,6 @@ internal static partial class Program
         CheckStorage(doc, dir);
         CheckHistoryMemory();
         CheckAgent(dir);
+        CheckOperations();
     }
 }

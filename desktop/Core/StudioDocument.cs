@@ -6,6 +6,7 @@ namespace Extron.Studio.Core;
 public sealed record LayerCopy(StudioDocument Document, string Key);
 public sealed record LayerCopies(StudioDocument Document, IReadOnlyList<string> Keys);
 public sealed record ScreenAdded(StudioDocument Document, string Key);
+public sealed record LinkAdded(StudioDocument Document, string Key);
 
 public sealed partial class StudioDocument
 {

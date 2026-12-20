@@ -283,11 +283,9 @@ public sealed class EditorSession
         if (Trying || Mode != EditorMode.Logic || Layer(source)?.Kind != "button" || Screen(target).Kind == ScreenKind.Offline)
             throw new InvalidOperationException("Choose a button and a page or popup in Logic.");
         var document = Document.Behavior is null ? Document.WithLinks([]) : Document;
-        var links = document.Behavior!.Links;
         var action = Screen(target).Kind == ScreenKind.Popup ? StudioAction.ShowPopup : StudioAction.Navigate;
-        if (links.Any(l => l.Source == source && l.Target == target && l.Action == action && l.Event == ControlEvent.Press)) return;
-        string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"link-{n}").First(k => !links.Any(l => l.Key == k) && Layer(k) is null && !Screens.Any(s => s.Key == k));
-        Commit(history.Apply(_ => document.WithLinks([.. links, new VisualLink(key, source, ControlEvent.Press, action, target)])));
+        var added = document.AddLink(source, ControlEvent.Press, action, target);
+        if (!ReferenceEquals(added.Document, document)) Commit(history.Apply(_ => added.Document));
     }
 
     public void EditLink(string key, ControlEvent? trigger, StudioAction? action = null)

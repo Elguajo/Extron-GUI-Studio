@@ -100,7 +100,8 @@ public static class CanvasRenderer
     private const float Handle = 5;  // stage.js HANDLE
 
     // dots: PopkaStudio's field (studio.css .viewport): a 1 px dot every 18 px, white at 5.5 %, fixed to the window.
-    public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, string? hover, bool dots = false)
+    public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, string? hover, bool dots = false,
+        DragPreview? drag = null)
     {
         DrawField(canvas, dots);
         var placed = SceneLayout.Place(session);
@@ -122,7 +123,7 @@ public static class CanvasRenderer
             canvas.ClipRect(rect);
             canvas.Translate(origin.X, origin.Y);
             canvas.Scale((float)camera.Scale);
-            DrawScreen(canvas, session, p.Screen, size);
+            DrawScreen(canvas, session, p.Screen, size, drag);
             if (session.Trying && session.TryPopup is { } popup) DrawLayers(canvas, session, session.Screen(popup));
             canvas.Restore();
             if (logic) DrawName(canvas, p.Screen, rect, p.Screen.Key == session.ActiveScreen);
@@ -130,7 +131,7 @@ public static class CanvasRenderer
         if (session.Trying) return;
         if (logic) DrawLinks(canvas, session, camera, placed);
         if (hover is not null && hover != session.Selection) Frame(canvas, session, camera, placed, hover, Palette.Accent.WithAlpha(178), 1, false);
-        if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, Palette.Accent, 1.5f, !logic);
+        if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, Palette.Accent, 1.5f, !logic, drag);
     }
 
     public const float DotStep = 18;
@@ -175,11 +176,46 @@ public static class CanvasRenderer
     }
 
     // One screen in its own panel pixels: background, then the layers back to front.
-    public static void DrawScreen(SKCanvas canvas, EditorSession session, ScreenView screen, PanelSize size)
+    public static void DrawScreen(SKCanvas canvas, EditorSession session, ScreenView screen, PanelSize size, DragPreview? drag = null)
     {
         using var fill = new SKPaint { Color = ParseColor(screen.Background) ?? Palette.Page };
         canvas.DrawRect(0, 0, size.Width, size.Height, fill);
-        DrawLayers(canvas, session, screen);
+        if (drag is not null && ReferenceEquals(drag.Screen, screen)) drag.Draw(canvas, session);
+        else DrawLayers(canvas, session, screen);
+    }
+
+    // During a drag the document is unchanged. Record the layers below and above the moving layer once,
+    // preserving the stacking order, and draw only that layer with its new geometry on each frame.
+    public sealed class DragPreview : IDisposable
+    {
+        private readonly LayerView layer;
+        private readonly SKPicture below;
+        private readonly SKPicture above;
+        public ScreenView Screen { get; }
+        public string Key => layer.Key;
+        public PixelRect Rect { get; set; }
+
+        public DragPreview(EditorSession session, string key)
+        {
+            layer = session.Layer(key) ?? throw new InvalidOperationException($"Unknown layer '{key}'.");
+            Screen = session.OwnerOf(key)!;
+            Rect = session.RectOf(key);
+            below = RecordLayers(session, Screen.Layers.TakeWhile(item => item.Key != key));
+            above = RecordLayers(session, Screen.Layers.SkipWhile(item => item.Key != key).Skip(1));
+        }
+
+        internal void Draw(SKCanvas canvas, EditorSession session)
+        {
+            canvas.DrawPicture(below);
+            DrawLayer(canvas, session, layer, Rect);
+            canvas.DrawPicture(above);
+        }
+
+        public void Dispose()
+        {
+            below.Dispose();
+            above.Dispose();
+        }
     }
 
     // A screen's layers are recorded once into a picture and replayed every frame: panning, zooming and hover redraw
@@ -194,13 +230,18 @@ public static class CanvasRenderer
         string state = LayerState(session, screen);
         if (!Pictures.TryGetValue(screen, out var recorded) || recorded.State != state)
         {
-            using var recorder = new SKPictureRecorder();
-            var target = recorder.BeginRecording(SKRect.Create(0, 0, session.Size.Width, session.Size.Height));
-            foreach (var layer in screen.Layers) DrawLayer(target, session, layer);
-            recorded = new Recorded(state, recorder.EndRecording());
+            recorded = new Recorded(state, RecordLayers(session, screen.Layers));
             Pictures.AddOrUpdate(screen, recorded);
         }
         canvas.DrawPicture(recorded.Picture);
+    }
+
+    private static SKPicture RecordLayers(EditorSession session, IEnumerable<LayerView> layers)
+    {
+        using var recorder = new SKPictureRecorder();
+        var target = recorder.BeginRecording(SKRect.Create(0, 0, session.Size.Width, session.Size.Height));
+        foreach (var layer in layers) DrawLayer(target, session, layer);
+        return recorder.EndRecording();
     }
 
     // What of the session the layers' look depends on besides the ScreenView itself.
@@ -215,9 +256,10 @@ public static class CanvasRenderer
         return state;
     }
 
-    private static void DrawLayer(SKCanvas canvas, EditorSession session, LayerView layer)
+    private static void DrawLayer(SKCanvas canvas, EditorSession session, LayerView layer, PixelRect? preview = null)
     {
-        var rect = SKRect.Create(layer.X, layer.Y, layer.Width, layer.Height);
+        var geometry = preview ?? new PixelRect(layer.X, layer.Y, layer.Width, layer.Height);
+        var rect = SKRect.Create(geometry.X, geometry.Y, geometry.Width, geometry.Height);
         var data = layer.Data;
         var native = data["native"] as JsonObject;
         switch (layer.Kind)
@@ -323,21 +365,24 @@ public static class CanvasRenderer
         canvas.DrawText(name, rect.MidX, rect.Top - 24, SKTextAlign.Center, font, paint);
     }
 
-    private static SKRect? LayerRect(EditorSession session, Camera camera, IReadOnlyList<Placed> placed, string key)
+    private static SKRect? LayerRect(EditorSession session, Camera camera, IReadOnlyList<Placed> placed, string key,
+        DragPreview? drag = null)
     {
         var owner = session.OwnerOf(key);
         var p = placed.FirstOrDefault(item => item.Screen.Key == owner?.Key);
         if (p is null || session.Layer(key) is not { } layer) return null;
-        var a = camera.ToView(p.X + layer.X, p.Y + layer.Y);
-        var b = camera.ToView(p.X + layer.X + layer.Width, p.Y + layer.Y + layer.Height);
+        var rect = drag?.Key == key && ReferenceEquals(drag.Screen, owner)
+            ? drag.Rect : new PixelRect(layer.X, layer.Y, layer.Width, layer.Height);
+        var a = camera.ToView(p.X + rect.X, p.Y + rect.Y);
+        var b = camera.ToView(p.X + rect.Right, p.Y + rect.Bottom);
         return new SKRect(a.X, a.Y, b.X, b.Y);
     }
 
     // The selected layer: a 1.5 px accent frame and, in Design, white corners; hover: a thin frame (stage.js frame).
     private static void Frame(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed,
-        string key, SKColor color, float width, bool corners)
+        string key, SKColor color, float width, bool corners, DragPreview? drag = null)
     {
-        if (LayerRect(session, camera, placed, key) is not { } r) return;
+        if (LayerRect(session, camera, placed, key, drag) is not { } r) return;
         using var line = new SKPaint { Color = color, IsStroke = true, StrokeWidth = width, IsAntialias = true };
         canvas.DrawRect(r, line);
         if (!corners) return;

@@ -130,6 +130,98 @@ public sealed class EditorSession
         Commit(history.Apply(document => document.WithRect(key, rect), seriesKey));
     }
 
+    public string AddLayer(string kind, PixelRect rect)
+    {
+        RequireEdit();
+        var added = Document.AddLayer(ActiveScreen, kind, rect);
+        Selection = added.Key;
+        Commit(history.Apply(_ => added.Document));
+        return added.Key;
+    }
+
+    public void AddScreen(bool popup)
+    {
+        RequireEdit();
+        var document = Document.Behavior is null ? Document.WithLinks([]) : Document;
+        string prefix = popup ? "Popup" : "Page";
+        int n = Enumerable.Range(1, int.MaxValue - 1).First(n => !Screens.Any(s => string.Equals(s.Name, $"{prefix} {n}", StringComparison.OrdinalIgnoreCase)));
+        var added = popup ? document.AddPopup($"{prefix} {n}") : document.AddPage($"{prefix} {n}");
+        Selection = null;
+        ActiveScreen = added.Key;
+        Commit(history.Apply(_ => added.Document));
+    }
+
+    public void EditProperty(string key, string field, string value, bool screen = false)
+    {
+        RequireEdit();
+        if (!screen && field is "X" or "Y" or "W" or "H")
+        {
+            if (!int.TryParse(value, out int pixels)) throw new InvalidOperationException("Enter a whole number of pixels.");
+            var rect = RectOf(key);
+            SetRect(key, field switch { "X" => rect with { X = pixels }, "Y" => rect with { Y = pixels }, "W" => rect with { Width = pixels }, _ => rect with { Height = pixels } });
+            return;
+        }
+        Commit(history.Apply(d => d.WithProperty(key, field, value, screen)));
+    }
+
+    public void DuplicateSelection()
+    {
+        RequireEdit();
+        if (Selection is not { } key) return;
+        var copy = Document.DuplicateLayer(key);
+        Selection = copy.Key;
+        Commit(history.Apply(_ => copy.Document));
+    }
+
+    public void DeleteSelection()
+    {
+        RequireEdit();
+        if (Selection is not { } key) return;
+        Commit(history.Apply(d => d.DeleteLayer(key)));
+    }
+
+    public void ReorderSelection(bool up)
+    {
+        RequireEdit();
+        if (Selection is not { } key) return;
+        var layers = Screen(ActiveScreen).Layers;
+        int index = layers.ToList().FindIndex(l => l.Key == key), target = index + (up ? 1 : -1);
+        if (target >= 0 && target < layers.Count) Commit(history.Apply(d => d.ReorderLayer(key, layers[target].Key, up)));
+    }
+
+    public void SetStartPage()
+    {
+        RequireEdit();
+        var document = Document.Behavior is null ? Document.WithLinks([]) : Document;
+        Commit(history.Apply(_ => document.WithStartPage(ActiveScreen)));
+    }
+
+    public void ToggleOfflinePage()
+    {
+        RequireEdit();
+        var document = Document.Behavior is null ? Document.WithLinks([]) : Document;
+        Commit(history.Apply(_ => document.WithOfflinePage(!Screens.Any(s => s.Kind == ScreenKind.Offline))));
+    }
+
+    public void CreateLink(string source, string target)
+    {
+        if (Trying || Mode != EditorMode.Logic || Layer(source)?.Kind != "button" || Screen(target).Kind == ScreenKind.Offline)
+            throw new InvalidOperationException("Choose a button and a page or popup in Logic.");
+        var document = Document.Behavior is null ? Document.WithLinks([]) : Document;
+        var links = document.Behavior!.Links;
+        var action = Screen(target).Kind == ScreenKind.Popup ? StudioAction.ShowPopup : StudioAction.Navigate;
+        if (links.Any(l => l.Source == source && l.Target == target && l.Action == action && l.Event == ControlEvent.Press)) return;
+        string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"link-{n}").First(k => !links.Any(l => l.Key == k) && Layer(k) is null && !Screens.Any(s => s.Key == k));
+        Commit(history.Apply(_ => document.WithLinks([.. links, new VisualLink(key, source, ControlEvent.Press, action, target)])));
+    }
+
+    public void EditLink(string key, ControlEvent? trigger, StudioAction? action = null)
+    {
+        if (Trying || Mode != EditorMode.Logic || Document.Behavior is not { } graph) return;
+        Commit(history.Apply(d => d.WithLinks(trigger is null ? graph.Links.Where(l => l.Key != key) :
+            graph.Links.Select(l => l.Key == key ? l with { Event = trigger.Value, Action = action ?? l.Action } : l))));
+    }
+
     // The arrow keys: 1 px, with Shift 10 px (PopkaStudio main.js); presses in a row are one step.
     public void Nudge(int dx, int dy)
     {

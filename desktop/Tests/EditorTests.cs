@@ -188,12 +188,79 @@ internal static partial class Program
         // Logic shows Code as Dev Mode: the IDs a program needs, the colours and the record itself; Design the properties
         window.Session.Select("mute");
         bool propertiesInDesign = !window.CodeShown;
+
+        // 05-005: the visible WPF field templates must be reused and display the newly selected record.
+        var propHost = (System.Windows.Controls.StackPanel)window.FindName("PropSections");
+        void LayoutInspector()
+        {
+            var size = new System.Windows.Size(window.Width, window.Height);
+            var content = (System.Windows.FrameworkElement)window.Content;
+            content.Measure(size);
+            content.Arrange(new System.Windows.Rect(size));
+            content.UpdateLayout();
+            window.Dispatcher.Invoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => { }));
+        }
+        System.Windows.Controls.ItemsControl ActiveView(System.Windows.Controls.StackPanel host) =>
+            host.Children.OfType<System.Windows.Controls.ItemsControl>().Single(view => view.Visibility == System.Windows.Visibility.Visible);
+        IEnumerable<T> Descendants<T>(System.Windows.DependencyObject root) where T : System.Windows.DependencyObject
+        {
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+                if (child is T found) yield return found;
+                foreach (var nested in Descendants<T>(child)) yield return nested;
+            }
+        }
+        System.Windows.Controls.TextBox Field(string tag) => Descendants<System.Windows.Controls.TextBox>(ActiveView(propHost))
+            .Single(field => Equals(field.Tag, tag));
+        LayoutInspector();
+        var muteView = ActiveView(propHost);
+        var widthField = Field("W");
+        Check(widthField.Text == "172" && Field("states.normal.fill").Text == "284266", "visible Mute fields show the selected geometry and colour");
+        window.Session.Select("card");
+        LayoutInspector();
+        Check(Field("W").Text == "800", "visible shape fields show the newly selected Card");
+        window.Session.Select("mute");
+        LayoutInspector();
+        Check(ReferenceEquals(muteView, ActiveView(propHost)) && ReferenceEquals(widthField, Field("W")) && widthField.Text == "172",
+            "switching back to Mute reuses its actual WPF field controls");
+        window.Session.EditProperty("mute", "W", "190");
+        LayoutInspector();
+        Check(ReferenceEquals(widthField, Field("W")) && widthField.Text == "190" && window.Session.Undo(),
+            "the reused width field updates on property edits and supports undo");
+
         window.Session.SetMode(EditorMode.Logic);
         var values = window.CodeValues.SelectMany(s => s.Rows).OfType<ValueRow>().ToList();
         Check(propertiesInDesign && window.CodeShown && window.Session.Selection == "mute" && values.Any(v => v.Key == "Control ID" && v.Value == "8101") && values.Any(v => v.Value == "#9E223D") &&
             window.InspectorCode.Contains("\"controlId\": 8101") && window.InspectorCode.Contains("[112, 218, 172, 66]"),
             "Logic shows code: Control ID 8101, the feedback fill and the record with its rect on one line; Design shows properties");
+        LayoutInspector();
+        var codeView = (CodePreview)window.FindName("CodeText");
+        var codeHost = (System.Windows.Controls.StackPanel)window.FindName("CodeSections");
+        var codePeer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(codeView);
+        Check(codeView.Text == window.InspectorCode && Descendants<System.Windows.Controls.Button>(ActiveView(codeHost))
+            .Any(button => button.DataContext is ValueRow row && row.Key == "Control ID" && row.Value == "8101") &&
+            codePeer?.GetName() == window.InspectorCode,
+            "the visible formatted JSON and copy buttons use the selected layer's values");
+        window.Session.Select("volume");
+        LayoutInspector();
+        Check(codeView.Text == window.InspectorCode && codeView.Text.Contains("\"controlId\": 8102") &&
+            Descendants<System.Windows.Controls.Button>(ActiveView(codeHost)).Any(button => button.DataContext is ValueRow row && row.Value == "8102"),
+            "the Logic preview and copy rows follow a different selection");
+        window.Session.Select("mute");
         window.Session.SetMode(EditorMode.Design);
+
+        window.Session.StartTry();
+        var hiddenInspector = window.InspectorSections;
+        var hiddenCode = window.CodeValues;
+        window.Session.TryPress(440, 250);
+        window.Session.TryMove(660, 250);
+        Check(ReferenceEquals(hiddenInspector, window.InspectorSections) && ReferenceEquals(hiddenCode, window.CodeValues) &&
+            window.Session.SliderValue("volume") > 0.5 && window.InspectorLine is null,
+            "Try slider updates the live state without rebuilding the hidden inspector");
+        window.Session.TryRelease();
+        window.Session.StopTry();
+        Check(window.InspectorLine?.StartsWith("Mute |") == true, "stopping Try restores the selected inspector");
 
         // 04-006: the bottom bar as Figma's — Move by default, H and V choose, Space holds Hand; its tools follow the
         // mode; hidden in Try, back with the same tool after it

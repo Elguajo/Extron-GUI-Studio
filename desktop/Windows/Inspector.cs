@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.ComponentModel;
+using System.Collections.ObjectModel;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -13,17 +15,77 @@ namespace Extron.Studio.Windows;
 // Code after Figma's Dev Mode: the values one copies with a click and the record itself, coloured.
 public sealed record InspectorSection(string Title, IReadOnlyList<object> Rows);
 
-// Two fields side by side, or one across the card when Right is null and Wide
-public sealed record FieldPair(string LeftKey, string LeftValue, string? RightKey = null, string? RightValue = null, bool Wide = false)
+// Keep the WPF containers when the selected layer changes. A presenter binds to the current row;
+// changing its content reuses the template when the row type is the same.
+internal sealed class InspectorSectionSlot : INotifyPropertyChanged
 {
+    public string Title { get; private set; } = "";
+    public ObservableCollection<InspectorRowSlot> Rows { get; } = [];
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public void Update(InspectorSection section)
+    {
+        if (Title != section.Title)
+        {
+            Title = section.Title;
+            PropertyChanged?.Invoke(this, new(nameof(Title)));
+        }
+        for (int i = 0; i < section.Rows.Count; i++)
+        {
+            if (i == Rows.Count) Rows.Add(new(section.Rows[i]));
+            else Rows[i].Value = section.Rows[i];
+        }
+        while (Rows.Count > section.Rows.Count) Rows.RemoveAt(Rows.Count - 1);
+    }
+}
+
+internal sealed class InspectorRowSlot(object value) : INotifyPropertyChanged
+{
+    private object current = value;
+    public object Value
+    {
+        get => current;
+        set
+        {
+            if (ReferenceEquals(current, value)) return;
+            current = value;
+            PropertyChanged?.Invoke(this, new(nameof(Value)));
+        }
+    }
+    public event PropertyChangedEventHandler? PropertyChanged;
+}
+
+// Two fields side by side, or one across the card when Right is null and Wide
+public sealed record FieldPair(string LeftKey, string LeftValue, string? RightKey = null, string? RightValue = null, bool Wide = false,
+    string? LeftProperty = null, string? RightProperty = null) : INotifyPropertyChanged
+{
+    public string LeftValue { get; private set; } = LeftValue;
+    public string? RightValue { get; private set; } = RightValue;
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public void UpdateValues(string left, string right)
+    {
+        if (LeftValue != left)
+        {
+            LeftValue = left;
+            PropertyChanged?.Invoke(this, new(nameof(LeftValue)));
+        }
+        if (RightValue != right)
+        {
+            RightValue = right;
+            PropertyChanged?.Invoke(this, new(nameof(RightValue)));
+        }
+    }
+
     public System.Windows.Visibility RightVisibility => RightKey is null ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
     public int LeftSpan => Wide ? 2 : 1;
     public System.Windows.Thickness LeftMargin => new(0, 0, Wide ? 0 : 4, 0);
 }
 
 // A colour as Figma shows a fill: the swatch, the hex without #, the opacity when it is not 100 %
-public sealed record Swatch(string Hex, string Opacity, Brush Brush, string Tip)
+public sealed record Swatch(string Hex, string Opacity, Brush Brush, string Tip, string? Property = null)
 {
+    public string EditValue => Opacity.Length == 0 ? Hex : ((SolidColorBrush)Brush).Color.ToString();
     public System.Windows.Visibility OpacityVisibility => Opacity.Length == 0 ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
 }
 
@@ -45,7 +107,7 @@ public sealed record ValueRow(string Key, string Value, Brush? Swatch = null)
 public enum CodeKind { Plain, Key, Text, Number, Literal }
 
 // A behaviour row: what it says, and the layer a click selects (a link into this screen) or null (the button's own)
-public sealed record BehaviorRow(string Text, string? Source = null);
+public sealed record BehaviorRow(string Text, string? Source = null, string? LinkKey = null);
 
 public static class Inspector
 {
@@ -57,8 +119,8 @@ public static class Inspector
         var native = data["native"] as JsonObject;
         var sections = new List<InspectorSection>
         {
-            new(Loc.T("PositionHead"), [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y))]),
-            new(Loc.T("LayoutHead"), [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height))]),
+            new(Loc.T("PositionHead"), [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: "X", RightProperty: "Y")]),
+            new(Loc.T("LayoutHead"), [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height), LeftProperty: "W", RightProperty: "H")]),
         };
         switch (layer.Kind)
         {
@@ -66,29 +128,30 @@ public static class Inspector
             {
                 var look = new List<object>();
                 if (native?["shape"] is not null || native?["radius"] is not null)
-                    look.Add(new FieldPair(Loc.T("ShapeKey"), Str(native?["shape"]) ?? "rectangle", Loc.T("RadiusKey"), Str(native?["radius"]) ?? "0"));
+                    look.Add(new FieldPair(Loc.T("ShapeKey"), Str(native?["shape"]) ?? "rectangle", Loc.T("RadiusKey"), Str(native?["radius"]) ?? "0", RightProperty: native?["radius"] is null ? null : "native.radius"));
                 if (look.Count > 0) sections.Add(new(Loc.T("AppearanceHead"), look));
-                if (Color(Str(data["fillColor"])) is { } fill) sections.Add(new(Loc.T("FillHead"), [new ColorRow(null, fill)]));
+                if (Color(Str(data["fillColor"])) is { } fill) sections.Add(new(Loc.T("FillHead"), [new ColorRow(null, fill with { Property = "fillColor" })]));
                 if (Number(native?["thickness"]) > 0 && Color(Str(native?["strokeColor"])) is { } stroke)
-                    sections.Add(new(Loc.T("StrokeHead"), [new ColorRow(null, stroke), new FieldPair(Loc.T("ThicknessKey"), Str(native?["thickness"])!)]));
+                    sections.Add(new(Loc.T("StrokeHead"), [new ColorRow(null, stroke with { Property = "native.strokeColor" }), new FieldPair(Loc.T("ThicknessKey"), Str(native?["thickness"])!, LeftProperty: "native.thickness")]));
                 break;
             }
             case "label":
                 AddText(sections, data, Str(data["textAlign"]));
-                if (Color(Str(data["textColor"])) is { } text) sections.Add(new(Loc.T("FillHead"), [new ColorRow(null, text)]));
+                if (Color(Str(data["textColor"])) is { } text) sections.Add(new(Loc.T("FillHead"), [new ColorRow(null, text with { Property = "textColor" })]));
                 break;
             case "button":
             {
                 if (native?["radius"] is not null)
-                    sections.Add(new(Loc.T("AppearanceHead"), [new FieldPair(Loc.T("RadiusKey"), Str(native["radius"])!)]));
+                    sections.Add(new(Loc.T("AppearanceHead"), [new FieldPair(Loc.T("RadiusKey"), Str(native["radius"])!, LeftProperty: "native.radius")]));
                 var rows = new List<object>();
                 foreach (string role in Roles)
                 {
                     var state = data["states"]?[role];
                     if (Color(Str(state?["fill"])) is not { } fill) continue;
                     string name = Str(state?["name"]) ?? role;
-                    rows.Add(new ColorRow(name, fill with { Tip = Loc.Format("StateFillTip", name) },
-                        Color(Str(state?["textColor"])) is { } ink ? ink with { Tip = Loc.Format("StateTextTip", name) } : null));
+                    rows.Add(new ColorRow(name, fill with { Tip = Loc.Format("StateFillTip", name), Property = $"states.{role}.fill" },
+                        Color(Str(state?["textColor"])) is { } ink ? ink with { Tip = Loc.Format("StateTextTip", name), Property = $"states.{role}.textColor" } : null));
+                    if (Str(state?["text"]) is { } words) rows.Add(new FieldPair(name, words, Wide: true, LeftProperty: $"states.{role}.text"));
                 }
                 if (rows.Count > 0) sections.Add(new(Loc.T("StatesHead"), rows));
                 AddText(sections, data, Str(data["states"]?["normal"]?["textAlign"]));
@@ -98,16 +161,16 @@ public static class Inspector
             {
                 sections.Add(new(Loc.T("AppearanceHead"), [
                     new FieldPair(Loc.T("OrientationKey"), Str(data["orientation"]) ?? "left-to-right", Wide: true),
-                    new FieldPair("Min", Str(data["min"]) ?? "0", "Max", Str(data["max"]) ?? "100")]));
+                    new FieldPair("Min", Str(data["min"]) ?? "0", "Max", Str(data["max"]) ?? "100", LeftProperty: "min", RightProperty: "max")]));
                 var colors = new List<object>();
-                if (Color(Str(data["fillColor"])) is { } level) colors.Add(new ColorRow(Loc.T("LevelKey"), level));
-                if (Color(Str(native?["trackColor"])) is { } track) colors.Add(new ColorRow(Loc.T("TrackKey"), track));
-                if (Color(Str(native?["thumbColor"])) is { } thumb) colors.Add(new ColorRow(Loc.T("ThumbKey"), thumb));
+                if (Color(Str(data["fillColor"])) is { } level) colors.Add(new ColorRow(Loc.T("LevelKey"), level with { Property = "fillColor" }));
+                if (Color(Str(native?["trackColor"])) is { } track) colors.Add(new ColorRow(Loc.T("TrackKey"), track with { Property = "native.trackColor" }));
+                if (Color(Str(native?["thumbColor"])) is { } thumb) colors.Add(new ColorRow(Loc.T("ThumbKey"), thumb with { Property = "native.thumbColor" }));
                 if (colors.Count > 0) sections.Add(new(Loc.T("FillHead"), colors));
                 break;
             }
         }
-        sections.Add(new(Loc.T("IdsHead"), [new FieldPair("Object", Str(data["objectId"]) ?? "—", "Control", Str(data["controlId"]) ?? "—")]));
+        sections.Add(new(Loc.T("IdsHead"), [new FieldPair("Object", Str(data["objectId"]) ?? "—", "Control", Str(data["controlId"]) ?? "—", RightProperty: data["controlId"] is null ? null : "controlId")]));
         return sections;
     }
 
@@ -122,7 +185,7 @@ public static class Inspector
         string start = session.StartPage is { } key ? session.Screens.FirstOrDefault(s => s.Key == key)?.Name ?? key : session.Screens[0].Name;
         return
         [
-            new(Loc.T("BackgroundHead"), [new ColorRow(null, background)]),
+            new(Loc.T("BackgroundHead"), [new ColorRow(null, background with { Property = "background" })]),
             new(Loc.T("PanelHead"), [
                 new FieldPair(Loc.T("ModelKey"), panel, Wide: true),
                 new FieldPair("W", Num(session.Size.Width), "H", Num(session.Size.Height))]),
@@ -141,7 +204,7 @@ public static class Inspector
             new(Loc.T("IdsHead"), [new ValueRow("Object ID", Str(screen.Page["objectId"]) ?? "—"), new ValueRow("key", screen.Key)]),
         };
         var project = new List<object>();
-        if (Str(session.Document.Snapshot()["profile"]) is { } profile) project.Add(new ValueRow("profile", profile));
+        project.Add(new ValueRow("profile", session.Document.Profile));
         if (session.StartPage is { } start) project.Add(new ValueRow("startPage", start));
         if (project.Count > 0) sections.Add(new(Loc.T("ProjectHead"), project));
         if (Color(screen.Background) is { } background)
@@ -156,8 +219,9 @@ public static class Inspector
         var rows = new List<object>
         {
             new FieldPair(Loc.T("FontKey"), Str(font["family"]) ?? "Arial", Wide: true),
-            new FieldPair(Loc.T("SizeKey"), Str(font["size"]) ?? "14", Loc.T("WeightKey"), Loc.T(bold ? "Bold" : "Regular")),
+            new FieldPair(Loc.T("SizeKey"), Str(font["size"]) ?? "14", Loc.T("WeightKey"), Loc.T(bold ? "Bold" : "Regular"), LeftProperty: "font.size"),
         };
+        if (Str(data["text"]) is { } words) rows.Insert(0, new FieldPair(Loc.T("TextHead"), words, Wide: true, LeftProperty: "text"));
         if (align is not null) rows.Add(new FieldPair(Loc.T("AlignKey"), align, Wide: true));
         sections.Add(new(Loc.T("TextHead"), rows));
     }

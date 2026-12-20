@@ -6,13 +6,15 @@ namespace Extron.Studio.Core;
 public sealed record LayerCopy(StudioDocument Document, string Key);
 public sealed record ScreenAdded(StudioDocument Document, string Key);
 
-public sealed class StudioDocument
+public sealed partial class StudioDocument
 {
     private const string Legacy = "extron-studio/1";
     private const string Interactive = "extron-studio/2";
     private readonly JsonObject data;
     public BehaviorGraph? Behavior { get; }
     public PanelSize Size { get; }
+    public string Name => data["name"]!.GetValue<string>();
+    public string Profile => data["profile"]!.GetValue<string>();
     public static IReadOnlyDictionary<string, PanelSize> Profiles => StudioRules.Profiles;
 
     // Every edit builds a new document through here, so a document that breaks the rules never exists.
@@ -81,19 +83,24 @@ public sealed class StudioDocument
     }
 
     // A new page goes last with the next free key page-N and the next free Object ID after the last page.
-    public ScreenAdded AddPage(string name)
+    public ScreenAdded AddPage(string name) => AddScreen(name, false);
+
+    public ScreenAdded AddPopup(string name) => AddScreen(name, true);
+
+    private ScreenAdded AddScreen(string name, bool popup)
     {
-        var updated = EditableCopy(nameof(AddPage));
+        var updated = EditableCopy(popup ? nameof(AddPopup) : nameof(AddPage));
         var screens = Screens(updated);
         if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A page needs a name.");
         if (screens.Any(screen => string.Equals(screen["page"]?["name"]?.GetValue<string>(), name, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"Screen name '{name}' is already used.");
         var (keys, objects, _) = Identities(screens);
         ReserveLinkEnds(keys);
-        string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"page-{n}").First(k => !keys.Contains(k));
+        string prefix = popup ? "popup" : "page";
+        string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"{prefix}-{n}").First(k => !keys.Contains(k));
         var pages = updated["pages"]!.AsArray();
         int id = Allocate(objects, pages[^1]!["page"]!["objectId"], "Object ID");
-        pages.Add(Screen(key, name, id));
+        updated[popup ? "popups" : "pages"]!.AsArray().Add(Screen(key, name, id));
         return new(new StudioDocument(updated, true), key);
     }
 

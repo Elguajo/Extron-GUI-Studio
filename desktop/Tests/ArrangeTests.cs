@@ -84,6 +84,60 @@ internal static partial class Program
         }
         Check(w.RectOf("mute") == mute && !w.CanUndo, "each drag was one step: three undos bring Mute back");
 
+        // The pointer moves the preview and the existing inspector fields, without building a document per event.
+        window.View = new Camera(1, 0, 0);
+        var initial = w.Document;
+        var layerRows = (System.Windows.Controls.ItemsControl)window.FindName("LayerRows");
+        var rows = (IReadOnlyList<SideRow>)layerRows.ItemsSource;
+        w.Select("card");
+        Check(ReferenceEquals(rows, layerRows.ItemsSource) && rows.Single(row => row.Selected).Key == "card",
+            "selection updates the layer highlight without rebuilding the WPF list");
+        w.Select("mute");
+        var position = (FieldPair)window.InspectorSections[0].Rows[0];
+        int changes = 0;
+        void CountChange() => changes++;
+        w.Changed += CountChange;
+        window.StartDrag("mute", Grip.None, new System.Windows.Point(200, 240));
+        for (int i = 3; i <= 100; i++)
+            window.DragTo(new System.Windows.Point(200 + i, 240 - i), System.Windows.Input.ModifierKeys.None);
+        Check(ReferenceEquals(initial, w.Document) && changes == 0 &&
+            ReferenceEquals(position, window.InspectorSections[0].Rows[0]) &&
+            position.LeftValue == (mute.X + 100).ToString() && position.RightValue == (mute.Y - 100).ToString(),
+            "drag previews 98 pointer moves in the live inspector without replacing the document or the inspector rows");
+        window.EndDrag();
+        Check(changes == 1 && ReferenceEquals(rows, layerRows.ItemsSource) &&
+            ReferenceEquals(position, window.InspectorSections[0].Rows[0]) &&
+            window.InspectorCode.Contains($"[{mute.X + 100}, {mute.Y - 100}, {mute.Width}, {mute.Height}]") &&
+            w.RectOf("mute") == mute with { X = mute.X + 100, Y = mute.Y - 100 } &&
+            w.Undo() && w.RectOf("mute") == mute && !w.CanUndo, "release commits once, and undo restores the original");
+        w.Changed -= CountChange;
+        var size = (FieldPair)window.InspectorSections[1].Rows[0];
+        window.StartDrag("mute", Grip.Right, new System.Windows.Point(mute.Right, mute.Y + 10));
+        window.DragTo(new System.Windows.Point(mute.Right + 32, mute.Y + 10), System.Windows.Input.ModifierKeys.None);
+        Check(size.LeftValue == (mute.Width + 32).ToString() && w.RectOf("mute") == mute,
+            "resize previews the width in the inspector before committing");
+        window.EditKey(System.Windows.Input.Key.Escape, System.Windows.Input.ModifierKeys.None);
+        Check(size.LeftValue == mute.Width.ToString() && w.RectOf("mute") == mute && !w.CanUndo,
+            "cancelled preview restores the inspector and keeps history unchanged");
+        window.StartDrag("mute", Grip.None, new System.Windows.Point(200, 240));
+        window.DragTo(new System.Windows.Point(250, 240), System.Windows.Input.ModifierKeys.None);
+        window.DragTo(new System.Windows.Point(200, 240), System.Windows.Input.ModifierKeys.None);
+        window.EndDrag();
+        Check(w.RectOf("mute") == mute && !w.CanUndo, "returning the preview to its start commits no step");
+
+        // Preview and committed canvas must agree even where Mute overlaps the layers above and below it.
+        using (var preview = new CanvasRenderer.DragPreview(w, "mute"))
+        {
+            preview.Rect = new PixelRect(330, 225, 220, 80);
+            using var bitmap = new SkiaSharp.SKBitmap(1280, 800);
+            using var canvas = new SkiaSharp.SKCanvas(bitmap);
+            CanvasRenderer.Draw(canvas, w, window.View, null, drag: preview);
+            var committed = new EditorSession(w.Document.WithRect("mute", preview.Rect));
+            committed.Select("mute");
+            using var expected = Render(committed, EditorMode.Design);
+            Check(bitmap.Bytes.SequenceEqual(expected.Bytes), "preview matches the committed canvas, including overlap and the selection frame");
+        }
+
         // A grip under the pointer: the right side of the selected Mute at 100 %
         window.View = new Camera(1, 0, 0);
         w.Select("mute");

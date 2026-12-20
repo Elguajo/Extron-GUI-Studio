@@ -2,7 +2,9 @@
 
 [Этап 05](../DEVELOPMENT_ROADMAP.ru.md#этап-05-шаги) · Выпустить проверенный Windows x64 установщик в канале Dev, сохранив открытые критерии этапа и Stable.
 
-## 2026-12-20 · Готово к публикации · Dev
+## 2026-12-20 · Готово · Dev опубликован
+
+- Опубликован [GitHub pre-release v0.3.0-preview](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.0-preview) с тегом `c0c669c` (код приложения из `6485621`, изменения релиза только в документации и сайте). GitHub подтвердил размер и SHA-256 установщика, приложен `SHA256SUMS.txt`. [CI тега на main](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/50663283357) и [Website CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/50663283174) прошли, страницы Download и Release Notes 0.3 отвечают 200 и указывают на выпущенную версию.
 
 - Код сборки `6485621`, Codex, самопроверка. [CI Windows и Linux](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/50661251144) успешен. Release: 653 PASS без A/B (`build/dev-release-tests.log`), отдельный экспорт 83 PASS, оба GDL по 71 проверке и эталонным хешам (`build/dev-release-ab.log`).
 - Штатный установщик NSIS 3.13 и SDK 10.0.405, проверка актуальной .NET 10.0.16 прошла. Пакет 66 388 908 байт, SHA-256 `a45d10c4a01934d4f9bda0dd257e84dac4becab1413c57194bc4b59c82e28a0b`. Компиляция и перенос прошли, очистка временного каталога столкнулась с запущенным для теста процессом; процесс закрыт. Установка `/S` вернула 0, в установленном runtimeconfig обе среды 10.0.16 (`build/dev-release-installer.log`).

@@ -39,6 +39,10 @@ Anyone can propose a change. Discuss the user scenario, alternatives and accepta
 
 ## Releases
 
+Studio has two channels. **Dev** is for development and testing. **Stable** is for everyday engineering work. The owner decides when a tested Dev build is ready for Stable.
+
+Before promoting a build, run the regression suite and verify the main editing workflow in the candidate. Open projects from supported earlier versions, save copies, reopen them and check IDs, links and supported exports. Compare performance with the previous Stable build on the same projects and hardware. For the first Stable release, record a baseline. A broken critical workflow, data loss or an unexplained significant slowdown blocks promotion.
+
 The [0.3 visual preview](docs/releases/0.3/index.html) accompanies the written notes. For each feature, pair a reproducible example with a capture from the target build. Label simulations separately from live measurements. Check both inspector states, video playback, links and credits before publishing.
 
 1. During development, keep [Unreleased](RELEASE_NOTES.md) organized by user task. Include a sample, screenshot where useful, source or PR link, limitations and contributor credit.

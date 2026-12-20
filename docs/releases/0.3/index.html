@@ -3,10 +3,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Visual Editor · Extron GUI Studio 0.3 preview</title>
+<link rel="icon" type="image/png" href="../../screenshots/studio-logo.png">
 <link rel="stylesheet" href="release.css">
 <header><nav>
-  <a class="brand" href="../../../README.md"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 9 16 2 30 9 16 16Z" fill="#8bbaff"/><path d="m2 16 14 7 14-7M2 23l14 7 14-7" fill="none" stroke="#4c8dff" stroke-width="3"/></svg>Extron GUI Studio</a>
-  <a href="#canvas">Canvas</a><a href="#logic">Logic</a><a href="#inspector">Inspector</a>
+  <a class="brand" href="../../../README.md"><img src="../../screenshots/studio-logo.png" width="32" height="32" alt="">Extron GUI Studio</a>
+  <a href="#design">Design</a><a href="#canvas">Canvas</a><a href="#logic">Logic</a><a href="#inspector">Inspector</a>
   <a class="road" href="../../../ROADMAP.md">Roadmap ↗</a>
 </nav></header>
 <main>
@@ -14,11 +15,23 @@
   <div class="intro">
     <div class="label">Extron GUI Studio 0.3 &nbsp; / &nbsp; Unreleased preview</div>
     <h1>The Visual Editor</h1>
-    <p>Inspect a touchpanel, follow its connections and try the controls on one canvas.</p>
+    <p>Draw a touchpanel, link its screens and press its buttons on one canvas.</p>
     <a class="button" href="../../../README.md#run-from-source">Build for Windows x64 ↗</a>
-    <a class="jump" href="#canvas">Explore the changes ↓</a>
+    <a class="jump" href="#design">Explore the changes ↓</a>
   </div>
-  <a class="shot" href="../../screenshots/studio-design.png"><img src="../../screenshots/studio-design.png" width="1426" height="863" alt="The Studio window in Design, with Mute selected on Home. Open the full screenshot."></a>
+  <a class="shot" href="../../screenshots/studio-home-design.png"><img src="../../screenshots/studio-home-design.png" width="2000" height="1130" alt="The Studio window in Design, with Mute selected on the Boardroom panel. Open the full screenshot."></a>
+</section>
+
+<section class="wrap" id="design">
+  <div class="label">Design tools</div>
+  <h2>Draw the screen</h2>
+  <div class="split">
+    <div>
+      <p>Press <kbd>B</kbd>, <kbd>T</kbd>, <kbd>R</kbd> or <kbd>S</kbd> and drag to draw a button, label, shape or slider. Edit its position, text, colors and states in the inspector. Use <kbd>Shift</kbd> or a marquee to select several layers and change them together.</p>
+      <p>Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. <kbd>Alt</kbd> turns snapping off while you drag. Each gesture is one undo step.</p>
+    </div>
+    <a class="shot" href="../../screenshots/studio-snapping.png"><img src="../../screenshots/studio-snapping.png" width="1440" height="753" alt="Blank snaps into line with On and Off, with two equal gaps of 32 pixels. Open the full screenshot."></a>
+  </div>
 </section>
 
 <section class="wrap" id="canvas">
@@ -41,7 +54,7 @@
 <section class="band" id="logic"><div class="wrap">
   <div class="label">Logic + Try</div>
   <h2>Follow the signal</h2>
-  <p>Open <a href="../../../desktop/Samples/Audio.studio.json">Audio</a> and select the first button. Logic shows where each action goes. Try runs those links without a physical panel. Drawing new links and changing events are still planned.</p>
+  <p>Open <a href="../../../desktop/Samples/Audio.studio.json">Audio</a> and select the first button. Logic shows where each action goes. Try runs those links without a physical panel. To add a link, press <kbd>L</kbd> and drag from a button to a screen. Click the behavior row in the inspector to change the event or remove the link.</p>
   <a class="shot" href="../../screenshots/studio-logic.png"><img src="../../screenshots/studio-logic.png" alt="Logic overview of Home, Audio and the Volume popup"></a>
   <div class="flow">
     <div><b>Press Аудио</b><p>Home opens the Audio page.</p></div>
@@ -73,9 +86,10 @@
 <section class="wrap more">
   <h2>Also in this preview</h2>
   <details open><summary>Navigation and keyboard shortcuts</summary><p><kbd>V</kbd> selects. <kbd>H</kbd> pans. Hold <kbd>Space</kbd> for a temporary hand. Press <kbd>Esc</kbd> in Try to return to your previous mode. Open settings with <kbd>Ctrl</kbd> + <kbd>,</kbd> to change language or grid visibility.</p></details>
+  <details><summary>Saving and recovery</summary><p>Create, open and save projects from the File menu or the start screen. Studio keeps a draft two seconds after a change and offers it back after a crash. If another program changed the file, Studio keeps both versions.</p></details>
   <details><summary>Interface fixes</summary><p>Switching to Logic by keyboard or screen reader now updates the canvas. Layer rows announce their names. The window fits the available desktop so its title bar stays within reach at higher scaling.</p></details>
-  <details><summary>Compatibility and known limitations</summary><p>Community requires Windows x64 and .NET 10 Desktop Runtime. Export needs the separate full build. Both Home references match their expected hashes. Native editing, Verify and Save and Build still need confirmation in GUI Designer.</p><p>The inspector displays properties. Editing them and creating controls remain on the <a href="../../../ROADMAP.md">roadmap</a>. Interactive multi-page export is blocked to protect project data.</p></details>
-  <details><summary>For developers</summary><p>Explore the <a href="../../blog/agents.md">MCP command server</a>, <a href="../../blog/gdl.md">native export checks</a> and <a href="../../../CONTRIBUTING.md#build-and-test">Community test suite</a>.</p></details>
+  <details><summary>Compatibility and known limitations</summary><p>Studio requires Windows x64 and .NET 10 Desktop Runtime. Export writes a GDL from a one-page TLP Pro 1025M layout based on Home, without GUI Designer. Five test layouts passed Verify and Save and Build in <a href="../../history/05-001-native-export-button.md">GUI Designer 1.28.0.7</a>.</p><p>Projects made with File → New and projects with several pages or links cannot be exported yet. Studio explains why and writes no file. Images and other panel models are on the <a href="../../../ROADMAP.md">roadmap</a>. Nothing has been tested on a physical panel. See the <a href="../../../COMPATIBILITY.md">compatibility matrix</a>.</p></details>
+  <details><summary>For developers</summary><p>Explore the <a href="../../blog/agents.md">MCP command server</a>, <a href="../../blog/gdl.md">native export checks</a> and <a href="../../../CONTRIBUTING.md#build-and-test">test suite</a>.</p></details>
 </section>
 <section class="credits"><div class="wrap">
   <div class="label">Credits so far</div>

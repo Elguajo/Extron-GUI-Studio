@@ -10,7 +10,7 @@ const runs = repo + '/actions/workflows/community.yml?query=branch%3Amain+is%3As
     <p class="notice">There is no Studio release yet. Visual Editor 0.3 is an unreleased development preview. Builds from <code>main</code> are for testing.</p>
 
     <h2>Build from main</h2>
-    <p>Every push to <code>main</code> runs the <a href={repo + '/blob/main/.github/workflows/community.yml'}>build workflow</a>: the JS, GDL, desktop and MCP checks on Windows, then a Windows package. There is one build. The export kit is not included: <strong>Export</strong> turns on when Studio finds ExporterKit 0.8.8 on your machine. GitHub keeps the package for seven days. You need to sign in to GitHub to download it.</p>
+    <p>Every push to <code>main</code> runs the <a href={repo + '/blob/main/.github/workflows/community.yml'}>build workflow</a>: the JS, GDL, desktop and MCP checks on Windows, then a Windows package. GitHub keeps the package for seven days. You need to sign in to GitHub to download it.</p>
     <div class="build" id="build" aria-live="polite">
       <p id="build-state">Checking the latest successful build…</p>
       <dl id="build-facts" hidden>
@@ -20,14 +20,15 @@ const runs = repo + '/actions/workflows/community.yml?query=branch%3Amain+is%3As
       </dl>
       <a class="button" id="build-link" href={runs}>Open successful builds ↗</a>
     </div>
-    <p>Extract the entire archive and run <code>Extron.Studio.exe</code> with the .NET 10 Desktop Runtime x64. Export stays disabled until Studio finds ExporterKit 0.8.8. Builds from <code>main</code> include the editor shown in the <a href={url('releases/0.3/')}>0.3 preview</a>.</p>
+    <p>Extract the entire archive and run <code>Extron.Studio.exe</code> with the .NET 10 Desktop Runtime x64. Home and Audio are on the start screen under <strong>Examples</strong>. The <a href={url('releases/0.3/')}>0.3 preview</a> shows what to try first.</p>
+    <p><strong>Export</strong> writes a GDL from a one-page TLP Pro 1025M layout based on Home. It needs neither GUI Designer nor an export kit. If Studio cannot carry something over yet, it says why and writes no file. <a href={url('compatibility/')}>Check what has been tested.</a></p>
 
     <h2>Build from source</h2>
     <p>With Windows x64, Git and the .NET 10 SDK x64, run these commands in PowerShell.</p>
     <pre><code>git clone {repo}.git
 cd Extron-GUI-Studio
 dotnet run --project desktop/Windows -c Release</code></pre>
-    <p>See the <a href={url('contribute/')}>contribution guide</a> for tests and the export checks with the kit.</p>
+    <p>See the <a href={url('contribute/')}>contribution guide</a> for tests and the comparison checks with ExporterKit.</p>
 
     <h2>Requirements</h2>
     <ul><li>Windows x64 and .NET 10 Desktop Runtime for the Studio executable.</li><li>Git and .NET 10 SDK for building from source.</li></ul>

@@ -15,7 +15,7 @@ Pick a [good first issue](https://github.com/Elguajo/Extron-GUI-Studio/labels/go
 | 5 min | Launch the [Windows build](https://elguajo.github.io/Extron-GUI-Studio/download/) and report whether Home opens in [#3](https://github.com/Elguajo/Extron-GUI-Studio/issues/3). |
 | 15 min | Check one translated panel at 150% in [#12](https://github.com/Elguajo/Extron-GUI-Studio/issues/12). |
 | 30 min | Reproduce a reported problem with a bundled sample. Include the first step that differs. |
-| 1 hour | Add one history test in [#7](https://github.com/Elguajo/Extron-GUI-Studio/issues/7). |
+| 1 hour | Connect an MCP client and confirm a revision conflict in [#6](https://github.com/Elguajo/Extron-GUI-Studio/issues/6). |
 | 2–4 hours | Fix a confirmed small defect with its regression test. |
 | Several days | Agree on a self-contained feature with the module owner and submit it in reviewable steps. |
 
@@ -29,7 +29,7 @@ These are estimates. A partial report needs no pull request. For example, “Hom
 | [Connect an MCP client](https://github.com/Elguajo/Extron-GUI-Studio/issues/6) · AI & MCP | Edit a disposable project, change it outside the server, edit again. | The refused call and proof the outside change survived. |
 | [Verify Home A/B](https://github.com/Elguajo/Extron-GUI-Studio/issues/9) · GDL Compatibility | With authorized access to the full kit and GUI Designer, check the [acceptance list](docs/DEVELOPMENT_ROADMAP.ru.md#критерии-приёмки). | Record versions, profile, native object editing, IDs after reopening, Verify and Save and Build results for A and B separately. |
 
-The [module task list](GOVERNANCE.md#modules) also includes small C# regression tests, localization, rendering, Hand and Space, and research for future stages.
+The [module task list](GOVERNANCE.md#modules) also includes localization, rendering, Hand and Space, and research for future stages.
 
 ## Build and test
 

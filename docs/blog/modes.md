@@ -26,6 +26,6 @@ Repeat from Design. Escape should now return to Design. Try needs a temporary ac
 
 [EditorSession](../../desktop/Core/EditorSession.cs) connects the editor to the [behavior graph](../../desktop/Core/BehaviorGraph.cs). The [editor tests](../../desktop/Tests/EditorTests.cs) check the popup before and after release and compare the serialized document with its original contents. A screenshot of the final frame would miss a popup that closed too early.
 
-The next [stage 04 interaction](../../ROADMAP.md) is to draw a new link and change its event in Logic. The existing sample gives us a way to check the result before that editing tool is ready.
+You can now draw a new link as well. In Logic, press **L**, drag from a button to a screen, then run the same experiment on your own link. Click the behavior row in the inspector to change Press to Release.
 
 [Next: what counts as a native export](gdl.md)

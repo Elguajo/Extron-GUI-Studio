@@ -9,12 +9,13 @@ const navigation = [['Roadmap', 'roadmap/'], ['Release notes', 'releases/'], ['D
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href={url('media/studio-logo.png')} />
     <title>{title} | Extron GUI Studio</title>
   </head>
   <body>
     <header class="site-header">
       <nav class="shell" aria-label="Main navigation">
-        <a class="brand" href={url()}><span class="brand-mark" aria-hidden="true">▰</span>Extron GUI Studio</a>
+        <a class="brand" href={url()}><img src={url('media/studio-logo.png')} width="32" height="32" alt="" />Extron GUI Studio</a>
         <div class="nav-links">
           {navigation.map(([label, path]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}>{label}</a>)}
           <a href={repo} class="github">GitHub ↗</a>
@@ -45,7 +46,6 @@ const navigation = [['Roadmap', 'roadmap/'], ['Release notes', 'releases/'], ['D
   .site-header{background:#11151d;border-bottom:1px solid var(--line)}
   nav{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:80px}
   .brand{font-weight:750;font-size:1.12rem;white-space:nowrap;display:flex;align-items:center;gap:.65rem;color:var(--text);text-decoration:none}
-  .brand-mark{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#2b65da;color:#eaf2ff}
   .nav-links{display:flex;flex-wrap:wrap;gap:clamp(.7rem,1.8vw,1.65rem)}
   .nav-links a{font-size:.9rem;text-decoration:none;color:var(--muted)}
   .nav-links [aria-current],.nav-links a:hover{color:white}

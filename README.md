@@ -28,7 +28,7 @@
 Extron GUI Designer defines the format of a TouchLink Pro project: its controls, Object and Control IDs, and the GDL files that have to pass Verify and Save and Build. Studio keeps that format and replaces the editing workflow. You work on one canvas with two modes, **Design** for the layout and **Logic** for behavior, and start **Try** from either.
 
 > [!NOTE]
-> **Development preview.** You can build, link, try and save multi-page projects today. Export to GDL covers one-page projects for the TLP Pro 1025M. The [roadmap](ROADMAP.md) shows what comes next.
+> **Development preview.** You can build, link, try and save multi-page projects today. Export to GDL covers one-page TLP Pro 1025M layouts based on the Home sample. The [roadmap](ROADMAP.md) shows what comes next.
 
 ## Design
 
@@ -59,14 +59,14 @@ Press the buttons as you would on the panel. Pages switch, popups open and close
 ## Files, export and agents
 
 - **Your work is safe.** Undo and redo cover every edit. Studio saves a draft two seconds after a change, offers it back after a crash and [never overwrites a file changed elsewhere](docs/history/05-006-project-files.md).
-- **Export without GUI Designer.** Studio writes a GDL from a one-page 1025M project with shapes, labels, buttons and sliders. Five exported test layouts passed Verify with 0 errors and 0 warnings, then Save and Build, in [GUI Designer 1.28.0.7](docs/history/05-001-native-export-button.md). If something cannot be carried over yet, Studio says why and writes no file.
+- **Export without GUI Designer.** Open Home, change it and Studio writes a GDL from its shapes, labels, buttons and sliders. New and multi-page projects cannot be exported yet. Five exported test layouts passed Verify with 0 errors and 0 warnings, then Save and Build, in [GUI Designer 1.28.0.7](docs/history/05-001-native-export-button.md). If something cannot be carried over yet, Studio says why and writes no file.
 - **Open to AI agents.** An [MCP server](desktop/Mcp/README.ru.md) lets agents read and edit projects over stdio with the same core operations as the editor.
 
 ### Supported panels
 
 | Panel | Edit and Try | Export to GDL |
 | :-- | :-- | :-- |
-| **TLP Pro 1025M** · 1280 × 800 | Yes, the reference panel | One-page projects |
+| **TLP Pro 1025M** · 1280 × 800 | Yes, the reference panel | One-page layouts based on Home |
 | **TLP Pro 300M** · 320 × 480 portrait | New projects get the right size, canvas not checked yet | Not yet |
 | **TLP Pro 1035M** | Planned hardware pilot | Not yet |
 

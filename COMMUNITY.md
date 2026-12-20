@@ -37,14 +37,14 @@ For a patch, ask the module agent to identify shared files and propose a test be
 
 ## Channels and rollout
 
-| Channel | Status on 19 December 2026 | What belongs there |
+| Channel | Status on 20 December 2026 | What belongs there |
 | --- | --- | --- |
-| [GitHub Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) | Enabled, tasks for all 11 modules | Bugs, test results and proposals. [Forms](.github/ISSUE_TEMPLATE/), module and maintainer labels. |
+| [GitHub Issues](https://github.com/Elguajo/Extron-GUI-Studio/issues) | Enabled, tasks by module | Bugs, test results and proposals. [Forms](.github/ISSUE_TEMPLATE/), module and maintainer labels. |
 | GitHub Projects | Postponed by the owner | Use Issues with module labels until the board is resumed. |
 | [GitHub Discussions](https://github.com/Elguajo/Extron-GUI-Studio/discussions) | Enabled | Questions, early ideas and announcements. [Where to post](https://github.com/Elguajo/Extron-GUI-Studio/discussions/2). Decisions stay in issues. |
 | [GitHub Actions](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml) | Running on pull requests and `main` | Checks on every pull request. Each successful `main` build keeps a Studio package for seven days. |
 | [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases) | No Studio release yet | Versioned builds, release notes, known limits and contributor credits. |
-| [GitHub Pages + Astro](https://elguajo.github.io/Extron-GUI-Studio/) | First website | Render the roadmap, notes and articles directly from the repository. |
+| [GitHub Pages + Astro](https://elguajo.github.io/Extron-GUI-Studio/) | Published | Render the roadmap, notes and articles directly from the repository. |
 | Discord | Proposed | Live help and office hours. Record decisions on GitHub. |
 | YouTube | Proposed | Short demos with the exact build, sample and steps in the description. |
 

@@ -4,9 +4,9 @@
 
 **In development · Visual editor · Stages 04–05**
 
-Our first editing milestone is a room controller you can build from scratch. Draw a link from Home to Audio, run it in Try, then remove the link and undo. Check single-page Home export separately.
+Our first editing milestone is a room controller you can build from scratch. You can already draw its controls, link its screens, run it in Try and save it. We are now reorganizing the editor code without changing how it works. Aligning and distributing selected controls comes next.
 
-![Logic shows the existing Home to Audio link and a Volume popup in the Audio sample](docs/screenshots/studio-logic.png)
+![Logic shows the Boardroom sample: Home, Audio, Lighting and the End meeting popup joined by arrows](docs/screenshots/studio-boardroom-logic.png)
 
 *In Logic, press L and drag from a button to a screen. Inspect the event, run Try, then remove the link and undo.*
 
@@ -16,7 +16,7 @@ Our first editing milestone is a room controller you can build from scratch. Dra
 | --- | --- | --- |
 | [04 · Canvas](docs/history/04-003-home-canvas.md) | Select a layer and switch modes without losing it. | Compare panels and type at 100% and 150% Windows scaling. Record any clipping or movement. |
 | [04 · Navigation](docs/history/04-006-bottom-toolbar.md) | Move and Hand switch with V and H. Space temporarily pans. | Drag across Mute with Hand and Space in a live window. Confirm the selection stays put and releasing Space restores Move. |
-| [04 · Logic](desktop/Samples/Audio.studio.json) | Inspect existing links and play the sample. | Connect a selected button to a page or popup, change the event in Logic and test from either mode. |
+| [05 · Design tools](docs/history/05-007-canvas.md) | Draw, snap, group-select and undo controls in whole panel pixels. | Press Esc in the middle of a drag with a real mouse. Move the window between monitors with different scaling and resize Mute. |
 | [01 · Export acceptance](docs/history/01-001-home-ab.md) | Both reference GDL files match their expected hashes. | Reopen, edit, Verify and Save and Build both in GUI Designer. This evidence is required for stage 05. |
 
 [Choose a first contribution](CONTRIBUTING.md#first-contributions) or [see open issues](https://github.com/Elguajo/Extron-GUI-Studio/issues).
@@ -29,7 +29,7 @@ Versions group related work. They are provisional targets. Only [published relea
 | --- | --- | --- | --- |
 | 0.1 | 01 | Awaiting GUI Designer | Edit four native objects in Home A and B, preserve IDs and build both projects. |
 | 0.2 | 02–03 | Complete in the core | Reopen a project, undo an edit and recover a conflicting save while preserving IDs and links. |
-| **0.3** | **04–05** | **04 active · 05 planned** | Build Home with the inspector, layers and page tree. Move, resize, snap, align and distribute controls in whole panel pixels. Test a link and undo its removal. |
+| **0.3** | **04–05** | **04–05 active** | Build Home with the inspector, layers and page tree. Move, resize, snap, align and distribute controls in whole panel pixels. Test a link and undo its removal. Aligning and distributing are still to come. |
 | 0.4–0.5 | 06 | Planned | Use native controls, states and resources. Open and close one shared popup from two pages. |
 | 0.6 | 07 | Planned | Trace events in Try and distinguish a press from delayed or missing device feedback. |
 | 0.7 | 08 | Planned | Import an existing GDL, edit it and reopen the result in GUI Designer. |
@@ -40,7 +40,7 @@ An AI assistant is an exploration for a possible 3.0. The [MCP command server](d
 
 ## Independent GDL export
 
-The [stages 04–09 plan](docs/DEVELOPMENT_ROADMAP.ru.md#независимый-экспорт-gdl) starts with [Home on the TLP Pro 1025M](docs/history/04-015-native-home.md). Native export already works for supported single-page layouts without a kit. We plan to extend coverage to controls, resources, pages and popups, compare previews and test edits to existing GDL files. We will retire ExporterKit from the editor once each supported profile passes editing, Verify, Save and Build, and reopening in GUI Designer. The goal is to create editable files on Windows without installing GUI Designer or supplying a donor project.
+The [stages 04–09 plan](docs/DEVELOPMENT_ROADMAP.ru.md#независимый-экспорт-gdl) starts with [Home on the TLP Pro 1025M](docs/history/04-015-native-home.md). Native export already works without a kit for one-page layouts based on Home. New and multi-page projects are refused until stage 06. We plan to extend coverage to controls, resources, pages and popups, compare previews and test edits to existing GDL files. We will retire ExporterKit from the editor once each supported profile passes editing, Verify, Save and Build, and reopening in GUI Designer. The goal is to create editable files on Windows without installing GUI Designer or supplying a donor project.
 
 ## Community & Open Development
 

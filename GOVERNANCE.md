@@ -8,12 +8,12 @@ Codex and Claude Code are the module maintainers. The table gives each module a 
 
 | Module | Who can help | First contribution | Maintainer |
 | --- | --- | --- | --- |
-| Core | C# developers | [#7 — Add an ID and history regression test](https://github.com/Elguajo/Extron-GUI-Studio/issues/7) | Codex |
+| Core | C# developers | [Open Core tasks](https://github.com/Elguajo/Extron-GUI-Studio/labels/module%3A%20Core) | Codex |
 | Canvas & Rendering | SkiaSharp and GPU developers | [#8 — Compare CPU and GPU panning](https://github.com/Elguajo/Extron-GUI-Studio/issues/8) | Codex |
 | UI & UX | Designers and WPF developers | [#4 — Check display scaling](https://github.com/Elguajo/Extron-GUI-Studio/issues/4), [#14 — Test Hand and Space](https://github.com/Elguajo/Extron-GUI-Studio/issues/14) | Claude Code |
 | GDL Compatibility | Extron programmers | [#9 — Complete Home A/B acceptance](https://github.com/Elguajo/Extron-GUI-Studio/issues/9) | Codex |
 | Component Library · stage 06 | AV integrators and designers | [#10 — Research native slider states and properties](https://github.com/Elguajo/Extron-GUI-Studio/issues/10) | Claude Code |
-| Logic & Simulation | Control system developers | [#11 — Test interruption of a Press/Release sequence](https://github.com/Elguajo/Extron-GUI-Studio/issues/11) | Codex |
+| Logic & Simulation | Control system developers | [Open Logic tasks](https://github.com/Elguajo/Extron-GUI-Studio/labels/module%3A%20Logic%20%26%20Simulation) | Codex |
 | Localization | Translators | [#12 — Check English and Russian captions](https://github.com/Elguajo/Extron-GUI-Studio/issues/12) | Claude Code |
 | Documentation | Technical writers | [#3 — Build from a clean clone](https://github.com/Elguajo/Extron-GUI-Studio/issues/3) | Claude Code |
 | Hardware Testing | Panel owners | [#13 — Prepare a 1035M pilot protocol](https://github.com/Elguajo/Extron-GUI-Studio/issues/13) | Claude Code |

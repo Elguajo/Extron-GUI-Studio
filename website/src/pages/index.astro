@@ -1,44 +1,66 @@
 ---
 import Site from '../layouts/Site.astro';
-import { url } from '../lib/content.mjs';
+import { repo, url } from '../lib/content.mjs';
 ---
-<Site title="Open-source touchpanel editor">
+<Site title="Open-source touchpanel editor" description="An independent Windows editor for Extron TouchLink Pro interfaces. Draw the screens, link them and press the buttons without hardware.">
   <section class="hero">
     <div class="shell hero-copy">
       <p class="label">Windows · Open source · Development preview</p>
-      <h1>Design an interface.<br /><span>Follow its logic.</span></h1>
-      <p>Explore a room controller on the canvas and follow its interactions across screens. Inspect controls in Design and Logic, then test interactions in Try without connecting equipment.</p>
-      <a class="button" href={url('releases/0.3/')}>Explore the 0.3 preview ↗</a>
-      <a class="secondary" href={url('download/')}>Download & build</a>
+      <h1>Design a panel.<br /><span>Press its buttons.</span></h1>
+      <p>An independent Windows editor for AV designers and integrators who build Extron TouchLink Pro interfaces. Draw the screens, link them and try the result. No hardware needed.</p>
+      <a class="button" href={url('download/')}>Download & build</a>
+      <a class="secondary" href={url('releases/0.3/')}>See the 0.3 preview ↗</a>
     </div>
     <div class="shell hero-image">
-      <img src={url('media/studio-design.png')} width="1426" height="863" alt="Studio Design window with Mute selected, layers, canvas and property inspector" />
-      <p>Home sample · Visual Editor 0.3 development snapshot</p>
+      <img src={url('media/studio-home-design.png')} width="2000" height="1130" alt="Boardroom panel in Design: source buttons, volume and display controls on the canvas, layers on the left, position, states and IDs of the selected Mute button on the right" />
+      <p>Boardroom sample in Design · 0.3 development preview</p>
     </div>
   </section>
-  <section class="shell section">
-    <div class="label">The editor</div>
-    <h2>One canvas, three ways to work.</h2>
-    <div class="features">
-      <div><h3>Design</h3><p>Inspect control positions, visual states and type settings.</p></div>
-      <div><h3>Logic</h3><p>Follow existing links and inspect behavior, Object IDs and JSON.</p></div>
-      <div><h3>Try</h3><p>Run interactions without changing the project document.</p></div>
+  <section class="shell section row">
+    <div>
+      <h2>Design</h2>
+      <p>Draw buttons, labels, shapes and sliders. Edit position, text, colors and the Normal, Feedback and Pressed states in the inspector. Select several layers and move, copy or reorder them together.</p>
+      <p>Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Hold <kbd>Alt</kbd> to move freely.</p>
     </div>
-    <p>Creating controls, property editing and drawing new links are planned. <a href={url('roadmap/')}>See the development roadmap.</a></p>
+    <img src={url('media/studio-snapping.png')} width="1440" height="753" alt="The Blank button snaps into line with On and Off; guides mark the shared edges and two equal gaps of 32 pixels" loading="lazy" />
   </section>
   <section class="feature-section">
-    <div class="shell section feature-grid">
-      <img src={url('media/studio-logic.png')} width="1426" height="863" alt="Logic view with links between Home, Audio and Volume" loading="lazy" />
-      <div><p class="label">What's new · 0.3 preview</p><h2>The Visual Editor</h2><p>Explore the faster canvas, inspect an existing connection and compare Design with Logic. This preview includes measured performance and known limitations.</p><a class="button" href={url('releases/0.3/')}>Read the release preview</a></div>
+    <div class="shell section">
+      <div class="lead">
+        <h2>Logic</h2>
+        <p>Pages and popups sit side by side, and every link is an arrow. Press <kbd>L</kbd> and drag from a button to a screen to connect them. The inspector shows the event, Object ID, Control ID and the Studio JSON.</p>
+      </div>
+      <img src={url('media/studio-boardroom-logic.png')} width="2000" height="848" alt="Logic with Home, Audio, Lighting and the End meeting popup; arrows show which button opens which screen, and the inspector shows Press to Audio for the selected button" loading="lazy" />
+    </div>
+  </section>
+  <section class="shell section row">
+    <div>
+      <h2>Try</h2>
+      <p>Press the buttons as you would on the panel. Pages switch, popups open and close, sliders move. <kbd>Esc</kbd> returns you to the mode you came from, and the project stays unchanged.</p>
+      <p class="caption">Recorded in Studio. The circle marks each touch.</p>
+    </div>
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset={url('media/studio-try-still.png')} />
+      <img src={url('media/studio-try.gif')} width="1080" height="766" alt="Try in action: Audio opens its page, the Program level goes up, Home returns, End meeting opens a confirmation popup and Cancel closes it" loading="lazy" />
+    </picture>
+  </section>
+  <section class="feature-section">
+    <div class="shell section">
+      <h2>What works today</h2>
+      <dl class="status">
+        <div><dt>Edit and save</dt><dd>Multi-page projects with popups and links. Undo covers every edit, and Studio offers unsaved work back after a crash.</dd></div>
+        <div><dt>Export to GDL</dt><dd>One-page layouts for the TLP Pro 1025M that start from the Home sample, without GUI Designer. Five test layouts passed Verify and Save and Build in <a href={repo + '/blob/main/docs/history/05-001-native-export-button.md'}>GUI Designer 1.28.0.7</a>.</dd></div>
+        <div><dt>Not yet</dt><dd>Export of new or multi-page projects, images and other panel models. No file has been tested on a physical panel.</dd></div>
+      </dl>
+      <p><a href={url('compatibility/')}>Compatibility matrix ↗</a> · <a href={url('roadmap/')}>Roadmap ↗</a></p>
     </div>
   </section>
   <section class="shell section">
-    <div class="label">Open development</div>
     <h2>Build it together.</h2>
     <div class="features">
-      <div><h3>Roadmap</h3><p>Follow the milestones leading to GUI Designer compatibility.</p><a href={url('roadmap/')}>Explore the roadmap ↗</a></div>
-      <div><h3>Developer blog</h3><p>Read about the canvas, GDL and the command server.</p><a href={url('blog/')}>Read the articles ↗</a></div>
       <div><h3>Community</h3><p>Find a first task, browse the developer guides and share even a partial result.</p><a href={url('community/')}>Get involved ↗</a> · <a href={url('contribute/')}>Contributor guide ↗</a></div>
+      <div><h3>Release notes</h3><p>See what changed in the editor, with samples to repeat each step.</p><a href={url('releases/notes/')}>Read the notes ↗</a></div>
+      <div><h3>Developer blog</h3><p>Read about the canvas, GDL and the command server for AI agents.</p><a href={url('blog/')}>Read the articles ↗</a></div>
     </div>
   </section>
 </Site>
@@ -47,11 +69,19 @@ import { url } from '../lib/content.mjs';
   .hero-copy{padding:clamp(3rem,7vw,6.5rem) 0 2rem}
   .hero h1 span{color:#a9cdff}
   .hero-copy>p:not(.label){font-size:clamp(1.05rem,2vw,1.35rem);max-width:55ch;color:#d5e4fc}
-  .hero-image img,.feature-grid img{width:100%;height:auto;display:block;border:1px solid #6c8ab35c;border-radius:.85rem;box-shadow:0 20px 60px #0005}
-  .hero-image p{font-size:.85rem;margin:.85rem 0 0}
-  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin:2.5rem 0}
+  img{width:100%;height:auto;display:block;border-radius:.85rem}
+  .hero-image img{box-shadow:0 20px 60px #0005}
+  .hero-image p,.caption{font-size:.85rem;margin:.85rem 0 0}
+  .row{display:grid;grid-template-columns:1fr 1.4fr;gap:3rem;align-items:center}
+  .row>*{min-width:0}
+  .lead{max-width:65ch;margin-bottom:2rem}
+  kbd{font:inherit;font-size:.9em;color:white;background:#283140;padding:.1rem .45rem;border-radius:.25rem}
+  .status{margin:2rem 0}
+  .status>div{display:grid;grid-template-columns:12rem 1fr;gap:1.5rem;border-top:1px solid #3a4660;padding:1.1rem 0}
+  .status dt{font-weight:700}
+  .status dd{margin:0;color:var(--muted);max-width:70ch}
+  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin:2.5rem 0 0}
   .features>div{border-top:2px solid #4c8dff;padding-top:1.2rem}
   .feature-section{background:#192335}
-  .feature-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:3rem;align-items:center}
-  @media(max-width:760px){.features,.feature-grid{grid-template-columns:1fr;gap:1.5rem}}
+  @media(max-width:760px){.features,.row{grid-template-columns:1fr;gap:1.5rem}.status>div{grid-template-columns:1fr;gap:.3rem}}
 </style>

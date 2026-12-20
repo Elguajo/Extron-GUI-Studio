@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { posix, resolve } from 'node:path';
 import { marked } from 'marked';
+import { media } from './media.mjs';
 
 const root = resolve(process.cwd(), '..');
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -34,7 +35,7 @@ export const pages = {
 
 export const read = (path) => readFileSync(resolve(root, path), 'utf8');
 
-const localMedia = new Set(['studio-design.png', 'studio-logic.png', 'design.png', 'logic.png', 'pan.mp4', 'release.css']);
+const localMedia = new Set(media);
 
 // The site uses the canonical repository documents. Links to source and evidence
 // stay on GitHub. Site pages, images and video work under the project base URL.
@@ -46,7 +47,7 @@ export function link(target, source) {
   if (path === 'README.md') return url(fragment === 'run-from-source' || fragment === 'run-the-editor' ? 'download/' : '');
   if (path === 'docs/releases/0.3/index.html') return url('releases/0.3/') + anchor;
   if (pages[path]) return url(pages[path]) + anchor;
-  if (localMedia.has(posix.basename(path))) return url('media/' + posix.basename(path));
+  if (localMedia.has(path)) return url('media/' + posix.basename(path));
   if (path === '.github/workflows/community.yml') return repo + '/actions/workflows/community.yml';
   return repo + (file.endsWith('/') ? '/tree/main/' : '/blob/main/') + path + anchor;
 }

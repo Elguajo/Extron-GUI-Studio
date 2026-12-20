@@ -11,6 +11,6 @@ npm run build --prefix website
 npm run preview --prefix website
 ```
 
-Open the base path `/Extron-GUI-Studio/` on the local server. The Markdown pages use the repository's published roadmap, release notes, blog and community documents. The 0.3 preview reads its HTML from `docs/releases/0.3/index.html`. The media step copies the five existing release images and video assets and the original stylesheet.
+Open the base path `/Extron-GUI-Studio/` on the local server. The Markdown pages use the repository's published roadmap, release notes, blog and community documents. The 0.3 preview reads its HTML from `docs/releases/0.3/index.html`. The media step copies the files listed in `src/lib/media.mjs`. Add a new image there before linking to it from a page.
 
 The Website workflow builds on changes to these inputs on main and deploys only `website/dist`. Files outside the generated site stay in the repository. GitHub Pages must use GitHub Actions as its publishing source.

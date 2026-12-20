@@ -26,9 +26,7 @@ public sealed record ScreenView(string Key, string Name, ScreenKind Kind, string
 // Try runs from either mode without changing the document.
 public sealed class EditorSession
 {
-    private BehaviorGraph.PreviewSession? preview;
-    private readonly Dictionary<string, double> sliders = new(StringComparer.Ordinal);
-    private string? tryPage;
+    private TryRun? run;
     private readonly EditHistory history;
     private IReadOnlyList<string> selected = [];
     private HashSet<string> selectedSet = [];
@@ -49,8 +47,7 @@ public sealed class EditorSession
     }
     public string? Selection => Selected.Count == 0 ? null : Selected[^1];
     public string ActiveScreen { get; private set; }
-    public bool Trying => tryPage is not null;
-    public string? Pressed { get; private set; }
+    public bool Trying => run is not null;
     public event Action? Changed;
 
     public EditorSession(StudioDocument document, TimeProvider? clock = null)
@@ -132,7 +129,7 @@ public sealed class EditorSession
     // Changing the mode keeps the selected layer (user decision of 18.12.2026); it also ends Try.
     public void SetMode(EditorMode mode)
     {
-        StopTryCore();
+        run = null;
         Mode = mode;
         Notify();
     }
@@ -343,103 +340,41 @@ public sealed class EditorSession
 
     // ---------- Try ----------
 
-    public string? TryPage => tryPage;
-    public string? TryPopup => preview?.Popup;
+    public string? TryPage => run?.Page;
+    public string? TryPopup => run?.Popup;
+    public string? Pressed => run?.Pressed;
+    public double SliderValue(string key) => run?.SliderValue(key) ?? TryRun.Untouched;
 
     // Try starts on the page shown (a popup or the Offline Page: on the start page), as PopkaStudio runs the screen
-    // that Edit has in place. A document with broken links does not start, as BehaviorGraph requires.
+    // that Edit has in place. The run has its own state (TryRun); here it only starts, ends and is told of the finger.
     public void StartTry()
     {
-        var start = Screen(ActiveScreen).Kind == ScreenKind.Page ? ActiveScreen : Document.Behavior?.StartPage ?? Screens[0].Key;
-        preview = Document.Behavior?.StartPreview(start);
-        tryPage = preview?.Page ?? start;
-        Pressed = null;
-        sliders.Clear();
+        run = new TryRun(Screens, Document.Behavior, Screen(ActiveScreen).Kind == ScreenKind.Page ? ActiveScreen : StartPage ?? Screens[0].Key);
         Notify();
     }
 
     public void StopTry()
     {
-        StopTryCore();
+        run = null;
         Notify();
     }
 
-    private void StopTryCore()
-    {
-        preview = null;
-        tryPage = null;
-        Pressed = null;
-        sliders.Clear();
-    }
-
-    // What Try shows from the front: the popup over the page.
-    private IEnumerable<ScreenView> TryStack()
-    {
-        if (TryPopup is { } popup) yield return Screen(popup);
-        if (tryPage is { } page) yield return Screen(page);
-    }
-
-    // A finger down at panel coordinates: a button goes Pressed and runs its Press links, a slider takes the value.
     public void TryPress(double x, double y)
     {
-        if (!Trying) return;
-        foreach (var screen in TryStack())
-        {
-            if (HitTest(screen, x, y) is not { } key) continue;
-            var layer = Layer(key)!;
-            var kind = ControlCatalog.Find(layer.Kind);
-            if (kind is { RunsLinks: true })
-            {
-                Pressed = key;
-                Dispatch(key, ControlEvent.Press);
-            }
-            else if (kind is { SetsValue: true })
-            {
-                Pressed = key;
-                SetSlider(layer, x, y);
-            }
-            break;
-        }
+        if (run is null) return;
+        run.Press(x, y);
         Notify();
     }
 
     public void TryMove(double x, double y)
     {
-        if (Layer(Pressed) is { } layer && ControlCatalog.Find(layer.Kind) is { SetsValue: true })
-        {
-            SetSlider(layer, x, y);
-            Notify();
-        }
+        if (run?.Move(x, y) == true) Notify();
     }
 
     public void TryRelease()
     {
-        if (Pressed is { } key && ControlCatalog.RunsLinks(Layer(key)?.Kind)) Dispatch(key, ControlEvent.Release);
-        Pressed = null;
+        run?.Release();
         Notify();
-    }
-
-    // Slider position 0–1; before Try touches it the slider stands in the middle.
-    public double SliderValue(string key) => sliders.TryGetValue(key, out var value) ? value : 0.5;
-
-    private void SetSlider(LayerView layer, double x, double y)
-    {
-        string orientation = layer.Data["orientation"]?.GetValue<string>() ?? "left-to-right";
-        double t = orientation switch
-        {
-            "right-to-left" => 1 - (x - layer.X) / layer.Width,
-            "bottom-to-top" => 1 - (y - layer.Y) / layer.Height,
-            "top-to-bottom" => (y - layer.Y) / layer.Height,
-            _ => (x - layer.X) / layer.Width
-        };
-        sliders[layer.Key] = Math.Clamp(t, 0, 1);
-    }
-
-    private void Dispatch(string key, ControlEvent trigger)
-    {
-        if (preview is null || !preview.Dispatch(key, trigger)) return;
-        if (preview.Page != tryPage) Pressed = null;
-        tryPage = preview.Page;
     }
 
     private void Notify() => Changed?.Invoke();

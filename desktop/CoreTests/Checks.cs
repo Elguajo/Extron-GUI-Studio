@@ -44,5 +44,6 @@ internal static partial class Program
         CheckOperations();
         CheckPanels(dir);
         CheckCatalog();
+        CheckTry();
     }
 }

@@ -2,11 +2,19 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.3 · Visual editor · Unreleased
+## 0.3.1 · Editor improvements · Unreleased
+
+Next development updates will be recorded here as they are verified.
+
+## 0.3 · Visual editor · 2026-12-20
 
 [Features with screenshots](https://elguajo.github.io/Extron-GUI-Studio/features/) · Play the frame-rate comparison and switch between the Design and Logic inspectors. [Source HTML](docs/releases/0.3/index.html).
 
-**Development preview for Windows x64** · [Build from source](README.md#run-from-source)
+**Dev v0.3.0-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.0-preview) · [Build from source](README.md#run-from-source)
+
+The installer includes .NET Desktop Runtime 10.0.16. It is unsigned. This is the first public Dev release; Stable acceptance is still ahead.
+
+The Windows editor was checked after installation: inspector editing, drag and resize, undo and redo, link conflict handling, saving and reopening Audio, and Try from Design and Logic. Both reference GDL hashes matched. Physical Escape during a held mouse drag, mixed-DPI monitors, clean Windows without system .NET, GUI Designer Home A/B acceptance and panel deployment remain open.
 
 You can now build a room controller from scratch, link its screens, try it and save the project. Studio runs without a panel, GUI Designer or the external exporter, and exports one-page layouts based on Home to GDL.
 

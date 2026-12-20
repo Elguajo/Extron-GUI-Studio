@@ -15,15 +15,33 @@ public sealed record CommandInfo(string Name, string Summary, CommandEffect Effe
 public static class StudioCommands
 {
     private const string LayerField = "The layer's key, as studio_overview lists it.";
+    private const string LayersField = "The layers' keys, all on one screen.";
+    private static readonly string Kinds = string.Join(", ", ControlCatalog.All.SkipLast(1).Select(kind => kind.Key)) + " or " + ControlCatalog.All[^1].Key;
+    private const string Value = "The new value as text: words, a whole number or a colour #RRGGBB or #AARRGGBB.";
 
     public static readonly IReadOnlyList<CommandInfo> Operations =
     [
         new("addPage", "Adds a page at the end with the next free key and Object ID. Result: key.", CommandEffect.Edit,
             Schema(("name", "string", "The page name, unique among screens."))),
+        new("addPopup", "Adds a popup with the next free key and Object ID. Result: key.", CommandEffect.Edit,
+            Schema(("name", "string", "The popup name, unique among screens."))),
         new("setStartPage", "Makes a page the one the panel starts on.", CommandEffect.Edit,
             Schema(("page", "string", "A page key (not a popup)."))),
         new("setOfflinePage", "Switches the Offline Page on or off.", CommandEffect.Edit,
             Schema(("enabled", "boolean", "Whether the panel shows the Offline Page when it loses the controller."))),
+        new("setScreenProperty", "Renames a page or popup or sets a screen's background.", CommandEffect.Edit,
+            Schema(("screen", "string", "The page or popup key."), ("field", "string", "name or background."), ("value", "string", Value))),
+        new("addControl", $"Adds a {Kinds} in front of a screen's layers; Studio gives its key, Object ID and Control ID. Result: key.", CommandEffect.Edit,
+            Schema(("screen", "string", "The page or popup key."), ("kind", "string", Kinds + "."),
+                ("x", "integer", "Left edge in panel pixels."), ("y", "integer", "Top edge in panel pixels."),
+                ("width", "integer", "At least 1."), ("height", "integer", "At least 1."))),
+        new("setProperty", "Changes one field of a layer. Read the layer first: only fields it has can change; its IDs cannot.", CommandEffect.Edit,
+            Schema(("layer", "string", LayerField),
+                ("field", "string", "A path in the layer: name, text, textColor, fillColor, font.size, native.radius, min, max, states.normal.text, states.pressed.fill and alike."),
+                ("value", "string", Value))),
+        new("setRect", "Places and resizes a layer.", CommandEffect.Edit,
+            Schema(("layer", "string", LayerField), ("x", "integer", "Left edge in panel pixels."), ("y", "integer", "Top edge in panel pixels."),
+                ("width", "integer", "At least 1."), ("height", "integer", "At least 1."))),
         new("moveLayer", "Shifts a layer by dx, dy panel pixels.", CommandEffect.Edit,
             Schema(("layer", "string", LayerField), ("dx", "integer", "Pixels to the right."), ("dy", "integer", "Pixels down."))),
         new("placeLayer", "Puts a layer's top-left corner at x, y; its size stays.", CommandEffect.Edit,
@@ -38,10 +56,23 @@ public static class StudioCommands
             Schema(("layer", "string", LayerField))),
         new("deleteLayer", "Deletes a layer together with the links that start at it.", CommandEffect.Delete,
             Schema(("layer", "string", LayerField))),
-        new("addLink", "Adds an action to a button: go to a page, show or hide a popup. Result: key.", CommandEffect.Edit,
+        new("moveLayers", "Shifts several layers of one screen together by dx, dy panel pixels.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("dx", "integer", "Pixels to the right."), ("dy", "integer", "Pixels down."))),
+        new("stepLayers", "Moves several layers of one screen one step forward or backward; the group keeps its own order.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("forward", "boolean", "true: toward the front; false: toward the back."))),
+        new("moveLayersToScreen", "Moves several layers of one screen to the front of another, keeping keys, IDs and links.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("screen", "string", "The target page or popup key."))),
+        new("duplicateLayers", "Copies several layers of one screen as duplicateLayer does. Result: keys, in the order of layers.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField))),
+        new("deleteLayers", "Deletes several layers of one screen together with the links that start at them.", CommandEffect.Delete,
+            Schema(("layers", "array", LayersField))),
+        new("addLink", "Adds an action to a button: go to a page, show or hide a popup. An action that exists is not added twice. Result: key.", CommandEffect.Edit,
             Schema(("source", "string", "The button's key."), ("event", "string", "press or release."),
                 ("action", "string", "navigate (target: page), showPopup or hidePopup (target: popup)."),
                 ("target", "string", "The page or popup key."))),
+        new("editLink", "Changes when a link runs and what it does; its button and target stay.", CommandEffect.Edit,
+            Schema(("link", "string", "The link's key."), ("event", "string", "press or release."),
+                ("action", "string", "navigate for a page; showPopup or hidePopup for a popup."))),
         new("removeLink", "Removes one link by its key.", CommandEffect.Delete,
             Schema(("link", "string", "The link's key."))),
     ];
@@ -49,7 +80,8 @@ public static class StudioCommands
     public static CommandInfo? Find(string name) => Operations.FirstOrDefault(op => op.Name == name);
 
     // Runs the operations in order on a copy: all of them apply or none. "$N" in a string field means the key
-    // operation N returned, so one batch can add a page and link a button to it.
+    // operation N returned, so one batch can add a page and link a button to it. In a list of layers it stands for all
+    // the keys that operation returned.
     public static (StudioDocument Document, JsonArray Results) ApplyAll(StudioDocument document, JsonArray operations)
     {
         if (operations.Count == 0) throw new InvalidOperationException("No operations.");
@@ -86,10 +118,24 @@ public static class StudioCommands
             case "addPage":
                 var page = document.AddPage(Text(op, "name"));
                 return (page.Document, Done(page.Key));
+            case "addPopup":
+                var popup = document.AddPopup(Text(op, "name"));
+                return (popup.Document, Done(popup.Key));
             case "setStartPage":
                 return (document.WithStartPage(Text(op, "page")), Done());
             case "setOfflinePage":
                 return (document.WithOfflinePage(Flag(op, "enabled")), Done());
+            case "setScreenProperty":
+                return (document.WithProperty(Text(op, "screen"), Text(op, "field"), Text(op, "value"), screen: true), Done());
+            case "addControl":
+                var control = document.AddLayer(Text(op, "screen"), Text(op, "kind"), Frame(op));
+                return (control.Document, Done(control.Key));
+            case "setProperty":
+                // The inspector may set a Control ID by hand; an agent never does (docs/research/agents, decision 7)
+                if (Text(op, "field") is "controlId" or "objectId") throw new InvalidOperationException("Object and Control IDs are given by Studio.");
+                return (document.WithProperty(Text(op, "layer"), Text(op, "field"), Text(op, "value")), Done());
+            case "setRect":
+                return (document.WithRect(Text(op, "layer"), Frame(op)), Done());
             case "moveLayer":
                 return (document.MoveLayer(Text(op, "layer"), Number(op, "dx"), Number(op, "dy")), Done());
             case "placeLayer":
@@ -107,48 +153,27 @@ public static class StudioCommands
                 return (copy.Document, Done(copy.Key));
             case "deleteLayer":
                 return (document.DeleteLayer(Text(op, "layer")), Done());
+            case "moveLayers":
+                return (document.MoveLayers(Texts(op, "layers"), Number(op, "dx"), Number(op, "dy")), Done());
+            case "stepLayers":
+                return (document.StepLayers(Texts(op, "layers"), Flag(op, "forward")), Done());
+            case "moveLayersToScreen":
+                return (document.MoveLayersToScreen(Texts(op, "layers"), Text(op, "screen")), Done());
+            case "duplicateLayers":
+                var copies = document.DuplicateLayers(Texts(op, "layers"));
+                var result = Done();
+                result["keys"] = new JsonArray([.. copies.Keys.Select(key => (JsonNode?)key)]);
+                return (copies.Document, result);
+            case "deleteLayers":
+                return (document.DeleteLayers(Texts(op, "layers")), Done());
             case "addLink":
-                return AddLink(document, op, Done);
+                var added = document.AddLink(Text(op, "source"), Event(op), Action(op), Text(op, "target"));
+                return (added.Document, Done(added.Key));
+            case "editLink":
+                return (document.EditLink(Text(op, "link"), Event(op), Action(op)), Done());
             default: // removeLink
-            {
-                var graph = Graph(document, name);
-                string key = Text(op, "link");
-                if (graph.Links.All(link => link.Key != key)) throw new InvalidOperationException($"Unknown link '{key}'.");
-                return (document.WithLinks(graph.Links.Where(link => link.Key != key)), Done());
-            }
+                return (document.RemoveLink(Text(op, "link")), Done());
         }
-    }
-
-    // The core keeps a link whose end went missing, for repair; an agent may not create one.
-    private static (StudioDocument, JsonObject) AddLink(StudioDocument document, JsonObject op, Func<string?, JsonObject> done)
-    {
-        var graph = Graph(document, "addLink");
-        var trigger = Text(op, "event") switch
-        {
-            "press" => ControlEvent.Press,
-            "release" => ControlEvent.Release,
-            var other => throw new InvalidOperationException($"Unknown event '{other}': press or release.")
-        };
-        var action = Text(op, "action") switch
-        {
-            "navigate" => StudioAction.Navigate,
-            "showPopup" => StudioAction.ShowPopup,
-            "hidePopup" => StudioAction.HidePopup,
-            var other => throw new InvalidOperationException($"Unknown action '{other}': navigate, showPopup or hidePopup.")
-        };
-        var taken = new HashSet<string>(graph.Links.Select(link => link.Key), StringComparer.Ordinal);
-        foreach (var screen in StudioRules.Screens(document.Snapshot()))
-        {
-            taken.Add(screen["page"]!["key"]!.GetValue<string>());
-            foreach (var layer in screen["layers"]!.AsArray()) taken.Add(layer!["key"]!.GetValue<string>());
-        }
-        string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"link-{n}").First(k => !taken.Contains(k));
-        var updated = document.WithLinks([.. graph.Links, new VisualLink(key, Text(op, "source"), trigger, action, Text(op, "target"))]);
-        if (updated.Behavior!.Issues.FirstOrDefault(issue => issue.LinkKey == key) is { } broken)
-            throw new InvalidOperationException(broken.Field == "source"
-                ? $"'{broken.MissingOrInvalidKey}' is not a button."
-                : $"'{broken.MissingOrInvalidKey}' is not a {(action == StudioAction.Navigate ? "page" : "popup")}.");
-        return (updated, done(key));
     }
 
     // ---------- Reading ----------
@@ -323,27 +348,52 @@ public static class StudioCommands
             ? rect
             : throw new InvalidOperationException($"Layer '{key}' has no rect.");
 
-    private static BehaviorGraph Graph(StudioDocument document, string op) =>
-        document.Behavior ?? throw new InvalidOperationException($"{op} needs a Studio/2 document.");
+    private static PixelRect Frame(JsonObject op) => new(Number(op, "x"), Number(op, "y"), Number(op, "width"), Number(op, "height"));
+
+    private static ControlEvent Event(JsonObject op) => Text(op, "event") switch
+    {
+        "press" => ControlEvent.Press,
+        "release" => ControlEvent.Release,
+        var other => throw new InvalidOperationException($"Unknown event '{other}': press or release.")
+    };
+
+    private static StudioAction Action(JsonObject op) => Text(op, "action") switch
+    {
+        "navigate" => StudioAction.Navigate,
+        "showPopup" => StudioAction.ShowPopup,
+        "hidePopup" => StudioAction.HidePopup,
+        var other => throw new InvalidOperationException($"Unknown action '{other}': navigate, showPopup or hidePopup.")
+    };
 
     private static JsonObject Resolve(JsonObject op, JsonArray results)
     {
         var resolved = op.DeepClone().AsObject();
         foreach (var (field, value) in op)
         {
-            if (field == "op" || value is not JsonValue v || v.GetValueKind() != JsonValueKind.String) continue;
-            string text = v.GetValue<string>();
-            if (!text.StartsWith('$')) continue;
-            if (!int.TryParse(text.AsSpan(1), out int n) || n < 0 || n >= results.Count || results[n]?["key"] is not { } key)
-                throw new InvalidOperationException($"'{text}' must name an earlier operation that returned a key.");
-            resolved[field] = key.DeepClone();
+            if (field is "op" or "value") continue;  // a value is the project's own text and may start with $
+            if (Reference(value) is { } one)
+                resolved[field] = Result(one)?["key"]?.DeepClone() ?? throw Missing(one);
+            else if (value is JsonArray list && list.Any(item => Reference(item) is not null))
+                resolved[field] = new JsonArray([.. list.SelectMany(item => Reference(item) is not { } many ? [item?.DeepClone()]
+                    : Result(many)?["keys"] is JsonArray keys ? keys.Select(key => key?.DeepClone())
+                    : [Result(many)?["key"]?.DeepClone() ?? throw Missing(many)])]);
         }
         return resolved;
+
+        static string? Reference(JsonNode? value) => value is JsonValue v && v.GetValueKind() == JsonValueKind.String &&
+            v.GetValue<string>() is ['$', ..] text ? text : null;
+        JsonNode? Result(string text) => int.TryParse(text.AsSpan(1), out int n) && n >= 0 && n < results.Count ? results[n] : null;
+        static InvalidOperationException Missing(string text) => new($"'{text}' must name an earlier operation that returned a key.");
     }
 
     private static string Text(JsonObject op, string field) =>
         op[field] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>()
             : throw new InvalidOperationException($"\"{field}\" must be a string.");
+
+    private static List<string> Texts(JsonObject op, string field) =>
+        op[field] is JsonArray { Count: > 0 } list && list.All(item => item?.GetValueKind() == JsonValueKind.String)
+            ? [.. list.Select(item => item!.GetValue<string>())]
+            : throw new InvalidOperationException($"\"{field}\" must be a list of keys.");
 
     private static int Number(JsonObject op, string field) =>
         op[field] is JsonValue v && v.GetValueKind() == JsonValueKind.Number && v.TryGetValue(out int n) ? n
@@ -358,7 +408,15 @@ public static class StudioCommands
     {
         var properties = new JsonObject();
         foreach (var (name, type, description) in fields)
-            properties[name] = new JsonObject { ["type"] = type, ["description"] = description };
+        {
+            var property = new JsonObject { ["type"] = type, ["description"] = description };
+            if (type == "array")
+            {
+                property["items"] = new JsonObject { ["type"] = "string" };
+                property["minItems"] = 1;
+            }
+            properties[name] = property;
+        }
         return new JsonObject
         {
             ["type"] = "object", ["properties"] = properties,

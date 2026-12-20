@@ -30,6 +30,7 @@ public sealed class ProjectFile : IDisposable
     private static readonly TimeSpan LockWait = TimeSpan.FromSeconds(2);
     private static readonly JsonSerializerOptions Text = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private readonly string id = Guid.NewGuid().ToString("N")[..12];
+    private readonly string draftDirectory;
     private readonly FileStream owner;
     private readonly List<RecoveredDraft> recovered;
 
@@ -38,14 +39,16 @@ public sealed class ProjectFile : IDisposable
     public StudioDocument Saved { get; private set; }
     public IReadOnlyList<RecoveredDraft> Recovered => recovered.AsReadOnly();
 
-    private ProjectFile(string path, StudioDocument saved, string revision)
+    private ProjectFile(string path, StudioDocument saved, string revision, string? draftFolder = null)
     {
+        draftDirectory = draftFolder ?? System.IO.Path.GetDirectoryName(path)!;
         Path = path;
         Saved = saved;
         Revision = revision;
         // Held while the window is open; the system removes it when the process ends, even in a crash.
         owner = new FileStream(Side(id, "owner"), FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
-        recovered = FindOrphans();
+        try { recovered = FindOrphans(); }
+        catch { owner.Dispose(); throw; }
     }
 
     public static ProjectFile Create(string path, StudioDocument document)
@@ -62,6 +65,15 @@ public sealed class ProjectFile : IDisposable
         path = System.IO.Path.GetFullPath(path);
         byte[] bytes = System.IO.File.ReadAllBytes(path);
         return new ProjectFile(path, Decode(bytes), Hash(bytes));
+    }
+
+    // Installed samples can live under Program Files. Only their drafts belong in the user profile.
+    public static ProjectFile OpenSample(string path, string draftFolder)
+    {
+        path = System.IO.Path.GetFullPath(path);
+        byte[] bytes = System.IO.File.ReadAllBytes(path);
+        Directory.CreateDirectory(draftFolder);
+        return new ProjectFile(path, Decode(bytes), Hash(bytes), draftFolder);
     }
 
     public bool IsModified(StudioDocument current) => !current.SameAs(Saved);
@@ -103,13 +115,21 @@ public sealed class ProjectFile : IDisposable
         return copy;
     }
 
-    public void KeepDraft(StudioDocument current)
+    public void KeepDraft(StudioDocument current, bool stale = false)
     {
-        var draft = new JsonObject { ["base"] = Revision, ["project"] = JsonNode.Parse(current.Serialize()) };
+        // A second crash must not rebase a recovered, stale draft onto the newer file.
+        var draft = new JsonObject { ["base"] = stale ? "" : Revision, ["project"] = JsonNode.Parse(current.Serialize()) };
         Replace(Side(id, "draft"), Encoding.UTF8.GetBytes(Format(draft)), overwrite: true);
     }
 
     public void DiscardDraft() => System.IO.File.Delete(Side(id, "draft"));
+
+    public void DiscardRecovered(RecoveredDraft draft)
+    {
+        if (!recovered.Contains(draft)) return;
+        System.IO.File.Delete(draft.File);
+        recovered.Remove(draft);
+    }
 
     public void DiscardRecovered()
     {
@@ -120,23 +140,23 @@ public sealed class ProjectFile : IDisposable
     public void Dispose() => owner.Dispose();
 
     private string Side(string window, string kind) =>
-        System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Path)!, $".{System.IO.Path.GetFileName(Path)}.{window}.{kind}");
+        System.IO.Path.Combine(draftDirectory, $".{System.IO.Path.GetFileName(Path)}.{window}.{kind}");
 
     // Drafts of windows whose owner file is gone or no longer held: they ended without saving.
     private List<RecoveredDraft> FindOrphans()
     {
         string prefix = $".{System.IO.Path.GetFileName(Path)}.";
         // A killed process releases its owner file, but the file may stay (checked 18.12.2026 with Stop-Process).
-        foreach (string file in Directory.GetFiles(System.IO.Path.GetDirectoryName(Path)!, prefix + "*.owner"))
+        foreach (string file in Directory.GetFiles(draftDirectory, prefix + "*.owner"))
             if (file != Side(id, "owner") && !Alive(file)) System.IO.File.Delete(file);
         var found = new List<RecoveredDraft>();
-        foreach (string file in Directory.GetFiles(System.IO.Path.GetDirectoryName(Path)!, prefix + "*.draft"))
+        foreach (string file in Directory.GetFiles(draftDirectory, prefix + "*.draft"))
         {
             string window = System.IO.Path.GetFileName(file)[prefix.Length..^".draft".Length];
             if (window == id || Alive(Side(window, "owner"))) continue;
             try
             {
-                var draft = JsonNode.Parse(System.IO.File.ReadAllText(file))!.AsObject();
+                if (JsonNode.Parse(System.IO.File.ReadAllText(file)) is not JsonObject draft || draft["project"] is null) continue;
                 var document = StudioDocument.Read(draft["project"]!.ToJsonString());
                 found.Add(new(document, draft["base"]?.GetValue<string>() != Revision, System.IO.File.GetLastWriteTimeUtc(file)) { File = file });
             }

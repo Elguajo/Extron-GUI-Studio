@@ -1,6 +1,6 @@
 # Где Studio работает лучше GUI Designer
 
-17 декабря 2026 года · [История 04-002](../history/04-002-modern-practices.md) · [Требования GUI Designer](GUI_DESIGNER_GAPS.ru.md) · [Дорожная карта](../DEVELOPMENT_ROADMAP.ru.md)
+17 декабря 2026 года · [История 04-002](../history/04-002-modern-practices.md) · [Требования GUI Designer](GUI_DESIGNER_GAPS.ru.md) · [Дорожная карта](../DEVELOPMENT_ROADMAP.ru.md) · [Инструменты Design по Figma, Illustrator и Framer](DESIGN_TOOLS.ru.md)
 
 ## Принцип
 

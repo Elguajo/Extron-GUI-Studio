@@ -1,0 +1,56 @@
+---
+import { repo, url } from '../lib/content.mjs';
+const { community = false } = Astro.props;
+const paths = [
+  { time: '5–15 min', title: 'Try the editor', text: 'Open Home or check a translated panel. Share what worked and what you could not try.', href: repo + '/issues/3', action: 'Check a first launch' },
+  { time: '15–30 min', title: 'Help without equipment', text: 'Review the site on a phone, check display scaling, or reproduce a reported problem.', href: repo + '/labels/no%20hardware', action: 'Browse no-hardware tasks' },
+  { time: '1 hour or more', title: 'Make a code contribution', text: 'Pick one module, run a test and propose a focused patch. The guides show where to start.', href: url('guides/getting-started/'), action: 'Set up a development copy' },
+];
+const guides = [
+  ['Getting started', 'First build and report', 'getting-started'],
+  ['Project structure', 'Find files by task', 'project-structure'],
+  ['Architecture', 'Follow an edit through the app', 'architecture'],
+  ['Testing', 'Choose the relevant checks', 'testing'],
+  ['Debugging', 'Resolve common setup problems', 'debugging'],
+  ['Coding standards', 'Prepare a reviewable patch', 'coding-standards'],
+  ['Adding a canvas tool', 'Follow the gesture lifecycle', 'adding-a-tool'],
+  ['Adding a control', 'Trace native properties and export', 'adding-a-control'],
+];
+---
+<section class="entry" aria-label="Start contributing">
+  <p class="intro">One useful observation is a contribution. You can help by testing, translating, documenting or writing code. Reports in English and Russian are welcome.</p>
+  <div class="entry-actions">
+    <a class="button" href={url('community/#open-tasks')}>Find an open task</a>
+    <a class="secondary" href={url('guides/getting-started/')}>Read the first-run guide ↗</a>
+  </div>
+  <h2 id="choose-by-time">Choose by available time</h2>
+  <div class="entry-grid">
+    {paths.map(({time, title, text, href, action}) => <div class="entry-card">
+      <span class="entry-time">{time}</span><h3>{title}</h3><p>{text}</p><a href={href}>{action} ↗</a>
+    </div>)}
+  </div>
+  <p class="entry-note">Already tried one step? Comment on the issue with your build, result and any steps still untested. <a href={url('contributors/')}>See how contributions are recognized.</a></p>
+  <h2 id="developer-guides">Developer guides</h2>
+  <ul class="guide-grid">
+    {guides.map(([title, description, slug]) => <li><a href={url('guides/' + slug + '/')}><strong>{title} <span aria-hidden="true">↗</span></strong><span>{description}</span></a></li>)}
+  </ul>
+  <p><a href={community ? url('contribute/#build-and-test') : url('community/#open-tasks')}>{community ? 'Build and contribution instructions' : 'Browse live open issues'} ↗</a> · <a href={repo + '/discussions'}>Ask a question ↗</a></p>
+</section>
+<style>
+  .intro{font-size:1.2rem;max-width:62ch}
+  .entry-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+  .entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
+  .entry-card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-top:2px solid #648ee4;border-radius:.6rem;padding:1.2rem;min-width:0}
+  .entry-time{font-size:.85rem;font-weight:650;color:var(--blue)}
+  .entry-card h3{font-size:1.3rem;margin:.6rem 0}
+  .entry-card p{font-size:.94rem;flex:1}
+  .entry-card a{font-weight:650}
+  .entry-note{margin:1rem 0 0}
+  .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;list-style:none;padding:0}
+  .guide-grid li{margin:0;min-width:0}
+  .guide-grid a{display:block;padding:.85rem 1rem;border:1px solid var(--line);border-radius:.5rem;text-decoration:none;height:100%}
+  .guide-grid a:hover{background:var(--panel)}
+  .guide-grid strong{display:block;font-size:1rem}
+  .guide-grid a>span{display:block;color:var(--muted);font-size:.9rem}
+  @media(max-width:700px){.entry-grid,.guide-grid{grid-template-columns:1fr}}
+</style>

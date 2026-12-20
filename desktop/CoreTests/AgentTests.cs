@@ -58,7 +58,7 @@ internal static partial class Program
         Directory.CreateDirectory(root);
         File.Copy(sample, Path.Combine(root, "audio.studio.json"));
         using var workspace = new AgentWorkspace(root);
-        Reject(() => workspace.Overview(@"..\outside.studio.json"), "agent cannot leave the project folder");
+        Reject(() => workspace.Overview("../outside.studio.json"), "agent cannot leave the project folder");
         var read = workspace.Overview("audio.studio.json");
         string revision = read["revision"]!.GetValue<string>();
         string before = File.ReadAllText(Path.Combine(root, "audio.studio.json"));
@@ -90,12 +90,12 @@ internal static partial class Program
             "agent edit from the revision before the editor saved is a conflict");
         Reject(() => workspace.Undo("audio.studio.json"), "agent undo history starts again after an outside save");
 
-        var created = workspace.Create(@"rooms\board.studio.json", "tlp-pro-1025m", "Board room");
-        workspace.Edit(@"rooms\board.studio.json", created["revision"]!.GetValue<string>(),
+        var created = workspace.Create("rooms/board.studio.json", "tlp-pro-1025m", "Board room");
+        workspace.Edit("rooms/board.studio.json", created["revision"]!.GetValue<string>(),
             Ops("""[{"op":"addPage","name":"Audio"},{"op":"setStartPage","page":"$0"},{"op":"setOfflinePage","enabled":true}]"""), dryRun: false);
         var board = StudioDocument.Read(File.ReadAllText(Path.Combine(root, "rooms", "board.studio.json")));
         Check(board.Behavior!.StartPage == "page-2" && board.Snapshot()["offline"]!["enabled"]!.GetValue<bool>(),
             "agent creates a project, adds a page and makes it the start page");
-        Reject(() => workspace.Create(@"rooms\board.studio.json", "tlp-pro-1025m", "Again"), "agent does not overwrite a project");
+        Reject(() => workspace.Create("rooms/board.studio.json", "tlp-pro-1025m", "Again"), "agent does not overwrite a project");
     }
 }

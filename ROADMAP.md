@@ -8,7 +8,7 @@ Our first editing milestone is a room controller you can build from scratch. Dra
 
 ![Logic shows the existing Home to Audio link and a Volume popup in the Audio sample](docs/screenshots/studio-logic.png)
 
-*The sample already runs. Drawing a new arrow and changing its event are the next interaction to build.*
+*In Logic, press L and drag from a button to a screen. Inspect the event, run Try, then remove the link and undo.*
 
 ## Where help matters now
 
@@ -29,7 +29,7 @@ Versions group related work. They are provisional targets. Only [published relea
 | --- | --- | --- | --- |
 | 0.1 | 01 | Awaiting GUI Designer | Edit four native objects in Home A and B, preserve IDs and build both projects. |
 | 0.2 | 02–03 | Complete in the core | Reopen a project, undo an edit and recover a conflicting save while preserving IDs and links. |
-| **0.3** | **04–05** | **04 active · 05 planned** | Build Home with the inspector, layers and page tree. Test a link and undo its removal. |
+| **0.3** | **04–05** | **04 active · 05 planned** | Build Home with the inspector, layers and page tree. Move, resize, snap, align and distribute controls in whole panel pixels. Test a link and undo its removal. |
 | 0.4–0.5 | 06 | Planned | Use native controls, states and resources. Open and close one shared popup from two pages. |
 | 0.6 | 07 | Planned | Trace events in Try and distinguish a press from delayed or missing device feedback. |
 | 0.7 | 08 | Planned | Import an existing GDL, edit it and reopen the result in GUI Designer. |
@@ -40,9 +40,18 @@ An AI assistant is an exploration for a possible 3.0. The [MCP command server](d
 
 ## Independent GDL export
 
-The [stages 04–09 plan](docs/DEVELOPMENT_ROADMAP.ru.md#независимый-экспорт-gdl) starts with [Home on the TLP Pro 1025M](docs/history/04-015-native-home.md). We plan to connect single-page export to the editor, then cover controls, resources, pages and popups, compare previews and test edits to existing GDL files. We will retire ExporterKit from the editor once each supported profile passes editing, Verify, Save and Build, and reopening in GUI Designer. The goal is to create editable files on Windows without installing GUI Designer or supplying a donor project.
+The [stages 04–09 plan](docs/DEVELOPMENT_ROADMAP.ru.md#независимый-экспорт-gdl) starts with [Home on the TLP Pro 1025M](docs/history/04-015-native-home.md). Native export already works for supported single-page layouts without a kit. We plan to extend coverage to controls, resources, pages and popups, compare previews and test edits to existing GDL files. We will retire ExporterKit from the editor once each supported profile passes editing, Verify, Save and Build, and reopening in GUI Designer. The goal is to create editable files on Windows without installing GUI Designer or supplying a donor project.
 
 ## Community & Open Development
+
+| Stage | What a new contributor should be able to do |
+| --- | --- |
+| 04–05 | [Choose by time](CONTRIBUTING.md#first-contributions), [build a clean copy](docs/development/GETTING_STARTED.md) and report one step. Find a module and run its test independently. |
+| 06–07 | Trace a control from its native properties to rendering and Try. Submit a reference note, patch or test separately. |
+| 08–09 | Report round trips on sanitized samples and distinguish automated results from GUI Designer and panel checks. |
+| 10 | After parity, choose equipment checks with explicit access and hardware requirements. |
+
+Review open instructions when workflows change and before releases. [Acknowledge the result](CONTRIBUTORS.md), explain its impact and offer one optional follow-up. Our references are Blender for module ownership, Godot for accessible developer guides and VS Code for issue workflows. PopkaStudio and Figma inform canvas interactions.
 
 Alongside the editor milestones, [Community & Open Development](COMMUNITY.md) helps people find a [module](GOVERNANCE.md#modules), reproduce a test and share evidence. The [developer blog](docs/blog/README.md) explains the design and implementation behind the samples. The [compatibility matrix](COMPATIBILITY.md) lists which panels and GUI Designer versions have been checked.
 

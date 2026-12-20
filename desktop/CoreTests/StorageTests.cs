@@ -79,10 +79,14 @@ internal static partial class Program
         var d = ProjectFile.Open(path);
         string kept = File.ReadAllText(path);
         var local = d.Saved.MoveLayer("mute", 0, 7);
-        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-            Reject(() => d.Save(local), "write to a busy file fails with the reason");
-        Check(File.ReadAllText(path) == kept && Leftovers(dir).Count == 1 && Leftovers(dir)[0].EndsWith(".draft"),
-            "failed write leaves the old file and a draft, no temporary file");
+        // Only Windows refuses to replace a file another program holds open
+        if (OperatingSystem.IsWindows())
+        {
+            using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                Reject(() => d.Save(local), "write to a busy file fails with the reason");
+            Check(File.ReadAllText(path) == kept && Leftovers(dir).Count == 1 && Leftovers(dir)[0].EndsWith(".draft"),
+                "failed write leaves the old file and a draft, no temporary file");
+        }
         d.Save(local);
         Check(StudioDocument.Read(File.ReadAllText(path)).Serialize() == local.Serialize() && Leftovers(dir).Count == 0,
             "next save succeeds and removes the draft");
@@ -141,42 +145,6 @@ internal static partial class Program
         Check(mb < 100 && Rect(history.Current, "p1-l1")[0] == Rect(large, "p1-l1")[0] + 190,
             "200 steps of 3000 layers stay under 100 MB and undo still works");
         GC.KeepAlive(history);
-    }
-
-    static StudioDocument LargeProject(int pages, int perPage)
-    {
-        var template = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
-        var layers = JsonNode.Parse(template)!["layers"]!.AsArray();
-        var data = StudioDocument.Create("tlp-pro-1025m", "Large").Snapshot();
-        var list = data["pages"]!.AsArray();
-        list.Clear();
-        int objectId = 1, controlId = 1;
-        for (int p = 1; p <= pages; p++)
-        {
-            var screen = new JsonArray();
-            for (int l = 1; l <= perPage; l++)
-            {
-                var layer = layers[l % layers.Count]!.DeepClone().AsObject();
-                layer["key"] = $"p{p}-l{l}";
-                // Different names, texts and places, as in a real project, so compression is not flattered.
-                layer["name"] = $"{layer["name"]} {p}.{l}";
-                layer["rect"]![0] = (l * 37 + p * 11) % 1000;
-                layer["rect"]![1] = (l * 53 + p * 7) % 600;
-                if (layer["text"] is not null) layer["text"] = $"Zone {p} label {l}";
-                foreach (var state in layer["states"]?.AsObject() ?? new JsonObject())
-                    state.Value!["text"] = $"{state.Key} {p}.{l}";
-                layer["objectId"] = objectId++;
-                if (layer["controlId"] is not null) layer["controlId"] = controlId++;
-                screen.Add(layer);
-            }
-            list.Add(new JsonObject
-            {
-                ["page"] = new JsonObject { ["key"] = $"p{p}", ["name"] = $"Page {p}", ["objectId"] = objectId++ },
-                ["layers"] = screen
-            });
-        }
-        data["startPage"] = "p1";
-        return StudioDocument.Read(Envelope(data));
     }
 
     static List<string> ChangedLines(string before, string after)

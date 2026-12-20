@@ -6,7 +6,7 @@ This work runs alongside the [editor roadmap](ROADMAP.md). A designer with a lap
 
 ## Join a test
 
-Open checks that need no panel are [labelled no hardware](https://github.com/Elguajo/Extron-GUI-Studio/labels/no%20hardware). Comment on the issue before you start.
+Open checks that need no panel are [labelled no hardware](https://github.com/Elguajo/Extron-GUI-Studio/labels/no%20hardware). [Choose by available time](CONTRIBUTING.md#first-contributions). Share even one tested step directly. Coordinate before starting a patch.
 
 ### Verify temporary Hand with Space in Design and Logic
 
@@ -20,6 +20,20 @@ Take [issue #14](https://github.com/Elguajo/Extron-GUI-Studio/issues/14). Includ
 ## How work moves
 
 Use one issue for the reproducible example. Each module has a default maintainer agent (Codex or Claude Code), listed in [Governance](GOVERNANCE.md#modules). The owner starts the agent for the issue or PR. The review records the agent, reviewed commit, findings, and checks still needed. Link the PR, attach test evidence, then record user-visible changes in [Unreleased](RELEASE_NOTES.md). The owner approves changes and keeps milestone decisions in the [engineering roadmap](docs/DEVELOPMENT_ROADMAP.ru.md).
+
+## Help someone make a second contribution
+
+Thank the contributor for the specific result, explain which uncertainty it resolved, and offer one optional next check. Accept reports in English or Russian, including successes and partial results. Link the fix or documentation update back to the report. Ask before adding names to [Contributors](CONTRIBUTORS.md) or release notes.
+
+Example for a clean build report: “Thanks for checking the Windows build. Your result confirms that publishing works without the kit on this revision. If you have time, could you open Home and check whether Mute stays selected after Try? A one-line result is enough.”
+
+## Working with an agent
+
+An owner can paste this request into Codex or Claude Code with an issue URL.
+
+> Read the issue, comments and module rules. Check its instructions against public main. Reproduce one step on a bundled sample. Explain the result in plain language, list anything you could not verify, and draft a reply with one optional next step. Keep the reply private until I approve it.
+
+For a patch, ask the module agent to identify shared files and propose a test before editing. For a second review, give the other agent the commit, original acceptance example and test logs. The owner decides what to merge or publish.
 
 ## Channels and rollout
 

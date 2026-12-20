@@ -10,6 +10,19 @@ permissions:
   contents: read
 
 jobs:
+  # The core knows no window, so its checks run without Windows too (05-008).
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test the core without WPF
+        run: dotnet run --project desktop/CoreTests -c Release
   windows:
     runs-on: windows-latest
     timeout-minutes: 20
@@ -32,6 +45,9 @@ jobs:
       # The runner has no ExporterKit and no GUI Designer: export checks are skipped and reported as SKIP.
       - name: Test the editor
         run: dotnet run --project desktop/Tests -c Release
+      - name: Test the installer's check of the .NET version
+        shell: pwsh
+        run: desktop/Installer/RuntimeCheck.Tests.ps1
       - name: Publish the editor locally
         run: dotnet publish desktop/Windows -c Release -o build/Studio
       - name: Check samples and package contents

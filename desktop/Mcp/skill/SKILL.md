@@ -23,7 +23,8 @@ A Studio project describes a TouchLink panel: pages, popups, an Offline Page, la
 - `navigate` targets a page; `showPopup` and `hidePopup` target a popup. Links start only at buttons.
 - Deleting a layer also deletes the links that start at it. Ask before deleting what the user did not name.
 - Geometry for alignment: centre x = `x + width / 2`. To centre a 172 × 66 button on 1280 × 800: `placeLayer` x 554, y 367.
-- New controls and property edits arrive with editor stage 05; until then say so rather than writing project JSON by hand.
+- `addControl` adds a button, label, shape or slider. For its words and colours read it with `studio_layer`, then use `setProperty` with a path it has (`text`, `states.normal.text`, `states.pressed.fill`, `font.size`). A field it does not have is refused; do not write project JSON by hand.
+- Several layers of one screen: prefer `moveLayers`, `duplicateLayers` and `deleteLayers` to repeating the single operation. In `layers`, `"$N"` stands for every key operation N returned.
 
 ## Example
 

@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 using Extron.Studio.Core;
 using Extron.Studio.Export;
+using Extron.Studio.Windows;
 using ExtronStudio.Gdl;
 using ExtronStudio.Gdl.Diagnostics;
 using ExtronStudio.Gdl.Generation;
@@ -84,7 +85,10 @@ internal static partial class Program
         Refuse(Edited(d => d["layers"]![3]!["controlId"] = 8101), "duplicate Control ID");
         Refuse(Edited(d => d["profile"] = "tlp-pro-300m-portrait"), "other panel profile");
         Refuse(home.MoveLayer("volume", 900, 0), "control outside the page");
-        Refuse(Edited(d => d["layers"]!.AsArray().Add(d["layers"]![2]!.DeepClone())), "second button");
+        Refuse(Edited(d => d["layers"]!.AsArray().Add(d["layers"]![2]!.DeepClone())), "second button with the same key and IDs");
+        Refuse(Edited(d => d["layers"]![2]!.AsObject().Remove("controlId")), "button without Control ID");
+        Refuse(Edited(d => d["layers"] = new JsonArray()), "empty page");
+        Refuse(Edited(d => d["layers"]![0]!["kind"] = "image"), "unknown control kind");
 
         // Writing: a new file only; an existing file and a failed move leave no partial or temporary file.
         string output = Path.Combine(dir, "Home-native.gdl");
@@ -100,6 +104,107 @@ internal static partial class Program
         Check(Directory.Exists(busy) && Directory.GetFiles(dir, "*.tmp").Length == 0, "no temporary file left");
 
         SaveEvidence(home, moved, renamed);
+        RunNativeLayouts(home, Directory.CreateDirectory(Path.Combine(dir, "layouts")).FullName, Edited);
+    }
+
+    // 05-001: the Export window's own path, for one-page layouts of any number and order of controls, with no kit.
+    static void RunNativeLayouts(StudioDocument home, string dir, Func<Action<JsonObject>, StudioDocument> edited)
+    {
+        Check(ExporterKit.Find(out _) is null, "layouts are exported while no ExporterKit can be found");
+        var window = new Extron.Studio.Windows.ExportWindow(home, Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
+        window.Measure(new System.Windows.Size(760, 640));
+        Check(((System.Windows.Controls.Button)window.FindName("NativeGdl")).IsEnabled &&
+            !((System.Windows.Controls.Border)window.FindName("KitSection")).IsEnabled,
+            "Export window: independent GDL available, ExporterKit part off without the kit");
+        window.Close();
+
+        var twoMutes = home.DuplicateLayer("mute").Document;
+        var mixed = home.DuplicateLayer("volume").Document.DuplicateLayer("title").Document
+            .ReorderLayer("volume-2", "card", above: false).MoveLayer("volume-2", 0, 400)
+            .MoveLayer("title-2", 0, 500).MoveLayer("mute", 0, 400).ReorderLayer("mute", "volume-2", above: false);
+        var layouts = new (string Name, StudioDocument Document)[]
+        {
+            ("Home-two-mutes", twoMutes),
+            ("Home-reordered", home.ReorderLayer("card", "volume", above: true).ReorderLayer("title", "mute", above: true)),
+            ("Mute-only", home.DeleteLayer("card").DeleteLayer("title").DeleteLayer("volume")),
+            ("Title-only", home.DeleteLayer("card").DeleteLayer("mute").DeleteLayer("volume")),
+            ("Mixed-six", mixed),
+        };
+        foreach (var (name, document) in layouts)
+        {
+            var (ready, text) = Extron.Studio.Windows.ExportWindow.Check(document);
+            Check(ready, $"{name}: the window is ready to export ({text})");
+            string output = Path.Combine(dir, name + ".gdl");
+            string status = Extron.Studio.Windows.ExportWindow.ExportNative(document, output);
+            var expected = document.Snapshot()["layers"]!.AsArray().Select(l => l!.AsObject()).ToList();
+            var controls = Controls(File.ReadAllBytes(output));
+            Check(status.Contains(output) &&
+                controls.Select(c => c.Name).SequenceEqual(expected.Select(l => l["name"]!.GetValue<string>())) &&
+                controls.Select(c => c.ObjectId).SequenceEqual(expected.Select(l => l["objectId"]!.GetValue<int>())) &&
+                controls.Select(c => c.ControlId).SequenceEqual(expected.Select(l => l["controlId"]?.GetValue<int>() ?? 0)) &&
+                controls.Select(c => c.Z).SequenceEqual(Enumerable.Range(0, expected.Count)) &&
+                controls.Select(c => c.Rect).SequenceEqual(expected.Select(l => l["rect"]!.AsArray().Select(v => v!.GetValue<int>()).ToArray()), new RectComparer()) &&
+                controls.All(c => c.CopiesAgree),
+                $"{name}: {string.Join(", ", controls.Select(c => c.Name))} in document order with IDs, z and geometry");
+            for (int i = 0; i < expected.Count; i++)
+            {
+                if (expected[i]["states"] is JsonObject states)
+                    Check(controls[i].States.SequenceEqual(new[] { "normal", "feedback", "pressed" }.Select(r =>
+                        (states[r]!["name"]!.GetValue<string>(), states[r]!["text"]!.GetValue<string>(), states[r]!["fill"]!.GetValue<string>()))),
+                        $"{name}: {controls[i].Name} keeps its three states");
+                if (expected[i]["kind"]!.GetValue<string>() == "slider")
+                    Check(controls[i].Range == (expected[i]["min"]!.GetValue<double>(), expected[i]["max"]!.GetValue<double>()),
+                        $"{name}: {controls[i].Name} keeps its range");
+            }
+        }
+        var copy = Controls(File.ReadAllBytes(Path.Combine(dir, "Home-two-mutes.gdl")))[3];
+        Check(copy is { Name: "Mute copy", ObjectId: 105, ControlId: 8103, Z: 3 } && copy.Rect.SequenceEqual([124, 230, 172, 66]),
+            "Duplicate Mute: the copy follows Mute with new Object ID 105, Control ID 8103 and 12 px offset");
+
+        // Refusals as the user reads them, in Russian; nothing is written.
+        Loc.Instance.Language = "ru";
+        try
+        {
+            void Refused(StudioDocument document, string expected, string why)
+            {
+                var (ready, text) = Extron.Studio.Windows.ExportWindow.Check(document);
+                string output = Path.Combine(dir, $"refused-{Guid.NewGuid():N}.gdl");
+                string status = "";
+                try { status = Extron.Studio.Windows.ExportWindow.ExportNative(document, output); }
+                catch (NativeExportRefusedException refusal) { status = Extron.Studio.Windows.ExportWindow.Explain(refusal); }
+                Check(!ready && text.StartsWith("Экспорт остановлен, ничего не записано.") && text.Contains(expected) && status.Contains(expected) &&
+                    !File.Exists(output) && Directory.GetFiles(dir, "*.tmp").Length == 0, $"{why}: «{text}»");
+            }
+            Refused(edited(d => d["layers"]![2]!["font"]!["bold"] = true), "Mute: жирный шрифт пока не переносится в GDL", "bold Mute");
+            Refused(edited(d => d["layers"] = new JsonArray()), "На странице нет ни одного контрола", "empty page");
+            Refused(edited(d => d["profile"] = "tlp-pro-300m-portrait"), "только TLP Pro 1025M, а проект сделан для tlp-pro-300m-portrait", "other profile");
+            Refused(edited(d => d["layers"]![3]!["opacity"] = 0.5), "Volume: opacity не попадёт в GDL", "unknown member");
+            Refused(edited(d => d["layers"]![1]!["textAlign"] = "middle-center"),
+                "Title: выравнивание текста — middle-center, а экспорт пока умеет записать только middle-left", "label alignment");
+            Refused(edited(d => d["layers"]![0]!["kind"] = "image"), "Card: тип контрола image пока не экспортируется", "unknown kind");
+            Refused(twoMutes.MoveLayer("mute-2", 0, 600), "Mute copy: [124, 830, 172 × 66] выходит за пределы страницы", "copy moved off the page");
+            Refused(edited(d => d["layers"]![3]!["controlId"] = 8101), "Volume: Control ID 8101 уже занят", "duplicate Control ID");
+            Refused(edited(d => d["layers"]![2]!.AsObject().Remove("controlId")), "Mute: кнопке и ползунку нужен Control ID", "button without Control ID");
+            Refused(home.WithLinks([new("back", "mute", ControlEvent.Press, StudioAction.Navigate, "home")]), "иначе связи потерялись бы", "Studio/2");
+
+            string taken = Path.Combine(dir, "Home-two-mutes.gdl");
+            var bytes = File.ReadAllBytes(taken);
+            string message = "";
+            try { Extron.Studio.Windows.ExportWindow.ExportNative(home, taken); }
+            catch (NativeExportRefusedException refusal) { message = Extron.Studio.Windows.ExportWindow.Explain(refusal); }
+            Check(message.StartsWith("Файл уже существует и не изменён") && File.ReadAllBytes(taken).AsSpan().SequenceEqual(bytes),
+                "existing GDL: refused in Russian and left unchanged");
+        }
+        finally { Loc.Instance.Language = "en"; }
+
+        // EXTRON_STUDIO_NATIVE_OUT: keep the layouts for the GUI Designer check too.
+        var folder = Environment.GetEnvironmentVariable("EXTRON_STUDIO_NATIVE_OUT");
+        if (string.IsNullOrWhiteSpace(folder)) return;
+        foreach (var (name, document) in layouts)
+        {
+            var r = NativeHomeExport.ExportGdl(document, Path.Combine(folder, name + ".gdl"));
+            Console.WriteLine($"SAVED {r.Path} {r.ProjectId} {r.Sha256} {r.Controls} controls");
+        }
     }
 
     // EXTRON_STUDIO_NATIVE_OUT=<folder>: keep the three files for the GUI Designer check (never overwrites).

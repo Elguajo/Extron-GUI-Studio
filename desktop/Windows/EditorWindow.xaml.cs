@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -5,62 +7,115 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Extron.Studio.Canvas;
 using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
 using Extron.Studio.Export;
-using Microsoft.Win32;
 
 namespace Extron.Studio.Windows;
 
 // The editor: one canvas for Design and Logic, Try started from either (decision of 18.12.2026). The canvas is
 // drawn by CanvasRenderer; everything it shows comes from EditorSession, so the window holds no document state.
-// A row of the left card: a screen, the popup group (Key null) or a layer.
-public sealed record SideRow(string? Key, string Name, System.Windows.Media.Geometry Icon, int Level, bool Selected)
+// How a row of the left card looks; the panel's model holds what it says. Row tells the template when its highlight changes.
+public sealed record SideRow(PanelRow Row, System.Windows.Media.Geometry Icon)
 {
-    public double Twist { get; init; } = double.NaN;
-    public Thickness Indent => new(8 + Level * 20, 0, 4, 0);
-    public Visibility TwistVisibility => double.IsNaN(Twist) ? Visibility.Collapsed : Visibility.Visible;
-    public double TwistAngle => double.IsNaN(Twist) ? 0 : Twist;
+    public string? Key => Row.Key;
+    public string Name => Row.Name;
+    public bool Selected => Row.Selected;
+    public Thickness Indent => new(8 + Row.Level * 20, 0, 4, 0);
+    public Visibility TwistVisibility => Row.Open is null ? Visibility.Collapsed : Visibility.Visible;
+    public double TwistAngle => Row.Open == false ? -90 : 0;
 }
 
 public partial class EditorWindow : Window
 {
     private EditorSession session = null!;
+    private LayerList layerList = null!;
+    private ScreenList screenList = null!;
+    private InspectorModel inspector = null!;
     private readonly AppSettings settings = AppSettings.Current;
-    private string? path;
+    private string path = "";
     private Camera camera = new(1, 0, 0);
     private bool fitted = true;          // the view follows the window until the user zooms or pans
     private string? hover;
     private Point? panFrom;
     // The bottom bar's tool (04-006): Hand chosen, or Space held for a moment, as in Figma
     private bool handTool, spaceHand;
+    private string? createKind;
+    private bool linkTool;
     private bool Hand => (handTool || spaceHand) && !session.Trying;
     private bool updating;
+    private sealed record InspectorLayout(string Key, ObservableCollection<InspectorSectionSlot> Slots, ItemsControl View);
+    private const int InspectorCacheLimit = 8;
+    private readonly List<InspectorLayout> propertyLayouts = [];
+    private readonly List<InspectorLayout> codeLayouts = [];
+    // The gesture under way, at most one. BeginTool starts it, EndTool is the only way out.
+    private ICanvasTool? tool;
+    private MoveResizeTool? drag => tool as MoveResizeTool;
+    private MarqueeTool? marquee => tool as MarqueeTool;
+    private SelectionAction pressed;     // what a release without a movement does to the selection
+    private bool committingGeometry;
+    private const double DragThreshold = MoveResizeTool.Threshold;
 
     public EditorWindow() : this(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json")) { }
 
-    public EditorWindow(string file)
+    public EditorWindow(string? file)
     {
         InitializeComponent();
-        // One build for everyone (04-013): Export works where ExporterKit is found at run time.
-        if (ExporterKit.Find(out var exportProblem) is null)
-        {
-            ExportButton.IsEnabled = false;
-            ExportButton.Opacity = 0.45;
-            ToolTipService.SetShowOnDisabled(ExportButton, true);
-        }
+        SetupControlTools();
+        IconStyleOptions.ItemsSource = AppIcons.Options;
+        Icon = AppIcons.Find(settings.AppIcon).Image;
+        IconStyleOptions.SelectedItem = AppIcons.Find(settings.AppIcon);
+        // Export needs no ExporterKit since 05-001: Studio writes the GDL itself; the kit path stays in the
+        // export window for comparison until stage 09.
         Loc.Instance.Language = settings.Language;
-        ShowExportTip(exportProblem);
-        Loc.Instance.PropertyChanged += (_, _) => { ShowExportTip(exportProblem); if (session is not null) Refresh(); };
+        PropertyChangedEventHandler languageChanged = (_, _) =>
+        {
+            foreach (var bar in bars) LabelBar(bar);
+            if (session is not null) Refresh();
+        };
+        Loc.Instance.PropertyChanged += languageChanged;
         FitToScreen();
+        SetupBars();
         SourceInitialized += (_, _) => DarkCaption();
-        Open(file);
+        if (file is null)
+        {
+            SetSession(new EditorSession(StudioDocument.Create("tlp-pro-1025m", "Studio")));
+            ShowWelcome();
+        }
+        else LoadProject(file);
+        Closing += ConfirmClose;
+        draftTimer.Tick += (_, _) => FlushDraft();
+        Loaded += (_, _) =>
+        {
+            if (WelcomeOpen) return;
+            OfferRecovery();
+            PrepareInspectorLayouts();
+        };
         Surface.Paint += Paint;
         Surface.SizeChanged += (_, _) => { if (fitted) Fit(); };
         PreviewKeyDown += KeyPressed;
         PreviewKeyUp += KeyReleased;
         Deactivated += (_, _) => { if (spaceHand) { spaceHand = false; ShowTool(); } };
+        // Another window took the mouse mid-drag: the drag ends where it is, as one step; other gestures are dropped
+        Surface.LostMouseCapture += (_, _) => { EndTool(commit: drag is not null); panFrom = null; Surface.Invalidate(); };
+        Closed += (_, _) =>
+        {
+            Loc.Instance.PropertyChanged -= languageChanged;
+            session.Changed -= SessionChanged;
+            draftTimer.Stop();
+            project?.Dispose();
+            copiedTimer?.Stop();
+            EndTool(commit: false);
+        };
     }
 
     public EditorSession Session => session;
+
+    // The view: panel pixels to window DIPs (for tests, which set the zoom without a mouse wheel)
+    public Camera View
+    {
+        get => camera;
+        set { camera = value; fitted = false; Surface.Invalidate(); }
+    }
 
     // 1440 × 900 does not fit a laptop's work area at 125–150 %: the title bar with its buttons went above the
     // screen. The window takes at most the work area less a margin, centered in it.
@@ -87,32 +142,48 @@ public partial class EditorWindow : Window
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
-    public void Open(string file)
+    // ---------- What the window shows ----------
+
+    private void SessionChanged()
     {
-        var document = StudioDocument.Read(File.ReadAllText(file));
-        session = new EditorSession(document);
-        session.Changed += Refresh;
-        path = file;
-        hover = null;
-        settings.LastProject = Path.GetFullPath(file);
-        settings.Save();
-        Fit();
+        if (tool is { IsCurrent: false }) EndTool(commit: false);
+        TrackDocument();
+        // While Try runs, its press/slider/page changes only affect the canvas and status. The editor panels
+        // are hidden, and the regular refresh restores them when Try ends.
+        if (session.Trying && !ToolBarShown)
+        {
+            UpdateStatus();
+            Surface.Invalidate();
+            return;
+        }
         Refresh();
     }
 
-    // ---------- What the window shows ----------
-
     private void Refresh()
     {
+        // A move/resize or arrow key only changes the selected layers' geometry.
+        if (committingGeometry && session.Layer(session.Selection) is { } moved)
+        {
+            committingGeometry = false;
+            UpdateGeometryInspector(moved.Key, session.SelectionBounds!.Value);
+            if (session.Selected.Count == 1) ShowCode(Inspector.Code(moved), Inspector.Json(moved.Data));
+            Surface.Invalidate();
+            return;
+        }
         updating = true;
+        if (openField is { } field && (field.Card != inspector || !inspector.Holds(field.Edit)))
+        {
+            openField = null;
+            Surface.Focus(); // A reused input must not keep the previous selection's editing context.
+        }
         DesignMode.IsChecked = session.Mode == EditorMode.Design;
         LogicMode.IsChecked = session.Mode == EditorMode.Logic;
         TryButton.Content = Loc.T(session.Trying ? "Stop" : "Try");
         ShowLeftBody(!session.Trying);
 
-        ProjectName.Text = session.Document.Snapshot()["name"]?.GetValue<string>() ?? "";
-        AddCount.Text = "4";
-        PanelTile.Content = session.Document.Snapshot()["profile"]?.GetValue<string>() switch
+        ProjectName.Text = session.Document.Name;
+        AddCount.Text = controlTools.Length.ToString(CultureInfo.InvariantCulture);
+        PanelTile.Content = session.Document.Profile switch
         {
             "tlp-pro-1025m" => "1025M",
             "tlp-pro-300m-portrait" => "300M",
@@ -121,111 +192,203 @@ public partial class EditorWindow : Window
         PanelTile.ToolTip = Loc.Format("PanelTip", session.Size.Width, session.Size.Height);
         PanelName.Text = "TLP Pro " + PanelTile.Content;
         PanelButton.ToolTip = Loc.Format("PanelButtonTip", PanelName.Text, session.Size.Width, session.Size.Height);
-        ScreenRows.ItemsSource = ScreenTree();
-        LayersTitle.Text = session.Screen(session.ActiveScreen).Name;
-        // The front layer on top, as PopkaStudio's list
-        LayerRows.ItemsSource = session.Screen(session.ActiveScreen).Layers.Reverse()
-            .Select(l => new SideRow(l.Key, l.Name, KindIcon(l.Kind), 0, l.Key == session.Selection)).ToList();
+        ShowRows(ScreenRows, screenList.Rows(), ScreenIcon);
+        LayersTitle.Text = layerList.Title;
+        ShowRows(LayerRows, layerList.Rows(), KindIcon);
 
-        var layer = session.Layer(session.Selection);
-        var screen = session.Screen(session.ActiveScreen);
-        // In Try the card is its head alone, as PopkaStudio's .right.bare. With nothing selected it shows the screen
-        // and the project, as Figma's right panel shows the page (a departure from PopkaStudio, which shows the head alone)
-        Props.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
-        List<BehaviorRow> behavior;
-        if (layer is not null)
-        {
-            PropsIcon.Data = KindIcon(layer.Kind);
-            PropsTitle.Text = layer.Name;
-            string kind = Loc.T("Kind." + layer.Kind);
-            PropsKind.Text = $"{(kind.StartsWith("Kind.", StringComparison.Ordinal) ? layer.Kind : kind)} · {screen.Name}";
-            PropSections.ItemsSource = Inspector.Design(layer);
-            CodeSections.ItemsSource = Inspector.Code(layer);
-            ShowCode(Inspector.Json(layer.Data));
-            behavior = layer.Kind == "button" ? session.BehaviorOf(layer.Key).Select(s => new BehaviorRow(Describe(s))).ToList() : [];
-            BehaviorBlock.Visibility = layer.Kind == "button" ? Visibility.Visible : Visibility.Collapsed;
-            BehaviorTitle.Text = Loc.T("BehaviorHead");
-            BehaviorNote.Text = behavior.Count == 0
-                ? Loc.T("NoActions")
-                : session.Mode == EditorMode.Design ? Loc.T("OpensLogic") : "";
-        }
-        else
-        {
-            bool start = screen.Key == (session.StartPage ?? session.Screens[0].Key);
-            PropsIcon.Data = Glyph(screen.Kind switch
-            {
-                ScreenKind.Popup => "IconPopup",
-                ScreenKind.Offline => "IconOffline",
-                _ => start ? "IconHome" : "IconPage",
-            });
-            PropsTitle.Text = screen.Name;
-            PropsKind.Text = Loc.T("Screen." + screen.Kind) + (start ? " · " + Loc.T("StartPageNote") : "");
-            PropSections.ItemsSource = Inspector.ScreenDesign(session, screen, PanelName.Text);
-            CodeSections.ItemsSource = Inspector.ScreenCode(session, screen);
-            ShowCode(Inspector.Json(screen.Page));
-            // The links that lead here ("Громкость · Press → show Volume"): a row selects that button
-            behavior = session.LinksTo(screen.Key).Select(link => new BehaviorRow(
-                $"{session.Layer(link.Source)?.Name ?? link.Source} · {Describe(new BehaviorStep(link.Event, link.Action, screen.Name))}", link.Source)).ToList();
-            BehaviorBlock.Visibility = Visibility.Visible;
-            BehaviorTitle.Text = Loc.T("OpenedByHead");
-            BehaviorNote.Text = behavior.Count > 0 ? Loc.T("SelectsSource") : start ? Loc.T("StartOpensFirst") : Loc.T("NothingOpens");
-        }
-        PropSections.ToolTip = Loc.T("ReadOnlyTip");
-        BehaviorRows.ItemsSource = behavior;
+        ShowInspector();
+        ScreensTile.IsEnabled = ControlsTile.IsEnabled = NewScreenButton.IsEnabled = session.CanEdit;
+        PanelButton.IsEnabled = PanelTile.IsEnabled = session.CanEdit;
         bool logic = session.Mode == EditorMode.Logic;
-        PropertiesBody.Visibility = logic ? Visibility.Collapsed : Visibility.Visible;
-        CodeBody.Visibility = logic ? Visibility.Visible : Visibility.Collapsed;
-
-        string file = path is null ? "" : Path.GetFileName(path);
-        Status.Text = session.Trying
-            ? Loc.Format("TryStatus", session.Screen(session.TryPage!).Name + (session.TryPopup is { } p ? $" + {session.Screen(p).Name}" : ""))
-            : $"{file} · {session.Size.Width} × {session.Size.Height}";
+        UpdateStatus();
         ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
         // The bottom bar: hidden in Try (Status takes its place); its tools follow the mode, as Figma's in Dev Mode
         ToolBar.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
         DesignTools.Visibility = logic ? Visibility.Collapsed : Visibility.Visible;
         LogicTools.Visibility = logic ? Visibility.Visible : Visibility.Collapsed;
+        if ((logic && createKind is not null) || (!logic && linkTool)) MoveTool.IsChecked = true;
         StatusCard.Margin = new Thickness(0, 0, 0, session.Trying ? 12 : 64);
         ShowTool();
         updating = false;
+        if (drag is { Preview: { } current } held) UpdateGeometryInspector(held.Key, current.Rect);
         Surface.Invalidate();
+    }
+
+    // The right card: InspectorModel says what it holds, here it gets its icons, words and fields. In Try the card is
+    // its head alone, as PopkaStudio's .right.bare. With nothing selected it shows the screen and the project, as
+    // Figma's right panel shows the page (a departure from PopkaStudio, which shows the head alone).
+    private void ShowInspector()
+    {
+        var state = inspector.Read();
+        Props.Visibility = Show(inspector.Shown);
+        switch (state)
+        {
+            case { Subject: InspectorSubject.Layers }:
+                // How many and the frame around them. Their shared properties come with "mixed" values later.
+                PropsIcon.Data = Glyph("IconGroup");
+                PropsTitle.Text = Loc.Format("SelectedLayers", state.Count);
+                PropsKind.Text = state.Screen.Name;
+                ShowProperties(Inspector.Group(state.Bounds!.Value));
+                ShowCode([], []);
+                break;
+            case { Layer: { } layer }:
+                PropsIcon.Data = KindIcon(layer.Kind);
+                PropsTitle.Text = layer.Name;
+                string kind = Loc.T("Kind." + layer.Kind);
+                PropsKind.Text = $"{(kind.StartsWith("Kind.", StringComparison.Ordinal) ? layer.Kind : kind)} · {state.Screen.Name}";
+                ShowProperties(Inspector.Design(layer));
+                ShowCode(Inspector.Code(layer), Inspector.Json(layer.Data));
+                BehaviorTitle.Text = Loc.T("BehaviorHead");
+                break;
+            default:
+                PropsIcon.Data = ScreenIcon(state.Screen.Kind switch
+                {
+                    ScreenKind.Popup => "popup",
+                    ScreenKind.Offline => "offline",
+                    _ => state.Start ? "start" : "page",
+                });
+                PropsTitle.Text = state.Screen.Name;
+                PropsKind.Text = Loc.T("Screen." + state.Screen.Kind) + (state.Start ? " · " + Loc.T("StartPageNote") : "");
+                ShowProperties(Inspector.ScreenDesign(session, state.Screen, PanelName.Text));
+                ShowCode(Inspector.ScreenCode(session, state.Screen), Inspector.Json(state.Screen.Page));
+                BehaviorTitle.Text = Loc.T("OpenedByHead");
+                break;
+        }
+        BehaviorBlock.Visibility = Show(state.HasBehavior);
+        // "Громкость · Press → show Volume" for a link into the screen, "Press → Audio" for the button's own
+        BehaviorRows.ItemsSource = state.Behavior.Select(entry => new BehaviorRow(
+            (entry.SourceName is { } from ? $"{from} · " : "") + Describe(entry.Step), entry.Source, entry.LinkKey)).ToList();
+        BehaviorNote.Text = state.Hint == BehaviorHint.None ? "" : Loc.T(state.Hint.ToString());
+        PropsTitle.Tag = state.CanRename ? "name" : null;
+        PropertiesBody.Visibility = Show(inspector.ShowsProperties);
+        CodeBody.Visibility = Show(inspector.ShowsCode);
+
+        static Visibility Show(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void UpdateStatus()
+    {
+        Status.Text = session.Trying
+            ? Loc.Format("TryStatus", session.Screen(session.TryPage!).Name + (session.TryPopup is { } p ? $" + {session.Screen(p).Name}" : ""))
+            : $"{Path.GetFileName(path)} · {session.Size.Width} × {session.Size.Height}";
+    }
+
+    // The model gives the same list while only highlights change; its WPF item containers then stay.
+    private static void ShowRows(ItemsControl control, IReadOnlyList<PanelRow> rows, Func<string, System.Windows.Media.Geometry> icon)
+    {
+        if (ReferenceEquals(control.Tag, rows)) return;
+        control.Tag = rows;
+        control.ItemsSource = rows.Select(row => new SideRow(row, icon(row.Kind))).ToList();
     }
 
     // The right card's head line as shown ("Mute | Button · Home"), null while the card is its head alone (for tests)
     public string? InspectorLine => Props.Visibility == Visibility.Visible ? $"{PropsTitle.Text} | {PropsKind.Text}" : null;
 
     // What the two tabs hold for the selection (for tests)
-    public IReadOnlyList<InspectorSection> InspectorSections => PropSections.ItemsSource as IReadOnlyList<InspectorSection> ?? [];
-    public IReadOnlyList<InspectorSection> CodeValues => CodeSections.ItemsSource as IReadOnlyList<InspectorSection> ?? [];
+    public IReadOnlyList<InspectorSection> InspectorSections { get; private set; } = [];
+    public IReadOnlyList<InspectorSection> CodeValues { get; private set; } = [];
     public string InspectorCode { get; private set; } = "";
     public IReadOnlyList<BehaviorRow> BehaviorLines => BehaviorRows.ItemsSource as IReadOnlyList<BehaviorRow> ?? [];
 
     // Logic shows the code (Dev Mode), Design the properties
     public bool CodeShown => Props.Visibility == Visibility.Visible && CodeBody.Visibility == Visibility.Visible;
 
-    // Dev Mode's code block: keys, strings, numbers and literals each in their colour
-    private static readonly Dictionary<CodeKind, System.Windows.Media.Brush> CodeBrushes = new()
+    private static void ShowSections(ObservableCollection<InspectorSectionSlot> slots, IReadOnlyList<InspectorSection> sections)
     {
-        [CodeKind.Plain] = Frozen("#9C9DA4"),
-        [CodeKind.Key] = Frozen("#8FB6FF"),
-        [CodeKind.Text] = Frozen("#E9B98A"),
-        [CodeKind.Number] = Frozen("#A8D8A0"),
-        [CodeKind.Literal] = Frozen("#D3A6F2"),
-    };
-
-    private static System.Windows.Media.Brush Frozen(string hex)
-    {
-        var brush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
-        brush.Freeze();
-        return brush;
+        for (int i = 0; i < sections.Count; i++)
+        {
+            if (i == slots.Count) slots.Add(new());
+            slots[i].Update(sections[i]);
+        }
+        while (slots.Count > sections.Count) slots.RemoveAt(slots.Count - 1);
     }
 
-    private void ShowCode(IReadOnlyList<(string Text, CodeKind Kind)> tokens)
+    private void ShowProperties(IReadOnlyList<InspectorSection> sections)
     {
+        InspectorSections = sections;
+        if (inspector.Shown && inspector.ShowsProperties)
+            ShowLayout(PropSections, propertyLayouts, sections, "PropertySection");
+    }
+
+    private static string LayoutKey(IReadOnlyList<InspectorSection> sections) =>
+        string.Join("|", sections.Select(section => string.Join(",", section.Rows.Select(row => row switch
+        {
+            FieldPair field => $"field:{field.Wide}:{field.RightKey is not null}",
+            ColorRow color => $"color:{color.Label is not null}:{color.Second is not null}",
+            _ => row.GetType().Name,
+        }))));
+
+    private static InspectorLayout CreateLayout(StackPanel host, string key, string template)
+    {
+        var slots = new ObservableCollection<InspectorSectionSlot>();
+        var view = new ItemsControl
+        {
+            ItemsSource = slots,
+            ItemTemplate = (DataTemplate)host.FindResource(template),
+            Focusable = false,
+            Visibility = Visibility.Collapsed,
+        };
+        host.Children.Add(view);
+        return new(key, slots, view);
+    }
+
+    private static void ShowLayout(StackPanel host, List<InspectorLayout> layouts, IReadOnlyList<InspectorSection> sections, string template)
+    {
+        // Different layer kinds need different rows. Keep a few recently used arrangements of controls alive,
+        // and bind their fields to the new selection instead of rebuilding the WPF templates on every switch.
+        string key = LayoutKey(sections);
+        var previous = layouts.FirstOrDefault(item => item.View.Visibility == Visibility.Visible);
+        var layout = layouts.FirstOrDefault(item => item.Key == key);
+        if (layout is null) layout = CreateLayout(host, key, template);
+        else layouts.Remove(layout);
+        layouts.Add(layout);
+        ShowSections(layout.Slots, sections);
+        if (previous != layout)
+        {
+            if (previous is not null) previous.View.Visibility = Visibility.Collapsed;
+            layout.View.Visibility = Visibility.Visible;
+        }
+        if (layouts.Count > InspectorCacheLimit)
+        {
+            host.Children.Remove(layouts[0].View);
+            layouts.RemoveAt(0);
+        }
+    }
+
+    // Realize one arrangement of fields for each control kind when a project opens. The first selection
+    // of a common kind then reuses the same WPF templates as later selections.
+    private void PrepareInspectorLayouts()
+    {
+        double width = PropSections.ActualWidth;
+        if (width <= 0) return;
+        foreach (var layer in session.Screen(session.ActiveScreen).Layers.DistinctBy(item => item.Kind))
+        {
+            PrepareLayout(PropSections, propertyLayouts, Inspector.Design(layer), "PropertySection", width);
+            PrepareLayout(CodeSections, codeLayouts, Inspector.Code(layer), "CodeSection", width);
+        }
+    }
+
+    private static void PrepareLayout(StackPanel host, List<InspectorLayout> layouts, IReadOnlyList<InspectorSection> sections,
+        string template, double width)
+    {
+        string key = LayoutKey(sections);
+        if (layouts.Count >= InspectorCacheLimit || layouts.Any(item => item.Key == key)) return;
+        var layout = CreateLayout(host, key, template);
+        ShowSections(layout.Slots, sections);
+        layout.View.Visibility = Visibility.Hidden;
+        layout.View.Measure(new Size(width, double.PositiveInfinity));
+        layout.View.Arrange(new Rect(new Point(), layout.View.DesiredSize));
+        layout.View.Visibility = Visibility.Collapsed;
+        layouts.Add(layout);
+    }
+
+    private void ShowCode(IReadOnlyList<InspectorSection> sections, IReadOnlyList<(string Text, CodeKind Kind)> tokens)
+    {
+        CodeValues = sections;
         InspectorCode = Inspector.Text(tokens);
-        CodeText.Inlines.Clear();
-        foreach (var (text, kind) in tokens)
-            CodeText.Inlines.Add(new System.Windows.Documents.Run(text) { Foreground = CodeBrushes[kind] });
+        if (!inspector.Shown || !inspector.ShowsCode) return;
+        ShowLayout(CodeSections, codeLayouts, sections, "CodeSection");
+        CodeText.Show(InspectorCode, tokens);
     }
 
     private void CopyValueClick(object sender, RoutedEventArgs e)
@@ -257,8 +420,11 @@ public partial class EditorWindow : Window
         Refresh();
     }
 
-    private void Paint(SkiaSharp.SKCanvas canvas) =>
-        CanvasRenderer.Draw(canvas, session, camera, settings.HoverOutline ? hover : null, settings.DottedGrid);
+    private void Paint(SkiaSharp.SKCanvas canvas)
+    {
+        CanvasRenderer.Draw(canvas, session, camera, settings.HoverOutline ? hover : null, settings.DottedGrid, drag?.Preview, marquee);
+        tool?.DrawOver(canvas, camera);
+    }
 
     // ---------- Settings ----------
 
@@ -283,13 +449,13 @@ public partial class EditorWindow : Window
         SettingsLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         Workspace.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
         Workspace.IsHitTestVisible = !show;
-        if (!show) { SettingsButton.Focus(); return; }
+        if (!show) { (WelcomeOpen ? WelcomeSettings : SettingsButton).Focus(); return; }
         var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
         var grow = new System.Windows.Media.Animation.DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(250)) { EasingFunction = ease };
         SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, grow);
         SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, grow);
         SettingsLayer.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
-        (GeneralTab.IsChecked == true ? GeneralTab : CanvasTab).Focus();
+        (GeneralTab.IsChecked == true ? GeneralTab : CanvasTab.IsChecked == true ? CanvasTab : AppIconTab).Focus();
     }
 
     private void SettingsCloseClick(object sender, RoutedEventArgs e) => ShowSettings(false);
@@ -297,9 +463,18 @@ public partial class EditorWindow : Window
 
     private void SettingsTabChecked(object sender, RoutedEventArgs e)
     {
-        if (GeneralPane is null) return;  // (while the window is being built)
+        if (AppIconPane is null) return;  // (while the window is being built)
         GeneralPane.Visibility = sender == GeneralTab ? Visibility.Visible : Visibility.Collapsed;
         CanvasPane.Visibility = sender == CanvasTab ? Visibility.Visible : Visibility.Collapsed;
+        AppIconPane.Visibility = sender == AppIconTab ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void IconStyleChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is not ListBox { SelectedItem: AppIcon selected } || settings.AppIcon == selected.Name) return;
+        Icon = selected.Image;
+        settings.AppIcon = selected.Name;
+        settings.Save();
     }
 
     private void LanguageChecked(object sender, RoutedEventArgs e)
@@ -322,7 +497,7 @@ public partial class EditorWindow : Window
     // The floating panels cover the field: the fit keeps the screen clear of them.
     private Insets Covered() => session.Trying
         ? new Insets(0, 62, 0, 52)
-        : new Insets(280, 62, 300, 104);
+        : new Insets(Folded(LeftPanel) ? 60 : 280, 62, Folded(RightPanel) ? 60 : 300, 104);
 
     private void Fit()
     {
@@ -345,10 +520,28 @@ public partial class EditorWindow : Window
 
     // ---------- Modes and Try ----------
 
+    private (Camera View, bool Fitted)? beforeTry;
+
     private void SetMode(EditorMode mode)
     {
+        if (session.Trying) ToggleTry();
         session.SetMode(mode);
-        Fit();
+    }
+
+    private void FocusScreen()
+    {
+        if (session.Trying || Surface.ActualWidth <= 0) return;
+        var page = SceneLayout.Place(session).First(p => p.Screen.Key == session.ActiveScreen);
+        var inset = Covered();
+        double cx = (Surface.ActualWidth + inset.Left - inset.Right) / 2;
+        double cy = (Surface.ActualHeight + inset.Top - inset.Bottom) / 2;
+        double scale = Math.Min(Math.Max(1, Surface.ActualWidth - inset.Left - inset.Right - 48) / session.Size.Width,
+            Math.Max(1, Surface.ActualHeight - inset.Top - inset.Bottom - 96) / session.Size.Height);
+        camera = new Camera(scale, cx - (page.X + session.Size.Width / 2.0) * scale,
+            cy - (page.Y + session.Size.Height / 2.0) * scale);
+        ZoomValue.Content = $"{Math.Round(scale * 100)}%";
+        fitted = false;
+        Surface.Invalidate();
     }
 
     private void ToggleTry()
@@ -356,11 +549,19 @@ public partial class EditorWindow : Window
         if (session.Trying)
         {
             session.StopTry();
-            Fit();
+            if (beforeTry is { } previous)
+            {
+                (camera, fitted) = previous;
+                beforeTry = null;
+                ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
+                Surface.Invalidate();
+            }
+            else Fit();
             return;
         }
         try
         {
+            beforeTry = (camera, fitted);
             session.StartTry();
             Fit();
         }
@@ -381,16 +582,43 @@ public partial class EditorWindow : Window
     // A button's own row opens Logic; a row of "Opened by" selects the button that opens this screen
     private void BehaviorClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is BehaviorRow { Source: { } source }) session.Select(source);
+        if ((sender as FrameworkElement)?.DataContext is BehaviorRow { Source: { } source }) { session.Select(source); FocusScreen(); }
         else if (session.Mode == EditorMode.Design) SetMode(EditorMode.Logic);
+        else if (sender is FrameworkElement element && element.DataContext is BehaviorRow { LinkKey: { } key } &&
+                 session.Document.Behavior?.Links.FirstOrDefault(l => l.Key == key) is { } link)
+        {
+            var menu = Menu(element);
+            Item(menu, "Press", () => session.EditLink(key, ControlEvent.Press));
+            Item(menu, "Release", () => session.EditLink(key, ControlEvent.Release));
+            foreach (var action in inspector.ActionsFor(key))
+                Item(menu, Loc.T(action.ToString()), () => session.EditLink(key, link.Event, action));
+            Item(menu, Loc.T("DeleteAction"), () => session.EditLink(key, null));
+            menu.IsOpen = true;
+        }
     }
 
     private void KeyPressed(object sender, KeyEventArgs e)
     {
+        if (drag is { } current && (e.Key == Key.System ? e.SystemKey : e.Key) is Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt)
+        {
+            DragTo(new Point(current.LastX, current.LastY), Keyboard.Modifiers);
+            e.Handled = true;
+            return;
+        }
+        if (!WelcomeOpen && !SettingsOpen && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Alt) &&
+            (e.Key == Key.System ? e.SystemKey : e.Key) == Key.D0)
+        {
+            ResetBars();
+            e.Handled = true;
+            return;
+        }
         // Settings: Ctrl+, opens and closes it; while open, Esc closes it and the editor's keys wait (the selection stays)
         if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.OemComma) { if (SettingsOpen) ShowSettings(false); else SettingsClick(this, e); e.Handled = true; return; }
         if (SettingsOpen) { if (e.Key == Key.Escape) { ShowSettings(false); e.Handled = true; } return; }
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.O) { OpenClick(this, e); e.Handled = true; return; }
+        if (FileKey(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
+        if (WelcomeOpen) return;
+        if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return;
+        if (EditKey(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
         if (Keyboard.Modifiers != ModifierKeys.None) return;
         if (ToolKey(e.Key, down: true, e.IsRepeat)) { e.Handled = true; return; }
         switch (e.Key)
@@ -407,7 +635,41 @@ public partial class EditorWindow : Window
 
     private void KeyReleased(object sender, KeyEventArgs e)
     {
-        if (!SettingsOpen && ToolKey(e.Key, down: false)) e.Handled = true;
+        if (drag is { } current) DragTo(new Point(current.LastX, current.LastY), Keyboard.Modifiers);
+        if (!SettingsOpen && !WelcomeOpen && ToolKey(e.Key, down: false)) e.Handled = true;
+    }
+
+    // Undo and redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), the arrows (1 px, Shift 10 px, as PopkaStudio main.js) and Esc
+    // during a drag. Not in a text field; nothing while a gesture is under way but Esc. Public for the tests.
+    public bool EditKey(Key key, ModifierKeys modifiers)
+    {
+        if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return false;
+        if (tool is not null) { if (key == Key.Escape) FinishTool(commit: false); return true; }
+        bool ctrl = modifiers == ModifierKeys.Control, ctrlShift = modifiers == (ModifierKeys.Control | ModifierKeys.Shift);
+        if (ctrl && key == Key.Z) { session.Undo(); return true; }
+        if ((ctrl && key == Key.Y) || (ctrlShift && key == Key.Z)) { session.Redo(); return true; }
+        if (session.CanEdit && ctrl && key == Key.A) { session.SelectAll(); return true; }
+        if (session.CanEdit && session.Selection is not null)
+        {
+            if (ctrl && key == Key.D) { session.DuplicateSelection(); return true; }
+            if (modifiers == ModifierKeys.None && key == Key.Delete) { session.DeleteSelection(); return true; }
+        }
+        if (modifiers is not (ModifierKeys.None or ModifierKeys.Shift) || !session.CanEdit || session.Selection is null) return false;
+        int step = modifiers == ModifierKeys.Shift ? 10 : 1;
+        (int dx, int dy) = key switch
+        {
+            Key.Left => (-step, 0), Key.Right => (step, 0), Key.Up => (0, -step), Key.Down => (0, step), _ => (0, 0)
+        };
+        if (dx == 0 && dy == 0) return false;
+        CommitGeometry(() => session.Nudge(dx, dy));
+        return true;
+    }
+
+    private void CommitGeometry(Action change)
+    {
+        committingGeometry = true;
+        try { change(); }
+        finally { committingGeometry = false; }
     }
 
     // ---------- The bottom bar's tools ----------
@@ -421,30 +683,38 @@ public partial class EditorWindow : Window
         {
             case Key.V when down: MoveTool.IsChecked = true; return true;
             case Key.H when down: HandTool.IsChecked = true; return true;
+            case Key.L when down && session.Mode == EditorMode.Logic: LinkTool.IsChecked = true; return true;
+            case Key.Escape when down && (createKind is not null || linkTool):
+                MoveTool.IsChecked = true; return true;
             case Key.Space:
                 if (repeat) return true;
                 spaceHand = down;
                 ShowTool();
                 return true;
-            default: return false;
+            default:
+                if (!down || !session.CanEdit || controlTools.FirstOrDefault(item => item.Key == key) is not { } control) return false;
+                control.Tool.IsChecked = true;
+                return true;
         }
     }
 
     private void ToolChecked(object sender, RoutedEventArgs e)
     {
         handTool = sender == HandTool;
+        createKind = controlTools.FirstOrDefault(item => item.Tool == sender)?.Kind;
+        linkTool = sender == LinkTool;
         ShowTool();
     }
 
     // Hand: the view moves under the mouse and nothing is outlined. WPF has no open hand; SizeAll says "moves".
     private void ShowTool()
     {
-        Surface.Cursor = Hand ? Cursors.SizeAll : null;
-        if (Hand && hover is not null) { hover = null; Surface.Invalidate(); }
+        Surface.Cursor = Hand ? Cursors.SizeAll : (createKind is not null || linkTool) && !session.Trying ? Cursors.Cross : null;
+        if ((Hand || createKind is not null || linkTool) && hover is not null) { hover = null; Surface.Invalidate(); }
     }
 
     // What the bar shows (for tests)
-    public string ActiveTool => Hand ? "Hand" : "Move";
+    public string ActiveTool => session.Trying ? "Move" : Hand ? "Hand" : createKind ?? (linkTool ? "Link" : "Move");
     public bool ToolBarShown => ToolBar.Visibility == Visibility.Visible;
     public string ModeTools => DesignTools.Visibility == Visibility.Visible ? "Design" : LogicTools.Visibility == Visibility.Visible ? "Logic" : "";
 
@@ -457,27 +727,52 @@ public partial class EditorWindow : Window
         if (e.ChangedButton == MouseButton.Middle) { StartPan(at); return; }
         if (e.ChangedButton != MouseButton.Left) return;
         if (Hand) { StartPan(at); return; }
-        var hit = SceneLayout.Hit(session, camera, at.X, at.Y);
         if (session.Trying)
         {
-            if (hit is { } h) { session.TryPress(h.X, h.Y); Surface.CaptureMouse(); }
+            if (SceneLayout.Hit(session, camera, at.X, at.Y) is { } h)
+            {
+                session.TryPress(h.X, h.Y);
+                Surface.CaptureMouse();
+            }
             return;
         }
-        if (hit is not { } spot)
+        Press(at, Keyboard.Modifiers, e.ClickCount == 2);
+    }
+
+    // The left button went down with the tool the bar shows. Public with DragTo and Release for the tests, which have
+    // no mouse: the handlers call the same three.
+    public void Press(Point at, ModifierKeys modifiers, bool twice = false)
+    {
+        if (session.CanEdit && createKind is { } kind)
         {
-            if (session.Mode == EditorMode.Logic) StartPan(at); else session.Select(null);
+            BeginTool(CreateControlTool.Begin(session, camera, kind, at.X, at.Y));
             return;
         }
-        // A double click on a screen in Logic opens it in Design (PopkaStudio: Map → Edit)
-        if (e.ClickCount == 2 && session.Mode == EditorMode.Logic)
+        if (linkTool)
         {
-            if (session.Selection is null || session.OwnerOf(session.Selection)?.Key != spot.Screen.Key) session.ShowScreen(spot.Screen.Key);
-            SetMode(EditorMode.Design);
+            BeginTool(DrawLinkTool.Begin(session, camera, at.X, at.Y));
             return;
         }
-        var key = EditorSession.HitTest(spot.Screen, spot.X, spot.Y);
-        if (key is not null) session.Select(key);
-        else session.ShowScreen(spot.Screen.Key);
+        // The selected layer's corners and sides resize it, even where they stand outside the screen
+        if (SceneLayout.GripAt(session, camera, at.X, at.Y) is var grip && grip != Grip.None)
+        {
+            StartDrag(session.Selection!, grip, at);
+            return;
+        }
+        bool shift = modifiers.HasFlag(ModifierKeys.Shift);
+        var action = SelectionTool.Press(session, camera, at.X, at.Y, twice, shift);
+        switch (action)
+        {
+            case SelectionAction.Move or SelectionAction.MoveOrToggle or SelectionAction.MoveOrSelect:
+                StartDrag(session.Selection!, Grip.None, at);
+                pressed = action;
+                break;
+            case SelectionAction.Marquee:
+                BeginTool(new MarqueeTool(session, camera, at.X, at.Y, shift));
+                break;
+            case SelectionAction.Pan: StartPan(at); break;
+            case SelectionAction.FocusScreen: FocusScreen(); break;
+        }
     }
 
     private void SurfaceMove(object sender, MouseEventArgs e)
@@ -500,7 +795,9 @@ public partial class EditorWindow : Window
             }
             return;
         }
-        if (Hand) return;
+        if (tool is not null) { DragTo(at, Keyboard.Modifiers); return; }
+        if (Hand || createKind is not null || linkTool) return;
+        Surface.Cursor = GripCursor(SceneLayout.GripAt(session, camera, at.X, at.Y));
         var hit = SceneLayout.Hit(session, camera, at.X, at.Y);
         var over = hit is { } h ? EditorSession.HitTest(h.Screen, h.X, h.Y) : null;
         if (over != hover)
@@ -513,6 +810,15 @@ public partial class EditorWindow : Window
     private void SurfaceUp(object sender, MouseButtonEventArgs e)
     {
         if (panFrom is not null) { panFrom = null; Surface.ReleaseMouseCapture(); return; }
+        if (tool is not null)
+        {
+            if (e.ChangedButton == MouseButton.Left)
+            {
+                DragTo(e.GetPosition(Surface), Keyboard.Modifiers);
+                Release();
+            }
+            return;
+        }
         if (session.Trying && session.Pressed is not null) session.TryRelease();
         Surface.ReleaseMouseCapture();
     }
@@ -523,6 +829,115 @@ public partial class EditorWindow : Window
         hover = null;
         Surface.Invalidate();
     }
+
+    public PixelRect PlacementRect(string kind, Point from, Point to, bool click) =>
+        CreateControlTool.RectFor(session.Size, kind, from.X, from.Y, to.X, to.Y, click);
+
+    // ---------- The gesture under way ----------
+
+    private void BeginTool(ICanvasTool? next)
+    {
+        if (next is null) return;
+        EndTool(commit: false);
+        tool = next;
+        Surface.CaptureMouse();
+        Surface.Invalidate();
+    }
+
+    // The only way out of a gesture: a release, Esc, a lost mouse, Try, another mode or document.
+    private void EndTool(bool commit)
+    {
+        if (tool is not { } ended) return;
+        tool = null;  // first: what it commits refreshes the window
+        try
+        {
+            if (ended is MoveResizeTool move) EndMove(move, commit);
+            else if (commit) ended.Commit();
+        }
+        finally
+        {
+            ended.Dispose();
+            Surface.ReleaseMouseCapture();
+            Surface.Invalidate();
+        }
+    }
+
+    // A control or a link is drawn once, then the Move tool is back, as in Figma.
+    private void FinishTool(bool commit)
+    {
+        bool once = tool is CreateControlTool or DrawLinkTool;
+        EndTool(commit);
+        if (once) MoveTool.IsChecked = true;
+    }
+
+    public void StartDrag(string key, Grip grip, Point at)
+    {
+        if (!session.CanEdit) return;
+        EndTool(commit: false);
+        pressed = SelectionAction.None;
+        BeginTool(new MoveResizeTool(session, key, grip, at.X, at.Y));
+    }
+
+    public void DragTo(Point at, ModifierKeys modifiers)
+    {
+        if (tool?.Update(camera, at.X, at.Y, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)) != true) return;
+        if (drag is { Preview: { } preview } move) UpdateGeometryInspector(move.Key, preview.Rect);
+        Surface.Invalidate();
+    }
+
+    private void UpdateGeometryInspector(string key, PixelRect rect)
+    {
+        if (session.Selection != key || InspectorSections.Count < 2) return;
+        if (InspectorSections[0].Rows[0] is FieldPair position && InspectorSections[1].Rows[0] is FieldPair size)
+        {
+            position.UpdateValues(rect.X.ToString(CultureInfo.InvariantCulture), rect.Y.ToString(CultureInfo.InvariantCulture));
+            size.UpdateValues(rect.Width.ToString(CultureInfo.InvariantCulture), rect.Height.ToString(CultureInfo.InvariantCulture));
+        }
+    }
+
+    public void EndDrag() => EndTool(commit: true);
+
+    // The button went up: a press that never became a drag was a click, and now it settles the selection.
+    public void Release()
+    {
+        if (drag is not { } move) { FinishTool(commit: true); return; }
+        bool click = move.Preview is null;
+        var action = pressed;
+        EndTool(commit: true);
+        if (!click) return;
+        if (action == SelectionAction.MoveOrToggle) session.ToggleSelection(move.Key);
+        else if (action == SelectionAction.MoveOrSelect) session.Select(move.Key);
+    }
+
+    private void EndMove(MoveResizeTool move, bool commit)
+    {
+        if (!commit || move.Preview is { InGap: true })
+            UpdateGeometryInspector(move.Key, move.Start);
+        else if (move.ChangesPage)
+        {
+            try { move.Commit(); }
+            catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
+            {
+                UpdateGeometryInspector(move.Key, move.Start);
+                Warn(ex.Message);
+            }
+        }
+        else CommitGeometry(move.Commit);
+    }
+
+    public SnapGuides Guides => drag?.Preview?.Guides ?? default;
+    public bool Gesture => tool is not null;
+    public bool Dragging => drag is not null;
+    public bool Marqueeing => marquee is not null;
+
+    private static Cursor? GripCursor(Grip grip) => grip switch
+    {
+        Grip.Left | Grip.Top or Grip.Right | Grip.Bottom => Cursors.SizeNWSE,
+        Grip.Right | Grip.Top or Grip.Left | Grip.Bottom => Cursors.SizeNESW,
+        Grip.Left or Grip.Right => Cursors.SizeWE,
+        Grip.Top or Grip.Bottom => Cursors.SizeNS,
+        _ => null
+    };
 
     private void SurfaceWheel(object sender, MouseWheelEventArgs e) => ZoomAt(Math.Exp(e.Delta / 120.0 * 0.15), e.GetPosition(Surface));
 
@@ -546,38 +961,21 @@ public partial class EditorWindow : Window
 
     // ---------- The left card ----------
 
-    private bool popupsOpen = true;
     private GridLength[]? bodyRows;
 
-    // Screens as PopkaStudio's tree: the pages (the start page with a house), the popups in a group behind a twist,
-    // the Offline Page when it is on.
-    private List<SideRow> ScreenTree()
+    private System.Windows.Media.Geometry ScreenIcon(string kind) => Glyph(kind switch
     {
-        string start = session.Document.Behavior?.StartPage ?? session.Screens[0].Key;
-        var rows = session.Screens.Where(s => s.Kind == ScreenKind.Page)
-            .Select(s => new SideRow(s.Key, s.Name, Glyph(s.Key == start ? "IconHome" : "IconPage"), 0, s.Key == session.ActiveScreen)).ToList();
-        var popups = session.Screens.Where(s => s.Kind == ScreenKind.Popup).ToList();
-        if (popups.Count > 0)
-        {
-            rows.Add(new SideRow(null, "Popup", Glyph("IconGroup"), 0, false) { Twist = popupsOpen ? 0 : -90 });
-            if (popupsOpen)
-                rows.AddRange(popups.Select(s => new SideRow(s.Key, s.Name, Glyph("IconPopup"), 1, s.Key == session.ActiveScreen)));
-        }
-        rows.AddRange(session.Screens.Where(s => s.Kind == ScreenKind.Offline)
-            .Select(s => new SideRow(s.Key, s.Name, Glyph("IconOffline"), 0, s.Key == session.ActiveScreen)));
-        return rows;
-    }
+        "start" => "IconHome",
+        "popups" => "IconGroup",
+        "popup" => "IconPopup",
+        "offline" => "IconOffline",
+        _ => "IconPage"
+    });
 
     private System.Windows.Media.Geometry Glyph(string key) => (System.Windows.Media.Geometry)FindResource(key);
 
-    private System.Windows.Media.Geometry KindIcon(string kind) => Glyph(kind switch
-    {
-        "button" => "IconButton",
-        "label" => "IconLabel",
-        "shape" => "IconShape",
-        "slider" => "IconSlider",
-        _ => "IconUnknown"
-    });
+    private System.Windows.Media.Geometry KindIcon(string kind) =>
+        Glyph(controlTools.FirstOrDefault(item => item.Kind == kind)?.Icon ?? "IconUnknown");
 
     // Try: the card keeps only its head (studio.css body[data-mode="try"] .card > :not(.card-head)).
     private void ShowLeftBody(bool show)
@@ -595,7 +993,7 @@ public partial class EditorWindow : Window
         }
         foreach (UIElement part in new UIElement[] { Folders, ScreensPanel, Split, LayersPanel })
             part.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        LeftPanel.VerticalAlignment = show ? VerticalAlignment.Stretch : VerticalAlignment.Top;
+        LeftPanel.VerticalAlignment = show && !Folded(LeftPanel) ? VerticalAlignment.Stretch : VerticalAlignment.Top;
     }
 
     private void ScreenRowClick(object sender, RoutedEventArgs e)
@@ -603,40 +1001,25 @@ public partial class EditorWindow : Window
         if ((sender as FrameworkElement)?.DataContext is not SideRow row) return;
         if (row.Key is null)
         {
-            popupsOpen = !popupsOpen;
+            screenList.TogglePopups();
             Refresh();
             return;
         }
         session.ShowScreen(row.Key);
-        if (session.Mode == EditorMode.Design) Fit();
+        FocusScreen();
     }
 
     private void LayerRowClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is SideRow { Key: { } key }) session.Select(key);
+        if ((sender as FrameworkElement)?.DataContext is SideRow { Key: { } key }) PickLayer(key, Keyboard.Modifiers);
     }
+
+    public void PickLayer(string key, ModifierKeys modifiers) =>
+        layerList.Pick(key, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Control));
 
     // ---------- Files ----------
 
-    private void OpenClick(object sender, RoutedEventArgs e)
-    {
-        var dialog = new OpenFileDialog { Filter = Loc.T("Filter"), InitialDirectory = Path.GetDirectoryName(path) };
-        if (dialog.ShowDialog(this) != true) return;
-        try { Open(dialog.FileName); }
-        catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or System.Text.Json.JsonException or IOException)
-        {
-            MessageBox.Show(this, ex.Message, Loc.T("Open").TrimEnd('…'), MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
-    }
-
-    // Without the kit the disabled button says what is missing; with it, what Export does.
-    private void ShowExportTip(string problem) =>
-        ExportButton.ToolTip = problem.Length == 0 ? Loc.T("ExportTip") : Loc.T("ExportKitMissing") + "\n" + problem;
-
-    private void ExportClick(object sender, RoutedEventArgs e)
-    {
-        var window = new ExportWindow { Owner = this };
-        if (path is not null) window.SourcePath.Text = path;
-        window.ShowDialog();
-    }
+    // The session's document, not the file: once the editor gets edit commands, their result is what is exported.
+    private void ExportClick(object sender, RoutedEventArgs e) =>
+        new ExportWindow(session.Document, path) { Owner = this, Icon = Icon }.ShowDialog();
 }

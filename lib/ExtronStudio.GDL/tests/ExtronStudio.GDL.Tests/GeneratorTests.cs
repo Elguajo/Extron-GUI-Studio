@@ -90,12 +90,74 @@ public class GeneratorTests
         Assert.Contains(doc.Objects.Values.OfType<NrbfString>(), s => s.Value == "Главная");
     }
 
+    /// <summary>The page's controls in list order: name, z order, Object ID, Control ID, left.</summary>
+    static List<(string Name, int Z, int ObjectId, int ControlId, int Left)> PageControls(NrbfDocument doc)
+    {
+        var list = doc.Class(Page(doc)["controlsField"])!;
+        int size = Convert.ToInt32(Value(doc, list["_size"]));
+        return doc.Array(list["_items"])!.Items!.Take(size).Select(i => doc.Class(i)!).Select(c => (
+            doc.String(c["PBControlBase+nameField"])!, Convert.ToInt32(Value(doc, c["PBControl+zOrderField"])),
+            Convert.ToInt32(Value(doc, c["PBControlBase+idField"])), Convert.ToInt32(Value(doc, c["PBControlBase+userIdField"])),
+            Convert.ToInt32(Value(doc, c["leftField"])))).ToList();
+    }
+
+    static LayerSpec Copy(LayerSpec layer, int n) => layer with
+    {
+        Key = $"{layer.Key}-{n}", Name = $"{layer.Name} {n}", ObjectId = 200 + n,
+        ControlId = layer.ControlId is null ? null : 8200 + n, Rect = [layer.Rect[0] + 12 * n, layer.Rect[1], layer.Rect[2], layer.Rect[3]],
+    };
+
+    /// <summary>05-001: one page holds any number of shapes, labels, buttons and sliders in any order; z follows the list.</summary>
+    [Theory]
+    [InlineData("3,2,1,0")]          // reversed Home
+    [InlineData("2")]                // one button
+    [InlineData("1")]                // one label
+    [InlineData("0,2,2,3,3,1")]      // two buttons, two sliders
+    [InlineData("3,0,2,1,0,2,1")]    // every kind, mixed, repeated
+    public void AnyNumberAndOrderOfSupportedControlsIsAccepted(string order)
+    {
+        var home = Home();
+        var seen = new Dictionary<int, int>();
+        var layers = order.Split(',').Select(int.Parse).Select(i =>
+        {
+            seen[i] = seen.GetValueOrDefault(i) + 1;
+            return seen[i] == 1 ? home.Layers[i] : Copy(home.Layers[i], seen[i] + 10 * i);
+        }).ToList();
+        var spec = home with { Layers = layers };
+        var payload = HomeGenerator.CreatePayload(spec, HomeGenerator.PrototypeProjectId);
+        var doc = NrbfReader.Read(payload);
+        Assert.Equal(layers.Select((l, i) => (l.Name, i, l.ObjectId, l.ControlId ?? 0, l.Rect[0])), PageControls(doc));
+        Assert.Equal(payload, HomeGenerator.CreatePayload(spec, HomeGenerator.PrototypeProjectId));
+
+        // Each shape and slider has its own border resource, named after its key.
+        var borders = doc.Classes().Where(c => c.Metadata.ShortName == "PBBorderResource").Select(c => doc.String(c["PBResource+nameField"])).ToList();
+        Assert.Equal(layers.Where(l => l.Kind is "shape" or "slider").Select(l => "exui-border-" + l.Key), borders);
+
+        // The graph rules hold for every layout, not only Home.
+        var ids = doc.Walk().OfType<NrbfObject>().Where(o => o is not NrbfLibrary).Select(o => Math.Abs((long)o.Id)).ToList();
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+        var shared = doc.Walk().OfType<NrbfReference>().GroupBy(r => r.IdRef).Where(g => g.Count() > 1).Select(g => g.Key);
+        Assert.DoesNotContain(shared, id => doc.Objects[id] is NrbfClass);
+        // The prototype's one unreachable record is the replaced border colour of a label: one per label.
+        Assert.Equal(layers.Count(l => l.Kind == "label"), Unreachable(doc).Count);
+    }
+
     [Fact]
-    public void OnlyTheHomeLayoutIsAccepted()
+    public void ScopeIsCheckedBeforeWriting()
     {
         var home = Home();
         Assert.Throws<NotSupportedException>(() => HomeGenerator.CreatePayload(home with { Profile = "tlp-pro-300m" }));
-        Assert.Throws<NotSupportedException>(() => HomeGenerator.CreatePayload(home with { Layers = home.Layers.Reverse().ToList() }));
+        Assert.Throws<NotSupportedException>(() => HomeGenerator.CreatePayload(home with { Layers = [] }));
+        Assert.Throws<NotSupportedException>(() => HomeGenerator.CreatePayload(home with { Layers = [home.Layers[0] with { Kind = "image" }] }));
+        var mute = home.Layers[2];
+        LayerSpec[] Two(LayerSpec second) => [mute, second];
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(home with { Layers = Two(Copy(mute, 1) with { Key = "mute" }) }));
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(home with { Layers = Two(Copy(mute, 1) with { Key = "home" }) }));
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(home with { Layers = Two(Copy(mute, 1) with { ObjectId = 103 }) }));
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(home with { Layers = Two(Copy(mute, 1) with { ObjectId = 100 }) }));
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(home with { Layers = Two(Copy(mute, 1) with { ControlId = 8101 }) }));
+        // Controls without a Control ID (0) may repeat, as Card and Title do.
+        HomeGenerator.CreatePayload(home with { Layers = [home.Layers[1], Copy(home.Layers[1], 1)] });
     }
 
     [Fact]

@@ -4,15 +4,22 @@ using System.Text.Json.Nodes;
 namespace Extron.Studio.Core;
 
 public sealed record LayerCopy(StudioDocument Document, string Key);
+public sealed record LayerCopies(StudioDocument Document, IReadOnlyList<string> Keys);
 public sealed record ScreenAdded(StudioDocument Document, string Key);
+public sealed record LinkAdded(StudioDocument Document, string Key);
 
-public sealed class StudioDocument
+public sealed partial class StudioDocument
 {
+    // Files of both versions are in use since 20.12.2026: a new top-level field or a new meaning needs the next number
+    // and a step that converts the version before it (desktop/CoreTests/Versions).
+    private const string Family = "extron-studio/";
     private const string Legacy = "extron-studio/1";
     private const string Interactive = "extron-studio/2";
     private readonly JsonObject data;
     public BehaviorGraph? Behavior { get; }
     public PanelSize Size { get; }
+    public string Name => data["name"]!.GetValue<string>();
+    public string Profile => data["profile"]!.GetValue<string>();
     public static IReadOnlyDictionary<string, PanelSize> Profiles => StudioRules.Profiles;
 
     // Every edit builds a new document through here, so a document that breaks the rules never exists.
@@ -42,6 +49,9 @@ public sealed class StudioDocument
         if (root.ContainsKey("schema"))
         {
             string? schema = root["schema"]?.GetValue<string>();
+            if (schema is not null && schema.StartsWith(Family, StringComparison.Ordinal) &&
+                int.TryParse(schema.AsSpan(Family.Length), System.Globalization.NumberStyles.None, null, out int version) && version > 2)
+                throw new InvalidDataException($"This project was saved by a newer version of Studio ({schema}). Update Studio to open it; the file was not changed.");
             if (schema is not (Legacy or Interactive) || root.Count != 2)
                 throw new InvalidDataException("Unsupported Studio document version or envelope.");
             interactive = schema == Interactive;
@@ -81,19 +91,24 @@ public sealed class StudioDocument
     }
 
     // A new page goes last with the next free key page-N and the next free Object ID after the last page.
-    public ScreenAdded AddPage(string name)
+    public ScreenAdded AddPage(string name) => AddScreen(name, false);
+
+    public ScreenAdded AddPopup(string name) => AddScreen(name, true);
+
+    private ScreenAdded AddScreen(string name, bool popup)
     {
-        var updated = EditableCopy(nameof(AddPage));
+        var updated = EditableCopy(popup ? nameof(AddPopup) : nameof(AddPage));
         var screens = Screens(updated);
         if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A page needs a name.");
         if (screens.Any(screen => string.Equals(screen["page"]?["name"]?.GetValue<string>(), name, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"Screen name '{name}' is already used.");
         var (keys, objects, _) = Identities(screens);
         ReserveLinkEnds(keys);
-        string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"page-{n}").First(k => !keys.Contains(k));
+        string prefix = popup ? "popup" : "page";
+        string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"{prefix}-{n}").First(k => !keys.Contains(k));
         var pages = updated["pages"]!.AsArray();
         int id = Allocate(objects, pages[^1]!["page"]!["objectId"], "Object ID");
-        pages.Add(Screen(key, name, id));
+        updated[popup ? "popups" : "pages"]!.AsArray().Add(Screen(key, name, id));
         return new(new StudioDocument(updated, true), key);
     }
 
@@ -167,47 +182,103 @@ public sealed class StudioDocument
     // Unlike PopkaStudio, links stay keyed to the original, so the copy runs no actions until linked.
     public LayerCopy DuplicateLayer(string key)
     {
+        var copy = DuplicateLayers([key]);
+        return new(copy.Document, copy.Keys[0]);
+    }
+
+    // The copies of a group keep its stacking order and lie together right above its front layer, so no original
+    // covers a copy. One layer's copy lands right after it, as before. Keys come back in the order asked for.
+    public LayerCopies DuplicateLayers(IReadOnlyCollection<string> layerKeys)
+    {
         var updated = Snapshot();
         var screens = Screens(updated);
-        var (owner, index) = FindLayer(screens, key);
+        var (owner, indexes) = FindGroup(screens, layerKeys);
         var (keys, objects, controls) = Identities(screens);
         ReserveLinkEnds(keys);
 
-        var copy = owner[index]!.DeepClone().AsObject();
-        string copyKey = Enumerable.Range(2, int.MaxValue - 2).Select(n => $"{key}-{n}").First(k => !keys.Contains(k));
-        copy["key"] = copyKey;
-        copy["name"] = $"{copy["name"]?.GetValue<string>()} copy";
-        copy["objectId"] = Allocate(objects, copy["objectId"], "Object ID");
-        if (copy["controlId"] is not null) copy["controlId"] = Allocate(controls, copy["controlId"], "Control ID");
-        if (copy["rect"] is JsonArray { Count: 4 } rect)
-            for (int i = 0; i < 2; i++) rect[i] = rect[i]!.GetValue<int>() + 12;
-        owner.Insert(index + 1, copy);
-        return new(new StudioDocument(updated, Behavior is not null), copyKey);
+        var copies = new Dictionary<string, string>(StringComparer.Ordinal);
+        int place = indexes[^1] + 1;
+        foreach (var original in indexes.Select(index => owner[index]!.AsObject()).ToList())
+        {
+            string key = original["key"]!.GetValue<string>();
+            var copy = original.DeepClone().AsObject();
+            string copyKey = Enumerable.Range(2, int.MaxValue - 2).Select(n => $"{key}-{n}").First(k => !keys.Contains(k));
+            keys.Add(copyKey);
+            copy["key"] = copyKey;
+            copy["name"] = $"{copy["name"]?.GetValue<string>()} copy";
+            int objectId = Allocate(objects, copy["objectId"], "Object ID");
+            objects.Add(objectId);
+            copy["objectId"] = objectId;
+            if (copy["controlId"] is not null)
+            {
+                int controlId = Allocate(controls, copy["controlId"], "Control ID");
+                controls.Add(controlId);
+                copy["controlId"] = controlId;
+            }
+            if (copy["rect"] is JsonArray { Count: 4 } rect)
+                for (int i = 0; i < 2; i++) rect[i] = rect[i]!.GetValue<int>() + 12;
+            owner.Insert(place++, copy);
+            copies[key] = copyKey;
+        }
+        return new(new StudioDocument(updated, Behavior is not null), layerKeys.Select(key => copies[key]).ToList());
     }
 
     // Like PopkaStudio's remove(id): the layer goes together with its arrows, because an arrow belongs to its
     // source. Links into a screen are not touched. Undo restores both from the history by key.
-    public StudioDocument DeleteLayer(string key)
+    public StudioDocument DeleteLayer(string key) => DeleteLayers([key]);
+
+    public StudioDocument DeleteLayers(IReadOnlyCollection<string> layerKeys)
     {
         var updated = Snapshot();
-        var (owner, index) = FindLayer(Screens(updated), key);
-        owner.RemoveAt(index);
+        var (owner, indexes) = FindGroup(Screens(updated), layerKeys);
+        foreach (int index in indexes.Reverse()) owner.RemoveAt(index);
+        var gone = layerKeys.ToHashSet(StringComparer.Ordinal);
         if (updated["links"] is JsonArray links)
-            foreach (var link in links.Where(link => link?["source"]?.GetValue<string>() == key).ToList())
+            foreach (var link in links.Where(link => link?["source"]?.GetValue<string>() is { } source && gone.Contains(source)).ToList())
                 links.Remove(link);
         return new StudioDocument(updated, Behavior is not null);
     }
 
     // Like PopkaStudio's moveLayer: one command shifts the layer; keys, IDs and links stay as they are.
     // The core does not know the profile size, so bounds are left to export validation.
-    public StudioDocument MoveLayer(string key, int dx, int dy)
+    public StudioDocument MoveLayer(string key, int dx, int dy) => MoveLayers([key], dx, dy);
+
+    // The layers of one screen shift together or not at all.
+    public StudioDocument MoveLayers(IReadOnlyCollection<string> layerKeys, int dx, int dy)
     {
         var updated = Snapshot();
-        var (owner, index) = FindLayer(Screens(updated), key);
-        if (owner[index]!["rect"] is not JsonArray { Count: 4 } rect)
-            throw new InvalidDataException($"Layer '{key}' has no rect.");
-        rect[0] = checked(rect[0]!.GetValue<int>() + dx);
-        rect[1] = checked(rect[1]!.GetValue<int>() + dy);
+        var (owner, indexes) = FindGroup(Screens(updated), layerKeys);
+        foreach (int index in indexes)
+        {
+            if (owner[index]!["rect"] is not JsonArray { Count: 4 } rect)
+                throw new InvalidDataException($"Layer '{owner[index]!["key"]}' has no rect.");
+            rect[0] = checked(rect[0]!.GetValue<int>() + dx);
+            rect[1] = checked(rect[1]!.GetValue<int>() + dy);
+        }
+        return new StudioDocument(updated, Behavior is not null);
+    }
+
+    // The canvas's drag and resize (05-003): the whole rect at once, in whole panel pixels as GDL keeps them.
+    // A control is at least 1 × 1; bounds against the profile are left to export validation, as for MoveLayer.
+    public StudioDocument WithRect(string key, PixelRect rect) =>
+        WithRects(new Dictionary<string, PixelRect> { [key] = rect });
+
+    // A group moves as one edit: every rect is checked before a document comes back, so one bad rect rejects all.
+    public StudioDocument WithRects(IReadOnlyDictionary<string, PixelRect> rects)
+    {
+        foreach (var (key, rect) in rects)
+            if (rect.Width < 1 || rect.Height < 1)
+                throw new InvalidOperationException($"Layer '{key}' needs a size of at least 1 × 1, not {rect.Width} × {rect.Height}.");
+        var updated = Snapshot();
+        var (owner, indexes) = FindGroup(Screens(updated), rects.Keys.ToList());
+        foreach (int index in indexes)
+        {
+            string key = owner[index]!["key"]!.GetValue<string>();
+            if (owner[index]!["rect"] is not JsonArray { Count: 4 })
+                throw new InvalidDataException($"Layer '{key}' has no rect.");
+            var rect = rects[key];
+            owner[index]!["rect"] = new JsonArray(rect.X, rect.Y, rect.Width, rect.Height);
+        }
         return new StudioDocument(updated, Behavior is not null);
     }
 
@@ -248,6 +319,40 @@ public sealed class StudioDocument
         return new StudioDocument(updated, Behavior is not null);
     }
 
+    // The group goes to the front of the target screen and keeps its own stacking order; identity stays as above.
+    public StudioDocument MoveLayersToScreen(IReadOnlyCollection<string> layerKeys, string screenKey)
+    {
+        var updated = Snapshot();
+        var screens = Screens(updated);
+        var (owner, indexes) = FindGroup(screens, layerKeys);
+        var target = screens.FirstOrDefault(screen => screen["page"]?["key"]?.GetValue<string>() == screenKey)
+            ?? throw new InvalidOperationException($"Unknown screen '{screenKey}'.");
+        var moving = indexes.Select(index => owner[index]!).ToList();
+        foreach (var layer in moving) owner.Remove(layer);
+        foreach (var layer in moving) target["layers"]!.AsArray().Add(layer);
+        return new StudioDocument(updated, Behavior is not null);
+    }
+
+    // One step forward or backward: each layer passes its neighbour unless that one belongs to the group too,
+    // so the group keeps its own order and stops together at the front or the back.
+    public StudioDocument StepLayers(IReadOnlyCollection<string> layerKeys, bool forward)
+    {
+        var updated = Snapshot();
+        var (owner, indexes) = FindGroup(Screens(updated), layerKeys);
+        var layers = owner.ToList();
+        var group = indexes.Select(index => layers[index]).ToHashSet();
+        int step = forward ? 1 : -1;
+        foreach (int index in forward ? indexes.Reverse() : indexes)
+        {
+            int next = index + step;
+            if (next < 0 || next >= layers.Count || group.Contains(layers[next])) continue;
+            (layers[index], layers[next]) = (layers[next], layers[index]);
+        }
+        owner.Clear();
+        foreach (var layer in layers) owner.Add(layer);
+        return new StudioDocument(updated, Behavior is not null);
+    }
+
     private List<JsonObject> Screens(JsonObject root) => root.ContainsKey("pages") ? StudioRules.Screens(root) : [root];
 
     // Page keys are not layers: only layer lists are searched.
@@ -260,6 +365,21 @@ public sealed class StudioDocument
                 if (layers[i]?["key"]?.GetValue<string>() == key) return (layers, i);
         }
         throw new InvalidOperationException($"Unknown layer '{key}'.");
+    }
+
+    // A group lives on one screen. The indexes come back in stacking order, whatever order the keys are in.
+    private static (JsonArray Layers, IReadOnlyList<int> Indexes) FindGroup(List<JsonObject> screens, IReadOnlyCollection<string> keys)
+    {
+        if (keys.Count == 0) throw new InvalidOperationException("No layers are given.");
+        var (owner, _) = FindLayer(screens, keys.First());
+        var wanted = keys.ToHashSet(StringComparer.Ordinal);
+        var indexes = new List<int>();
+        for (int i = 0; i < owner.Count; i++)
+            if (owner[i]?["key"]?.GetValue<string>() is { } key && wanted.Contains(key)) indexes.Add(i);
+        if (indexes.Count == wanted.Count) return (owner, indexes);
+        foreach (var key in wanted)
+            if (FindLayer(screens, key).Layers != owner) throw new InvalidOperationException($"Layer '{key}' is on another screen.");
+        throw new InvalidDataException("Layer keys are not unique.");
     }
 
     // EXUI/5 addresses IDs 1–65535. Search upward from the original, then wrap, so copies stay near it.

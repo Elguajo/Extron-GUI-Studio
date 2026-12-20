@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Editor timings on projects of 100 to 3000 layers (05-008). Not a test: it prints numbers to compare with
+       docs/reference/PERFORMANCE.ru.md, measured on the same computer. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Windows/Studio.Windows.csproj" />
+    <Compile Include="../CoreTests/LargeProject.cs" Link="LargeProject.cs" />
+  </ItemGroup>
+</Project>

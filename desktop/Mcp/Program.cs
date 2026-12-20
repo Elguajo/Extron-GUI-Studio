@@ -56,7 +56,7 @@ public static class StudioTools
                 Operations (fields as in studio_commands):
                 """);
             foreach (var op in StudioCommands.Operations) text.Append($"\n- {op.Name}: {op.Summary}");
-            text.Append("\nIn a batch, \"$N\" in a field means the key operation N returned.");
+            text.Append("\nIn a batch, \"$N\" in a field or a list means what operation N returned: its key or keys.");
             return text.ToString();
         }
     }

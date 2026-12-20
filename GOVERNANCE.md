@@ -31,6 +31,13 @@ See [all current module issues](https://github.com/Elguajo/Extron-GUI-Studio/iss
 
 See [Community & Open Development](COMMUNITY.md) for the coordination plan.
 
+## Keeping issues ready
+
+- Give each task a module, prerequisites, a small first step, a sample, expected behavior and a way to report partial results. Keep manual checks distinct from implementation. No contributor needs an AI subscription.
+- Split work at testable boundaries. Link dependencies, name shared files and agree on who edits them. Only one active task edits `EditorWindow.xaml.cs` at a time. Each patch leaves the editor usable.
+- When commands, sample locations, UI or prerequisites change, check affected open issues against the public branch. Repeat before a Dev or Stable release. Record the reviewed commit, agent, observed result and remaining checks. Preserve older reports with their revision. Keep unpublished instructions clearly marked.
+- Follow up with a specific thank-you, the impact and one optional next step. Ask separately for permission to list a name in [Contributors](CONTRIBUTORS.md) and release notes. Without permission, describe the result without naming the person.
+
 ## Decisions
 
 Anyone can propose a change. Discuss the user scenario, alternatives and acceptance check in a public issue. Maintainers review the relevant code and tests. The owner resolves disagreements about scope, compatibility and releases, recording the reasoning in the issue or pull request. A proposal enters the roadmap when accepted.
@@ -39,9 +46,13 @@ Anyone can propose a change. Discuss the user scenario, alternatives and accepta
 
 ## Releases
 
+Studio has two channels. **Dev** is for development and testing. **Stable** is for everyday engineering work. The owner decides when a tested Dev build is ready for Stable.
+
+Before promoting a build, run the regression suite and verify the main editing workflow in the candidate. Open projects from supported earlier versions, save copies, reopen them and check IDs, links and supported exports. Compare performance with the previous Stable build on the same projects and hardware. For the first Stable release, record a baseline. A broken critical workflow, data loss or an unexplained significant slowdown blocks promotion.
+
 The [0.3 visual preview](docs/releases/0.3/index.html) accompanies the written notes. For each feature, pair a reproducible example with a capture from the target build. Label simulations separately from live measurements. Check both inspector states, video playback, links and credits before publishing.
 
 1. During development, keep [Unreleased](RELEASE_NOTES.md) organized by user task. Include a sample, screenshot where useful, source or PR link, limitations and contributor credit.
 2. Before tagging, review the milestone against [stage criteria](docs/DEVELOPMENT_ROADMAP.ru.md). Record the commit, build configuration, passing checks and unverified environments. Keep unsupported compatibility claims out of the release.
-3. The owner selects a version and date, moves shipped entries to a dated section, credits authors and testers by their chosen public names and publishes the matching tag and GitHub release. Carry unfinished work forward.
+3. The owner selects a version and date, moves shipped entries to a dated section, credits authors and testers by their chosen public names with their consent and publishes the matching tag and GitHub release. Carry unfinished work forward.
 4. Keep a fresh Unreleased section above the dated history. Link the release from the roadmap. A successful CI build alone does not mark a milestone complete.

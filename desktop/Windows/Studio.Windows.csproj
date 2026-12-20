@@ -5,12 +5,14 @@
     <PlatformTarget>x64</PlatformTarget>
     <UseWPF>true</UseWPF>
     <AssemblyName>Extron.Studio</AssemblyName>
+    <ApplicationIcon>Assets/Icons/Outline.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <!-- The canvas on the GPU: Skia draws with OpenGL into a Direct3D surface that WPF shows as a D3DImage -->
     <PackageReference Include="OpenTK.GLWpfControl" Version="4.3.6" />
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="Assets/Icons/*.ico" />
     <ProjectReference Include="../Export/Studio.Export.csproj" />
     <ProjectReference Include="../Canvas/Studio.Canvas.csproj" />
     <Content Include="../../studio/extron/home.json" Link="Samples/Home.json" CopyToOutputDirectory="PreserveNewest" />

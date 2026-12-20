@@ -15,7 +15,14 @@
 | `studio_edit` | Пакет операций: всё или ничего, один шаг отмены, проверка ревизии, `dryRun`. | разрушающий |
 | `studio_undo`, `studio_redo` | Отмена и повтор пакетов этого сервера. | разрушающий |
 
-Операции: `addPage`, `setStartPage`, `setOfflinePage`, `moveLayer`, `placeLayer`, `reorderLayer`, `moveLayerToScreen`, `duplicateLayer`, `deleteLayer`, `addLink`, `removeLink`. Добавление контролов и правка свойств появятся на этапе 05.
+Операции, каждая вызывает тот же метод `StudioDocument`, что и редактор ([проверка](../CoreTests/OperationTests.cs)):
+
+- **Экраны.** `addPage`, `addPopup`, `setStartPage`, `setOfflinePage`, `setScreenProperty` (имя и фон).
+- **Один слой.** `addControl`, `setProperty`, `setRect`, `moveLayer`, `placeLayer`, `reorderLayer`, `moveLayerToScreen`, `duplicateLayer`, `deleteLayer`.
+- **Несколько слоёв одного экрана.** `moveLayers`, `stepLayers`, `moveLayersToScreen`, `duplicateLayers`, `deleteLayers`.
+- **Связи.** `addLink`, `editLink`, `removeLink`.
+
+`"$N"` в поле означает ключ, который вернула операция N, а в списке `layers` — все её ключи. В поле `value` текст берётся как есть. Object ID и Control ID выдаёт ядро, `setProperty` их не меняет.
 
 ## Сборка и подключение
 
@@ -47,6 +54,6 @@ Claude Desktop: в `claude_desktop_config.json` раздел `mcpServers` с т�
 
 ## Проверка 18.12.2026
 
-- [Тест ядра](../Tests/AgentTests.cs) — 22 проверки в полном прогоне desktop/Tests (181 PASS, A/B совпали с эталонами).
+- [Тест ядра](../CoreTests/AgentTests.cs) — 22 проверки в полном прогоне desktop/Tests (181 PASS, A/B совпали с эталонами).
 - Обмен по stdio: `initialize`, `tools/list` (7 инструментов с подсказками), обзор Audio, пробный прогон и правка пакета «страница + стрелка + перемещение», конфликт по старой ревизии, отказ пакета с неизвестным слоем, отказ пути `../`, отмена одним шагом.
 - Не проверено: подключение из Claude Code, Codex и Claude Desktop вручную.

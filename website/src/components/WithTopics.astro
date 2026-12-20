@@ -1,0 +1,31 @@
+---
+// A long page with its list of topics beside the text, or above it on a narrow screen.
+// A topic with children becomes a group.
+const { topics } = Astro.props;
+---
+<div class="shell article with-topics">
+  <header><slot name="header" /></header>
+  <aside>
+    <strong id="topics">On this page</strong>
+    <ul aria-labelledby="topics">{topics.map(({ id, title, children = [] }) => <li>
+      <a href={'#' + id}>{title}</a>
+      {children.length > 0 && <ul>{children.map((child) => <li><a href={'#' + child.id}>{child.title}</a></li>)}</ul>}
+    </li>)}</ul>
+  </aside>
+  <article><slot /></article>
+</div>
+<style>
+  .with-topics{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 15rem;column-gap:3rem;align-items:start}
+  aside{grid-area:1/2/3/3;position:sticky;top:2rem;max-height:calc(100vh - 4rem);overflow:auto;font-size:.9rem}
+  ul{list-style:none;margin:.8rem 0 0;padding:0}
+  ul ul{margin:.45rem 0 1rem;padding-left:.9rem;border-left:1px solid var(--line)}
+  aside li{margin-bottom:.45rem}
+  aside a{color:var(--muted);text-decoration:none}
+  aside a:hover{color:white;text-decoration:underline}
+  @media(max-width:950px){
+    .with-topics{grid-template-columns:minmax(0,1fr)}
+    aside{grid-area:auto;position:static;max-height:none;margin-bottom:2rem}
+    ul{columns:2 10rem}
+    ul ul{display:none}
+  }
+</style>

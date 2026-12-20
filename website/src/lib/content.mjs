@@ -12,7 +12,7 @@ export const pages = {
   'ROADMAP.md': 'roadmap/',
   'RELEASE_NOTES.md': 'download/release-notes/',
   'COMMUNITY.md': 'community/',
-  'CONTRIBUTING.md': 'contribute/',
+  'CONTRIBUTING.md': 'community/',
   'CONTRIBUTORS.md': 'contributors/',
   'docs/development/GETTING_STARTED.md': 'guides/getting-started/',
   'docs/development/ARCHITECTURE.md': 'guides/architecture/',
@@ -72,6 +72,16 @@ export function article(source) {
   const raw = read(source);
   const title = raw.match(/^# (.+)$/m)?.[1].trim() ?? source;
   return { title, html: render(raw.replace(/^# .+\r?\n/, ''), source) };
+}
+
+// A document as one part of a longer page: without its title and the row of links under it,
+// with every heading one level lower.
+export function part(source) {
+  const html = article(source).html
+    .replace(/^\s*<p>(?:<a [^>]*>[^<]*<\/a>(?: · )?)+<\/p>\s*/, '')
+    .replace(/<(\/?)h([2-5])\b/g, (_, close, level) => '<' + close + 'h' + (Number(level) + 1));
+  const topics = [...html.matchAll(/<h3 id="([^"]+)">(.*?)<\/h3>/g)].map(([, id, title]) => ({ id, title: title.replace(/<[^>]+>/g, '') }));
+  return { html, topics };
 }
 
 // Each "## 0.3 · Visual editor · Unreleased" section of RELEASE_NOTES.md is one version,

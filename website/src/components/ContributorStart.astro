@@ -1,6 +1,5 @@
 ---
 import { repo, url } from '../lib/content.mjs';
-const { community = false } = Astro.props;
 const paths = [
   { time: '5–15 min', title: 'Try the editor', text: 'Open Home or check a translated panel. Share what worked and what you could not try.', href: repo + '/issues/3', action: 'Check a first launch' },
   { time: '15–30 min', title: 'Help without equipment', text: 'Review the site on a phone, check display scaling, or reproduce a reported problem.', href: repo + '/labels/no%20hardware', action: 'Browse no-hardware tasks' },
@@ -20,7 +19,7 @@ const guides = [
 <section class="entry" aria-label="Start contributing">
   <p class="intro">One useful observation is a contribution. You can help by testing, translating, documenting or writing code. Reports in English and Russian are welcome.</p>
   <div class="entry-actions">
-    <a class="button" href={url('community/#open-tasks')}>Find an open task</a>
+    <a class="button" href="#open-tasks">Find an open task</a>
     <a class="secondary" href={url('guides/getting-started/')}>Read the first-run guide ↗</a>
   </div>
   <h2 id="choose-by-time">Choose by available time</h2>
@@ -34,7 +33,7 @@ const guides = [
   <ul class="guide-grid">
     {guides.map(([title, description, slug]) => <li><a href={url('guides/' + slug + '/')}><strong>{title} <span aria-hidden="true">↗</span></strong><span>{description}</span></a></li>)}
   </ul>
-  <p><a href={community ? url('contribute/#build-and-test') : url('community/#open-tasks')}>{community ? 'Build and contribution instructions' : 'Browse live open issues'} ↗</a> · <a href={repo + '/discussions'}>Ask a question ↗</a></p>
+  <p><a href="#build-and-test">Build and test</a> · <a href={repo + '/discussions'}>Ask a question ↗</a></p>
 </section>
 <style>
   .intro{font-size:1.2rem;max-width:62ch}

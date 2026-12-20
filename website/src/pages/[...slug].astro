@@ -1,11 +1,11 @@
 ---
 import Site from '../layouts/Site.astro';
 import { article, pages, url } from '../lib/content.mjs';
-import ContributorStart from '../components/ContributorStart.astro';
 import OpenTasks from '../components/OpenTasks.astro';
 export function getStaticPaths() {
-  // Release notes have a page per version in pages/download/release-notes.
-  return Object.entries(pages).filter(([source]) => source !== 'RELEASE_NOTES.md').map(([source, path]) => ({
+  // Release notes have a page per version, COMMUNITY.md and CONTRIBUTING.md share pages/community.astro.
+  const separate = ['RELEASE_NOTES.md', 'COMMUNITY.md', 'CONTRIBUTING.md'];
+  return Object.entries(pages).filter(([source]) => !separate.includes(source)).map(([source, path]) => ({
     params: { slug: path.replace(/\/$/, '') },
     props: { source, path },
   }));
@@ -15,10 +15,8 @@ const document = article(source);
 ---
 <Site title={document.title} active={path.startsWith('blog/') ? 'blog/' : path}>
   <article class="shell article">
-    {path.startsWith('guides/') && <p><a href={url('contribute/#developer-guides')}>← All developer guides</a></p>}
+    {path.startsWith('guides/') && <p><a href={url('community/#developer-guides')}>← All developer guides</a></p>}
     <h1>{document.title}</h1>
-    {['COMMUNITY.md', 'CONTRIBUTING.md'].includes(source) && <ContributorStart community={source === 'COMMUNITY.md'} />}
-    {source === 'COMMUNITY.md' && <OpenTasks />}
     <Fragment set:html={document.html} />
     {source === 'ROADMAP.md' && <OpenTasks />}
   </article>

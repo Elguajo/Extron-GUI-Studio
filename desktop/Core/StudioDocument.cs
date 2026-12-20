@@ -241,14 +241,20 @@ public sealed partial class StudioDocument
 
     // Like PopkaStudio's moveLayer: one command shifts the layer; keys, IDs and links stay as they are.
     // The core does not know the profile size, so bounds are left to export validation.
-    public StudioDocument MoveLayer(string key, int dx, int dy)
+    public StudioDocument MoveLayer(string key, int dx, int dy) => MoveLayers([key], dx, dy);
+
+    // The layers of one screen shift together or not at all.
+    public StudioDocument MoveLayers(IReadOnlyCollection<string> layerKeys, int dx, int dy)
     {
         var updated = Snapshot();
-        var (owner, index) = FindLayer(Screens(updated), key);
-        if (owner[index]!["rect"] is not JsonArray { Count: 4 } rect)
-            throw new InvalidDataException($"Layer '{key}' has no rect.");
-        rect[0] = checked(rect[0]!.GetValue<int>() + dx);
-        rect[1] = checked(rect[1]!.GetValue<int>() + dy);
+        var (owner, indexes) = FindGroup(Screens(updated), layerKeys);
+        foreach (int index in indexes)
+        {
+            if (owner[index]!["rect"] is not JsonArray { Count: 4 } rect)
+                throw new InvalidDataException($"Layer '{owner[index]!["key"]}' has no rect.");
+            rect[0] = checked(rect[0]!.GetValue<int>() + dx);
+            rect[1] = checked(rect[1]!.GetValue<int>() + dy);
+        }
         return new StudioDocument(updated, Behavior is not null);
     }
 

@@ -64,12 +64,33 @@ public sealed partial class StudioDocument
         foreach (var link in graph.Links) taken.Add(link.Key);
         string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"link-{n}").First(k => !taken.Contains(k));
         var updated = WithLinks([.. graph.Links, new VisualLink(key, source, trigger, action, target)]);
-        if (updated.Behavior!.Issues.FirstOrDefault(issue => issue.LinkKey == key) is { } broken)
-            throw new InvalidOperationException(broken.Field == "source"
-                ? $"'{broken.MissingOrInvalidKey}' is not a button."
-                : $"'{broken.MissingOrInvalidKey}' is not a {(action == StudioAction.Navigate ? "page" : "popup")}.");
+        if (updated.Behavior!.Issues.FirstOrDefault(issue => issue.LinkKey == key) is { } broken) throw Unfit(broken, action);
         return new(updated, key);
     }
+
+    // When the button runs the link and what it does; its ends stay. A new action must fit the target. A link that
+    // lost an end may still change its event: it keeps waiting for repair.
+    public StudioDocument EditLink(string key, ControlEvent trigger, StudioAction action)
+    {
+        var link = Link(key);
+        var updated = WithLinks(Behavior!.Links.Select(l => l == link ? l with { Event = trigger, Action = action } : l));
+        if (link.Action != action && updated.Behavior!.Issues.FirstOrDefault(issue => issue.LinkKey == key && issue.Field == "target") is { } broken)
+            throw Unfit(broken, action);
+        return updated;
+    }
+
+    public StudioDocument RemoveLink(string key)
+    {
+        var link = Link(key);
+        return WithLinks(Behavior!.Links.Where(l => l != link));
+    }
+
+    private VisualLink Link(string key) => (Behavior ?? throw new InvalidOperationException("Links need a Studio/2 document."))
+        .Links.FirstOrDefault(link => link.Key == key) ?? throw new InvalidOperationException($"Unknown link '{key}'.");
+
+    private static InvalidOperationException Unfit(LinkIssue issue, StudioAction action) => new(issue.Field == "source"
+        ? $"'{issue.MissingOrInvalidKey}' is not a button."
+        : $"'{issue.MissingOrInvalidKey}' is not a {(action == StudioAction.Navigate ? "page" : "popup")}.");
 
     private static int FirstAvailable(HashSet<int> used, string field) => Enumerable.Range(1, 65535).FirstOrDefault(n => !used.Contains(n)) is int id && id > 0
         ? id : throw new InvalidOperationException($"No free {field} in 1–65535.");

@@ -290,17 +290,16 @@ public sealed class EditorSession
 
     public void EditLink(string key, ControlEvent? trigger, StudioAction? action = null)
     {
-        if (Trying || Mode != EditorMode.Logic || Document.Behavior is not { } graph) return;
-        Commit(history.Apply(d => d.WithLinks(trigger is null ? graph.Links.Where(l => l.Key != key) :
-            graph.Links.Select(l => l.Key == key ? l with { Event = trigger.Value, Action = action ?? l.Action } : l))));
+        if (Trying || Mode != EditorMode.Logic || Document.Behavior?.Links.FirstOrDefault(l => l.Key == key) is not { } link) return;
+        Commit(history.Apply(d => trigger is { } when ? d.EditLink(key, when, action ?? link.Action) : d.RemoveLink(key)));
     }
 
     // The arrow keys: 1 px, with Shift 10 px (PopkaStudio main.js); presses in a row are one step.
     public void Nudge(int dx, int dy)
     {
-        if (Selected.Count == 0) return;
-        var rects = SelectedLayers.ToDictionary(layer => layer.Key, layer => layer.Rect with { X = layer.X + dx, Y = layer.Y + dy });
-        SetRects(rects, string.Join('\n', rects.Keys) + "nudge");
+        if (Selected.Count == 0 || (dx == 0 && dy == 0)) return;
+        RequireEdit();
+        Commit(history.Apply(d => d.MoveLayers(Selected, dx, dy), string.Join('\n', SelectedLayers.Select(layer => layer.Key)) + "nudge"));
     }
 
     public bool Undo()

@@ -38,5 +38,109 @@ internal static partial class Program
         // The inspector offers only fields the layer has; any other caller gets a reason, not a crash
         Reject(() => audio.WithProperty("open-audio", "min", "1"), "a property the layer does not have");
         Reject(() => audio.WithProperty("nowhere", "name", "Hall", screen: true), "a property of an unknown screen");
+
+        // One edit in the editor and one batch from an agent: the same document and one undo step; every bad batch is
+        // refused and leaves the document alone.
+        void Same(string what, EditorMode mode, Action<EditorSession> edit, string batch, params string[] bad)
+        {
+            string before = audio.Serialize();
+            var session = new EditorSession(audio);
+            session.SetMode(mode);
+            edit(session);
+            string after = session.Document.Serialize();
+            var (document, _) = StudioCommands.ApplyAll(audio, JsonNode.Parse(batch)!.AsArray());
+            Check(after != before && document.Serialize() == after && session.Undo() && !session.CanUndo && session.Document.Serialize() == before &&
+                session.Redo() && session.Document.Serialize() == after, $"{what}: the editor and an agent get the same document, one undo step");
+            foreach (string op in bad) Reject(() => StudioCommands.ApplyAll(audio, JsonNode.Parse(op)!.AsArray()), $"{what}, refused");
+            if (audio.Serialize() != before) throw new Exception($"{what}: a refused operation changed the document");
+        }
+
+        foreach (string kind in new[] { "button", "label", "shape", "slider" })
+            Same($"new {kind}", EditorMode.Design, s => { s.ShowScreen("audio"); s.AddLayer(kind, new PixelRect(700, 500, 160, 60)); },
+                $$"""[{"op":"addControl","screen":"audio","kind":"{{kind}}","x":700,"y":500,"width":160,"height":60}]""");
+        Same("new popup", EditorMode.Design, s => s.AddScreen(popup: true), """[{"op":"addPopup","name":"Popup 1"}]""",
+            """[{"op":"addPopup","name":"Volume"}]""", """[{"op":"addPopup","name":" "}]""",
+            """[{"op":"addControl","screen":"audio","kind":"gauge","x":0,"y":0,"width":10,"height":10}]""",
+            """[{"op":"addControl","screen":"audio","kind":"button","x":0,"y":0,"width":0,"height":10}]""",
+            """[{"op":"addControl","screen":"hall","kind":"button","x":0,"y":0,"width":10,"height":10}]""");
+        Same("size", EditorMode.Design, s => s.SetRect("open-audio", new PixelRect(10, 20, 300, 90)),
+            """[{"op":"setRect","layer":"open-audio","x":10,"y":20,"width":300,"height":90}]""",
+            """[{"op":"setRect","layer":"open-audio","x":10,"y":20,"width":0,"height":90}]""",
+            """[{"op":"setRect","layer":"home","x":10,"y":20,"width":10,"height":90}]""");
+        Same("layer name", EditorMode.Design, s => s.EditProperty("open-audio", "name", " Sound "),
+            """[{"op":"setProperty","layer":"open-audio","field":"name","value":" Sound "}]""",
+            """[{"op":"setProperty","layer":"open-audio","field":"name","value":" "}]""");
+        Same("state colour", EditorMode.Design, s => s.EditProperty("open-audio", "states.normal.fill", "00aa55"),
+            """[{"op":"setProperty","layer":"open-audio","field":"states.normal.fill","value":"00aa55"}]""",
+            """[{"op":"setProperty","layer":"open-audio","field":"states.normal.fill","value":"green"}]""",
+            """[{"op":"setProperty","layer":"open-audio","field":"states.hover.fill","value":"#00AA55"}]""",
+            """[{"op":"setProperty","layer":"open-audio","field":"max","value":"5"}]""",
+            """[{"op":"setProperty","layer":"open-audio","field":"kind","value":"label"}]""",
+            """[{"op":"setProperty","layer":"open-audio","field":"controlId","value":"900"}]""");
+        Same("state text", EditorMode.Design, s => s.EditProperty("open-audio", "states.normal.text", "$5"),
+            """[{"op":"setProperty","layer":"open-audio","field":"states.normal.text","value":"$5"}]""");
+        Same("page name", EditorMode.Design, s => s.EditProperty("audio", "name", "Mix", screen: true),
+            """[{"op":"setScreenProperty","screen":"audio","field":"name","value":"Mix"}]""",
+            """[{"op":"setScreenProperty","screen":"audio","field":"name","value":"home"}]""",
+            """[{"op":"setScreenProperty","screen":"offline","field":"name","value":"Away"}]""");
+        Same("page background", EditorMode.Design, s => s.EditProperty("audio", "background", "#335577", screen: true),
+            """[{"op":"setScreenProperty","screen":"audio","field":"background","value":"#335577"}]""");
+
+        string linkKey = audio.Behavior!.Links.Single(l => l.Action == StudioAction.ShowPopup).Key;
+        Same("link event", EditorMode.Logic, s => s.EditLink("to-audio", ControlEvent.Release),
+            """[{"op":"editLink","link":"to-audio","event":"release","action":"navigate"}]""",
+            """[{"op":"editLink","link":"to-audio","event":"hold","action":"navigate"}]""",
+            """[{"op":"editLink","link":"to-audio","event":"press","action":"showPopup"}]""",
+            """[{"op":"editLink","link":"to-nowhere","event":"press","action":"navigate"}]""");
+        Same("link action", EditorMode.Logic, s => s.EditLink(linkKey, ControlEvent.Press, StudioAction.HidePopup),
+            $$"""[{"op":"editLink","link":"{{linkKey}}","event":"press","action":"hidePopup"}]""");
+        Same("link removed", EditorMode.Logic, s => s.EditLink("to-audio", null), """[{"op":"removeLink","link":"to-audio"}]""",
+            """[{"op":"removeLink","link":"to-nowhere"}]""");
+        // A link whose popup is gone keeps its place and may still change its event, in the editor too
+        var orphaned = audio.Snapshot();
+        orphaned["popups"]!.AsArray().Clear();
+        var broken = StudioDocument.Read(new JsonObject { ["schema"] = "extron-studio/2", ["document"] = orphaned }.ToJsonString());
+        var repair = new EditorSession(broken);
+        repair.SetMode(EditorMode.Logic);
+        repair.EditLink(linkKey, ControlEvent.Release);
+        Check(repair.Document.Behavior!.Links.Single(l => l.Key == linkKey).Event == ControlEvent.Release && repair.Document.Behavior.Issues.Count == broken.Behavior!.Issues.Count,
+            "a link that lost its target still changes its event");
+        repair.EditLink("to-nowhere", null);
+        Check(repair.Undo() && !repair.CanUndo, "the editor ignores a link that is gone");
+
+        var (two, made) = StudioCommands.ApplyAll(audio, JsonNode.Parse("""
+            [{"op":"duplicateLayers","layers":["open-audio"]},{"op":"addControl","screen":"home","kind":"label","x":5,"y":6,"width":70,"height":20},
+             {"op":"moveLayers","layers":["$0","$1"],"dx":1,"dy":2}]
+            """)!.AsArray());
+        string copied = made[0]!["keys"]![0]!.GetValue<string>(), label = made[1]!["key"]!.GetValue<string>();
+        Check(StudioCommands.Layer(two, copied)["layer"]!["rect"]![0]!.GetValue<int>() == new EditorSession(audio).RectOf("open-audio").X + 13 &&
+            StudioCommands.Layer(two, label)["layer"]!["rect"]!.ToJsonString() == "[6,8,70,20]", "agent batch: \"$N\" in a list of layers is every key of that result");
+        Reject(() => StudioCommands.ApplyAll(audio, JsonNode.Parse("""[{"op":"moveLayers","layers":["$4"],"dx":1,"dy":2}]""")!.AsArray()), "agent list with a missing result");
+
+        // Groups: two layers of Home, the rest of the document stays
+        audio = two;
+        string pair = $"[\"open-audio\",\"{label}\"]";
+        EditorSession Group(EditorSession s) { s.SelectMany(["open-audio", label]); return s; }
+        string[] strangers = ["""["open-audio","close-volume"]""", """["open-audio","nobody"]""", "[]", "\"open-audio\""];
+        Same("group move", EditorMode.Design, s => Group(s).Nudge(10, -3), $$"""[{"op":"moveLayers","layers":{{pair}},"dx":10,"dy":-3}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"moveLayers","layers":{{keys}},"dx":10,"dy":-3}]"""),
+                $$"""[{"op":"moveLayers","layers":{{pair}},"dx":2147483647,"dy":0}]"""]);
+        Same("group copy", EditorMode.Design, s => Group(s).DuplicateSelection(), $$"""[{"op":"duplicateLayers","layers":{{pair}}}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"duplicateLayers","layers":{{keys}}}]""")]);
+        Same("group delete", EditorMode.Design, s => Group(s).DeleteSelection(), $$"""[{"op":"deleteLayers","layers":{{pair}}}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"deleteLayers","layers":{{keys}}}]""")]);
+        Same("group forward", EditorMode.Design, s => { s.Select("open-audio"); s.ReorderSelection(up: true); },
+            """[{"op":"stepLayers","layers":["open-audio"],"forward":true}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"stepLayers","layers":{{keys}},"forward":true}]""")]);
+        Same("group backward", EditorMode.Design, s => { s.SelectMany([copied, label]); s.ReorderSelection(up: false); },
+            $$"""[{"op":"stepLayers","layers":["{{copied}}","{{label}}"],"forward":false}]""");
+        Same("group to another page", EditorMode.Design, s => s.TransferLayers(new Dictionary<string, PixelRect>
+            {
+                ["open-audio"] = new(300, 310, 172, 66), [label] = new(1, 2, 70, 20)
+            }, "audio"),
+            $$"""
+            [{"op":"moveLayersToScreen","layers":{{pair}},"screen":"audio"},{"op":"setRect","layer":"open-audio","x":300,"y":310,"width":172,"height":66},
+             {"op":"setRect","layer":"{{label}}","x":1,"y":2,"width":70,"height":20}]
+            """, $$"""[{"op":"moveLayersToScreen","layers":{{pair}},"screen":"hall"}]""");
     }
 }

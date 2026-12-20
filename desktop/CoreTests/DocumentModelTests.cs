@@ -81,9 +81,6 @@ internal static partial class Program
 
     static JsonNode Mute(JsonObject data) => data["pages"]![0]!["layers"]![2]!;
 
-    static string Envelope(JsonObject data) =>
-        new JsonObject { ["schema"] = "extron-studio/2", ["document"] = data.DeepClone() }.ToJsonString();
-
     static void RejectEdit(JsonObject data, Action<JsonObject> edit, string message)
     {
         var copy = data.DeepClone().AsObject();

@@ -2,6 +2,12 @@
 
 [Этапы 04–05](../DEVELOPMENT_ROADMAP.ru.md#сообщество-и-первый-вклад) · Продолжение [04-011](04-011-github-open-development.md). Участник выбирает один шаг, проверяет его по публичной main и сообщает даже частичный результат. Основная задача редактора остаётся в CURRENT.
 
+## 2026-12-20 · PR 15 и 16 слиты
+
+- С согласия владельца обе ветки обновлены от `main`, CI одобрена и прошла на Windows и Linux ([PR 15](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/50640658005), [PR 16](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/50640662182)). Комментарии опубликованы, PR слиты (`1d4f3ca`, `893dea0`), коммиты участника сохранены, Issues 7 и 11 закрыты.
+- Дерево `893dea0` совпадает с локально проверенным вариантом с обоими PR: 656 PASS с A/B.
+- Дальше дождаться ответа участника, можно ли указать имя в [Contributors](../../CONTRIBUTORS.md) и Release Notes. До согласия имя не указывать.
+
 ## 2026-12-20 · В работе · Первые два PR участника проверены
 
 - Claude Code проверил [PR 15](https://github.com/Elguajo/Extron-GUI-Studio/pull/15) (`e77be6c`, Issue 7) и [PR 16](https://github.com/Elguajo/Extron-GUI-Studio/pull/16) (`57f85a8`, Issue 11) на `9c9feeb`. Оба меняют только тесты. Рекомендация: принять оба, PR 15 после обновления ветки. Ответственный за модули по умолчанию Codex, решение за владельцем.

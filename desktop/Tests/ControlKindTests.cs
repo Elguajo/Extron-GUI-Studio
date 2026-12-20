@@ -1,0 +1,66 @@
+using System.Windows.Controls;
+using System.Windows.Input;
+using Extron.Studio.Canvas;
+using Extron.Studio.Core;
+using Extron.Studio.Windows;
+using SkiaSharp;
+
+// 05-008, step 8: each control kind as the canvas draws it and as the window offers it
+internal static partial class Program
+{
+    static void CheckControlKinds()
+    {
+        foreach (var kind in ControlCatalog.All)
+        {
+            var session = new EditorSession(StudioDocument.Create("tlp-pro-1025m", "Room"));
+            var rect = new PixelRect(100, 100, kind.Width, kind.Height);
+            session.AddLayer(kind.Key, rect);
+            byte[] Picture()
+            {
+                using var bitmap = new SKBitmap(1280, 800);
+                using var canvas = new SKCanvas(bitmap);
+                session.Select(null);
+                CanvasRenderer.Draw(canvas, session, new Camera(1, 0, 0), null);
+                return bitmap.GetPixelSpan().ToArray();
+            }
+            var design = Picture();
+            session.StartTry();
+            var still = Picture();
+            session.TryPress(rect.X + 10, rect.Y + 10);
+            var held = Picture();
+            session.TryMove(rect.X + rect.Width - 10, rect.Y + 10);
+            var moved = Picture();
+            session.TryRelease();
+            var left = Picture();
+            session.StopTry();
+            var back = Picture();
+            session.StartTry();
+            var again = Picture();
+            // The first run starts from the same picture; a held button and a moved slider show at once
+            Check(!held.SequenceEqual(still) == (kind.HasStates || kind.SetsValue) && !moved.SequenceEqual(held) == kind.SetsValue &&
+                left.SequenceEqual(kind.SetsValue ? moved : still) && back.SequenceEqual(design) && again.SequenceEqual(still),
+                $"{kind.Key}: the picture follows the finger in Try and is as before after it");
+        }
+
+        var window = new EditorWindow();
+        var layers = (ItemsControl)window.FindName("LayerRows");
+        Check(((TextBlock)window.FindName("AddCount")).Text == ControlCatalog.All.Count.ToString(), "the window offers as many controls as the catalog has");
+        foreach (var (kind, name, key, icon) in new[]
+        {
+            ("button", "ButtonTool", Key.B, "IconButton"), ("label", "LabelTool", Key.T, "IconLabel"),
+            ("shape", "ShapeTool", Key.R, "IconShape"), ("slider", "SliderTool", Key.S, "IconSlider")
+        })
+        {
+            var tool = (RadioButton)window.FindName(name);
+            bool chosen = window.ToolKey(key, down: true) && window.ActiveTool == kind && tool.IsChecked == true;
+            string added = window.Session.AddLayer(kind, new PixelRect(20, 20, 60, 40));
+            var row = layers.Items.Cast<SideRow>().Single(item => item.Key == added);
+            Check(chosen && ReferenceEquals(tool.Tag, window.FindResource(icon)) && ReferenceEquals(row.Icon, tool.Tag),
+                $"{kind}: {key} chooses its tool; the tool and the layer's row share one icon");
+            window.Session.SetMode(EditorMode.Logic);
+            Check(window.ActiveTool == "Move" && !window.ToolKey(key, down: true) && window.ActiveTool == "Move", $"{kind}: Logic puts the tool away and its key does nothing");
+            window.Session.SetMode(EditorMode.Design);
+        }
+        window.Close();
+    }
+}

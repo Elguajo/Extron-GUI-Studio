@@ -878,10 +878,10 @@
                  ToolTip="{local:T HandTip}" AutomationProperties.Name="Hand"/>
     <Border Style="{StaticResource Separator}"/>
     <StackPanel x:Name="DesignTools" Orientation="Horizontal" PreviewMouseLeftButtonDown="ControlToolDown" PreviewMouseMove="ControlToolMove" PreviewMouseLeftButtonUp="ControlToolUp">
-     <RadioButton x:Name="ButtonTool" Style="{StaticResource Tool}" Tag="{StaticResource IconButton}" Checked="ToolChecked" ToolTip="{local:T ButtonToolTip}" AutomationProperties.Name="Button"/>
-     <RadioButton x:Name="LabelTool" Style="{StaticResource Tool}" Tag="{StaticResource IconLabel}" Checked="ToolChecked" ToolTip="{local:T LabelToolTip}" AutomationProperties.Name="Label"/>
-     <RadioButton x:Name="ShapeTool" Style="{StaticResource Tool}" Tag="{StaticResource IconShape}" Checked="ToolChecked" ToolTip="{local:T ShapeToolTip}" AutomationProperties.Name="Shape"/>
-     <RadioButton x:Name="SliderTool" Style="{StaticResource Tool}" Tag="{StaticResource IconSlider}" Checked="ToolChecked" ToolTip="{local:T SliderToolTip}" AutomationProperties.Name="Slider"/>
+     <RadioButton x:Name="ButtonTool" Style="{StaticResource Tool}" Checked="ToolChecked" ToolTip="{local:T ButtonToolTip}" AutomationProperties.Name="Button"/>
+     <RadioButton x:Name="LabelTool" Style="{StaticResource Tool}" Checked="ToolChecked" ToolTip="{local:T LabelToolTip}" AutomationProperties.Name="Label"/>
+     <RadioButton x:Name="ShapeTool" Style="{StaticResource Tool}" Checked="ToolChecked" ToolTip="{local:T ShapeToolTip}" AutomationProperties.Name="Shape"/>
+     <RadioButton x:Name="SliderTool" Style="{StaticResource Tool}" Checked="ToolChecked" ToolTip="{local:T SliderToolTip}" AutomationProperties.Name="Slider"/>
     </StackPanel>
     <StackPanel x:Name="LogicTools" Orientation="Horizontal" Visibility="Collapsed">
      <RadioButton x:Name="LinkTool" Style="{StaticResource Tool}" Tag="{StaticResource IconLink}" Checked="ToolChecked" ToolTip="{local:T LinkToolTip}" AutomationProperties.Name="Link"/>

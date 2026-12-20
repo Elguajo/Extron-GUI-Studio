@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using Extron.Studio.Canvas;
 using Extron.Studio.Core;
 
 // 05-008, step 8: the rules of each control kind in one place
@@ -8,6 +9,7 @@ internal static partial class Program
     {
         Check(ControlCatalog.All.Select(kind => kind.Key).SequenceEqual(["button", "label", "shape", "slider"]) && ControlCatalog.Find("gauge") is null,
             "catalog: the four kinds under the keys the files keep");
+        Check(ControlCatalog.All.All(kind => LayerPainters.Knows(kind.Key)) && !LayerPainters.Knows("gauge"), "catalog: the canvas has a painter for every kind");
         foreach (var kind in ControlCatalog.All)
         {
             var session = new EditorSession(StudioDocument.Create("tlp-pro-1025m", "Room"));

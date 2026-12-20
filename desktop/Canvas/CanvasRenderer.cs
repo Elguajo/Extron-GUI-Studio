@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using Extron.Studio.Core;
 using SkiaSharp;
 
@@ -260,7 +259,7 @@ public static class CanvasRenderer
 
         private void DrawRun(SKCanvas canvas, EditorSession session, SKPicture picture)
         {
-            if (single is not null) DrawLayer(canvas, session, single, Rect);
+            if (single is not null) LayerPainters.Draw(canvas, session, single, Rect);
             else canvas.DrawPicture(picture, Rect.X - Start.X, Rect.Y - Start.Y);
         }
 
@@ -290,7 +289,7 @@ public static class CanvasRenderer
 
     private static void DrawLayers(SKCanvas canvas, EditorSession session, ScreenView screen)
     {
-        string state = LayerState(session, screen);
+        string state = LayerPainters.State(session, screen);
         if (!Pictures.TryGetValue(screen, out var recorded) || recorded.State != state)
         {
             recorded = new Recorded(state, RecordLayers(session, screen.Layers));
@@ -303,120 +302,8 @@ public static class CanvasRenderer
     {
         using var recorder = new SKPictureRecorder();
         var target = recorder.BeginRecording(bounds ?? SKRect.Create(0, 0, session.Size.Width, session.Size.Height));
-        foreach (var layer in layers) DrawLayer(target, session, layer);
+        foreach (var layer in layers) LayerPainters.Draw(target, session, layer);
         return recorder.EndRecording();
-    }
-
-    // What of the session the layers' look depends on besides the ScreenView itself.
-    private static string LayerState(EditorSession session, ScreenView screen)
-    {
-        string state = "";
-        foreach (var layer in screen.Layers)
-        {
-            if (layer.Kind == "slider") state += $"{layer.Key}={session.SliderValue(layer.Key):R};";
-            else if (layer.Kind == "button" && session.Trying && session.Pressed == layer.Key) state += $"{layer.Key}!;";
-        }
-        return state;
-    }
-
-    private static void DrawLayer(SKCanvas canvas, EditorSession session, LayerView layer, PixelRect? preview = null)
-    {
-        var geometry = preview ?? layer.Rect;
-        var rect = SKRect.Create(geometry.X, geometry.Y, geometry.Width, geometry.Height);
-        var data = layer.Data;
-        var native = data["native"] as JsonObject;
-        switch (layer.Kind)
-        {
-            case "shape":
-            {
-                float radius = Number(native?["radius"]);
-                bool ellipse = native?["shape"]?.GetValue<string>() == "ellipse";
-                using var paint = new SKPaint { Color = ParseColor(Text(data["fillColor"])) ?? SKColors.Gray, IsAntialias = true };
-                if (ellipse) canvas.DrawOval(rect, paint); else canvas.DrawRoundRect(rect, radius, radius, paint);
-                float thickness = Number(native?["thickness"]);
-                if (thickness > 0 && ParseColor(Text(native?["strokeColor"])) is { Alpha: > 0 } stroke)
-                {
-                    using var line = new SKPaint { Color = stroke, IsStroke = true, StrokeWidth = thickness, IsAntialias = true };
-                    var inner = Inflate(rect, -thickness / 2);
-                    if (ellipse) canvas.DrawOval(inner, line); else canvas.DrawRoundRect(inner, radius, radius, line);
-                }
-                break;
-            }
-            case "label":
-                DrawText(canvas, rect, Text(data["text"]), Text(data["textColor"]), Text(data["textAlign"]), data["font"]);
-                break;
-            case "button":
-            {
-                string role = session.Trying && session.Pressed == layer.Key ? "pressed" : "normal";
-                var state = data["states"]?[role] ?? data["states"]?["normal"];
-                float radius = Number(native?["radius"]);
-                using var paint = new SKPaint { Color = ParseColor(Text(state?["fill"])) ?? SKColors.Gray, IsAntialias = true };
-                canvas.DrawRoundRect(rect, radius, radius, paint);
-                DrawText(canvas, rect, Text(state?["text"]), Text(state?["textColor"]), Text(state?["textAlign"]) ?? "middle-center", data["font"]);
-                break;
-            }
-            case "slider":
-                DrawSlider(canvas, session, layer, rect, native);
-                break;
-            default:
-            {
-                using var line = new SKPaint { Color = Palette.NameOther, IsStroke = true, StrokeWidth = 1, PathEffect = SKPathEffect.CreateDash([4, 3], 0) };
-                canvas.DrawRect(rect, line);
-                break;
-            }
-        }
-    }
-
-    // GUI Designer's slider: a track, the filled part up to the value and the thumb (E-030 defaults in the sample).
-    private static void DrawSlider(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect, JsonObject? native)
-    {
-        string orientation = Text(layer.Data["orientation"]) ?? "left-to-right";
-        bool vertical = orientation is "bottom-to-top" or "top-to-bottom";
-        double t = session.SliderValue(layer.Key);
-        float track = Number(native?["trackWidth"], 12), radius = Number(native?["radius"], track / 2);
-        float tw = Number(native?["thumbWidth"], 26), th = Number(native?["thumbHeight"], 26);
-        var bar = vertical
-            ? SKRect.Create(rect.MidX - track / 2, rect.Top, track, rect.Height)
-            : SKRect.Create(rect.Left, rect.MidY - track / 2, rect.Width, track);
-        using var back = new SKPaint { Color = ParseColor(Text(native?["trackColor"])) ?? SKColors.DimGray, IsAntialias = true };
-        canvas.DrawRoundRect(bar, radius, radius, back);
-        float at = vertical
-            ? (float)(orientation == "top-to-bottom" ? rect.Top + t * rect.Height : rect.Bottom - t * rect.Height)
-            : (float)(orientation == "right-to-left" ? rect.Right - t * rect.Width : rect.Left + t * rect.Width);
-        var filled = vertical
-            ? (orientation == "top-to-bottom" ? new SKRect(bar.Left, bar.Top, bar.Right, at) : new SKRect(bar.Left, at, bar.Right, bar.Bottom))
-            : (orientation == "right-to-left" ? new SKRect(at, bar.Top, bar.Right, bar.Bottom) : new SKRect(bar.Left, bar.Top, at, bar.Bottom));
-        using var fill = new SKPaint { Color = ParseColor(Text(layer.Data["fillColor"])) ?? Palette.Accent, IsAntialias = true };
-        canvas.DrawRoundRect(filled, radius, radius, fill);
-        var thumb = vertical ? SKRect.Create(rect.MidX - tw / 2, at - th / 2, tw, th) : SKRect.Create(at - tw / 2, rect.MidY - th / 2, tw, th);
-        using var knob = new SKPaint { Color = ParseColor(Text(native?["thumbColor"])) ?? SKColors.White, IsAntialias = true };
-        if (Text(native?["thumbType"]) == "ellipse") canvas.DrawOval(thumb, knob); else canvas.DrawRect(thumb, knob);
-    }
-
-    private static void DrawText(SKCanvas canvas, SKRect rect, string? text, string? color, string? align, JsonNode? font)
-    {
-        if (string.IsNullOrEmpty(text)) return;
-        string family = Text(font?["family"]) ?? "Arial";
-        bool bold = font?["bold"]?.GetValue<bool>() == true;
-        var skFont = Font(family, bold, Number(font?["size"], 14), subpixel: true);
-        using var paint = new SKPaint { Color = ParseColor(color) ?? SKColors.Black, IsAntialias = true };
-        var parts = (align ?? "middle-left").Split('-');
-        string vertical = parts[0], horizontal = parts.Length > 1 ? parts[1] : "left";
-        const float pad = 4;
-        var (textAlign, x) = horizontal switch
-        {
-            "center" => (SKTextAlign.Center, rect.MidX),
-            "right" => (SKTextAlign.Right, rect.Right - pad),
-            _ => (SKTextAlign.Left, rect.Left + pad)
-        };
-        var m = skFont.Metrics;
-        float y = vertical switch
-        {
-            "top" => rect.Top + pad - m.Ascent,
-            "bottom" => rect.Bottom - pad - m.Descent,
-            _ => rect.MidY - (m.Ascent + m.Descent) / 2
-        };
-        canvas.DrawText(text, x, y, textAlign, skFont, paint);
     }
 
     // The screen's name above it (stage.js drawName: 600, 12.5 px; the picked one brighter).
@@ -536,17 +423,12 @@ public static class CanvasRenderer
     // Kept for the process: a project uses a handful of families and sizes.
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string, bool, float, bool), SKFont> Fonts = new();
 
-    private static SKFont Font(string family, bool bold, float size, bool subpixel) =>
+    internal static SKFont Font(string family, bool bold, float size, bool subpixel) =>
         Fonts.GetOrAdd((family, bold, size, subpixel), key =>
             new SKFont(SKTypeface.FromFamilyName(key.Item1, key.Item2 ? SKFontStyle.Bold : SKFontStyle.Normal), key.Item3)
             { Edging = SKFontEdging.Antialias, Subpixel = key.Item4 });
 
-    private static SKRect Inflate(SKRect r, float d) => new(r.Left - d, r.Top - d, r.Right + d, r.Bottom + d);
-
-    private static string? Text(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
-
-    private static float Number(JsonNode? node, float fallback = 0) =>
-        node is JsonValue v && v.TryGetValue<double>(out var d) ? (float)d : fallback;
+    internal static SKRect Inflate(SKRect r, float d) => new(r.Left - d, r.Top - d, r.Right + d, r.Bottom + d);
 
     // "#RRGGBB" or "#AARRGGBB", as the document stores them.
     public static SKColor? ParseColor(string? value) => value is not null && SKColor.TryParse(value, out var color) ? color : null;

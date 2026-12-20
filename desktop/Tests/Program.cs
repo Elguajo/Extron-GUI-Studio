@@ -56,6 +56,7 @@ internal static partial class Program
         CheckGroupSelection(doc);
         CheckCanvasTools(doc);
         CheckPanelActions(doc);
+        CheckControlKinds();
     }
 
     static void CheckExport(string home, StudioDocument doc, string dir, string[] args)

@@ -60,6 +60,7 @@ public partial class EditorWindow : Window
     public EditorWindow(string? file)
     {
         InitializeComponent();
+        SetupControlTools();
         IconStyleOptions.ItemsSource = AppIcons.Options;
         Icon = AppIcons.Find(settings.AppIcon).Image;
         IconStyleOptions.SelectedItem = AppIcons.Find(settings.AppIcon);
@@ -181,7 +182,7 @@ public partial class EditorWindow : Window
         ShowLeftBody(!session.Trying);
 
         ProjectName.Text = session.Document.Name;
-        AddCount.Text = "4";
+        AddCount.Text = controlTools.Length.ToString(CultureInfo.InvariantCulture);
         PanelTile.Content = session.Document.Profile switch
         {
             "tlp-pro-1025m" => "1025M",
@@ -682,10 +683,6 @@ public partial class EditorWindow : Window
         {
             case Key.V when down: MoveTool.IsChecked = true; return true;
             case Key.H when down: HandTool.IsChecked = true; return true;
-            case Key.B when down && session.CanEdit: ButtonTool.IsChecked = true; return true;
-            case Key.T when down && session.CanEdit: LabelTool.IsChecked = true; return true;
-            case Key.R when down && session.CanEdit: ShapeTool.IsChecked = true; return true;
-            case Key.S when down && session.CanEdit: SliderTool.IsChecked = true; return true;
             case Key.L when down && session.Mode == EditorMode.Logic: LinkTool.IsChecked = true; return true;
             case Key.Escape when down && (createKind is not null || linkTool):
                 MoveTool.IsChecked = true; return true;
@@ -694,14 +691,17 @@ public partial class EditorWindow : Window
                 spaceHand = down;
                 ShowTool();
                 return true;
-            default: return false;
+            default:
+                if (!down || !session.CanEdit || controlTools.FirstOrDefault(item => item.Key == key) is not { } control) return false;
+                control.Tool.IsChecked = true;
+                return true;
         }
     }
 
     private void ToolChecked(object sender, RoutedEventArgs e)
     {
         handTool = sender == HandTool;
-        createKind = sender == ButtonTool ? "button" : sender == LabelTool ? "label" : sender == ShapeTool ? "shape" : sender == SliderTool ? "slider" : null;
+        createKind = controlTools.FirstOrDefault(item => item.Tool == sender)?.Kind;
         linkTool = sender == LinkTool;
         ShowTool();
     }
@@ -974,14 +974,8 @@ public partial class EditorWindow : Window
 
     private System.Windows.Media.Geometry Glyph(string key) => (System.Windows.Media.Geometry)FindResource(key);
 
-    private System.Windows.Media.Geometry KindIcon(string kind) => Glyph(kind switch
-    {
-        "button" => "IconButton",
-        "label" => "IconLabel",
-        "shape" => "IconShape",
-        "slider" => "IconSlider",
-        _ => "IconUnknown"
-    });
+    private System.Windows.Media.Geometry KindIcon(string kind) =>
+        Glyph(controlTools.FirstOrDefault(item => item.Kind == kind)?.Icon ?? "IconUnknown");
 
     // Try: the card keeps only its head (studio.css body[data-mode="try"] .card > :not(.card-head)).
     private void ShowLeftBody(bool show)

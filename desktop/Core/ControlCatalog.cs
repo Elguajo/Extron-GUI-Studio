@@ -29,7 +29,13 @@ public static class ControlCatalog
 {
     public static readonly IReadOnlyList<ControlKind> All = [Button(), Label(), Shape(), Slider()];
 
-    public static ControlKind? Find(string? key) => All.FirstOrDefault(kind => kind.Key == key);
+    // Asked for every layer on every edit, so it allocates nothing
+    public static ControlKind? Find(string? key)
+    {
+        for (int i = 0; i < All.Count; i++)
+            if (All[i].Key == key) return All[i];
+        return null;
+    }
 
     public static ControlKind Get(string key) => Find(key) ?? throw new InvalidOperationException($"Unknown control kind '{key}'.");
 

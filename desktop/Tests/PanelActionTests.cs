@@ -80,5 +80,72 @@ internal static partial class Program
         Check(window.InspectorSections.SelectMany(s => s.Rows).OfType<FieldPair>().Any(f => f.LeftProperty == "X" && f.RightProperty == "Y") &&
             window.InspectorSections.SelectMany(s => s.Rows).OfType<ColorRow>().Any(r => r.First.Property == "states.normal.fill"), "inspector supplies editable geometry and state colors");
         window.Close();
+        CheckInspectorCard();
+    }
+
+    // The right card in a window: its head, its behaviour lines and a field edited from focus to Enter, Esc or the next selection
+    static void CheckInspectorCard()
+    {
+        var window = new EditorWindow(System.IO.Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
+        var session = window.Session;
+        T Named<T>(string name) => (T)window.FindName(name);
+        string Card() => $"{window.InspectorLine} | {Named<TextBlock>("BehaviorTitle").Text}: {string.Join("; ", window.BehaviorLines.Select(b => b.Text))} | " +
+            $"{(Named<FrameworkElement>("BehaviorBlock").Visibility == Visibility.Visible ? Named<TextBlock>("BehaviorNote").Text : "hidden")} | {Named<TextBox>("PropsTitle").Tag ?? "fixed"}";
+        void Is(string expected, string what)
+        {
+            if (Card() != expected) throw new Exception($"{what}: {Card()}");
+            Console.WriteLine($"PASS right card, {what}: {expected}");
+        }
+        Is("Home | Page · start page | Links here:  | The start page: the panel shows it first. | name", "the start page");
+        session.ShowScreen("audio");
+        Is("Audio | Page | Links here: Аудио · Press → Audio | A click selects that button. | name", "a page a button opens");
+        session.AddScreen(popup: false);
+        Is("Page 1 | Page | Links here:  | No links lead here yet. Links are drawn in Logic. | name", "a page nothing opens");
+        session.ToggleOfflinePage();
+        session.ShowScreen("offline");
+        Is("Offline Page | Offline Page | Links here:  | No links lead here yet. Links are drawn in Logic. | fixed", "the Offline Page");
+        session.Select("open-volume");
+        Is("Громкость | Button · Audio | Behavior: Press → show Volume | A click opens Logic with this button. | name", "a button in Design");
+        session.SetMode(EditorMode.Logic);
+        Is("Громкость | Button · Audio | Behavior: Press → show Volume |  | fixed", "a button in Logic");
+        session.SetMode(EditorMode.Design);
+        string label = session.AddLayer("label", new PixelRect(10, 10, 100, 40));
+        if (Named<FrameworkElement>("BehaviorBlock").Visibility == Visibility.Visible) throw new Exception("a label has no behaviour");
+        string bare = session.AddLayer("button", new PixelRect(10, 60, 100, 40));
+        Is("Button 1 | Button · Audio | Behavior:  | No actions. Links are drawn in Logic. | name", "a button without actions");
+        session.SelectMany([label, bare]);
+        Check(window.InspectorLine == "2 layers selected | Audio" && Named<TextBox>("PropsTitle").Tag is null && !window.CodeShown &&
+            Named<FrameworkElement>("BehaviorBlock").Visibility == Visibility.Collapsed, "right card, two layers: the count, no name to edit and no behaviour");
+
+        // The name's own field, as every field of the card: focus opens the edit, Enter writes it, another selection
+        // drops it (Esc needs the real keyboard focus)
+        var name = Named<TextBox>("PropsTitle");
+        void Focus() => name.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, null, name) { RoutedEvent = Keyboard.GotKeyboardFocusEvent });
+        void Leave() => name.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, name, null) { RoutedEvent = Keyboard.LostKeyboardFocusEvent });
+        using var source = new System.Windows.Interop.HwndSource(0, 0, 0, 0, 0, "keys", IntPtr.Zero);
+        void Press(Key key) => name.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+        name.ApplyTemplate();
+        session.Select(bare);
+        Focus();
+        name.Text = "Back";
+        Press(Key.Enter);
+        bool entered = session.Layer(bare)!.Name == "Back";
+        Focus();
+        name.Text = "Forward";
+        Leave();
+        bool left = session.Layer(bare)!.Name == "Forward";
+        Focus();
+        name.Text = "Lost";
+        session.Select(label);
+        Leave();
+        Check(entered && left && session.Layer(bare)!.Name == "Forward" && session.Layer(label)!.Name == "Label 1",
+            "right card, a field: Enter and leaving write it, another selection drops it");
+        session.Select(null);
+        Focus();
+        name.Text = "Mix";
+        Press(Key.Enter);
+        Check(session.Screen("audio").Name == "Mix" && window.InspectorLine == "Mix | Page" && session.Undo() && window.InspectorLine == "Audio | Page",
+            "right card, the screen's name is edited the same way and undone");
+        window.Close();
     }
 }

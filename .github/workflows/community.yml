@@ -45,6 +45,9 @@ jobs:
       # The runner has no ExporterKit and no GUI Designer: export checks are skipped and reported as SKIP.
       - name: Test the editor
         run: dotnet run --project desktop/Tests -c Release
+      - name: Test the installer's check of the .NET version
+        shell: pwsh
+        run: desktop/Installer/RuntimeCheck.Tests.ps1
       - name: Publish the editor locally
         run: dotnet publish desktop/Windows -c Release -o build/Studio
       - name: Check samples and package contents

@@ -4,11 +4,14 @@ param(
     [string]$MakeNSIS,
     [ValidatePattern('^\d+\.\d+\.\d+(-[A-Za-z0-9.-]+)?$')]
     [string]$Version = '0.3.0-preview',
-    [switch]$CheckTools
+    [switch]$CheckTools,
+    # For a local build without the network or with an older SDK. Never for a setup that is published.
+    [switch]$SkipRuntimeCheck
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'RuntimeCheck.ps1')
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $toolsRoot = Join-Path (Split-Path -Parent $repo) 'TOOLS'
 
@@ -57,6 +60,8 @@ function Escape-NsisLiteral([string]$value) {
 try {
     & $Dotnet publish (Join-Path $repo 'desktop\Windows') -c Release -r win-x64 --self-contained true -o $payload
     if ($LASTEXITCODE -ne 0) { throw 'Studio publish failed.' }
+    if ($SkipRuntimeCheck) { Write-Warning 'The .NET version in the package is not checked. Do not publish this setup.' }
+    else { Assert-CurrentRuntime (Join-Path $payload 'Extron.Studio.runtimeconfig.json') }
 
     foreach ($file in 'Extron.Studio.exe', 'Samples\Home.json', 'Samples\Audio.studio.json', 'coreclr.dll') {
         if (!(Test-Path -LiteralPath (Join-Path $payload $file))) { throw "Missing $file" }

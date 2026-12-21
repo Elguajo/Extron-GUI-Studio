@@ -36,20 +36,25 @@ const guides = [
   <p><a href="#build-and-test">Build and test</a> · <a href={repo + '/discussions'}>Ask a question ↗</a></p>
 </section>
 <style>
-  .intro{font-size:1.2rem;max-width:62ch}
-  .entry-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
-  .entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
-  .entry-card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-top:2px solid #648ee4;border-radius:.6rem;padding:1.2rem;min-width:0}
-  .entry-time{font-size:.85rem;font-weight:650;color:var(--blue)}
-  .entry-card h3{font-size:1.3rem;margin:.6rem 0}
-  .entry-card p{font-size:.94rem;flex:1}
-  .entry-card a{font-weight:650}
-  .entry-note{margin:1rem 0 0}
-  .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;list-style:none;padding:0}
+  .intro{font-size:1.15rem;line-height:1.6;max-width:62ch;color:rgb(var(--color-copy))}
+  .entry-actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:1.2rem}
+  .entry-actions .button,.entry-actions .secondary{min-height:48px;font-size:15px;padding:0 1.35rem}
+  .entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.25rem 0 1.5rem}
+  .entry-card{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:1.35rem;min-width:0;box-shadow:var(--shadow-card);transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out)}
+  .entry-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-card-hover)}
+  .entry-card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,rgb(var(--color-accent)),transparent 75%);opacity:.75}
+  .entry-time{display:inline-flex;width:fit-content;padding:5px 10px;border-radius:999px;background:var(--tag-surface);box-shadow:var(--shadow-tag-chip);color:rgb(var(--color-accent));font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
+  .entry-card h3{font-size:1.22rem;line-height:1.2;letter-spacing:-.02em;margin:.85rem 0 .5rem}
+  .entry-card p{font-size:.94rem;line-height:1.55;color:var(--muted);flex:1;margin:0}
+  .entry-card a{font-weight:600;margin-top:1rem;color:rgb(var(--color-ink));text-decoration:underline;text-decoration-color:rgb(var(--color-ink) / 0.25);text-underline-offset:4px;transition:text-decoration-color .2s}
+  .entry-card a:hover{text-decoration-color:rgb(var(--color-ink))}
+  .entry-note{margin:1.25rem 0 0;font-size:.94rem;color:var(--muted)}
+  .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;list-style:none;padding:0;margin:1.25rem 0 1.5rem}
   .guide-grid li{margin:0;min-width:0}
-  .guide-grid a{display:block;padding:.85rem 1rem;border:1px solid var(--line);border-radius:.5rem;text-decoration:none;height:100%}
-  .guide-grid a:hover{background:var(--panel)}
-  .guide-grid strong{display:block;font-size:1rem}
-  .guide-grid a>span{display:block;color:var(--muted);font-size:.9rem}
+  .guide-grid a{display:block;padding:1rem 1.15rem;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow-card);text-decoration:none;height:100%;transition:transform .3s var(--ease-out),box-shadow .3s var(--ease-out),border-color .3s}
+  .guide-grid a:hover{transform:translateY(-2px);box-shadow:var(--shadow-card-hover);border-color:rgb(var(--color-line) / 0.16)}
+  .guide-grid strong{display:block;font-size:1rem;font-weight:600;color:var(--text);letter-spacing:-.01em}
+  .guide-grid strong span{color:rgb(var(--color-accent))}
+  .guide-grid a>span{display:block;color:var(--muted);font-size:.9rem;margin-top:.2rem}
   @media(max-width:700px){.entry-grid,.guide-grid{grid-template-columns:1fr}}
 </style>

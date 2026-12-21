@@ -1,87 +1,612 @@
 ---
 import Site from '../layouts/Site.astro';
+import CheckBadge from '../components/CheckBadge.astro';
+import DesignVisual from '../components/visuals/DesignVisual.astro';
+import LogicVisual from '../components/visuals/LogicVisual.astro';
+import TryVisual from '../components/visuals/TryVisual.astro';
+import ExportVisual from '../components/visuals/ExportVisual.astro';
 import { repo, url } from '../lib/content.mjs';
+
+const marquee = [
+  {
+    label: 'Design',
+    icon: '<path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/>',
+  },
+  {
+    label: 'Logic',
+    icon: '<rect width="8" height="8" x="3" y="3" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect width="8" height="8" x="13" y="13" rx="2"/>',
+  },
+  {
+    label: 'Try mode',
+    icon: '<polygon points="6 3 20 12 6 21 6 3"/>',
+  },
+  {
+    label: 'Popups',
+    icon: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/>',
+  },
+  {
+    label: 'Undo history',
+    icon: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  },
+  {
+    label: 'Crash recovery',
+    icon: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  },
+  {
+    label: 'GDL export',
+    icon: '<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m5 12-3 3 3 3"/><path d="m9 18 3-3-3-3"/>',
+  },
+  {
+    label: 'TLP Pro 1025M',
+    icon: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+  },
+];
+
+const features = [
+  {
+    title: 'Design',
+    Visual: DesignVisual,
+    body: 'Draw buttons, labels, shapes and sliders. Edit position, text, colors and the Normal, Feedback and Pressed states in the inspector. Edges and centers snap to the screen and to neighboring controls — hold <kbd>Alt</kbd> to move freely.',
+  },
+  {
+    title: 'Logic',
+    Visual: LogicVisual,
+    body: 'Pages and popups sit side by side, and every link is an arrow. Press <kbd>L</kbd> and drag from a button to a screen to connect them. The inspector shows the event, Object ID, Control ID and the Studio JSON.',
+  },
+  {
+    title: 'Try',
+    Visual: TryVisual,
+    body: 'Press the buttons as you would on the panel. Pages switch, popups open and close, sliders move. <kbd>Esc</kbd> returns you to the mode you came from, and the project stays unchanged.',
+  },
+  {
+    title: 'Export to GDL',
+    Visual: ExportVisual,
+    body: 'Export one-page layouts for the TLP Pro 1025M that start from the Home sample, without GUI Designer. Five test layouts passed Verify and Save and Build in <a class="underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink" href="' + repo + '/blob/main/docs/history/05-001-native-export-button.md" target="_blank" rel="noreferrer">GUI Designer 1.28.0.7</a>.',
+  },
+];
+
+const benefits = [
+  {
+    title: 'Community',
+    body: 'Find a first task, build Studio and share even a partial result.',
+    href: url('community/'),
+    action: 'Get involved',
+    icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  },
+  {
+    title: 'Release notes',
+    body: 'See what changed in the editor, with samples to repeat each step.',
+    href: url('download/release-notes/'),
+    action: 'Read the notes',
+    icon: '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+  },
+  {
+    title: 'Developer blog',
+    body: 'Read about the canvas, GDL and the command server for AI agents.',
+    href: url('blog/'),
+    action: 'Read the articles',
+    icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  },
+];
+
+const statusPlans = [
+  {
+    icon: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+    name: 'Works today',
+    tagline: 'Edit, save and export',
+    metric: '0.3',
+    period: 'development preview',
+    description: 'Multi-page projects with popups and links. Undo covers every edit, and Studio offers unsaved work back after a crash.',
+    features: [
+      'Multi-page projects with popups and links',
+      'Undo covers every edit',
+      'Crash recovery for unsaved work',
+      'One-page layouts for the TLP Pro 1025M',
+      'Starts from the Home sample without GUI Designer',
+      'Five layouts verified in GUI Designer 1.28.0.7',
+    ],
+    cta: { label: 'Download & build', href: url('download/') },
+    highlighted: true,
+    badge: 'Available now',
+    available: true,
+  },
+  {
+    icon: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    name: 'Not yet',
+    tagline: 'Still on the roadmap',
+    metric: '—',
+    period: 'on the roadmap',
+    description: 'Export of new or multi-page projects, images and other panel models. No file has been tested on a physical panel.',
+    features: [
+      'Export of new projects',
+      'Export of multi-page projects',
+      'Images and other panel models',
+      'Testing on a physical panel',
+    ],
+    cta: { label: 'View roadmap', href: url('roadmap/') },
+    highlighted: false,
+    badge: null,
+    available: false,
+  },
+];
+
+const faqs = [
+  {
+    q: 'What is Extron GUI Studio?',
+    a: 'An independent Windows editor for AV designers and integrators who build Extron TouchLink Pro interfaces. Draw the screens, link them and try the result. No hardware needed.',
+  },
+  {
+    q: 'Do I need a physical panel?',
+    a: 'No. Try mode lets you press the buttons as you would on the panel, while the project stays unchanged. No file has been tested on a physical panel yet.',
+  },
+  {
+    q: 'What can I export today?',
+    a: 'Studio exports one-page layouts for the TLP Pro 1025M that start from the Home sample, without GUI Designer. Five test layouts passed Verify and Save and Build in GUI Designer 1.28.0.7.',
+  },
+  {
+    q: 'What is not supported yet?',
+    a: 'Export of new or multi-page projects, images and other panel models is not ready. Studio explains why and writes no file when it cannot carry something over.',
+  },
+  {
+    q: 'Is this an official Extron product?',
+    a: 'No. Extron GUI Studio is an independent open-source project under the MIT license, unaffiliated with Extron.',
+  },
+];
 ---
-<Site title="Open-source touchpanel editor" description="An independent Windows editor for Extron TouchLink Pro interfaces. Draw the screens, link them and press the buttons without hardware.">
-  <section class="hero">
-    <div class="shell hero-copy">
-      <p class="label">Windows · Open source · Development preview</p>
-      <h1>Design a panel.<br /><span>Press its buttons.</span></h1>
-      <p>An independent Windows editor for AV designers and integrators who build Extron TouchLink Pro interfaces. Draw the screens, link them and try the result. No hardware needed.</p>
-      <a class="button" href={url('download/')}>Download & build</a>
-      <a class="secondary" href={url('features/')}>Explore the features ↗</a>
-    </div>
-    <div class="shell hero-image">
-      <img src={url('media/studio-home-design.png')} width="2000" height="1130" alt="Boardroom panel in Design: source buttons, volume and display controls on the canvas, layers on the left, position, states and IDs of the selected Mute button on the right" />
-      <p>Boardroom sample in Design · 0.3 development preview</p>
-    </div>
-  </section>
-  <section class="shell section row">
-    <div>
-      <h2>Design</h2>
-      <p>Draw buttons, labels, shapes and sliders. Edit position, text, colors and the Normal, Feedback and Pressed states in the inspector. Select several layers and move, copy or reorder them together.</p>
-      <p>Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Hold <kbd>Alt</kbd> to move freely.</p>
-    </div>
-    <img src={url('media/studio-snapping.png')} width="1440" height="753" alt="The Blank button snaps into line with On and Off; guides mark the shared edges and two equal gaps of 32 pixels" loading="lazy" />
-  </section>
-  <section class="feature-section">
-    <div class="shell section">
-      <div class="lead">
-        <h2>Logic</h2>
-        <p>Pages and popups sit side by side, and every link is an arrow. Press <kbd>L</kbd> and drag from a button to a screen to connect them. The inspector shows the event, Object ID, Control ID and the Studio JSON.</p>
+
+<Site
+  title="Open-source touchpanel editor"
+  description="An independent Windows editor for Extron TouchLink Pro interfaces. Draw the screens, link them and press the buttons without hardware."
+>
+  <section aria-labelledby="hero-heading" class="relative overflow-x-clip pt-[calc(var(--header-h)+3rem)] sm:pt-[calc(var(--header-h)+3.5rem)]">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgb(13_13_18/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(13_13_18/0.04)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(70%_55%_at_50%_0%,#000_30%,transparent_100%)]"
+    ></div>
+    <div class="container-page flex flex-col items-center text-center">
+      <div class="reveal reveal-on-load">
+        <span class="tag">
+          <span class="tag-chip">
+            <span class="tag-dot" aria-hidden="true"></span>
+            Open source
+          </span>
+          <span class="tag-text">Windows · Development preview</span>
+        </span>
       </div>
-      <img src={url('media/studio-boardroom-logic.png')} width="2000" height="848" alt="Logic with Home, Audio, Lighting and the End meeting popup; arrows show which button opens which screen, and the inspector shows Press to Audio for the selected button" loading="lazy" />
+      <h1
+        id="hero-heading"
+        class="text-hero text-gradient-heading reveal reveal-on-load mt-[var(--space-eyebrow-heading)] max-w-[14ch] text-balance"
+        style="--delay: 80ms"
+      >
+        <span class="block">Design a panel.</span>
+        <span class="block">Press its buttons.</span>
+      </h1>
+      <p
+        class="text-lead reveal reveal-on-load mt-[var(--space-heading-copy)] max-w-[46ch] text-balance sm:max-w-[56ch]"
+        style="--delay: 160ms"
+      >
+        An independent Windows editor for AV designers and integrators who build Extron TouchLink Pro interfaces. Draw the screens, link them and try the result. No hardware needed.
+      </p>
+      <div
+        class="reveal reveal-on-load mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center"
+        style="--delay: 240ms"
+      >
+        <a class="btn-surface btn-primary rounded-btn group inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" href={url('download/')}>
+          <span class="btn-roll">
+            <span class="btn-roll-track">
+              <span>Download &amp; build <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+              <span aria-hidden="true">Download &amp; build <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+            </span>
+          </span>
+        </a>
+        <a class="btn-surface btn-secondary rounded-btn inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" href={url('features/')}>
+          Explore the features <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p class="reveal reveal-on-load mt-5 text-[var(--text-small)] text-muted" style="--delay: 300ms">
+        Open source under the MIT license. Unaffiliated with Extron.
+      </p>
+    </div>
+
+    <div class="container-page mt-12 [perspective:1600px] [perspective-origin:50%_20%] sm:mt-14">
+      <div class="reveal reveal-on-load content-max" style="--delay: 360ms">
+        <div class="hero-shot-tilt" id="hero-shot-tilt">
+          <div class="hero-shot-frame">
+            <img
+              src={url('media/studio-home-design.png')}
+              width="2000"
+              height="1130"
+              alt="Boardroom panel in Design: source buttons, volume and display controls on the canvas, layers on the left, position, states and IDs of the selected Mute button on the right"
+            />
+          </div>
+        </div>
+        <p class="hero-caption">Boardroom sample in Design · 0.3 development preview</p>
+      </div>
     </div>
   </section>
-  <section class="shell section row">
-    <div>
-      <h2>Try</h2>
-      <p>Press the buttons as you would on the panel. Pages switch, popups open and close, sliders move. <kbd>Esc</kbd> returns you to the mode you came from, and the project stays unchanged.</p>
-      <p class="caption">Recorded in Studio. The circle marks each touch.</p>
+
+  <section aria-labelledby="logos-heading" class="pt-[calc(var(--section-y)*0.7)]">
+    <div class="container-page reveal flex flex-col items-center">
+      <h2
+        id="logos-heading"
+        class="font-script text-center text-[26px] leading-none text-ink/85 sm:text-[30px]"
+      >
+        Built for TouchLink Pro interfaces.
+      </h2>
+      <div class="logo-marquee content-max mt-8 w-full overflow-hidden sm:mt-10">
+        <div class="logo-track flex w-max">
+          {[0, 1].map((copy) => (
+            <ul
+              class="flex shrink-0 items-center gap-10 pr-10 sm:gap-16 sm:pr-16"
+              aria-hidden={copy === 1 ? 'true' : undefined}
+            >
+              {marquee.map((item) => (
+                <li class="flex shrink-0 items-center gap-2.5 text-ink/55 transition-colors duration-300 hover:text-ink">
+                  <svg
+                    class="h-5 w-5 sm:h-6 sm:w-6"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                    set:html={item.icon}
+                  />
+                  <span class="text-[18px] font-semibold tracking-[-0.03em] sm:text-[22px]">{item.label}</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
     </div>
-    <picture>
-      <source media="(prefers-reduced-motion: reduce)" srcset={url('media/studio-try-still.png')} />
-      <img src={url('media/studio-try.gif')} width="1080" height="766" alt="Try in action: Audio opens its page, the Program level goes up, Home returns, End meeting opens a confirmation popup and Cancel closes it" loading="lazy" />
-    </picture>
   </section>
-  <section class="feature-section">
-    <div class="shell section">
-      <h2>What works today</h2>
-      <dl class="status">
-        <div><dt>Edit and save</dt><dd>Multi-page projects with popups and links. Undo covers every edit, and Studio offers unsaved work back after a crash.</dd></div>
-        <div><dt>Export to GDL</dt><dd>One-page layouts for the TLP Pro 1025M that start from the Home sample, without GUI Designer. Five test layouts passed Verify and Save and Build in <a href={repo + '/blob/main/docs/history/05-001-native-export-button.md'}>GUI Designer 1.28.0.7</a>.</dd></div>
-        <div><dt>Not yet</dt><dd>Export of new or multi-page projects, images and other panel models. No file has been tested on a physical panel.</dd></div>
-      </dl>
-      <p><a href={url('compatibility/')}>Compatibility matrix ↗</a> · <a href={url('roadmap/')}>Roadmap ↗</a></p>
+
+  <section id="features" aria-labelledby="features-heading" class="section">
+    <div class="container-page">
+      <div class="reveal flex flex-col items-center text-center">
+        <span class="tag">
+          <span class="tag-chip">
+            <span class="tag-dot" aria-hidden="true"></span>
+            Features
+          </span>
+          <span class="tag-text">Design · Logic · Try</span>
+        </span>
+        <h2
+          id="features-heading"
+          class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] max-w-[16ch] text-balance"
+        >
+          One canvas. Every panel workflow.
+        </h2>
+        <p class="text-lead mx-auto mt-[var(--space-heading-copy)] max-w-[44ch]">
+          Draw the screens, link them and press the buttons. Everything you need to try a TouchLink Pro interface without hardware.
+        </p>
+      </div>
+      <ul class="content-max mt-[var(--space-intro-content)] grid gap-5 md:grid-cols-2 md:gap-6">
+        {features.map((item, index) => {
+          const Visual = item.Visual;
+          return (
+            <li
+              class="card reveal flex flex-col justify-between gap-6 p-6 transition-[box-shadow,border-color] duration-300 hover:border-line/[0.12] hover:shadow-card-hover sm:p-8"
+              style={`--delay: ${(index % 2) * 90}ms`}
+            >
+              <div class="mx-auto w-[84%] max-w-[420px] py-5 sm:py-8">
+                <Visual />
+              </div>
+              <div>
+                <h3 class="text-h3">{item.title}</h3>
+                <p class="text-body mt-2 text-muted" set:html={item.body} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   </section>
-  <section class="shell section">
-    <h2>Build it together.</h2>
-    <div class="features">
-      <div><h3>Community</h3><p>Find a first task, build Studio and share even a partial result.</p><a href={url('community/')}>Get involved ↗</a></div>
-      <div><h3>Release notes</h3><p>See what changed in the editor, with samples to repeat each step.</p><a href={url('download/release-notes/')}>Read the notes ↗</a></div>
-      <div><h3>Developer blog</h3><p>Read about the canvas, GDL and the command server for AI agents.</p><a href={url('blog/')}>Read the articles ↗</a></div>
+
+  <section id="status" aria-labelledby="status-heading" class="section">
+    <div class="container-page">
+      <div class="reveal flex flex-col items-center text-center">
+        <span class="tag">
+          <span class="tag-chip">
+            <span class="tag-dot" aria-hidden="true"></span>
+            Status
+          </span>
+          <span class="tag-text">0.3 development preview</span>
+        </span>
+        <h2
+          id="status-heading"
+          class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] max-w-[16ch] text-balance"
+        >
+          What works today.
+        </h2>
+        <p class="text-lead mx-auto mt-[var(--space-heading-copy)] max-w-[44ch]">
+          Edit and save multi-page projects, export one-page layouts to GDL, and see what is still on the roadmap.
+        </p>
+      </div>
+      <ul class="mx-auto mt-[var(--space-intro-content)] grid max-w-[880px] gap-6 md:grid-cols-2">
+        {statusPlans.map((plan, index) => (
+          <li class="reveal relative" style={`--delay: ${index * 120}ms`}>
+            <article
+              data-highlighted={plan.highlighted ? 'true' : undefined}
+              class="plan-card group relative flex h-full flex-col rounded-[var(--radius-plan)] p-7 sm:p-9"
+              aria-label={plan.name}
+            >
+              {plan.badge && (
+                <span class="plan-badge absolute -top-3 right-6 z-10 rounded-[12px] bg-accent px-4 py-1.5 text-[15px] font-medium text-white shadow-[0_8px_20px_-4px_rgb(var(--color-accent)/0.55)] sm:right-8">
+                  {plan.badge}
+                </span>
+              )}
+              <div class="relative flex flex-col">
+                <span class="plan-icon grid h-12 w-12 place-items-center rounded-[12px] text-white">
+                  <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={plan.icon} />
+                </span>
+                <h3 class="text-h3 mt-5 text-ink">{plan.name}</h3>
+                <p class="text-body mt-1.5 text-ink/75">{plan.tagline}</p>
+                <p class="mt-6 flex items-baseline gap-3">
+                  <span class="text-[48px] font-medium leading-none tracking-[-0.045em] text-ink sm:text-[52px]">
+                    {plan.metric}
+                  </span>
+                  <span class="text-body text-muted">/ {plan.period}</span>
+                </p>
+                <p class="text-body mt-4 text-muted">{plan.description}</p>
+                <a
+                  class="btn-surface btn-primary rounded-btn mt-7 inline-flex h-[54px] w-full items-center justify-center gap-2 whitespace-nowrap text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  href={plan.cta.href}
+                  aria-label={`${plan.cta.label} — ${plan.name}`}
+                >
+                  <span class="btn-roll">
+                    <span class="btn-roll-track">
+                      <span>{plan.cta.label}</span>
+                      <span aria-hidden="true">{plan.cta.label}</span>
+                    </span>
+                  </span>
+                </a>
+                <ul class="mt-7 flex flex-col gap-4" aria-label={`${plan.name} details`}>
+                  {plan.features.map((feature) => (
+                    <li class={`plan-feature text-body flex items-center gap-3 ${plan.available ? 'text-ink/90' : 'text-muted'}`}>
+                      <CheckBadge class={plan.highlighted ? 'text-accent' : 'text-muted opacity-50'} />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-10 text-center text-[var(--text-small)] text-muted">
+        <a class="underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink" href={url('compatibility/')}>Compatibility matrix ↗</a>
+        {' · '}
+        <a class="underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink" href={url('roadmap/')}>Roadmap ↗</a>
+      </p>
+    </div>
+  </section>
+
+  <section aria-labelledby="benefits-heading" class="section">
+    <div class="container-page">
+      <div class="reveal flex flex-col items-center text-center">
+        <span class="tag">
+          <span class="tag-chip">
+            <span class="tag-dot" aria-hidden="true"></span>
+            Community
+          </span>
+          <span class="tag-text">Open development</span>
+        </span>
+        <h2
+          id="benefits-heading"
+          class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] max-w-[16ch] text-balance"
+        >
+          Build it together.
+        </h2>
+      </div>
+      <ul class="content-max mt-[var(--space-intro-content)] grid gap-5 md:grid-cols-3 md:gap-6">
+        {benefits.map((item, index) => (
+          <li class="benefit-card reveal flex flex-col p-7 sm:p-9" style={`--delay: ${index * 90}ms`}>
+            <span class="benefit-glyph grid h-10 w-10 place-items-center rounded-[10px] text-white">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={item.icon} />
+            </span>
+            <div class="mt-6">
+              <h3 class="text-h3">{item.title}</h3>
+              <p class="text-body mt-2 text-muted">{item.body}</p>
+            </div>
+            <a
+              class="benefit-link mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium text-ink"
+              href={item.href}
+            >
+              {item.action} <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-heading" class="section pb-0 pt-0">
+    <div class="container-page">
+      <div class="reveal flex flex-col items-center text-center">
+        <span class="tag">
+          <span class="tag-chip">
+            <span class="tag-dot" aria-hidden="true"></span>
+            FAQ
+          </span>
+          <span class="tag-text">Frequently asked questions</span>
+        </span>
+        <h2
+          id="faq-heading"
+          class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] max-w-[16ch] text-balance"
+        >
+          Questions, answered.
+        </h2>
+      </div>
+      <ul class="mx-auto mt-[var(--space-intro-content)] flex max-w-[880px] flex-col gap-3">
+        {faqs.map((item, index) => (
+          <li class="reveal" style={`--delay: ${index * 70}ms`}>
+            <div class="faq-card" data-open={index === 0 ? 'true' : 'false'}>
+              <h3>
+                <button
+                  id={`faq-${index}-button`}
+                  type="button"
+                  aria-expanded={index === 0 ? 'true' : 'false'}
+                  aria-controls={`faq-${index}-panel`}
+                  class="flex w-full items-center gap-4 rounded-[inherit] py-5 pl-5 pr-4 text-left sm:gap-5 sm:py-6 sm:pl-6 sm:pr-5"
+                  data-faq-button
+                >
+                  <span class="faq-num" aria-hidden="true">{index + 1}</span>
+                  <span class="min-w-0 flex-1 text-[17px] font-medium tracking-[-0.015em] text-ink sm:text-[18px]">
+                    {item.q}
+                  </span>
+                  <span class="faq-toggle" aria-hidden="true">
+                    <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg>
+                  </span>
+                </button>
+              </h3>
+              <div
+                id={`faq-${index}-panel`}
+                role="region"
+                aria-labelledby={`faq-${index}-button`}
+                class="collapse-grid"
+                data-open={index === 0 ? 'true' : 'false'}
+                inert={index === 0 ? undefined : true}
+              >
+                <div class="overflow-hidden">
+                  <p class="text-body max-w-[58ch] pb-6 pl-[4.25rem] pr-6 text-muted sm:pb-7 sm:pl-[4.75rem]">
+                    {item.a}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div class="reveal mt-10 flex flex-col items-center gap-2 text-center">
+        <p class="text-body text-muted">Have any other questions?</p>
+        <a
+          href={repo + '/discussions'}
+          target="_blank"
+          rel="noreferrer"
+          class="group inline-flex items-center gap-2 text-[15px] font-medium text-ink underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink"
+        >
+          Ask on GitHub
+          <span class="grid h-6 w-6 place-items-center rounded-full bg-surface text-ink shadow-[var(--shadow-tag-chip)] transition-transform duration-300 group-hover:translate-x-0.5">
+            <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </span>
+        </a>
+      </div>
+
+      <div class="relative mt-[calc(var(--section-y)*0.6)] pb-[5.5rem] pt-16 text-center sm:pb-[6.5rem] sm:pt-20">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgb(13_13_18/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(13_13_18/0.04)_1px,transparent_1px)] bg-[size:56px_56px] bg-center [mask-image:radial-gradient(60%_65%_at_50%_50%,#000_20%,transparent_100%)]"
+        ></div>
+        <h2 class="text-h2 text-gradient-heading reveal mx-auto max-w-[16ch] text-balance">
+          <span id="final-cta-heading">Ready to design your next panel?</span>
+        </h2>
+        <p class="text-lead reveal mx-auto mt-[var(--space-heading-copy)] max-w-[42ch]" style="--delay: 80ms">
+          Download the development preview, build Studio and share even a partial result.
+        </p>
+        <div class="reveal mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center" style="--delay: 160ms">
+          <a class="btn-surface btn-primary rounded-btn group inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" href={url('download/')}>
+            <span class="btn-roll">
+              <span class="btn-roll-track">
+                <span>Download &amp; build <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+                <span aria-hidden="true">Download &amp; build <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+              </span>
+            </span>
+          </a>
+          <a class="btn-surface btn-secondary rounded-btn inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" href={url('features/')}>
+            Explore the features <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 </Site>
+
 <style>
-  .hero{background:radial-gradient(ellipse at 70% 40%,#2450a4 0,transparent 60%),radial-gradient(#d1e1ff25 1px,transparent 1.5px) 0 0/24px 24px,#131c30;padding-bottom:3rem}
-  .hero-copy{padding:clamp(3rem,7vw,6.5rem) 0 2rem}
-  .hero h1 span{color:#a9cdff}
-  .hero-copy>p:not(.label){font-size:clamp(1.05rem,2vw,1.35rem);max-width:55ch;color:#d5e4fc}
-  img{width:100%;height:auto;display:block;border-radius:.85rem}
-  .hero-image img{box-shadow:0 20px 60px #0005}
-  .hero-image p,.caption{font-size:.85rem;margin:.85rem 0 0}
-  .row{display:grid;grid-template-columns:1fr 1.4fr;gap:3rem;align-items:center}
-  .row>*{min-width:0}
-  .lead{max-width:65ch;margin-bottom:2rem}
-  kbd{font:inherit;font-size:.9em;color:white;background:#283140;padding:.1rem .45rem;border-radius:.25rem}
-  .status{margin:2rem 0}
-  .status>div{display:grid;grid-template-columns:12rem 1fr;gap:1.5rem;border-top:1px solid #3a4660;padding:1.1rem 0}
-  .status dt{font-weight:700}
-  .status dd{margin:0;color:var(--muted);max-width:70ch}
-  .features{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin:2.5rem 0 0}
-  .features>div{border-top:2px solid #4c8dff;padding-top:1.2rem}
-  .feature-section{background:#192335}
-  @media(max-width:760px){.features,.row{grid-template-columns:1fr;gap:1.5rem}.status>div{grid-template-columns:1fr;gap:.3rem}}
+  .hero-shot-frame {
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgb(var(--color-surface));
+    box-shadow: var(--shadow-dash-frame);
+  }
+
+  .hero-shot-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .hero-caption {
+    margin-top: 0.9rem;
+    text-align: center;
+    font-size: 13px;
+    color: rgb(var(--color-muted));
+  }
+
+  .benefit-link {
+    width: fit-content;
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--color-ink) / 0.25);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s;
+  }
+
+  .benefit-link:hover {
+    text-decoration-color: rgb(var(--color-ink));
+  }
 </style>
+
+<script>
+  // Hero mockup flattens during the first 520px of scroll, matching the Avero dashboard motion.
+  const tilt = document.getElementById('hero-shot-tilt');
+  if (tilt && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const p = Math.min(1, Math.max(0, window.scrollY / 520));
+      const rotateX = 22 * (1 - p);
+      const scale = 0.88 + 0.12 * p;
+      const y = -24 * p;
+      tilt.style.transform = `translateY(${y}px) rotateX(${rotateX}deg) scale(${scale})`;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+  }
+
+  // FAQ accordion.
+  const setFaqOpen = (card: HTMLElement, open: boolean) => {
+    card.setAttribute('data-open', String(open));
+    card.querySelector<HTMLButtonElement>('[data-faq-button]')?.setAttribute('aria-expanded', String(open));
+    const panel = card.querySelector<HTMLElement>('.collapse-grid');
+    if (panel) {
+      panel.setAttribute('data-open', String(open));
+      panel.toggleAttribute('inert', !open);
+    }
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-faq-button]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const item = button.closest<HTMLElement>('.faq-card');
+      if (!item) return;
+      const isOpen = item.getAttribute('data-open') === 'true';
+      document.querySelectorAll<HTMLElement>('.faq-card').forEach((card) => setFaqOpen(card, false));
+      if (!isOpen) setFaqOpen(item, true);
+    });
+  });
+
+  // Plan-card spotlight follows the pointer.
+  document.querySelectorAll<HTMLElement>('.plan-card').forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+    });
+  });
+</script>

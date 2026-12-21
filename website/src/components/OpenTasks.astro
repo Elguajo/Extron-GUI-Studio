@@ -16,17 +16,20 @@ import { repo } from '../lib/content.mjs';
   <p><a href={repo + '/issues'}>All issues on GitHub ↗</a> · <a href={repo + '/labels/good%20first%20issue'}>Good first issues ↗</a></p>
 </section>
 <style is:global>
-  .tasks{margin-top:3rem;border-top:1px solid var(--line);padding-top:1rem}
+  .tasks{margin-top:3rem;border-top:1px solid var(--line);padding-top:1.5rem}
   .tasks .filters{border:0;padding:0;margin:0 0 1rem}
   .tasks .filters legend{color:var(--muted);font-size:.9rem;margin-bottom:.5rem}
   .tasks .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem}
-  .tasks .chips button{font:inherit;font-size:.88rem;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem;cursor:pointer;min-height:2.25rem}
-  .tasks .chips button[aria-pressed="true"]{background:#2b65da;border-color:#2b65da}
-  .tasks .chips button:focus-visible,.tasks .toggle input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .tasks .chips button{font:inherit;font-size:.88rem;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.35rem .85rem;cursor:pointer;min-height:2.25rem;box-shadow:var(--shadow-card);transition:background-color .2s,color .2s,border-color .2s,transform .2s}
+  .tasks .chips button:hover{border-color:rgb(var(--color-line) / 0.16)}
+  .tasks .chips button[aria-pressed="true"]{background:rgb(var(--color-accent));border-color:rgb(var(--color-accent));color:#fff}
+  .tasks .chips button:focus-visible,.tasks .toggle input:focus-visible{outline:2px solid rgb(var(--color-accent));outline-offset:2px}
   .tasks .toggle{color:var(--muted);font-size:.92rem;display:inline-flex;gap:.5rem;align-items:center;min-height:2.25rem}
-  .tasks .task-list{list-style:none;padding:0;margin:0 0 1rem}
-  .tasks .task-list li{border:1px solid var(--line);border-radius:.6rem;padding:.8rem 1rem;margin-bottom:.6rem}
-  .tasks .task-list a{font-weight:650;text-decoration:none}
+  .tasks .task-list{list-style:none;padding:0;margin:0 0 1rem;display:flex;flex-direction:column;gap:.6rem}
+  .tasks .task-list li{border:1px solid var(--line);border-radius:14px;padding:.9rem 1.1rem;margin-bottom:0;background:var(--panel);box-shadow:var(--shadow-card);transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out)}
+  .tasks .task-list li:hover{transform:translateY(-2px);box-shadow:var(--shadow-card-hover)}
+  .tasks .task-list a{font-weight:600;text-decoration:none;color:var(--text)}
+  .tasks .task-list a:hover{color:rgb(var(--color-accent))}
   .tasks .task-meta{display:block;color:var(--muted);font-size:.86rem;margin-top:.25rem}
 </style>
 <script is:inline define:vars={{ api: 'https://api.github.com/repos/Elguajo/Extron-GUI-Studio/issues?state=open&per_page=100' }}>

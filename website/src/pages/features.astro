@@ -1,12 +1,854 @@
 ---
 import Site from '../layouts/Site.astro';
-import { read, rewrite, url } from '../lib/content.mjs';
-const source = 'docs/releases/0.3/index.html';
-const content = rewrite(read(source), source).match(/<main>([\s\S]*)<\/main>/)[1];
-const html = content.replace('href="' + url('download/') + '">Build for Windows x64', 'href="' + url('download/') + '">Download &amp; build');
+import { repo, url } from '../lib/content.mjs';
+
+const flow = [
+  { press: 'Press Аудио', result: 'Home opens the Audio page.' },
+  { press: 'Press Громкость', result: 'Volume opens over Audio.' },
+  { press: 'Release Закрыть', result: 'The popup stays until you let go.' },
+];
+
+const metrics = [
+  ['Frame rate', '30 fps', '60 fps'],
+  ['Median frame', '33.4 ms', '16.7 ms'],
+];
 ---
-<Site title="Features" active="features/" description="Draw a touchpanel, link its screens and press its buttons on one canvas. Features of the Extron GUI Studio 0.3 preview.">
-  <!-- In the body so the page styles come after the site styles. -->
-  <link rel="stylesheet" href={url('media/release.css')} />
-  <Fragment set:html={html} />
+
+<Site
+  title="Features"
+  active="features/"
+  description="Draw a touchpanel, link its screens and press its buttons on one canvas. Features of the Extron GUI Studio 0.3 preview."
+>
+  <section class="features-hero relative overflow-x-clip">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgb(13_13_18/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(13_13_18/0.04)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(70%_55%_at_50%_0%,#000_30%,transparent_100%)]"
+    ></div>
+    <div class="container-page flex flex-col items-center text-center">
+      <div class="reveal reveal-on-load">
+        <span class="tag">
+          <span class="tag-chip">
+            <span class="tag-dot" aria-hidden="true"></span>
+            Features
+          </span>
+          <span class="tag-text">Studio 0.3 · Dev preview</span>
+        </span>
+      </div>
+      <h1
+        class="text-hero text-gradient-heading reveal reveal-on-load mt-[var(--space-eyebrow-heading)] max-w-[14ch] text-balance"
+        style="--delay: 80ms"
+      >
+        The Visual Editor
+      </h1>
+      <p
+        class="text-lead reveal reveal-on-load mt-[var(--space-heading-copy)] max-w-[46ch] text-balance sm:max-w-[56ch]"
+        style="--delay: 160ms"
+      >
+        Draw a touchpanel, link its screens and press its buttons on one canvas.
+      </p>
+      <div
+        class="reveal reveal-on-load mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center"
+        style="--delay: 240ms"
+      >
+        <a
+          class="btn-surface btn-primary rounded-btn group inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          href={url('download/')}
+        >
+          <span class="btn-roll">
+            <span class="btn-roll-track">
+              <span>Download &amp; build <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></span>
+              <span aria-hidden="true">Download &amp; build <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></span>
+            </span>
+          </span>
+        </a>
+        <a
+          class="btn-surface btn-secondary rounded-btn inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          href="#design"
+        >
+          Explore the changes <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="container-page mt-12 sm:mt-14">
+      <figure class="content-max reveal reveal-on-load" style="--delay: 320ms">
+        <div class="hero-shot-frame">
+          <img
+            src={url('media/studio-home-design.png')}
+            width="2000"
+            height="1130"
+            alt="The Studio window in Design, with Mute selected on the Boardroom panel."
+          />
+        </div>
+        <figcaption class="figure-caption">Studio 0.3 preview · Boardroom sample in Design</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="design" class="section pt-0" aria-labelledby="design-heading">
+    <div class="container-page">
+      <div class="content-max feature-split">
+        <div class="reveal">
+          <span class="tag">
+            <span class="tag-chip">
+              <span class="tag-dot" aria-hidden="true"></span>
+              Design tools
+            </span>
+            <span class="tag-text">Canvas &amp; inspector</span>
+          </span>
+          <h2 id="design-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+            Draw the screen
+          </h2>
+          <p class="text-body mt-6 text-muted">
+            Press <kbd>B</kbd>, <kbd>T</kbd>, <kbd>R</kbd> or <kbd>S</kbd> and drag to draw a button, label, shape or slider. Edit its position, text, colors and states in the inspector. Use <kbd>Shift</kbd> or a marquee to select several layers and change them together.
+          </p>
+          <p class="text-body mt-4 text-muted">
+            Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. <kbd>Alt</kbd> turns snapping off while you drag. Each gesture is one undo step.
+          </p>
+        </div>
+        <figure class="reveal" style="--delay: 100ms">
+          <div class="shot-card">
+            <img
+              src={url('media/studio-snapping.png')}
+              width="1440"
+              height="753"
+              loading="lazy"
+              alt="Blank snaps into line with On and Off, with two equal gaps of 32 pixels."
+            />
+          </div>
+          <figcaption class="figure-caption">Snapping with equal-gap guides · 32 px</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="canvas" class="section pt-0" aria-labelledby="canvas-heading">
+    <div class="container-page">
+      <div class="content-max">
+        <div class="reveal narrow-copy text-center">
+          <span class="tag">
+            <span class="tag-chip">
+              <span class="tag-dot" aria-hidden="true"></span>
+              Rendering
+            </span>
+            <span class="tag-text">Measured on Audio</span>
+          </span>
+          <h2 id="canvas-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+            A faster canvas
+          </h2>
+          <p class="text-lead mt-[var(--space-heading-copy)]">
+            During a pan, the grid and panel shadows used to be redrawn every frame. Caching them brought the Audio sample up to the display’s refresh rate. GPU rendering then cut the time spent drawing on the UI thread from 2.0 to 0.3 ms.
+          </p>
+        </div>
+
+        <figure class="reveal mx-auto mt-10 max-w-[880px]" style="--delay: 100ms">
+          <div class="table-card">
+            <table class="metrics-table">
+              <caption>Audio · Radeon 780M · 135% scaling · 60 Hz</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Metric</th>
+                  <th scope="col">Before</th>
+                  <th scope="col">After</th>
+                </tr>
+              </thead>
+              <tbody>
+                {metrics.map(([metric, before, after]) => (
+                  <tr>
+                    <th scope="row">{metric}</th>
+                    <td>{before}</td>
+                    <td class="after">{after}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </figure>
+
+        <figure class="reveal mt-8" style="--delay: 160ms">
+          <div class="rate-card">
+            <div class="rate-labels" aria-hidden="true">
+              <span>30 fps</span>
+              <span>60 fps</span>
+            </div>
+            <video
+              controls
+              muted
+              loop
+              playsinline
+              preload="metadata"
+              aria-label="Home panning at 30 frames per second on the left and 60 on the right"
+              src={url('media/pan.mp4')}
+            ></video>
+          </div>
+          <figcaption class="figure-caption">
+            Illustration · The current renderer pans across Home at two frame rates. The table reports separate live measurements on Audio.{' '}
+            <a href={url('blog/canvas/')}>Read the benchmark ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="logic" class="section pt-0" aria-labelledby="logic-heading">
+    <div class="container-page">
+      <div class="content-max">
+        <div class="reveal narrow-copy text-center">
+          <span class="tag">
+            <span class="tag-chip">
+              <span class="tag-dot" aria-hidden="true"></span>
+              Logic + Try
+            </span>
+            <span class="tag-text">Follow the signal</span>
+          </span>
+          <h2 id="logic-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+            Follow the signal
+          </h2>
+          <p class="text-lead mt-[var(--space-heading-copy)]">
+            Open <a class="inline-link" href={repo + '/blob/main/desktop/Samples/Audio.studio.json'} target="_blank" rel="noreferrer">Audio</a> and select the first button. Logic shows where each action goes. Try runs those links without a physical panel. To add a link, press <kbd>L</kbd> and drag from a button to a screen. Click the behavior row in the inspector to change the event or remove the link.
+          </p>
+        </div>
+
+        <figure class="reveal mt-10" style="--delay: 100ms">
+          <div class="shot-card">
+            <img
+              src={url('media/studio-logic.png')}
+              width="1426"
+              height="863"
+              loading="lazy"
+              alt="Logic overview of Home, Audio and the Volume popup"
+            />
+          </div>
+          <figcaption class="figure-caption">Logic overview · Home, Audio and the Volume popup</figcaption>
+        </figure>
+
+        <ul class="flow-grid reveal mt-8" style="--delay: 160ms">
+          {flow.map((item) => (
+            <li class="flow-card">
+              <span class="flow-dot" aria-hidden="true"></span>
+              <strong>{item.press}</strong>
+              <p>{item.result}</p>
+            </li>
+          ))}
+        </ul>
+        <p class="mt-8 text-center">
+          <a class="inline-link text-[15px] font-medium" href={url('blog/modes/')}>Repeat the walkthrough ↗</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="inspector" class="section pt-0" aria-labelledby="inspector-heading">
+    <div class="container-page">
+      <div class="content-max inspector-split">
+        <div class="reveal" data-inspector data-mode="design">
+          <span class="tag">
+            <span class="tag-chip">
+              <span class="tag-dot" aria-hidden="true"></span>
+              Redesigned inspector
+            </span>
+            <span class="tag-text">One button, two views</span>
+          </span>
+          <h2 id="inspector-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+            One button.<br />Two views.
+          </h2>
+          <p class="text-lead mt-[var(--space-heading-copy)]">
+            Switch between Design and Logic. Mute stays selected in both views.
+          </p>
+
+          <fieldset class="mode-switch mt-7">
+            <legend class="sr-only">Compare the Mute inspector</legend>
+            <label>
+              <input type="radio" name="mode" value="design" checked />
+              <span>Design</span>
+            </label>
+            <label>
+              <input type="radio" name="mode" value="logic" />
+              <span>Logic</span>
+            </label>
+          </fieldset>
+
+          <p class="text-body mode-copy mt-6 text-muted" data-copy="design">
+            Compare the Normal, Feedback and Pressed colors. Mute has its own fill and text color for each state.
+          </p>
+          <p class="text-body mode-copy mt-6 text-muted" data-copy="logic">
+            Check Object ID 103, Control ID 8101 and the project record. This Home sample has no action assigned to Mute.
+          </p>
+        </div>
+
+        <div class="reveal" style="--delay: 100ms" data-inspector-panel data-mode="design">
+          <div class="shot-card shot-card-padded">
+            <img
+              class="mode-image"
+              data-image="design"
+              src={url('media/design.png')}
+              width="276"
+              height="684"
+              alt="Design inspector for Mute showing position, layout, states and typography"
+            />
+            <img
+              class="mode-image"
+              data-image="logic"
+              src={url('media/logic.png')}
+              width="276"
+              height="793"
+              alt="Logic inspector for Mute showing behavior, IDs, bounds, colors and the start of its JSON record"
+            />
+          </div>
+          <p class="figure-caption">Mute selected · Inspector in Design and Logic</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="more" class="section pt-0" aria-labelledby="more-heading">
+    <div class="container-page">
+      <div class="reveal narrow-copy text-center">
+        <span class="tag">
+          <span class="tag-chip">
+            <span class="tag-dot" aria-hidden="true"></span>
+            Also in this preview
+          </span>
+          <span class="tag-text">Details &amp; limits</span>
+        </span>
+        <h2 id="more-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+          Also in this preview
+        </h2>
+      </div>
+
+      <div class="reveal mx-auto mt-[var(--space-intro-content)] flex max-w-[880px] flex-col gap-3" style="--delay: 80ms">
+        <details class="more-card" open>
+          <summary>
+            <span class="more-title">Navigation and keyboard shortcuts</span>
+            <span class="faq-toggle" aria-hidden="true">
+              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"></path></svg>
+            </span>
+          </summary>
+          <div class="more-body">
+            <p><kbd>V</kbd> selects. <kbd>H</kbd> pans. Hold <kbd>Space</kbd> for a temporary hand. Press <kbd>Esc</kbd> in Try to return to your previous mode. Open settings with <kbd>Ctrl</kbd> + <kbd>,</kbd> to change language or grid visibility.</p>
+          </div>
+        </details>
+        <details class="more-card">
+          <summary>
+            <span class="more-title">Saving and recovery</span>
+            <span class="faq-toggle" aria-hidden="true">
+              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"></path></svg>
+            </span>
+          </summary>
+          <div class="more-body">
+            <p>Create, open and save projects from the File menu or the start screen. Studio keeps a draft two seconds after a change and offers it back after a crash. If another program changed the file, Studio keeps both versions.</p>
+          </div>
+        </details>
+        <details class="more-card">
+          <summary>
+            <span class="more-title">Interface fixes</span>
+            <span class="faq-toggle" aria-hidden="true">
+              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"></path></svg>
+            </span>
+          </summary>
+          <div class="more-body">
+            <p>Switching to Logic by keyboard or screen reader now updates the canvas. Layer rows announce their names. The window fits the available desktop so its title bar stays within reach at higher scaling.</p>
+          </div>
+        </details>
+        <details class="more-card">
+          <summary>
+            <span class="more-title">Compatibility and known limitations</span>
+            <span class="faq-toggle" aria-hidden="true">
+              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"></path></svg>
+            </span>
+          </summary>
+          <div class="more-body">
+            <p>Studio requires Windows x64 and .NET 10 Desktop Runtime. Export writes a GDL from a one-page TLP Pro 1025M layout based on Home, without GUI Designer. Five test layouts passed Verify and Save and Build in <a href={repo + '/blob/main/docs/history/05-001-native-export-button.md'} target="_blank" rel="noreferrer">GUI Designer 1.28.0.7</a>.</p>
+            <p>Projects made with File → New and projects with several pages or links cannot be exported yet. Studio explains why and writes no file. Images and other panel models are on the <a href={url('roadmap/')}>roadmap</a>. Nothing has been tested on a physical panel. See the <a href={url('compatibility/')}>compatibility matrix</a>.</p>
+          </div>
+        </details>
+        <details class="more-card">
+          <summary>
+            <span class="more-title">For developers</span>
+            <span class="faq-toggle" aria-hidden="true">
+              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"></path></svg>
+            </span>
+          </summary>
+          <div class="more-body">
+            <p>Explore the <a href={url('blog/agents/')}>MCP command server</a>, <a href={url('blog/gdl/')}>native export checks</a> and <a href={url('community/#build-and-test')}>test suite</a>.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="credits-section" aria-labelledby="credits-heading">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgb(13_13_18/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(13_13_18/0.04)_1px,transparent_1px)] bg-[size:56px_56px] bg-center [mask-image:radial-gradient(60%_65%_at_50%_50%,#000_20%,transparent_100%)]"
+    ></div>
+    <div class="container-page flex flex-col items-center">
+      <div class="reveal">
+        <span class="tag">
+          <span class="tag-chip">
+            <span class="tag-dot" aria-hidden="true"></span>
+            Credits so far
+          </span>
+          <span class="tag-text">Built in the open</span>
+        </span>
+        <h2 id="credits-heading" class="text-h2 text-gradient-heading mx-auto mt-[var(--space-eyebrow-heading)] max-w-[16ch] text-balance">
+          Contributors
+        </h2>
+        <p class="text-lead mx-auto mt-[var(--space-heading-copy)] max-w-[58ch]">
+          <a class="inline-link" href="https://github.com/Elguajo" target="_blank" rel="noreferrer">Elguajo</a> develops Extron GUI Studio. The editor builds on the work of{' '}
+          <a class="inline-link" href={repo + '/blob/main/docs/UPSTREAM_ATTRIBUTION.md'} target="_blank" rel="noreferrer">PopaSpinka and the PopkaStudio contributors</a>.
+        </p>
+      </div>
+      <div class="reveal mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center" style="--delay: 80ms">
+        <a
+          class="btn-surface btn-primary rounded-btn group inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          href={url('community/#first-contributions')}
+        >
+          Help test the preview <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          class="btn-surface btn-secondary rounded-btn inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          href={url('download/release-notes/')}
+        >
+          Full release notes <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
 </Site>
+
+<style>
+  .features-hero {
+    padding-top: calc(var(--header-h) + 3rem);
+    padding-bottom: calc(var(--section-y) * 0.55);
+  }
+
+  @media (min-width: 640px) {
+    .features-hero {
+      padding-top: calc(var(--header-h) + 3.5rem);
+    }
+  }
+
+  .narrow-copy {
+    width: 100%;
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+  .feature-split,
+  .inspector-split {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (min-width: 768px) {
+    .feature-split {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 3rem;
+    }
+
+    .inspector-split {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 3rem;
+    }
+  }
+
+  .credits-section {
+    position: relative;
+    overflow: hidden;
+    padding-top: 1rem;
+    padding-bottom: calc(var(--section-y) * 0.8);
+    text-align: center;
+  }
+
+  .hero-shot-frame {
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgb(var(--color-surface));
+    box-shadow: var(--shadow-dash-frame);
+  }
+
+  .hero-shot-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .figure-caption {
+    margin-top: 0.9rem;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgb(var(--color-muted));
+  }
+
+  .figure-caption a {
+    color: rgb(var(--color-ink));
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--color-ink) / 0.25);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s;
+  }
+
+  .figure-caption a:hover {
+    text-decoration-color: rgb(var(--color-ink));
+  }
+
+  .shot-card {
+    overflow: hidden;
+    border: 1px solid rgb(var(--color-line) / 0.08);
+    border-radius: 20px;
+    background: rgb(var(--color-surface));
+    box-shadow: var(--shadow-dash-frame);
+  }
+
+  .shot-card-padded {
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: linear-gradient(180deg, #f4f4f6 0%, #ededf0 100%);
+  }
+
+  .shot-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .shot-card .mode-image {
+    display: none;
+  }
+
+  .shot-card-padded img {
+    width: auto;
+    height: 600px;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .table-card {
+    overflow-x: auto;
+    border-radius: 24px;
+    background: rgb(var(--color-plan-surface));
+    box-shadow: var(--shadow-plan);
+    padding: 0.5rem;
+  }
+
+  .metrics-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.96rem;
+  }
+
+  .metrics-table caption {
+    padding: 1rem 1.25rem 0.75rem;
+    color: rgb(var(--color-muted));
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .metrics-table th,
+  .metrics-table td {
+    padding: 0.9rem 1.25rem;
+    border-top: 1px solid rgb(var(--color-line) / 0.08);
+  }
+
+  .metrics-table thead th {
+    border-top: 0;
+    color: rgb(var(--color-muted));
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .metrics-table tbody th {
+    font-weight: 600;
+    color: rgb(var(--color-ink));
+  }
+
+  .metrics-table td {
+    color: rgb(var(--color-copy));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metrics-table td.after {
+    color: rgb(var(--color-accent));
+    font-weight: 600;
+  }
+
+  .rate-card {
+    overflow: hidden;
+    border: 1px solid rgb(var(--color-line) / 0.08);
+    border-radius: 22px;
+    background: rgb(var(--color-surface));
+    box-shadow: var(--shadow-card);
+  }
+
+  .rate-labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid rgb(var(--color-line) / 0.08);
+    background: rgb(var(--color-subtle) / 0.7);
+  }
+
+  .rate-labels span {
+    padding: 0.6rem 1rem;
+    text-align: center;
+    color: rgb(var(--color-muted));
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+
+  .rate-labels span + span {
+    border-left: 1px solid rgb(var(--color-line) / 0.08);
+  }
+
+  .rate-card video {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #101217;
+  }
+
+  .flow-grid {
+    display: grid;
+    gap: 0.9rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    margin-bottom: 0;
+    padding: 0;
+  }
+
+  .flow-card {
+    position: relative;
+    padding: 1.25rem 1.25rem 1.2rem;
+    border: 1px solid rgb(var(--color-line) / 0.08);
+    border-radius: 18px;
+    background: rgb(var(--color-surface));
+    box-shadow: var(--shadow-card);
+  }
+
+  .flow-dot {
+    display: block;
+    width: 8px;
+    height: 8px;
+    margin-bottom: 0.85rem;
+    border-radius: 999px;
+    background: rgb(var(--color-accent));
+    box-shadow: 0 0 0 3.5px rgb(var(--color-accent) / 0.14);
+  }
+
+  .flow-card strong {
+    display: block;
+    color: rgb(var(--color-ink));
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .flow-card p {
+    margin-top: 0.35rem;
+    color: rgb(var(--color-muted));
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    gap: 4px;
+    min-inline-size: 0;
+    margin-bottom: 0;
+    padding: 4px;
+    border: 0;
+    border-radius: 14px;
+    background: rgb(var(--color-subtle));
+    box-shadow: inset 0 1px 2px rgb(13 13 18 / 0.06);
+  }
+
+  .mode-switch label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .mode-switch input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .mode-switch span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 108px;
+    padding: 0.55rem 1rem;
+    border-radius: 10px;
+    color: rgb(var(--color-muted));
+    font-size: 14px;
+    font-weight: 500;
+    transition:
+      background-color 0.2s var(--ease-out),
+      color 0.2s var(--ease-out),
+      box-shadow 0.2s var(--ease-out);
+  }
+
+  .mode-switch input:checked + span {
+    background: rgb(var(--color-surface));
+    color: rgb(var(--color-ink));
+    box-shadow: var(--shadow-card);
+  }
+
+  .mode-switch input:focus-visible + span {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 2px;
+  }
+
+  .more-card {
+    border: 1.5px solid transparent;
+    border-radius: 24px;
+    background:
+      linear-gradient(rgb(var(--color-plan-surface)), rgb(var(--color-plan-surface))) padding-box,
+      linear-gradient(rgb(var(--color-plan-surface)), rgb(var(--color-plan-surface))) border-box;
+    box-shadow: var(--shadow-plan);
+    transition:
+      box-shadow 0.4s var(--ease-out),
+      background 0.4s var(--ease-out);
+  }
+
+  .more-card[open] {
+    background:
+      linear-gradient(#fff, #fff) padding-box,
+      linear-gradient(rgb(13 13 18 / 0.07), rgb(13 13 18 / 0.07)) border-box;
+    box-shadow: 0 2px 4px rgb(13 13 18 / 0.04), 0 16px 36px -16px rgb(13 13 18 / 0.16);
+  }
+
+  .more-card summary {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.15rem 1.1rem 1.5rem;
+    list-style: none;
+    cursor: pointer;
+    border-radius: inherit;
+  }
+
+  .more-card summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .more-title {
+    min-width: 0;
+    flex: 1;
+    color: rgb(var(--color-ink));
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .more-card summary .faq-toggle {
+    width: 36px;
+    height: 36px;
+  }
+
+  .more-card[open] summary .faq-toggle {
+    background: var(--gradient-btn-secondary);
+    box-shadow: var(--shadow-btn-secondary);
+    color: rgb(var(--color-ink));
+  }
+
+  .more-card[open] summary .faq-toggle svg {
+    transform: rotate(45deg);
+  }
+
+  .more-body {
+    padding: 0 1.5rem 1.4rem;
+  }
+
+  .more-body p {
+    max-width: 62ch;
+    color: rgb(var(--color-muted));
+    font-size: 15.5px;
+    line-height: 1.6;
+  }
+
+  .more-body p + p {
+    margin-top: 0.85rem;
+  }
+
+  .more-body a {
+    color: rgb(var(--color-accent));
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--color-accent) / 0.35);
+    text-underline-offset: 4px;
+  }
+
+  .more-body a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .inline-link {
+    color: rgb(var(--color-accent));
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--color-accent) / 0.35);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.2s;
+  }
+
+  .inline-link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  [data-inspector-panel][data-mode="design"] .shot-card .mode-image[data-image="design"],
+  [data-inspector-panel][data-mode="logic"] .shot-card .mode-image[data-image="logic"] {
+    display: block;
+  }
+
+  [data-inspector][data-mode="design"] [data-copy="logic"],
+  [data-inspector][data-mode="logic"] [data-copy="design"] {
+    display: none;
+  }
+
+  .mode-copy {
+    min-height: 4.8em;
+  }
+
+  @media (max-width: 760px) {
+    .flow-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .more-card summary {
+      padding: 1rem;
+    }
+
+    .more-body {
+      padding: 0 1rem 1.2rem;
+    }
+  }
+</style>
+
+<script>
+  const inspector = document.querySelector<HTMLElement>('[data-inspector]');
+  const panel = document.querySelector<HTMLElement>('[data-inspector-panel]');
+
+  const setMode = (mode: string) => {
+    inspector?.setAttribute('data-mode', mode);
+    panel?.setAttribute('data-mode', mode);
+  };
+
+  if (inspector && panel) {
+    inspector.querySelectorAll<HTMLInputElement>('input[name="mode"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        if (input.checked) setMode(input.value);
+      });
+    });
+    const initial = inspector.querySelector<HTMLInputElement>('input[name="mode"]:checked');
+    if (initial) setMode(initial.value);
+  }
+</script>

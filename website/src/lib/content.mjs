@@ -65,7 +65,11 @@ function render(markdown, source) {
   renderer.heading = function ({ tokens, depth, text }) {
     return '<h' + depth + ' id="' + slug(text) + '">' + this.parser.parseInline(tokens) + '</h' + depth + '>';
   };
-  return rewrite(marked.parse(markdown, { renderer }), source);
+  const html = marked
+    .parse(markdown, { renderer })
+    .replace(/<table>/g, '<div class="table-wrap"><table>')
+    .replace(/<\/table>/g, '</table></div>');
+  return rewrite(html, source);
 }
 
 export function article(source) {

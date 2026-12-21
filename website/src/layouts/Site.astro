@@ -1,76 +1,244 @@
 ---
+import '../styles/avero.css';
+import '../styles/site.css';
 import { url, repo } from '../lib/content.mjs';
-const { title, description = 'An independent Windows touchpanel editor in development.', active = '' } = Astro.props;
-const navigation = [['Features', 'features/'], ['Roadmap', 'roadmap/'], ['Developer blog', 'blog/'], ['Community', 'community/'], ['Download', 'download/']];
+
+const {
+  title,
+  description = 'An independent Windows editor for Extron TouchLink Pro interfaces. Draw the screens, link them and press the buttons without hardware.',
+  active = '',
+} = Astro.props;
+
+const navigation = [
+  ['Features', 'features/'],
+  ['Roadmap', 'roadmap/'],
+  ['Developer blog', 'blog/'],
+  ['Community', 'community/'],
+  ['Download', 'download/'],
+];
+const footerLinks = [
+  ['License', repo + '/blob/main/LICENSE'],
+  ['Contributing', url('community/#contributing')],
+  ['Contributors', url('contributors/')],
+  ['Governance', url('governance/')],
+  ['Code of conduct', url('conduct/')],
+];
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#f7f7f9" />
     <link rel="icon" type="image/png" href={url('media/studio-logo.png')} />
     <title>{title} | Extron GUI Studio</title>
+    <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
-  <body>
-    <header class="site-header">
-      <nav class="shell" aria-label="Main navigation">
-        <a class="brand" href={url()}><img src={url('media/studio-logo.png')} width="32" height="32" alt="" />Extron GUI Studio</a>
-        <div class="nav-links">
-          {navigation.map(([label, path]) => <a href={url(path)} aria-current={active === path ? 'page' : undefined}>{label}</a>)}
-          <a href={repo} class="github">GitHub ↗</a>
+  <body id="top">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-white"
+    >Skip to content</a>
+
+    <header class="avero-header">
+      <div class="avero-header-inner" id="header-pill">
+        <div class="flex h-14 items-center justify-between pl-4 pr-2">
+          <a class="brand" href={url()} aria-label="Extron GUI Studio home">
+            <span class="brand-mark">
+              <img src={url('media/studio-logo.png')} width="22" height="22" alt="" />
+            </span>
+            <span class="brand-name">Extron GUI Studio</span>
+          </a>
+          <nav aria-label="Primary" class="header-nav items-center gap-6">
+            {navigation.map(([label, path]) => (
+              <a href={url(path)} aria-current={active === path ? 'page' : undefined}>{label}</a>
+            ))}
+            <a href={repo} class="header-github" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          </nav>
+          <div class="flex items-center gap-2">
+            <a class="btn-surface btn-primary rounded-btn header-cta hidden sm:inline-flex" href={url('download/')}>
+              Download
+            </a>
+            <button
+              type="button"
+              class="nav-toggle"
+              id="nav-toggle"
+              aria-expanded="false"
+              aria-controls="mobile-nav"
+              aria-label="Open menu"
+            >
+              <svg class="menu-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <svg class="menu-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden>
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
         </div>
-      </nav>
+        <div id="mobile-nav" class="mobile-nav" hidden>
+          <nav aria-label="Mobile" class="flex flex-col gap-1 px-3 py-3">
+            {navigation.map(([label, path]) => (
+              <a href={url(path)} aria-current={active === path ? 'page' : undefined}>{label}</a>
+            ))}
+            <a href={repo} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+            <a class="btn-surface btn-primary rounded-btn" href={url('download/')}>Download &amp; build</a>
+          </nav>
+        </div>
+      </div>
     </header>
-    <main><slot /></main>
-    <footer class="shell footer">
-      <div><strong>Extron GUI Studio</strong><p>Independent open-source project under the MIT license. Unaffiliated with Extron.</p></div>
-      <div><a href={repo + '/blob/main/LICENSE'}>License</a><a href={url('community/#contributing')}>Contributing</a><a href={url('contributors/')}>Contributors</a><a href={url('governance/')}>Governance</a><a href={url('conduct/')}>Code of conduct</a></div>
+
+    <main id="main"><slot /></main>
+
+    <footer class="container-page footer-wrap">
+      <div class="footer-card relative overflow-hidden">
+        <div class="relative z-10 flex flex-col gap-6 px-2 pt-10 sm:pt-12">
+          <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <nav aria-label="Footer">
+              <ul class="flex flex-wrap items-center gap-x-8 gap-y-3">
+                {[...navigation.map(([label, path]) => [label, url(path)]), ['GitHub', repo]].map(([label, href]) => (
+                  <li>
+                    <a
+                      href={href}
+                      class="text-[18px] font-medium tracking-[-0.02em] text-ink/80 transition-colors duration-200 hover:text-ink sm:text-[20px]"
+                      {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+                    >{label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <ul class="flex gap-2.5">
+              <li>
+                <a href={repo} aria-label="GitHub repository" target="_blank" rel="noreferrer" class="footer-social grid h-10 w-10 place-items-center rounded-[12px] text-ink/75 hover:text-ink">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                    <path d="M9 18c-4.51 2-5-2-7-2" />
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <a href={repo + '/discussions'} aria-label="Discussions" target="_blank" rel="noreferrer" class="footer-social grid h-10 w-10 place-items-center rounded-[12px] text-ink/75 hover:text-ink">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <a href={url('download/')} aria-label="Download" class="footer-social grid h-10 w-10 place-items-center rounded-[12px] text-ink/75 hover:text-ink">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16" />
+                  </svg>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-1.5 text-[15px] text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+            <p>Independent open-source project under the MIT license.</p>
+            <p>Unaffiliated with Extron.</p>
+            <p>Windows · Development preview</p>
+          </div>
+        </div>
+        <div class="footer-wordmark" aria-hidden="true" id="footer-wordmark">
+          {"Extron".split("").map((letter, index) => (
+            <span data-letter="" class="footer-letter">{letter}</span>
+          ))}
+        </div>
+      </div>
+      <div class="flex flex-col gap-3 px-2 pt-6 text-[13px] text-muted sm:flex-row sm:items-center sm:justify-between">
+        <nav aria-label="Legal" class="footer-legal-links">
+          {footerLinks.map(([label, href]) => (
+            <a href={href} {...(href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}>{label}</a>
+          ))}
+        </nav>
+        <a href="#top" class="inline-flex items-center gap-1.5 font-medium transition-colors hover:text-ink">
+          Back to top
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19V5m0 0-6 6m6-6 6 6" />
+          </svg>
+        </a>
+      </div>
+      <div class="px-2 pt-3 text-[13px] text-muted">
+        © 2026 Extron GUI Studio. Independent project; unaffiliated with Extron.
+      </div>
     </footer>
+
+    <script>
+      // Header state + mobile navigation.
+      const pill = document.getElementById('header-pill');
+      const toggle = document.getElementById('nav-toggle');
+      const mobile = document.getElementById('mobile-nav');
+      const setScrolled = () => pill?.classList.toggle('is-scrolled', window.scrollY > 8);
+      setScrolled();
+      window.addEventListener('scroll', setScrolled, { passive: true });
+
+      if (toggle && mobile) {
+        const openIcon = toggle.querySelector<SVGElement>('.menu-open');
+        const closeIcon = toggle.querySelector<SVGElement>('.menu-close');
+        const setOpen = (open: boolean) => {
+          mobile.hidden = !open;
+          toggle.setAttribute('aria-expanded', String(open));
+          toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+          pill?.classList.toggle('is-open', open);
+          if (openIcon) openIcon.hidden = open;
+          if (closeIcon) closeIcon.hidden = !open;
+        };
+        toggle.addEventListener('click', () => setOpen(mobile.hidden));
+        mobile.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+        window.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape' && !mobile.hidden) setOpen(false);
+        });
+        window.addEventListener('resize', () => {
+          if (window.innerWidth >= 1024 && !mobile.hidden) setOpen(false);
+        });
+      }
+
+      // Reveal on scroll / load.
+      const revealItems = document.querySelectorAll<HTMLElement>('.reveal');
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.18, rootMargin: '0px 0px -4% 0px' },
+        );
+        revealItems.forEach((item) => {
+          if (item.classList.contains('reveal-on-load')) {
+            requestAnimationFrame(() => item.classList.add('is-visible'));
+          } else {
+            observer.observe(item);
+          }
+        });
+      } else {
+        revealItems.forEach((item) => item.classList.add('is-visible'));
+      }
+
+      // Footer wordmark glow follows the pointer.
+      const wordmark = document.getElementById('footer-wordmark');
+      if (wordmark) {
+        const letters = Array.from(wordmark.querySelectorAll<HTMLElement>('[data-letter]'));
+        const update = (clientX: number | null) => {
+          for (const letter of letters) {
+            if (clientX === null) {
+              letter.style.setProperty('--i', '0');
+              continue;
+            }
+            const rect = letter.getBoundingClientRect();
+            const distance = Math.abs(clientX - (rect.left + rect.width / 2));
+            const closeness = Math.max(0, 1 - distance / (rect.width * 1.4));
+            const smooth = closeness * closeness * (3 - 2 * closeness);
+            letter.style.setProperty('--i', smooth.toFixed(3));
+          }
+        };
+        wordmark.addEventListener('pointermove', (event) => update(event.clientX));
+        wordmark.addEventListener('pointerleave', () => update(null));
+      }
+    </script>
   </body>
 </html>
-<style is:global>
-  :root{color-scheme:dark;--bg:#101217;--panel:#1b2538;--blue:#94c0ff;--text:#f4f7ff;--muted:#b7c3d7;--line:#30394a}
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI",system-ui,sans-serif}
-  a{color:var(--blue);text-underline-offset:4px}
-  a:hover{color:white}
-  a:focus-visible,button:focus-visible{outline:2px solid #ffd388;outline-offset:5px}
-  p{color:var(--muted);margin:0 0 1.25rem}
-  h1,h2,h3{line-height:1.12;letter-spacing:-.04em;margin:0 0 1rem;text-wrap:balance}
-  h1{font-size:clamp(2.6rem,6vw,5.75rem);font-weight:750}
-  h2{font-size:clamp(2rem,3.7vw,3.5rem);font-weight:700}
-  h3{font-size:1.45rem}
-  .shell{width:min(1200px,92%);margin-inline:auto}
-  .site-header{background:#11151d;border-bottom:1px solid var(--line)}
-  nav{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:80px}
-  .brand{font-weight:750;font-size:1.12rem;white-space:nowrap;display:flex;align-items:center;gap:.65rem;color:var(--text);text-decoration:none}
-  .nav-links{display:flex;flex-wrap:wrap;gap:clamp(.7rem,1.8vw,1.65rem)}
-  .nav-links a{font-size:.9rem;text-decoration:none;color:var(--muted)}
-  .nav-links [aria-current],.nav-links a:hover{color:white}
-  .github{font-weight:700}
-  .label{color:var(--blue);font:700 .78rem/1.5 Consolas,monospace;text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem}
-  .button{display:inline-block;background:var(--text);color:#142342;font-weight:700;text-decoration:none;padding:.85rem 1.25rem;border-radius:.55rem}
-  .button:hover{background:var(--blue);color:#142342}
-  .secondary{display:inline-block;padding:.85rem 1rem;font-weight:600}
-  .section{padding:clamp(3rem,7vw,6rem) 0}
-  .footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:2rem;padding:2.5rem 0;font-size:.9rem}
-  .footer p{margin:.4rem 0 0;max-width:46ch}
-  .footer>div:last-child{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start}
-  .article{max-width:950px;padding-block:clamp(3rem,7vw,5rem)}
-  .article h1{font-size:clamp(2.5rem,5vw,4.5rem);margin-bottom:2rem}
-  .article h2{font-size:clamp(1.75rem,3vw,2.65rem);margin-top:2.5rem}
-  .article h3{margin-top:1.8rem}
-  .article img{display:block;max-width:100%;height:auto;border-radius:.65rem}
-  .article li{margin-bottom:.6rem;color:var(--muted)}
-  .article table{display:block;overflow-x:auto;border-collapse:collapse;max-width:100%;font-size:.94rem}
-  .article th,.article td{border-bottom:1px solid var(--line);padding:1rem;text-align:left;min-width:115px;vertical-align:top}
-  .article th{background:var(--panel)}
-  .article pre{overflow:auto;background:#1b2332;padding:1.25rem;border:1px solid var(--line);border-radius:.5rem}
-  .article code{color:#cce0ff;overflow-wrap:anywhere}
-  .article pre code{overflow-wrap:normal}
-  .notice{border-left:3px solid #e2b56b;padding:.7rem 1rem;margin-bottom:1.7rem;background:#262332;color:#e8d7ba}
-  @media(max-width:850px){nav{align-items:flex-start;flex-direction:column;padding:1rem 0;gap:.7rem}.nav-links{gap:.6rem 1.05rem}.footer{flex-direction:column}}
-  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>

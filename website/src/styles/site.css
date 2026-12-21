@@ -133,6 +133,8 @@ video {
 }
 
 .header-cta {
+  align-items: center;
+  justify-content: center;
   height: 2.5rem;
   padding-inline: 1rem;
   font-size: 14px;

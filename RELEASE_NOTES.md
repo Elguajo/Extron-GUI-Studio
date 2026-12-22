@@ -2,12 +2,58 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.3.2 · Movable panels and status bar · Unreleased
+## 0.3.3 · Movable panels and status bar · Unreleased
 
 Nothing here is in a release yet.
 
 - **Status bar.** The model behind it counts selected layers and problems, and has [tests](desktop/CoreTests/StatusTests.cs). The bar is not in the window yet. [Plan](docs/history/05-016-status-bar.md)
 - **Movable panels.** The behavior is being tried in a mockup based on Adobe's panels. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+
+## 0.3.2 · Scaling on every monitor · 2026-12-22
+
+**Dev v0.3.2-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.2-preview) · [Build from source](README.md#run-from-source)
+
+Studio now draws itself at the scale of the monitor its window is on. Projects keep the same format, so files from 0.3 open as before.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### Move the window to a monitor with another scale
+
+Until now Studio used one scale for all monitors. On a monitor with a different scale Windows stretched the finished picture, which makes a window look blurry. Now Studio follows the scale of each monitor, and the canvas is drawn again when the scale changes.
+
+The smallest window size also depends on the monitor. At 200% on a Full HD screen the old limit was larger than the screen. [Details and tests](docs/history/05-032-per-monitor-dpi.md)
+
+We checked this with the message Windows sends when the scale changes, not yet with two real monitors. If you have two monitors with different scaling, drag the window across, open the **File** menu and [tell us what you see](https://github.com/Elguajo/Extron-GUI-Studio/issues/4).
+
+### Space lets go of the Hand
+
+Hold **Space** for a temporary Hand. If you let go of it during Try or in Settings, the Hand used to stay on afterwards while the toolbar showed another tool. Now it goes away with the key. [Details and tests](docs/history/05-029-space-release.md)
+
+### For developers
+
+- A tool or a control property is described once. The toolbar, shortcuts, tooltips and the inspector are built from that description, so adding one no longer means editing the main window. Guides: [add a tool](docs/development/ADDING_A_TOOL.md), [add a control](docs/development/ADDING_A_CONTROL.md).
+- The canvas code now decides which tool takes a press and what is under the mouse. These rules have tests that do not open a window. [Details](docs/history/05-028-descriptions.md)
+- `Studio.Tests.exe --dpi` runs only the scaling checks.
+
+### Checked for this release
+
+The editor passed 955 checks, and both reference GDL files matched their expected hashes. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/51114749370) passed. [Release record](docs/history/05-033-dev-release-0-3-2.md)
+
+Still open: two real monitors with different scaling, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
+
+### Every change since 0.3.1
+
+| Change | Commit |
+| --- | --- |
+| Window drawn at the scale of its monitor | [33b6bc1](https://github.com/Elguajo/Extron-GUI-Studio/commit/33b6bc1) |
+| Hand goes away when Space is released in Try or Settings | [a87d411](https://github.com/Elguajo/Extron-GUI-Studio/commit/a87d411) |
+| Tools and properties described once | [641d70d](https://github.com/Elguajo/Extron-GUI-Studio/commit/641d70d) |
+| Chosen tool and temporary Hand kept in the canvas code | [3d67219](https://github.com/Elguajo/Extron-GUI-Studio/commit/3d67219) |
+| Canvas code picks the tool for a press | [4f63d2a](https://github.com/Elguajo/Extron-GUI-Studio/commit/4f63d2a) |
+| Tools draw their own preview | [5617b03](https://github.com/Elguajo/Extron-GUI-Studio/commit/5617b03) |
+| Drawing tools ask to return to Move | [e87cfab](https://github.com/Elguajo/Extron-GUI-Studio/commit/e87cfab) |
+| A click on a selected layer is settled in the move tool | [a0a7371](https://github.com/Elguajo/Extron-GUI-Studio/commit/a0a7371) |
+| Review and scaling checks | [1e27eed](https://github.com/Elguajo/Extron-GUI-Studio/commit/1e27eed) |
 
 ## 0.3.1 · Arrange and link faster · 2026-12-22
 

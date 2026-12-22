@@ -8,7 +8,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const url = (path = '') => base + '/' + path.replace(/^\//, '');
 export const repo = 'https://github.com/Elguajo/Extron-GUI-Studio';
 // The published Dev build the site offers for download. Change it with each release.
-export const devVersion = '0.3.1-preview';
+export const devVersion = '0.3.2-preview';
 
 export const pages = {
   'ROADMAP.md': 'roadmap/',
@@ -42,6 +42,8 @@ const localMedia = new Set(media);
 // The site uses the canonical repository documents. Links to source and evidence
 // stay on GitHub. Site pages, images and video work under the project base URL.
 export function link(target, source) {
+  // Each version has its own page, so an anchor within the release notes may lead to another page.
+  if (source === 'RELEASE_NOTES.md' && target.startsWith('#')) return releaseLink(target.slice(1));
   if (/^(https?:|mailto:|#)/i.test(target)) return target;
   const [file, fragment] = target.split('#');
   const anchor = fragment ? '#' + fragment : '';

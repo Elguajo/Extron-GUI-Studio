@@ -84,7 +84,7 @@ Studio работает в Windows x64. Стабильного выпуска п
 
 | Вариант | Что нужно | Как |
 | :-- | :-- | :-- |
-| **Dev v0.3.1-preview** | Windows x64 | Скачайте [установщик](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.1-preview). В него входит .NET Desktop Runtime. |
+| **Dev v0.3.2-preview** | Windows x64 | Скачайте [установщик](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.2-preview). В него входит .NET Desktop Runtime. |
 | **Тестовая сборка** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) и аккаунт GitHub | Откройте последнюю успешную [сборку `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), скачайте артефакт (хранится семь дней), распакуйте и запустите `Extron.Studio.exe`. |
 | **Из исходников** | Git и [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Выполните команды ниже. |
 | **Свой установщик** | .NET 10 SDK, PowerShell 7 и NSIS 3.13 | По [инструкции установщика](desktop/Installer/README.ru.md). |

@@ -2,6 +2,13 @@
 
 [Этап 05](../DEVELOPMENT_ROADMAP.ru.md#этап-05-шаги) · Опубликовать изменения после 0.3.1 на GitHub и сайте, выпустить Windows x64 установщик в канале Dev и обновить Studio на машине владельца. Критерии этапа и Stable остаются открытыми. Предыдущий выпуск: [05-021](05-021-dev-release-0-3-1.md).
 
+## 2026-12-22 · Готово · Dev опубликован, Studio на ПК обновлена
+
+- Опубликован [GitHub pre-release v0.3.2-preview](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.2-preview) с тегом на `b692aea`. Код приложения тот же, что в `e502e8e`. Скачанный с GitHub установщик совпал по SHA-256.
+- [Website CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/51116389816) и [CI Windows и Linux](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/51116389017) релизного коммита прошли. Главная, Download, Features, Roadmap и Release Notes отвечают 200 и показывают 0.3.2, Download ведёт на новый установщик. Download и страница 0.3.2 просмотрены на ширине 375.
+- На машине владельца установщик `/S` поставил 0.3.2 поверх 0.3.1, код 0. Версия в Windows новая, настройки не изменились, ярлык на месте. Установленная копия открыла копию Audio, нижняя панель инструментов видна (`build/live/installed.png`).
+- Владелец спросил о нижнем баре. [Строки состояния](05-016-status-bar.md) в окне ещё нет, готовы модель и тесты. Препятствие из той записи снято: соседние задачи с `EditorWindow` закоммичены.
+
 ## 2026-12-22 · Выпуск подготовлен
 
 - По поручению владельца в `main` отправлены 11 коммитов до `e502e8e`: [масштаб каждого монитора](05-032-per-monitor-dpi.md), [Space в Try и Settings](05-029-space-release.md), [инструменты и свойства в описаниях](05-028-descriptions.md) и [ревью](05-031-tools-review.md).

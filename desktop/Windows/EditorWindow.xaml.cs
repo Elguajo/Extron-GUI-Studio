@@ -38,7 +38,6 @@ public partial class EditorWindow : Window
     private string? hover;
     private string? hoverLink;  // Logic: the link whose end is under the mouse
     private Point? panFrom;
-    private readonly ToolChoice choice = new();  // the bottom bar's tool (04-006)
     private bool updating;
     private sealed record InspectorLayout(string Key, ObservableCollection<InspectorSectionSlot> Slots, ItemsControl View);
     private const int InspectorCacheLimit = 8;
@@ -55,7 +54,7 @@ public partial class EditorWindow : Window
     public EditorWindow(string? file)
     {
         InitializeComponent();
-        SetupControlTools();
+        SetupTools();
         IconStyleOptions.ItemsSource = AppIcons.Options;
         Icon = AppIcons.Find(settings.AppIcon).Image;
         IconStyleOptions.SelectedItem = AppIcons.Find(settings.AppIcon);
@@ -179,7 +178,7 @@ public partial class EditorWindow : Window
         ShowLeftBody(!session.Trying);
 
         ProjectName.Text = session.Document.Name;
-        AddCount.Text = controlTools.Length.ToString(CultureInfo.InvariantCulture);
+        AddCount.Text = ControlCatalog.All.Count.ToString(CultureInfo.InvariantCulture);
         PanelTile.Content = session.Document.Profile switch
         {
             "tlp-pro-1025m" => "1025M",
@@ -203,7 +202,7 @@ public partial class EditorWindow : Window
         ToolBar.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
         DesignTools.Visibility = logic ? Visibility.Collapsed : Visibility.Visible;
         LogicTools.Visibility = logic ? Visibility.Visible : Visibility.Collapsed;
-        if (!choice.Fits(session.Mode)) MoveTool.IsChecked = true;
+        if (!choice.Fits(session.Mode)) ChooseTool(ToolChoice.Move);
         ShowArrange();
         StatusCard.Margin = new Thickness(0, 0, 0, session.Trying ? 12 : 64);
         ShowTool();
@@ -693,60 +692,6 @@ public partial class EditorWindow : Window
         finally { committingGeometry = false; }
     }
 
-    // ---------- The bottom bar's tools ----------
-
-    // V and H choose Move and Hand; Space holds Hand while it is down, then Move (or Hand) is back, as in Figma.
-    // Not in a text field and not in Try (Try's mouse is a finger). Public for the tests, which have no keyboard.
-    public bool ToolKey(Key key, bool down, bool repeat = false)
-    {
-        // Wherever Space comes up, Try and Settings too, the hand it held goes with it (05-029)
-        if (key == Key.Space && !down && LetHandGo()) return true;
-        if (session.Trying || Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return false;
-        switch (key)
-        {
-            case Key.V when down: MoveTool.IsChecked = true; return true;
-            case Key.H when down: HandTool.IsChecked = true; return true;
-            case Key.L when down && session.Mode == EditorMode.Logic: LinkTool.IsChecked = true; return true;
-            case Key.Escape when down && choice.Draws: MoveTool.IsChecked = true; return true;
-            case Key.Space:
-                if (repeat) return true;
-                choice.HoldHand(down);
-                ShowTool();
-                return true;
-            default:
-                if (!down || !session.CanEdit || controlTools.FirstOrDefault(item => item.Key == key) is not { } control) return false;
-                control.Tool.IsChecked = true;
-                return true;
-        }
-    }
-
-    private bool LetHandGo()
-    {
-        if (!choice.HandHeld) return false;
-        choice.HoldHand(false);
-        ShowTool();
-        return true;
-    }
-
-    private void ToolChecked(object sender, RoutedEventArgs e)
-    {
-        choice.Choose(sender == HandTool ? ToolChoice.Hand : sender == LinkTool ? ToolChoice.Link :
-            controlTools.FirstOrDefault(item => item.Tool == sender)?.Kind ?? ToolChoice.Move);
-        if (session is not null) ShowTool();  // the XAML checks Move before there is a document
-    }
-
-    // Hand: the view moves under the mouse and nothing is outlined. WPF has no open hand; SizeAll says "moves".
-    private void ShowTool()
-    {
-        Surface.Cursor = ActiveTool switch { ToolChoice.Hand => Cursors.SizeAll, ToolChoice.Move => null, _ => Cursors.Cross };
-        if ((choice.Draws || ActiveTool != ToolChoice.Move) && (hover ?? hoverLink) is not null) { hover = hoverLink = null; Surface.Invalidate(); }
-    }
-
-    // The tool the mouse has now
-    public string ActiveTool => choice.Active(session);
-    public bool ToolBarShown => ToolBar.Visibility == Visibility.Visible;
-    public string ModeTools => DesignTools.Visibility == Visibility.Visible ? "Design" : LogicTools.Visibility == Visibility.Visible ? "Logic" : "";
-
     // ---------- The canvas ----------
 
     private void SurfaceDown(object sender, MouseButtonEventArgs e)
@@ -870,7 +815,7 @@ public partial class EditorWindow : Window
     {
         bool returnToMove = tool?.ReturnToMoveOnFinish == true;
         EndTool(commit, released: commit);
-        if (returnToMove) MoveTool.IsChecked = true;
+        if (returnToMove) ChooseTool(ToolChoice.Move);
     }
 
     // A drag of a known layer without looking under the mouse, for the tests
@@ -976,7 +921,7 @@ public partial class EditorWindow : Window
     private System.Windows.Media.Geometry Glyph(string key) => (System.Windows.Media.Geometry)FindResource(key);
 
     private System.Windows.Media.Geometry KindIcon(string kind) =>
-        Glyph(controlTools.FirstOrDefault(item => item.Kind == kind)?.Icon ?? "IconUnknown");
+        Glyph("Icon" + (ControlCatalog.Find(kind)?.Title ?? "Unknown"));
 
     // Try: the card keeps only its head (studio.css body[data-mode="try"] .card > :not(.card-head)).
     private void ShowLeftBody(bool show)

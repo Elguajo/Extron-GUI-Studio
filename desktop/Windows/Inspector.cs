@@ -131,65 +131,71 @@ public static class Inspector
 
     public static string GapText(int? gap) => gap is { } pixels ? Num(pixels) : "—";
 
+    // Where the layer is, then what ControlCatalog says of its kind, then its IDs
     public static IReadOnlyList<InspectorSection> Design(LayerView layer)
     {
         var data = layer.Data;
-        var native = data["native"] as JsonObject;
-        var sections = new List<InspectorSection>
-        {
+        return
+        [
             new(Loc.T("PositionHead"), [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: "X", RightProperty: "Y")]),
             new(Loc.T("LayoutHead"), [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height), LeftProperty: "W", RightProperty: "H")]),
-        };
-        switch (layer.Kind)
+            .. Sections(ControlCatalog.Find(layer.Kind)?.Card ?? [], data),
+            new(Loc.T("IdsHead"), [new FieldPair("Object", Str(data["objectId"]) ?? "—", "Control", Str(data["controlId"]) ?? "—", RightProperty: data["controlId"] is null ? null : "controlId")])
+        ];
+    }
+
+    // A described card (05-028) filled from a layer's record. A section without rows is left out.
+    public static IEnumerable<InspectorSection> Sections(IReadOnlyList<PropertySection> card, JsonObject data)
+    {
+        foreach (var section in card)
         {
-            case "shape":
-            {
-                var look = new List<object>();
-                if (native?["shape"] is not null || native?["radius"] is not null)
-                    look.Add(new FieldPair(Loc.T("ShapeKey"), Str(native?["shape"]) ?? "rectangle", Loc.T("RadiusKey"), Str(native?["radius"]) ?? "0", RightProperty: native?["radius"] is null ? null : "native.radius"));
-                if (look.Count > 0) sections.Add(new(Loc.T("AppearanceHead"), look));
-                if (Color(Str(data["fillColor"])) is { } fill) sections.Add(new(Loc.T("FillHead"), [new ColorRow(null, fill with { Property = "fillColor" })]));
-                if (LayerView.Number(native?["thickness"]) > 0 && Color(Str(native?["strokeColor"])) is { } stroke)
-                    sections.Add(new(Loc.T("StrokeHead"), [new ColorRow(null, stroke with { Property = "native.strokeColor" }), new FieldPair(Loc.T("ThicknessKey"), Str(native?["thickness"])!, LeftProperty: "native.thickness")]));
-                break;
-            }
-            case "label":
-                AddText(sections, data, Str(data["textAlign"]));
-                if (Color(Str(data["textColor"])) is { } text) sections.Add(new(Loc.T("FillHead"), [new ColorRow(null, text with { Property = "textColor" })]));
-                break;
-            case "button":
-            {
-                if (native?["radius"] is not null)
-                    sections.Add(new(Loc.T("AppearanceHead"), [new FieldPair(Loc.T("RadiusKey"), Str(native["radius"])!, LeftProperty: "native.radius")]));
-                var rows = new List<object>();
-                foreach (string role in Roles)
-                {
-                    var state = data["states"]?[role];
-                    if (Color(Str(state?["fill"])) is not { } fill) continue;
-                    string name = Str(state?["name"]) ?? role;
-                    rows.Add(new ColorRow(name, fill with { Tip = Loc.Format("StateFillTip", name), Property = $"states.{role}.fill" },
-                        Color(Str(state?["textColor"])) is { } ink ? ink with { Tip = Loc.Format("StateTextTip", name), Property = $"states.{role}.textColor" } : null));
-                    if (Str(state?["text"]) is { } words) rows.Add(new FieldPair(name, words, Wide: true, LeftProperty: $"states.{role}.text"));
-                }
-                if (rows.Count > 0) sections.Add(new(Loc.T("StatesHead"), rows));
-                AddText(sections, data, Str(data["states"]?["normal"]?["textAlign"]));
-                break;
-            }
-            case "slider":
-            {
-                sections.Add(new(Loc.T("AppearanceHead"), [
-                    new FieldPair(Loc.T("OrientationKey"), Str(data["orientation"]) ?? "left-to-right", Wide: true),
-                    new FieldPair("Min", Str(data["min"]) ?? "0", "Max", Str(data["max"]) ?? "100", LeftProperty: "min", RightProperty: "max")]));
-                var colors = new List<object>();
-                if (Color(Str(data["fillColor"])) is { } level) colors.Add(new ColorRow(Loc.T("LevelKey"), level with { Property = "fillColor" }));
-                if (Color(Str(native?["trackColor"])) is { } track) colors.Add(new ColorRow(Loc.T("TrackKey"), track with { Property = "native.trackColor" }));
-                if (Color(Str(native?["thumbColor"])) is { } thumb) colors.Add(new ColorRow(Loc.T("ThumbKey"), thumb with { Property = "native.thumbColor" }));
-                if (colors.Count > 0) sections.Add(new(Loc.T("FillHead"), colors));
-                break;
-            }
+            if (section.Hidden || !Has(data, section.Needs)) continue;
+            var rows = section.Rows.Where(row => Has(data, row.Needs)).Select(row => Row(row, data)).OfType<object>().ToList();
+            if (rows.Count > 0) yield return new(Loc.T(section.Title + "Head"), rows);
         }
-        sections.Add(new(Loc.T("IdsHead"), [new FieldPair("Object", Str(data["objectId"]) ?? "—", "Control", Str(data["controlId"]) ?? "—", RightProperty: data["controlId"] is null ? null : "controlId")]));
-        return sections;
+    }
+
+    private static object? Row(PropertyRow row, JsonObject data)
+    {
+        var (first, second) = (row.First, row.Second);
+        if (first.Rule == PropertyRule.Color)
+            return Ink(first, data) is { } ink ? new ColorRow(Label(first, data), ink, second is null ? null : Ink(second, data)) : null;
+        if (!Stands(first, data) && (second is null || !Stands(second, data))) return null;
+        return new FieldPair(Label(first, data) ?? "", Value(first, data), second is null ? null : Label(second, data) ?? "",
+            second is null ? null : Value(second, data), row.Wide, Edits(first, data), second is null ? null : Edits(second, data));
+    }
+
+    private static Swatch? Ink(PropertyField field, JsonObject data) => Color(Str(At(data, field.Path))) is not { } swatch ? null
+        : (field.Tip is null ? swatch : swatch with { Tip = Loc.Format(field.Tip + "Tip", Label(field, data) ?? "") }) with { Property = field.Path };
+
+    private static string? Label(PropertyField field, JsonObject data) =>
+        field.LabelFrom is { } from ? Str(At(data, from)) ?? field.Label : field.Label is null ? null : Loc.T(field.Label + "Key");
+
+    private static string Value(PropertyField field, JsonObject data)
+    {
+        var node = At(data, field.Path);
+        if (field.Words is { } words) return Loc.T(node is JsonValue value && value.TryGetValue(out bool on) && on ? words.True : words.False);
+        return Str(node) ?? field.Default ?? "";
+    }
+
+    // Worth a row: the layer has it, or its usual value is always shown
+    private static bool Stands(PropertyField field, JsonObject data) => At(data, field.Path) is not null || (field.Default is not null && !field.Optional);
+
+    private static string? Edits(PropertyField field, JsonObject data) =>
+        field.Rule is null || (field.Optional && At(data, field.Path) is null) ? null : field.Path;
+
+    private static bool Has(JsonObject data, string? path) => path is null || At(data, path) switch
+    {
+        null => false,
+        JsonObject => true,
+        var node => LayerView.Number(node) is { } number ? number > 0 : Color(Str(node)) is not null
+    };
+
+    private static JsonNode? At(JsonObject data, string path)
+    {
+        JsonNode? node = data;
+        foreach (string part in path.Split('.')) node = (node as JsonObject)?[part];
+        return node;
     }
 
     // Nothing selected: the screen and the project, as Figma's right panel shows the page with nothing selected
@@ -228,20 +234,6 @@ public static class Inspector
         if (Color(screen.Background) is { } background)
             sections.Add(new(Loc.T("ColorsHead"), [new ValueRow("background", screen.Background!.ToUpperInvariant(), background.Brush)]));
         return sections;
-    }
-
-    private static void AddText(List<InspectorSection> sections, JsonObject data, string? align)
-    {
-        if (data["font"] is not JsonObject font) return;
-        bool bold = font["bold"]?.GetValue<bool>() == true;
-        var rows = new List<object>
-        {
-            new FieldPair(Loc.T("FontKey"), Str(font["family"]) ?? "Arial", Wide: true),
-            new FieldPair(Loc.T("SizeKey"), Str(font["size"]) ?? "14", Loc.T("WeightKey"), Loc.T(bold ? "Bold" : "Regular"), LeftProperty: "font.size"),
-        };
-        if (Str(data["text"]) is { } words) rows.Insert(0, new FieldPair(Loc.T("TextHead"), words, Wide: true, LeftProperty: "text"));
-        if (align is not null) rows.Add(new FieldPair(Loc.T("AlignKey"), align, Wide: true));
-        sections.Add(new(Loc.T("TextHead"), rows));
     }
 
     // Dev Mode's inspect: what a programmer copies — the IDs first, then where it is, then its colours

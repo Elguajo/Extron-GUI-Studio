@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Extron.Studio.Canvas;
 using Extron.Studio.Core;
 using Microsoft.Win32;
 
@@ -143,7 +144,7 @@ public partial class EditorWindow
         var fresh = new EditorSession(next.Saved);
         EndTool(commit: false);
         choice.HoldHand(false);
-        MoveTool.IsChecked = true;
+        ChooseTool(ToolChoice.Move);
         hover = hoverLink = null;
         fitted = true;
         SetSession(fresh);

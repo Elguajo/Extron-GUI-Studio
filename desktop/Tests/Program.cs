@@ -65,6 +65,7 @@ internal static partial class Program
         CheckToolChoice();
         CheckPanelActions(doc);
         CheckControlKinds();
+        CheckDescriptions();
         CheckDialogs(dir);
     }
 

@@ -16,8 +16,7 @@ public static class CanvasInput
     public static PressResult Press(EditorSession session, Camera camera, string tool, double x, double y, bool twice, bool shift)
     {
         if (tool == ToolChoice.Hand) return new(Pan: true);
-        if (tool == ToolChoice.Link) return new(DrawLinkTool.Begin(session, camera, x, y));
-        if (tool != ToolChoice.Move && session.CanEdit) return new(CreateControlTool.Begin(session, camera, tool, x, y));
+        if (ToolCatalog.Get(tool) is { Begin: { } begin } info && info.In(session.Mode) && !session.Trying) return new(begin(session, camera, x, y));
         // Logic: a link's arrow is taken by its end, wherever it stands
         if (RetargetLinkTool.Begin(session, camera, x, y) is { } end) return new(end);
         // The selected layer's corners and sides resize it, even where they stand outside the screen

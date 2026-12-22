@@ -2,13 +2,14 @@ using Extron.Studio.Core;
 
 namespace Extron.Studio.Canvas;
 
-// One pointer gesture: moves the selection, or resizes a single layer. Only Commit writes to the session. Disposing without a commit cancels it.
+// One pointer gesture: moves the selection, resizes a single layer, or settles a selection click on release.
 public sealed class MoveResizeTool : ICanvasTool
 {
     public const double Threshold = 3;
     private readonly EditorSession session;
     private readonly IReadOnlyList<ScreenView> screens;
     private readonly Grip grip;
+    private readonly SelectionAction pressAction;
     private readonly double fromX, fromY;
     private readonly IReadOnlyList<string> selection;
     private readonly HashSet<string> moving;
@@ -20,11 +21,12 @@ public sealed class MoveResizeTool : ICanvasTool
     public double LastY { get; private set; }
     public CanvasRenderer.DragPreview? Preview { get; private set; }
 
-    public MoveResizeTool(EditorSession session, string key, Grip grip, double x, double y)
+    public MoveResizeTool(EditorSession session, string key, Grip grip, double x, double y, SelectionAction pressAction = SelectionAction.None)
     {
         this.session = session;
         Key = key;
         this.grip = grip;
+        this.pressAction = pressAction;
         fromX = LastX = x;
         fromY = LastY = y;
         // The held layer takes the rest of the selection along; a grip belongs to one layer.
@@ -72,6 +74,21 @@ public sealed class MoveResizeTool : ICanvasTool
     }
 
     public bool ChangesPage => Preview is { } p && p.Target != p.Screen;
+
+    // A lost mouse keeps a real move where it is. Only a pointer release settles a pending selection click.
+    public bool CommitOnLostCapture => true;
+
+    public void Release()
+    {
+        if (!IsCurrent || Preview is not null)
+        {
+            Commit();
+            return;
+        }
+        Dispose();
+        if (pressAction == SelectionAction.MoveOrToggle) session.ToggleSelection(Key);
+        else if (pressAction == SelectionAction.MoveOrSelect) session.Select(Key);
+    }
 
     public void Commit()
     {

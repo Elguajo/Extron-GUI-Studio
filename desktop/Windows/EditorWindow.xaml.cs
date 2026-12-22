@@ -52,7 +52,6 @@ public partial class EditorWindow : Window
     private ICanvasTool? tool;
     private MoveResizeTool? drag => tool as MoveResizeTool;
     private MarqueeTool? marquee => tool as MarqueeTool;
-    private SelectionAction pressed;     // what a release without a movement does to the selection
     private bool committingGeometry;
     private const double DragThreshold = MoveResizeTool.Threshold;
 
@@ -97,7 +96,7 @@ public partial class EditorWindow : Window
         PreviewKeyUp += KeyReleased;
         Deactivated += (_, _) => { if (spaceHand) { spaceHand = false; ShowTool(); } };
         // Another window took the mouse mid-drag: the drag ends where it is, as one step; other gestures are dropped
-        Surface.LostMouseCapture += (_, _) => { EndTool(commit: drag is not null); panFrom = null; Surface.Invalidate(); };
+        Surface.LostMouseCapture += (_, _) => { EndTool(commit: tool?.CommitOnLostCapture == true); panFrom = null; Surface.Invalidate(); };
         Closed += (_, _) =>
         {
             Loc.Instance.PropertyChanged -= languageChanged;
@@ -801,8 +800,7 @@ public partial class EditorWindow : Window
         switch (action)
         {
             case SelectionAction.Move or SelectionAction.MoveOrToggle or SelectionAction.MoveOrSelect:
-                StartDrag(session.Selection!, Grip.None, at);
-                pressed = action;
+                StartDrag(session.Selection!, Grip.None, at, action);
                 break;
             case SelectionAction.Marquee:
                 BeginTool(new MarqueeTool(session, camera, at.X, at.Y, shift));
@@ -883,14 +881,15 @@ public partial class EditorWindow : Window
     }
 
     // The only way out of a gesture: a release, Esc, a lost mouse, Try, another mode or document.
-    private void EndTool(bool commit)
+    private void EndTool(bool commit, bool released = false)
     {
         if (tool is not { } ended) return;
         tool = null;  // first: what it commits refreshes the window
         try
         {
-            if (ended is MoveResizeTool move) EndMove(move, commit);
-            else if (commit) ended.Commit();
+            Action complete = released ? ended.Release : ended.Commit;
+            if (ended is MoveResizeTool move) EndMove(move, commit, complete);
+            else if (commit) complete();
         }
         finally
         {
@@ -905,16 +904,15 @@ public partial class EditorWindow : Window
     private void FinishTool(bool commit)
     {
         bool once = tool is CreateControlTool;
-        EndTool(commit);
+        EndTool(commit, released: commit);
         if (once) MoveTool.IsChecked = true;
     }
 
-    public void StartDrag(string key, Grip grip, Point at)
+    public void StartDrag(string key, Grip grip, Point at, SelectionAction action = SelectionAction.None)
     {
         if (!session.CanEdit) return;
         EndTool(commit: false);
-        pressed = SelectionAction.None;
-        BeginTool(new MoveResizeTool(session, key, grip, at.X, at.Y));
+        BeginTool(new MoveResizeTool(session, key, grip, at.X, at.Y, action));
     }
 
     public void DragTo(Point at, ModifierKeys modifiers)
@@ -936,32 +934,23 @@ public partial class EditorWindow : Window
 
     public void EndDrag() => EndTool(commit: true);
 
-    // The button went up: a press that never became a drag was a click, and now it settles the selection.
-    public void Release()
-    {
-        if (drag is not { } move) { FinishTool(commit: true); return; }
-        bool click = move.Preview is null;
-        var action = pressed;
-        EndTool(commit: true);
-        if (!click) return;
-        if (action == SelectionAction.MoveOrToggle) session.ToggleSelection(move.Key);
-        else if (action == SelectionAction.MoveOrSelect) session.Select(move.Key);
-    }
+    public void Release() => FinishTool(commit: true);
 
-    private void EndMove(MoveResizeTool move, bool commit)
+    private void EndMove(MoveResizeTool move, bool commit, Action complete)
     {
         if (!commit || move.Preview is { InGap: true })
             UpdateGeometryInspector(move.Key, move.Start);
+        else if (move.Preview is null) complete();  // A click can change the selection and needs a full refresh.
         else if (move.ChangesPage)
         {
-            try { move.Commit(); }
+            try { complete(); }
             catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
             {
                 UpdateGeometryInspector(move.Key, move.Start);
                 Warn(ex.Message);
             }
         }
-        else CommitGeometry(move.Commit);
+        else CommitGeometry(complete);
     }
 
     public SnapGuides Guides => drag?.Preview?.Guides ?? default;

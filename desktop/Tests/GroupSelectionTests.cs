@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using Extron.Studio.Canvas;
 using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
 using Extron.Studio.Windows;
 using SkiaSharp;
 
@@ -94,7 +95,7 @@ internal static partial class Program
         var rows = (IReadOnlyList<SideRow>)((System.Windows.Controls.ItemsControl)window.FindName("LayerRows")).ItemsSource;
         Check(w.Selected.SequenceEqual(["mute", "volume"]) && rows.Count(r => r.Selected) == 2, "Shift+click selects both, the layer list too");
         Check(window.InspectorLine!.Contains('2') && ((FieldPair)window.InspectorSections[0].Rows[0]).LeftValue == w.SelectionBounds!.Value.X.ToString() &&
-            window.InspectorSections.SelectMany(x => x.Rows).OfType<FieldPair>().All(f => f.LeftProperty is null) && SceneLayout.GripAt(w, window.View,
+            window.InspectorSections.SelectMany(x => x.Rows).OfType<FieldPair>().All(f => f.LeftProperty is null or InspectorModel.GapX) && SceneLayout.GripAt(w, window.View,
                 w.RectOf("volume").Right, w.RectOf("volume").Bottom) == Grip.None, "the card shows the count and the common frame; a group has no grips");
         var before = w.Document.Serialize();
         var from = At("mute");

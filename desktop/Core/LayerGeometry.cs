@@ -15,6 +15,9 @@ public enum Grip { None = 0, Left = 1, Top = 2, Right = 4, Bottom = 8 }
 // The six alignments of Figma's Design panel: three edges or centres on each axis (05-010).
 public enum LayerAlign { Left, HorizontalCenter, Right, Top, VerticalCenter, Bottom }
 
+// Which way a row of layers runs: gaps are between left and right sides, or between tops and bottoms (05-010).
+public enum LayerAxis { Horizontal, Vertical }
+
 // The canvas's move and resize as pure arithmetic over the rect the gesture started from, so a drag at any zoom
 // lands on the same pixels as the same movement made in panel pixels. dx and dy are in panel pixels, not rounded.
 public static class LayerGeometry
@@ -46,6 +49,44 @@ public static class LayerGeometry
         LayerAlign.Bottom => rect with { Y = frame.Bottom - rect.Height },
         _ => throw new ArgumentOutOfRangeException(nameof(align))
     };
+
+    // Layers in a row with equal gaps, in the order they stand now; sizes and the other axis stay. Without a gap the
+    // common frame stays and the free space is shared: what does not divide leaves gaps that differ by a pixel, and
+    // layers wider than the frame overlap equally (Figma). With a gap the first layer stays and the rest follow it.
+    public static IReadOnlyList<PixelRect> Space(IReadOnlyList<PixelRect> rects, LayerAxis axis, int? gap = null)
+    {
+        var spaced = rects.ToArray();
+        if (rects.Count < 2) return spaced;
+        var row = Row(rects, axis);
+        double start = From(rects[row[0]], axis), sizes = 0, taken = 0;
+        foreach (var rect in rects) sizes += Length(rect, axis);
+        double free = rects.Max(rect => (double)From(rect, axis) + Length(rect, axis)) - start - sizes;
+        for (int i = 0; i < row.Count; i++)
+        {
+            var rect = rects[row[i]];
+            int at = Round(start + taken + (gap is { } fixedGap ? (double)fixedGap * i : free * i / (row.Count - 1)));
+            spaced[row[i]] = axis == LayerAxis.Horizontal ? rect with { X = at } : rect with { Y = at };
+            taken += Length(rect, axis);
+        }
+        return spaced;
+    }
+
+    // The gap a row of layers already has; null when the gaps differ or layers overlap on this axis.
+    public static int? Gap(IReadOnlyList<PixelRect> rects, LayerAxis axis)
+    {
+        if (rects.Count < 2) return null;
+        var row = Row(rects, axis);
+        int Between(int i) => From(rects[row[i]], axis) - From(rects[row[i - 1]], axis) - Length(rects[row[i - 1]], axis);
+        int gap = Between(1);
+        return gap >= 0 && Enumerable.Range(2, row.Count - 2).All(i => Between(i) == gap) ? gap : null;
+    }
+
+    // Layers that start at the same pixel keep the order they were given in
+    private static List<int> Row(IReadOnlyList<PixelRect> rects, LayerAxis axis) =>
+        [.. Enumerable.Range(0, rects.Count).OrderBy(i => From(rects[i], axis))];
+
+    private static int From(PixelRect rect, LayerAxis axis) => axis == LayerAxis.Horizontal ? rect.X : rect.Y;
+    private static int Length(PixelRect rect, LayerAxis axis) => axis == LayerAxis.Horizontal ? rect.Width : rect.Height;
 
     // Shift keeps the move on one axis, the one the pointer went further along (Figma).
     public static PixelRect Move(PixelRect start, double dx, double dy, bool oneAxis = false)

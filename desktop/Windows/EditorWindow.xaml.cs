@@ -166,6 +166,8 @@ public partial class EditorWindow : Window
         {
             committingGeometry = false;
             UpdateGeometryInspector(moved.Key, session.SelectionBounds!.Value);
+            if (session.Selected.Count > 1 && InspectorSections is [_, _, { Rows: [FieldPair gaps] }])
+                gaps.UpdateValues(Inspector.GapText(session.SelectionGap(LayerAxis.Horizontal)), Inspector.GapText(session.SelectionGap(LayerAxis.Vertical)));
             if (session.Selected.Count == 1) ShowCode(Inspector.Code(moved), Inspector.Json(moved.Data));
             Surface.Invalidate();
             return;
@@ -228,7 +230,7 @@ public partial class EditorWindow : Window
                 PropsIcon.Data = Glyph("IconGroup");
                 PropsTitle.Text = Loc.Format("SelectedLayers", state.Count);
                 PropsKind.Text = state.Screen.Name;
-                ShowProperties(Inspector.Group(state.Bounds!.Value));
+                ShowProperties(Inspector.Group(state.Bounds!.Value, session.SelectionGap(LayerAxis.Horizontal), session.SelectionGap(LayerAxis.Vertical)));
                 ShowCode([], []);
                 break;
             case { Layer: { } layer }:
@@ -641,8 +643,8 @@ public partial class EditorWindow : Window
     }
 
     // Undo and redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), the arrows (1 px, Shift 10 px, as PopkaStudio main.js), Figma's
-    // alignment keys (Alt+A, H, D, W, V, S) and Esc during a drag. Not in a text field; nothing while a gesture is
-    // under way but Esc. Public for the tests.
+    // alignment keys (Alt+A, H, D, W, V, S), equal gaps (Ctrl+Alt+H, V) and Esc during a drag. Not in a text field;
+    // nothing while a gesture is under way but Esc. Public for the tests.
     public bool EditKey(Key key, ModifierKeys modifiers)
     {
         if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return false;
@@ -656,6 +658,11 @@ public partial class EditorWindow : Window
             if (ctrl && key == Key.D) { session.DuplicateSelection(); return true; }
             if (modifiers == ModifierKeys.None && key == Key.Delete) { session.DeleteSelection(); return true; }
             if (modifiers == ModifierKeys.Alt && AlignKey(key) is { } align) { Align(align); return true; }
+            if (modifiers == (ModifierKeys.Control | ModifierKeys.Alt) && key is Key.H or Key.V && session.CanSpace)
+            {
+                Space(key == Key.H ? LayerAxis.Horizontal : LayerAxis.Vertical);
+                return true;
+            }
         }
         if (modifiers is not (ModifierKeys.None or ModifierKeys.Shift) || !session.CanEdit || session.Selection is null) return false;
         int step = modifiers == ModifierKeys.Shift ? 10 : 1;
@@ -675,6 +682,8 @@ public partial class EditorWindow : Window
     };
 
     private void Align(LayerAlign align) => CommitGeometry(() => session.AlignSelection(align));
+
+    private void Space(LayerAxis axis) => CommitGeometry(() => session.SpaceSelection(axis));
 
     private void CommitGeometry(Action change)
     {

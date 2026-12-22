@@ -43,6 +43,7 @@ internal static partial class Program
         CheckAgent(dir);
         CheckOperations();
         CheckAlignment(doc, dir);
+        CheckSpacing(doc, dir);
         CheckPanels(dir);
         CheckCatalog();
         CheckTry();

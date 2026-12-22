@@ -359,8 +359,27 @@ public sealed partial class StudioDocument
     // comes back as this document, so the editor adds no undo step.
     public StudioDocument AlignLayers(IReadOnlyCollection<string> layerKeys, LayerAlign align)
     {
+        var rects = GroupRects(layerKeys);
+        var frame = rects.Count == 1 ? new PixelRect(0, 0, Size.Width, Size.Height) : LayerGeometry.Bounds(rects.Values)!.Value;
+        return Placed(rects, rects.Values.Select(rect => LayerGeometry.Align(rect, frame, align)));
+    }
+
+    // Equal gaps along one axis (05-010). Without a gap the outer layers hold the common frame and the ones between
+    // them move, so it takes three; with a gap the first layer stays, as no key object can be chosen yet.
+    public StudioDocument SpaceLayers(IReadOnlyCollection<string> layerKeys, LayerAxis axis, int? gap = null)
+    {
+        var rects = GroupRects(layerKeys);
+        int least = gap is null ? 3 : 2, most = axis == LayerAxis.Horizontal ? Size.Width : Size.Height;
+        if (rects.Count < least) throw new InvalidOperationException($"Equal spacing needs at least {least} layers.");
+        if (gap < 0 || gap > most) throw new InvalidOperationException($"The gap must be a whole number of pixels from 0 to {most}.");
+        return Placed(rects, LayerGeometry.Space([.. rects.Values], axis, gap));
+    }
+
+    // The group's rects in document order
+    private OrderedDictionary<string, PixelRect> GroupRects(IReadOnlyCollection<string> layerKeys)
+    {
         var (owner, indexes) = FindGroup(Screens(data), layerKeys);
-        var rects = new Dictionary<string, PixelRect>();
+        var rects = new OrderedDictionary<string, PixelRect>();
         foreach (int index in indexes)
         {
             string key = owner[index]!["key"]!.GetValue<string>();
@@ -368,9 +387,14 @@ public sealed partial class StudioDocument
                 throw new InvalidDataException($"Layer '{key}' has no rect.");
             rects[key] = new(rect[0]!.GetValue<int>(), rect[1]!.GetValue<int>(), rect[2]!.GetValue<int>(), rect[3]!.GetValue<int>());
         }
-        var frame = rects.Count == 1 ? new PixelRect(0, 0, Size.Width, Size.Height) : LayerGeometry.Bounds(rects.Values)!.Value;
-        var aligned = rects.ToDictionary(pair => pair.Key, pair => LayerGeometry.Align(pair.Value, frame, align));
-        return aligned.All(pair => rects[pair.Key] == pair.Value) ? this : WithRects(aligned);
+        return rects;
+    }
+
+    // A group that already stands there comes back as this document
+    private StudioDocument Placed(OrderedDictionary<string, PixelRect> rects, IEnumerable<PixelRect> places)
+    {
+        var placed = rects.Keys.Zip(places).ToDictionary(pair => pair.First, pair => pair.Second);
+        return placed.All(pair => rects[pair.Key] == pair.Value) ? this : WithRects(placed);
     }
 
     private List<JsonObject> Screens(JsonObject root) => root.ContainsKey("pages") ? StudioRules.Screens(root) : [root];

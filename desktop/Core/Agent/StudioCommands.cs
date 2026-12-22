@@ -62,6 +62,10 @@ public static class StudioCommands
             Schema(("layers", "array", LayersField), ("forward", "boolean", "true: toward the front; false: toward the back."))),
         new("alignLayers", "Lines up layers of one screen by their common frame, or a single layer by its screen; sizes, IDs and links stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
+        new("distributeLayers", "Gives three or more layers of one screen equal gaps along one axis; their common frame, sizes, order, IDs and links stay.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."))),
+        new("spaceLayers", "Sets the gap between neighbouring layers of one screen along one axis; the first layer stays, the others follow it.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("gap", "integer", "Pixels between neighbours, 0 up to the panel's size."))),
         new("moveLayersToScreen", "Moves several layers of one screen to the front of another, keeping keys, IDs and links.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("screen", "string", "The target page or popup key."))),
         new("duplicateLayers", "Copies several layers of one screen as duplicateLayer does. Result: keys, in the order of layers.", CommandEffect.Edit,
@@ -161,6 +165,10 @@ public static class StudioCommands
                 return (document.StepLayers(Texts(op, "layers"), Flag(op, "forward")), Done());
             case "alignLayers":
                 return (document.AlignLayers(Texts(op, "layers"), Align(op)), Done());
+            case "distributeLayers":
+                return (document.SpaceLayers(Texts(op, "layers"), Axis(op)), Done());
+            case "spaceLayers":
+                return (document.SpaceLayers(Texts(op, "layers"), Axis(op), Number(op, "gap")), Done());
             case "moveLayersToScreen":
                 return (document.MoveLayersToScreen(Texts(op, "layers"), Text(op, "screen")), Done());
             case "duplicateLayers":
@@ -378,6 +386,13 @@ public static class StudioCommands
         "verticalCenter" => LayerAlign.VerticalCenter,
         "bottom" => LayerAlign.Bottom,
         var other => throw new InvalidOperationException($"Unknown alignment '{other}': left, horizontalCenter, right, top, verticalCenter or bottom.")
+    };
+
+    private static LayerAxis Axis(JsonObject op) => Text(op, "axis") switch
+    {
+        "horizontal" => LayerAxis.Horizontal,
+        "vertical" => LayerAxis.Vertical,
+        var other => throw new InvalidOperationException($"Unknown axis '{other}': horizontal or vertical.")
     };
 
     private static JsonObject Resolve(JsonObject op, JsonArray results)

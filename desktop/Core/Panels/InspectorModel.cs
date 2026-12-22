@@ -19,6 +19,9 @@ public sealed record FieldEdit(string Key, string Field, bool Screen, string Ori
 // panel shows the page. Properties in Design, the record in Logic, only its head in Try.
 public sealed class InspectorModel(EditorSession session)
 {
+    // The fields of several layers: the gap between them on each axis
+    public const string GapX = "gapX", GapY = "gapY";
+
     public bool Shown => !session.Trying;
     public bool ShowsProperties => session.Mode == EditorMode.Design;
     public bool ShowsCode => session.Mode == EditorMode.Logic && session.Selected.Count <= 1;
@@ -48,15 +51,24 @@ public sealed class InspectorModel(EditorSession session)
 
     // Null where nothing may be edited
     public FieldEdit? Begin(string field, string text) => session.CanEdit
-        ? new(session.Selection ?? session.ActiveScreen, field, session.Selection is null, text) : null;
+        ? new(Owner, field, session.Selection is null, text) : null;
+
+    // Several layers own a field together, so another set of layers is another owner
+    private string Owner => session.Selected.Count > 1 ? string.Join('\n', session.Selected) : session.Selection ?? session.ActiveScreen;
 
     // False once another layer or screen took the card: the edit is then dropped.
-    public bool Holds(FieldEdit edit) => edit.Key == (session.Selection ?? session.ActiveScreen);
+    public bool Holds(FieldEdit edit) => edit.Key == Owner;
 
     // Unchanged text leaves the document alone; a value the document refuses throws with the reason.
     public void Apply(FieldEdit edit, string text)
     {
-        if (session.CanEdit && edit.Original != text) session.EditProperty(edit.Key, edit.Field, text, edit.Screen);
+        if (!session.CanEdit || edit.Original == text) return;
+        if (edit.Field is GapX or GapY)
+        {
+            if (!int.TryParse(text, out int gap)) throw new InvalidOperationException("Enter a whole number of pixels.");
+            session.SpaceSelection(edit.Field == GapX ? LayerAxis.Horizontal : LayerAxis.Vertical, gap);
+        }
+        else session.EditProperty(edit.Key, edit.Field, text, edit.Screen);
     }
 
     // ---------- A button's own link, in Logic ----------

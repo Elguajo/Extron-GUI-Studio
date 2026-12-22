@@ -155,6 +155,17 @@ internal static partial class Program
             $$"""[{"op":"alignLayers","layers":{{pair}},"align":"bottom"}]""",
             [.. strangers.Select(keys => $$"""[{"op":"alignLayers","layers":{{keys}},"align":"bottom"}]"""),
                 $$"""[{"op":"alignLayers","layers":{{pair}},"align":"middle"}]""", $$"""[{"op":"alignLayers","layers":{{pair}},"align":3}]"""]);
+        string trio = $"[\"open-audio\",\"{copied}\",\"{label}\"]";
+        EditorSession Trio(EditorSession s) { s.SelectMany(["open-audio", copied, label]); return s; }
+        Same("group equal gaps", EditorMode.Design, s => Trio(s).SpaceSelection(LayerAxis.Horizontal),
+            $$"""[{"op":"distributeLayers","layers":{{trio}},"axis":"horizontal"}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"distributeLayers","layers":{{keys}},"axis":"horizontal"}]"""),
+                $$"""[{"op":"distributeLayers","layers":{{pair}},"axis":"horizontal"}]""", $$"""[{"op":"distributeLayers","layers":{{trio}},"axis":"diagonal"}]"""]);
+        Same("group gap in pixels", EditorMode.Design, s => Trio(s).SpaceSelection(LayerAxis.Vertical, 16),
+            $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":16}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"spaceLayers","layers":{{keys}},"axis":"vertical","gap":16}]"""),
+                $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":-1}]""", $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":801}]""",
+                $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":1.5}]""", $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical"}]"""]);
         Same("one layer to the screen", EditorMode.Design, s => { s.Select("open-audio"); s.AlignSelection(LayerAlign.HorizontalCenter); },
             """[{"op":"alignLayers","layers":["open-audio"],"align":"horizontalCenter"}]""");
     }

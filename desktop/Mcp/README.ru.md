@@ -19,7 +19,7 @@
 
 - **Экраны.** `addPage`, `addPopup`, `setStartPage`, `setOfflinePage`, `setScreenProperty` (имя и фон).
 - **Один слой.** `addControl`, `setProperty`, `setRect`, `moveLayer`, `placeLayer`, `reorderLayer`, `moveLayerToScreen`, `duplicateLayer`, `deleteLayer`.
-- **Несколько слоёв одного экрана.** `moveLayers`, `stepLayers`, `alignLayers`, `moveLayersToScreen`, `duplicateLayers`, `deleteLayers`. `alignLayers` выравнивает по общей рамке, а один слой — по экрану.
+- **Несколько слоёв одного экрана.** `moveLayers`, `stepLayers`, `alignLayers`, `distributeLayers`, `spaceLayers`, `moveLayersToScreen`, `duplicateLayers`, `deleteLayers`. `alignLayers` выравнивает по общей рамке, а один слой — по экрану. `distributeLayers` делает промежутки равными внутри общей рамки, нужно три слоя. `spaceLayers` задаёт промежуток числом, первый слой остаётся на месте.
 - **Связи.** `addLink`, `editLink`, `removeLink`.
 
 `"$N"` в поле означает ключ, который вернула операция N, а в списке `layers` — все её ключи. В поле `value` текст берётся как есть. Object ID и Control ID выдаёт ядро, `setProperty` их не меняет.

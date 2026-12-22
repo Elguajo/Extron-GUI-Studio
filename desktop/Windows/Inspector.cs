@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows.Media;
 using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
 
 namespace Extron.Studio.Windows;
 
@@ -118,12 +119,17 @@ public static class Inspector
 {
     private static readonly string[] Roles = ["normal", "feedback", "pressed"];
 
-    // Several layers: the frame around them, read-only. The rows match a layer's, so a drag updates them the same way.
-    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds) =>
+    // Several layers: the frame around them, read-only, and the gaps between them. The first rows match a layer's, so a
+    // drag updates them the same way. A dash: the gaps differ or the layers overlap on that axis.
+    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, int? gapX, int? gapY) =>
     [
         new(Loc.T("PositionHead"), [new FieldPair("X", Num(bounds.X), "Y", Num(bounds.Y))]),
         new(Loc.T("LayoutHead"), [new FieldPair("W", Num(bounds.Width), "H", Num(bounds.Height))]),
+        new(Loc.T("SpacingHead"), [new FieldPair(Loc.T("GapXKey"), GapText(gapX), Loc.T("GapYKey"), GapText(gapY),
+            LeftProperty: InspectorModel.GapX, RightProperty: InspectorModel.GapY)]),
     ];
+
+    public static string GapText(int? gap) => gap is { } pixels ? Num(pixels) : "—";
 
     public static IReadOnlyList<InspectorSection> Design(LayerView layer)
     {

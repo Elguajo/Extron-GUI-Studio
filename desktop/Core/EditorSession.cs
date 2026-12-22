@@ -281,6 +281,20 @@ public sealed class EditorSession
     // With one layer the screen is the frame (Figma), so any selection in Design can be aligned
     public bool CanAlign => CanEdit && Selected.Count > 0;
 
+    // Equal gaps by selection (05-010): shared out inside the common frame, or a given number of pixels. One undo step.
+    public void SpaceSelection(LayerAxis axis, int? gap = null)
+    {
+        RequireEdit();
+        if (gap is null && !CanSpace) return;
+        var spaced = Document.SpaceLayers(Selected, axis, gap);
+        if (!ReferenceEquals(spaced, Document)) Commit(history.Apply(_ => spaced));
+    }
+
+    // Two layers have one gap, so there is something to share out from three on
+    public bool CanSpace => CanEdit && Selected.Count > 2;
+
+    public int? SelectionGap(LayerAxis axis) => LayerGeometry.Gap([.. SelectedLayers.Select(layer => layer.Rect)], axis);
+
     public void SetStartPage()
     {
         RequireEdit();

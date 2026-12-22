@@ -8,17 +8,16 @@ public readonly record struct PressResult(ICanvasTool? Tool = null, bool Pan = f
 // What lies under the mouse while no button is down: a link's end, else a layer, and the selected layer's grip.
 public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip);
 
-// Which tool takes the pointer (05-026). The window passes the point and what its bar has chosen, and holds the
-// tool it gets; it names none of them.
+// Which tool takes the pointer (05-026). The window passes the point and the active tool and holds the
+// gesture it gets; it names none of them.
 public static class CanvasInput
 {
-    public const string Link = "Link";
-
-    // chosen: a control's kind, Link, or null for Move
-    public static PressResult Press(EditorSession session, Camera camera, string? chosen, double x, double y, bool twice, bool shift)
+    // tool: what ToolChoice says is active
+    public static PressResult Press(EditorSession session, Camera camera, string tool, double x, double y, bool twice, bool shift)
     {
-        if (chosen == Link) return new(DrawLinkTool.Begin(session, camera, x, y));
-        if (chosen is not null && session.CanEdit) return new(CreateControlTool.Begin(session, camera, chosen, x, y));
+        if (tool == ToolChoice.Hand) return new(Pan: true);
+        if (tool == ToolChoice.Link) return new(DrawLinkTool.Begin(session, camera, x, y));
+        if (tool != ToolChoice.Move && session.CanEdit) return new(CreateControlTool.Begin(session, camera, tool, x, y));
         // Logic: a link's arrow is taken by its end, wherever it stands
         if (RetargetLinkTool.Begin(session, camera, x, y) is { } end) return new(end);
         // The selected layer's corners and sides resize it, even where they stand outside the screen

@@ -142,9 +142,8 @@ public partial class EditorWindow
     {
         var fresh = new EditorSession(next.Saved);
         EndTool(commit: false);
-        handTool = spaceHand = linkTool = false;
+        choice.HoldHand(false);
         MoveTool.IsChecked = true;
-        createKind = null;
         hover = hoverLink = null;
         fitted = true;
         SetSession(fresh);

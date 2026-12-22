@@ -38,11 +38,7 @@ public partial class EditorWindow : Window
     private string? hover;
     private string? hoverLink;  // Logic: the link whose end is under the mouse
     private Point? panFrom;
-    // The bottom bar's tool (04-006): Hand chosen, or Space held for a moment, as in Figma
-    private bool handTool, spaceHand;
-    private string? createKind;
-    private bool linkTool;
-    private bool Hand => (handTool || spaceHand) && !session.Trying;
+    private readonly ToolChoice choice = new();  // the bottom bar's tool (04-006)
     private bool updating;
     private sealed record InspectorLayout(string Key, ObservableCollection<InspectorSectionSlot> Slots, ItemsControl View);
     private const int InspectorCacheLimit = 8;
@@ -93,7 +89,7 @@ public partial class EditorWindow : Window
         Surface.SizeChanged += (_, _) => { if (fitted) Fit(); };
         PreviewKeyDown += KeyPressed;
         PreviewKeyUp += KeyReleased;
-        Deactivated += (_, _) => { if (spaceHand) { spaceHand = false; ShowTool(); } };
+        Deactivated += (_, _) => { if (choice.HandHeld) { choice.HoldHand(false); ShowTool(); } };
         // Another window took the mouse mid-drag: the drag ends where it is, as one step; other gestures are dropped
         Surface.LostMouseCapture += (_, _) => { EndTool(commit: tool?.CommitOnLostCapture == true); panFrom = null; Surface.Invalidate(); };
         Closed += (_, _) =>
@@ -207,7 +203,7 @@ public partial class EditorWindow : Window
         ToolBar.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
         DesignTools.Visibility = logic ? Visibility.Collapsed : Visibility.Visible;
         LogicTools.Visibility = logic ? Visibility.Visible : Visibility.Collapsed;
-        if ((logic && createKind is not null) || (!logic && linkTool)) MoveTool.IsChecked = true;
+        if (!choice.Fits(session.Mode)) MoveTool.IsChecked = true;
         ShowArrange();
         StatusCard.Margin = new Thickness(0, 0, 0, session.Trying ? 12 : 64);
         ShowTool();
@@ -709,11 +705,10 @@ public partial class EditorWindow : Window
             case Key.V when down: MoveTool.IsChecked = true; return true;
             case Key.H when down: HandTool.IsChecked = true; return true;
             case Key.L when down && session.Mode == EditorMode.Logic: LinkTool.IsChecked = true; return true;
-            case Key.Escape when down && (createKind is not null || linkTool):
-                MoveTool.IsChecked = true; return true;
+            case Key.Escape when down && choice.Draws: MoveTool.IsChecked = true; return true;
             case Key.Space:
                 if (repeat) return true;
-                spaceHand = down;
+                choice.HoldHand(down);
                 ShowTool();
                 return true;
             default:
@@ -725,24 +720,20 @@ public partial class EditorWindow : Window
 
     private void ToolChecked(object sender, RoutedEventArgs e)
     {
-        handTool = sender == HandTool;
-        createKind = controlTools.FirstOrDefault(item => item.Tool == sender)?.Kind;
-        linkTool = sender == LinkTool;
-        ShowTool();
+        choice.Choose(sender == HandTool ? ToolChoice.Hand : sender == LinkTool ? ToolChoice.Link :
+            controlTools.FirstOrDefault(item => item.Tool == sender)?.Kind ?? ToolChoice.Move);
+        if (session is not null) ShowTool();  // the XAML checks Move before there is a document
     }
 
     // Hand: the view moves under the mouse and nothing is outlined. WPF has no open hand; SizeAll says "moves".
     private void ShowTool()
     {
-        Surface.Cursor = Hand ? Cursors.SizeAll : Chosen is not null && !session.Trying ? Cursors.Cross : null;
-        if ((Hand || Chosen is not null) && (hover ?? hoverLink) is not null) { hover = hoverLink = null; Surface.Invalidate(); }
+        Surface.Cursor = ActiveTool switch { ToolChoice.Hand => Cursors.SizeAll, ToolChoice.Move => null, _ => Cursors.Cross };
+        if ((choice.Draws || ActiveTool != ToolChoice.Move) && (hover ?? hoverLink) is not null) { hover = hoverLink = null; Surface.Invalidate(); }
     }
 
-    // The bar's drawing tool, null for Move, as CanvasInput takes it
-    private string? Chosen => createKind ?? (linkTool ? CanvasInput.Link : null);
-
-    // What the bar shows (for tests)
-    public string ActiveTool => session.Trying ? "Move" : Hand ? "Hand" : Chosen ?? "Move";
+    // The tool the mouse has now
+    public string ActiveTool => choice.Active(session);
     public bool ToolBarShown => ToolBar.Visibility == Visibility.Visible;
     public string ModeTools => DesignTools.Visibility == Visibility.Visible ? "Design" : LogicTools.Visibility == Visibility.Visible ? "Logic" : "";
 
@@ -754,7 +745,6 @@ public partial class EditorWindow : Window
         var at = e.GetPosition(Surface);
         if (e.ChangedButton == MouseButton.Middle) { StartPan(at); return; }
         if (e.ChangedButton != MouseButton.Left) return;
-        if (Hand) { StartPan(at); return; }
         if (session.Trying)
         {
             if (SceneLayout.Hit(session, camera, at.X, at.Y) is { } h)
@@ -771,7 +761,7 @@ public partial class EditorWindow : Window
     // no mouse: the handlers call the same three.
     public void Press(Point at, ModifierKeys modifiers, bool twice = false)
     {
-        var press = CanvasInput.Press(session, camera, Chosen, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift));
+        var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift));
         BeginTool(press.Tool);
         if (press.Pan) StartPan(at);
         if (press.FocusScreen) FocusScreen();
@@ -798,7 +788,7 @@ public partial class EditorWindow : Window
             return;
         }
         if (tool is not null) { DragTo(at, Keyboard.Modifiers); return; }
-        if (Hand || Chosen is not null) return;
+        if (ActiveTool != ToolChoice.Move) return;
         var under = CanvasInput.Hover(session, camera, at.X, at.Y);
         Surface.Cursor = under.Link is not null ? Cursors.Hand : GripCursor(under.Grip);
         if (under.Layer != hover || under.Link != hoverLink)

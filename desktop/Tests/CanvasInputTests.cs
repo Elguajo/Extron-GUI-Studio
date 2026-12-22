@@ -13,7 +13,7 @@ internal static partial class Program
         var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
         var camera = new Camera(.5, 40, 60);
         var session = new EditorSession(audio);
-        PressResult Press(string? chosen, double x, double y, bool twice = false)
+        PressResult Press(string chosen, double x, double y, bool twice = false)
         {
             var at = camera.ToView(x, y);
             var result = CanvasInput.Press(session, camera, chosen, at.X, at.Y, twice, shift: false);
@@ -27,25 +27,25 @@ internal static partial class Program
         foreach (string kind in new[] { "button", "label", "shape", "slider" })
             Check(Press(kind, midX, midY).Tool is CreateControlTool, $"{kind} chosen: a press on a layer draws a new control and does not take the layer");
         Check(session.Selection is null && Press("shape", -100, -80) == default, "a creation tool outside the screens takes nothing");
-        Check(Press(null, midX, midY).Tool is MoveResizeTool { Preview: null } && session.Selection == "open-audio", "Move: a press on a layer selects it and holds it");
-        Check(Press(null, button.Right, midY).Tool is MoveResizeTool && Hover(button.Right, midY) is { Grip: Grip.Right, Link: null } &&
+        Check(Press(ToolChoice.Move, midX, midY).Tool is MoveResizeTool { Preview: null } && session.Selection == "open-audio", "Move: a press on a layer selects it and holds it");
+        Check(Press(ToolChoice.Move, button.Right, midY).Tool is MoveResizeTool && Hover(button.Right, midY) is { Grip: Grip.Right, Link: null } &&
             Hover(midX, midY) == new HoverResult("open-audio", null, Grip.None), "the selected layer's side is a grip, its middle is the layer");
-        Check(Press(null, 900, 700) is { Tool: MarqueeTool, Pan: false } && Hover(900, 700) == default, "Move: empty page space begins the selection frame");
-        Check(Press(null, 900, 700, twice: true) == new PressResult(FocusScreen: true), "a double click there asks the window to show the page");
+        Check(Press(ToolChoice.Move, 900, 700) is { Tool: MarqueeTool, Pan: false } && Hover(900, 700) == default, "Move: empty page space begins the selection frame");
+        Check(Press(ToolChoice.Move, 900, 700, twice: true) == new PressResult(FocusScreen: true), "a double click there asks the window to show the page");
 
         session.SetMode(EditorMode.Logic);
         Check(Press("shape", midX, midY).Tool is null && session.Document.Serialize() == audio.Serialize(), "Logic draws no controls, whatever is chosen");
-        Check(Press(CanvasInput.Link, midX, midY).Tool is DrawLinkTool && Press(CanvasInput.Link, 900, 700) == default, "Link begins at a button and nowhere else");
-        Check(Press(null, session.Size.Width + SceneLayout.Gap / 2, 700) == new PressResult(Pan: true), "Move in Logic: the field between screens moves the view");
+        Check(Press(ToolChoice.Link, midX, midY).Tool is DrawLinkTool && Press(ToolChoice.Link, 900, 700) == default, "Link begins at a button and nowhere else");
+        Check(Press(ToolChoice.Move, session.Size.Width + SceneLayout.Gap / 2, 700) == new PressResult(Pan: true), "Move in Logic: the field between screens moves the view");
         (double X, double Y)? end = null;
         for (double y = 0; y < 460 && end is null; y += 2)
             for (double x = 0; x < 900 && end is null; x += 2)
                 if (CanvasInput.Hover(session, camera, x, y).Link is not null) end = (x + 2, y + 2);
-        var pull = CanvasInput.Press(session, camera, null, end!.Value.X, end.Value.Y, false, false);
+        var pull = CanvasInput.Press(session, camera, ToolChoice.Move, end!.Value.X, end.Value.Y, false, false);
         Check(pull.Tool is RetargetLinkTool { PulledLink: { } pulled } && CanvasInput.Hover(session, camera, end.Value.X, end.Value.Y) is { Layer: null } over &&
             over.Link == pulled, "the arrow's end under the mouse is the one a press takes");
         session.StartTry();
-        Check(Press(null, midX, midY) == default && !session.CanUndo, "Try leaves the press to the panel");
+        Check(Press(ToolChoice.Move, midX, midY) == default && !session.CanUndo, "Try leaves the press to the panel");
 
         // Shift goes down and up while the mouse stands still
         var window = new EditorWindow { View = new Camera(1, 0, 0) };

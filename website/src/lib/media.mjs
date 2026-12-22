@@ -3,6 +3,7 @@ export const media = [
   'docs/screenshots/studio-logo.png',
   'docs/screenshots/studio-home-design.png',
   'docs/screenshots/studio-snapping.png',
+  'docs/screenshots/studio-arrange.png',
   'docs/screenshots/studio-boardroom-logic.png',
   'docs/screenshots/studio-try.gif',
   'docs/screenshots/studio-try-still.png',

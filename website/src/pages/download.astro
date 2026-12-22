@@ -1,6 +1,6 @@
 ---
 import Site from '../layouts/Site.astro';
-import { url, repo, releases } from '../lib/content.mjs';
+import { url, repo, releases, devVersion } from '../lib/content.mjs';
 const runs = repo + '/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess';
 const latest = releases().find(({ released }) => released) ?? releases()[0];
 ---
@@ -8,9 +8,9 @@ const latest = releases().find(({ released }) => released) ?? releases()[0];
   <section class="shell article">
     <div class="label">Windows x64</div>
     <h1>Download</h1>
-    <p class="notice">Dev v0.3.0-preview is available for Windows x64. The unsigned installer includes the .NET 10 Desktop Runtime. Stable is still in development.</p>
-    <a class="button" href={repo + '/releases/download/v0.3.0-preview/Extron-GUI-Studio-Setup-0.3.0-preview.exe'}>Download Dev installer ↗</a>
-    <p><a href={repo + '/releases/tag/v0.3.0-preview'}>Release details and SHA-256 checksum</a></p>
+    <p class="notice">Dev v{devVersion} is available for Windows x64. The unsigned installer includes the .NET 10 Desktop Runtime. Stable is still in development.</p>
+    <a class="button" href={`${repo}/releases/download/v${devVersion}/Extron-GUI-Studio-Setup-${devVersion}.exe`}>Download Dev installer ↗</a>
+    <p><a href={`${repo}/releases/tag/v${devVersion}`}>Release details and SHA-256 checksum</a></p>
 
     <h2>Build from main</h2>
     <p>Every push to <code>main</code> runs the <a href={repo + '/blob/main/.github/workflows/community.yml'}>build workflow</a>: the JS, GDL, desktop and MCP checks on Windows, then a Windows package. GitHub keeps the package for seven days. You need to sign in to GitHub to download it.</p>

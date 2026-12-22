@@ -24,6 +24,9 @@ const previous = all.filter((release) => !active.includes(release));
       ? <ul>{previous.map(({ version, name, status, path }) => <li><a href={url(path)}>Studio {version}</a> · {name} <em>({status})</em></li>)}</ul>
       : <p>None yet. Published versions will also appear on <a href={repo + '/releases'}>GitHub Releases ↗</a>.</p>}
 
+    <h2 id="follow">Follow the changes</h2>
+    <p>Every change is public. <a href={repo + '/commits/main'}>Commits on GitHub ↗</a> show each step, the <a href={url('roadmap/')}>roadmap</a> shows what comes next, and the <a href={repo + '/releases.atom'}>release feed ↗</a> tells your feed reader about new versions.</p>
+
     <h2 id="compatibility">Compatibility</h2>
     <p>The <a href={url('compatibility/')}>compatibility matrix</a> lists the panels, GUI Designer versions and export features that have been tested.</p>
     <p>The <a href={url('blog/')}>developer blog</a> explains how the larger changes were made.</p>

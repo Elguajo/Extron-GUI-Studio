@@ -2,9 +2,72 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.3.1 · Editor improvements · Unreleased
+## 0.3.2 · Movable panels and status bar · Unreleased
 
-Next development updates will be recorded here as they are verified.
+Nothing here is in a release yet.
+
+- **Status bar.** The model behind it counts selected layers and problems, and has [tests](desktop/CoreTests/StatusTests.cs). The bar is not in the window yet. [Plan](docs/history/05-016-status-bar.md)
+- **Movable panels.** The behavior is being tried in a mockup based on Adobe's panels. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+
+## 0.3.1 · Arrange and link faster · 2026-12-22
+
+**Dev v0.3.1-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.1-preview) · [Build from source](README.md#run-from-source)
+
+You can now line up and space a group of controls in one step, draw several links in a row and point an existing link at another screen. Projects keep the same format, so files from 0.3 open as before.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+![Three source buttons selected on the Boardroom panel, with the arrange panel beside the layers and a gap of 40 pixels in the inspector](docs/screenshots/studio-arrange.png)
+
+### Align controls
+
+Open [Boardroom](desktop/Samples/Boardroom.studio.json) in **Design** and select **Laptop**, **Wireless** and **Room PC** with **Shift**. Press **Alt+A**, **H** or **D** to align them left, center or right, and **Alt+W**, **V** or **S** for top, middle or bottom. A group aligns to its common frame. A single layer aligns to its screen. Each command is one undo step. [Details and tests](docs/history/05-010-group-selection.md)
+
+### Set equal gaps
+
+With three or more layers selected, **Ctrl+Alt+H** and **Ctrl+Alt+V** share the free space equally and keep the outer edges in place. To set an exact distance, type it under **Gaps** in the inspector. The first layer stays where it is. This works from two layers. [Details and tests](docs/history/05-010-group-selection.md)
+
+### Arrange from a panel
+
+Alignment, gaps and layer order now have their own panel beside the layers in Design. Hold a button to see every command in its group, or **Alt+click** to switch to the next one without moving anything. Drag the panel by its strip to place it anywhere, and double-click the strip to put it back. Studio remembers its place, its width and the groups you hide under **…**. These commands moved here from the right-click menu.
+
+New **Bring to front** and **Send to back** move a layer to the end of the order with **Ctrl+Shift+]** and **Ctrl+Shift+[**. Without **Shift** a layer moves one step. [Details and tests](docs/history/05-014-tools-panel.md)
+
+### Draw several links, move an arrow
+
+In **Logic**, press **L** and draw one link after another. The tool stays on until **V** or **Esc**. Hover over the end of an arrow and drag the circle to another page or popup: the button and its event stay the same, and one undo brings the link back. Clicking a button without dragging no longer links it to its own page. [Details and tests](docs/history/05-017-links.md)
+
+### Clearer questions
+
+Studio's own dialogs replace the old Windows message boxes. Buttons say what they do: **Save**, **Don't save**, **Restore**, **Delete draft**, **Save as new file**. **Enter**, **Esc** and **Ctrl+C** work as before. [Details and tests](docs/history/05-018-app-dialogs.md)
+
+### For developers
+
+- Agents get the same operations through [MCP](desktop/Mcp/README.ru.md): `alignLayers`, `distributeLayers`, `spaceLayers`, `stackLayers` and `retargetLink`. A changed link now appears in the list of changes.
+- A [design system for the desktop app](desktop/DESIGN.md) sets colors, type and component states. It also defines a light theme, which is not in the editor yet.
+- The website has a new light design and its own [design system](website/DESIGN.md).
+
+### Checked for this release
+
+The editor passed 863 checks, and both reference GDL files matched their expected hashes. The GDL library passed 61 tests. [Release record](docs/history/05-021-dev-release-0-3-1.md)
+
+Still open: Windows scaling at 150%, monitors with different scaling, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The start of an arrow cannot be moved to another button yet. The export limits of [0.3](#compatibility-and-limits) still apply.
+
+### Every change since 0.3
+
+| Change | Commit |
+| --- | --- |
+| Dialogs in the app's own style | [f6ba575](https://github.com/Elguajo/Extron-GUI-Studio/commit/f6ba575) |
+| Link tool stays on, the end of a link can be moved | [2f2849e](https://github.com/Elguajo/Extron-GUI-Studio/commit/2f2849e) |
+| Arrange panel, bring to front and send to back | [f240fc6](https://github.com/Elguajo/Extron-GUI-Studio/commit/f240fc6) |
+| Equal and exact gaps | [1f3b741](https://github.com/Elguajo/Extron-GUI-Studio/commit/1f3b741) |
+| Alignment to the common frame or the screen | [347c585](https://github.com/Elguajo/Extron-GUI-Studio/commit/347c585) |
+| Test that Esc cancels a drag in a shown window | [737c311](https://github.com/Elguajo/Extron-GUI-Studio/commit/737c311) |
+| Editor architecture steps closed | [c31a33c](https://github.com/Elguajo/Extron-GUI-Studio/commit/c31a33c) |
+| Desktop design system, label color settled | [5e32a36](https://github.com/Elguajo/Extron-GUI-Studio/commit/5e32a36), [2bb4151](https://github.com/Elguajo/Extron-GUI-Studio/commit/2bb4151) |
+| Website: light design, header fix, design system | [5a79bef](https://github.com/Elguajo/Extron-GUI-Studio/commit/5a79bef), [950e061](https://github.com/Elguajo/Extron-GUI-Studio/commit/950e061), [38f83e9](https://github.com/Elguajo/Extron-GUI-Studio/commit/38f83e9) |
+| Status bar model and its tests, not in the window | [336ae82](https://github.com/Elguajo/Extron-GUI-Studio/commit/336ae82) |
+| Research on movable panels | [d2061fd](https://github.com/Elguajo/Extron-GUI-Studio/commit/d2061fd) |
 
 ## 0.3 · Visual editor · 2026-12-20
 

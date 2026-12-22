@@ -36,13 +36,19 @@ Draw buttons, labels, shapes and sliders, then edit position, text, colors and t
 
 Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Hold **Alt** to move freely.
 
+The arrange panel aligns the selected controls, sets equal or exact gaps and changes their order. Drag it anywhere on the canvas.
+
+<div align="center">
+<img src="docs/screenshots/studio-arrange.png" alt="Laptop, Wireless and Room PC selected on the Boardroom panel; the arrange panel stands beside the layers and the inspector shows a gap of 40 pixels" width="80%" />
+</div>
+
 <div align="center">
 <img src="docs/screenshots/studio-snapping.png" alt="The Blank button snaps into line with On and Off; guides mark the shared edges and two equal gaps of 32 pixels" width="80%" />
 </div>
 
 ## Logic
 
-All pages and popups sit side by side, and every link is an arrow. Press **L** and drag from a button to a screen to connect them. Click the behavior row in the inspector to change the event or remove the link. Object ID, Control ID and the Studio JSON are in the same panel.
+All pages and popups sit side by side, and every link is an arrow. Press **L** and drag from a button to a screen to connect them. The tool stays on for the next link. Drag the end of an arrow to point it at another screen. Click the behavior row in the inspector to change the event or remove the link. Object ID, Control ID and the Studio JSON are in the same panel.
 
 <img src="docs/screenshots/studio-boardroom-logic.png" alt="Logic with Home, Audio, Lighting and the End meeting popup; arrows show which button opens which screen, and the inspector shows Press to Audio for the selected button" width="100%" />
 
@@ -78,7 +84,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.3.0-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.0-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.3.1-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.1-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |
@@ -108,6 +114,10 @@ dotnet run --project desktop/Windows -c Release
 | **V** · **H** · hold **Space** | Move · Hand · temporary Hand |
 | **B** · **T** · **R** · **S** | Draw a button · label · shape · slider |
 | **L** | Draw a link in Logic |
+| **Alt+A** · **H** · **D** | Align left · center · right |
+| **Alt+W** · **V** · **S** | Align top · middle · bottom |
+| **Ctrl+Alt+H** · **Ctrl+Alt+V** | Equal horizontal · vertical gaps |
+| **Ctrl+]** · **Ctrl+[** | One step forward · back, with **Shift** to the front · to the back |
 | **Arrows** · **Shift+Arrows** | Move by 1 px · 10 px |
 | **Ctrl+A** · **Ctrl+D** · **Delete** | Select the whole screen · duplicate · delete |
 | **Ctrl+Z** · **Ctrl+Y** | Undo · redo |

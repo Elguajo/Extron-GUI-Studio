@@ -4,7 +4,7 @@
 
 **In development · Visual editor · Stages 04–05**
 
-Our first editing milestone is a room controller you can build from scratch. You can already draw its controls, link its screens, run it in Try and save it. We are now reorganizing the editor code without changing how it works. Aligning and distributing selected controls comes next.
+Our first editing milestone is a room controller you can build from scratch. You can already draw its controls, align and space them, link its screens, run it in Try and save it. [0.3.1](https://elguajo.github.io/Extron-GUI-Studio/download/release-notes/0.3.1/) added the arrange panel and links you can redirect. Dragging layers in the list, a status bar and movable panels come next.
 
 ![Logic shows the Boardroom sample: Home, Audio, Lighting and the End meeting popup joined by arrows](docs/screenshots/studio-boardroom-logic.png)
 
@@ -16,7 +16,7 @@ Our first editing milestone is a room controller you can build from scratch. You
 | --- | --- | --- |
 | [04 · Canvas](docs/history/04-003-home-canvas.md) | Select a layer and switch modes without losing it. | Compare panels and type at 100% and 150% Windows scaling. Record any clipping or movement. |
 | [04 · Navigation](docs/history/04-006-bottom-toolbar.md) | Move and Hand switch with V and H. Space temporarily pans. | Drag across Mute with Hand and Space in a live window. Confirm the selection stays put and releasing Space restores Move. |
-| [05 · Design tools](docs/history/05-007-canvas.md) | Draw, snap, group-select and undo controls in whole panel pixels. | Press Esc in the middle of a drag with a real mouse. Move the window between monitors with different scaling and resize Mute. |
+| [05 · Design tools](docs/history/05-007-canvas.md) | Draw, snap, align, space, group-select and undo controls in whole panel pixels. | Check the arrange panel at 150% Windows scaling. Move the window between monitors with different scaling and resize Mute. |
 | [01 · Export acceptance](docs/history/01-001-home-ab.md) | Both reference GDL files match their expected hashes. | Reopen, edit, Verify and Save and Build both in GUI Designer. This evidence is required for stage 05. |
 
 [Choose a first contribution](CONTRIBUTING.md#first-contributions) or [see open issues](https://github.com/Elguajo/Extron-GUI-Studio/issues).
@@ -29,7 +29,7 @@ Versions group related work. They are provisional targets. Only [published relea
 | --- | --- | --- | --- |
 | 0.1 | 01 | Awaiting GUI Designer | Edit four native objects in Home A and B, preserve IDs and build both projects. |
 | 0.2 | 02–03 | Complete in the core | Reopen a project, undo an edit and recover a conflicting save while preserving IDs and links. |
-| **0.3** | **04–05** | **[Dev preview](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.0-preview); 04–05 active** | Build Home with the inspector, layers and page tree. Move, resize, snap, align and distribute controls in whole panel pixels. Test a link and undo its removal. Aligning and distributing are still to come. |
+| **0.3** | **04–05** | **[Dev preview 0.3.1](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.1-preview); 04–05 active** | Build Home with the inspector, layers and page tree. Move, resize, snap, align and distribute controls in whole panel pixels. Test a link and undo its removal. |
 | 0.4–0.5 | 06 | Planned | Use native controls, states and resources. Open and close one shared popup from two pages. |
 | 0.6 | 07 | Planned | Trace events in Try and distinguish a press from delayed or missing device feedback. |
 | 0.7 | 08 | Planned | Import an existing GDL, edit it and reopen the result in GUI Designer. |

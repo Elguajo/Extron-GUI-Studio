@@ -17,7 +17,7 @@ const metrics = [
 <Site
   title="Features"
   active="features/"
-  description="Draw a touchpanel, link its screens and press its buttons on one canvas. Features of the Extron GUI Studio 0.3 preview."
+  description="Draw a touchpanel, link its screens and press its buttons on one canvas. Features of the Extron GUI Studio 0.3.1 preview."
 >
   <section class="features-hero relative overflow-x-clip">
     <div
@@ -31,7 +31,7 @@ const metrics = [
             <span class="tag-dot" aria-hidden="true"></span>
             Features
           </span>
-          <span class="tag-text">Studio 0.3 · Dev preview</span>
+          <span class="tag-text">Studio 0.3.1 · Dev preview</span>
         </span>
       </div>
       <h1
@@ -122,6 +122,43 @@ const metrics = [
     </div>
   </section>
 
+  <section id="arrange" class="section pt-0" aria-labelledby="arrange-heading">
+    <div class="container-page">
+      <div class="content-max">
+        <div class="reveal narrow-copy text-center">
+          <span class="tag">
+            <span class="tag-chip">
+              <span class="tag-dot" aria-hidden="true"></span>
+              New in 0.3.1
+            </span>
+            <span class="tag-text">Arrange panel</span>
+          </span>
+          <h2 id="arrange-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+            Line up a group in one step
+          </h2>
+          <p class="text-lead mt-[var(--space-heading-copy)]">
+            Select several controls and align them, share the space between them equally or type an exact gap. Bring a layer to the front or send it to the back. Hold a button on the panel to see every command in its group.
+          </p>
+        </div>
+        <figure class="reveal mt-10" style="--delay: 100ms">
+          <div class="shot-card">
+            <img
+              src={url('media/studio-arrange.png')}
+              width="1715"
+              height="993"
+              loading="lazy"
+              alt="Three source buttons selected on the Boardroom panel, with the arrange panel beside the layers and a gap of 40 pixels in the inspector."
+            />
+          </div>
+          <figcaption class="figure-caption">Studio 0.3.1 · Three buttons with equal gaps of 40 px</figcaption>
+        </figure>
+        <p class="mt-8 text-center">
+          <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.1/')}>See everything new in 0.3.1 ↗</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
   <section id="canvas" class="section pt-0" aria-labelledby="canvas-heading">
     <div class="container-page">
       <div class="content-max">
@@ -205,7 +242,7 @@ const metrics = [
             Follow the signal
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
-            Open <a class="inline-link" href={repo + '/blob/main/desktop/Samples/Audio.studio.json'} target="_blank" rel="noreferrer">Audio</a> and select the first button. Logic shows where each action goes. Try runs those links without a physical panel. To add a link, press <kbd>L</kbd> and drag from a button to a screen. Click the behavior row in the inspector to change the event or remove the link.
+            Open <a class="inline-link" href={repo + '/blob/main/desktop/Samples/Audio.studio.json'} target="_blank" rel="noreferrer">Audio</a> and select the first button. Logic shows where each action goes. Try runs those links without a physical panel. To add a link, press <kbd>L</kbd> and drag from a button to a screen. The tool stays on for the next link. To redirect a link, drag the end of its arrow to another screen. Click the behavior row in the inspector to change the event or remove the link.
           </p>
         </div>
 

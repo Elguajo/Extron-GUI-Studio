@@ -143,6 +143,9 @@ internal static partial class Program
             [.. strangers.Select(keys => $$"""[{"op":"stepLayers","layers":{{keys}},"forward":true}]""")]);
         Same("group backward", EditorMode.Design, s => { s.SelectMany([copied, label]); s.ReorderSelection(up: false); },
             $$"""[{"op":"stepLayers","layers":["{{copied}}","{{label}}"],"forward":false}]""");
+        Same("group to the front", EditorMode.Design, s => { s.SelectMany([label, "open-audio"]); s.StackSelection(front: false); s.StackSelection(front: true); s.Undo(); s.Undo(); s.Redo(); },
+            $$"""[{"op":"stackLayers","layers":{{pair}},"front":false}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"stackLayers","layers":{{keys}},"front":false}]""")]);
         Same("group to another page", EditorMode.Design, s => s.TransferLayers(new Dictionary<string, PixelRect>
             {
                 ["open-audio"] = new(300, 310, 172, 66), [label] = new(1, 2, 70, 20)

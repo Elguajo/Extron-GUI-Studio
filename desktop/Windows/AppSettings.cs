@@ -6,13 +6,15 @@ namespace Extron.Studio.Windows;
 // The application's own settings, not the project's: kept per user in %LOCALAPPDATA%\Extron GUI Studio\settings.json
 // (EXTRON_STUDIO_SETTINGS points elsewhere, for tests). A missing or broken file gives the defaults; a save goes
 // through a temporary file, so a crash never leaves half a file.
-public sealed record PanelLayout(bool Folded = false, double? X = null, double? Y = null);
+// X null: the panel is at its own edge. Wide: the arrange panel's two columns.
+public sealed record PanelLayout(bool Folded = false, double? X = null, double? Y = null, bool Wide = false);
 
 public sealed class AppSettings
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
     public Dictionary<string, PanelLayout> Panels { get; set; } = [];
+    public List<string> HiddenTools { get; set; } = [];  // groups taken off the arrange panel in its "…" menu
     public string Language { get; set; } = "en";
     public bool DottedGrid { get; set; } = true;        // PopkaStudio's field: dots 18 px apart
     public bool HoverOutline { get; set; } = true;      // stage.js: a thin frame round the layer under the mouse
@@ -35,6 +37,7 @@ public sealed class AppSettings
             var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new AppSettings();
             settings.RecentProjects ??= [];
             settings.Panels ??= [];
+            settings.HiddenTools ??= [];
             if (!Loc.Languages.Contains(settings.Language)) settings.Language = "en";
             if (!AppIcons.IsSupported(settings.AppIcon)) settings.AppIcon = AppIcons.Default;
             return settings;

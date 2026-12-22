@@ -105,6 +105,20 @@
   <GeometryGroup x:Key="IconMove"><PathGeometry Figures="M4,2.5 L4,13 L6.9,10.3 L8.9,14 L10.6,13.1 L8.7,9.5 L12.5,9.5 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconHand"><PathGeometry Figures="M5.5,8.5 V4.2 A1,1 0 0 1 7.5,4.2 V7.5 M7.5,7.5 V3 A1,1 0 0 1 9.5,3 V7.5 M9.5,7.5 V4.2 A1,1 0 0 1 11.5,4.2 V8 M11.5,8 V6.6 A1,1 0 0 1 13.5,6.6 V9.8 A4.2,4.2 0 0 1 9.3,14 H8.6 A4.2,4.2 0 0 1 5,12 L3,8.9 A1,1 0 0 1 4.7,7.9 L5.5,9"/></GeometryGroup>
   <GeometryGroup x:Key="IconLink"><EllipseGeometry Center="3.5,12.5" RadiusX="1.5" RadiusY="1.5"/><PathGeometry Figures="M5,12.5 C9,12.5 7,4 11.5,4 M9.8,2.3 L11.5,4 L9.8,5.7"/></GeometryGroup>
+  <!-- The arrange panel (05-014): a line and two layers, two lines and a layer between them, layers in a stack.
+       The front icon's square is filled by strokes inside each other: Icon draws lines only. -->
+  <GeometryGroup x:Key="IconAlignLeft"><PathGeometry Figures="M2.5,2 V14"/><RectangleGeometry Rect="5.5,3.5,8,3" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="5.5,9.5,4.5,3" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconAlignHorizontalCenter"><PathGeometry Figures="M8,1.5 V3.5 M8,6.5 V9.5 M8,12.5 V14.5"/><RectangleGeometry Rect="3,3.5,10,3" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="5,9.5,6,3" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconAlignRight"><PathGeometry Figures="M13.5,2 V14"/><RectangleGeometry Rect="2.5,3.5,8,3" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="6,9.5,4.5,3" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconAlignTop"><PathGeometry Figures="M2,2.5 H14"/><RectangleGeometry Rect="3.5,5.5,3,8" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.5,5.5,3,4.5" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconAlignVerticalCenter"><PathGeometry Figures="M1.5,8 H3.5 M6.5,8 H9.5 M12.5,8 H14.5"/><RectangleGeometry Rect="3.5,3,3,10" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.5,5,3,6" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconAlignBottom"><PathGeometry Figures="M2,13.5 H14"/><RectangleGeometry Rect="3.5,2.5,3,8" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.5,6,3,4.5" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconSpaceHorizontal"><PathGeometry Figures="M2.5,2.5 V13.5 M13.5,2.5 V13.5"/><RectangleGeometry Rect="6,4.5,4,7" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconSpaceVertical"><PathGeometry Figures="M2.5,2.5 H13.5 M2.5,13.5 H13.5"/><RectangleGeometry Rect="4.5,6,7,4" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconBringToFront"><RectangleGeometry Rect="2.5,2.5,8,8" RadiusX="1.5" RadiusY="1.5"/><RectangleGeometry Rect="4,4,5,5"/><RectangleGeometry Rect="5.5,5.5,2,2"/><PathGeometry Figures="M13.5,6.5 V12 A1.5,1.5 0 0 1 12,13.5 H6.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconBringForward"><PathGeometry Figures="M8,10 V2.5 M5,5.5 L8,2.5 L11,5.5 M3,13.5 H13"/></GeometryGroup>
+  <GeometryGroup x:Key="IconSendBackward"><PathGeometry Figures="M8,6 V13.5 M5,10.5 L8,13.5 L11,10.5 M3,2.5 H13"/></GeometryGroup>
+  <GeometryGroup x:Key="IconSendToBack"><RectangleGeometry Rect="5.5,5.5,8,8" RadiusX="1.5" RadiusY="1.5"/><PathGeometry Figures="M9.5,2.5 H4 A1.5,1.5 0 0 0 2.5,4 V9.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconSettings"><PathGeometry Figures="M3,4.5 H8 M11,4.5 H13 M3,11.5 H5 M8,11.5 H13"/><EllipseGeometry Center="9.5,4.5" RadiusX="1.5" RadiusY="1.5"/><EllipseGeometry Center="6.5,11.5" RadiusX="1.5" RadiusY="1.5"/></GeometryGroup>
   <!-- studio.css .switch: a pill 28 × 16 with a 12 px knob, accent when on -->
   <Style x:Key="Switch" TargetType="ToggleButton">
@@ -515,6 +529,93 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <!-- A group on the arrange panel: 32 px as a tool, Illustrator's corner mark says more is under it -->
+  <Style x:Key="ArrangeTool" TargetType="Button">
+   <Setter Property="Foreground" Value="#C9CAD0"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="Width" Value="32"/>
+   <Setter Property="Height" Value="32"/>
+   <Setter Property="Margin" Value="1"/>
+   <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+   <Setter Property="ToolTipService.Placement" Value="Right"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="B" Background="Transparent" CornerRadius="6">
+       <Grid>
+        <Path Style="{StaticResource Icon}" Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <Path Data="M4,0 V4 H0 Z" Fill="{TemplateBinding Foreground}" Opacity="0.65" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3,3"/>
+       </Grid>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{StaticResource Panel3}"/>
+        <Setter Property="Foreground" Value="#ECECEE"/>
+       </Trigger>
+       <DataTrigger Binding="{Binding ContextMenu.IsOpen, RelativeSource={RelativeSource Self}}" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{StaticResource Panel3}"/>
+        <Setter Property="Foreground" Value="#ECECEE"/>
+       </DataTrigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{StaticResource Faint}"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <!-- The panel's title strip: a short line, under the mouse Illustrator's double arrow (one or two columns) -->
+  <ControlTemplate x:Key="ArrangeGrip" TargetType="Thumb">
+   <Border Background="Transparent">
+    <Grid>
+     <Border x:Name="Rest" Width="14" Height="2" CornerRadius="1" Background="{StaticResource Faint}"/>
+     <Path x:Name="Arrow" Visibility="Hidden" Data="M0,0 L3.5,3.5 L0,7 M4.5,0 L8,3.5 L4.5,7" Stroke="#C9CAD0" StrokeThickness="1.4"
+           StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
+           RenderTransformOrigin="0.5,0.5"/>
+    </Grid>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True">
+     <Setter TargetName="Rest" Property="Visibility" Value="Hidden"/>
+     <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+    </Trigger>
+    <Trigger Property="Tag" Value="wide">
+     <Setter TargetName="Arrow" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX="-1"/></Setter.Value></Setter>
+    </Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <!-- A command in a group's list: its icon, its name, its keys -->
+  <Style x:Key="ArrangeItem" TargetType="MenuItem">
+   <Setter Property="Foreground" Value="#ECECEE"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="MenuItem">
+      <Border x:Name="Item" Background="Transparent" CornerRadius="5" Height="32" Padding="8,0">
+       <DockPanel>
+        <ContentPresenter ContentSource="Icon" Width="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="24,0,0,0"/>
+        <ContentPresenter ContentSource="Header" RecognizesAccessKey="False" VerticalAlignment="Center"/>
+       </DockPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="{StaticResource Panel3}"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{StaticResource Faint}"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="ArrangeHead" TargetType="MenuItem">
+   <Setter Property="IsEnabled" Value="False"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="MenuItem">
+      <TextBlock Text="{TemplateBinding Header}" Foreground="{StaticResource Dim}" FontSize="12" Margin="8,6,8,4"/>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <!-- A row of the screens and layers lists (studio.css .layer, .layer.sel) -->
   <Style x:Key="Row" TargetType="ListBoxItem">
    <Setter Property="Foreground" Value="#C9CAD0"/>
@@ -867,6 +968,29 @@
      </DockPanel>
     </Border>
    </DockPanel>
+  </local:Card>
+
+  <!-- Beside the left panel (05-014): what arranges the selection, with Illustrator's toolbar groups. Attached to the
+       left panel or free anywhere over the canvas (EditorWindow.Arrange.cs). Only Design has it. -->
+  <local:Card x:Name="ArrangeBar" Style="{StaticResource Card}" HorizontalAlignment="Left" VerticalAlignment="Top" Padding="4,0,4,4">
+   <StackPanel AutomationProperties.Name="{local:T ArrangeBar}">
+    <Thumb x:Name="ArrangeGripThumb" Template="{StaticResource ArrangeGrip}" Height="18" Cursor="SizeAll" Focusable="False"
+           ToolTip="{local:T ArrangeGrip}" AutomationProperties.Name="{local:T ArrangeBar}" AutomationProperties.AutomationId="ArrangeBarGrip"/>
+    <WrapPanel x:Name="ArrangeTools" Width="34">
+     <Button x:Name="AlignXTool" Style="{StaticResource ArrangeTool}"/>
+     <Button x:Name="AlignYTool" Style="{StaticResource ArrangeTool}"/>
+     <Border x:Name="SpaceLine" Width="32" Height="1" Margin="1,7" Background="{StaticResource Line}"/>
+     <Button x:Name="SpaceTool" Style="{StaticResource ArrangeTool}"/>
+     <Border x:Name="OrderLine" Width="32" Height="1" Margin="1,7" Background="{StaticResource Line}"/>
+     <Button x:Name="OrderTool" Style="{StaticResource ArrangeTool}"/>
+    </WrapPanel>
+    <Border x:Name="MoreLine" Height="1" Margin="1,7" Background="{StaticResource Line}"/>
+    <Button x:Name="ArrangeMore" Style="{StaticResource Flat}" Height="24" Padding="0" Margin="1,0" Focusable="False" ToolTipService.Placement="Right"
+            ToolTip="{local:T ArrangeMore}" AutomationProperties.Name="{local:T ArrangeMore}">
+     <Path Data="M0,0 h0.01 M5,0 h0.01 M10,0 h0.01" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+    </Button>
+   </StackPanel>
   </local:Card>
 
   <!-- Bottom in the middle: the tools, as Figma's and FigJam's bar (04-006). Move and Hand apart, as FigJam's; then

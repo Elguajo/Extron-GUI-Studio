@@ -63,6 +63,17 @@ internal static partial class Program
         session.SelectMany(["mute", "volume", "title"]);
         Check(!card.Holds(edit), "another group of layers drops the edit");
 
+        // 05-014: to the front and the back; the group keeps its own order, layers already there add no step
+        var stack = new EditorSession(home);
+        string Order() => string.Join(",", stack.Screen("home").Layers.Select(layer => layer.Key));
+        stack.SelectMany(["mute", "card"]);
+        stack.StackSelection(front: true);
+        Check(Order() == "title,volume,card,mute" && Identities(stack).Order().SequenceEqual(ids.Order()), "to the front: the group keeps its order and IDs");
+        stack.StackSelection(front: true);
+        Check(stack.Undo() && !stack.CanUndo && stack.Document.Serialize() == untouched, "already at the front: no second step");
+        stack.StackSelection(front: false);
+        Check(Order() == "card,mute,title,volume" && ReferenceEquals(stack.Document, stack.Document.StackLayers(["card", "mute"], front: false)), "to the back, and once more changes nothing");
+
         // Where it is not allowed
         session.SelectMany(["mute", "volume"]);
         session.SpaceSelection(LayerAxis.Horizontal);

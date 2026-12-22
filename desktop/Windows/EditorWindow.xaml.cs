@@ -209,6 +209,7 @@ public partial class EditorWindow : Window
         DesignTools.Visibility = logic ? Visibility.Collapsed : Visibility.Visible;
         LogicTools.Visibility = logic ? Visibility.Visible : Visibility.Collapsed;
         if ((logic && createKind is not null) || (!logic && linkTool)) MoveTool.IsChecked = true;
+        ShowArrange();
         StatusCard.Margin = new Thickness(0, 0, 0, session.Trying ? 12 : 64);
         ShowTool();
         updating = false;
@@ -499,7 +500,7 @@ public partial class EditorWindow : Window
     // The floating panels cover the field: the fit keeps the screen clear of them.
     private Insets Covered() => session.Trying
         ? new Insets(0, 62, 0, 52)
-        : new Insets(Folded(LeftPanel) ? 60 : 280, 62, Folded(RightPanel) ? 60 : 300, 104);
+        : new Insets((Folded(LeftPanel) ? 60 : 280) + ArrangeInset, 62, Folded(RightPanel) ? 60 : 300, 104);
 
     private void Fit()
     {
@@ -643,7 +644,8 @@ public partial class EditorWindow : Window
     }
 
     // Undo and redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), the arrows (1 px, Shift 10 px, as PopkaStudio main.js), Figma's
-    // alignment keys (Alt+A, H, D, W, V, S), equal gaps (Ctrl+Alt+H, V) and Esc during a drag. Not in a text field;
+    // alignment keys (Alt+A, H, D, W, V, S), equal gaps (Ctrl+Alt+H, V), Illustrator's order keys (Ctrl+] and [, with
+    // Shift to the end) and Esc during a drag. Not in a text field;
     // nothing while a gesture is under way but Esc. Public for the tests.
     public bool EditKey(Key key, ModifierKeys modifiers)
     {
@@ -657,6 +659,12 @@ public partial class EditorWindow : Window
         {
             if (ctrl && key == Key.D) { session.DuplicateSelection(); return true; }
             if (modifiers == ModifierKeys.None && key == Key.Delete) { session.DeleteSelection(); return true; }
+            if ((ctrl || ctrlShift) && key is Key.OemCloseBrackets or Key.OemOpenBrackets)
+            {
+                bool up = key == Key.OemCloseBrackets;
+                if (ctrl) session.ReorderSelection(up); else session.StackSelection(up);
+                return true;
+            }
             if (modifiers == ModifierKeys.Alt && AlignKey(key) is { } align) { Align(align); return true; }
             if (modifiers == (ModifierKeys.Control | ModifierKeys.Alt) && key is Key.H or Key.V && session.CanSpace)
             {

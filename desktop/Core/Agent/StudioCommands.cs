@@ -60,6 +60,8 @@ public static class StudioCommands
             Schema(("layers", "array", LayersField), ("dx", "integer", "Pixels to the right."), ("dy", "integer", "Pixels down."))),
         new("stepLayers", "Moves several layers of one screen one step forward or backward; the group keeps its own order.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("forward", "boolean", "true: toward the front; false: toward the back."))),
+        new("stackLayers", "Moves several layers of one screen all the way to the front or the back; the group keeps its own order.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("front", "boolean", "true: in front of every other layer; false: behind them."))),
         new("alignLayers", "Lines up layers of one screen by their common frame, or a single layer by its screen; sizes, IDs and links stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
         new("distributeLayers", "Gives three or more layers of one screen equal gaps along one axis; their common frame, sizes, order, IDs and links stay.", CommandEffect.Edit,
@@ -163,6 +165,8 @@ public static class StudioCommands
                 return (document.MoveLayers(Texts(op, "layers"), Number(op, "dx"), Number(op, "dy")), Done());
             case "stepLayers":
                 return (document.StepLayers(Texts(op, "layers"), Flag(op, "forward")), Done());
+            case "stackLayers":
+                return (document.StackLayers(Texts(op, "layers"), Flag(op, "front")), Done());
             case "alignLayers":
                 return (document.AlignLayers(Texts(op, "layers"), Align(op)), Done());
             case "distributeLayers":

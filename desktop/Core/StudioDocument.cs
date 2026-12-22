@@ -353,6 +353,21 @@ public sealed partial class StudioDocument
         return new StudioDocument(updated, Behavior is not null);
     }
 
+    // Illustrator's Bring to Front and Send to Back (05-014): the selected layers go to one end of their screen's stack
+    // and keep their own order. Layers already there come back as this document, so the editor adds no undo step.
+    public StudioDocument StackLayers(IReadOnlyCollection<string> layerKeys, bool front)
+    {
+        var updated = Snapshot();
+        var (owner, indexes) = FindGroup(Screens(updated), layerKeys);
+        var layers = owner.ToList();
+        var group = indexes.Select(index => layers[index]).ToHashSet();
+        var stacked = layers.OrderBy(layer => group.Contains(layer) == front).ToList();    // OrderBy is stable
+        if (stacked.SequenceEqual(layers)) return this;
+        owner.Clear();
+        foreach (var layer in stacked) owner.Add(layer);
+        return new StudioDocument(updated, Behavior is not null);
+    }
+
     // Figma's alignment by selection (05-010): two or more layers of one screen line up inside their common frame;
     // a single layer lines up with its screen, as Figma aligns one layer to its parent frame. No key object yet (its
     // gesture is open, docs/reference/DESIGN_TOOLS.ru.md). Size, keys, IDs and links stay. A group already in line

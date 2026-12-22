@@ -25,6 +25,7 @@ public partial class EditorWindow
         Panel.SetZIndex(Bar, 1);    // the only card that can land on another: it stays above, so it is never lost
         Bar.SizeChanged += (_, _) => PositionBar();
         Workspace.SizeChanged += (_, _) => PositionBar();
+        SetupArrange();
     }
 
     // Settings written while every card could move and fold may still hold a place for a side panel or a folded
@@ -32,7 +33,7 @@ public partial class EditorWindow
     private PanelLayout LayoutOf(Card card)
     {
         var layout = settings.Panels.GetValueOrDefault(card.Name) ?? new();
-        return card == Bar ? layout with { Folded = false } : new(layout.Folded);
+        return card == Bar || card == ArrangeBar ? layout with { Folded = false } : new(layout.Folded);
     }
     private bool Folded(Card card) => LayoutOf(card).Folded;
 
@@ -173,7 +174,9 @@ public partial class EditorWindow
     public void ResetBars()
     {
         settings.Panels.Clear();
+        settings.HiddenTools.Clear();
         foreach (var bar in bars) ApplyBar(bar);
+        ApplyArrange();
         settings.Save();
         if (fitted) Fit();
     }

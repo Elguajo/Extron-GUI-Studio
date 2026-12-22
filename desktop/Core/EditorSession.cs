@@ -262,6 +262,13 @@ public sealed class EditorSession
         if (CanReorder(up)) Commit(history.Apply(d => d.StepLayers(Selected, up)));
     }
 
+    // All the way to the front or the back (05-014)
+    public void StackSelection(bool front)
+    {
+        RequireEdit();
+        if (CanReorder(front)) Commit(history.Apply(d => d.StackLayers(Selected, front)));
+    }
+
     // False once the selection already stands together at the front (or the back)
     public bool CanReorder(bool up)
     {

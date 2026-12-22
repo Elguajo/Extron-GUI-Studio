@@ -54,7 +54,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["LabelToolTip"] = ("Label (T) — click or draw on the canvas", "Надпись (T) — щелчок или протяжка на холсте"),
         ["ShapeToolTip"] = ("Shape (R) — click or draw on the canvas", "Фигура (R) — щелчок или протяжка на холсте"),
         ["SliderToolTip"] = ("Slider (S) — click or draw on the canvas", "Ползунок (S) — щелчок или протяжка на холсте"),
-        ["LinkToolTip"] = ("Link (L) — drag from a button to a page or popup", "Связь (L) — протяните от кнопки к странице или popup"),
+        ["LinkToolTip"] = ("Link (L) — drag from a button to a page or popup, V or Esc when done", "Связь (L) — протяните от кнопки к странице или popup, V или Esc — закончить"),
         ["NewPage"] = ("New page", "Новая страница"),
         ["NewPopup"] = ("New popup", "Новый popup"),
         ["RenameAction"] = ("Rename", "Переименовать"),

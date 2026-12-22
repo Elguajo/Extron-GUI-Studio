@@ -81,6 +81,8 @@ public static class StudioCommands
         new("editLink", "Changes when a link runs and what it does; its button and target stay.", CommandEffect.Edit,
             Schema(("link", "string", "The link's key."), ("event", "string", "press or release."),
                 ("action", "string", "navigate for a page; showPopup or hidePopup for a popup."))),
+        new("retargetLink", "Leads a link to another page or popup; its key, button and event stay. A page is opened, a popup shown (or still hidden, if the link hid one).", CommandEffect.Edit,
+            Schema(("link", "string", "The link's key."), ("target", "string", "The page or popup key."))),
         new("removeLink", "Removes one link by its key.", CommandEffect.Delete,
             Schema(("link", "string", "The link's key."))),
     ];
@@ -187,6 +189,8 @@ public static class StudioCommands
                 return (added.Document, Done(added.Key));
             case "editLink":
                 return (document.EditLink(Text(op, "link"), Event(op), Action(op)), Done());
+            case "retargetLink":
+                return (document.RetargetLink(Text(op, "link"), Text(op, "target")), Done());
             default: // removeLink
                 return (document.RemoveLink(Text(op, "link")), Done());
         }
@@ -323,6 +327,8 @@ public static class StudioCommands
         var newLinks = (b["links"] as JsonArray ?? new JsonArray()).ToDictionary(l => l!["key"]!.GetValue<string>(), l => l!);
         foreach (var (key, link) in newLinks.Where(l => !oldLinks.ContainsKey(l.Key)))
             changes.Add(Change("linkAdded", key, $"Link '{key}': {link["source"]} {link["event"]} → {link["action"]} {link["target"]}."));
+        foreach (var (key, link) in newLinks.Where(l => oldLinks.TryGetValue(l.Key, out var old) && !JsonNode.DeepEquals(old, l.Value)))
+            changes.Add(Change("linkChanged", key, $"Link '{key}': {link["source"]} {link["event"]} → {link["action"]} {link["target"]}."));
         foreach (var key in oldLinks.Keys.Where(k => !newLinks.ContainsKey(k)))
             changes.Add(Change("linkRemoved", key, $"Link '{key}' removed."));
         if (!JsonNode.DeepEquals(a["startPage"], b["startPage"]))

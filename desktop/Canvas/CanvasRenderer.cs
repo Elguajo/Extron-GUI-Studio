@@ -98,9 +98,10 @@ public static class CanvasRenderer
 {
     private const float Handle = 5;  // stage.js HANDLE
 
+    // linkEnd: the link whose end is under the mouse. pulledLink: its end is being dragged, so its tool draws it.
     // dots: PopkaStudio's field (studio.css .viewport): a 1 px dot every 18 px, white at 5.5 %, fixed to the window.
     public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, string? hover, bool dots = false,
-        DragPreview? drag = null, MarqueeTool? marquee = null)
+        DragPreview? drag = null, MarqueeTool? marquee = null, string? linkEnd = null, string? pulledLink = null)
     {
         DrawField(canvas, dots);
         var placed = SceneLayout.Place(session);
@@ -128,7 +129,7 @@ public static class CanvasRenderer
             if (logic || placed.Count > 1) DrawName(canvas, p.Screen, rect, p.Screen.Key == session.ActiveScreen);
         }
         if (session.Trying) return;
-        if (logic) DrawLinks(canvas, session, camera, placed);
+        if (logic) LinkCurves.Draw(canvas, session, camera, placed, linkEnd, pulledLink);
         if (drag is not null)
         {
             var target = placed.First(p => p.Screen == drag.Target);
@@ -315,7 +316,7 @@ public static class CanvasRenderer
         canvas.DrawText(name, rect.MidX, rect.Top - 24, SKTextAlign.Center, font, paint);
     }
 
-    private static SKRect? LayerRect(EditorSession session, Camera camera, IReadOnlyList<Placed> placed, string key,
+    internal static SKRect? LayerRect(EditorSession session, Camera camera, IReadOnlyList<Placed> placed, string key,
         DragPreview? drag = null)
     {
         var owner = session.OwnerOf(key);
@@ -360,63 +361,6 @@ public static class CanvasRenderer
             canvas.DrawRect(h, white);
             canvas.DrawRect(h, edge);
         }
-    }
-
-    // Logic: one blue curve per link, as Figma's prototype connections (stage.js computeArcs, arc): out of the side
-    // of the button facing the screen it opens, into that screen's ring; a white dot at the button, an arrow at the end.
-    private static void DrawLinks(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed)
-    {
-        if (session.Document.Behavior is not { } graph) return;
-        var size = session.Size;
-        foreach (var link in graph.Links)
-        {
-            var target = placed.FirstOrDefault(p => p.Screen.Key == link.Target);
-            if (target is null || LayerRect(session, camera, placed, link.Source) is not { } b) continue;
-            var t0 = camera.ToView(target.X, target.Y);
-            var t1 = camera.ToView(target.X + size.Width, target.Y + size.Height);
-            var screen = new SKRect(t0.X - 10, t0.Y - 10, t1.X + 10, t1.Y + 10);
-            bool right = screen.MidX >= b.MidX;
-            var start = new SKPoint(right ? b.Right + 8 : b.Left - 8, b.MidY);
-            var startDir = new SKPoint(right ? 1 : -1, 0);
-            var (end, endDir) = Ring(screen, start);
-            float k = Math.Max(60, 0.42f * SKPoint.Distance(start, end));
-            using var curve = new SKPathBuilder();
-            curve.MoveTo(start);
-            curve.CubicTo(start.X + startDir.X * k, start.Y + startDir.Y * k, end.X + endDir.X * k, end.Y + endDir.Y * k, end.X, end.Y);
-            using var path = curve.Detach();
-            bool on = session.Selection == link.Source;
-            using var line = new SKPaint { Color = Palette.Accent.WithAlpha(on ? (byte)255 : (byte)204), IsStroke = true, StrokeWidth = on ? 2.5f : 1.75f, IsAntialias = true };
-            canvas.DrawPath(path, line);
-            // The arrow along the curve's last part
-            var c2 = new SKPoint(end.X + endDir.X * k, end.Y + endDir.Y * k);
-            float angle = MathF.Atan2(end.Y - c2.Y, end.X - c2.X), al = on ? 12 : 10;
-            using var tip = new SKPathBuilder();
-            tip.MoveTo(end);
-            tip.LineTo(end.X - al * MathF.Cos(angle - 0.5f), end.Y - al * MathF.Sin(angle - 0.5f));
-            tip.LineTo(end.X - al * MathF.Cos(angle + 0.5f), end.Y - al * MathF.Sin(angle + 0.5f));
-            tip.Close();
-            using var head = tip.Detach();
-            using var arrow = new SKPaint { Color = line.Color, IsAntialias = true };
-            canvas.DrawPath(head, arrow);
-            using var dot = new SKPaint { Color = SKColors.White, IsAntialias = true };
-            canvas.DrawCircle(start, on ? 4.5f : 3.5f, dot);
-            using var dotLine = new SKPaint { Color = line.Color, IsStroke = true, StrokeWidth = 1.5f, IsAntialias = true };
-            canvas.DrawCircle(start, on ? 4.5f : 3.5f, dotLine);
-        }
-    }
-
-    // Where a ray from the screen's middle toward a point leaves the frame, never straight from above (the name is
-    // there): at least 40° to the side, as stage.js ring does; the curve comes in square to that edge.
-    private static (SKPoint Point, SKPoint Dir) Ring(SKRect screen, SKPoint toward)
-    {
-        var c = new SKPoint(screen.MidX, screen.MidY);
-        double up = -Math.PI / 2, a = Math.Atan2(toward.Y - c.Y, toward.X - c.X);
-        if (Math.Abs(a - up) < 0.7) a = up + (a <= up ? -0.7 : 0.7);
-        double dx = Math.Cos(a), dy = Math.Sin(a), hw = screen.Width / 2, hh = screen.Height / 2;
-        double k = Math.Min(hw / Math.Max(Math.Abs(dx), 1e-6), hh / Math.Max(Math.Abs(dy), 1e-6));
-        var p = new SKPoint((float)(c.X + dx * k), (float)(c.Y + dy * k));
-        var dir = Math.Abs(dx) * hh > Math.Abs(dy) * hw ? new SKPoint(Math.Sign(dx), 0) : new SKPoint(0, Math.Sign(dy));
-        return (p, dir);
     }
 
     // Looking a family up in the system's fonts is the slow part of text; each typeface and font is made once.

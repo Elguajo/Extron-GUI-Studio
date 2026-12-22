@@ -3,7 +3,8 @@ using SkiaSharp;
 
 namespace Extron.Studio.Canvas;
 
-// The Link tool in Logic: an arrow from a button to a page or popup. Released elsewhere it adds nothing.
+// The Link tool in Logic: an arrow from a button to a page or popup. Released elsewhere, or over the
+// button itself, it adds nothing.
 public sealed class DrawLinkTool : ICanvasTool
 {
     private readonly EditorSession session;
@@ -42,17 +43,12 @@ public sealed class DrawLinkTool : ICanvasTool
 
     public void Commit()
     {
-        if (IsCurrent && SceneLayout.Hit(session, camera, toX, toY) is { } target && target.Screen.Kind != ScreenKind.Offline)
-            session.CreateLink(source, target.Screen.Key);
+        if (IsCurrent && LinkCurves.TargetAt(session, camera, source, toX, toY) is { } target) session.CreateLink(source, target);
     }
 
     public void DrawOver(SKCanvas canvas, Camera camera)
     {
-        if (!IsCurrent || session.Layer(source) is not { } layer) return;
-        var owner = SceneLayout.Place(session).First(p => p.Screen.Key == session.OwnerOf(source)!.Key);
-        var start = camera.ToView(owner.X + layer.X + layer.Width / 2.0, owner.Y + layer.Y + layer.Height / 2.0);
-        using var pen = new SKPaint { Color = Palette.Accent, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1.5f };
-        canvas.DrawLine(start.X, start.Y, (float)toX, (float)toY, pen);
+        if (IsCurrent) LinkCurves.DrawPulled(canvas, session, camera, source, toX, toY);
     }
 
     public void Dispose() { }

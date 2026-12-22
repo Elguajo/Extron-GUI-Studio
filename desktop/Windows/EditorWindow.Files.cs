@@ -145,7 +145,7 @@ public partial class EditorWindow
         handTool = spaceHand = linkTool = false;
         MoveTool.IsChecked = true;
         createKind = null;
-        hover = null;
+        hover = hoverLink = null;
         fitted = true;
         SetSession(fresh);
         UseFile(next);

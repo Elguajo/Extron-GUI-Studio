@@ -59,6 +59,19 @@ public sealed partial class StudioDocument
         return updated;
     }
 
+    // The arrow's end moves to another page or popup (05-017); the key, the button and the event stay. The action
+    // follows the target: a page is opened, a popup shown, unless the link was hiding one. It also repairs a lost target.
+    public StudioDocument RetargetLink(string key, string target)
+    {
+        var link = Link(key);
+        bool Holds(string kind) => data[kind]!.AsArray().Any(screen => screen!["page"]!["key"]!.GetValue<string>() == target);
+        var action = Holds("pages") ? StudioAction.Navigate
+            : !Holds("popups") ? throw new InvalidOperationException($"'{target}' is not a page or popup.")
+            : link.Action == StudioAction.HidePopup ? StudioAction.HidePopup : StudioAction.ShowPopup;
+        if (link.Target == target || Behavior!.FindEquivalentLink(link.Source, link.Event, action, target, key) is not null) return this;
+        return WithLinks(Behavior.Links.Select(l => l == link ? l with { Action = action, Target = target } : l));
+    }
+
     public StudioDocument RemoveLink(string key)
     {
         var link = Link(key);

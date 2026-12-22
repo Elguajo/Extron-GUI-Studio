@@ -36,6 +36,7 @@ public partial class EditorWindow : Window
     private Camera camera = new(1, 0, 0);
     private bool fitted = true;          // the view follows the window until the user zooms or pans
     private string? hover;
+    private string? hoverLink;  // Logic: the link whose end is under the mouse
     private Point? panFrom;
     // The bottom bar's tool (04-006): Hand chosen, or Space held for a moment, as in Figma
     private bool handTool, spaceHand;
@@ -425,7 +426,8 @@ public partial class EditorWindow : Window
 
     private void Paint(SkiaSharp.SKCanvas canvas)
     {
-        CanvasRenderer.Draw(canvas, session, camera, settings.HoverOutline ? hover : null, settings.DottedGrid, drag?.Preview, marquee);
+        CanvasRenderer.Draw(canvas, session, camera, settings.HoverOutline ? hover : null, settings.DottedGrid, drag?.Preview, marquee,
+            hoverLink, (tool as RetargetLinkTool)?.Link);
         tool?.DrawOver(canvas, camera);
     }
 
@@ -738,7 +740,7 @@ public partial class EditorWindow : Window
     private void ShowTool()
     {
         Surface.Cursor = Hand ? Cursors.SizeAll : (createKind is not null || linkTool) && !session.Trying ? Cursors.Cross : null;
-        if ((Hand || createKind is not null || linkTool) && hover is not null) { hover = null; Surface.Invalidate(); }
+        if ((Hand || createKind is not null || linkTool) && (hover ?? hoverLink) is not null) { hover = hoverLink = null; Surface.Invalidate(); }
     }
 
     // What the bar shows (for tests)
@@ -779,6 +781,13 @@ public partial class EditorWindow : Window
         if (linkTool)
         {
             BeginTool(DrawLinkTool.Begin(session, camera, at.X, at.Y));
+            return;
+        }
+        // Logic: a link's arrow is taken by its end, wherever it stands
+        if (RetargetLinkTool.Begin(session, camera, at.X, at.Y) is { } end)
+        {
+            hoverLink = null;
+            BeginTool(end);
             return;
         }
         // The selected layer's corners and sides resize it, even where they stand outside the screen
@@ -825,12 +834,13 @@ public partial class EditorWindow : Window
         }
         if (tool is not null) { DragTo(at, Keyboard.Modifiers); return; }
         if (Hand || createKind is not null || linkTool) return;
-        Surface.Cursor = GripCursor(SceneLayout.GripAt(session, camera, at.X, at.Y));
+        var end = LinkCurves.EndAt(session, camera, at.X, at.Y);
+        Surface.Cursor = end is not null ? Cursors.Hand : GripCursor(SceneLayout.GripAt(session, camera, at.X, at.Y));
         var hit = SceneLayout.Hit(session, camera, at.X, at.Y);
-        var over = hit is { } h ? EditorSession.HitTest(h.Screen, h.X, h.Y) : null;
-        if (over != hover)
+        var over = end is null && hit is { } h ? EditorSession.HitTest(h.Screen, h.X, h.Y) : null;
+        if (over != hover || end != hoverLink)
         {
-            hover = over;
+            (hover, hoverLink) = (over, end);
             Surface.Invalidate();
         }
     }
@@ -853,8 +863,8 @@ public partial class EditorWindow : Window
 
     private void SurfaceLeave(object sender, MouseEventArgs e)
     {
-        if (hover is null) return;
-        hover = null;
+        if ((hover ?? hoverLink) is null) return;
+        hover = hoverLink = null;
         Surface.Invalidate();
     }
 
@@ -890,10 +900,11 @@ public partial class EditorWindow : Window
         }
     }
 
-    // A control or a link is drawn once, then the Move tool is back, as in Figma.
+    // A control is drawn once, then the Move tool is back, as in Figma. Link stays until V or Esc, as FigJam's
+    // connector: links are drawn several in a row (05-017).
     private void FinishTool(bool commit)
     {
-        bool once = tool is CreateControlTool or DrawLinkTool;
+        bool once = tool is CreateControlTool;
         EndTool(commit);
         if (once) MoveTool.IsChecked = true;
     }

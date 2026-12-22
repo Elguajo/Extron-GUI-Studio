@@ -103,6 +103,33 @@ internal static partial class Program
             """[{"op":"editLink","link":"to-nowhere","event":"press","action":"navigate"}]""");
         Same("link action", EditorMode.Logic, s => s.EditLink(linkKey, ControlEvent.Press, StudioAction.HidePopup),
             $$"""[{"op":"editLink","link":"{{linkKey}}","event":"press","action":"hidePopup"}]""");
+        // 05-017: the arrow's end on another screen. The action follows the target; key, button and event stay
+        Same("link target", EditorMode.Logic, s => s.RetargetLink("to-audio", "home"),
+            """[{"op":"retargetLink","link":"to-audio","target":"home"}]""",
+            """[{"op":"retargetLink","link":"to-audio","target":"hall"}]""",
+            """[{"op":"retargetLink","link":"to-audio","target":"offline"}]""",
+            """[{"op":"retargetLink","link":"to-audio","target":"open-volume"}]""",
+            """[{"op":"retargetLink","link":"to-nowhere","target":"home"}]""");
+        Same("link to a popup", EditorMode.Logic, s => s.RetargetLink("to-audio", "volume"), """[{"op":"retargetLink","link":"to-audio","target":"volume"}]""");
+        var shows = audio.RetargetLink("to-audio", "volume").Behavior!;
+        var hides = audio.Behavior!.Links.Single(l => l.Action == StudioAction.HidePopup);
+        Check(shows.Links.Single(l => l.Key == "to-audio") is { Action: StudioAction.ShowPopup, Target: "volume", Event: ControlEvent.Press, Source: "open-audio" } &&
+            shows.Links.Select(l => l.Key).SequenceEqual(audio.Behavior!.Links.Select(l => l.Key)) && shows.Issues.Count == 0, "a link led to a popup shows it and keeps its key, place, button and event");
+        var second = new EditorSession(audio);
+        second.AddScreen(popup: true);
+        string other = second.ActiveScreen;
+        Check(second.Document.RetargetLink(hides.Key, other).Behavior!.Links.Single(l => l.Key == hides.Key) is { Action: StudioAction.HidePopup } moved && moved.Target == other,
+            "a link that hides a popup hides the other one");
+        var twin = audio.AddLink("open-audio", ControlEvent.Press, StudioAction.Navigate, "home");
+        var twins = new EditorSession(twin.Document);
+        twins.SetMode(EditorMode.Logic);
+        twins.RetargetLink(twin.Key, "audio");
+        twins.RetargetLink("to-audio", "audio");
+        Check(!twins.CanUndo && ReferenceEquals(twins.Document, twin.Document), "a link led where its button leads already, or where it was, changes nothing");
+        twins.SetMode(EditorMode.Design);
+        twins.RetargetLink("to-audio", "volume");
+        Check(!twins.CanUndo, "Design does not lead links");
+        Check(StudioCommands.Describe(audio, audio.RetargetLink("to-audio", "volume")).Select(c => c!["change"]!.GetValue<string>()).SequenceEqual(["linkChanged"]), "an agent is told the link changed");
         Same("link removed", EditorMode.Logic, s => s.EditLink("to-audio", null), """[{"op":"removeLink","link":"to-audio"}]""",
             """[{"op":"removeLink","link":"to-nowhere"}]""");
         // A link whose popup is gone keeps its place and may still change its event, in the editor too
@@ -114,6 +141,8 @@ internal static partial class Program
         repair.EditLink(linkKey, ControlEvent.Release);
         Check(repair.Document.Behavior!.Links.Single(l => l.Key == linkKey).Event == ControlEvent.Release && repair.Document.Behavior.Issues.Count == broken.Behavior!.Issues.Count,
             "a link that lost its target still changes its event");
+        repair.RetargetLink(linkKey, "audio");
+        Check(!repair.Document.Behavior!.Issues.Any(issue => issue.LinkKey == linkKey) && repair.Undo(), "a link that lost its target is repaired by a new one");
         repair.EditLink("to-nowhere", null);
         Check(repair.Undo() && !repair.CanUndo, "the editor ignores a link that is gone");
 

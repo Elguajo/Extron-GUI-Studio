@@ -332,6 +332,12 @@ public sealed class EditorSession
         Commit(history.Apply(d => trigger is { } when ? d.EditLink(key, when, action ?? link.Action) : d.RemoveLink(key)));
     }
 
+    public void RetargetLink(string key, string target)
+    {
+        if (Trying || Mode != EditorMode.Logic || Document.Behavior?.Links.Any(l => l.Key == key) != true) return;
+        Commit(history.Apply(d => d.RetargetLink(key, target)));
+    }
+
     // The arrow keys: 1 px, with Shift 10 px (PopkaStudio main.js); presses in a row are one step.
     public void Nudge(int dx, int dy)
     {

@@ -58,6 +58,8 @@ internal static partial class Program
             Check(session.Document.Behavior!.Links[^1] is { Source: "open-audio", Action: StudioAction.ShowPopup, Target: "volume" }, "an arrow to a popup shows it");
         }
 
+        CheckLinkEnds(audio);
+
         // In the window: each gesture is dropped by Esc, a lost mouse and Try, and leaves no undo step
         var window = new EditorWindow { View = new Camera(1, 0, 0) };
         var w = window.Session;
@@ -87,6 +89,7 @@ internal static partial class Program
             end();
             window.Release();
             Check(drawing && !window.Gesture && !w.CanUndo && w.Document.Serialize() == before, $"{name} drops an arrow that is being drawn");
+            Check(window.ActiveTool == "Link" && window.ToolKey(Key.Escape, down: true) && window.ActiveTool == "Move", $"{name} keeps Link for the next arrow, Esc then leaves it");
 
             w.SetMode(EditorMode.Design);
             window.ToolKey(Key.V, down: true);
@@ -105,6 +108,100 @@ internal static partial class Program
         Check(!window.Gesture && w.RectOf("mute") == mute with { X = mute.X + 30, Y = mute.Y + 20 } && w.Undo() && !w.CanUndo, "a lost mouse ends a move where it is, one undo step");
         window.Close();
         CheckEscapeWhileHeld();
+    }
+
+    // 05-017: links as FigJam's connectors. The Link tool stays on; an arrow's end is pulled to another screen
+    static void CheckLinkEnds(StudioDocument audio)
+    {
+        var view = new Camera(.25, 40, 120);
+        int step = audio.Size.Width + SceneLayout.Gap;
+        // Where the mouse finds the arrow's end
+        static Point End(EditorSession session, Camera camera, string link)
+        {
+            for (int y = 0; y < 600; y += 3)
+                for (int x = 0; x < 1300; x += 3)
+                    if (LinkCurves.EndAt(session, camera, x, y) == link) return new(x + 3, y + 3);
+            throw new Exception($"No end of '{link}' on the canvas");
+        }
+        Point On(int screen, double x, double y) { var p = view.ToView(screen * step + x, y); return new(p.X, p.Y); }
+
+        var session = new EditorSession(audio);
+        Check(LinkCurves.EndAt(session, view, 0, 0) is null && RetargetLinkTool.Begin(session, view, 300, 200) is null, "Design has no arrow ends");
+        session.SetMode(EditorMode.Logic);
+        var at = End(session, view, "to-audio");
+        var popup = On(2, 640, 700);
+        SKColor[] Shot(EditorSession session, string? pulled = null, ICanvasTool? tool = null)
+        {
+            using var image = new SKBitmap(1300, 600);
+            using var canvas = new SKCanvas(image);
+            CanvasRenderer.Draw(canvas, session, view, null, pulledLink: pulled);
+            tool?.DrawOver(canvas, view);
+            return image.Pixels;
+        }
+        using (var pull = RetargetLinkTool.Begin(session, view, at.X, at.Y)!)
+        {
+            pull.Commit();
+            Check(session.Selection == "open-audio" && !session.CanUndo, "a click on an arrow's end selects its button and changes nothing");
+            pull.Update(view, 10, 10, false, false);
+            pull.Commit();
+            Check(!session.CanUndo, "an end let go outside the screens goes back");
+            pull.Update(view, popup.X, popup.Y, false, false);
+            Check(!session.CanUndo, "the document waits for the release");
+            pull.Commit();
+            Check(session.Document.Behavior!.Links.Single(l => l.Key == "to-audio") is { Target: "volume", Action: StudioAction.ShowPopup }, "an end let go on a popup leads the link there and shows it");
+            Check(session.Undo() && !session.CanUndo && session.Document.Serialize() == audio.Serialize(), "one undo brings the target back");
+        }
+
+        // One link alone, so that nothing else crosses its end. Compared round that end: elsewhere the pulled arrow is
+        // drawn over the button's frame and a finished one under it
+        var one = new EditorSession(audio.WithLinks(audio.Behavior!.Links.Where(l => l.Key == "to-audio")));
+        one.SetMode(EditorMode.Logic);
+        var grab = End(one, view, "to-audio");
+        using (var pull = RetargetLinkTool.Begin(one, view, grab.X, grab.Y)!)
+        {
+            var first = Shot(one);
+            pull.Update(view, popup.X, popup.Y, false, false);
+            var held = Shot(one, pull.Link, pull);
+            pull.Commit();
+            var landed = Shot(one);
+            var tip = End(one, view, "to-audio");
+            var round = Enumerable.Range(0, landed.Length).Where(i => Math.Abs(i % 1300 - tip.X) < 14 && Math.Abs(i / 1300 - tip.Y) < 14).ToList();
+            Check(round.All(i => held[i] == landed[i]) && round.Any(i => landed[i] != first[i]), "over a screen the pulled arrow already lies as it will after the release");
+        }
+
+        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")) { View = view };
+        var w = window.Session;
+        w.SetMode(EditorMode.Logic);
+        string before = w.Document.Serialize();
+        int count = w.Document.Behavior!.Links.Count;
+        window.ToolKey(Key.L, down: true);
+        var button = On(0, 120, 230);
+        window.Press(button, ModifierKeys.None);
+        window.Release();
+        Check(!w.CanUndo && window.ActiveTool == "Link", "a click on a button with Link draws no link to its own page");
+        foreach (var to in new[] { popup, On(0, 1200, 760) })
+        {
+            window.Press(button, ModifierKeys.None);
+            window.DragTo(to, ModifierKeys.None);
+            window.Release();
+        }
+        Check(w.Document.Behavior!.Links.Count == count + 2 && window.ActiveTool == "Link", "two links in a row without choosing Link again");
+        Check(window.ToolKey(Key.V, down: true) && window.ActiveTool == "Move" && w.Undo() && w.Undo() && !w.CanUndo && w.Document.Serialize() == before, "each of them is its own undo step, V leaves Link");
+
+        at = End(w, view, "to-audio");
+        window.Press(at, ModifierKeys.None);
+        window.DragTo(popup, ModifierKeys.None);
+        Check(window.Gesture && window.EditKey(Key.Escape, ModifierKeys.None) && !window.Gesture && w.Document.Serialize() == before && window.ActiveTool == "Move", "Esc puts a pulled end back");
+        window.Press(at, ModifierKeys.None);
+        window.DragTo(popup, ModifierKeys.None);
+        window.Release();
+        Check(w.Document.Behavior!.Links.Single(l => l.Key == "to-audio").Target == "volume" && w.Undo() && !w.CanUndo && w.Document.Serialize() == before, "in the window: pulled to a popup, one undo step");
+        w.SetMode(EditorMode.Design);
+        window.Press(at, ModifierKeys.None);
+        window.DragTo(popup, ModifierKeys.None);
+        window.Release();
+        Check(w.Document.Serialize() == before, "Design leaves links alone");
+        window.Close();
     }
 
     // Esc with the button still down, through the shown window's own key and mouse handlers and a real mouse capture

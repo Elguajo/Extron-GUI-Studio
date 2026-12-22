@@ -353,6 +353,26 @@ public sealed partial class StudioDocument
         return new StudioDocument(updated, Behavior is not null);
     }
 
+    // Figma's alignment by selection (05-010): two or more layers of one screen line up inside their common frame;
+    // a single layer lines up with its screen, as Figma aligns one layer to its parent frame. No key object yet (its
+    // gesture is open, docs/reference/DESIGN_TOOLS.ru.md). Size, keys, IDs and links stay. A group already in line
+    // comes back as this document, so the editor adds no undo step.
+    public StudioDocument AlignLayers(IReadOnlyCollection<string> layerKeys, LayerAlign align)
+    {
+        var (owner, indexes) = FindGroup(Screens(data), layerKeys);
+        var rects = new Dictionary<string, PixelRect>();
+        foreach (int index in indexes)
+        {
+            string key = owner[index]!["key"]!.GetValue<string>();
+            if (owner[index]!["rect"] is not JsonArray { Count: 4 } rect)
+                throw new InvalidDataException($"Layer '{key}' has no rect.");
+            rects[key] = new(rect[0]!.GetValue<int>(), rect[1]!.GetValue<int>(), rect[2]!.GetValue<int>(), rect[3]!.GetValue<int>());
+        }
+        var frame = rects.Count == 1 ? new PixelRect(0, 0, Size.Width, Size.Height) : LayerGeometry.Bounds(rects.Values)!.Value;
+        var aligned = rects.ToDictionary(pair => pair.Key, pair => LayerGeometry.Align(pair.Value, frame, align));
+        return aligned.All(pair => rects[pair.Key] == pair.Value) ? this : WithRects(aligned);
+    }
+
     private List<JsonObject> Screens(JsonObject root) => root.ContainsKey("pages") ? StudioRules.Screens(root) : [root];
 
     // Page keys are not layers: only layer lists are searched.

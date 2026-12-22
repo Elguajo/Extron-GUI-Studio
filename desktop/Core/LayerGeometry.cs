@@ -12,6 +12,9 @@ public readonly record struct PixelRect(int X, int Y, int Width, int Height)
 [Flags]
 public enum Grip { None = 0, Left = 1, Top = 2, Right = 4, Bottom = 8 }
 
+// The six alignments of Figma's Design panel: three edges or centres on each axis (05-010).
+public enum LayerAlign { Left, HorizontalCenter, Right, Top, VerticalCenter, Bottom }
+
 // The canvas's move and resize as pure arithmetic over the rect the gesture started from, so a drag at any zoom
 // lands on the same pixels as the same movement made in panel pixels. dx and dy are in panel pixels, not rounded.
 public static class LayerGeometry
@@ -30,6 +33,19 @@ public static class LayerGeometry
     }
 
     private static int Round(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
+
+    // A layer put against one side or the centre line of a frame; its size and the other axis stay. A centre that
+    // falls between two pixels rounds as Move does, so the result is a whole panel pixel as GDL keeps it.
+    public static PixelRect Align(PixelRect rect, PixelRect frame, LayerAlign align) => align switch
+    {
+        LayerAlign.Left => rect with { X = frame.X },
+        LayerAlign.HorizontalCenter => rect with { X = Round(frame.X + (frame.Width - rect.Width) / 2.0) },
+        LayerAlign.Right => rect with { X = frame.Right - rect.Width },
+        LayerAlign.Top => rect with { Y = frame.Y },
+        LayerAlign.VerticalCenter => rect with { Y = Round(frame.Y + (frame.Height - rect.Height) / 2.0) },
+        LayerAlign.Bottom => rect with { Y = frame.Bottom - rect.Height },
+        _ => throw new ArgumentOutOfRangeException(nameof(align))
+    };
 
     // Shift keeps the move on one axis, the one the pointer went further along (Figma).
     public static PixelRect Move(PixelRect start, double dx, double dy, bool oneAxis = false)

@@ -34,6 +34,7 @@ internal static partial class Program
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
             CheckSharedCanvas();
             CheckGroupSelection(doc);
+            CheckAlignKeys();
             CheckCanvasTools(doc);
             return;
         }
@@ -54,6 +55,7 @@ internal static partial class Program
         CheckMoveResize(doc);
         CheckSharedCanvas();
         CheckGroupSelection(doc);
+        CheckAlignKeys();
         CheckCanvasTools(doc);
         CheckPanelActions(doc);
         CheckControlKinds();

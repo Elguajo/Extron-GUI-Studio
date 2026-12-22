@@ -60,6 +60,8 @@ public static class StudioCommands
             Schema(("layers", "array", LayersField), ("dx", "integer", "Pixels to the right."), ("dy", "integer", "Pixels down."))),
         new("stepLayers", "Moves several layers of one screen one step forward or backward; the group keeps its own order.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("forward", "boolean", "true: toward the front; false: toward the back."))),
+        new("alignLayers", "Lines up layers of one screen by their common frame, or a single layer by its screen; sizes, IDs and links stay.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
         new("moveLayersToScreen", "Moves several layers of one screen to the front of another, keeping keys, IDs and links.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("screen", "string", "The target page or popup key."))),
         new("duplicateLayers", "Copies several layers of one screen as duplicateLayer does. Result: keys, in the order of layers.", CommandEffect.Edit,
@@ -157,6 +159,8 @@ public static class StudioCommands
                 return (document.MoveLayers(Texts(op, "layers"), Number(op, "dx"), Number(op, "dy")), Done());
             case "stepLayers":
                 return (document.StepLayers(Texts(op, "layers"), Flag(op, "forward")), Done());
+            case "alignLayers":
+                return (document.AlignLayers(Texts(op, "layers"), Align(op)), Done());
             case "moveLayersToScreen":
                 return (document.MoveLayersToScreen(Texts(op, "layers"), Text(op, "screen")), Done());
             case "duplicateLayers":
@@ -363,6 +367,17 @@ public static class StudioCommands
         "showPopup" => StudioAction.ShowPopup,
         "hidePopup" => StudioAction.HidePopup,
         var other => throw new InvalidOperationException($"Unknown action '{other}': navigate, showPopup or hidePopup.")
+    };
+
+    private static LayerAlign Align(JsonObject op) => Text(op, "align") switch
+    {
+        "left" => LayerAlign.Left,
+        "horizontalCenter" => LayerAlign.HorizontalCenter,
+        "right" => LayerAlign.Right,
+        "top" => LayerAlign.Top,
+        "verticalCenter" => LayerAlign.VerticalCenter,
+        "bottom" => LayerAlign.Bottom,
+        var other => throw new InvalidOperationException($"Unknown alignment '{other}': left, horizontalCenter, right, top, verticalCenter or bottom.")
     };
 
     private static JsonObject Resolve(JsonObject op, JsonArray results)

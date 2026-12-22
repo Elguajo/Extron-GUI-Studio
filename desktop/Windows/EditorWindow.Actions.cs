@@ -185,6 +185,7 @@ public partial class EditorWindow
         Item(menu, Loc.T("DuplicateAction"), session.DuplicateSelection);
         Item(menu, Loc.T("BringForward"), () => session.ReorderSelection(true), session.CanReorder(true));
         Item(menu, Loc.T("SendBackward"), () => session.ReorderSelection(false), session.CanReorder(false));
+        foreach (var align in Enum.GetValues<LayerAlign>()) Item(menu, Loc.T("Align" + align), () => Align(align), session.CanAlign);
         Item(menu, Loc.T("DeleteAction"), session.DeleteSelection);
         menu.IsOpen = true;
         e.Handled = true;

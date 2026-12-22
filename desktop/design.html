@@ -13,6 +13,7 @@
     --line: #303136;
     --ink: #ececee;
     --dim: #9c9da4;
+    --key: #6c6d74;
     --accent: #4c8dff;
     --soft: #4c8dff29;
     --error: #ff929c;
@@ -30,6 +31,7 @@
     --line: #0d0d1214;
     --ink: #0d0d12;
     --dim: #606270;
+    --key: #606270;
     --accent: #4143f6;
     --soft: #4143f614;
     --error: #ad2443;
@@ -97,6 +99,7 @@
   .sample { margin-top: 20px }
   .sample .pair { margin: 8px 0 }
   .old { color: #6c6d74; background: #26272b; font-size: 11.5px }
+  .value small { color: var(--key) }
   .value b { color: #ececee; font-weight: 400 }
   .swatch { width: 13px; height: 13px; border: 1px solid var(--hover); border-radius: 3px }
   .state { display: grid; grid-template-columns: 62px 1fr 1fr; gap: 4px; align-items: center }
@@ -188,7 +191,7 @@
       document.documentElement.dataset.theme = theme;
       byId("light").setAttribute("aria-pressed", theme === "light");
       byId("dark").setAttribute("aria-pressed", theme === "dark");
-      byId("contrast").textContent = theme === "light" ? "Светлая · 5,36∶1" : "Тёмная · 5,52∶1";
+      byId("contrast").textContent = theme === "light" ? "Светлая · 5,36∶1" : "Тёмная · 2,90∶1";
     };
   }
   for (const [name, fill] of [["Normal", "284266"], ["Feedback", "4C8DFF"], ["Pressed", "3B5780"]]) {

@@ -2,6 +2,11 @@
 
 [Этап 05](../DEVELOPMENT_ROADMAP.ru.md#этап-05-шаги) · Опубликовать накопленные изменения на GitHub и сайте и выпустить Windows x64 установщик в канале Dev. Критерии этапа и Stable остаются открытыми. Предыдущий выпуск: [05-012](05-012-dev-release.md).
 
+## 2026-12-22 · Готово · Dev опубликован
+
+- Опубликован [GitHub pre-release v0.3.1-preview](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.1-preview) с тегом на `5b8fb1f`. Код приложения тот же, что в `8edb9fd`, релизный коммит меняет документацию, сайт и версию установщика. Скачанный с GitHub установщик совпал по SHA-256.
+- [Website CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/51085103211) прошёл. Главная, Download, Features, Roadmap и Release Notes отвечают 200, Download ведёт на новую версию. [CI Windows и Linux](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/51085102984) релизного коммита прошёл.
+
 ## 2026-12-22 · Выпуск подготовлен
 
 - По поручению владельца в `main` отправлены 15 коммитов после `950e061` до `8edb9fd`: [выравнивание и промежутки](05-010-group-selection.md), [панель расстановки](05-014-tools-panel.md), [связи](05-017-links.md), [диалоги](05-018-app-dialogs.md), модель [строки состояния](05-016-status-bar.md) без окна, дизайн-системы сайта и приложения.

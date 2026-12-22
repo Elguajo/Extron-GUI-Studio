@@ -2,6 +2,8 @@
 
 The Astro project builds a static site for GitHub Pages at https://elguajo.github.io/Extron-GUI-Studio/.
 
+The [website design system](DESIGN.md) documents the approved visual identity, existing CSS tokens, component patterns, illustrations, motion and verification criteria. Follow it when adding or updating pages.
+
 From the repository root, with a Node.js version supported by the pinned Astro package:
 
 ```bash

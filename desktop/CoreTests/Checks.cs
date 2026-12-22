@@ -45,6 +45,7 @@ internal static partial class Program
         CheckAlignment(doc, dir);
         CheckSpacing(doc, dir);
         CheckPanels(dir);
+        CheckStatus(dir);
         CheckCatalog();
         CheckTry();
     }

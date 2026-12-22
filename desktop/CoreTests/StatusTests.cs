@@ -1,0 +1,63 @@
+using System.IO;
+using System.Text.Json.Nodes;
+using Extron.Studio.Core;
+using Extron.Studio.Core.Agent;
+using Extron.Studio.Core.Panels;
+
+// The line at the bottom of the window without a window (stage 05).
+internal static partial class Program
+{
+    static void CheckStatus(string dir)
+    {
+        string file = Path.Combine(dir, "Status.studio.json");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"), file, true);
+        using var project = ProjectFile.Open(file);
+        var session = new EditorSession(project.Saved);
+        var line = new StatusModel(session);
+
+        var clean = line.Read();
+        Check(clean.Errors == 0 && clean.Warnings == 0 && clean.Selected == 0 &&
+            clean.ScreenName == session.Screen(session.ActiveScreen).Name, "status: a clean sample has no problems");
+
+        var screen = session.Screens[0];
+        var layer = screen.Layers[0];
+        session.SetRect(layer.Key, layer.Rect with { X = -10 });
+        var outside = line.Read();
+        Check(outside.Errors == 0 && outside.Warnings == 1 && outside.Problems[0] is
+            { Kind: ProblemKind.OutsidePanel, Field: "rect", Link: null } found &&
+            found.Layer == layer.Key && found.LayerName == layer.Name && found.Screen == screen.Key && found.ScreenName == screen.Name,
+            "status: a layer past the edge is one warning with its screen and name");
+        Check(outside.Warnings == StudioCommands.Check(session.Document).Count(i => (string)i!["severity"]! == "warning"),
+            "status: the window counts what the agent is told");
+
+        session.ShowScreen(session.Screens[1].Key);
+        Check(ReferenceEquals(line.Read().Problems, outside.Problems), "status: looking around does not check the document again");
+        line.Show(outside.Problems[0]);
+        Check(session.ActiveScreen == screen.Key && session.Selection == layer.Key && line.Read().Selected == 1,
+            "status: a click on the problem selects its layer on its screen");
+        session.SelectAll();
+        Check(line.Read().Selected == screen.Layers.Count, "status: the number of selected layers");
+
+        session.Undo();
+        Check(line.Read().Warnings == 0, "status: undo takes the warning away");
+
+        var data = JsonNode.Parse(session.Document.Serialize())!.AsObject();
+        var link = data["document"]!["links"]!.AsArray();
+        var broken = link[0]!;
+        string source = (string)broken["source"]!;
+        broken["target"] = "page-404";
+        var other = new EditorSession(StudioDocument.Read(data.ToJsonString()));
+        var otherLine = new StatusModel(other);
+        var error = otherLine.Read();
+        Check(error.Errors == 1 && error.Problems[0] is { Error: true, Kind: ProblemKind.BrokenLink, Field: "target" } bad &&
+            bad.Link == (string)broken["key"]! && bad.Layer == source, "status: a link with no target is an error on its button");
+        otherLine.Show(error.Problems[0]);
+        Check(other.Selection == source, "status: a click on the broken link selects its button");
+
+        session.Select(null);
+        session.StartTry();
+        line.Show(outside.Problems[0]);
+        Check(session.Selection is null, "status: Try ignores the list");
+        session.StopTry();
+    }
+}

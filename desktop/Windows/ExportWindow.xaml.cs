@@ -20,6 +20,7 @@ public partial class ExportWindow : Window
     public ExportWindow(StudioDocument? document, string? source)
     {
         InitializeComponent();
+        ScreenFit.Attach(this);
         this.document = document;
         SourcePath.Text = source ?? Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json");
         fileName = BaseName(SourcePath.Text);

@@ -42,6 +42,12 @@ internal static partial class Program
             return;
         }
         // The run's parts share only the sample, so separate processes can take them at once (desktop/README.ru.md)
+        if (args is ["--dpi"])
+        {
+            Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
+            CheckDpi();
+            return;
+        }
         if (args is ["--core"]) { CheckCore(doc, dir); return; }
         if (args is ["--window"]) { CheckWindow(doc, dir); return; }
         if (args is ["--export", .. var rest]) { CheckExport(home, doc, dir, rest); return; }
@@ -67,6 +73,7 @@ internal static partial class Program
         CheckControlKinds();
         CheckDescriptions();
         CheckDialogs(dir);
+        CheckDpi();
     }
 
     static void CheckExport(string home, StudioDocument doc, string dir, string[] args)

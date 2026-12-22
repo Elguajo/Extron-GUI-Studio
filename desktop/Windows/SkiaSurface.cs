@@ -46,6 +46,14 @@ public sealed class SkiaSurface : Decorator
 
     public void Invalidate() => view.InvalidateVisual();
 
+    // On a monitor with another scale WPF asks for a frame only when the size in its units changes too. Otherwise
+    // the old picture would stay, stretched, until the next edit or mouse move.
+    protected override void OnDpiChanged(DpiScale oldDpi, DpiScale newDpi)
+    {
+        base.OnDpiChanged(oldDpi, newDpi);
+        Invalidate();
+    }
+
     private void Show(FrameworkElement element)
     {
         view = element;

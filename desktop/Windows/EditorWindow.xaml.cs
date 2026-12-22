@@ -67,7 +67,7 @@ public partial class EditorWindow : Window
             if (session is not null) Refresh();
         };
         Loc.Instance.PropertyChanged += languageChanged;
-        FitToScreen();
+        ScreenFit.Attach(this);
         SetupBars();
         SourceInitialized += (_, _) => DarkCaption();
         if (file is null)
@@ -109,17 +109,6 @@ public partial class EditorWindow : Window
     {
         get => camera;
         set { camera = value; fitted = false; Surface.Invalidate(); }
-    }
-
-    // 1440 × 900 does not fit a laptop's work area at 125–150 %: the title bar with its buttons went above the
-    // screen. The window takes at most the work area less a margin, centered in it.
-    private void FitToScreen()
-    {
-        var area = SystemParameters.WorkArea;
-        Width = Math.Min(Width, area.Width - 48);
-        Height = Math.Min(Height, area.Height - 48);
-        MinWidth = Math.Min(MinWidth, Width);
-        MinHeight = Math.Min(MinHeight, Height);
     }
 
     // The title bar in the field's colour (#131416) with light text, as PopkaStudio's window has no bright bar.

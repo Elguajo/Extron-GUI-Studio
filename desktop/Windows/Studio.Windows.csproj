@@ -6,6 +6,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Extron.Studio</AssemblyName>
     <ApplicationIcon>Assets/Icons/Outline.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <!-- The canvas on the GPU: Skia draws with OpenGL into a Direct3D surface that WPF shows as a D3DImage -->

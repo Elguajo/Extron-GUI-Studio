@@ -4,7 +4,7 @@
 
 **In development · Visual editor · Stages 04–05**
 
-Our first editing milestone is a room controller you can build from scratch. You can already draw its controls, align and space them, link its screens, run it in Try and save it. [0.3.1](https://elguajo.github.io/Extron-GUI-Studio/download/release-notes/0.3.1/) added the arrange panel and links you can redirect. [0.3.2](https://elguajo.github.io/Extron-GUI-Studio/download/release-notes/0.3.2/) follows the scale of each monitor. Dragging layers in the list, a status bar and movable panels come next.
+Our first editing milestone is a room controller you can build from scratch. You can already draw its controls, align and space them, link its screens, run it in Try and save it. [0.3.1](https://elguajo.github.io/Extron-GUI-Studio/download/release-notes/0.3.1/) added the arrange panel and links you can redirect. [0.3.2](https://elguajo.github.io/Extron-GUI-Studio/download/release-notes/0.3.2/) follows the scale of each monitor and adds a status bar with problems and saving. Dragging layers in the list and movable panels come next.
 
 ![Logic shows the Boardroom sample: Home, Audio, Lighting and the End meeting popup joined by arrows](docs/screenshots/studio-boardroom-logic.png)
 

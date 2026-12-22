@@ -2,20 +2,32 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.3.3 · Movable panels and status bar · Unreleased
+## 0.3.3 · Movable panels · Unreleased
 
 Nothing here is in a release yet.
 
-- **Status bar.** A line under the canvas shows the panel, errors and warnings, and whether the project is saved. On the right are the screen with the number of selected layers, the pointer position, the dot grid and the zoom. Click the problems to see the list, then click a line to go to its layer. Click the save state to save. [Details and tests](docs/history/05-016-status-bar.md)
 - **Movable panels.** The behavior is being tried in a mockup based on Adobe's panels. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
 
-## 0.3.2 · Scaling on every monitor · 2026-12-22
+## 0.3.2 · Status bar and scaling on every monitor · 2026-12-22
 
 **Dev v0.3.2-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.2-preview) · [Build from source](README.md#run-from-source)
 
-Studio now draws itself at the scale of the monitor its window is on. Projects keep the same format, so files from 0.3 open as before.
+Studio has a status bar, and it now draws itself at the scale of the monitor its window is on. Projects keep the same format, so files from 0.3 open as before.
+
+**The installer was replaced on 2026-12-22.** The first 0.3.2 setup had no status bar. If you downloaded it, download 0.3.2 again and run it over the installed copy. The current setup matches the checksum in `SHA256SUMS.txt`.
 
 The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### See problems and saving at a glance
+
+A status bar now runs under the canvas.
+
+![Boardroom with a button past the edge of the panel: the status bar counts one warning and its list names the layer and screen](docs/screenshots/studio-status.png)
+
+- **On the left:** the panel model, the number of errors and warnings, and whether the project is saved. Click the numbers to see the list, then click a line to go to its layer, even on another screen. Click **Not saved** to save.
+- **On the right:** the screen and how many layers are selected, the pointer position in panel pixels, the dot grid and the zoom.
+
+A broken link counts as an error. A layer that reaches past the edge of the panel counts as a warning. The zoom, the "Copied" message and the hint in Try used to float over the canvas and are now part of the bar. [Details and tests](docs/history/05-016-status-bar.md)
 
 ### Move the window to a monitor with another scale
 
@@ -33,11 +45,12 @@ Hold **Space** for a temporary Hand. If you let go of it during Try or in Settin
 
 - A tool or a control property is described once. The toolbar, shortcuts, tooltips and the inspector are built from that description, so adding one no longer means editing the main window. Guides: [add a tool](docs/development/ADDING_A_TOOL.md), [add a control](docs/development/ADDING_A_CONTROL.md).
 - The canvas code now decides which tool takes a press and what is under the mouse. These rules have tests that do not open a window. [Details](docs/history/05-028-descriptions.md)
-- `Studio.Tests.exe --dpi` runs only the scaling checks.
+- `Studio.Tests.exe --dpi` runs only the scaling checks, `--status` only those of the status bar.
+- `Studio.Bench` starts again. It stopped with an error after the canvas tools moved.
 
 ### Checked for this release
 
-The editor passed 955 checks, and both reference GDL files matched their expected hashes. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/51114749370) passed. [Release record](docs/history/05-033-dev-release-0-3-2.md)
+The editor passed 977 checks, and both reference GDL files matched their expected hashes. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-033-dev-release-0-3-2.md)
 
 Still open: two real monitors with different scaling, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
 
@@ -45,6 +58,7 @@ Still open: two real monitors with different scaling, a clean Windows without .N
 
 | Change | Commit |
 | --- | --- |
+| Status bar in the editor window | [04e0e6b](https://github.com/Elguajo/Extron-GUI-Studio/commit/04e0e6b) |
 | Window drawn at the scale of its monitor | [33b6bc1](https://github.com/Elguajo/Extron-GUI-Studio/commit/33b6bc1) |
 | Hand goes away when Space is released in Try or Settings | [a87d411](https://github.com/Elguajo/Extron-GUI-Studio/commit/a87d411) |
 | Tools and properties described once | [641d70d](https://github.com/Elguajo/Extron-GUI-Studio/commit/641d70d) |

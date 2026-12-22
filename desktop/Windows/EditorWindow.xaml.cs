@@ -572,7 +572,7 @@ public partial class EditorWindow : Window
         }
         catch (InvalidOperationException ex)
         {
-            MessageBox.Show(this, ex.Message, "Try", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Dialog.Ask(this, "Try", ex.Message, Loc.T("Ok"));
         }
     }
 

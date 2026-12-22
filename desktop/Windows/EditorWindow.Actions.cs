@@ -110,7 +110,7 @@ public partial class EditorWindow
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.InvalidDataException)
         {
             field.Box.Text = field.Edit.Original;
-            MessageBox.Show(this, ex.Message, Loc.T("InvalidProperty"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            Dialog.Ask(this, Loc.T("InvalidProperty"), ex.Message, Loc.T("Ok"));
         }
     }
 

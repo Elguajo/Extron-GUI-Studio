@@ -92,7 +92,7 @@ public partial class EditorWindow
         while (dialog.ShowDialog(this) == true)
         {
             if (!File.Exists(dialog.FileName)) return dialog.FileName;
-            MessageBox.Show(this, Loc.T("NewPath"), dialog.Title);
+            Dialog.Ask(this, dialog.Title, Loc.T("NewPath"), Loc.T("Ok"));
         }
         return null;
     }
@@ -122,7 +122,7 @@ public partial class EditorWindow
         or System.Text.Json.JsonException or IOException or UnauthorizedAccessException or ArgumentException
         or FormatException or OverflowException or NotSupportedException;
 
-    private void Warn(string text) => MessageBox.Show(this, text, "Extron GUI Studio", MessageBoxButton.OK, MessageBoxImage.Warning);
+    private void Warn(string text) => Dialog.Ask(this, "Extron GUI Studio", text, Loc.T("Ok"));
 
     public void Open(string file)
     {
@@ -230,11 +230,11 @@ public partial class EditorWindow
         {
             var question = Loc.Format("RecoverFile", Path.GetFileName(path), draft.SavedAtUtc.ToLocalTime());
             if (draft.Stale) question += "\n\n" + Loc.T("StaleFile");
-            var choice = MessageBox.Show(this, question, "Extron GUI Studio", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
-            if (choice == MessageBoxResult.Cancel) return;
+            var choice = Dialog.Ask(this, Loc.T("RecoverTitle"), question, Loc.T("Restore"), Loc.T("DeleteDraft"), Loc.T("Later"));
+            if (choice == DialogChoice.Cancel) return;
             try
             {
-                if (choice == MessageBoxResult.Yes)
+                if (choice == DialogChoice.Primary)
                 {
                     RestoreDraft(draft);
                     return;
@@ -288,8 +288,8 @@ public partial class EditorWindow
         }
         catch (ProjectConflictException)
         {
-            return MessageBox.Show(this, Loc.T("SaveConflict"), "Extron GUI Studio", MessageBoxButton.YesNo,
-                MessageBoxImage.Warning) == MessageBoxResult.Yes && SaveInteractive(true);
+            return Dialog.Ask(this, Loc.T("ConflictTitle"), Loc.T("SaveConflict"), Loc.T("SaveAsNew"), cancel: Loc.T("Cancel"))
+                == DialogChoice.Primary && SaveInteractive(true);
         }
         catch (Exception ex) when (FileError(ex)) { Warn(ex.Message); return false; }
     }
@@ -298,11 +298,11 @@ public partial class EditorWindow
     {
         if (openField is not null) Surface.Focus();
         if (!Modified) return true;
-        return MessageBox.Show(this, Loc.Format("SavePrompt", Path.GetFileName(path)), "Extron GUI Studio",
-            MessageBoxButton.YesNoCancel, MessageBoxImage.Question) switch
+        return Dialog.Ask(this, Loc.T("UnsavedTitle"), Loc.Format("SavePrompt", Path.GetFileName(path)),
+            Loc.T("SaveNow"), Loc.T("DontSave"), Loc.T("Cancel")) switch
         {
-            MessageBoxResult.Yes => SaveInteractive(),
-            MessageBoxResult.No => true,
+            DialogChoice.Primary => SaveInteractive(),
+            DialogChoice.Secondary => true,
             _ => false
         };
     }

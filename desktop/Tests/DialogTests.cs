@@ -1,0 +1,86 @@
+using System.IO;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Threading;
+using Extron.Studio.Core;
+using Extron.Studio.Windows;
+
+internal static partial class Program
+{
+    static void CheckDialogs(string dir)
+    {
+        // The system box draws Windows XP's buttons in a WPF app without a manifest; every question is the app's own
+        using (var pe = new PEReader(File.OpenRead(typeof(EditorWindow).Assembly.Location)))
+        {
+            var meta = pe.GetMetadataReader();
+            Check(meta.TypeReferences.All(h => meta.GetString(meta.GetTypeReference(h).Name) != "MessageBox"),
+                "the app never opens a system message box");
+        }
+
+        var file = Path.Combine(dir, "Dialogs.studio.json");
+        var window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
+        window.Show();
+        window.CreateProject(file, "tlp-pro-300m-portrait");
+        string disk = File.ReadAllText(file);
+        window.Session.AddScreen(false);
+        var root = (Grid)window.Content;
+        int children = root.Children.Count;
+
+        bool asked = false;
+        Answer(window.Close, dialog =>
+        {
+            asked = dialog.Owner == window && root.Children.Count == children + 1 &&
+                Label(dialog, "PrimaryButton") == Loc.T("SaveNow") && Label(dialog, "SecondaryButton") == Loc.T("DontSave") &&
+                Label(dialog, "CancelButton") == Loc.T("Cancel");
+            dialog.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(dialog)!, 0, Key.Escape)
+            { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+        });
+        Check(asked, "closing with changes asks in the app's dialog over the dimmed window");
+        Check(window.IsVisible && window.Modified && root.Children.Count == children && File.ReadAllText(file) == disk,
+            "Esc keeps the window, the changes and the file");
+
+        Answer(window.Close, dialog => Press(dialog, "PrimaryButton"));
+        Check(!window.IsVisible && File.ReadAllText(file) != disk, "Save writes the file and closes");
+
+        disk = File.ReadAllText(file);
+        window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
+        window.Show();
+        window.Open(file);
+        window.Session.AddScreen(false);
+        Answer(window.Close, dialog => Press(dialog, "SecondaryButton"));
+        Check(!window.IsVisible && File.ReadAllText(file) == disk && Directory.GetFiles(dir, ".Dialogs.*.draft").Length == 0,
+            "Don't save closes, keeps the file and drops the draft");
+
+        using (var crashed = ProjectFile.Open(file)) crashed.KeepDraft(crashed.Saved.WithOfflinePage(true));
+        window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
+        window.Show();
+        Answer(() => window.Open(file), dialog => Press(dialog, "CancelButton"));
+        Check(!window.Modified && window.Recovered.Count == 1, "Later keeps the recovered draft");
+        Answer(() => window.Open(file), dialog => Press(dialog, "SecondaryButton"));
+        Check(!window.Modified && window.Recovered.Count == 0 && Directory.GetFiles(dir, ".Dialogs.*.draft").Length == 0,
+            "Delete draft removes it");
+        window.Close();
+    }
+
+    // The action stops inside ShowDialog; the answer is posted first and runs there
+    static void Answer(Action open, Action<Dialog> answer)
+    {
+        bool answered = false;
+        Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+        {
+            answered = true;
+            answer(PresentationSource.CurrentSources.OfType<PresentationSource>().Select(s => s.RootVisual).OfType<Dialog>().Single());
+        });
+        open();
+        Check(answered, "the dialog was shown");
+    }
+
+    static string? Label(Dialog dialog, string button) => ((Button)dialog.FindName(button)).Content as string;
+
+    static void Press(Dialog dialog, string button) =>
+        ((Button)dialog.FindName(button)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+}

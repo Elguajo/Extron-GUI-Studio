@@ -104,5 +104,42 @@ internal static partial class Program
         Lose();
         Check(!window.Gesture && w.RectOf("mute") == mute with { X = mute.X + 30, Y = mute.Y + 20 } && w.Undo() && !w.CanUndo, "a lost mouse ends a move where it is, one undo step");
         window.Close();
+        CheckEscapeWhileHeld();
+    }
+
+    // Esc with the button still down, through the shown window's own key and mouse handlers and a real mouse capture
+    static void CheckEscapeWhileHeld()
+    {
+        var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false };
+        window.Show();
+        window.View = new Camera(0.5, 0, 0);
+        var session = window.Session;
+        session.SetMode(EditorMode.Design);
+        var surface = (UIElement)window.FindName("Surface");
+        var source = PresentationSource.FromVisual(window)!;
+        void Escape() => surface.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Escape) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+        void Move() => surface.RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.MouseMoveEvent });
+        void Up() => surface.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.MouseUpEvent });
+        var start = session.RectOf("mute");
+        string before = session.Document.Serialize();
+        var at = new Point((start.X + 60) / 2.0, (start.Y + 30) / 2.0);
+        var to = new Point(at.X + 50, at.Y + 40);
+
+        window.Press(at, ModifierKeys.None);
+        window.DragTo(to, ModifierKeys.Alt);
+        Check(window.Dragging && surface.IsMouseCaptured, "a held drag captures the mouse");
+        Escape();
+        Check(!window.Gesture && !surface.IsMouseCaptured && session.RectOf("mute") == start && session.Selection == "mute",
+            "Esc while the button is held puts the layer back, frees the mouse and keeps the selection");
+        Move();
+        Up();
+        Check(!window.Gesture && !session.CanUndo && session.Document.Serialize() == before, "moving on and letting go after Esc adds no undo step");
+
+        window.Press(at, ModifierKeys.None);
+        window.DragTo(to, ModifierKeys.Alt);
+        window.Release();
+        Check(!surface.IsMouseCaptured && session.RectOf("mute") == start with { X = start.X + 100, Y = start.Y + 80 } &&
+            session.Undo() && !session.CanUndo && session.RectOf("mute") == start, "the next drag works and is one undo step");
+        window.Close();
     }
 }

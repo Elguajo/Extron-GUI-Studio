@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extron GUI Studio · Образец интерфейса</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --field: #131416;
+    --panel: #1e1f22;
+    --input: #26272b;
+    --active: #2e2f34;
+    --line: #303136;
+    --ink: #ececee;
+    --dim: #9c9da4;
+    --accent: #4c8dff;
+    --soft: #4c8dff29;
+    --error: #ff929c;
+    --dots: #ffffff0b;
+    --hover: #3b3c42;
+    --shadow: 0 14px 40px #0007;
+    --frame: transparent;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --field: #f7f7f9;
+    --panel: #fff;
+    --input: #f1f1f5;
+    --active: #e8e8ff;
+    --line: #0d0d1214;
+    --ink: #0d0d12;
+    --dim: #606270;
+    --accent: #4143f6;
+    --soft: #4143f614;
+    --error: #ad2443;
+    --dots: #0d0d1214;
+    --hover: #b8b9c5;
+    --shadow: 0 1px 2px #0d0d120a, 0 4px 16px -4px #0d0d120f;
+    --frame: #0d0d1226;
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0; color: var(--ink); font: 13px/18px "Segoe UI", sans-serif;
+    background: radial-gradient(var(--dots) 1px, transparent 1px) 0 0 / 18px 18px var(--field);
+  }
+  main { max-width: 960px; margin: auto; padding: 6vh 24px }
+  header, nav, .row, .pair, .value, label { display: flex; align-items: center; gap: 8px }
+  header, .row { justify-content: space-between }
+  h1, h2, h3, p { margin: 0 }
+  h1 { font-size: 24px; line-height: 32px; letter-spacing: -.025em }
+  h2 { font-size: 15px; line-height: 20px }
+  h3 { font-size: 13px; margin-bottom: 8px }
+  h1, h2, h3, strong { font-weight: 600 }
+  small, p, label { color: var(--dim); font-size: 12px; line-height: 16px }
+  header p { margin-top: 4px }
+  nav, article, aside {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; box-shadow: var(--shadow);
+  }
+  nav { padding: 4px; gap: 2px }
+  button, input { font: inherit; color: inherit; border: 0; background: transparent }
+  button {
+    cursor: pointer; color: var(--dim); padding: 0 12px; height: 32px;
+    border-radius: 6px; transition: background-color 120ms, color 120ms;
+  }
+  button:hover { background: var(--input); color: var(--ink) }
+  button[aria-pressed=true] {
+    background: var(--active); color: var(--ink); font-weight: 600;
+    box-shadow: inset 0 -2px var(--accent);
+  }
+  button:focus-visible, label:focus-within { outline: 2px solid var(--accent); outline-offset: -2px }
+  .layout { display: grid; grid-template-columns: 1fr 276px; gap: 32px; margin-top: 32px; align-items: start }
+  article { overflow: hidden }
+  .scene { position: relative; background: #fff; aspect-ratio: 1280/800; margin: 16px; container-type: inline-size }
+  .scene span {
+    position: absolute; left: 8.75%; top: 27.25%; width: 13.4375%; height: 8.25%;
+    display: grid; place-items: center; background: #284266; color: #f7faff;
+    font: 1.4cqw Arial; outline: 2px solid var(--accent); outline-offset: 1px;
+  }
+  .scene[data-mode=try] span { outline: none }
+  .scene[data-mode=logic] span::after {
+    content: "⟶  Audio"; position: absolute; left: 110%; color: #284266; white-space: nowrap; font: 600 13px "Segoe UI";
+  }
+  section, .row { padding: 12px 16px }
+  section + section, aside section { border-top: 1px solid var(--line) }
+  .pair > * { flex: 1; min-width: 0 }
+  label, .value {
+    background: var(--input); height: 28px; padding: 0 8px;
+    border: 1px solid transparent; border-radius: 6px; font-variant-numeric: tabular-nums;
+  }
+  label:hover { border-color: var(--hover) }
+  .scene { outline: 1px solid var(--frame) }
+  input { width: 100%; min-width: 0; padding: 0; font-size: 13px; color: var(--ink); outline: none }
+  label:has(:invalid) { border-color: var(--error) }
+  .error { color: var(--error); margin-top: 6px }
+  section:not(:has(:invalid)) .error { display: none }
+  .sample { margin-top: 20px }
+  .sample .pair { margin: 8px 0 }
+  .old { color: #6c6d74; background: #26272b; font-size: 11.5px }
+  .value b { color: #ececee; font-weight: 400 }
+  .swatch { width: 13px; height: 13px; border: 1px solid var(--hover); border-radius: 3px }
+  .state { display: grid; grid-template-columns: 62px 1fr 1fr; gap: 4px; align-items: center }
+  .state + .state { margin-top: 8px }
+  .state .value { padding: 0 5px; gap: 4px; font-size: 12px }
+  .caption { grid-column: 2 / -1 }
+  .action { background: var(--soft); color: var(--ink); text-align: left; width: 100% }
+  code { color: var(--ink); font: 12px/16px Consolas, monospace }
+  [hidden] { display: none }
+  @media(max-width: 760px) {
+    .layout { grid-template-columns: 1fr }
+    header { flex-wrap: wrap; gap: 16px }
+    aside { max-width: 276px; width: 100%; margin: auto }
+    main { padding: 24px 12px }
+  }
+  @media(prefers-reduced-motion: reduce) { button { transition: none } }
+</style>
+<main>
+  <header>
+    <div><h1>Extron GUI Studio</h1><p>Образец оболочки · Audio</p></div>
+    <nav aria-label="Режимы образца">
+      <button id="design" aria-pressed="true">Design</button>
+      <button id="logic" aria-pressed="false">Logic</button>
+      <button id="run">▶ Try</button>
+    </nav>
+    <nav aria-label="Тема оформления">
+      <button id="light" aria-pressed="true">Светлая</button>
+      <button id="dark" aria-pressed="false">Тёмная</button>
+    </nav>
+  </header>
+  <div class="layout">
+    <div>
+      <article>
+        <div class="row"><strong id="status" aria-live="polite">Home · Design</strong><small>1280 × 800</small></div>
+        <div class="scene" id="scene"><span>Аудио</span></div>
+      </article>
+      <article class="sample">
+        <section>
+          <h2>Читаемость полей</h2>
+          <div class="pair">
+            <div class="value old">Control <b>8101</b></div>
+            <div class="value"><small>Control</small> 8101</div>
+          </div>
+          <div class="pair"><small>Сейчас · 2,90∶1</small><small id="contrast">Светлая · 5,36∶1</small></div>
+        </section>
+        <section>
+          <h3>Фокус и ошибка</h3>
+          <label>Control <input value="8101" required pattern="[0-9]+" aria-describedby="hint"></label>
+          <p class="error" id="hint">Введите целое число цифрами.</p>
+          <p style="margin-top:8px">Введите буквы, чтобы увидеть сообщение об ошибке.</p>
+        </section>
+      </article>
+    </div>
+    <aside id="inspector">
+      <div class="row"><div><h2>Аудио</h2><small>Button · Home</small></div></div>
+      <div id="properties">
+        <section>
+          <h3>Position</h3>
+          <div class="pair"><div class="value"><small>X</small>112</div><div class="value"><small>Y</small>218</div></div>
+        </section>
+        <section>
+          <h3>Layout</h3>
+          <div class="pair"><div class="value"><small>W</small>172</div><div class="value"><small>H</small>66</div></div>
+        </section>
+        <section id="states">
+          <h3>States</h3>
+          <div class="state"><span></span><small>Фон</small><small>Текст</small></div>
+        </section>
+        <section>
+          <h3>IDs</h3>
+          <div class="pair"><small>Object · 101</small><div class="value"><small>Control</small>8101</div></div>
+        </section>
+        <section><h3>Behavior</h3><button class="action" id="link">Press → Audio　›</button></section>
+      </div>
+      <div id="behavior" hidden>
+        <section><h3>Behavior</h3><div class="value">Press → Audio</div></section>
+        <section><h3>IDs</h3><p>Object ID　<code>101</code></p><p>Control ID　<code>8101</code></p></section>
+        <section><h3>Layout</h3><code>112, 218, 172, 66</code></section>
+        <section><h3>Colors</h3><p>normal.fill　<code>#284266</code></p></section>
+        <section><h3>Studio JSON · фрагмент</h3><code>{ "key": "open-audio" }</code></section>
+      </div>
+    </aside>
+  </div>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  for (const theme of ["light", "dark"]) {
+    byId(theme).onclick = () => {
+      document.documentElement.dataset.theme = theme;
+      byId("light").setAttribute("aria-pressed", theme === "light");
+      byId("dark").setAttribute("aria-pressed", theme === "dark");
+      byId("contrast").textContent = theme === "light" ? "Светлая · 5,36∶1" : "Тёмная · 5,52∶1";
+    };
+  }
+  for (const [name, fill] of [["Normal", "284266"], ["Feedback", "4C8DFF"], ["Pressed", "3B5780"]]) {
+    const group = document.createElement("div");
+    group.className = "state";
+    group.innerHTML = `<small>${name}</small>
+      <div class="value"><i class="swatch" style="background:#${fill}"></i>${fill}</div>
+      <div class="value"><i class="swatch" style="background:#f7faff"></i>F7FAFF</div>
+      <div class="value caption"><small>Надпись</small>Аудио</div>`;
+    byId("states").append(group);
+  }
+  let mode = "design";
+  let running = false;
+  function show(next, preview = false) {
+    mode = next;
+    running = preview;
+    byId("design").setAttribute("aria-pressed", mode === "design");
+    byId("logic").setAttribute("aria-pressed", mode === "logic");
+    byId("run").textContent = running ? "■ Stop" : "▶ Try";
+    byId("inspector").hidden = running;
+    byId("properties").hidden = mode === "logic";
+    byId("behavior").hidden = mode === "design";
+    byId("scene").dataset.mode = running ? "try" : mode;
+    byId("status").textContent = running ? "Try · Home · Esc для выхода" : "Home · " + byId(mode).textContent;
+  }
+  byId("design").onclick = () => show("design");
+  byId("logic").onclick = () => show("logic");
+  byId("link").onclick = () => {
+    show("logic");
+    byId("logic").focus();
+  };
+  byId("run").onclick = () => show(mode, !running);
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && running) show(mode);
+  });
+</script>
+</html>

@@ -51,7 +51,6 @@ public partial class EditorWindow : Window
     // The gesture under way, at most one. BeginTool starts it, EndTool is the only way out.
     private ICanvasTool? tool;
     private MoveResizeTool? drag => tool as MoveResizeTool;
-    private MarqueeTool? marquee => tool as MarqueeTool;
     private bool committingGeometry;
     private const double DragThreshold = MoveResizeTool.Threshold;
 
@@ -423,12 +422,9 @@ public partial class EditorWindow : Window
         Refresh();
     }
 
-    private void Paint(SkiaSharp.SKCanvas canvas)
-    {
-        CanvasRenderer.Draw(canvas, session, camera, settings.HoverOutline ? hover : null, settings.DottedGrid, drag?.Preview, marquee,
-            hoverLink, (tool as RetargetLinkTool)?.Link);
-        tool?.DrawOver(canvas, camera);
-    }
+    // Public for the tests, which paint into a bitmap
+    public void Paint(SkiaSharp.SKCanvas canvas) =>
+        CanvasRenderer.Draw(canvas, session, camera, tool, settings.HoverOutline ? hover : null, settings.DottedGrid, hoverLink);
 
     // ---------- Settings ----------
 
@@ -955,7 +951,7 @@ public partial class EditorWindow : Window
     public SnapGuides Guides => drag?.Preview?.Guides ?? default;
     public bool Gesture => tool is not null;
     public bool Dragging => drag is not null;
-    public bool Marqueeing => marquee is not null;
+    public bool Marqueeing => tool is MarqueeTool;
 
     private static Cursor? GripCursor(Grip grip) => grip switch
     {

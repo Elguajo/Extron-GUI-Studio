@@ -98,10 +98,18 @@ public static class CanvasRenderer
 {
     private const float Handle = 5;  // stage.js HANDLE
 
+    // The canvas with the gesture under way, whichever tool it is: the tool says what it changes and draws the rest over.
+    public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, ICanvasTool? tool, string? hover, bool dots, string? linkEnd)
+    {
+        Draw(canvas, session, camera, hover, dots, tool?.Preview, linkEnd, tool?.PulledLink, frames: tool?.HidesFrames != true);
+        tool?.DrawOver(canvas, camera);
+    }
+
     // linkEnd: the link whose end is under the mouse. pulledLink: its end is being dragged, so its tool draws it.
+    // frames: the hover and selection frames.
     // dots: PopkaStudio's field (studio.css .viewport): a 1 px dot every 18 px, white at 5.5 %, fixed to the window.
     public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, string? hover, bool dots = false,
-        DragPreview? drag = null, MarqueeTool? marquee = null, string? linkEnd = null, string? pulledLink = null)
+        DragPreview? drag = null, string? linkEnd = null, string? pulledLink = null, bool frames = true)
     {
         DrawField(canvas, dots);
         var placed = SceneLayout.Place(session);
@@ -144,13 +152,7 @@ public static class CanvasRenderer
             }
             drag.Guides.Draw(canvas, camera, target);
         }
-        if (marquee?.Active == true)
-        {
-            // The frames show what release will select; the selection itself waits until then
-            foreach (var key in marquee.Keys) Frame(canvas, session, camera, placed, key, Palette.Accent, 1, false);
-            marquee.Draw(canvas, camera);
-            return;
-        }
+        if (!frames) return;
         if (hover is not null && !session.IsSelected(hover)) Frame(canvas, session, camera, placed, hover, Palette.Accent.WithAlpha(178), 1, false);
         if (session.Selected.Count > 1) GroupFrame(canvas, session, camera, placed, drag);
         else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, Palette.Accent, 1.5f, !logic, drag);
@@ -346,7 +348,7 @@ public static class CanvasRenderer
     }
 
     // The selected layer: a 1.5 px accent frame and, in Design, white corners; hover: a thin frame (stage.js frame).
-    private static void Frame(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed,
+    internal static void Frame(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed,
         string key, SKColor color, float width, bool corners, DragPreview? drag = null)
     {
         if (LayerRect(session, camera, placed, key, drag) is not { } r) return;

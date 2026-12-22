@@ -22,6 +22,14 @@ public interface ICanvasTool : IDisposable
     // Explicit finish (pointer release or Esc) can return a one-shot tool to Move.
     bool ReturnToMoveOnFinish => false;
 
-    // What the gesture shows over the finished canvas
+    // What the gesture shows until it ends. The renderer reads it, the window only passes the tool on, so a new tool
+    // brings its own preview without a change to the window (05-025).
+    // Layers drawn where the gesture has taken them; the document still has them in the old place
+    CanvasRenderer.DragPreview? Preview => null;
+    // A link the tool draws itself, so the canvas leaves it out
+    string? PulledLink => null;
+    // The hover and selection frames give way to what the tool draws
+    bool HidesFrames => false;
+    // Drawn last, over the finished canvas
     void DrawOver(SKCanvas canvas, Camera camera) { }
 }

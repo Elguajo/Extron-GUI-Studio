@@ -62,8 +62,14 @@ public sealed class MarqueeTool : ICanvasTool
 
     public void Dispose() { }
 
-    internal void Draw(SKCanvas canvas, Camera camera)
+    // The frames show what release will select; the selection itself waits until then
+    public bool HidesFrames => Active && IsCurrent;
+
+    public void DrawOver(SKCanvas canvas, Camera camera)
     {
+        if (!HidesFrames) return;
+        var placed = SceneLayout.Place(session);
+        foreach (var key in Keys) CanvasRenderer.Frame(canvas, session, camera, placed, key, Palette.Accent, 1, false);
         var a = camera.ToView(Math.Min(fromX, toX), Math.Min(fromY, toY));
         var b = camera.ToView(Math.Max(fromX, toX), Math.Max(fromY, toY));
         var rect = new SKRect(a.X, a.Y, b.X, b.Y);

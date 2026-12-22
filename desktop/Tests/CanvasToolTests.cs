@@ -19,6 +19,11 @@ internal static partial class Program
         var session = new EditorSession(audio);
         Check(CreateControlTool.Begin(session, camera, "button", 10, 10) is null && !session.CanUndo, "no control starts outside the screens");
         var at = camera.ToView(second + 300, 200);
+        foreach (string kind in new[] { "button", "label", "shape", "slider" })
+        {
+            using ICanvasTool creation = CreateControlTool.Begin(session, camera, kind, at.X, at.Y)!;
+            Check(creation.ReturnToMoveOnFinish, $"{kind}: the creation gesture requests returning to Move on explicit finish");
+        }
         using (var tool = CreateControlTool.Begin(session, camera, "shape", at.X, at.Y)!)
         {
             Check(session.ActiveScreen == "audio" && tool.Rect == new PixelRect(300, 200, 160, 100), "a click gives the kind's usual size on the screen under it");
@@ -52,6 +57,7 @@ internal static partial class Program
         }
         using (var link = DrawLinkTool.Begin(session, camera, button.X, button.Y)!)
         {
+            Check(!((ICanvasTool)link).ReturnToMoveOnFinish, "Link keeps its tool selected on explicit finish");
             var popup = camera.ToView(2 * second + 50, 50);
             link.Update(camera, popup.X, popup.Y, false, false);
             link.Commit();
@@ -59,6 +65,8 @@ internal static partial class Program
         }
 
         CheckLinkEnds(audio);
+        CheckCreateToolFinish();
+        CheckToolPreviews(home);
 
         // In the window: each gesture is dropped by Esc, a lost mouse and Try, and leaves no undo step
         var window = new EditorWindow { View = new Camera(1, 0, 0) };
@@ -80,6 +88,10 @@ internal static partial class Program
             end();
             window.Release();
             Check(!window.Gesture && !w.CanUndo && w.Document.Serialize() == before, $"{name} drops a control that is being drawn");
+            string expectedTool = name == "Esc" ? "Move" : "shape";
+            string expectedButton = name == "Esc" ? "MoveTool" : "ShapeTool";
+            Check(window.ActiveTool == expectedTool && ((System.Windows.Controls.RadioButton)window.FindName(expectedButton)).IsChecked == true,
+                $"{name} leaves the creation tool selection as expected");
 
             w.SetMode(EditorMode.Logic);
             window.ToolKey(Key.L, down: true);
@@ -110,6 +122,111 @@ internal static partial class Program
         CheckEscapeWhileHeld();
     }
 
+    // 05-025: the tool brings what it shows, the renderer and the window know no tool by its type
+    private sealed class ProbeTool : ICanvasTool
+    {
+        public bool IsCurrent => true;
+        public bool HidesFrames { get; init; }
+        public bool Update(Camera camera, double x, double y, bool shift, bool alt) => false;
+        public void Commit() { }
+        public void Dispose() { }
+        public void DrawOver(SKCanvas canvas, Camera camera)
+        {
+            using var paint = new SKPaint { Color = SKColors.Lime };
+            canvas.DrawRect(2, 2, 10, 10, paint);
+        }
+    }
+
+    static void CheckToolPreviews(StudioDocument home)
+    {
+        const int width = 1300, height = 820;
+        static SKColor[] Pixels(Action<SKCanvas> paint)
+        {
+            using var image = new SKBitmap(width, height);
+            using (var canvas = new SKCanvas(image)) paint(canvas);
+            return image.Pixels;
+        }
+        var view = new Camera(1, 10.5, 10.5);  // a 1 px line fills whole pixels, so its colour is exact
+        var session = new EditorSession(home);
+        SKColor[] Drawn(ICanvasTool? tool) => Pixels(canvas => CanvasRenderer.Draw(canvas, session, view, tool, null, false, null));
+        session.Select(null);
+        var bare = Drawn(null);
+        session.Select("title");
+        var selected = Drawn(null);
+        static bool Inside(int i) => i % width is >= 2 and < 12 && i / width is >= 2 and < 12;
+        bool Over(SKColor[] shown, SKColor[] under) => Enumerable.Range(0, shown.Length).All(i => shown[i] == (Inside(i) ? SKColors.Lime : under[i]));
+        Check(!bare.SequenceEqual(selected) && Over(Drawn(new ProbeTool()), selected) && Over(Drawn(new ProbeTool { HidesFrames = true }), bare),
+            "the canvas shows a tool it has never seen, over the frames or in place of them");
+
+        // The selection frame through the window's own Paint
+        var window = new EditorWindow { View = view };
+        var w = window.Session;
+        SKColor[] Shown() => Pixels(window.Paint);
+        SKColor At(SKColor[] image, double x, double y) { var p = view.ToView(x, y); return image[(int)p.Y * width + (int)p.X]; }
+        static bool Accent(SKColor c) => Math.Abs(c.Red - 0x4C) < 40 && Math.Abs(c.Green - 0x8D) < 40 && c.Blue > 215;
+        w.Select("title");
+        var title = w.RectOf("title");
+        var mute = w.RectOf("mute");
+        var volume = w.RectOf("volume");
+        var idle = Shown();
+        var from = new Point(5.5, view.ToView(0, mute.Y - 6).Y);
+        window.Press(from, ModifierKeys.None);
+        window.DragTo(from + new Vector(2, 2), ModifierKeys.None);
+        Check(window.Marqueeing && Shown().SequenceEqual(idle), "a press below the threshold draws no frame");
+        var corner = view.ToView(Math.Max(mute.Right, volume.Right) + 6, Math.Max(mute.Bottom, volume.Bottom) + 6);
+        window.DragTo(new Point(corner.X, corner.Y), ModifierKeys.None);
+        var framing = Shown();
+        Check(Accent(At(framing, mute.X, mute.Y + mute.Height / 2)) && Accent(At(framing, volume.X, volume.Y + volume.Height / 2)) &&
+            Accent(At(framing, from.X - view.X, mute.Y + 20)) && w.Selected.SequenceEqual(["title"]),
+            "the frame and the layers it covers are outlined before the release");
+        Check(Accent(At(idle, title.X, title.Y + title.Height / 2)) && !Accent(At(framing, title.X, title.Y + title.Height / 2)),
+            "the old selection loses its frame while the new one is being drawn");
+        window.EditKey(Key.Escape, ModifierKeys.None);
+        Check(Shown().SequenceEqual(idle), "Esc brings the canvas back as it was");
+        window.Press(from, ModifierKeys.None);
+        window.DragTo(new Point(corner.X, corner.Y), ModifierKeys.None);
+        window.Release();
+        var released = Shown();
+        w.Select("title");
+        w.SelectMany(["mute", "volume"]);
+        Check(w.SelectionBounds is not null && Shown().SequenceEqual(released), "after the release only the selection's own frames stay");
+        window.Close();
+    }
+
+    static void CheckCreateToolFinish()
+    {
+        var window = new EditorWindow { View = new Camera(1, 0, 0) };
+        var session = window.Session;
+        string before = session.Document.Serialize();
+        var at = new Point(880, 580);
+        bool MoveChosen() => window.ActiveTool == "Move" &&
+            ((System.Windows.Controls.RadioButton)window.FindName("MoveTool")).IsChecked == true;
+        foreach (var (key, kind) in new[] { (Key.B, "button"), (Key.T, "label"), (Key.R, "shape"), (Key.S, "slider") })
+        {
+            window.ToolKey(key, down: true);
+            window.Press(new Point(-50, -50), ModifierKeys.None);
+            window.Release();
+            Check(window.ActiveTool == kind && !window.Gesture && !session.CanUndo, $"{kind}: a miss keeps the creation tool");
+
+            window.Press(at, ModifierKeys.None);
+            Check(window.Gesture && window.ActiveTool == kind && session.Document.Serialize() == before,
+                $"{kind}: the tool stays selected during creation");
+            window.Release();
+            Check(!window.Gesture && MoveChosen() && session.Layer(session.Selection)?.Kind == kind && session.Undo() && !session.CanUndo &&
+                session.Document.Serialize() == before, $"{kind}: a click creates once, returns to Move and has one undo step");
+
+            window.ToolKey(key, down: true);
+            window.Press(at, ModifierKeys.None);
+            window.DragTo(at + new Vector(100, 70), ModifierKeys.None);
+            window.Release();
+            Check(!window.Gesture && MoveChosen() && session.RectOf(session.Selection!) == new PixelRect(880, 580, 100, 70) &&
+                session.Undo() && !session.CanUndo && session.Document.Serialize() == before, $"{kind}: drawing returns to Move and has one undo step");
+        }
+        window.ToolKey(Key.R, down: true);
+        Check(window.ToolKey(Key.Escape, down: true) && MoveChosen() && !session.CanUndo, "Esc without a gesture also leaves the creation tool");
+        window.Close();
+    }
+
     // 05-017: links as FigJam's connectors. The Link tool stays on; an arrow's end is pulled to another screen
     static void CheckLinkEnds(StudioDocument audio)
     {
@@ -130,12 +247,11 @@ internal static partial class Program
         session.SetMode(EditorMode.Logic);
         var at = End(session, view, "to-audio");
         var popup = On(2, 640, 700);
-        SKColor[] Shot(EditorSession session, string? pulled = null, ICanvasTool? tool = null)
+        SKColor[] Shot(EditorSession session, ICanvasTool? tool = null)
         {
             using var image = new SKBitmap(1300, 600);
             using var canvas = new SKCanvas(image);
-            CanvasRenderer.Draw(canvas, session, view, null, pulledLink: pulled);
-            tool?.DrawOver(canvas, view);
+            CanvasRenderer.Draw(canvas, session, view, tool, null, false, null);
             return image.Pixels;
         }
         using (var pull = RetargetLinkTool.Begin(session, view, at.X, at.Y)!)
@@ -161,7 +277,7 @@ internal static partial class Program
         {
             var first = Shot(one);
             pull.Update(view, popup.X, popup.Y, false, false);
-            var held = Shot(one, pull.Link, pull);
+            var held = Shot(one, pull);
             pull.Commit();
             var landed = Shot(one);
             var tip = End(one, view, "to-audio");

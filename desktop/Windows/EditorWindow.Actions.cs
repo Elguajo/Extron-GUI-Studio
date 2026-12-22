@@ -13,27 +13,13 @@ public partial class EditorWindow
     // The box typed into, and whose card it belongs to: opening another project replaces the model
     private sealed record OpenField(TextBox Box, InspectorModel Card, FieldEdit Edit);
     private OpenField? openField;
-    // What the window knows of each kind in Core's ControlCatalog: its tool in the bottom bar, the key that chooses it
-    // and the icon the tool and the layer's row share. The fields of the right card are Inspector's.
-    private sealed record ControlTool(string Kind, RadioButton Tool, Key Key, string Icon);
-    private ControlTool[] controlTools = [];
     private (string Kind, Point From)? controlToolDrag;
-
-    private void SetupControlTools()
-    {
-        controlTools =
-        [
-            new("button", ButtonTool, Key.B, "IconButton"), new("label", LabelTool, Key.T, "IconLabel"),
-            new("shape", ShapeTool, Key.R, "IconShape"), new("slider", SliderTool, Key.S, "IconSlider")
-        ];
-        foreach (var control in controlTools) control.Tool.Tag = Glyph(control.Icon);
-    }
     private const string ControlDragFormat = "Extron.Studio.ControlKind";
 
     private void ControlToolDown(object sender, MouseButtonEventArgs e)
     {
         if (!session.CanEdit) return;
-        if (controlTools.FirstOrDefault(item => item.Tool.IsMouseOver) is { } control) controlToolDrag = (control.Kind, e.GetPosition(this));
+        if (ControlCatalog.All.FirstOrDefault(kind => toolButtons[kind.Key].IsMouseOver) is { } control) controlToolDrag = (control.Key, e.GetPosition(this));
     }
 
     private void ControlToolMove(object sender, MouseEventArgs e)
@@ -42,7 +28,7 @@ public partial class EditorWindow
         if ((e.GetPosition(this) - drag.From).Length < DragThreshold) return;
         controlToolDrag = null;
         DragDrop.DoDragDrop(DesignTools, new DataObject(ControlDragFormat, drag.Kind), DragDropEffects.Copy);
-        MoveTool.IsChecked = true;
+        ChooseTool(ToolChoice.Move);
         e.Handled = true;
     }
 
@@ -149,7 +135,7 @@ public partial class EditorWindow
     {
         if (sender is not FrameworkElement element || !session.CanEdit) return;
         var menu = Menu(element);
-        foreach (var control in controlTools) Item(menu, Loc.T("Kind." + control.Kind), () => control.Tool.IsChecked = true);
+        foreach (var control in ControlCatalog.All) Item(menu, Loc.T("Kind." + control.Key), () => ChooseTool(control.Key));
         menu.IsOpen = true;
     }
 

@@ -122,6 +122,29 @@ internal static partial class Program
         Click(At("volume"));
         Check(w.Selected.SequenceEqual(["volume"]), "a plain click on a group leaves the clicked layer alone");
 
+        // The selection decision belongs to a genuine release, even if the pointer moved below the drag threshold.
+        Click(At("mute"), ModifierKeys.Shift);
+        window.Press(At("mute"), ModifierKeys.Shift);
+        window.DragTo(At("mute") + new Vector(2, 2), ModifierKeys.None);
+        Check(w.Selected.Count == 2 && !w.CanUndo, "a pending Shift click keeps the group until release");
+        window.Release();
+        Check(w.Selected.SequenceEqual(["volume"]) && rows.Count(r => r.Selected) == 1 && !w.CanUndo,
+            "a subthreshold release uses Shift at press and refreshes the layer list without editing");
+        Click(At("mute"), ModifierKeys.Shift);
+        foreach (var end in new Action[]
+        {
+            () => window.EditKey(Key.Escape, ModifierKeys.None),
+            () => ((UIElement)window.FindName("Surface")).RaiseEvent(new MouseEventArgs(Mouse.PrimaryDevice, 0) { RoutedEvent = Mouse.LostMouseCaptureEvent }),
+            () => { w.StartTry(); w.StopTry(); }
+        })
+        {
+            window.Press(At("mute"), ModifierKeys.Shift);
+            end();
+            window.Release();
+            Check(!window.Gesture && w.Selected.Count == 2 && !w.CanUndo && w.Document.Serialize() == before,
+                "ending a pending click without a pointer release keeps the group and document");
+        }
+
         // The frame: whole layers only, either direction, at any zoom
         var target = LayerGeometry.Bounds([mute, volume])!.Value;
         foreach (double scale in new[] { 0.5, 2.0 })

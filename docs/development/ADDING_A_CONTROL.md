@@ -6,6 +6,10 @@ The first contribution can be a property table. [Issue #10](https://github.com/E
 
 Open [Home](../../studio/extron/home.json). Find the slider key, range and identifiers. Follow creation in [StudioDocument.Editing](../../desktop/Core/StudioDocument.Editing.cs), drawing in [Canvas](../../desktop/Canvas), property editing in [Windows](../../desktop/Windows) and the allowed fields in [NativeHomeExport](../../desktop/Export/NativeHomeExport.cs). Search for `"slider"` in your checkout. Where ControlCatalog and LayerPainters exist, extend those entries for defaults and drawing.
 
+## Add one property
+
+Describe it once in the control's card in [ControlCatalog](../../desktop/Core/ControlCatalog.cs): its path in the layer, its label and the rule for typed values. Write its first value in the same entry's `Fill`. Add the label as `<Label>Key`, and a new section title as `<Title>Head`, in both languages to [Loc](../../desktop/Windows/Loc.cs). The inspector, editing, undo and saving follow from the description. Drawing it ([LayerPainters](../../desktop/Canvas/LayerPainters.cs)) and carrying it to GDL are separate steps.
+
 ## Split the work
 
 1. Record a native GUI Designer example, version, supported states and events, required IDs and unknowns. Keep licensed material private.

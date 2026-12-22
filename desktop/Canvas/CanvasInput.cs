@@ -1,0 +1,43 @@
+using Extron.Studio.Core;
+
+namespace Extron.Studio.Canvas;
+
+// What a press asks of the window: a gesture to hold, or a change of the view, which belongs to the window.
+public readonly record struct PressResult(ICanvasTool? Tool = null, bool Pan = false, bool FocusScreen = false);
+
+// What lies under the mouse while no button is down: a link's end, else a layer, and the selected layer's grip.
+public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip);
+
+// Which tool takes the pointer (05-026). The window passes the point and the active tool and holds the
+// gesture it gets; it names none of them.
+public static class CanvasInput
+{
+    // tool: what ToolChoice says is active
+    public static PressResult Press(EditorSession session, Camera camera, string tool, double x, double y, bool twice, bool shift)
+    {
+        if (tool == ToolChoice.Hand) return new(Pan: true);
+        if (ToolCatalog.Get(tool) is { Begin: { } begin } info && info.In(session.Mode) && !session.Trying) return new(begin(session, camera, x, y));
+        // Logic: a link's arrow is taken by its end, wherever it stands
+        if (RetargetLinkTool.Begin(session, camera, x, y) is { } end) return new(end);
+        // The selected layer's corners and sides resize it, even where they stand outside the screen
+        if (SceneLayout.GripAt(session, camera, x, y) is var grip && grip != Grip.None)
+            return new(new MoveResizeTool(session, session.Selection!, grip, x, y));
+        var action = SelectionTool.Press(session, camera, x, y, twice, shift);
+        return action switch
+        {
+            SelectionAction.Move or SelectionAction.MoveOrToggle or SelectionAction.MoveOrSelect =>
+                new(new MoveResizeTool(session, session.Selection!, Grip.None, x, y, action)),
+            SelectionAction.Marquee => new(new MarqueeTool(session, camera, x, y, shift)),
+            SelectionAction.Pan => new(Pan: true),
+            SelectionAction.FocusScreen => new(FocusScreen: true),
+            _ => default
+        };
+    }
+
+    public static HoverResult Hover(EditorSession session, Camera camera, double x, double y)
+    {
+        var link = LinkCurves.EndAt(session, camera, x, y);
+        var layer = link is null && SceneLayout.Hit(session, camera, x, y) is { } at ? EditorSession.HitTest(at.Screen, at.X, at.Y) : null;
+        return new(layer, link, SceneLayout.GripAt(session, camera, x, y));
+    }
+}

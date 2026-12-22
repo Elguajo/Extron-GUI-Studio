@@ -34,5 +34,59 @@ internal static partial class Program
         stale.Commit();
         Check(!session.CanUndo && session.CanRedo && session.RectOf(key) == start,
             "a stale gesture leaves the redo branch intact");
+
+        CheckMoveRelease(layout, key, start, camera);
+    }
+
+    static void CheckMoveRelease(EditorSession layout, string key, PixelRect start, Camera camera)
+    {
+        var session = new EditorSession(layout.Document);
+        string other = session.Screens[0].Layers.First(layer => layer.Key != key).Key;
+        var otherStart = session.RectOf(other);
+        var at = camera.ToView(start.X + 15, start.Y + 15);
+        var before = session.Document.Serialize();
+
+        MoveResizeTool Press(bool shift)
+        {
+            session.SelectMany([other, key]);
+            var action = SelectionTool.Press(session, camera, at.X, at.Y, false, shift);
+            return new MoveResizeTool(session, key, Grip.None, at.X, at.Y, action);
+        }
+
+        using (ICanvasTool toggle = Press(shift: true))
+        {
+            toggle.Update(camera, at.X + 2, at.Y + 2, false, false);
+            Check(session.Selected.Count == 2, "the move tool defers a Shift click below the threshold");
+            toggle.Release();
+            toggle.Release();
+            Check(session.Selected.SequenceEqual([other]) && !session.CanUndo, "the move tool settles a Shift click once on release");
+        }
+        using (ICanvasTool select = Press(shift: false))
+        {
+            select.Release();
+            Check(session.Selected.SequenceEqual([key]) && !session.CanUndo, "the move tool settles a plain click to one layer without history");
+        }
+        using (ICanvasTool lost = Press(shift: true))
+        {
+            Check(lost.CommitOnLostCapture, "a move elects to commit on capture loss");
+            lost.Commit();
+            Check(session.Selected.Count == 2 && session.Document.Serialize() == before && !session.CanUndo,
+                "capture loss before the threshold does not settle the click");
+        }
+        using (ICanvasTool cancelled = Press(shift: true)) cancelled.Dispose();
+        Check(session.Selected.Count == 2 && !session.CanUndo, "disposing a pending selection click keeps the group");
+        using (ICanvasTool stale = Press(shift: true))
+        {
+            session.Select(other);
+            stale.Release();
+            Check(session.Selected.SequenceEqual([other]) && !session.CanUndo, "a stale click cannot change the new selection");
+        }
+        using (ICanvasTool move = Press(shift: true))
+        {
+            move.Update(camera, at.X + 20, at.Y, false, true);
+            move.Release();
+            Check(session.Selected.Count == 2 && session.RectOf(key).X == start.X + 10 && session.RectOf(other).X == otherStart.X + 10 &&
+                session.Undo() && !session.CanUndo && session.Document.Serialize() == before, "release beyond the threshold moves the group in one undo without toggling selection");
+        }
     }
 }

@@ -34,6 +34,9 @@ public sealed class CreateControlTool : ICanvasTool
 
     public bool IsCurrent => session.CanEdit && session.ActiveScreen == screen && ReferenceEquals(screens, session.Screens);
 
+    // A control is placed once, as in Figma; another one needs a new choice of the creation tool.
+    public bool ReturnToMoveOnFinish => true;
+
     public bool Update(Camera camera, double x, double y, bool shift, bool alt)
     {
         if (!IsCurrent) return false;

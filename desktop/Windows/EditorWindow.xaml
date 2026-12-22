@@ -994,23 +994,14 @@
   </local:Card>
 
   <!-- Bottom in the middle: the tools, as Figma's and FigJam's bar (04-006). Move and Hand apart, as FigJam's; then
-       what the mode makes: Design — the controls GDL exports (stage 05), Logic — the link (stage 04's arrow). Hidden in Try. -->
+       what the mode makes: Design — the controls GDL exports (stage 05), Logic — the link (stage 04's arrow). Hidden in Try.
+       The buttons come from ToolCatalog (EditorWindow.Tools.cs). -->
   <local:Card x:Name="ToolBar" Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12" Padding="3">
    <StackPanel Orientation="Horizontal" AutomationProperties.Name="{local:T ToolsName}">
-    <RadioButton x:Name="MoveTool" Style="{StaticResource Tool}" Tag="{StaticResource IconMove}" IsChecked="True" Checked="ToolChecked"
-                 ToolTip="{local:T MoveTip}" AutomationProperties.Name="Move"/>
-    <RadioButton x:Name="HandTool" Style="{StaticResource Tool}" Tag="{StaticResource IconHand}" Checked="ToolChecked"
-                 ToolTip="{local:T HandTip}" AutomationProperties.Name="Hand"/>
+    <StackPanel x:Name="CommonTools" Orientation="Horizontal"/>
     <Border Style="{StaticResource Separator}"/>
-    <StackPanel x:Name="DesignTools" Orientation="Horizontal" PreviewMouseLeftButtonDown="ControlToolDown" PreviewMouseMove="ControlToolMove" PreviewMouseLeftButtonUp="ControlToolUp">
-     <RadioButton x:Name="ButtonTool" Style="{StaticResource Tool}" Checked="ToolChecked" ToolTip="{local:T ButtonToolTip}" AutomationProperties.Name="Button"/>
-     <RadioButton x:Name="LabelTool" Style="{StaticResource Tool}" Checked="ToolChecked" ToolTip="{local:T LabelToolTip}" AutomationProperties.Name="Label"/>
-     <RadioButton x:Name="ShapeTool" Style="{StaticResource Tool}" Checked="ToolChecked" ToolTip="{local:T ShapeToolTip}" AutomationProperties.Name="Shape"/>
-     <RadioButton x:Name="SliderTool" Style="{StaticResource Tool}" Checked="ToolChecked" ToolTip="{local:T SliderToolTip}" AutomationProperties.Name="Slider"/>
-    </StackPanel>
-    <StackPanel x:Name="LogicTools" Orientation="Horizontal" Visibility="Collapsed">
-     <RadioButton x:Name="LinkTool" Style="{StaticResource Tool}" Tag="{StaticResource IconLink}" Checked="ToolChecked" ToolTip="{local:T LinkToolTip}" AutomationProperties.Name="Link"/>
-    </StackPanel>
+    <StackPanel x:Name="DesignTools" Orientation="Horizontal" PreviewMouseLeftButtonDown="ControlToolDown" PreviewMouseMove="ControlToolMove" PreviewMouseLeftButtonUp="ControlToolUp"/>
+    <StackPanel x:Name="LogicTools" Orientation="Horizontal" Visibility="Collapsed"/>
    </StackPanel>
   </local:Card>
 

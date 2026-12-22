@@ -5,11 +5,46 @@ namespace Extron.Studio.Core;
 // What a property of a control takes when it is edited as text
 public enum PropertyRule { Text, Color, NotNegative, Positive, RangeStart, RangeEnd }
 
-// The rules of one control kind: its usual size, what a new one holds, what may be edited and what it can do. The kind
-// is the same text key the document keeps. The canvas draws it (Canvas/LayerPainters), the window has its icon and
-// fields, the export decides what GDL can carry.
-public sealed record ControlKind(string Key, int Width, int Height)
+// One property of a control, described once (05-028): where it is in the layer, what may be typed and how the right card
+// names it. Label is a word, the window has it in its language.
+public sealed record PropertyField(string Path, string? Label = null, PropertyRule? Rule = null)
 {
+    // What stands there while the layer has none
+    public string? Default { get; init; }
+    // A layer may do without it: then it is not edited, and alone it does not make a row
+    public bool Optional { get; init; }
+    // The label is itself a property, as a state's name; Label stands in for a missing one
+    public string? LabelFrom { get; init; }
+    // The tooltip's word; the label goes into it
+    public string? Tip { get; init; }
+    // How true and false read
+    public (string True, string False)? Words { get; init; }
+}
+
+// Two fields side by side, or one, across the card when Wide; colours make a row of swatches. Needs is a property the row
+// follows: it is shown while that one is there, a group of properties, a colour that reads or a number over zero.
+public sealed record PropertyRow(PropertyField First, PropertyField? Second = null)
+{
+    public bool Wide { get; init; }
+    public string? Needs { get; init; }
+}
+
+public sealed record PropertySection(string Title, params PropertyRow[] Rows)
+{
+    public string? Needs { get; init; }
+    // Edited by an agent, the card has no field for it yet
+    public bool Hidden { get; init; }
+}
+
+// The rules of one control kind: its usual size, its properties, what a new one holds and what it can do. The kind is the
+// same text key the document keeps. The canvas draws it (Canvas/LayerPainters) and makes its tool (Canvas/ToolCatalog),
+// the window finds its icon and words by Title and Key, the export decides what GDL can carry.
+public sealed record ControlKind(string Key, int Width, int Height, IReadOnlyList<PropertySection> Card)
+{
+    // "Button": the tool's name and its icon's
+    public string Title { get; } = char.ToUpperInvariant(Key[0]) + Key[1..];
+    // The letter that chooses its tool in Design
+    public required char Shortcut { get; init; }
     // GDL: the processor addresses it by a Control ID
     public bool NeedsControlId { get; init; }
     // Normal, Feedback and Pressed, each with its own text and colours
@@ -19,7 +54,8 @@ public sealed record ControlKind(string Key, int Width, int Height)
     // A finger on it sets a value between min and max
     public bool SetsValue { get; init; }
     // What may be edited besides the name and the Control ID, as a path in the layer
-    public required IReadOnlyDictionary<string, PropertyRule> Properties { get; init; }
+    public IReadOnlyDictionary<string, PropertyRule> Properties { get; } = Card.SelectMany(section => section.Rows)
+        .SelectMany(row => new[] { row.First, row.Second }).Where(field => field?.Rule is not null).ToDictionary(field => field!.Path, field => field!.Rule!.Value);
     // Writes the fields of a new control; title is its first text, background the colour behind it
     internal Action<JsonObject, string, string?> Fill { get; init; } = (_, _, _) => { };
 }
@@ -41,15 +77,21 @@ public static class ControlCatalog
 
     public static bool RunsLinks(string? key) => Find(key) is { RunsLinks: true };
 
-    private static ControlKind Button() => new("button", 172, 66)
-    {
-        NeedsControlId = true, HasStates = true, RunsLinks = true,
-        Properties = new Dictionary<string, PropertyRule>(StudioRules.Roles.SelectMany(role => new KeyValuePair<string, PropertyRule>[]
+    private static ControlKind Button() => new("button", 172, 66,
+    [
+        new("Appearance", new PropertyRow(new("native.radius", "Radius", PropertyRule.NotNegative) { Optional = true })),
+        // A state: its colours, then its text
+        new("States", [.. StudioRules.Roles.SelectMany(role => new[]
         {
-            new($"states.{role}.text", PropertyRule.Text), new($"states.{role}.fill", PropertyRule.Color),
-            new($"states.{role}.textColor", PropertyRule.Color)
-        }))
-        { ["font.size"] = PropertyRule.Positive, ["native.radius"] = PropertyRule.NotNegative },
+            new PropertyRow(new($"states.{role}.fill", role, PropertyRule.Color) { LabelFrom = $"states.{role}.name", Tip = "StateFill" },
+                new($"states.{role}.textColor", role, PropertyRule.Color) { LabelFrom = $"states.{role}.name", Tip = "StateText" }),
+            new PropertyRow(new($"states.{role}.text", role, PropertyRule.Text) { LabelFrom = $"states.{role}.name" })
+                { Wide = true, Needs = $"states.{role}.fill" }
+        })]),
+        TextSection("states.normal.textAlign")
+    ])
+    {
+        Shortcut = 'B', NeedsControlId = true, HasStates = true, RunsLinks = true,
         Fill = (layer, title, _) =>
         {
             JsonObject State(string name, string fill) => new()
@@ -64,12 +106,13 @@ public static class ControlCatalog
         }
     };
 
-    private static ControlKind Label() => new("label", 200, 48)
+    private static ControlKind Label() => new("label", 200, 48,
+    [
+        TextSection("textAlign", new PropertyRow(new("text", "Text", PropertyRule.Text)) { Wide = true }),
+        new("Fill", new PropertyRow(new("textColor", Rule: PropertyRule.Color)))
+    ])
     {
-        Properties = new Dictionary<string, PropertyRule>
-        {
-            ["text"] = PropertyRule.Text, ["textColor"] = PropertyRule.Color, ["font.size"] = PropertyRule.Positive
-        },
+        Shortcut = 'T',
         Fill = (layer, title, background) =>
         {
             layer["text"] = title;
@@ -79,13 +122,17 @@ public static class ControlCatalog
         }
     };
 
-    private static ControlKind Shape() => new("shape", 160, 100)
+    private static ControlKind Shape() => new("shape", 160, 100,
+    [
+        new("Appearance", new PropertyRow(new("native.shape", "Shape") { Default = "rectangle", Optional = true },
+            new("native.radius", "Radius", PropertyRule.NotNegative) { Default = "0", Optional = true })),
+        new("Fill", new PropertyRow(new("fillColor", Rule: PropertyRule.Color))),
+        new("Stroke", new PropertyRow(new("native.strokeColor", Rule: PropertyRule.Color)),
+            new PropertyRow(new("native.thickness", "Thickness", PropertyRule.NotNegative)) { Needs = "native.strokeColor" })
+            { Needs = "native.thickness" }
+    ])
     {
-        Properties = new Dictionary<string, PropertyRule>
-        {
-            ["fillColor"] = PropertyRule.Color, ["native.radius"] = PropertyRule.NotNegative,
-            ["native.strokeColor"] = PropertyRule.Color, ["native.thickness"] = PropertyRule.NotNegative
-        },
+        Shortcut = 'R',
         Fill = (layer, _, _) =>
         {
             layer["fillColor"] = "#284266";
@@ -93,14 +140,16 @@ public static class ControlCatalog
         }
     };
 
-    private static ControlKind Slider() => new("slider", 240, 40)
+    private static ControlKind Slider() => new("slider", 240, 40,
+    [
+        new("Appearance", new PropertyRow(new("orientation", "Orientation") { Default = "left-to-right" }) { Wide = true },
+            new PropertyRow(new("min", "Min", PropertyRule.RangeStart) { Default = "0" }, new("max", "Max", PropertyRule.RangeEnd) { Default = "100" })),
+        new("Fill", new PropertyRow(new("fillColor", "Level", PropertyRule.Color)),
+            new PropertyRow(new("native.trackColor", "Track", PropertyRule.Color)), new PropertyRow(new("native.thumbColor", "Thumb", PropertyRule.Color))),
+        new("Appearance", new PropertyRow(new("native.radius", "Radius", PropertyRule.NotNegative))) { Hidden = true }
+    ])
     {
-        NeedsControlId = true, SetsValue = true,
-        Properties = new Dictionary<string, PropertyRule>
-        {
-            ["min"] = PropertyRule.RangeStart, ["max"] = PropertyRule.RangeEnd, ["fillColor"] = PropertyRule.Color,
-            ["native.trackColor"] = PropertyRule.Color, ["native.thumbColor"] = PropertyRule.Color, ["native.radius"] = PropertyRule.NotNegative
-        },
+        Shortcut = 'S', NeedsControlId = true, SetsValue = true,
         Fill = (layer, _, _) =>
         {
             layer["orientation"] = "left-to-right";
@@ -114,6 +163,15 @@ public static class ControlCatalog
             };
         }
     };
+
+    // The font of a text, after the text itself where there is one for the whole control
+    private static PropertySection TextSection(string align, params PropertyRow[] text) => new("Text",
+    [
+        .. text,
+        new PropertyRow(new("font.family", "Font") { Default = "Arial" }) { Wide = true },
+        new PropertyRow(new("font.size", "Size", PropertyRule.Positive) { Default = "14" }, new("font.bold", "Weight") { Default = "Regular", Words = ("Bold", "Regular") }),
+        new PropertyRow(new(align, "Align")) { Wide = true }
+    ]) { Needs = "font" };
 
     private static JsonObject Font() => new() { ["family"] = "Arial", ["size"] = 24, ["bold"] = false };
 

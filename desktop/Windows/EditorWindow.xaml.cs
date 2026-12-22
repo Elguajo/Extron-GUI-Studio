@@ -38,11 +38,6 @@ public partial class EditorWindow : Window
     private string? hover;
     private string? hoverLink;  // Logic: the link whose end is under the mouse
     private Point? panFrom;
-    // The bottom bar's tool (04-006): Hand chosen, or Space held for a moment, as in Figma
-    private bool handTool, spaceHand;
-    private string? createKind;
-    private bool linkTool;
-    private bool Hand => (handTool || spaceHand) && !session.Trying;
     private bool updating;
     private sealed record InspectorLayout(string Key, ObservableCollection<InspectorSectionSlot> Slots, ItemsControl View);
     private const int InspectorCacheLimit = 8;
@@ -51,8 +46,6 @@ public partial class EditorWindow : Window
     // The gesture under way, at most one. BeginTool starts it, EndTool is the only way out.
     private ICanvasTool? tool;
     private MoveResizeTool? drag => tool as MoveResizeTool;
-    private MarqueeTool? marquee => tool as MarqueeTool;
-    private SelectionAction pressed;     // what a release without a movement does to the selection
     private bool committingGeometry;
     private const double DragThreshold = MoveResizeTool.Threshold;
 
@@ -61,7 +54,7 @@ public partial class EditorWindow : Window
     public EditorWindow(string? file)
     {
         InitializeComponent();
-        SetupControlTools();
+        SetupTools();
         IconStyleOptions.ItemsSource = AppIcons.Options;
         Icon = AppIcons.Find(settings.AppIcon).Image;
         IconStyleOptions.SelectedItem = AppIcons.Find(settings.AppIcon);
@@ -95,9 +88,9 @@ public partial class EditorWindow : Window
         Surface.SizeChanged += (_, _) => { if (fitted) Fit(); };
         PreviewKeyDown += KeyPressed;
         PreviewKeyUp += KeyReleased;
-        Deactivated += (_, _) => { if (spaceHand) { spaceHand = false; ShowTool(); } };
+        Deactivated += (_, _) => LetHandGo();
         // Another window took the mouse mid-drag: the drag ends where it is, as one step; other gestures are dropped
-        Surface.LostMouseCapture += (_, _) => { EndTool(commit: drag is not null); panFrom = null; Surface.Invalidate(); };
+        Surface.LostMouseCapture += (_, _) => { EndTool(commit: tool?.CommitOnLostCapture == true); panFrom = null; Surface.Invalidate(); };
         Closed += (_, _) =>
         {
             Loc.Instance.PropertyChanged -= languageChanged;
@@ -185,7 +178,7 @@ public partial class EditorWindow : Window
         ShowLeftBody(!session.Trying);
 
         ProjectName.Text = session.Document.Name;
-        AddCount.Text = controlTools.Length.ToString(CultureInfo.InvariantCulture);
+        AddCount.Text = ControlCatalog.All.Count.ToString(CultureInfo.InvariantCulture);
         PanelTile.Content = session.Document.Profile switch
         {
             "tlp-pro-1025m" => "1025M",
@@ -209,7 +202,7 @@ public partial class EditorWindow : Window
         ToolBar.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
         DesignTools.Visibility = logic ? Visibility.Collapsed : Visibility.Visible;
         LogicTools.Visibility = logic ? Visibility.Visible : Visibility.Collapsed;
-        if ((logic && createKind is not null) || (!logic && linkTool)) MoveTool.IsChecked = true;
+        if (!choice.Fits(session.Mode)) ChooseTool(ToolChoice.Move);
         ShowArrange();
         StatusCard.Margin = new Thickness(0, 0, 0, session.Trying ? 12 : 64);
         ShowTool();
@@ -424,12 +417,9 @@ public partial class EditorWindow : Window
         Refresh();
     }
 
-    private void Paint(SkiaSharp.SKCanvas canvas)
-    {
-        CanvasRenderer.Draw(canvas, session, camera, settings.HoverOutline ? hover : null, settings.DottedGrid, drag?.Preview, marquee,
-            hoverLink, (tool as RetargetLinkTool)?.Link);
-        tool?.DrawOver(canvas, camera);
-    }
+    // Public for the tests, which paint into a bitmap
+    public void Paint(SkiaSharp.SKCanvas canvas) =>
+        CanvasRenderer.Draw(canvas, session, camera, tool, settings.HoverOutline ? hover : null, settings.DottedGrid, hoverLink);
 
     // ---------- Settings ----------
 
@@ -605,9 +595,9 @@ public partial class EditorWindow : Window
 
     private void KeyPressed(object sender, KeyEventArgs e)
     {
-        if (drag is { } current && (e.Key == Key.System ? e.SystemKey : e.Key) is Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt)
+        if (Gesture && (e.Key == Key.System ? e.SystemKey : e.Key) is Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt)
         {
-            DragTo(new Point(current.LastX, current.LastY), Keyboard.Modifiers);
+            ChangeModifiers(Keyboard.Modifiers);
             e.Handled = true;
             return;
         }
@@ -641,8 +631,8 @@ public partial class EditorWindow : Window
 
     private void KeyReleased(object sender, KeyEventArgs e)
     {
-        if (drag is { } current) DragTo(new Point(current.LastX, current.LastY), Keyboard.Modifiers);
-        if (!SettingsOpen && !WelcomeOpen && ToolKey(e.Key, down: false)) e.Handled = true;
+        ChangeModifiers(Keyboard.Modifiers);
+        if ((choice.HandHeld || (!SettingsOpen && !WelcomeOpen)) && ToolKey(e.Key, down: false)) e.Handled = true;
     }
 
     // Undo and redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), the arrows (1 px, Shift 10 px, as PopkaStudio main.js), Figma's
@@ -702,52 +692,6 @@ public partial class EditorWindow : Window
         finally { committingGeometry = false; }
     }
 
-    // ---------- The bottom bar's tools ----------
-
-    // V and H choose Move and Hand; Space holds Hand while it is down, then Move (or Hand) is back, as in Figma.
-    // Not in a text field and not in Try (Try's mouse is a finger). Public for the tests, which have no keyboard.
-    public bool ToolKey(Key key, bool down, bool repeat = false)
-    {
-        if (session.Trying || Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return false;
-        switch (key)
-        {
-            case Key.V when down: MoveTool.IsChecked = true; return true;
-            case Key.H when down: HandTool.IsChecked = true; return true;
-            case Key.L when down && session.Mode == EditorMode.Logic: LinkTool.IsChecked = true; return true;
-            case Key.Escape when down && (createKind is not null || linkTool):
-                MoveTool.IsChecked = true; return true;
-            case Key.Space:
-                if (repeat) return true;
-                spaceHand = down;
-                ShowTool();
-                return true;
-            default:
-                if (!down || !session.CanEdit || controlTools.FirstOrDefault(item => item.Key == key) is not { } control) return false;
-                control.Tool.IsChecked = true;
-                return true;
-        }
-    }
-
-    private void ToolChecked(object sender, RoutedEventArgs e)
-    {
-        handTool = sender == HandTool;
-        createKind = controlTools.FirstOrDefault(item => item.Tool == sender)?.Kind;
-        linkTool = sender == LinkTool;
-        ShowTool();
-    }
-
-    // Hand: the view moves under the mouse and nothing is outlined. WPF has no open hand; SizeAll says "moves".
-    private void ShowTool()
-    {
-        Surface.Cursor = Hand ? Cursors.SizeAll : (createKind is not null || linkTool) && !session.Trying ? Cursors.Cross : null;
-        if ((Hand || createKind is not null || linkTool) && (hover ?? hoverLink) is not null) { hover = hoverLink = null; Surface.Invalidate(); }
-    }
-
-    // What the bar shows (for tests)
-    public string ActiveTool => session.Trying ? "Move" : Hand ? "Hand" : createKind ?? (linkTool ? "Link" : "Move");
-    public bool ToolBarShown => ToolBar.Visibility == Visibility.Visible;
-    public string ModeTools => DesignTools.Visibility == Visibility.Visible ? "Design" : LogicTools.Visibility == Visibility.Visible ? "Logic" : "";
-
     // ---------- The canvas ----------
 
     private void SurfaceDown(object sender, MouseButtonEventArgs e)
@@ -756,7 +700,6 @@ public partial class EditorWindow : Window
         var at = e.GetPosition(Surface);
         if (e.ChangedButton == MouseButton.Middle) { StartPan(at); return; }
         if (e.ChangedButton != MouseButton.Left) return;
-        if (Hand) { StartPan(at); return; }
         if (session.Trying)
         {
             if (SceneLayout.Hit(session, camera, at.X, at.Y) is { } h)
@@ -773,43 +716,10 @@ public partial class EditorWindow : Window
     // no mouse: the handlers call the same three.
     public void Press(Point at, ModifierKeys modifiers, bool twice = false)
     {
-        if (session.CanEdit && createKind is { } kind)
-        {
-            BeginTool(CreateControlTool.Begin(session, camera, kind, at.X, at.Y));
-            return;
-        }
-        if (linkTool)
-        {
-            BeginTool(DrawLinkTool.Begin(session, camera, at.X, at.Y));
-            return;
-        }
-        // Logic: a link's arrow is taken by its end, wherever it stands
-        if (RetargetLinkTool.Begin(session, camera, at.X, at.Y) is { } end)
-        {
-            hoverLink = null;
-            BeginTool(end);
-            return;
-        }
-        // The selected layer's corners and sides resize it, even where they stand outside the screen
-        if (SceneLayout.GripAt(session, camera, at.X, at.Y) is var grip && grip != Grip.None)
-        {
-            StartDrag(session.Selection!, grip, at);
-            return;
-        }
-        bool shift = modifiers.HasFlag(ModifierKeys.Shift);
-        var action = SelectionTool.Press(session, camera, at.X, at.Y, twice, shift);
-        switch (action)
-        {
-            case SelectionAction.Move or SelectionAction.MoveOrToggle or SelectionAction.MoveOrSelect:
-                StartDrag(session.Selection!, Grip.None, at);
-                pressed = action;
-                break;
-            case SelectionAction.Marquee:
-                BeginTool(new MarqueeTool(session, camera, at.X, at.Y, shift));
-                break;
-            case SelectionAction.Pan: StartPan(at); break;
-            case SelectionAction.FocusScreen: FocusScreen(); break;
-        }
+        var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift));
+        BeginTool(press.Tool);
+        if (press.Pan) StartPan(at);
+        if (press.FocusScreen) FocusScreen();
     }
 
     private void SurfaceMove(object sender, MouseEventArgs e)
@@ -833,14 +743,12 @@ public partial class EditorWindow : Window
             return;
         }
         if (tool is not null) { DragTo(at, Keyboard.Modifiers); return; }
-        if (Hand || createKind is not null || linkTool) return;
-        var end = LinkCurves.EndAt(session, camera, at.X, at.Y);
-        Surface.Cursor = end is not null ? Cursors.Hand : GripCursor(SceneLayout.GripAt(session, camera, at.X, at.Y));
-        var hit = SceneLayout.Hit(session, camera, at.X, at.Y);
-        var over = end is null && hit is { } h ? EditorSession.HitTest(h.Screen, h.X, h.Y) : null;
-        if (over != hover || end != hoverLink)
+        if (ActiveTool != ToolChoice.Move) return;
+        var under = CanvasInput.Hover(session, camera, at.X, at.Y);
+        Surface.Cursor = under.Link is not null ? Cursors.Hand : GripCursor(under.Grip);
+        if (under.Layer != hover || under.Link != hoverLink)
         {
-            (hover, hoverLink) = (over, end);
+            (hover, hoverLink) = (under.Layer, under.Link);
             Surface.Invalidate();
         }
     }
@@ -878,19 +786,21 @@ public partial class EditorWindow : Window
         if (next is null) return;
         EndTool(commit: false);
         tool = next;
+        if (next.PulledLink is not null) hoverLink = null;  // the arrow has left the place it was found at
         Surface.CaptureMouse();
         Surface.Invalidate();
     }
 
     // The only way out of a gesture: a release, Esc, a lost mouse, Try, another mode or document.
-    private void EndTool(bool commit)
+    private void EndTool(bool commit, bool released = false)
     {
         if (tool is not { } ended) return;
         tool = null;  // first: what it commits refreshes the window
         try
         {
-            if (ended is MoveResizeTool move) EndMove(move, commit);
-            else if (commit) ended.Commit();
+            Action complete = released ? ended.Release : ended.Commit;
+            if (ended is MoveResizeTool move) EndMove(move, commit, complete);
+            else if (commit) complete();
         }
         finally
         {
@@ -900,26 +810,32 @@ public partial class EditorWindow : Window
         }
     }
 
-    // A control is drawn once, then the Move tool is back, as in Figma. Link stays until V or Esc, as FigJam's
-    // connector: links are drawn several in a row (05-017).
+    // A tool can request returning to Move when the user completes or cancels its gesture.
     private void FinishTool(bool commit)
     {
-        bool once = tool is CreateControlTool;
-        EndTool(commit);
-        if (once) MoveTool.IsChecked = true;
+        bool returnToMove = tool?.ReturnToMoveOnFinish == true;
+        EndTool(commit, released: commit);
+        if (returnToMove) ChooseTool(ToolChoice.Move);
     }
 
+    // A drag of a known layer without looking under the mouse, for the tests
     public void StartDrag(string key, Grip grip, Point at)
     {
         if (!session.CanEdit) return;
         EndTool(commit: false);
-        pressed = SelectionAction.None;
         BeginTool(new MoveResizeTool(session, key, grip, at.X, at.Y));
     }
 
-    public void DragTo(Point at, ModifierKeys modifiers)
+    public void DragTo(Point at, ModifierKeys modifiers) =>
+        ShowGesture(tool?.Update(camera, at.X, at.Y, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)));
+
+    // Shift or Alt during a gesture, the mouse standing still. Public for the tests, which have no keyboard.
+    public void ChangeModifiers(ModifierKeys modifiers) =>
+        ShowGesture(tool?.ModifiersChanged(camera, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)));
+
+    private void ShowGesture(bool? changed)
     {
-        if (tool?.Update(camera, at.X, at.Y, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)) != true) return;
+        if (changed != true) return;
         if (drag is { Preview: { } preview } move) UpdateGeometryInspector(move.Key, preview.Rect);
         Surface.Invalidate();
     }
@@ -936,38 +852,29 @@ public partial class EditorWindow : Window
 
     public void EndDrag() => EndTool(commit: true);
 
-    // The button went up: a press that never became a drag was a click, and now it settles the selection.
-    public void Release()
-    {
-        if (drag is not { } move) { FinishTool(commit: true); return; }
-        bool click = move.Preview is null;
-        var action = pressed;
-        EndTool(commit: true);
-        if (!click) return;
-        if (action == SelectionAction.MoveOrToggle) session.ToggleSelection(move.Key);
-        else if (action == SelectionAction.MoveOrSelect) session.Select(move.Key);
-    }
+    public void Release() => FinishTool(commit: true);
 
-    private void EndMove(MoveResizeTool move, bool commit)
+    private void EndMove(MoveResizeTool move, bool commit, Action complete)
     {
         if (!commit || move.Preview is { InGap: true })
             UpdateGeometryInspector(move.Key, move.Start);
+        else if (move.Preview is null) complete();  // A click can change the selection and needs a full refresh.
         else if (move.ChangesPage)
         {
-            try { move.Commit(); }
+            try { complete(); }
             catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
             {
                 UpdateGeometryInspector(move.Key, move.Start);
                 Warn(ex.Message);
             }
         }
-        else CommitGeometry(move.Commit);
+        else CommitGeometry(complete);
     }
 
     public SnapGuides Guides => drag?.Preview?.Guides ?? default;
     public bool Gesture => tool is not null;
     public bool Dragging => drag is not null;
-    public bool Marqueeing => marquee is not null;
+    public bool Marqueeing => tool is MarqueeTool;
 
     private static Cursor? GripCursor(Grip grip) => grip switch
     {
@@ -1014,7 +921,7 @@ public partial class EditorWindow : Window
     private System.Windows.Media.Geometry Glyph(string key) => (System.Windows.Media.Geometry)FindResource(key);
 
     private System.Windows.Media.Geometry KindIcon(string kind) =>
-        Glyph(controlTools.FirstOrDefault(item => item.Kind == kind)?.Icon ?? "IconUnknown");
+        Glyph("Icon" + (ControlCatalog.Find(kind)?.Title ?? "Unknown"));
 
     // Try: the card keeps only its head (studio.css body[data-mode="try"] .card > :not(.card-head)).
     private void ShowLeftBody(bool show)

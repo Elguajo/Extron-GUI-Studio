@@ -16,7 +16,7 @@ public sealed class RetargetLinkTool : ICanvasTool
     private double toX, toY;
     private bool moved;
 
-    public string Link => link.Key;
+    public string PulledLink => link.Key;
 
     private RetargetLinkTool(EditorSession session, Camera camera, VisualLink link, double x, double y)
     {
@@ -53,7 +53,6 @@ public sealed class RetargetLinkTool : ICanvasTool
             session.RetargetLink(link.Key, target);
     }
 
-    // The renderer leaves this link out while it is pulled
     public void DrawOver(SKCanvas canvas, Camera camera)
     {
         if (IsCurrent) LinkCurves.DrawPulled(canvas, session, camera, link.Source, toX, toY);

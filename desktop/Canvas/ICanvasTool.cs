@@ -13,6 +13,9 @@ public interface ICanvasTool : IDisposable
     // Return true only when the canvas needs repainting.
     bool Update(Camera camera, double x, double y, bool shift, bool alt);
 
+    // Shift or Alt went down or up while the mouse stands still
+    bool ModifiersChanged(Camera camera, bool shift, bool alt) => false;
+
     void Commit();
 
     // A real pointer release can also settle a click. Losing capture normally drops the gesture.

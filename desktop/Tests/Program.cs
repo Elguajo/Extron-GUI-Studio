@@ -37,6 +37,7 @@ internal static partial class Program
             CheckAlignKeys();
             CheckArrangePanel();
             CheckCanvasTools(doc);
+            CheckCanvasInput(doc);
             return;
         }
         // The run's parts share only the sample, so separate processes can take them at once (desktop/README.ru.md)
@@ -59,6 +60,7 @@ internal static partial class Program
         CheckAlignKeys();
         CheckArrangePanel();
         CheckCanvasTools(doc);
+        CheckCanvasInput(doc);
         CheckPanelActions(doc);
         CheckControlKinds();
         CheckDialogs(dir);

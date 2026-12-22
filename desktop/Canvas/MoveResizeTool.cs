@@ -73,6 +73,8 @@ public sealed class MoveResizeTool : ICanvasTool
         return true;
     }
 
+    public bool ModifiersChanged(Camera camera, bool shift, bool alt) => Update(camera, LastX, LastY, shift, alt);
+
     public bool ChangesPage => Preview is { } p && p.Target != p.Screen;
 
     // A lost mouse keeps a real move where it is. Only a pointer release settles a pending selection click.

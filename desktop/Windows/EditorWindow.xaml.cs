@@ -600,9 +600,9 @@ public partial class EditorWindow : Window
 
     private void KeyPressed(object sender, KeyEventArgs e)
     {
-        if (drag is { } current && (e.Key == Key.System ? e.SystemKey : e.Key) is Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt)
+        if (Gesture && (e.Key == Key.System ? e.SystemKey : e.Key) is Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt)
         {
-            DragTo(new Point(current.LastX, current.LastY), Keyboard.Modifiers);
+            ChangeModifiers(Keyboard.Modifiers);
             e.Handled = true;
             return;
         }
@@ -636,7 +636,7 @@ public partial class EditorWindow : Window
 
     private void KeyReleased(object sender, KeyEventArgs e)
     {
-        if (drag is { } current) DragTo(new Point(current.LastX, current.LastY), Keyboard.Modifiers);
+        ChangeModifiers(Keyboard.Modifiers);
         if (!SettingsOpen && !WelcomeOpen && ToolKey(e.Key, down: false)) e.Handled = true;
     }
 
@@ -734,12 +734,15 @@ public partial class EditorWindow : Window
     // Hand: the view moves under the mouse and nothing is outlined. WPF has no open hand; SizeAll says "moves".
     private void ShowTool()
     {
-        Surface.Cursor = Hand ? Cursors.SizeAll : (createKind is not null || linkTool) && !session.Trying ? Cursors.Cross : null;
-        if ((Hand || createKind is not null || linkTool) && (hover ?? hoverLink) is not null) { hover = hoverLink = null; Surface.Invalidate(); }
+        Surface.Cursor = Hand ? Cursors.SizeAll : Chosen is not null && !session.Trying ? Cursors.Cross : null;
+        if ((Hand || Chosen is not null) && (hover ?? hoverLink) is not null) { hover = hoverLink = null; Surface.Invalidate(); }
     }
 
+    // The bar's drawing tool, null for Move, as CanvasInput takes it
+    private string? Chosen => createKind ?? (linkTool ? CanvasInput.Link : null);
+
     // What the bar shows (for tests)
-    public string ActiveTool => session.Trying ? "Move" : Hand ? "Hand" : createKind ?? (linkTool ? "Link" : "Move");
+    public string ActiveTool => session.Trying ? "Move" : Hand ? "Hand" : Chosen ?? "Move";
     public bool ToolBarShown => ToolBar.Visibility == Visibility.Visible;
     public string ModeTools => DesignTools.Visibility == Visibility.Visible ? "Design" : LogicTools.Visibility == Visibility.Visible ? "Logic" : "";
 
@@ -768,42 +771,10 @@ public partial class EditorWindow : Window
     // no mouse: the handlers call the same three.
     public void Press(Point at, ModifierKeys modifiers, bool twice = false)
     {
-        if (session.CanEdit && createKind is { } kind)
-        {
-            BeginTool(CreateControlTool.Begin(session, camera, kind, at.X, at.Y));
-            return;
-        }
-        if (linkTool)
-        {
-            BeginTool(DrawLinkTool.Begin(session, camera, at.X, at.Y));
-            return;
-        }
-        // Logic: a link's arrow is taken by its end, wherever it stands
-        if (RetargetLinkTool.Begin(session, camera, at.X, at.Y) is { } end)
-        {
-            hoverLink = null;
-            BeginTool(end);
-            return;
-        }
-        // The selected layer's corners and sides resize it, even where they stand outside the screen
-        if (SceneLayout.GripAt(session, camera, at.X, at.Y) is var grip && grip != Grip.None)
-        {
-            StartDrag(session.Selection!, grip, at);
-            return;
-        }
-        bool shift = modifiers.HasFlag(ModifierKeys.Shift);
-        var action = SelectionTool.Press(session, camera, at.X, at.Y, twice, shift);
-        switch (action)
-        {
-            case SelectionAction.Move or SelectionAction.MoveOrToggle or SelectionAction.MoveOrSelect:
-                StartDrag(session.Selection!, Grip.None, at, action);
-                break;
-            case SelectionAction.Marquee:
-                BeginTool(new MarqueeTool(session, camera, at.X, at.Y, shift));
-                break;
-            case SelectionAction.Pan: StartPan(at); break;
-            case SelectionAction.FocusScreen: FocusScreen(); break;
-        }
+        var press = CanvasInput.Press(session, camera, Chosen, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift));
+        BeginTool(press.Tool);
+        if (press.Pan) StartPan(at);
+        if (press.FocusScreen) FocusScreen();
     }
 
     private void SurfaceMove(object sender, MouseEventArgs e)
@@ -827,14 +798,12 @@ public partial class EditorWindow : Window
             return;
         }
         if (tool is not null) { DragTo(at, Keyboard.Modifiers); return; }
-        if (Hand || createKind is not null || linkTool) return;
-        var end = LinkCurves.EndAt(session, camera, at.X, at.Y);
-        Surface.Cursor = end is not null ? Cursors.Hand : GripCursor(SceneLayout.GripAt(session, camera, at.X, at.Y));
-        var hit = SceneLayout.Hit(session, camera, at.X, at.Y);
-        var over = end is null && hit is { } h ? EditorSession.HitTest(h.Screen, h.X, h.Y) : null;
-        if (over != hover || end != hoverLink)
+        if (Hand || Chosen is not null) return;
+        var under = CanvasInput.Hover(session, camera, at.X, at.Y);
+        Surface.Cursor = under.Link is not null ? Cursors.Hand : GripCursor(under.Grip);
+        if (under.Layer != hover || under.Link != hoverLink)
         {
-            (hover, hoverLink) = (over, end);
+            (hover, hoverLink) = (under.Layer, under.Link);
             Surface.Invalidate();
         }
     }
@@ -872,6 +841,7 @@ public partial class EditorWindow : Window
         if (next is null) return;
         EndTool(commit: false);
         tool = next;
+        if (next.PulledLink is not null) hoverLink = null;  // the arrow has left the place it was found at
         Surface.CaptureMouse();
         Surface.Invalidate();
     }
@@ -903,16 +873,24 @@ public partial class EditorWindow : Window
         if (returnToMove) MoveTool.IsChecked = true;
     }
 
-    public void StartDrag(string key, Grip grip, Point at, SelectionAction action = SelectionAction.None)
+    // A drag of a known layer without looking under the mouse, for the tests
+    public void StartDrag(string key, Grip grip, Point at)
     {
         if (!session.CanEdit) return;
         EndTool(commit: false);
-        BeginTool(new MoveResizeTool(session, key, grip, at.X, at.Y, action));
+        BeginTool(new MoveResizeTool(session, key, grip, at.X, at.Y));
     }
 
-    public void DragTo(Point at, ModifierKeys modifiers)
+    public void DragTo(Point at, ModifierKeys modifiers) =>
+        ShowGesture(tool?.Update(camera, at.X, at.Y, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)));
+
+    // Shift or Alt during a gesture, the mouse standing still. Public for the tests, which have no keyboard.
+    public void ChangeModifiers(ModifierKeys modifiers) =>
+        ShowGesture(tool?.ModifiersChanged(camera, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)));
+
+    private void ShowGesture(bool? changed)
     {
-        if (tool?.Update(camera, at.X, at.Y, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)) != true) return;
+        if (changed != true) return;
         if (drag is { Preview: { } preview } move) UpdateGeometryInspector(move.Key, preview.Rect);
         Surface.Invalidate();
     }

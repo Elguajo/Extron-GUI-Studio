@@ -19,6 +19,9 @@ public interface ICanvasTool : IDisposable
     void Release() => Commit();
     bool CommitOnLostCapture => false;
 
+    // Explicit finish (pointer release or Esc) can return a one-shot tool to Move.
+    bool ReturnToMoveOnFinish => false;
+
     // What the gesture shows over the finished canvas
     void DrawOver(SKCanvas canvas, Camera camera) { }
 }

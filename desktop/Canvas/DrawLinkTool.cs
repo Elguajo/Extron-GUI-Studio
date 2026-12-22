@@ -4,7 +4,7 @@ using SkiaSharp;
 namespace Extron.Studio.Canvas;
 
 // The Link tool in Logic: an arrow from a button to a page or popup. Released elsewhere, or over the
-// button itself, it adds nothing.
+// button itself, it adds nothing. The tool stays selected between arrows, as in FigJam (05-017).
 public sealed class DrawLinkTool : ICanvasTool
 {
     private readonly EditorSession session;

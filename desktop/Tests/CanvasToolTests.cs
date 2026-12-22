@@ -19,6 +19,11 @@ internal static partial class Program
         var session = new EditorSession(audio);
         Check(CreateControlTool.Begin(session, camera, "button", 10, 10) is null && !session.CanUndo, "no control starts outside the screens");
         var at = camera.ToView(second + 300, 200);
+        foreach (string kind in new[] { "button", "label", "shape", "slider" })
+        {
+            using ICanvasTool creation = CreateControlTool.Begin(session, camera, kind, at.X, at.Y)!;
+            Check(creation.ReturnToMoveOnFinish, $"{kind}: the creation gesture requests returning to Move on explicit finish");
+        }
         using (var tool = CreateControlTool.Begin(session, camera, "shape", at.X, at.Y)!)
         {
             Check(session.ActiveScreen == "audio" && tool.Rect == new PixelRect(300, 200, 160, 100), "a click gives the kind's usual size on the screen under it");
@@ -52,6 +57,7 @@ internal static partial class Program
         }
         using (var link = DrawLinkTool.Begin(session, camera, button.X, button.Y)!)
         {
+            Check(!((ICanvasTool)link).ReturnToMoveOnFinish, "Link keeps its tool selected on explicit finish");
             var popup = camera.ToView(2 * second + 50, 50);
             link.Update(camera, popup.X, popup.Y, false, false);
             link.Commit();
@@ -59,6 +65,7 @@ internal static partial class Program
         }
 
         CheckLinkEnds(audio);
+        CheckCreateToolFinish();
 
         // In the window: each gesture is dropped by Esc, a lost mouse and Try, and leaves no undo step
         var window = new EditorWindow { View = new Camera(1, 0, 0) };
@@ -80,6 +87,10 @@ internal static partial class Program
             end();
             window.Release();
             Check(!window.Gesture && !w.CanUndo && w.Document.Serialize() == before, $"{name} drops a control that is being drawn");
+            string expectedTool = name == "Esc" ? "Move" : "shape";
+            string expectedButton = name == "Esc" ? "MoveTool" : "ShapeTool";
+            Check(window.ActiveTool == expectedTool && ((System.Windows.Controls.RadioButton)window.FindName(expectedButton)).IsChecked == true,
+                $"{name} leaves the creation tool selection as expected");
 
             w.SetMode(EditorMode.Logic);
             window.ToolKey(Key.L, down: true);
@@ -108,6 +119,40 @@ internal static partial class Program
         Check(!window.Gesture && w.RectOf("mute") == mute with { X = mute.X + 30, Y = mute.Y + 20 } && w.Undo() && !w.CanUndo, "a lost mouse ends a move where it is, one undo step");
         window.Close();
         CheckEscapeWhileHeld();
+    }
+
+    static void CheckCreateToolFinish()
+    {
+        var window = new EditorWindow { View = new Camera(1, 0, 0) };
+        var session = window.Session;
+        string before = session.Document.Serialize();
+        var at = new Point(880, 580);
+        bool MoveChosen() => window.ActiveTool == "Move" &&
+            ((System.Windows.Controls.RadioButton)window.FindName("MoveTool")).IsChecked == true;
+        foreach (var (key, kind) in new[] { (Key.B, "button"), (Key.T, "label"), (Key.R, "shape"), (Key.S, "slider") })
+        {
+            window.ToolKey(key, down: true);
+            window.Press(new Point(-50, -50), ModifierKeys.None);
+            window.Release();
+            Check(window.ActiveTool == kind && !window.Gesture && !session.CanUndo, $"{kind}: a miss keeps the creation tool");
+
+            window.Press(at, ModifierKeys.None);
+            Check(window.Gesture && window.ActiveTool == kind && session.Document.Serialize() == before,
+                $"{kind}: the tool stays selected during creation");
+            window.Release();
+            Check(!window.Gesture && MoveChosen() && session.Layer(session.Selection)?.Kind == kind && session.Undo() && !session.CanUndo &&
+                session.Document.Serialize() == before, $"{kind}: a click creates once, returns to Move and has one undo step");
+
+            window.ToolKey(key, down: true);
+            window.Press(at, ModifierKeys.None);
+            window.DragTo(at + new Vector(100, 70), ModifierKeys.None);
+            window.Release();
+            Check(!window.Gesture && MoveChosen() && session.RectOf(session.Selection!) == new PixelRect(880, 580, 100, 70) &&
+                session.Undo() && !session.CanUndo && session.Document.Serialize() == before, $"{kind}: drawing returns to Move and has one undo step");
+        }
+        window.ToolKey(Key.R, down: true);
+        Check(window.ToolKey(Key.Escape, down: true) && MoveChosen() && !session.CanUndo, "Esc without a gesture also leaves the creation tool");
+        window.Close();
     }
 
     // 05-017: links as FigJam's connectors. The Link tool stays on; an arrow's end is pulled to another screen

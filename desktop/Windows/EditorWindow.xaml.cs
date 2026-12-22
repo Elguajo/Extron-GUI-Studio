@@ -899,13 +899,12 @@ public partial class EditorWindow : Window
         }
     }
 
-    // A control is drawn once, then the Move tool is back, as in Figma. Link stays until V or Esc, as FigJam's
-    // connector: links are drawn several in a row (05-017).
+    // A tool can request returning to Move when the user completes or cancels its gesture.
     private void FinishTool(bool commit)
     {
-        bool once = tool is CreateControlTool;
+        bool returnToMove = tool?.ReturnToMoveOnFinish == true;
         EndTool(commit, released: commit);
-        if (once) MoveTool.IsChecked = true;
+        if (returnToMove) MoveTool.IsChecked = true;
     }
 
     public void StartDrag(string key, Grip grip, Point at, SelectionAction action = SelectionAction.None)

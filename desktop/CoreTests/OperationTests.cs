@@ -151,5 +151,11 @@ internal static partial class Program
             [{"op":"moveLayersToScreen","layers":{{pair}},"screen":"audio"},{"op":"setRect","layer":"open-audio","x":300,"y":310,"width":172,"height":66},
              {"op":"setRect","layer":"{{label}}","x":1,"y":2,"width":70,"height":20}]
             """, $$"""[{"op":"moveLayersToScreen","layers":{{pair}},"screen":"hall"}]""");
+        Same("group align", EditorMode.Design, s => Group(s).AlignSelection(LayerAlign.Bottom),
+            $$"""[{"op":"alignLayers","layers":{{pair}},"align":"bottom"}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"alignLayers","layers":{{keys}},"align":"bottom"}]"""),
+                $$"""[{"op":"alignLayers","layers":{{pair}},"align":"middle"}]""", $$"""[{"op":"alignLayers","layers":{{pair}},"align":3}]"""]);
+        Same("one layer to the screen", EditorMode.Design, s => { s.Select("open-audio"); s.AlignSelection(LayerAlign.HorizontalCenter); },
+            """[{"op":"alignLayers","layers":["open-audio"],"align":"horizontalCenter"}]""");
     }
 }

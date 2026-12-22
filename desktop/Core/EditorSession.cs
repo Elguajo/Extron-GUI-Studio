@@ -269,6 +269,18 @@ public sealed class EditorSession
         return (up ? owner.Layers.TakeLast(Selected.Count) : owner.Layers.Take(Selected.Count)).Any(layer => !IsSelected(layer.Key));
     }
 
+    // Alignment by selection (05-010): one command, one undo step; a selection already in line adds none.
+    public void AlignSelection(LayerAlign align)
+    {
+        RequireEdit();
+        if (!CanAlign) return;
+        var aligned = Document.AlignLayers(Selected, align);
+        if (!ReferenceEquals(aligned, Document)) Commit(history.Apply(_ => aligned));
+    }
+
+    // With one layer the screen is the frame (Figma), so any selection in Design can be aligned
+    public bool CanAlign => CanEdit && Selected.Count > 0;
+
     public void SetStartPage()
     {
         RequireEdit();

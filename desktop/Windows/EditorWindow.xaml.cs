@@ -619,7 +619,7 @@ public partial class EditorWindow : Window
         if (FileKey(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
         if (WelcomeOpen) return;
         if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return;
-        if (EditKey(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
+        if (EditKey(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
         if (Keyboard.Modifiers != ModifierKeys.None) return;
         if (ToolKey(e.Key, down: true, e.IsRepeat)) { e.Handled = true; return; }
         switch (e.Key)
@@ -640,8 +640,9 @@ public partial class EditorWindow : Window
         if (!SettingsOpen && !WelcomeOpen && ToolKey(e.Key, down: false)) e.Handled = true;
     }
 
-    // Undo and redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), the arrows (1 px, Shift 10 px, as PopkaStudio main.js) and Esc
-    // during a drag. Not in a text field; nothing while a gesture is under way but Esc. Public for the tests.
+    // Undo and redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), the arrows (1 px, Shift 10 px, as PopkaStudio main.js), Figma's
+    // alignment keys (Alt+A, H, D, W, V, S) and Esc during a drag. Not in a text field; nothing while a gesture is
+    // under way but Esc. Public for the tests.
     public bool EditKey(Key key, ModifierKeys modifiers)
     {
         if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return false;
@@ -654,6 +655,7 @@ public partial class EditorWindow : Window
         {
             if (ctrl && key == Key.D) { session.DuplicateSelection(); return true; }
             if (modifiers == ModifierKeys.None && key == Key.Delete) { session.DeleteSelection(); return true; }
+            if (modifiers == ModifierKeys.Alt && AlignKey(key) is { } align) { Align(align); return true; }
         }
         if (modifiers is not (ModifierKeys.None or ModifierKeys.Shift) || !session.CanEdit || session.Selection is null) return false;
         int step = modifiers == ModifierKeys.Shift ? 10 : 1;
@@ -665,6 +667,14 @@ public partial class EditorWindow : Window
         CommitGeometry(() => session.Nudge(dx, dy));
         return true;
     }
+
+    private static LayerAlign? AlignKey(Key key) => key switch
+    {
+        Key.A => LayerAlign.Left, Key.H => LayerAlign.HorizontalCenter, Key.D => LayerAlign.Right,
+        Key.W => LayerAlign.Top, Key.V => LayerAlign.VerticalCenter, Key.S => LayerAlign.Bottom, _ => null
+    };
+
+    private void Align(LayerAlign align) => CommitGeometry(() => session.AlignSelection(align));
 
     private void CommitGeometry(Action change)
     {

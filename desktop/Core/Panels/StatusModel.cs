@@ -1,4 +1,3 @@
-using System.Text.Json.Nodes;
 using Extron.Studio.Core.Agent;
 
 namespace Extron.Studio.Core.Panels;
@@ -16,8 +15,9 @@ public sealed record StatusState(string ScreenName, int Selected, IReadOnlyList<
     public int Warnings => Problems.Count - Errors;
 }
 
-// The line at the bottom of the window. The problems are the agent's own check (StudioCommands.Check), so the window
-// and the agent never disagree; its note on a Studio/1 document is no problem and is left out.
+// The line at the bottom of the window. The problems follow the agent's check (StudioCommands.Check): the same broken links
+// and the same rule for the panel's edge, so the window and the agent agree (StatusTests compares them).
+// The agent also checks an Offline Page that is switched off; the window has no such screen to lead to.
 public sealed class StatusModel(EditorSession session)
 {
     private StudioDocument? checkedDocument;
@@ -32,26 +32,24 @@ public sealed class StatusModel(EditorSession session)
         if (problem.Layer is { } layer && session.Layer(layer) is not null) session.Select(layer);
     }
 
-    // The check copies the document, so it runs once for each document, not on every selection or mouse move.
+    // Asked of the session's own layers once for each document: the agent's check copies the document and reads its JSON,
+    // which took an arrow key at 500 layers from 11-14 ms to 20 and more (Bench).
     private IReadOnlyList<Problem> Problems()
     {
         if (ReferenceEquals(checkedDocument, session.Document)) return problems;
         checkedDocument = session.Document;
-        return problems = [.. StudioCommands.Check(session.Document).Select(issue => Line(issue!.AsObject())).OfType<Problem>()
-            .OrderByDescending(problem => problem.Error)];
-    }
-
-    private Problem? Line(JsonObject issue)
-    {
-        string severity = issue["severity"]!.GetValue<string>();
-        if (severity == "info") return null;
-        string field = issue["field"]!.GetValue<string>();
-        string? link = issue["link"]?.GetValue<string>();
-        var kind = link is null ? ProblemKind.OutsidePanel : ProblemKind.BrokenLink;
-        string? key = link is null ? issue["layer"]!.GetValue<string>()
-            : session.Document.Behavior!.Links.FirstOrDefault(item => item.Key == link)?.Source;
-        var owner = key is null ? null : session.OwnerOf(key);
-        return new(severity == "error", kind, field, owner?.Key, owner?.Name,
-            owner is null ? null : key, owner is null ? null : session.Layer(key)!.Name, link);
+        var found = new List<Problem>();
+        foreach (var issue in session.Document.Behavior?.Issues ?? [])
+        {
+            string? source = session.Document.Behavior!.Links.FirstOrDefault(link => link.Key == issue.LinkKey)?.Source;
+            var owner = source is null ? null : session.OwnerOf(source);
+            found.Add(new(true, ProblemKind.BrokenLink, issue.Field, owner?.Key, owner?.Name,
+                owner is null ? null : source, owner is null ? null : session.Layer(source)!.Name, issue.LinkKey));
+        }
+        foreach (var screen in session.Screens)
+            foreach (var layer in screen.Layers)
+                if (StudioCommands.Outside(layer.Rect, session.Size))
+                    found.Add(new(false, ProblemKind.OutsidePanel, "rect", screen.Key, screen.Name, layer.Key, layer.Name));
+        return problems = found;
     }
 }

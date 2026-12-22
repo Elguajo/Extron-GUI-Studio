@@ -6,7 +6,7 @@
 
 Nothing here is in a release yet.
 
-- **Status bar.** The model behind it counts selected layers and problems, and has [tests](desktop/CoreTests/StatusTests.cs). The bar is not in the window yet. [Plan](docs/history/05-016-status-bar.md)
+- **Status bar.** A line under the canvas shows the panel, errors and warnings, and whether the project is saved. On the right are the screen with the number of selected layers, the pointer position, the dot grid and the zoom. Click the problems to see the list, then click a line to go to its layer. Click the save state to save. [Details and tests](docs/history/05-016-status-bar.md)
 - **Movable panels.** The behavior is being tried in a mockup based on Adobe's panels. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
 
 ## 0.3.2 · Scaling on every monitor · 2026-12-22

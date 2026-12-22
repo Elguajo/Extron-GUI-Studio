@@ -375,7 +375,9 @@
     <Setter.Value>
      <ControlTemplate TargetType="ContextMenu">
       <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
-       <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+       <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/>
+       </ScrollViewer>
       </Border>
      </ControlTemplate>
     </Setter.Value>
@@ -616,6 +618,42 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <!-- The status bar (05-016): 12 px text, a button as high as the bar -->
+  <SolidColorBrush x:Key="Problem" Color="#FF929C"/>
+  <SolidColorBrush x:Key="Caution" Color="#F2C46D"/>
+  <GeometryGroup x:Key="IconError"><EllipseGeometry Center="8,8" RadiusX="5.8" RadiusY="5.8"/><PathGeometry Figures="M6,6 L10,10 M10,6 L6,10"/></GeometryGroup>
+  <GeometryGroup x:Key="IconWarning"><PathGeometry Figures="M8,2.5 L14,13 H2 Z M8,6.5 V9 M8,11 V11.01"/></GeometryGroup>
+  <GeometryGroup x:Key="IconDots"><PathGeometry Figures="M3,3 V3.01 M8,3 V3.01 M13,3 V3.01 M3,8 V8.01 M8,8 V8.01 M13,8 V8.01 M3,13 V13.01 M8,13 V13.01 M13,13 V13.01"/></GeometryGroup>
+  <Style x:Key="StatusText" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="12"/>
+   <Setter Property="Foreground" Value="{StaticResource Dim}"/>
+   <Setter Property="Margin" Value="8,0"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+   <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+  </Style>
+  <Style x:Key="StatusButton" TargetType="Button" BasedOn="{StaticResource Flat}">
+   <Setter Property="FontSize" Value="12"/>
+   <Setter Property="Padding" Value="8,0"/>
+   <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+  </Style>
+  <Style x:Key="StatusToggle" TargetType="ToggleButton">
+   <Setter Property="Foreground" Value="{StaticResource Faint}"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ToggleButton">
+      <Border x:Name="B" Background="Transparent" CornerRadius="6" Padding="6,0">
+       <ContentPresenter VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource Panel2}"/></Trigger>
+       <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="#ECECEE"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <!-- A row of the screens and layers lists (studio.css .layer, .layer.sel) -->
   <Style x:Key="Row" TargetType="ListBoxItem">
    <Setter Property="Foreground" Value="#C9CAD0"/>
@@ -659,6 +697,8 @@
  </Window.Resources>
 
  <Grid>
+  <Grid x:Name="EditorArea">
+  <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Grid x:Name="Workspace">
   <local:SkiaSurface x:Name="Surface"
                   MouseDown="SurfaceDown" MouseMove="SurfaceMove" MouseUp="SurfaceUp" MouseWheel="SurfaceWheel"
@@ -678,16 +718,6 @@
     <Button x:Name="TryButton" Style="{StaticResource Flat}" Click="TryClick" ToolTip="{local:T TryTip}">▶ Try</Button>
    </StackPanel>
   </local:Card>
-
-  <!-- Bottom right: the zoom, under the right card (as Miro's and tldraw's corner zoom) -->
-  <local:Card x:Name="ZoomBar" Style="{StaticResource Card}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,12,12" Padding="3" Height="40">
-   <StackPanel Orientation="Horizontal" AutomationProperties.Name="{local:T ZoomBarName}">
-    <Button Style="{StaticResource Flat}" Click="ZoomOut" ToolTip="{local:T ZoomOut}" Padding="9,4">−</Button>
-    <Button x:Name="ZoomValue" Style="{StaticResource Flat}" Click="FitClick" ToolTip="{local:T Fit}" MinWidth="54">100%</Button>
-    <Button Style="{StaticResource Flat}" Click="ZoomIn" ToolTip="{local:T ZoomIn}" Padding="9,4">+</Button>
-   </StackPanel>
-  </local:Card>
-
 
   <!-- Left (index.html aside.left): head with the project, ADD and the panel's tiles, Screens, the line, Layers -->
   <local:Card x:Name="LeftPanel" Style="{StaticResource Card}" HorizontalAlignment="Left" Width="256" Margin="12,12,0,12">
@@ -802,7 +832,7 @@
   <!-- Right: PopkaStudio's right card (index.html aside.right, studio.css .right, panels.js renderProps). Its head is
        the target and the way out: the panel (PopkaStudio: the board) and Export (there: Load).
        Under it the selection's properties; with nothing selected the card is its head alone (.right.bare). -->
-  <local:Card x:Name="RightPanel" Style="{StaticResource Card}" HorizontalAlignment="Right" VerticalAlignment="Top" Width="276" Margin="0,12,12,58">
+  <local:Card x:Name="RightPanel" Style="{StaticResource Card}" HorizontalAlignment="Right" VerticalAlignment="Top" Width="276" Margin="0,12,12,12">
    <DockPanel>
     <Grid x:Name="RightHead" DockPanel.Dock="Top" Height="33" Margin="2,0">
      <Grid.ColumnDefinitions>
@@ -1005,10 +1035,44 @@
    </StackPanel>
   </local:Card>
 
-  <!-- Above the tools: what is open, Try's hint and short messages, where Figma shows its toasts -->
-  <local:Card x:Name="StatusCard" Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,64" Padding="12,6">
-   <TextBlock x:Name="Status" Foreground="{StaticResource Dim}"/>
-  </local:Card>
+  </Grid>
+
+  <!-- The status bar (05-016), as VS Code's: the project on the left, the view on the right. PopkaStudio has only a
+       passing message there; the check, the saving and the pointer's place need a place that stays.
+       It lies under the canvas, not over it, and goes with the workspace when the start screen opens. -->
+  <Border x:Name="StatusLine" Grid.Row="1" Height="28" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0"
+          Visibility="{Binding Visibility, ElementName=Workspace}" AutomationProperties.Name="{local:T StatusName}">
+   <Grid Margin="6,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <StackPanel Orientation="Horizontal">
+     <TextBlock x:Name="StatusPanel" Style="{StaticResource StatusText}"/>
+     <Button x:Name="StatusProblems" Style="{StaticResource StatusButton}" Click="ProblemsClick">
+      <StackPanel Orientation="Horizontal">
+       <Path x:Name="ErrorIcon" Style="{StaticResource Icon}" Data="{StaticResource IconError}"/>
+       <TextBlock x:Name="ErrorCount" Margin="4,0,8,0" VerticalAlignment="Center"/>
+       <Path x:Name="WarningIcon" Style="{StaticResource Icon}" Data="{StaticResource IconWarning}"/>
+       <TextBlock x:Name="WarningCount" Margin="4,0,0,0" VerticalAlignment="Center"/>
+      </StackPanel>
+     </Button>
+     <Button x:Name="StatusSave" Style="{StaticResource StatusButton}" Click="StatusSaveClick"/>
+    </StackPanel>
+    <!-- Try's hint and short messages -->
+    <TextBlock x:Name="Status" Grid.Column="1" Style="{StaticResource StatusText}" Foreground="#ECECEE"/>
+    <StackPanel Grid.Column="2" Orientation="Horizontal">
+     <TextBlock x:Name="StatusScreen" Style="{StaticResource StatusText}" MaxWidth="260"/>
+     <TextBlock x:Name="StatusPointer" Style="{StaticResource StatusText}" Width="112" ToolTip="{local:T PointerTip}"/>
+     <ToggleButton x:Name="StatusGrid" Style="{StaticResource StatusToggle}" Click="StatusGridClick"
+                   ToolTip="{local:T DottedGrid}" AutomationProperties.Name="{local:T DottedGrid}">
+      <Path Style="{StaticResource Icon}" Data="{StaticResource IconDots}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
+     </ToggleButton>
+     <StackPanel x:Name="ZoomBar" Orientation="Horizontal" AutomationProperties.Name="{local:T ZoomBarName}">
+      <Button Style="{StaticResource StatusButton}" Click="ZoomOut" ToolTip="{local:T ZoomOut}" AutomationProperties.Name="{local:T ZoomOut}">−</Button>
+      <Button x:Name="ZoomValue" Style="{StaticResource StatusButton}" Click="FitClick" ToolTip="{local:T Fit}" Width="52" Padding="0">100%</Button>
+      <Button Style="{StaticResource StatusButton}" Click="ZoomIn" ToolTip="{local:T ZoomIn}" AutomationProperties.Name="{local:T ZoomIn}">+</Button>
+     </StackPanel>
+    </StackPanel>
+   </Grid>
+  </Border>
   </Grid>
 
   <ScrollViewer x:Name="WelcomeLayer" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Background="#131416">

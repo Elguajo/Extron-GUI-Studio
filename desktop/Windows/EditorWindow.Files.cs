@@ -164,6 +164,7 @@ public partial class EditorWindow
         layerList = new(session);
         inspector = new(session);
         screenList = new(session, screenList?.PopupsOpen ?? true);
+        status = new(session);
         session.Changed += SessionChanged;
     }
 
@@ -193,6 +194,7 @@ public partial class EditorWindow
     private void UpdateCaption()
     {
         if (!WelcomeOpen) Title = $"{(Modified ? "* " : "")}{Path.GetFileName(path)} — Extron GUI Studio";
+        ShowSaved();
     }
 
     private void TrackDocument()

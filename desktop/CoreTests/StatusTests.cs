@@ -51,6 +51,16 @@ internal static partial class Program
         var error = otherLine.Read();
         Check(error.Errors == 1 && error.Problems[0] is { Error: true, Kind: ProblemKind.BrokenLink, Field: "target" } bad &&
             bad.Link == (string)broken["key"]! && bad.Layer == source, "status: a link with no target is an error on its button");
+        // Past each edge on two screens, with the broken link: the same list the agent gets, in the same order
+        var edge = other.Size;
+        var last = other.Screens[^1].Layers[0];
+        other.SetRect(last.Key, last.Rect with { X = edge.Width - last.Width + 1 });
+        other.SetRect(layer.Key, layer.Rect with { Y = edge.Height - layer.Height + 1 });
+        var flush = other.Screens[1].Layers[0];
+        other.SetRect(flush.Key, flush.Rect with { X = edge.Width - flush.Width, Y = 0 });
+        var told = StudioCommands.Check(other.Document).Select(i => (string?)i!["link"] ?? (string?)i["layer"]).ToList();
+        Check(told.Count == 3 && otherLine.Read().Problems.Select(problem => problem.Link ?? problem.Layer).SequenceEqual(told),
+            "status: the window and the agent list the same problems, a layer at the very edge is none");
         otherLine.Show(error.Problems[0]);
         Check(other.Selection == source, "status: a click on the broken link selects its button");
 

@@ -10,7 +10,7 @@ namespace Extron.Studio.Windows;
 public partial class EditorWindow
 {
     // Keep the original cards and controls alive. Only their chrome and position change.
-    // The side panels stay at their edges and only fold, the bar with the modes only moves. The tools and the zoom
+    // The side panels stay at their edges and only fold, the bar with the modes only moves. The tools
     // are fixed and need nothing from here.
     private sealed record FloatingBar(Card Card, UIElement Body, Thumb? Grip, DockPanel Header,
         string Label, double Width, FoldButton? Fold);

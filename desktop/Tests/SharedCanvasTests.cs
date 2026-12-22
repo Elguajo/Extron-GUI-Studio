@@ -114,7 +114,7 @@ internal static partial class Program
         Check(((System.Windows.Controls.DockPanel)modes.Children[0]).Children is [System.Windows.Controls.Primitives.Thumb] &&
             modes.Children[1].Visibility == Visibility.Visible,
             "Bar has no fold button and opens expanded from settings that folded it");
-        CheckFixedBars(window, fixedBars);
+        CheckFixedBars(window, fixedBars[..3]);  // the zoom is in the status bar since 05-016
         window.ResetBars();
         Check(chevron.Visibility == Visibility.Visible && symbols.Children[0].Visibility == Visibility.Collapsed &&
             Angle() == collapseAngle, "expanded panel keeps its collapse arrow");
@@ -123,7 +123,7 @@ internal static partial class Program
         window.Close();
     }
 
-    // The side panels, the tools and the zoom have no grip and stay at their edges whatever the settings hold
+    // The side panels and the tools have no grip and stay at their edges whatever the settings hold
     private static void CheckFixedBars(EditorWindow window, string[] names)
     {
         foreach (string name in names)

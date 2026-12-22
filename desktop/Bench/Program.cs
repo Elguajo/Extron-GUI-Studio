@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
 using System.Windows;
 using System.Windows.Input;
 using Extron.Studio.Canvas;
@@ -60,11 +59,10 @@ internal static partial class Program
         window.Measure(area);
         window.Arrange(new Rect(area));
         using var surface = SKSurface.Create(new SKImageInfo(1440, 900));
-        var paint = typeof(EditorWindow).GetMethod("Paint", BindingFlags.NonPublic | BindingFlags.Instance)!.CreateDelegate<Action<SKCanvas>>(window);
         void Show()
         {
             window.UpdateLayout();
-            paint(surface.Canvas);
+            window.Paint(surface.Canvas);
             surface.Canvas.Flush();
         }
 

@@ -97,7 +97,7 @@ public partial class EditorWindow : Window
             session.Changed -= SessionChanged;
             draftTimer.Stop();
             project?.Dispose();
-            copiedTimer?.Stop();
+            messageTimer.Stop();
             EndTool(commit: false);
         };
     }
@@ -152,6 +152,7 @@ public partial class EditorWindow : Window
             if (session.Selected.Count > 1 && InspectorSections is [_, _, { Rows: [FieldPair gaps] }])
                 gaps.UpdateValues(Inspector.GapText(session.SelectionGap(LayerAxis.Horizontal)), Inspector.GapText(session.SelectionGap(LayerAxis.Vertical)));
             if (session.Selected.Count == 1) ShowCode(Inspector.Code(moved), Inspector.Json(moved.Data));
+            UpdateStatus();
             Surface.Invalidate();
             return;
         }
@@ -186,14 +187,13 @@ public partial class EditorWindow : Window
         PanelButton.IsEnabled = PanelTile.IsEnabled = session.CanEdit;
         bool logic = session.Mode == EditorMode.Logic;
         UpdateStatus();
-        ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
-        // The bottom bar: hidden in Try (Status takes its place); its tools follow the mode, as Figma's in Dev Mode
+        ShowZoom();
+        // The bottom bar: hidden in Try; its tools follow the mode, as Figma's in Dev Mode
         ToolBar.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
         DesignTools.Visibility = logic ? Visibility.Collapsed : Visibility.Visible;
         LogicTools.Visibility = logic ? Visibility.Visible : Visibility.Collapsed;
         if (!choice.Fits(session.Mode)) ChooseTool(ToolChoice.Move);
         ShowArrange();
-        StatusCard.Margin = new Thickness(0, 0, 0, session.Trying ? 12 : 64);
         ShowTool();
         updating = false;
         if (drag is { Preview: { } current } held) UpdateGeometryInspector(held.Key, current.Rect);
@@ -250,13 +250,6 @@ public partial class EditorWindow : Window
         CodeBody.Visibility = Show(inspector.ShowsCode);
 
         static Visibility Show(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    private void UpdateStatus()
-    {
-        Status.Text = session.Trying
-            ? Loc.Format("TryStatus", session.Screen(session.TryPage!).Name + (session.TryPopup is { } p ? $" + {session.Screen(p).Name}" : ""))
-            : $"{Path.GetFileName(path)} · {session.Size.Width} × {session.Size.Height}";
     }
 
     // The model gives the same list while only highlights change; its WPF item containers then stay.
@@ -384,26 +377,11 @@ public partial class EditorWindow : Window
 
     private void CopyCodeClick(object sender, RoutedEventArgs e) => Copy(InspectorCode);
 
-    // The bottom card says what was copied for a moment, as Figma's "Copied to clipboard"
-    private System.Windows.Threading.DispatcherTimer? copiedTimer;
-
     private void Copy(string text)
     {
         try { Clipboard.SetText(text); }
-        catch (System.Runtime.InteropServices.ExternalException) { Status.Text = Loc.T("CopyFailed"); return; }
-        string first = text.Split('\n')[0];
-        Status.Text = Loc.Format("Copied", text.Contains('\n') ? Loc.T("CodeHead") : first);
-        copiedTimer ??= new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1.6) };
-        copiedTimer.Tick -= CopiedOver;
-        copiedTimer.Tick += CopiedOver;
-        copiedTimer.Stop();
-        copiedTimer.Start();
-    }
-
-    private void CopiedOver(object? sender, EventArgs e)
-    {
-        copiedTimer!.Stop();
-        Refresh();
+        catch (System.Runtime.InteropServices.ExternalException) { Say(Loc.T("CopyFailed")); return; }
+        Say(Loc.Format("Copied", text.Contains('\n') ? Loc.T("CodeHead") : text));
     }
 
     // Public for the tests, which paint into a bitmap
@@ -431,8 +409,8 @@ public partial class EditorWindow : Window
     {
         if (show == SettingsOpen) return;
         SettingsLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        Workspace.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
-        Workspace.IsHitTestVisible = !show;
+        EditorArea.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
+        EditorArea.IsHitTestVisible = !show;
         if (!show) { (WelcomeOpen ? WelcomeSettings : SettingsButton).Focus(); return; }
         var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
         var grow = new System.Windows.Media.Animation.DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(250)) { EasingFunction = ease };
@@ -475,20 +453,21 @@ public partial class EditorWindow : Window
         settings.HoverOutline = HoverSwitch.IsChecked == true;
         settings.ReopenLast = ReopenSwitch.IsChecked == true;
         settings.Save();
+        UpdateStatus();
         Surface.Invalidate();
     }
 
     // The floating panels cover the field: the fit keeps the screen clear of them.
     private Insets Covered() => session.Trying
-        ? new Insets(0, 62, 0, 52)
-        : new Insets((Folded(LeftPanel) ? 60 : 280) + ArrangeInset, 62, Folded(RightPanel) ? 60 : 300, 104);
+        ? new Insets(0, 62, 0, 12)
+        : new Insets((Folded(LeftPanel) ? 60 : 280) + ArrangeInset, 62, Folded(RightPanel) ? 60 : 300, 64);
 
     private void Fit()
     {
         if (Surface.ActualWidth <= 0) return;
         camera = SceneLayout.Fit(session, Surface.ActualWidth, Surface.ActualHeight, Covered());
         fitted = true;
-        ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
+        ShowZoom();
         Surface.Invalidate();
     }
 
@@ -498,7 +477,7 @@ public partial class EditorWindow : Window
         double k = scale / camera.Scale;
         camera = new Camera(scale, at.X - (at.X - camera.X) * k, at.Y - (at.Y - camera.Y) * k);
         fitted = false;
-        ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
+        ShowZoom();
         Surface.Invalidate();
     }
 
@@ -523,7 +502,7 @@ public partial class EditorWindow : Window
             Math.Max(1, Surface.ActualHeight - inset.Top - inset.Bottom - 96) / session.Size.Height);
         camera = new Camera(scale, cx - (page.X + session.Size.Width / 2.0) * scale,
             cy - (page.Y + session.Size.Height / 2.0) * scale);
-        ZoomValue.Content = $"{Math.Round(scale * 100)}%";
+        ShowZoom();
         fitted = false;
         Surface.Invalidate();
     }
@@ -537,7 +516,7 @@ public partial class EditorWindow : Window
             {
                 (camera, fitted) = previous;
                 beforeTry = null;
-                ZoomValue.Content = $"{Math.Round(camera.Scale * 100)}%";
+                ShowZoom();
                 Surface.Invalidate();
             }
             else Fit();
@@ -714,6 +693,13 @@ public partial class EditorWindow : Window
     private void SurfaceMove(object sender, MouseEventArgs e)
     {
         var at = e.GetPosition(Surface);
+        MoveTo(at);
+        pointer = at;  // after the view has followed the mouse
+        ShowPointer();
+    }
+
+    private void MoveTo(Point at)
+    {
         if (panFrom is { } from)
         {
             camera = camera with { X = camera.X + at.X - from.X, Y = camera.Y + at.Y - from.Y };
@@ -760,6 +746,8 @@ public partial class EditorWindow : Window
 
     private void SurfaceLeave(object sender, MouseEventArgs e)
     {
+        pointer = null;
+        ShowPointer();
         if ((hover ?? hoverLink) is null) return;
         hover = hoverLink = null;
         Surface.Invalidate();

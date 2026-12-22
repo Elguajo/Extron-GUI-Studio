@@ -89,7 +89,7 @@ public partial class EditorWindow : Window
         Surface.SizeChanged += (_, _) => { if (fitted) Fit(); };
         PreviewKeyDown += KeyPressed;
         PreviewKeyUp += KeyReleased;
-        Deactivated += (_, _) => { if (choice.HandHeld) { choice.HoldHand(false); ShowTool(); } };
+        Deactivated += (_, _) => LetHandGo();
         // Another window took the mouse mid-drag: the drag ends where it is, as one step; other gestures are dropped
         Surface.LostMouseCapture += (_, _) => { EndTool(commit: tool?.CommitOnLostCapture == true); panFrom = null; Surface.Invalidate(); };
         Closed += (_, _) =>
@@ -633,7 +633,7 @@ public partial class EditorWindow : Window
     private void KeyReleased(object sender, KeyEventArgs e)
     {
         ChangeModifiers(Keyboard.Modifiers);
-        if (!SettingsOpen && !WelcomeOpen && ToolKey(e.Key, down: false)) e.Handled = true;
+        if ((choice.HandHeld || (!SettingsOpen && !WelcomeOpen)) && ToolKey(e.Key, down: false)) e.Handled = true;
     }
 
     // Undo and redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), the arrows (1 px, Shift 10 px, as PopkaStudio main.js), Figma's
@@ -699,6 +699,8 @@ public partial class EditorWindow : Window
     // Not in a text field and not in Try (Try's mouse is a finger). Public for the tests, which have no keyboard.
     public bool ToolKey(Key key, bool down, bool repeat = false)
     {
+        // Wherever Space comes up, Try and Settings too, the hand it held goes with it (05-029)
+        if (key == Key.Space && !down && LetHandGo()) return true;
         if (session.Trying || Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return false;
         switch (key)
         {
@@ -716,6 +718,14 @@ public partial class EditorWindow : Window
                 control.Tool.IsChecked = true;
                 return true;
         }
+    }
+
+    private bool LetHandGo()
+    {
+        if (!choice.HandHeld) return false;
+        choice.HoldHand(false);
+        ShowTool();
+        return true;
     }
 
     private void ToolChecked(object sender, RoutedEventArgs e)

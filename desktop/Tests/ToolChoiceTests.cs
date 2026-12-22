@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using Extron.Studio.Canvas;
 using Extron.Studio.Core;
 using Extron.Studio.Windows;
@@ -56,6 +57,36 @@ internal static partial class Program
         w.SetMode(EditorMode.Design);
         Check(moveInLogic && window.ActiveTool == "Hand" && ((RadioButton)window.FindName("HandTool")).IsChecked == true && w.Document.Serialize() == before,
             "another mode puts a drawing tool away and keeps Hand, the bar shows the same");
+
+        // 05-029: Space let go where the tool keys are off (Try, Settings) left the hand over the chosen tool
+        using var source = new HwndSource(0, 0, 0, 0, 0, "keys", IntPtr.Zero);
+        bool SpaceUp()
+        {
+            var up = new KeyEventArgs(Keyboard.PrimaryDevice, source, 0, Key.Space) { RoutedEvent = Keyboard.PreviewKeyUpEvent };
+            window.RaiseEvent(up);
+            return up.Handled;
+        }
+        window.ToolKey(Key.V, down: true);
+        window.ToolKey(Key.Space, down: true);
+        w.StartTry();
+        w.StopTry();
+        Check(window.ActiveTool == "Hand", "Space held through Try: the hand is still there after it");
+        w.StartTry();
+        SpaceUp();
+        w.StopTry();
+        Check(window.ActiveTool == "Move" && surface.Cursor is null, "Space let go in Try: no hand after it");
+        window.ToolKey(Key.Space, down: true);
+        window.ShowSettings(true);
+        SpaceUp();
+        window.ShowSettings(false);
+        Check(window.ActiveTool == "Move" && surface.Cursor is null, "Space let go in Settings: no hand after them");
+        w.StartTry();
+        bool inTry = SpaceUp();
+        w.StopTry();
+        window.ShowSettings(true);
+        bool inSettings = SpaceUp();
+        window.ShowSettings(false);
+        Check(!inTry && !inSettings, "without the hand Space goes to the focused button there");
         window.Close();
     }
 }

@@ -96,13 +96,12 @@ internal static partial class Program
         var group = (System.Windows.Controls.DockPanel)panel.Child;
         var header = (System.Windows.Controls.DockPanel)group.Children[0];
         var toggle = (System.Windows.Controls.Button)header.Children[0];
-        var symbols = (System.Windows.Controls.StackPanel)toggle.Content;
-        var chevron = (System.Windows.Shapes.Path)symbols.Children[1];
-        double Angle() => ((System.Windows.Media.RotateTransform)chevron.RenderTransform).Angle;
-        double collapseAngle = Angle();
+        var icon = (System.Windows.Shapes.Path)toggle.Content;
+        bool Says(string key) => ((string)toggle.ToolTip).StartsWith(Loc.T(key), StringComparison.Ordinal) &&
+            System.Windows.Automation.AutomationProperties.GetName(toggle) == (string)toggle.ToolTip;
+        bool offered = Says("FoldBar");
         toggle.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
-        Check(chevron.Visibility == Visibility.Visible && symbols.Children[0].Visibility == Visibility.Visible &&
-            Angle() - collapseAngle == 180, "folded panel shows its icon and a reversed expand arrow");
+        Check(offered && icon.Visibility == Visibility.Visible && Says("ExpandBar"), "folded panel keeps its icon, the button offers to expand it");
         window.MoveBar(300, 450);
         AppSettings.Current.Save();
         var stored = AppSettings.Load(AppSettings.DefaultPath);
@@ -121,8 +120,7 @@ internal static partial class Program
         }
         CheckFixedBars(window, fixedBars[2..3]);  // the zoom is in the status bar since 05-016
         window.ResetBars();
-        Check(chevron.Visibility == Visibility.Visible && symbols.Children[0].Visibility == Visibility.Collapsed &&
-            Angle() == collapseAngle, "expanded panel keeps its collapse arrow");
+        Check(icon.Visibility == Visibility.Visible && Says("FoldBar"), "expanded panel offers to collapse it");
         Check(group.Children[1].Visibility == Visibility.Visible && AppSettings.Load(AppSettings.DefaultPath).Panels.Count == 0 &&
             session.Document.Serialize() == before, "reset restores expanded panels without touching the project");
         window.Close();

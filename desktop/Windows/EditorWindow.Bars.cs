@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 
@@ -13,14 +14,13 @@ public partial class EditorWindow
     // The side panels fold, dock and float (EditorWindow.Sides.cs), the bar with the modes only moves. The tools
     // are fixed and need nothing from here.
     private sealed record FloatingBar(Card Card, UIElement Body, Thumb? Grip, DockPanel Header,
-        string Label, double Width, FoldButton? Fold);
-    private sealed record FoldButton(Button Toggle, TextBlock Symbol, System.Windows.Shapes.Path Chevron);
+        string Label, double Width, Button? Fold);
     private readonly List<FloatingBar> bars = [];
 
     private void SetupBars()
     {
-        AddBar(LeftPanel, "LayersBar", "\uE8FD");
-        AddBar(RightPanel, "InspectorBar", "\uE9E9");
+        AddBar(LeftPanel, "LayersBar", folds: true);
+        AddBar(RightPanel, "InspectorBar", folds: true);
         AddBar(Bar, "ModesBar");
         Panel.SetZIndex(Bar, 3);    // it can land on another card and a panel on it: it stays above, so it is never lost
         Bar.SizeChanged += (_, _) => PositionBar();
@@ -39,21 +39,21 @@ public partial class EditorWindow
     }
     private bool Folded(Card card) => LayoutOf(card).Folded;
 
-    private void AddBar(Card card, string label, string? foldSymbol = null)
+    private void AddBar(Card card, string label, bool folds = false)
     {
         var body = card.Child;
         card.Child = null;
         var group = new DockPanel();
-        var header = new DockPanel { LastChildFill = foldSymbol is not null };
-        var grip = foldSymbol is null ? CreateGrip(card) : CreateSideGrip(card);
-        var fold = foldSymbol is null ? null : CreateFold(card, foldSymbol);
+        var header = new DockPanel { LastChildFill = folds };
+        var grip = folds ? CreateSideGrip(card) : CreateGrip(card);
+        var fold = folds ? CreateFold(card, label) : null;
         var bar = new FloatingBar(card, body, grip, header, label, card.Width, fold);
         bars.Add(bar);
         if (fold is not null)
         {
-            DockPanel.SetDock(fold.Toggle, Dock.Right);
-            header.Children.Add(fold.Toggle);
-            fold.Toggle.Click += (_, _) => Fold(card, !Folded(card));
+            DockPanel.SetDock(fold, Dock.Right);
+            header.Children.Add(fold);
+            fold.Click += (_, _) => Fold(card, !Folded(card));
         }
         header.Children.Add(grip);
         // A docked panel starts at the top bar: its first points would move the window instead
@@ -89,29 +89,14 @@ public partial class EditorWindow
         return grip;
     }
 
-    private FoldButton CreateFold(Card card, string symbol)
+    // Quiet as the top bar's buttons, with the picture the same command has in the menu Panels
+    private Button CreateFold(Card card, string label)
     {
-        var icon = new TextBlock
-        {
-            Text = symbol, FontFamily = new FontFamily("Segoe MDL2 Assets"), FontSize = 14,
-            VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(1, 0, 7, 0)
-        };
-        var chevron = new System.Windows.Shapes.Path
-        {
-            Data = Geometry.Parse("M 1,1 L 6,6 1,11 M 7,1 L 12,6 7,11"),
-            Stroke = Brushes.WhiteSmoke, StrokeThickness = 1.7, StrokeLineJoin = PenLineJoin.Round,
-            StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round,
-            VerticalAlignment = VerticalAlignment.Center, RenderTransformOrigin = new Point(.5, .5)
-        };
-        var toggle = new Button
-        {
-            Style = (Style)FindResource("Flat"), Padding = new Thickness(6, 0, 6, 0),
-            MinWidth = 26, MinHeight = 24, Background = (Brush)FindResource("Panel3"),
-            Foreground = Brushes.WhiteSmoke,
-            Content = new StackPanel { Orientation = Orientation.Horizontal, Children = { icon, chevron } }
-        };
+        var icon = new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = (Geometry)FindResource("Icon" + label) };
+        var toggle = new Button { Style = (Style)FindResource("Flat"), Width = 28, Padding = default, Content = icon };
+        icon.SetBinding(System.Windows.Shapes.Shape.StrokeProperty, new Binding(nameof(Button.Foreground)) { Source = toggle });
         AutomationProperties.SetAutomationId(toggle, card.Name + "Toggle");
-        return new(toggle, icon, chevron);
+        return toggle;
     }
 
     private void SetBar(FloatingBar bar, PanelLayout layout)
@@ -128,20 +113,15 @@ public partial class EditorWindow
         bool headerAbove = bar.Fold is not null && !folded;
         DockPanel.SetDock(bar.Header, headerAbove ? Dock.Top : Dock.Left);
         bar.Header.Height = headerAbove ? 24 : double.NaN;
-        // Docked and folded: Illustrator's narrow column, the arrow on top; floating and folded: the head alone
+        // Docked and folded: Illustrator's narrow column, the button on top; floating and folded: the head alone
         bool strip = bar.Fold is not null && folded && !Floating(bar.Card);
         if (bar.Fold is { } fold)
         {
-            // Point toward the panel's own edge when collapsing, back into the workspace when opening.
-            fold.Chevron.RenderTransform = new RotateTransform((SideOf(bar.Card) == Core.DockSide.Left ? 180 : 0) + (folded ? 180 : 0));
             bar.Header.Width = strip ? Strip - 1 : double.NaN;
-            DockPanel.SetDock(fold.Toggle, strip ? Dock.Top : Dock.Right);
-            ((StackPanel)fold.Toggle.Content).Orientation = strip ? Orientation.Vertical : Orientation.Horizontal;
-            fold.Symbol.Margin = strip ? new Thickness(0, 5, 0, 7) : new Thickness(1, 0, 7, 0);
-            fold.Chevron.Margin = strip ? new Thickness(0, 0, 0, 5) : default;
+            DockPanel.SetDock(fold, strip ? Dock.Top : Dock.Right);
             if (bar.Grip is { } dots) (dots.VerticalContentAlignment, dots.Padding) = strip ? (VerticalAlignment.Top, new Thickness(0, 10, 0, 0)) : (VerticalAlignment.Center, default);
-            fold.Toggle.Margin = strip ? new Thickness(4, 4, 4, 0) : default;
-            fold.Symbol.Visibility = folded ? Visibility.Visible : Visibility.Collapsed;
+            fold.Height = strip ? 28 : 22;
+            fold.Margin = strip ? new Thickness(0, 4, 0, 0) : new Thickness(0, 2, 4, 0);
         }
         bar.Body.Visibility = folded ? Visibility.Collapsed : Visibility.Visible;
         bar.Card.Width = strip ? Strip : folded ? double.NaN : bar.Width;
@@ -154,8 +134,8 @@ public partial class EditorWindow
         if (bar.Fold is { } fold)
         {
             string tip = Loc.T(Folded(bar.Card) ? "ExpandBar" : "FoldBar") + " · " + Loc.T(bar.Label);
-            fold.Toggle.ToolTip = tip;
-            AutomationProperties.SetName(fold.Toggle, tip);
+            fold.ToolTip = tip;
+            AutomationProperties.SetName(fold, tip);
         }
         if (bar.Grip is not { } grip) return;
         grip.ToolTip = Loc.T(bar.Fold is null ? "DragBar" : "SideGrip");

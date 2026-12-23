@@ -268,6 +268,9 @@ internal static partial class Program
             window.Customize(true); Shot("5-customize"); window.Customize(false);
             w.SetMode(EditorMode.Logic); w.Select(layers.First(layer => layer.Kind == "button").Key); Shot("6-logic");
             w.Select(null); Shot("7-logic-screen");
+            foreach (string bar in new[] { "LayersBar", "InspectorBar" }) window.CommandOf(bar).Run();
+            Shot("8-folded");
+            window.ResetBars();
             window.Close();
         }
     }

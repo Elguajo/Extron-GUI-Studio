@@ -128,6 +128,11 @@ internal static partial class Program
 
         // Folding, docked and floating
         var fold = (Button)((DockPanel)((DockPanel)left.Child).Children[0]).Children[0];
+        // 05-048: it belongs to the window's own buttons: their style untouched, the picture of the same command in the menu Panels
+        Button Toggle(Card card) => (Button)((DockPanel)((DockPanel)card.Child).Children[0]).Children[0];
+        Check(new[] { (Card: left, Icon: "IconLayersBar"), (Card: right, Icon: "IconInspectorBar") }.All(side => Toggle(side.Card) is { Content: System.Windows.Shapes.Path icon } button &&
+            button.Style == window.FindResource("Flat") && button.Background == System.Windows.Media.Brushes.Transparent && button.Foreground == window.FindResource("Dim") &&
+            icon.Data == window.FindResource(side.Icon) && icon.Stroke == button.Foreground && icon.Style == window.FindResource("Icon")), "side panels: the fold buttons look as the top bar's");
         void Click() { fold.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Settle(); }
         Click();
         Check(At(left) == Column(0, 36) && At(strip).X == 36, "side panels: docked, it folds to a narrow column");

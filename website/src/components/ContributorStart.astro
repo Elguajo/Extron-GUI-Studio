@@ -1,60 +1,37 @@
 ---
-import { repo, url } from '../lib/content.mjs';
+import InfoCard from './InfoCard.astro';
+import SectionIntro from './SectionIntro.astro';
+import { guides, repo, url } from '../lib/content.mjs';
 const paths = [
-  { time: '5–15 min', title: 'Try the editor', text: 'Open Home or check a translated panel. Share what worked and what you could not try.', href: repo + '/issues/3', action: 'Check a first launch' },
-  { time: '15–30 min', title: 'Help without equipment', text: 'Review the site on a phone, check display scaling, or reproduce a reported problem.', href: repo + '/labels/no%20hardware', action: 'Browse no-hardware tasks' },
-  { time: '1 hour or more', title: 'Make a code contribution', text: 'Pick one module, run a test and propose a focused patch. The guides show where to start.', href: url('guides/getting-started/'), action: 'Set up a development copy' },
-];
-const guides = [
-  ['Getting started', 'First build and report', 'getting-started'],
-  ['Project structure', 'Find files by task', 'project-structure'],
-  ['Architecture', 'Follow an edit through the app', 'architecture'],
-  ['Testing', 'Choose the relevant checks', 'testing'],
-  ['Debugging', 'Resolve common setup problems', 'debugging'],
-  ['Coding standards', 'Prepare a reviewable patch', 'coding-standards'],
-  ['Adding a canvas tool', 'Follow the gesture lifecycle', 'adding-a-tool'],
-  ['Adding a control', 'Trace native properties and export', 'adding-a-control'],
+  { time: '5–15 min', title: 'Try the editor', text: 'Open Home or check a translated panel. Share what worked and what you could not try.', href: repo + '/issues/3', action: 'Check a first launch ↗' },
+  { time: '15–30 min', title: 'Help without equipment', text: 'Review the site on a phone, check display scaling, or reproduce a reported problem.', href: repo + '/labels/no%20hardware', action: 'Browse no-hardware tasks ↗' },
+  { time: '1 hour or more', title: 'Make a code contribution', text: 'Pick one module, run a test and propose a focused patch. The guides show where to start.', href: url('guides/getting-started/'), action: 'Set up a development copy →' },
 ];
 ---
-<section class="entry" aria-label="Start contributing">
-  <p class="intro">One useful observation is a contribution. You can help by testing, translating, documenting or writing code. Reports in English and Russian are welcome.</p>
-  <div class="entry-actions">
-    <a class="button" href="#open-tasks">Find an open task</a>
-    <a class="secondary" href={url('guides/getting-started/')}>Read the first-run guide ↗</a>
+<section class="section pt-0" aria-labelledby="choose-by-time">
+  <div class="container-page">
+    <SectionIntro id="choose-by-time" chip="First steps" text="From 5 minutes" title="Choose by available time" />
+    <ul class="content-max mt-[var(--space-intro-content)] grid gap-5 md:grid-cols-3 md:gap-6">
+      {paths.map(({ time, title, text, href, action }, index) => (
+        <InfoCard label={time} title={title} href={href} action={action} delay={index * 90}>{text}</InfoCard>
+      ))}
+    </ul>
+    <p class="section-note">Already tried one step? Comment on the issue with your build, result and any steps still untested. <a class="text-link" href={url('contributors/')}>See how contributions are recognized.</a></p>
   </div>
-  <h2 id="choose-by-time">Choose by available time</h2>
-  <div class="entry-grid">
-    {paths.map(({time, title, text, href, action}) => <div class="entry-card">
-      <span class="entry-time">{time}</span><h3>{title}</h3><p>{text}</p><a href={href}>{action} ↗</a>
-    </div>)}
-  </div>
-  <p class="entry-note">Already tried one step? Comment on the issue with your build, result and any steps still untested. <a href={url('contributors/')}>See how contributions are recognized.</a></p>
-  <h2 id="developer-guides">Developer guides</h2>
-  <ul class="guide-grid">
-    {guides.map(([title, description, slug]) => <li><a href={url('guides/' + slug + '/')}><strong>{title} <span aria-hidden="true">↗</span></strong><span>{description}</span></a></li>)}
-  </ul>
-  <p><a href="#build-and-test">Build and test</a> · <a href={repo + '/discussions'}>Ask a question ↗</a></p>
 </section>
-<style>
-  .intro{font-size:1.15rem;line-height:1.6;max-width:62ch;color:rgb(var(--color-copy))}
-  .entry-actions{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:1.2rem}
-  .entry-actions .button,.entry-actions .secondary{min-height:48px;font-size:15px;padding:0 1.35rem}
-  .entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.25rem 0 1.5rem}
-  .entry-card{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:1.35rem;min-width:0;box-shadow:var(--shadow-card);transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out)}
-  .entry-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-card-hover)}
-  .entry-card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,rgb(var(--color-accent)),transparent 75%);opacity:.75}
-  .entry-time{display:inline-flex;width:fit-content;padding:5px 10px;border-radius:999px;background:var(--tag-surface);box-shadow:var(--shadow-tag-chip);color:rgb(var(--color-accent));font-size:11.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase}
-  .entry-card h3{font-size:1.22rem;line-height:1.2;letter-spacing:-.02em;margin:.85rem 0 .5rem}
-  .entry-card p{font-size:.94rem;line-height:1.55;color:var(--muted);flex:1;margin:0}
-  .entry-card a{font-weight:600;margin-top:1rem;color:rgb(var(--color-ink));text-decoration:underline;text-decoration-color:rgb(var(--color-ink) / 0.25);text-underline-offset:4px;transition:text-decoration-color .2s}
-  .entry-card a:hover{text-decoration-color:rgb(var(--color-ink))}
-  .entry-note{margin:1.25rem 0 0;font-size:.94rem;color:var(--muted)}
-  .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;list-style:none;padding:0;margin:1.25rem 0 1.5rem}
-  .guide-grid li{margin:0;min-width:0}
-  .guide-grid a{display:block;padding:1rem 1.15rem;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow-card);text-decoration:none;height:100%;transition:transform .3s var(--ease-out),box-shadow .3s var(--ease-out),border-color .3s}
-  .guide-grid a:hover{transform:translateY(-2px);box-shadow:var(--shadow-card-hover);border-color:rgb(var(--color-line) / 0.16)}
-  .guide-grid strong{display:block;font-size:1rem;font-weight:600;color:var(--text);letter-spacing:-.01em}
-  .guide-grid strong span{color:rgb(var(--color-accent))}
-  .guide-grid a>span{display:block;color:var(--muted);font-size:.9rem;margin-top:.2rem}
-  @media(max-width:700px){.entry-grid,.guide-grid{grid-template-columns:1fr}}
-</style>
+<section class="section pt-0" aria-labelledby="developer-guides">
+  <div class="container-page">
+    <SectionIntro id="developer-guides" chip="Documentation" text="For developers" title="Developer guides" />
+    <ul class="link-list content-max mt-[var(--space-intro-content)] grid gap-5 md:grid-cols-2 md:gap-6">
+      {guides.map(({ title, description, slug }, index) => (
+        <li class="reveal" style={`--delay: ${(index % 2) * 90}ms`}>
+          <a class="link-card" href={url('guides/' + slug + '/')}>
+            <span><strong>{title}</strong><span>{description}</span></span>
+            <span class="link-arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="section-note"><a class="text-link" href="#build-and-test">Build and test</a> · <a class="text-link" href={repo + '/discussions'}>Ask a question ↗</a></p>
+  </div>
+</section>

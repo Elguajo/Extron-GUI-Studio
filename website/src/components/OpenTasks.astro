@@ -1,36 +1,44 @@
 ---
 // Live open issues by module label. The roadmap document stays the source for milestones;
 // this block only shows which issues anyone can pick up now.
+import SectionIntro from './SectionIntro.astro';
 import { repo } from '../lib/content.mjs';
 ---
-<section class="tasks" id="open-tasks" aria-labelledby="tasks-title">
-  <h2 id="tasks-title">Open tasks</h2>
-  <p>Issues on GitHub right now, grouped by module. Share a result directly on the issue. For a patch, comment before starting.</p>
-  <fieldset class="filters" id="task-filters" hidden>
-    <legend>Filter by module</legend>
-    <div class="chips" id="task-modules"></div>
-    <label class="toggle"><input type="checkbox" id="task-nohw" /> No hardware needed</label>
-  </fieldset>
-  <p id="task-state" aria-live="polite">Loading open issues…</p><noscript><p>Use the GitHub issue links below to browse current tasks.</p></noscript>
-  <ul class="task-list" id="task-list"></ul>
-  <p><a href={repo + '/issues'}>All issues on GitHub ↗</a> · <a href={repo + '/labels/good%20first%20issue'}>Good first issues ↗</a></p>
+<section class="tasks section pt-0" id="open-tasks" aria-labelledby="tasks-title">
+  <div class="container-page">
+    <SectionIntro id="tasks-title" chip="Get involved" text="Live from GitHub" title="Open tasks">
+      Issues on GitHub right now, grouped by module. Share a result directly on the issue. For a patch, comment before starting.
+    </SectionIntro>
+    <div class="tasks-body">
+      <fieldset class="filters" id="task-filters" hidden>
+        <legend>Filter by module</legend>
+        <div class="chips" id="task-modules"></div>
+        <label class="toggle"><input type="checkbox" id="task-nohw" /> No hardware needed</label>
+      </fieldset>
+      <p class="task-state" id="task-state" aria-live="polite">Loading open issues…</p><noscript><p>Use the GitHub issue links below to browse current tasks.</p></noscript>
+      <ul class="task-list" id="task-list"></ul>
+      <p class="tasks-links"><a class="text-link" href={repo + '/issues'}>All issues on GitHub ↗</a> · <a class="text-link" href={repo + '/labels/good%20first%20issue'}>Good first issues ↗</a></p>
+    </div>
+  </div>
 </section>
 <style is:global>
-  .tasks{margin-top:3rem;border-top:1px solid var(--line);padding-top:1.5rem}
-  .tasks .filters{border:0;padding:0;margin:0 0 1rem}
-  .tasks .filters legend{color:var(--muted);font-size:.9rem;margin-bottom:.5rem}
-  .tasks .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem}
-  .tasks .chips button{font:inherit;font-size:.88rem;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.35rem .85rem;cursor:pointer;min-height:2.25rem;box-shadow:var(--shadow-card);transition:background-color .2s,color .2s,border-color .2s,transform .2s}
-  .tasks .chips button:hover{border-color:rgb(var(--color-line) / 0.16)}
-  .tasks .chips button[aria-pressed="true"]{background:rgb(var(--color-accent));border-color:rgb(var(--color-accent));color:#fff}
+  .tasks-body{max-width:880px;margin:var(--space-intro-content) auto 0}
+  .tasks .filters{border:0;padding:0;margin:0 0 1.25rem;min-inline-size:0;text-align:center}
+  .tasks .filters legend{width:100%;color:var(--muted);font-size:.9rem;margin-bottom:.75rem}
+  .tasks .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-bottom:.8rem}
+  .tasks .chips button{font:inherit;font-size:14px;font-weight:500;color:var(--text);background:var(--tag-surface);border:0;border-radius:999px;padding:.4rem .95rem;cursor:pointer;min-height:2.25rem;box-shadow:var(--shadow-tag-chip);transition:background .2s,color .2s}
+  .tasks .chips button:hover{color:rgb(var(--color-accent))}
+  .tasks .chips button[aria-pressed="true"]{background:rgb(var(--color-accent));color:#fff}
   .tasks .chips button:focus-visible,.tasks .toggle input:focus-visible{outline:2px solid rgb(var(--color-accent));outline-offset:2px}
   .tasks .toggle{color:var(--muted);font-size:.92rem;display:inline-flex;gap:.5rem;align-items:center;min-height:2.25rem}
-  .tasks .task-list{list-style:none;padding:0;margin:0 0 1rem;display:flex;flex-direction:column;gap:.6rem}
-  .tasks .task-list li{border:1px solid var(--line);border-radius:14px;padding:.9rem 1.1rem;margin-bottom:0;background:var(--panel);box-shadow:var(--shadow-card);transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out)}
-  .tasks .task-list li:hover{transform:translateY(-2px);box-shadow:var(--shadow-card-hover)}
-  .tasks .task-list a{font-weight:600;text-decoration:none;color:var(--text)}
+  .tasks .task-state{margin-bottom:1rem;text-align:center;color:var(--muted);font-size:14px}
+  .tasks .task-list{display:flex;flex-direction:column;gap:.75rem;margin-bottom:1.75rem}
+  .tasks .task-list li{border-radius:20px;padding:1.1rem 1.4rem;background:rgb(var(--color-plan-surface));box-shadow:var(--shadow-plan);transition:transform .4s var(--ease-out),box-shadow .4s var(--ease-out)}
+  .tasks .task-list li:hover{transform:translateY(-2px);box-shadow:var(--shadow-plan-hover)}
+  .tasks .task-list a{font-size:17px;font-weight:500;letter-spacing:-.015em;color:var(--text);overflow-wrap:anywhere}
   .tasks .task-list a:hover{color:rgb(var(--color-accent))}
-  .tasks .task-meta{display:block;color:var(--muted);font-size:.86rem;margin-top:.25rem}
+  .tasks .task-meta{display:block;color:var(--muted);font-size:14px;margin-top:.25rem}
+  .tasks .tasks-links{text-align:center;color:var(--muted);font-size:15px}
 </style>
 <script is:inline define:vars={{ api: 'https://api.github.com/repos/Elguajo/Extron-GUI-Studio/issues?state=open&per_page=100' }}>
   const $ = (id) => document.getElementById(id);

@@ -1,5 +1,6 @@
 ---
 import Site from '../../../layouts/Site.astro';
+import PageHero from '../../../components/PageHero.astro';
 import WithTopics from '../../../components/WithTopics.astro';
 import { releaseHtml, releases, url } from '../../../lib/content.mjs';
 export function getStaticPaths() {
@@ -7,16 +8,15 @@ export function getStaticPaths() {
 }
 const { release } = Astro.props;
 const { version, name, status, released, topics } = release;
+const html = releaseHtml(release);
+const notice = `Check <a href="${url('download/')}">download availability</a> before following build or test instructions.`;
 ---
 <Site title={version + ' release notes'} active="download/" description={'Changes in Extron GUI Studio ' + version + ' by topic, with samples, measurements and source links.'}>
-  <WithTopics topics={topics}>
-    <Fragment slot="header">
-      <p><a href={url('download/release-notes/')}>← All release notes</a></p>
-      <h1>{version} release notes</h1>
-      {released
-        ? <p>{name} · Released {status}</p>
-        : <p class="notice">{name} · In development, unreleased. Check <a href={url('download/')}>download availability</a> before following build or test instructions.</p>}
-    </Fragment>
-    <Fragment set:html={releaseHtml(release)} />
-  </WithTopics>
+  <PageHero chip={'Studio ' + version} text={released ? 'Released ' + status : 'In development, unreleased'} title={version + ' release notes'}>
+    <Fragment slot="lead">{name}</Fragment>
+    <Fragment slot="note"><a href={url('download/release-notes/')}>← All release notes</a></Fragment>
+  </PageHero>
+  {topics.length > 0
+    ? <WithTopics topics={topics}>{!released && <p class="notice" set:html={notice} />}<Fragment set:html={html} /></WithTopics>
+    : <div class="container-page article-page"><div class="article">{!released && <p class="notice" set:html={notice} />}<Fragment set:html={html} /></div></div>}
 </Site>

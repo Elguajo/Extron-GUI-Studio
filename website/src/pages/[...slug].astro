@@ -1,23 +1,28 @@
 ---
 import Site from '../layouts/Site.astro';
-import { article, pages, url } from '../lib/content.mjs';
 import OpenTasks from '../components/OpenTasks.astro';
+import PageHero from '../components/PageHero.astro';
+import { document as load, pages } from '../lib/content.mjs';
 export function getStaticPaths() {
-  // Release notes have a page per version, COMMUNITY.md and CONTRIBUTING.md share pages/community.astro.
-  const separate = ['RELEASE_NOTES.md', 'COMMUNITY.md', 'CONTRIBUTING.md'];
+  // Release notes have a page per version, COMMUNITY.md and CONTRIBUTING.md share pages/community.astro,
+  // the list of articles is pages/blog/index.astro.
+  const separate = ['RELEASE_NOTES.md', 'COMMUNITY.md', 'CONTRIBUTING.md', 'docs/blog/README.md'];
   return Object.entries(pages).filter(([source]) => !separate.includes(source)).map(([source, path]) => ({
     params: { slug: path.replace(/\/$/, '') },
     props: { source, path },
   }));
 }
 const { source, path } = Astro.props;
-const document = article(source);
+const { title, chip, text, lead, links, html } = load(source);
+const roadmap = source === 'ROADMAP.md';
 ---
-<Site title={document.title} active={path.startsWith('blog/') ? 'blog/' : path}>
-  <article class="shell article">
-    {path.startsWith('guides/') && <p><a href={url('community/#developer-guides')}>← All developer guides</a></p>}
-    <h1>{document.title}</h1>
-    <Fragment set:html={document.html} />
-    {source === 'ROADMAP.md' && <OpenTasks />}
-  </article>
+<Site title={title} active={path.startsWith('blog/') ? 'blog/' : path}>
+  <PageHero chip={chip} text={text} title={title}>
+    {lead && <Fragment slot="lead" set:html={lead} />}
+    {links && <Fragment slot="note" set:html={links} />}
+  </PageHero>
+  <div class="container-page article-page">
+    <article class:list={['article', { 'is-showcase': roadmap }]} set:html={html} />
+  </div>
+  {roadmap && <OpenTasks />}
 </Site>

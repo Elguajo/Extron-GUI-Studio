@@ -35,6 +35,28 @@ export const pages = {
   'docs/blog/agents.md': 'blog/agents/',
 };
 
+// The guides in the order Community lists them. The description also marks the page of the guide.
+export const guides = [
+  { title: 'Getting started', description: 'First build and report', slug: 'getting-started' },
+  { title: 'Project structure', description: 'Find files by task', slug: 'project-structure' },
+  { title: 'Architecture', description: 'Follow an edit through the app', slug: 'architecture' },
+  { title: 'Testing', description: 'Choose the relevant checks', slug: 'testing' },
+  { title: 'Debugging', description: 'Resolve common setup problems', slug: 'debugging' },
+  { title: 'Coding standards', description: 'Prepare a reviewable patch', slug: 'coding-standards' },
+  { title: 'Adding a canvas tool', description: 'Follow the gesture lifecycle', slug: 'adding-a-tool' },
+  { title: 'Adding a control', description: 'Trace native properties and export', slug: 'adding-a-control' },
+];
+
+// The tag above the title of the other documents, and a lead where the text has no short opening paragraph.
+const heroes = {
+  'docs/blog/README.md': { chip: 'Developer blog', text: 'Behind the editor' },
+  'ROADMAP.md': { chip: 'Roadmap', lead: 'What works in the editor today, what comes next and where help matters.' },
+  'COMPATIBILITY.md': { chip: 'Status', text: 'Panels & software' },
+  'GOVERNANCE.md': { chip: 'Community', text: 'Governance', lead: 'Modules, reviews, decisions and releases.' },
+  'CODE_OF_CONDUCT.md': { chip: 'Community', text: 'Working together' },
+  'CONTRIBUTORS.md': { chip: 'Community', text: 'Built in the open' },
+};
+
 export const read = (path) => readFileSync(resolve(root, path), 'utf8');
 
 const localMedia = new Set(media);
@@ -72,7 +94,10 @@ function render(markdown, source) {
   const html = marked
     .parse(markdown, { renderer })
     .replace(/<table>/g, '<div class="table-wrap"><table>')
-    .replace(/<\/table>/g, '</table></div>');
+    .replace(/<\/table>/g, '</table></div>')
+    // A picture on its own line gets the frame of the Features page, a line in italics under it becomes the caption.
+    .replace(/<p>(<img [^>]*>)<\/p>(?:\s*<p><em>(.*?)<\/em><\/p>)?/g, (_, image, caption) =>
+      '<figure>' + image + (caption ? '<figcaption>' + caption + '</figcaption>' : '') + '</figure>');
   return rewrite(html, source);
 }
 
@@ -81,6 +106,52 @@ export function article(source) {
   const title = raw.match(/^# (.+)$/m)?.[1].trim() ?? source;
   return { title, html: render(raw.replace(/^# .+\r?\n/, ''), source) };
 }
+
+// A document as a page of its own. Its first lines move to the opening block: the row of links,
+// the date and topic of an article or the status in bold, and a short first paragraph as the lead.
+export function document(source) {
+  const { title, html } = article(source);
+  let rest = html.trim();
+  const take = (pattern) => {
+    const match = rest.match(pattern);
+    if (match) rest = rest.slice(match[0].length).trim();
+    return match?.[1] ?? '';
+  };
+  const guide = guides.find(({ slug }) => pages[source] === 'guides/' + slug + '/');
+  const hero = guide ? { chip: 'Developer guide', text: guide.description } : heroes[source] ?? { chip: 'Developer blog' };
+  let links = take(/^<p>((?:<a [^>]*>[^<]*<\/a>(?: · )?)+)<\/p>/);
+  if (guide) links = ['<a href="' + url('community/#developer-guides') + '">← All developer guides</a>', links].filter(Boolean).join(' · ');
+  const byline = take(/^<p>(<a [^>]*>[^<]*<\/a> · [^<]+)<\/p>/);
+  if (byline) links = byline.slice(0, byline.indexOf(' · ')).replace('>', '>← ');
+  const status = take(/^<p><strong>([^<]+)<\/strong><\/p>/);
+  const text = hero.text ?? (status || byline.slice(byline.indexOf(' · ') + 3));
+  const opening = rest.match(/^<p>([\s\S]*?)<\/p>/)?.[1] ?? '';
+  const short = opening && opening.replace(/<[^>]+>/g, '').length <= 300;
+  return { title, chip: hero.chip, text: plain(text), links, lead: hero.lead ?? (short ? take(/^<p>([\s\S]*?)<\/p>/) : ''), html: rest };
+}
+
+// The blog index: the table of docs/blog/README.md as a list, with the text before and after it.
+export function blog() {
+  const { title, html, text } = document('docs/blog/README.md');
+  const table = html.match(/<div class="table-wrap">[\s\S]*?<\/table><\/div>/);
+  const rows = [...(table?.[0] ?? '').matchAll(/<td><a href="([^"]+)">(.*?)<\/a><\/td>\s*<td>(.*?)<\/td>/g)];
+  if (!rows.length) throw new Error('docs/blog/README.md: expected a table with the rows "| [Article](file.md) | Question |"');
+  const articles = rows.map(([, href, name, question]) => {
+    const source = Object.keys(pages).find((path) => url(pages[path]) === href);
+    if (!source) throw new Error('docs/blog/README.md links to an article the site does not have: ' + href);
+    return { href, title: plain(name), question, topic: document(source).text.split(' · ').pop() };
+  });
+  // The heading "Topic · December 2026" gives the section its title and its tag.
+  let before = html.slice(0, table.index);
+  const heading = before.match(/^<h2 id="([^"]+)">(.*?)(?: · (.*?))?<\/h2>/);
+  if (!heading) throw new Error('docs/blog/README.md: expected a "## <topic> · <month>" heading before the table');
+  before = before.slice(heading[0].length);
+  const section = { id: heading[1], title: plain(heading[2]), date: plain(heading[3] ?? '') };
+  return { title, text, section, articles, before, after: html.slice(table.index + table[0].length) };
+}
+
+// Text of a piece of rendered HTML, for the places that escape it again.
+const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
 // A document as one part of a longer page: without its title and the row of links under it,
 // with every heading one level lower.

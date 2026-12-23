@@ -2,12 +2,6 @@
 import Site from '../layouts/Site.astro';
 import { repo, url } from '../lib/content.mjs';
 
-const flow = [
-  { press: 'Press Аудио', result: 'Home opens the Audio page.' },
-  { press: 'Press Громкость', result: 'Volume opens over Audio.' },
-  { press: 'Release Закрыть', result: 'The popup stays until you let go.' },
-];
-
 const metrics = [
   ['Frame rate', '30 fps', '60 fps'],
   ['Median frame', '33.4 ms', '16.7 ms'],
@@ -419,15 +413,6 @@ const metrics = [
           <figcaption class="figure-caption">Logic overview · Home, Audio and the Volume popup</figcaption>
         </figure>
 
-        <ul class="flow-grid reveal mt-8" style="--delay: 160ms">
-          {flow.map((item) => (
-            <li class="flow-card">
-              <span class="flow-dot" aria-hidden="true"></span>
-              <strong>{item.press}</strong>
-              <p>{item.result}</p>
-            </li>
-          ))}
-        </ul>
         <p class="mt-8 text-center">
           <a class="inline-link text-[15px] font-medium" href={url('blog/modes/')}>Repeat the walkthrough ↗</a>
         </p>
@@ -813,49 +798,6 @@ const metrics = [
     background: #101217;
   }
 
-  .flow-grid {
-    display: grid;
-    gap: 0.9rem;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    list-style: none;
-    margin-bottom: 0;
-    padding: 0;
-  }
-
-  .flow-card {
-    position: relative;
-    padding: 1.25rem 1.25rem 1.2rem;
-    border: 1px solid rgb(var(--color-line) / 0.08);
-    border-radius: 18px;
-    background: rgb(var(--color-surface));
-    box-shadow: var(--shadow-card);
-  }
-
-  .flow-dot {
-    display: block;
-    width: 8px;
-    height: 8px;
-    margin-bottom: 0.85rem;
-    border-radius: 999px;
-    background: rgb(var(--color-accent));
-    box-shadow: 0 0 0 3.5px rgb(var(--color-accent) / 0.14);
-  }
-
-  .flow-card strong {
-    display: block;
-    color: rgb(var(--color-ink));
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .flow-card p {
-    margin-top: 0.35rem;
-    color: rgb(var(--color-muted));
-    font-size: 14px;
-    line-height: 1.5;
-  }
-
   .mode-switch {
     display: inline-flex;
     gap: 4px;
@@ -1016,10 +958,6 @@ const metrics = [
   }
 
   @media (max-width: 760px) {
-    .flow-grid {
-      grid-template-columns: 1fr;
-    }
-
     .more-card summary {
       padding: 1rem;
     }

@@ -40,6 +40,7 @@ public partial class EditorWindow
         WelcomeLayer.Visibility = Visibility.Visible;
         WelcomeLayer.ScrollToTop();
         Title = "Extron GUI Studio";
+        ShowTopBar();
     }
 
     private void ResumeClick(object sender, RoutedEventArgs e)
@@ -50,32 +51,11 @@ public partial class EditorWindow
         Surface.Focus();
     }
 
-    private void FileMenuClick(object sender, RoutedEventArgs e)
-    {
-        var menu = Menu((FrameworkElement)sender);
-        Item(menu, Loc.T("NewProject") + "…    Ctrl+N", ShowWelcome);
-        Item(menu, Loc.T("Open") + "    Ctrl+O", () => OpenClick(sender, e));
-        Item(menu, Loc.T("SaveProject") + "    Ctrl+S", () => SaveInteractive());
-        Item(menu, Loc.T("SaveAs") + "    Ctrl+Shift+S", () => SaveInteractive(true));
-        Item(menu, Loc.T("ResetBars") + "    Ctrl+Alt+0", ResetBars);
-        menu.IsOpen = true;
-    }
-
-    private bool FileKey(Key key, ModifierKeys modifiers)
-    {
-        if (tool is not null) return false;
-        if (modifiers == ModifierKeys.Control && key == Key.N) ShowWelcome();
-        else if (modifiers == ModifierKeys.Control && key == Key.O) OpenClick(this, new());
-        else if (!WelcomeOpen && key == Key.S && (modifiers == ModifierKeys.Control ||
-            modifiers == (ModifierKeys.Control | ModifierKeys.Shift))) SaveInteractive(modifiers.HasFlag(ModifierKeys.Shift));
-        else if (WelcomeOpen && canResume && key == Key.Escape) ResumeClick(this, new());
-        else return false;
-        return true;
-    }
-
     private void RecentClick(object sender, RoutedEventArgs e) => TryOpen((string)((Button)sender).Tag);
     private void SampleClick(object sender, RoutedEventArgs e) => TryOpen(Path.Combine(Samples, (string)((Button)sender).Tag));
-    private void OpenClick(object sender, RoutedEventArgs e)
+    private void OpenClick(object sender, RoutedEventArgs e) => OpenProject();
+
+    private void OpenProject()
     {
         var dialog = new OpenFileDialog { Filter = Loc.T("Filter"), InitialDirectory = InitialFolder };
         if (dialog.ShowDialog(this) == true) TryOpen(dialog.FileName);
@@ -113,7 +93,15 @@ public partial class EditorWindow
         Attach(ProjectFile.Create(target, StudioDocument.Create(profile, name)));
     }
 
-    internal void TryOpen(string file)
+    // The app's start. The window is shown first: Loaded comes before that since the top bar became the caption (05-034),
+    // and a question asked there, about a draft or a broken file, stood on an empty desktop.
+    public void Start(string? file)
+    {
+        Show();
+        if (file is not null) TryOpen(file);
+    }
+
+    private void TryOpen(string file)
     {
         try { Open(file); }
         catch (Exception ex) when (FileError(ex)) { Warn(ex.Message); }
@@ -194,6 +182,7 @@ public partial class EditorWindow
     private void UpdateCaption()
     {
         if (!WelcomeOpen) Title = $"{(Modified ? "* " : "")}{Path.GetFileName(path)} — Extron GUI Studio";
+        ShowTopBar();
         ShowSaved();
     }
 

@@ -55,6 +55,7 @@ public partial class EditorWindow : Window
     {
         InitializeComponent();
         SetupTools();
+        SetupCommands();
         IconStyleOptions.ItemsSource = AppIcons.Options;
         Icon = AppIcons.Find(settings.AppIcon).Image;
         IconStyleOptions.SelectedItem = AppIcons.Find(settings.AppIcon);
@@ -64,12 +65,14 @@ public partial class EditorWindow : Window
         PropertyChangedEventHandler languageChanged = (_, _) =>
         {
             foreach (var bar in bars) LabelBar(bar);
+            LabelTopBar();
             if (session is not null) Refresh();
         };
         Loc.Instance.PropertyChanged += languageChanged;
         ScreenFit.Attach(this);
         SetupBars();
-        SourceInitialized += (_, _) => DarkCaption();
+        SetupTopBar();
+        SourceInitialized += (_, _) => DarkFrame();
         if (file is null)
         {
             SetSession(new EditorSession(StudioDocument.Create("tlp-pro-1025m", "Studio")));
@@ -111,15 +114,11 @@ public partial class EditorWindow : Window
         set { camera = value; fitted = false; Surface.Invalidate(); }
     }
 
-    // The title bar in the field's colour (#131416) with light text, as PopkaStudio's window has no bright bar.
-    // Windows 11 DWM attributes; on older systems the calls fail quietly and the bar stays as it is.
-    private void DarkCaption()
+    // Windows draws the frame's line and the system menu dark. On systems without this attribute the call fails quietly.
+    private void DarkFrame()
     {
-        var handle = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-        int on = 1, caption = 0x00161413, text = 0x00EEECEC;  // COLORREF is 0x00BBGGRR
-        _ = DwmSetWindowAttribute(handle, 20, ref on, sizeof(int));        // DWMWA_USE_IMMERSIVE_DARK_MODE
-        _ = DwmSetWindowAttribute(handle, 35, ref caption, sizeof(int));   // DWMWA_CAPTION_COLOR
-        _ = DwmSetWindowAttribute(handle, 36, ref text, sizeof(int));      // DWMWA_TEXT_COLOR
+        int on = 1;
+        _ = DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle, 20, ref on, sizeof(int));  // DWMWA_USE_IMMERSIVE_DARK_MODE
     }
 
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
@@ -390,7 +389,9 @@ public partial class EditorWindow : Window
 
     // ---------- Settings ----------
 
-    private void SettingsClick(object sender, RoutedEventArgs e)
+    private void SettingsClick(object sender, RoutedEventArgs e) => OpenSettings();
+
+    private void OpenSettings()
     {
         updating = true;
         LangEn.IsChecked = Loc.Instance.Language == "en";
@@ -410,8 +411,9 @@ public partial class EditorWindow : Window
         if (show == SettingsOpen) return;
         SettingsLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         EditorArea.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
-        EditorArea.IsHitTestVisible = !show;
-        if (!show) { (WelcomeOpen ? WelcomeSettings : SettingsButton).Focus(); return; }
+        EditorArea.IsHitTestVisible = TopMenu.IsEnabled = TopTools.IsEnabled = !show;
+        // The left panel may be folded away or hidden with its button
+        if (!show) { if (!(WelcomeOpen ? WelcomeSettings : SettingsButton).Focus()) Surface.Focus(); return; }
         var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
         var grow = new System.Windows.Media.Animation.DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(250)) { EasingFunction = ease };
         SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, grow);
@@ -460,6 +462,7 @@ public partial class EditorWindow : Window
     // The floating panels cover the field: the fit keeps the screen clear of them.
     private Insets Covered() => session.Trying
         ? new Insets(0, 62, 0, 12)
+        : canvasOnly ? new Insets(12, 62, 12, 64)
         : new Insets((Folded(LeftPanel) ? 60 : 280) + ArrangeInset, 62, Folded(RightPanel) ? 60 : 300, 64);
 
     private void Fit()
@@ -563,37 +566,34 @@ public partial class EditorWindow : Window
 
     private void KeyPressed(object sender, KeyEventArgs e)
     {
-        if (Gesture && (e.Key == Key.System ? e.SystemKey : e.Key) is Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt)
+        var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        var modifiers = Keyboard.Modifiers;
+        if (Gesture && key is Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt)
         {
-            ChangeModifiers(Keyboard.Modifiers);
+            ChangeModifiers(modifiers);
             e.Handled = true;
             return;
         }
-        if (!WelcomeOpen && !SettingsOpen && Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Alt) &&
-            (e.Key == Key.System ? e.SystemKey : e.Key) == Key.D0)
+        if (PaletteOpen) { e.Handled = PaletteKey(key, modifiers); return; }
+        // An open menu reads its own keys: the arrows would move the layer
+        if (MenuOpen || MainMenuItem.IsKeyboardFocusWithin)
         {
-            ResetBars();
-            e.Handled = true;
+            if (key == Key.F10 && modifiers == ModifierKeys.None) { CloseMenu(); e.Handled = true; }
             return;
         }
         // Settings: Ctrl+, opens and closes it; while open, Esc closes it and the editor's keys wait (the selection stays)
-        if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.OemComma) { if (SettingsOpen) ShowSettings(false); else SettingsClick(this, e); e.Handled = true; return; }
-        if (SettingsOpen) { if (e.Key == Key.Escape) { ShowSettings(false); e.Handled = true; } return; }
-        if (FileKey(e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
-        if (WelcomeOpen) return;
-        if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return;
-        if (EditKey(e.Key == Key.System ? e.SystemKey : e.Key, Keyboard.Modifiers)) { e.Handled = true; return; }
-        if (Keyboard.Modifiers != ModifierKeys.None) return;
-        if (ToolKey(e.Key, down: true, e.IsRepeat)) { e.Handled = true; return; }
-        switch (e.Key)
+        if (SettingsOpen)
         {
-            case Key.D1 or Key.NumPad1: SetMode(EditorMode.Design); break;
-            case Key.D2 or Key.NumPad2: SetMode(EditorMode.Logic); break;
-            case Key.D3 or Key.NumPad3: ToggleTry(); break;
-            case Key.Escape when session.Trying: ToggleTry(); break;
-            case Key.Escape: session.Select(null); break;
-            default: return;
+            if (key == Key.Escape || (modifiers == ModifierKeys.Control && key == Key.OemComma)) { ShowSettings(false); e.Handled = true; }
+            return;
         }
+        if (EditKey(key, modifiers)) { e.Handled = true; return; }
+        if (key == Key.F10 && modifiers == ModifierKeys.None) { OpenMenu(); e.Handled = true; return; }
+        if (WelcomeOpen) { if (key == Key.Escape && canResume) { ResumeClick(this, e); e.Handled = true; } return; }
+        if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase || modifiers != ModifierKeys.None) return;
+        if (ToolKey(e.Key, down: true, e.IsRepeat)) { e.Handled = true; return; }
+        if (e.Key != Key.Escape) return;
+        if (session.Trying) ToggleTry(); else session.Select(null);
         e.Handled = true;
     }
 
@@ -602,52 +602,6 @@ public partial class EditorWindow : Window
         ChangeModifiers(Keyboard.Modifiers);
         if ((choice.HandHeld || (!SettingsOpen && !WelcomeOpen)) && ToolKey(e.Key, down: false)) e.Handled = true;
     }
-
-    // Undo and redo (Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z), the arrows (1 px, Shift 10 px, as PopkaStudio main.js), Figma's
-    // alignment keys (Alt+A, H, D, W, V, S), equal gaps (Ctrl+Alt+H, V), Illustrator's order keys (Ctrl+] and [, with
-    // Shift to the end) and Esc during a drag. Not in a text field;
-    // nothing while a gesture is under way but Esc. Public for the tests.
-    public bool EditKey(Key key, ModifierKeys modifiers)
-    {
-        if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase) return false;
-        if (tool is not null) { if (key == Key.Escape) FinishTool(commit: false); return true; }
-        bool ctrl = modifiers == ModifierKeys.Control, ctrlShift = modifiers == (ModifierKeys.Control | ModifierKeys.Shift);
-        if (ctrl && key == Key.Z) { session.Undo(); return true; }
-        if ((ctrl && key == Key.Y) || (ctrlShift && key == Key.Z)) { session.Redo(); return true; }
-        if (session.CanEdit && ctrl && key == Key.A) { session.SelectAll(); return true; }
-        if (session.CanEdit && session.Selection is not null)
-        {
-            if (ctrl && key == Key.D) { session.DuplicateSelection(); return true; }
-            if (modifiers == ModifierKeys.None && key == Key.Delete) { session.DeleteSelection(); return true; }
-            if ((ctrl || ctrlShift) && key is Key.OemCloseBrackets or Key.OemOpenBrackets)
-            {
-                bool up = key == Key.OemCloseBrackets;
-                if (ctrl) session.ReorderSelection(up); else session.StackSelection(up);
-                return true;
-            }
-            if (modifiers == ModifierKeys.Alt && AlignKey(key) is { } align) { Align(align); return true; }
-            if (modifiers == (ModifierKeys.Control | ModifierKeys.Alt) && key is Key.H or Key.V && session.CanSpace)
-            {
-                Space(key == Key.H ? LayerAxis.Horizontal : LayerAxis.Vertical);
-                return true;
-            }
-        }
-        if (modifiers is not (ModifierKeys.None or ModifierKeys.Shift) || !session.CanEdit || session.Selection is null) return false;
-        int step = modifiers == ModifierKeys.Shift ? 10 : 1;
-        (int dx, int dy) = key switch
-        {
-            Key.Left => (-step, 0), Key.Right => (step, 0), Key.Up => (0, -step), Key.Down => (0, step), _ => (0, 0)
-        };
-        if (dx == 0 && dy == 0) return false;
-        CommitGeometry(() => session.Nudge(dx, dy));
-        return true;
-    }
-
-    private static LayerAlign? AlignKey(Key key) => key switch
-    {
-        Key.A => LayerAlign.Left, Key.H => LayerAlign.HorizontalCenter, Key.D => LayerAlign.Right,
-        Key.W => LayerAlign.Top, Key.V => LayerAlign.VerticalCenter, Key.S => LayerAlign.Bottom, _ => null
-    };
 
     private void Align(LayerAlign align) => CommitGeometry(() => session.AlignSelection(align));
 
@@ -870,8 +824,8 @@ public partial class EditorWindow : Window
         Surface.CaptureMouse();
     }
 
-    private void ZoomIn(object sender, RoutedEventArgs e) => ZoomAt(1.25, new Point(Surface.ActualWidth / 2, Surface.ActualHeight / 2));
-    private void ZoomOut(object sender, RoutedEventArgs e) => ZoomAt(0.8, new Point(Surface.ActualWidth / 2, Surface.ActualHeight / 2));
+    private void ZoomIn(object sender, RoutedEventArgs e) => ZoomAt(1.25, Middle);
+    private void ZoomOut(object sender, RoutedEventArgs e) => ZoomAt(0.8, Middle);
     private void FitClick(object sender, RoutedEventArgs e) => Fit();
 
     // "Press → Audio", "Press → show Volume", "Release → hide Volume"
@@ -943,6 +897,8 @@ public partial class EditorWindow : Window
     // ---------- Files ----------
 
     // The session's document, not the file: once the editor gets edit commands, their result is what is exported.
-    private void ExportClick(object sender, RoutedEventArgs e) =>
+    private void ExportClick(object sender, RoutedEventArgs e) => Export();
+
+    private void Export() =>
         new ExportWindow(session.Document, path) { Owner = this, Icon = Icon }.ShowDialog();
 }

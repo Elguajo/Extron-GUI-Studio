@@ -5,6 +5,10 @@
  Title="Extron GUI Studio" Width="1440" Height="900" MinWidth="960" MinHeight="600"
  WindowStartupLocation="CenterScreen" Background="#131416" Foreground="#ECECEE"
  FontFamily="Segoe UI" FontSize="13" TextOptions.TextFormattingMode="Display">
+ <!-- The top bar is the caption (05-034). The one pixel of glass keeps Windows' shadow and round corners. -->
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
  <!-- PopkaStudio's look (studio.css): the field is the whole window, small dark groups and cards float over it
       12 px from the edges; panels #1E1F22 with radius 8, buttons radius 6, accent #4C8DFF. -->
  <Window.Resources>
@@ -654,6 +658,120 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <!-- The top bar (05-034). A menu's card, a line and an entry: its mark or icon, its name, its keys or an arrow -->
+  <GeometryGroup x:Key="IconUndo"><PathGeometry Figures="M6,9.5 L2.5,6 L6,2.5 M2.5,6 H9.5 A3.8,3.8 0 0 1 9.5,13.6 H7.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconRedo"><PathGeometry Figures="M10,9.5 L13.5,6 L10,2.5 M13.5,6 H6.5 A3.8,3.8 0 0 0 6.5,13.6 H8.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconFind"><EllipseGeometry Center="7,7" RadiusX="4.5" RadiusY="4.5"/><PathGeometry Figures="M10.4,10.4 L13.5,13.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconPanels"><RectangleGeometry Rect="2.5,3,11,10" RadiusX="1.5" RadiusY="1.5"/><PathGeometry Figures="M6.5,3 V13"/></GeometryGroup>
+  <Style x:Key="MenuCard" TargetType="Border">
+   <Setter Property="Background" Value="{StaticResource Panel2}"/>
+   <Setter Property="BorderBrush" Value="{StaticResource Line2}"/>
+   <Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="CornerRadius" Value="8"/>
+   <Setter Property="Padding" Value="4"/>
+  </Style>
+  <Style x:Key="MenuLine" TargetType="Separator">
+   <Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="Separator"><Border Height="1" Margin="8,4" Background="{StaticResource Line2}"/></ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="MenuEntry" TargetType="MenuItem">
+   <Setter Property="Foreground" Value="#ECECEE"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="MenuItem">
+      <Grid>
+       <Border x:Name="Item" Background="Transparent" CornerRadius="5" Height="30" Padding="8,0" MinWidth="216">
+        <DockPanel>
+         <Grid Width="16" Margin="0,0,8,0">
+          <Path x:Name="Mark" Style="{StaticResource Icon}" Data="M3,8.5 L6.5,12 L13,4.5" Stroke="{StaticResource Accent}" Visibility="Hidden"/>
+          <ContentPresenter ContentSource="Icon" VerticalAlignment="Center"/>
+         </Grid>
+         <Path x:Name="Arrow" DockPanel.Dock="Right" Style="{StaticResource Icon}" Data="M6,4 L10,8 L6,12" Stroke="{StaticResource Dim}" Margin="16,0,-4,0" Visibility="Collapsed"/>
+         <TextBlock x:Name="Keys" DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="28,0,0,0"/>
+         <ContentPresenter ContentSource="Header" RecognizesAccessKey="False" VerticalAlignment="Center"/>
+        </DockPanel>
+       </Border>
+       <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Right" HorizontalOffset="3" VerticalOffset="-5"
+              AllowsTransparency="True" Focusable="False">
+        <Border Style="{StaticResource MenuCard}">
+         <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/>
+         </ScrollViewer>
+        </Border>
+       </Popup>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <Trigger Property="Role" Value="SubmenuHeader">
+        <Setter TargetName="Arrow" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Keys" Property="Visibility" Value="Collapsed"/>
+       </Trigger>
+       <Trigger Property="IsChecked" Value="True"><Setter TargetName="Mark" Property="Visibility" Value="Visible"/></Trigger>
+       <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Item" Property="Background" Value="{StaticResource Panel3}"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{StaticResource Faint}"/>
+        <Setter TargetName="Keys" Property="Foreground" Value="{StaticResource Faint}"/>
+        <Setter TargetName="Arrow" Property="Stroke" Value="{StaticResource Faint}"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <!-- Studio's icon with the menu under it, as Figma's -->
+  <Style x:Key="MenuIcon" TargetType="MenuItem">
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="MenuItem">
+      <Grid>
+       <Border x:Name="B" Background="Transparent" CornerRadius="6" Padding="6,0" Height="28">
+        <StackPanel Orientation="Horizontal">
+         <Image Source="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}" Width="18" Height="18" RenderOptions.BitmapScalingMode="HighQuality"/>
+         <Path Style="{StaticResource Icon}" Data="{StaticResource IconChevron}" Stroke="{StaticResource Dim}" Margin="3,0,-3,0"/>
+        </StackPanel>
+       </Border>
+       <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Bottom" VerticalOffset="4"
+              AllowsTransparency="True" Focusable="False">
+        <Border Style="{StaticResource MenuCard}">
+         <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/>
+         </ScrollViewer>
+        </Border>
+       </Popup>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource Panel2}"/></Trigger>
+       <Trigger Property="IsSubmenuOpen" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource Panel3}"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <!-- The window's own buttons: 46 wide, as Windows' -->
+  <Style x:Key="WindowButton" TargetType="Button">
+   <Setter Property="Foreground" Value="#C9CAD0"/>
+   <Setter Property="Width" Value="46"/>
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+   <Setter Property="FontSize" Value="10"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="B" Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource Panel3}"/></Trigger>
+       <Trigger Property="Tag" Value="over"><Setter TargetName="B" Property="Background" Value="{StaticResource Panel3}"/></Trigger>
+       <Trigger Property="Tag" Value="down"><Setter TargetName="B" Property="Background" Value="{StaticResource Line2}"/></Trigger>
+       <MultiTrigger>
+        <MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True"/><Condition Property="Tag" Value="close"/></MultiTrigger.Conditions>
+        <Setter TargetName="B" Property="Background" Value="#C42B1C"/>
+        <Setter Property="Foreground" Value="White"/>
+       </MultiTrigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <!-- A row of the screens and layers lists (studio.css .layer, .layer.sel) -->
   <Style x:Key="Row" TargetType="ListBoxItem">
    <Setter Property="Foreground" Value="#C9CAD0"/>
@@ -696,7 +814,48 @@
   </Style>
  </Window.Resources>
 
- <Grid>
+ <Grid x:Name="TopRoot">
+  <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
+  <!-- The top bar (05-034), Windows' caption and the menu in one: Studio's icon hides the menu, as Figma's -->
+  <Border x:Name="TopBar" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+   <DockPanel>
+    <Menu x:Name="TopMenu" DockPanel.Dock="Left" IsMainMenu="False" FontFamily="Segoe UI" FontSize="13" Background="Transparent" VerticalAlignment="Center" Margin="6,0,4,0" WindowChrome.IsHitTestVisibleInChrome="True">
+     <MenuItem x:Name="MainMenuItem" Style="{StaticResource MenuIcon}" ToolTip="{local:T MainMenu}" AutomationProperties.Name="{local:T MainMenu}"/>
+    </Menu>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+     <Button x:Name="MinimizeButton" Style="{StaticResource WindowButton}" ToolTip="{local:T Minimize}" AutomationProperties.Name="{local:T Minimize}">&#xE921;</Button>
+     <Button x:Name="MaximizeButton" Style="{StaticResource WindowButton}"/>
+     <Button x:Name="CloseButton" Style="{StaticResource WindowButton}" Tag="close" ToolTip="{local:T CloseWindow}" AutomationProperties.Name="{local:T CloseWindow}">&#xE8BB;</Button>
+    </StackPanel>
+    <StackPanel x:Name="TopTools" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,8,0" WindowChrome.IsHitTestVisibleInChrome="True">
+     <Button x:Name="UndoButton" Style="{StaticResource Flat}" Width="30" Height="28" Padding="0" Focusable="False" AutomationProperties.Name="{local:T Undo}">
+      <Path Style="{StaticResource Icon}" Data="{StaticResource IconUndo}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+     </Button>
+     <Button x:Name="RedoButton" Style="{StaticResource Flat}" Width="30" Height="28" Padding="0" Focusable="False" AutomationProperties.Name="{local:T Redo}">
+      <Path Style="{StaticResource Icon}" Data="{StaticResource IconRedo}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+     </Button>
+     <Button x:Name="FindButton" Style="{StaticResource Flat}" Background="{StaticResource Panel2}" Height="26" Padding="8,0" Margin="8,0" Focusable="False" AutomationProperties.Name="{local:T FindButton}">
+      <StackPanel Orientation="Horizontal">
+       <Path Style="{StaticResource Icon}" Data="{StaticResource IconFind}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+       <StackPanel x:Name="FindText" Orientation="Horizontal">
+        <TextBlock Text="{local:T FindButton}" Margin="8,0,20,0" VerticalAlignment="Center"/>
+        <TextBlock x:Name="FindKeys" FontSize="12" VerticalAlignment="Center"/>
+       </StackPanel>
+      </StackPanel>
+     </Button>
+     <Button x:Name="PanelsButton" Style="{StaticResource Flat}" Height="28" Padding="8,0" Focusable="False" AutomationProperties.Name="{local:T PanelsButton}" ToolTip="{local:T PanelsButton}">
+      <StackPanel Orientation="Horizontal">
+       <Path Style="{StaticResource Icon}" Data="{StaticResource IconPanels}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+       <TextBlock x:Name="PanelsText" Text="{local:T PanelsButton}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+       <Path Style="{StaticResource Icon}" Data="{StaticResource IconChevron}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="3,0,-3,0"/>
+      </StackPanel>
+     </Button>
+    </StackPanel>
+    <!-- The rest of the bar moves the window -->
+    <TextBlock x:Name="FileTitle" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis"/>
+   </DockPanel>
+  </Border>
+  <Grid Grid.Row="1">
   <Grid x:Name="EditorArea">
   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <Grid x:Name="Workspace">
@@ -704,11 +863,9 @@
                   MouseDown="SurfaceDown" MouseMove="SurfaceMove" MouseUp="SurfaceUp" MouseWheel="SurfaceWheel"
                   MouseLeave="SurfaceLeave" AllowDrop="True" DragOver="ControlDragOver" Drop="ControlDrop"/>
 
-  <!-- In the middle at the top: the file, the mode and Try (PopkaStudio's bar) -->
+  <!-- In the middle at the top: the mode and Try (PopkaStudio's bar) -->
   <local:Card x:Name="Bar" Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0" Padding="3" Height="38">
    <StackPanel Orientation="Horizontal">
-    <Button Style="{StaticResource Flat}" Click="FileMenuClick" Content="{local:T FileMenu}"/>
-    <Border Style="{StaticResource Separator}"/>
     <Border Background="{StaticResource Panel2}" CornerRadius="6" Padding="2" Margin="2,0">
      <StackPanel Orientation="Horizontal">
       <RadioButton x:Name="DesignMode" Style="{StaticResource Option}" GroupName="Mode" Checked="ModeChecked" ToolTip="{local:T DesignTip}">Design</RadioButton>
@@ -1228,6 +1385,55 @@
      </Grid>
     </Grid>
    </Border>
+  </Grid>
+
+  <!-- The command search (Ctrl+K), as Figma's Actions: the menu's commands by name -->
+  <Grid x:Name="Palette" Visibility="Collapsed">
+   <Border Background="Transparent" MouseDown="PaletteBackdropDown"/>
+   <local:Card Style="{StaticResource Card}" Background="{StaticResource Panel2}" Width="480" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,56,0,0" Padding="8"
+               AutomationProperties.Name="{local:T FindButton}">
+    <StackPanel>
+     <Border Height="36" CornerRadius="7" Background="{StaticResource Panel}" BorderBrush="{StaticResource Accent}" BorderThickness="1" Margin="0,0,0,6">
+      <Grid>
+       <TextBlock x:Name="PaletteHint" Text="{local:T FindButton}" Foreground="{StaticResource Dim}" FontSize="14" VerticalAlignment="Center" Margin="12,0" IsHitTestVisible="False"/>
+       <TextBox x:Name="PaletteText" Background="Transparent" BorderThickness="0" Foreground="#ECECEE" CaretBrush="#ECECEE" SelectionBrush="{StaticResource Accent}"
+                FontSize="14" VerticalContentAlignment="Center" Padding="8,0" AutomationProperties.Name="{local:T FindButton}"/>
+      </Grid>
+     </Border>
+     <ListBox x:Name="PaletteList" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemContainerStyle>
+       <Style TargetType="ListBoxItem">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Foreground" Value="#ECECEE"/>
+        <Setter Property="AutomationProperties.Name" Value="{Binding Text}"/>
+        <Setter Property="Template">
+         <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+           <Border x:Name="B" Background="Transparent" CornerRadius="6" Height="32" Padding="10,0"><ContentPresenter VerticalAlignment="Center"/></Border>
+           <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource Line}"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource Line2}"/></Trigger>
+           </ControlTemplate.Triggers>
+          </ControlTemplate>
+         </Setter.Value>
+        </Setter>
+        <Style.Triggers><DataTrigger Binding="{Binding Can}" Value="False"><Setter Property="Foreground" Value="{StaticResource Faint}"/></DataTrigger></Style.Triggers>
+       </Style>
+      </ListBox.ItemContainerStyle>
+      <ListBox.ItemTemplate>
+       <DataTemplate>
+        <DockPanel>
+         <TextBlock DockPanel.Dock="Right" Text="{Binding Keys}" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"/>
+         <TextBlock DockPanel.Dock="Left" Text="{Binding Text}" VerticalAlignment="Center"/>
+         <TextBlock Text="{Binding Path}" Foreground="{StaticResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="10,1,0,0" TextTrimming="CharacterEllipsis"/>
+        </DockPanel>
+       </DataTemplate>
+      </ListBox.ItemTemplate>
+     </ListBox>
+     <TextBlock x:Name="PaletteNothing" Text="{local:T NothingFound}" Foreground="{StaticResource Dim}" Margin="10,8" Visibility="Collapsed"/>
+    </StackPanel>
+   </local:Card>
+  </Grid>
   </Grid>
  </Grid>
 </Window>

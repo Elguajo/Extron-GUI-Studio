@@ -15,13 +15,12 @@ namespace Extron.Studio.Windows;
 // when it folds; dragged away it stays free where it was let go.
 public partial class EditorWindow
 {
-    private sealed record ArrangeCommand(string Label, Action Run, Func<bool> Can);
-    private sealed class ArrangeGroup(string name, Button button, params ArrangeCommand[] commands)
+    private sealed class ArrangeGroup(string name, Button button, params Command[] commands)
     {
         public string Name => name;
         public Button Button => button;
-        public ArrangeCommand[] Commands => commands;
-        public ArrangeCommand Shown { get; set; } = commands[0];
+        public Command[] Commands => commands;
+        public Command Shown { get; set; } = commands[0];
     }
     private ArrangeGroup[] arrangeGroups = [];
     private readonly DispatcherTimer arrangeHold = new() { Interval = TimeSpan.FromMilliseconds(280) };
@@ -29,18 +28,13 @@ public partial class EditorWindow
 
     private void SetupArrange()
     {
-        ArrangeCommand Aligned(LayerAlign align) => new("Align" + align, () => Align(align), () => session.CanAlign);
-        ArrangeCommand Spaced(LayerAxis axis) => new("Space" + axis, () => Space(axis), () => session.CanSpace);
+        ArrangeGroup Group(string name, Button button, params string[] ids) => new(name, button, [.. ids.Select(CommandOf)]);
         arrangeGroups =
         [
-            new("GroupAlignX", AlignXTool, Aligned(LayerAlign.Left), Aligned(LayerAlign.HorizontalCenter), Aligned(LayerAlign.Right)),
-            new("GroupAlignY", AlignYTool, Aligned(LayerAlign.Top), Aligned(LayerAlign.VerticalCenter), Aligned(LayerAlign.Bottom)),
-            new("GroupSpace", SpaceTool, Spaced(LayerAxis.Horizontal), Spaced(LayerAxis.Vertical)),
-            new("GroupOrder", OrderTool,
-                new("BringToFront", () => session.StackSelection(true), () => session.CanEdit && session.CanReorder(true)),
-                new("BringForward", () => session.ReorderSelection(true), () => session.CanEdit && session.CanReorder(true)),
-                new("SendBackward", () => session.ReorderSelection(false), () => session.CanEdit && session.CanReorder(false)),
-                new("SendToBack", () => session.StackSelection(false), () => session.CanEdit && session.CanReorder(false)))
+            Group("GroupAlignX", AlignXTool, "AlignLeft", "AlignHorizontalCenter", "AlignRight"),
+            Group("GroupAlignY", AlignYTool, "AlignTop", "AlignVerticalCenter", "AlignBottom"),
+            Group("GroupSpace", SpaceTool, "SpaceHorizontal", "SpaceVertical"),
+            Group("GroupOrder", OrderTool, "BringToFront", "BringForward", "SendBackward", "SendToBack")
         ];
         ArrangeGroup? held = null;
         foreach (var group in arrangeGroups)
@@ -99,7 +93,7 @@ public partial class EditorWindow
             group.Shown = group.Commands[(Array.IndexOf(group.Commands, group.Shown) + 1) % group.Commands.Length];
             ShowArrange();
         }
-        else if (group.Shown.Can()) group.Shown.Run();
+        else group.Shown.Run();
     }
 
     public void OpenArrange(string name) => OpenArrange(arrangeGroups.First(item => item.Name == name));
@@ -111,9 +105,8 @@ public partial class EditorWindow
         menu.Items.Add(new MenuItem { Header = Loc.T(group.Name), Style = (Style)FindResource("ArrangeHead") });
         foreach (var command in group.Commands)
         {
-            var (text, keys) = Label(command);
-            var item = ArrangeItem(text, keys, "Icon" + command.Label, command == group.Shown);
-            item.IsEnabled = command.Can();
+            var item = ArrangeItem(command.Text, command.Keys, "Icon" + command.Id, command == group.Shown);
+            item.IsEnabled = command.Can;
             item.Click += (_, _) => { group.Shown = command; ShowArrange(); command.Run(); };
             menu.Items.Add(item);
         }
@@ -134,7 +127,7 @@ public partial class EditorWindow
             menu.Items.Add(item);
         }
         foreach (var group in arrangeGroups)
-            Switch(Loc.T(group.Name), "Icon" + group.Commands[0].Label, !settings.HiddenTools.Contains(group.Name), shown =>
+            Switch(Loc.T(group.Name), "Icon" + group.Commands[0].Id, !settings.HiddenTools.Contains(group.Name), shown =>
             {
                 settings.HiddenTools.Remove(group.Name);
                 if (!shown) settings.HiddenTools.Add(group.Name);
@@ -160,27 +153,18 @@ public partial class EditorWindow
         }
     };
 
-    // "Align left (Alt+A)" → its name and its keys
-    private static (string Text, string Keys) Label(ArrangeCommand command)
-    {
-        string label = Loc.T(command.Label);
-        int at = label.LastIndexOf(" (", StringComparison.Ordinal);
-        return at < 0 ? (label, "") : (label[..at], label[(at + 2)..^1]);
-    }
-
     // The mode, the selection or the language changed
     private void ShowArrange()
     {
-        ArrangeBar.Visibility = session.CanEdit ? Visibility.Visible : Visibility.Collapsed;
+        ArrangeBar.Visibility = session.CanEdit && !canvasOnly && !LayoutOf(ArrangeBar).Hidden ? Visibility.Visible : Visibility.Collapsed;
         foreach (var group in arrangeGroups)
         {
             var button = group.Button;
-            button.Tag = Glyph("Icon" + group.Shown.Label);
-            button.IsEnabled = group.Commands.Any(command => command.Can());
-            string label = Loc.T(group.Shown.Label);
+            button.Tag = Glyph("Icon" + group.Shown.Id);
+            button.IsEnabled = group.Commands.Any(command => command.Can);
             bool order = group.Name == "GroupOrder" && session.Selection is not null;
-            button.ToolTip = button.IsEnabled || order ? label : Label(group.Shown).Text + " · " + Loc.T(group.Name == "GroupSpace" ? "NeedsThree" : "NeedsLayer");
-            AutomationProperties.SetName(button, Label(group.Shown).Text);
+            button.ToolTip = button.IsEnabled || order ? group.Shown.Label : group.Shown.Text + " · " + Loc.T(group.Name == "GroupSpace" ? "NeedsThree" : "NeedsLayer");
+            AutomationProperties.SetName(button, group.Shown.Text);
         }
     }
 
@@ -189,8 +173,9 @@ public partial class EditorWindow
         var (old, corner) = (LayoutOf(ArrangeBar), ArrangeBar.Margin);
         settings.Panels[ArrangeBar.Name] = layout;
         ApplyArrange();
+        ShowArrange();
         // Only the size changed: the place is a fraction of the travel, so it is taken again for the same corner
-        if ((old.X, old.Y) == (layout.X, layout.Y))
+        if ((old.X, old.Y, old.Hidden) == (layout.X, layout.Y, layout.Hidden))
         {
             Workspace.UpdateLayout();
             MoveArrange(corner.Left, corner.Top);
@@ -218,7 +203,7 @@ public partial class EditorWindow
 
     // What the attached panel takes from the field beside the left one. The same in Logic, where it is hidden: the
     // view must not jump with the mode.
-    private double ArrangeInset => LayoutOf(ArrangeBar).X is null ? ArrangeBar.ActualWidth + Attached : 0;
+    private double ArrangeInset => LayoutOf(ArrangeBar) is { X: null, Hidden: false } ? ArrangeBar.ActualWidth + Attached : 0;
 
     // The panel's corner in the workspace. Near the left panel's edge it attaches there and keeps its height; near the
     // top it lines up with the left panel. Free places are fractions of the travel, as the modes bar's.

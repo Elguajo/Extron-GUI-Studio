@@ -116,12 +116,18 @@ public partial class EditorWindow
         menu.Items.Add(item);
     }
 
+    private void Item(ContextMenu menu, string command)
+    {
+        var item = CommandOf(command);
+        Item(menu, item.Label, () => item.Run(), item.Can);
+    }
+
     private void ScreensMenuClick(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement element || !session.CanEdit) return;
         var menu = Menu(element);
-        Item(menu, Loc.T("NewPage"), () => AddScreen(false));
-        Item(menu, Loc.T("NewPopup"), () => AddScreen(true));
+        Item(menu, "NewPage");
+        Item(menu, "NewPopup");
         menu.IsOpen = true;
     }
 
@@ -143,7 +149,7 @@ public partial class EditorWindow
     {
         if (sender is not FrameworkElement element || !session.CanEdit) return;
         var menu = Menu(element);
-        Item(menu, Loc.T("MakeStartPage"), session.SetStartPage, screenList.CanStart(session.ActiveScreen));
+        Item(menu, "MakeStartPage");
         Item(menu, Loc.T(screenList.OfflineOn ? "DisableOffline" : "EnableOffline"), session.ToggleOfflinePage);
         menu.IsOpen = true;
     }
@@ -155,8 +161,8 @@ public partial class EditorWindow
         FocusScreen();
         var menu = Menu(this);
         menu.Placement = PlacementMode.MousePoint;
-        Item(menu, Loc.T("MakeStartPage"), session.SetStartPage, screenList.CanStart(key));
-        Item(menu, Loc.T("RenameAction"), () => { PropsTitle.Focus(); PropsTitle.SelectAll(); }, screenList.CanRename(key));
+        Item(menu, "MakeStartPage");
+        Item(menu, "RenameScreen");
         menu.IsOpen = true;
         e.Handled = true;
     }
@@ -167,9 +173,9 @@ public partial class EditorWindow
         layerList.Hold(key);
         var menu = Menu(this);
         menu.Placement = PlacementMode.MousePoint;
-        Item(menu, Loc.T("RenameAction"), () => { PropsTitle.Focus(); PropsTitle.SelectAll(); }, layerList.CanRename);
-        Item(menu, Loc.T("DuplicateAction"), session.DuplicateSelection);
-        Item(menu, Loc.T("DeleteAction"), session.DeleteSelection);
+        Item(menu, "RenameLayer");
+        Item(menu, "DuplicateAction");
+        Item(menu, "DeleteAction");
         menu.IsOpen = true;
         e.Handled = true;
     }

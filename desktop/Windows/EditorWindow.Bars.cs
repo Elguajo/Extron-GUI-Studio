@@ -51,7 +51,7 @@ public partial class EditorWindow
         {
             DockPanel.SetDock(fold.Toggle, Dock.Right);
             header.Children.Add(fold.Toggle);
-            fold.Toggle.Click += (_, _) => SetBar(bar, LayoutOf(card) with { Folded = !Folded(card) });
+            fold.Toggle.Click += (_, _) => Fold(card, !Folded(card));
         }
         if (grip is not null) header.Children.Add(grip);
         group.Children.Add(header);
@@ -175,8 +175,10 @@ public partial class EditorWindow
     {
         settings.Panels.Clear();
         settings.HiddenTools.Clear();
+        ShowCanvasOnly(false);
         foreach (var bar in bars) ApplyBar(bar);
         ApplyArrange();
+        ShowArrange();
         settings.Save();
         if (fitted) Fit();
     }

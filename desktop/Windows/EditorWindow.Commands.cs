@@ -1,0 +1,201 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Windows;
+using System.Windows.Input;
+using Extron.Studio.Canvas;
+using Extron.Studio.Core;
+
+namespace Extron.Studio.Windows;
+
+// The editor's commands and the menu they stand in (05-034): one behind Studio's icon, as Figma's main menu. It always
+// has the same commands: what cannot run now is dimmed.
+public partial class EditorWindow
+{
+    private CommandMenu mainMenu = null!;
+    private Dictionary<string, Command> commands = [];
+    private bool canvasOnly;  // Ctrl+\: the side and arrange panels are away for this run
+
+    private const string Site = "https://elguajo.github.io/Extron-GUI-Studio/";
+    private const string Problem = "https://github.com/Elguajo/Extron-GUI-Studio/issues/new/choose";
+
+    private void SetupCommands()
+    {
+        const ModifierKeys ctrl = ModifierKeys.Control, alt = ModifierKeys.Alt, shift = ModifierKeys.Shift;
+        bool Always() => true;
+        bool Open() => !WelcomeOpen;
+        bool Live() => Open() && !session.Trying;
+        bool Edit() => Open() && session.CanEdit;
+        bool Picked() => Edit() && session.Selection is not null;
+        Command Aligned(LayerAlign align, Key key) => new("Align" + align, () => Align(align), () => Open() && session.CanAlign, new Shortcut(key, alt));
+        Command Spaced(LayerAxis axis, Key key) => new("Space" + axis, () => Space(axis), () => Open() && session.CanSpace, new Shortcut(key, ctrl | alt));
+        Command Ordered(string id, bool up, Action run, Key key, ModifierKeys modifiers) => new(id, run, () => Edit() && session.CanReorder(up), new Shortcut(key, modifiers));
+        Command Panel(string id, Func<bool> shown, Action<bool> show) => new(id, () => ShowPanel(shown, show), Live) { On = () => !canvasOnly && shown() };
+        Command File(string id, string file) => new(id, () => TryOpen(file), Always) { Name = () => Path.GetFileName(file) };
+
+        mainMenu = new("MainMenu",
+            new Command("FindCommand", () => ShowPalette(true), Always, new Shortcut(Key.K, ctrl)) { WhileTyping = true },
+            null,
+            new CommandMenu("FileMenu",
+                new Command("NewCommand", ShowWelcome, Open, new Shortcut(Key.N, ctrl)) { WhileTyping = true },
+                new Command("Open", OpenProject, Always, new Shortcut(Key.O, ctrl)) { WhileTyping = true },
+                new CommandMenu("RecentMenu", () => [.. settings.RecentProjects.Where(file => !string.IsNullOrWhiteSpace(file)).Select(file => File("Recent:" + file, file))]),
+                new CommandMenu("Samples",
+                    new Command("SampleHome", () => TryOpen(Path.Combine(Samples, "Home.json")), Always) { Name = () => "Home" },
+                    new Command("SampleAudio", () => TryOpen(Path.Combine(Samples, "Audio.studio.json")), Always) { Name = () => "Audio" }),
+                null,
+                new Command("SaveProject", () => SaveInteractive(), Open, new Shortcut(Key.S, ctrl)) { WhileTyping = true },
+                new Command("SaveAs", () => SaveInteractive(true), Open, new Shortcut(Key.S, ctrl | shift)) { WhileTyping = true },
+                null,
+                new Command("ExportCommand", Export, Open, new Shortcut(Key.E, ctrl | alt)),
+                null,
+                new Command("ExitCommand", Close, Always) { OtherKey = "Alt+F4" }),
+            new CommandMenu("EditMenu",
+                new Command("Undo", () => session.Undo(), () => Live() && session.CanUndo, new Shortcut(Key.Z, ctrl)),
+                new Command("Redo", () => session.Redo(), () => Live() && session.CanRedo, new Shortcut(Key.Y, ctrl), new Shortcut(Key.Z, ctrl | shift)),
+                null,
+                new Command("DuplicateAction", () => session.DuplicateSelection(), Picked, new Shortcut(Key.D, ctrl)),
+                new Command("DeleteAction", () => session.DeleteSelection(), Picked, new Shortcut(Key.Delete)),
+                null,
+                new Command("SelectAll", () => session.SelectAll(), Edit, new Shortcut(Key.A, ctrl)),
+                new Command("Deselect", () => session.Select(null), () => Live() && session.Selection is not null) { OtherKey = "Esc" }),
+            new CommandMenu("ScreenMenu",
+                new Command("NewPage", () => AddScreen(false), Edit),
+                new Command("NewPopup", () => AddScreen(true), Edit),
+                null,
+                new Command("RenameScreen", () => { session.Select(null); Rename(); }, () => Edit() && screenList.CanRename(session.ActiveScreen)) { Name = () => Loc.T("RenameAction") },
+                new Command("MakeStartPage", () => session.SetStartPage(), () => Edit() && screenList.CanStart(session.ActiveScreen)),
+                new Command("OfflinePage", () => session.ToggleOfflinePage(), Edit) { Name = () => "Offline Page", On = () => screenList.OfflineOn }),
+            new CommandMenu("LayerMenu",
+                new CommandMenu("AddMenu", [.. ToolCatalog.All.Where(tool => tool.Mode == EditorMode.Design).Select(tool =>
+                    new Command("Add" + tool.Title, () => ChooseTool(tool.Name), Edit) { Name = () => Loc.T("Kind." + tool.Name), OtherKey = tool.Shortcut.ToString() })]),
+                null,
+                new CommandMenu("AlignMenu",
+                    Aligned(LayerAlign.Left, Key.A), Aligned(LayerAlign.HorizontalCenter, Key.H), Aligned(LayerAlign.Right, Key.D), null,
+                    Aligned(LayerAlign.Top, Key.W), Aligned(LayerAlign.VerticalCenter, Key.V), Aligned(LayerAlign.Bottom, Key.S)),
+                new CommandMenu("GroupSpace", Spaced(LayerAxis.Horizontal, Key.H), Spaced(LayerAxis.Vertical, Key.V)),
+                new CommandMenu("GroupOrder",
+                    Ordered("BringToFront", true, () => session.StackSelection(true), Key.OemCloseBrackets, ctrl | shift),
+                    Ordered("BringForward", true, () => session.ReorderSelection(true), Key.OemCloseBrackets, ctrl),
+                    Ordered("SendBackward", false, () => session.ReorderSelection(false), Key.OemOpenBrackets, ctrl),
+                    Ordered("SendToBack", false, () => session.StackSelection(false), Key.OemOpenBrackets, ctrl | shift)),
+                null,
+                new Command("RenameLayer", Rename, () => Edit() && layerList.CanRename) { Name = () => Loc.T("RenameAction") }),
+            new CommandMenu("ViewMenu",
+                new Command("DesignCommand", () => SetMode(EditorMode.Design), Open, new Shortcut(Key.D1)) { Name = () => "Design", On = () => !session.Trying && session.Mode == EditorMode.Design },
+                new Command("LogicCommand", () => SetMode(EditorMode.Logic), Open, new Shortcut(Key.D2)) { Name = () => "Logic", On = () => !session.Trying && session.Mode == EditorMode.Logic },
+                new Command("TryCommand", ToggleTry, Open, new Shortcut(Key.D3)) { Name = () => "Try", On = () => session.Trying },
+                null,
+                new Command("ZoomIn", () => ZoomAt(1.25, Middle), Open, new Shortcut(Key.OemPlus, ctrl)) { WhileTyping = true },
+                new Command("ZoomOut", () => ZoomAt(0.8, Middle), Open, new Shortcut(Key.OemMinus, ctrl)) { WhileTyping = true },
+                new Command("Fit", Fit, Open, new Shortcut(Key.D0, ctrl)) { WhileTyping = true },
+                new Command("ZoomFull", () => ZoomAt(1 / camera.Scale, Middle), Open, new Shortcut(Key.D1, ctrl)) { WhileTyping = true },
+                null,
+                new Command("DottedGrid", () => ShowGrid(!settings.DottedGrid), Open, new Shortcut(Key.OemQuotes, ctrl)) { WhileTyping = true, On = () => settings.DottedGrid },
+                new Command("HoverOutline", ToggleHoverOutline, Open) { On = () => settings.HoverOutline }),
+            new CommandMenu("WindowMenu",
+                Panel("LayersBar", () => !Folded(LeftPanel), show => Fold(LeftPanel, !show)),
+                Panel("ArrangeBar", () => !LayoutOf(ArrangeBar).Hidden, show => SetArrange(LayoutOf(ArrangeBar) with { Hidden = !show })),
+                Panel("InspectorBar", () => !Folded(RightPanel), show => Fold(RightPanel, !show)),
+                null,
+                new Command("CanvasOnly", () => ShowCanvasOnly(!canvasOnly), Live, new Shortcut(Key.OemPipe, ctrl)) { WhileTyping = true, On = () => canvasOnly },
+                new Command("ResetBars", ResetBars, Open, new Shortcut(Key.D0, ctrl | alt)) { WhileTyping = true }),
+            null,
+            new Command("SettingsCommand", OpenSettings, Always, new Shortcut(Key.OemComma, ctrl)) { WhileTyping = true },
+            new CommandMenu("HelpMenu",
+                new Command("Website", () => Browse(Site), Always),
+                new Command("ReportProblem", () => Browse(Problem), Always),
+                null,
+                new Command("About", () => Dialog.Ask(this, "Extron GUI Studio", Loc.Format("Version", AppVersion), Loc.T("Ok")), Always)));
+        commands = mainMenu.All().Select(item => item.Command).Where(command => !command.Id.StartsWith("Recent:", StringComparison.Ordinal))
+            .ToDictionary(command => command.Id);
+    }
+
+    // Public for the tests, which read the menu without opening it
+    public CommandMenu MainMenu => mainMenu;
+    public Command CommandOf(string id) => commands[id];
+
+    // The keys (05-034): the command that has them, the arrows (1 px, Shift 10 px, as PopkaStudio main.js) and Esc during
+    // a drag. While a field is typed into only the commands that allow it; nothing during a gesture but Esc. False: the
+    // key did nothing here. Public for the tests.
+    public bool EditKey(Key key, ModifierKeys modifiers)
+    {
+        bool typing = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
+        if (tool is not null && !typing) { if (key == Key.Escape) FinishTool(commit: false); return true; }
+        if (commands.Values.FirstOrDefault(command => command.Shortcuts.Any(shortcut => shortcut.Matches(key, modifiers))) is { } command)
+            return (!typing || command.WhileTyping) && command.Run();
+        if (typing || WelcomeOpen || modifiers is not (ModifierKeys.None or ModifierKeys.Shift) || !session.CanEdit || session.Selection is null) return false;
+        int step = modifiers == ModifierKeys.Shift ? 10 : 1;
+        (int dx, int dy) = key switch
+        {
+            Key.Left => (-step, 0), Key.Right => (step, 0), Key.Up => (0, -step), Key.Down => (0, step), _ => (0, 0)
+        };
+        if (dx == 0 && dy == 0) return false;
+        CommitGeometry(() => session.Nudge(dx, dy));
+        return true;
+    }
+
+    // From a menu or the search: a field still being typed into is applied first, and the keys go back to the canvas
+    private void RunFromMenu(Command command)
+    {
+        Surface.Focus();
+        command.Run();
+    }
+
+    private Point Middle => new(Surface.ActualWidth / 2, Surface.ActualHeight / 2);
+
+    // The name is typed over in the right panel's head, so the panel has to be there
+    private void Rename()
+    {
+        ShowCanvasOnly(false);
+        if (Folded(RightPanel)) Fold(RightPanel, false);
+        UpdateLayout();
+        PropsTitle.Focus();
+        PropsTitle.SelectAll();
+    }
+
+    private void Fold(Card card, bool folded) => SetBar(bars.First(bar => bar.Card == card), LayoutOf(card) with { Folded = folded });
+
+    // With the canvas alone the command brings its panel back, folded away before or not
+    private void ShowPanel(Func<bool> shown, Action<bool> show)
+    {
+        bool back = canvasOnly;
+        ShowCanvasOnly(false);
+        if (back && shown()) return;
+        show(!shown());
+    }
+
+    private void ShowCanvasOnly(bool only)
+    {
+        if (canvasOnly == only) return;
+        canvasOnly = only;
+        LeftPanel.Visibility = RightPanel.Visibility = only ? Visibility.Collapsed : Visibility.Visible;
+        ShowArrange();
+        if (fitted) Fit();
+    }
+
+    private void ShowGrid(bool shown)
+    {
+        settings.DottedGrid = shown;
+        settings.Save();
+        UpdateStatus();
+        Surface.Invalidate();
+    }
+
+    private void ToggleHoverOutline()
+    {
+        settings.HoverOutline = !settings.HoverOutline;
+        settings.Save();
+        Surface.Invalidate();
+    }
+
+    private void Browse(string address)
+    {
+        try { Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose(); }
+        catch (Win32Exception ex) { Warn($"{address}\n\n{ex.Message}"); }
+    }
+
+    // "0.3.2-preview", without the commit the build adds after a plus
+    public static string AppVersion => (typeof(EditorWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "").Split('+')[0];
+}

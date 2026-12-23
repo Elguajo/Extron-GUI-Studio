@@ -41,6 +41,7 @@ public partial class EditorWindow
         StatusGrid.IsChecked = settings.DottedGrid;
         ShowSaved();
         ShowPointer();
+        ShowTopBar();
     }
 
     private void ShowSaved()
@@ -78,12 +79,7 @@ public partial class EditorWindow
 
     private void StatusSaveClick(object sender, RoutedEventArgs e) => SaveInteractive();
 
-    private void StatusGridClick(object sender, RoutedEventArgs e)
-    {
-        settings.DottedGrid = StatusGrid.IsChecked == true;
-        settings.Save();
-        Surface.Invalidate();
-    }
+    private void StatusGridClick(object sender, RoutedEventArgs e) => ShowGrid(StatusGrid.IsChecked == true);
 
     private void ProblemsClick(object sender, RoutedEventArgs e) => ProblemMenu().IsOpen = true;
 

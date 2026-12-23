@@ -58,7 +58,7 @@ function Escape-NsisLiteral([string]$value) {
 }
 
 try {
-    & $Dotnet publish (Join-Path $repo 'desktop\Windows') -c Release -r win-x64 --self-contained true -o $payload
+    & $Dotnet publish (Join-Path $repo 'desktop\Windows') -c Release -r win-x64 --self-contained true "-p:Version=$Version" -o $payload
     if ($LASTEXITCODE -ne 0) { throw 'Studio publish failed.' }
     if ($SkipRuntimeCheck) { Write-Warning 'The .NET version in the package is not checked. Do not publish this setup.' }
     else { Assert-CurrentRuntime (Join-Path $payload 'Extron.Studio.runtimeconfig.json') }

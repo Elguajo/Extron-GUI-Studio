@@ -12,8 +12,6 @@ public partial class App : Application
         var settings = AppSettings.Current;
         string? file = e.Args.Length > 0 ? e.Args[0]
             : settings.ReopenLast && File.Exists(settings.LastProject) ? settings.LastProject : null;
-        var window = new EditorWindow(null);
-        if (file is not null) window.Loaded += (_, _) => window.TryOpen(file);
-        window.Show();
+        new EditorWindow(null).Start(file);
     }
 }

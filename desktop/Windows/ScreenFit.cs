@@ -37,6 +37,28 @@ internal sealed class ScreenFit
         window.DpiChanged += (_, e) => Limit(WorkArea(e.NewDpi).Size);
     }
 
+    // Windows makes a maximized window larger than the screen by its frame. With the caption drawn by the window itself
+    // (05-034) that part is content and would be cut off: the content steps back by it.
+    public static void KeepInside(Window window, FrameworkElement content)
+    {
+        void Fit() => content.Margin = window.WindowState == WindowState.Maximized ? Overhang(window) : default;
+        window.StateChanged += (_, _) => Fit();
+        window.SizeChanged += (_, _) => Fit();
+        window.LocationChanged += (_, _) => { if (window.WindowState == WindowState.Maximized) Fit(); };
+        window.DpiChanged += (_, _) => Fit();
+    }
+
+    private static Thickness Overhang(Window window)
+    {
+        nint handle = new WindowInteropHelper(window).Handle;
+        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (handle == 0 || !GetWindowRect(handle, out var rect) || !GetMonitorInfo(MonitorFromWindow(handle, 2), ref info)) return default;
+        var dpi = System.Windows.Media.VisualTreeHelper.GetDpi(window);
+        var work = info.Work;
+        return new(Math.Max(0, work.Left - rect.Left) / dpi.DpiScaleX, Math.Max(0, work.Top - rect.Top) / dpi.DpiScaleY,
+            Math.Max(0, rect.Right - work.Right) / dpi.DpiScaleX, Math.Max(0, rect.Bottom - work.Bottom) / dpi.DpiScaleY);
+    }
+
     private void Shrink(Size area)
     {
         window.Width = Math.Min(window.Width, area.Width - Margin);
@@ -67,6 +89,7 @@ internal sealed class ScreenFit
     [StructLayout(LayoutKind.Sequential)]
     private struct MonitorInfo { public int Size; public ScreenRect Monitor, Work; public int Flags; }
 
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(nint window, out ScreenRect rect);
     [DllImport("user32.dll")] private static extern nint MonitorFromWindow(nint window, int flags);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool GetMonitorInfo(nint monitor, ref MonitorInfo info);
 }

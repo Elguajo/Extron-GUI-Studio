@@ -64,7 +64,20 @@ internal static partial class Program
         Check(!window.Modified && window.Recovered.Count == 0 && Directory.GetFiles(dir, ".Dialogs.*.draft").Length == 0,
             "Delete draft removes it");
         window.Close();
+
+        using (var crashed = ProjectFile.Open(file)) crashed.KeepDraft(crashed.Saved.WithOfflinePage(true));
+        window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
+        bool shown = false;
+        Answer(() => { window.Start(file); window.Dispatcher.Invoke(() => { }, DispatcherPriority.SystemIdle); }, dialog =>
+        {
+            shown = IsWindowVisible(new System.Windows.Interop.WindowInteropHelper(window).Handle);
+            Press(dialog, "SecondaryButton");
+        });
+        Check(shown && !window.Modified && window.Recovered.Count == 0, "a draft found at start is asked about over the editor, once");
+        window.Close();
     }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool IsWindowVisible(nint window);
 
     // The action stops inside ShowDialog; the answer is posted first and runs there
     static void Answer(Action open, Action<Dialog> answer)

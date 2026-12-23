@@ -54,6 +54,12 @@ internal static partial class Program
             CheckStatusLine(dir);
             return;
         }
+        if (args is ["--top"])
+        {
+            Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
+            CheckTopBar(dir);
+            return;
+        }
         if (args is ["--core"]) { CheckCore(doc, dir); return; }
         if (args is ["--window"]) { CheckWindow(doc, dir); return; }
         if (args is ["--export", .. var rest]) { CheckExport(home, doc, dir, rest); return; }
@@ -79,6 +85,7 @@ internal static partial class Program
         CheckControlKinds();
         CheckDescriptions();
         CheckStatusLine(dir);
+        CheckTopBar(dir);
         CheckDialogs(dir);
         CheckDpi();
     }

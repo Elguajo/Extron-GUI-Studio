@@ -7,6 +7,8 @@
     <AssemblyName>Extron.Studio</AssemblyName>
     <ApplicationIcon>Assets/Icons/Outline.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- About shows it; the installer's build passes the release's own -->
+    <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
   </PropertyGroup>
   <ItemGroup>
     <!-- The canvas on the GPU: Skia draws with OpenGL into a Direct3D surface that WPF shows as a D3DImage -->

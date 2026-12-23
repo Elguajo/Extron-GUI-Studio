@@ -39,6 +39,7 @@ public partial class Dialog : Window
         // The window behind dims, as under Settings
         var root = owner.Content as Grid;
         var shade = new Border { Background = new SolidColorBrush(Color.FromArgb(0x61, 0x0A, 0x0A, 0x0C)) };
+        Grid.SetRowSpan(shade, Math.Max(1, root?.RowDefinitions.Count ?? 1));
         root?.Children.Add(shade);
         try { dialog.ShowDialog(); }
         finally { root?.Children.Remove(shade); }

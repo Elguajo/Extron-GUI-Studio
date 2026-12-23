@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Open Panel 0.1 (draft)",
+  "description": "A touch panel interface and its behavior, independent of the control system vendor. Unknown members are allowed: a program that does not know one keeps it on save.",
+  "type": "object",
+  "required": ["format", "name", "canvas", "start", "screens"],
+  "properties": {
+    "format": { "const": "open-panel/0.1" },
+    "requires": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "description": "Extensions without which the file must not be opened." },
+    "name": { "type": "string", "minLength": 1 },
+    "canvas": {
+      "type": "object", "required": ["width", "height"],
+      "properties": { "width": { "type": "integer", "minimum": 1 }, "height": { "type": "integer", "minimum": 1 } }
+    },
+    "start": { "$ref": "#/$defs/id" },
+    "screens": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/screen" } },
+    "assets": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+    "signals": { "type": "array", "items": { "$ref": "#/$defs/signal" } },
+    "interactions": { "type": "array", "items": { "$ref": "#/$defs/interaction" } },
+    "targets": { "type": "object", "description": "Data of one vendor or product, by its name. Never needed to draw or run the interface.", "additionalProperties": { "type": "object" } },
+    "extensions": { "type": "object" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*([.-][a-z0-9]+)*$", "maxLength": 100 },
+    "color": { "type": "string", "pattern": "^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$", "description": "#RRGGBB or #RRGGBBAA, as in CSS." },
+    "align": { "enum": ["top-left", "top-center", "top-right", "middle-left", "middle-center", "middle-right", "bottom-left", "bottom-center", "bottom-right"] },
+    "font": {
+      "type": "object", "required": ["family", "size"],
+      "properties": { "family": { "type": "string" }, "size": { "type": "number", "exclusiveMinimum": 0 }, "bold": { "type": "boolean" } }
+    },
+    "asset": {
+      "type": "object", "required": ["id", "file"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "file": { "type": "string", "pattern": "^assets/[a-z0-9-]{1,64}\\.png$" }, "name": { "type": "string" } }
+    },
+    "screen": {
+      "type": "object", "required": ["id", "name", "role", "controls"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "minLength": 1 },
+        "role": { "enum": ["page", "popup", "offline"] },
+        "enabled": { "type": "boolean" },
+        "background": { "$ref": "#/$defs/color" },
+        "controls": { "type": "array", "items": { "$ref": "#/$defs/control" }, "description": "Bottom to top." }
+      }
+    },
+    "control": {
+      "type": "object", "required": ["id", "type", "name", "rect"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "type": "string" },
+        "name": { "type": "string" },
+        "rect": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4, "description": "x, y, width, height in canvas pixels." },
+        "bind": { "$ref": "#/$defs/bind" }
+      },
+      "allOf": [
+        { "if": { "properties": { "type": { "const": "button" } } }, "then": { "required": ["states"], "properties": {
+          "font": { "$ref": "#/$defs/font" },
+          "states": { "type": "object", "required": ["normal"], "additionalProperties": { "$ref": "#/$defs/state" } } } } },
+        { "if": { "properties": { "type": { "const": "label" } } }, "then": { "required": ["text"], "properties": {
+          "text": { "type": "string" }, "textColor": { "$ref": "#/$defs/color" }, "textAlign": { "$ref": "#/$defs/align" }, "font": { "$ref": "#/$defs/font" } } } },
+        { "if": { "properties": { "type": { "const": "shape" } } }, "then": { "properties": {
+          "fill": { "$ref": "#/$defs/color" }, "radius": { "type": "number", "minimum": 0 }, "stroke": { "$ref": "#/$defs/color" }, "strokeWidth": { "type": "number", "minimum": 0 } } } },
+        { "if": { "properties": { "type": { "const": "slider" } } }, "then": { "required": ["min", "max"], "properties": {
+          "min": { "type": "number" }, "max": { "type": "number" }, "orientation": { "type": "string" }, "fill": { "$ref": "#/$defs/color" } } } }
+      ]
+    },
+    "state": {
+      "type": "object", "required": ["name"],
+      "properties": { "name": { "type": "string" }, "text": { "type": "string" }, "fill": { "$ref": "#/$defs/color" }, "textColor": { "$ref": "#/$defs/color" }, "textAlign": { "$ref": "#/$defs/align" }, "image": { "$ref": "#/$defs/id" } }
+    },
+    "signal": {
+      "type": "object", "required": ["id", "type", "direction"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "type": { "enum": ["boolean", "number", "string", "trigger"] },
+        "direction": { "enum": ["toRoom", "fromRoom", "both"] },
+        "min": { "type": "number" }, "max": { "type": "number" }, "unit": { "type": "string" },
+        "values": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "bind": {
+      "type": "object",
+      "properties": {
+        "value": { "$ref": "#/$defs/id", "description": "The signal a slider shows and sends." },
+        "states": { "type": "array", "description": "The first row whose signal has the value gives the state.", "items": {
+          "type": "object", "required": ["signal", "equals", "state"],
+          "properties": { "signal": { "$ref": "#/$defs/id" }, "equals": {}, "state": { "type": "string" } } } }
+      }
+    },
+    "interaction": {
+      "type": "object", "required": ["control", "event", "actions"],
+      "properties": {
+        "control": { "$ref": "#/$defs/id" },
+        "event": { "type": "string", "examples": ["press", "release", "hold", "repeat", "change"] },
+        "actions": { "type": "array", "minItems": 1, "description": "Run in this order.", "items": { "$ref": "#/$defs/action" } }
+      }
+    },
+    "action": {
+      "type": "object", "required": ["do"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "do": { "type": "string" } },
+      "allOf": [
+        { "if": { "properties": { "do": { "enum": ["navigate", "showPopup", "hidePopup"] } } }, "then": { "required": ["screen"], "properties": { "screen": { "$ref": "#/$defs/id" } } } },
+        { "if": { "properties": { "do": { "const": "send" } } }, "then": { "required": ["signal"], "properties": { "signal": { "$ref": "#/$defs/id" } } } }
+      ]
+    }
+  }
+}

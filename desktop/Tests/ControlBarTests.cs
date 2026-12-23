@@ -1,0 +1,268 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
+using Extron.Studio.Windows;
+
+// 05-037: the Control Panel in a shown window. Its items follow the selection, edit it as the right card does and are
+// arranged by the user, Design and Logic apart.
+internal static partial class Program
+{
+    static void CheckControlBar(string dir)
+    {
+        var saved = AppSettings.Current;
+        saved.Panels.Clear();
+        saved.HiddenTools.Clear();
+        saved.ControlBar.Clear();
+        saved.ControlBarHidden = false;
+        saved.DottedGrid = true;
+        saved.Language = Loc.Instance.Language = "en";
+        var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false, Width = 1600, Height = 860 };
+        window.Show();
+        window.UpdateLayout();
+        var w = window.Session;
+        string untouched = w.Document.Serialize();
+        T Part<T>(string name) => (T)window.FindName(name);
+        var strip = Part<Border>("ControlStrip");
+        var chips = Part<WrapPanel>("ControlChips");
+        var list = Part<StackPanel>("CustomizeList");
+        void Settle() { window.UpdateLayout(); window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); }
+        void Click(ButtonBase button) { button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Settle(); }
+        static IEnumerable<T> Inside<T>(DependencyObject at) where T : DependencyObject => LogicalTreeHelper.GetChildren(at).OfType<DependencyObject>()
+            .SelectMany(child => Inside<T>(child).Concat(child is T found ? [found] : []));
+        TextBox Field(string item, string path) => Inside<TextBox>(window.BarContent(item)).Where(box => Equals(box.Tag, path)).OrderByDescending(box => box.IsVisible).First();
+        Button Named(string item, string tip) => Inside<Button>(window.BarContent(item)).First(button => ((string)button.ToolTip).StartsWith(tip, StringComparison.Ordinal));
+        string Who() => $"{Part<TextBlock>("ControlName").Text} | {Part<TextBlock>("ControlKindText").Text}";
+        string Shown() => string.Join(" ", window.BarNow);
+        // As typed into the field and left with Tab
+        void Type(TextBox box, string text)
+        {
+            box.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, null, box) { RoutedEvent = Keyboard.GotKeyboardFocusEvent });
+            box.Text = text;
+            box.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, box, null) { RoutedEvent = Keyboard.LostKeyboardFocusEvent });
+        }
+
+        // Pictures instead of words (the owner, 23.12.2026): every section and command has one, the name is in the tooltip
+        var items = ControlBar.Sections(EditorMode.Design).Concat(ControlBar.Sections(EditorMode.Logic)).Concat(window.MainMenu.All().Select(item => item.Command.Id)
+            .Where(id => !id.StartsWith("Recent:", StringComparison.Ordinal)).Select(id => ControlBar.CommandPrefix + id)).ToList();
+        var bare = items.Where(id => window.TryFindResource(window.IconOf(id)) is not Geometry).ToList();
+        Check(items.Count > 60 && bare.Count == 0, "control panel: every item has a picture" + string.Concat(bare.Select(id => " " + id)));
+
+        // It follows the selection
+        Check(strip.IsVisible && Math.Abs(strip.ActualHeight - 44) < 0.5 && Who() == "Home | Page" && Shown() == "screen", "control panel: nothing selected, the screen");
+        w.Select("mute");
+        Check(Who() == "Mute | Button" && Shown() == "state text font align geometry id order" && Field("geometry", "X").Text == "112" && Field("id", "controlId").Text == "8101" &&
+            Field("state", "states.normal.fill").Text == "284266" && Field("text", "states.normal.text").Text == "Mute", "control panel: a button, its state, text, place and ID");
+        w.Select("volume");
+        Check(Who() == "Volume | Slider" && Field("fill", "native.trackColor").Text == "455872" && Field("range", "max").Text == "100" && Shown() == "fill radius range align geometry id order", "control panel: a slider's colours and range");
+        w.Select("card");
+        Check(Field("fill", "fillColor").Text == "1D2D45" && string.Join(" ", Inside<TextBox>(window.BarContent("fill")).Where(box => box.IsVisible).Select(box => box.Tag)) ==
+            "fillColor native.strokeColor native.thickness", "control panel: a shape after a slider shows only its own colours, the stroke with its width");
+        Type(Field("fill", "native.thickness"), "3");
+        Check(w.Layer("card")!.Data["native"]!["thickness"]!.GetValue<int>() == 3 && w.Undo() && !w.CanUndo, "control panel: a stroke gets its width");
+        w.SelectMany(["mute", "volume"]);
+        Check(Who() == "2 layers selected | different types" && Field("geometry", "X").Text == "—" && Shown() == "align gap same geometry order", "control panel: several layers of different types");
+
+        // It edits as the right card does
+        w.Select("mute");
+        Type(Field("geometry", "X"), "120");
+        Check(w.RectOf("mute").X == 120 && window.InspectorSections[0].Rows[0] is FieldPair { LeftValue: "120" } && w.Undo() && !w.CanUndo && Field("geometry", "X").Text == "112", "control panel: X typed, the right card follows, one undo step");
+        Click(Named("state", "Button state: Pressed"));
+        Type(Field("text", "states.pressed.text"), "Hold");
+        Type(Field("state", "states.pressed.fill"), "00aa55");
+        Check(w.Layer("mute")!.Data["states"]!["pressed"]!["text"]!.GetValue<string>() == "Hold" && Field("state", "states.pressed.fill").Text.EndsWith("00AA55", StringComparison.OrdinalIgnoreCase) &&
+            w.Layer("mute")!.Data["states"]!["normal"]!["text"]!.GetValue<string>() == "Mute", "control panel: the chosen state gets the text and the colour");
+        window.SetOnBar("states.pressed.fill", "#9E223D");
+        Check(Field("state", "states.pressed.fill").Text == "9E223D", "control panel: a colour of the project");
+        Click(Named("state", "Button state: Normal"));
+        while (w.Undo()) { }
+
+        // The project's colours under a swatch: Esc is theirs first, another kind of layer puts them away
+        Click(Named("state", "Normal"));
+        Check(window.BarColors.IsOpen && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.BarColors.IsOpen && w.Selection == "mute" &&
+            !window.CustomizeKey(Key.Escape, ModifierKeys.None), "control panel: Esc closes the colours and keeps the selection");
+        Click(Named("state", "Normal"));
+        bool colors = window.BarColors.IsOpen;
+        w.Select("card");
+        Check(colors && !window.BarColors.IsOpen, "control panel: the colours go with the layer they were for");
+        w.SelectMany(["mute", "title"]);
+        Type(Field("font", "font.size"), "18");
+        Check(w.SelectedLayers.All(layer => layer.Data["font"]!["size"]!.GetValue<int>() == 18) && w.Undo() && !w.CanUndo, "control panel: one font size for a button and a label, one undo step");
+        Type(Field("geometry", "Y"), "300");
+        Check(w.RectOf("mute").Y == 300 && w.RectOf("title").Y == 300 && Field("geometry", "Y").Text == "300" && w.Undo(), "control panel: one Y for several layers");
+        w.SelectMany(["volume", "mute"]);
+        Check(((string)Named("same", "Width").ToolTip).Contains("Volume", StringComparison.Ordinal), "control panel: the same size names the layer it goes by");
+        Click(Named("same", "Width"));
+        Check(w.RectOf("mute").Width == 440 && Field("geometry", "W").Text == "440" && w.Undo() && !w.CanUndo, "control panel: = W gives the width of the first layer");
+        w.SelectMany(["title", "mute", "volume"]);
+        Type(Field("gap", "gapX"), "10");
+        Check(w.SelectionGap(LayerAxis.Horizontal) == 10 && w.Undo(), "control panel: the gap in pixels");
+
+        // Align by the selection, then by the screen: the keys go by the same, a hidden switch does nothing
+        w.SelectMany(["mute", "volume"]);
+        Click(Named("align", "Align left"));
+        Check(w.RectOf("volume").X == 112 && w.Undo(), "control panel: align by the selection");
+        void AlignTo(string text)
+        {
+            var by = Named("align", "What the layers");
+            Click(by);
+            var menu = window.BarMenu!;
+            menu.Items.Cast<MenuItem>().First(item => ((string)item.Header).StartsWith(text, StringComparison.Ordinal)).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            menu.IsOpen = false;
+            Settle();
+        }
+        AlignTo("To screen");
+        window.EditKey(Key.A, ModifierKeys.Alt);
+        Check(w.RectOf("volume").X == 0 && w.RectOf("mute").X == 0 && w.Undo() && !w.CanUndo, "control panel: to the screen, by the keys too");
+        window.TakeOffBar("align");
+        window.EditKey(Key.A, ModifierKeys.Alt);
+        Check(w.RectOf("volume").X == 112 && w.Undo(), "control panel: with the section taken off the keys go by the selection");
+        window.PlaceOnBar("align", 7);
+        AlignTo("To selection");
+        Check(saved.ControlBar.Count == 0 && w.Document.Serialize() == untouched, "control panel: the usual set is not written to the settings");
+
+        // Narrow: the least needed stand behind "…", all of them are there
+        w.Select("mute");
+        Settle();
+        var (all, wide) = (Shown(), window.BarHeld.Count);
+        window.Width = 960;
+        Settle();
+        Check(window.BarHeld.Count > wide && Shown() == all && Part<Button>("ControlMore").IsVisible && window.BarHeld.Contains("order") && window.BarShown.Contains("state") &&
+            Part<StackPanel>("ControlItems").DesiredSize.Width <= Part<Grid>("ControlRoom").ActualWidth + 0.5, "control panel: in a narrow window the least needed goes behind …");
+        Click(Part<Button>("ControlMore"));
+        Check(Part<Popup>("ControlRest").IsOpen && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !Part<Popup>("ControlRest").IsOpen && w.Selection == "mute", "control panel: … opens, Esc closes it and keeps the selection");
+        window.Width = 1600;
+        Settle();
+        Check(window.BarHeld.Count == wide && Shown() == all && Part<Button>("ControlMore").IsVisible == wide > 0, "control panel: with the room back they return to the row");
+
+        // Arranging it
+        Check(window.CommandOf("CustomizeBar").Run() && window.Customizing && chips.Children.Count == 13 && !Part<StackPanel>("ControlItems").IsVisible, "customize: every section of the mode, suiting the selection or not");
+        Settle();
+        Point Middle(int chip, double part) => ((Button)chips.Children[chip]).TranslatePoint(new Point(((Button)chips.Children[chip]).ActualWidth * part, 14), chips);
+        Check(window.BarIndexAt(Middle(0, 0.2)) == 0 && window.BarIndexAt(Middle(0, 0.8)) == 1 && window.BarIndexAt(Middle(12, 0.8)) == 13 && window.BarIndexAt(Middle(5, 0.3)) == 5, "customize: an item lands before the chip whose left half it is over");
+        window.PlaceOnBar("geometry", 0);
+        window.TakeOffBar("order");
+        window.PlaceOnBar("command:Undo", 1);
+        window.PlaceOnBar("command:ExportCommand", 2);
+        string Chips() => string.Join(" ", chips.Children.OfType<Button>().Select(chip => (string)chip.Tag));
+        Check(Chips() == "geometry command:Undo command:ExportCommand screen state fill text font radius range align gap same id" &&
+            AppSettings.Load(AppSettings.DefaultPath).ControlBar["Design"].SequenceEqual(Chips().Split(' ')), "customize: placed, taken off, a command added, saved at once");
+        var search = Part<TextBox>("CustomizeSearch");
+        int full = list.Children.OfType<Button>().Count();
+        search.Text = "grid";
+        var grid = list.Children.OfType<Button>().Single();
+        Click(grid);
+        Check(full > 60 && Chips().EndsWith("command:DottedGrid", StringComparison.Ordinal) && Equals(list.Children.OfType<Button>().Single().Tag, "on"), "customize: a command found by its word, a click adds it");
+        search.Text = "no such thing";
+        Check(!list.Children.OfType<Button>().Any() && list.Children.Count == 1, "customize: nothing found is said");
+        search.Text = "";
+        Button Line(string id) => list.Children.OfType<Button>().First(line => Equals(line.DataContext, id));
+        string? Focused() => (FocusManager.GetFocusedElement(window) as Button)?.DataContext as string;
+        Line("font").Focus();
+        Click(Line("font"));
+        bool off = Focused() == "font" && !Chips().Contains("font", StringComparison.Ordinal);
+        Click(Line("font"));
+        Check(off && Focused() == "font" && Chips().EndsWith("command:DottedGrid font", StringComparison.Ordinal), "customize: a line switched off and on keeps the keyboard");
+        window.PlaceOnBar("font", 7);
+        search.Focus();
+        var stops = new List<string>();
+        for (int i = 0; i < 3; i++)
+        {
+            ((UIElement)FocusManager.GetFocusedElement(window)).MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+            stops.Add(FocusManager.GetFocusedElement(window) is Button { DataContext: string } line && line.Parent == list ? "list" : (FocusManager.GetFocusedElement(window) as FrameworkElement)?.Name ?? "");
+        }
+        Check(string.Join(" ", stops) == "list CustomizeReset CustomizeDone", "customize: Tab goes from the search to the list, the reset and Done: " + string.Join(" ", stops));
+        Click((Button)chips.Children[^1]);
+        Check(!Chips().Contains("DottedGrid", StringComparison.Ordinal), "customize: a click on an item takes it off");
+        Check(window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing && w.Selection == "mute" && Shown() == "geometry command:Undo command:ExportCommand state text font align id", "customize: Esc closes it, the panel has the new order");
+        Check(!((Button)window.BarContent("command:Undo").Children()[0]).IsEnabled, "control panel: a command that cannot run is dimmed");
+        w.Nudge(1, 0);
+        Click((Button)window.BarContent("command:Undo").Children()[0]);
+        Check(w.Document.Serialize() == untouched && Field("geometry", "X").Text == "112", "control panel: a command runs from it");
+
+        // Logic has its own
+        w.SetMode(EditorMode.Logic);
+        Check(Shown() == "behavior connect ids" && Named("ids", "Copy Control ID").Content is "Control ID 8101", "control panel: Logic keeps its own set");
+        window.Customize(true);
+        window.PlaceOnBar("ids", 0);
+        Click(Part<Button>("CustomizeReset"));
+        Check(Chips() == "behavior connect ids" && !saved.ControlBar.ContainsKey("Logic") && saved.ControlBar.ContainsKey("Design"), "customize: a reset is for this mode only");
+        foreach (string item in new[] { "behavior", "connect", "ids" }) window.TakeOffBar(item);
+        window.Customize(false);
+        Settle();
+        Check(Shown() == "" && Part<TextBlock>("ControlEmpty").IsVisible && strip.IsVisible, "customize: an empty panel says what to do");
+        w.SetMode(EditorMode.Design);
+
+        // Hidden, with the canvas alone, in Try
+        var space = Part<FrameworkElement>("Workspace");
+        double room = space.ActualHeight;
+        window.CommandOf("ControlBar").Run();
+        Settle();
+        Check(!strip.IsVisible && space.ActualHeight > room + 40 && AppSettings.Load(AppSettings.DefaultPath).ControlBarHidden, "control panel: hidden, the canvas takes its place");
+        window.CommandOf("CustomizeBar").Run();
+        Check(strip.IsVisible && window.Customizing && !saved.ControlBarHidden, "customize: brings a hidden panel back");
+        window.EditKey(Key.OemPipe, ModifierKeys.Control);
+        Check(!strip.IsVisible && !window.Customizing, "control panel: away with the canvas alone");
+        window.EditKey(Key.OemPipe, ModifierKeys.Control);
+        window.CommandOf("TryCommand").Run();
+        Settle();
+        Check(strip.IsVisible && Shown() == "" && Who() == "Home | Page" && !Part<Button>("CustomizeButton").IsVisible && !window.CommandOf("CustomizeBar").Can, "control panel: in Try only the screen's name");
+        window.CommandOf("TryCommand").Run();
+
+        // The words
+        Loc.Instance.Language = "ru";
+        w.Select("mute");
+        Settle();
+        Check(Who() == "Mute | Кнопка" && Named("state", "Состояние кнопки").IsVisible && ControlBar.Sections(EditorMode.Design).Concat(ControlBar.Sections(EditorMode.Logic)).All(id => Loc.Complete("Bar." + id)), "control panel: in Russian");
+        Loc.Instance.Language = "en";
+        window.Customize(true);
+        Click(Part<Button>("CustomizeReset"));
+        window.Customize(false);
+        saved.ControlBar.Clear();
+        window.Close();
+    }
+
+    private static UIElement[] Children(this FrameworkElement content) => [.. ((StackPanel)content).Children.Cast<UIElement>()];
+
+    // Pictures to look at, not a check: "--shots folder"
+    static void ShootControlBar(string dir, string to)
+    {
+        Directory.CreateDirectory(to);
+        var saved = AppSettings.Current;
+        foreach (string language in new[] { "ru", "en" })
+        {
+            saved.Language = Loc.Instance.Language = language;
+            saved.ControlBar.Clear();
+            var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false, Width = 1500, Height = 860 };
+            window.Show();
+            var w = window.Session;
+            void Shot(string name)
+            {
+                window.UpdateLayout();
+                window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                var root = (FrameworkElement)window.FindName("TopRoot");
+                var image = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                image.Render(root);
+                var png = new PngBitmapEncoder();
+                png.Frames.Add(BitmapFrame.Create(image));
+                using var stream = File.Create(Path.Combine(to, $"{language}-{name}.png"));
+                png.Save(stream);
+            }
+            w.Select(null); Shot("1-screen");
+            var layers = w.Screen(w.ActiveScreen).Layers;
+            foreach (var kind in layers.DistinctBy(layer => layer.Kind)) { w.Select(kind.Key); Shot("2-" + kind.Kind); }
+            w.SelectAll(); Shot("3-many");
+            window.Width = 960; Shot("4-narrow"); window.Width = 1500;
+            window.Customize(true); Shot("5-customize"); window.Customize(false);
+            w.SetMode(EditorMode.Logic); w.Select(layers.First(layer => layer.Kind == "button").Key); Shot("6-logic");
+            w.Select(null); Shot("7-logic-screen");
+            window.Close();
+        }
+    }
+}

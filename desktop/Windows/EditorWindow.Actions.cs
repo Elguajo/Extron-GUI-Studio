@@ -98,6 +98,7 @@ public partial class EditorWindow
             field.Box.Text = field.Edit.Original;
             Dialog.Ask(this, Loc.T("InvalidProperty"), ex.Message, Loc.T("Ok"));
         }
+        UpdateControlBar();  // " 0112" gives the same number: the document is silent, the field is not left so
     }
 
     private ContextMenu Menu(FrameworkElement anchor)

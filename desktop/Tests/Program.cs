@@ -60,6 +60,19 @@ internal static partial class Program
             CheckTopBar(dir);
             return;
         }
+        if (args is ["--control"] or ["--shots", _])
+        {
+            Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
+            if (args is [_, var shots]) ShootControlBar(dir, shots); else CheckControlBar(dir);
+            return;
+        }
+        // --window without what --canvas, --status, --top, --control and --dpi check: run them all at once
+        if (args is ["--editor"])
+        {
+            CheckEditorParts(doc, dir);
+            CheckDialogs(dir);
+            return;
+        }
         if (args is ["--core"]) { CheckCore(doc, dir); return; }
         if (args is ["--window"]) { CheckWindow(doc, dir); return; }
         if (args is ["--export", .. var rest]) { CheckExport(home, doc, dir, rest); return; }
@@ -70,10 +83,7 @@ internal static partial class Program
 
     static void CheckWindow(StudioDocument doc, string dir)
     {
-        CheckEditor(doc);
-        CheckProjectWindow(dir);
-        CheckMainScenario(doc, dir);
-        CheckMoveResize(doc);
+        CheckEditorParts(doc, dir);
         CheckSharedCanvas();
         CheckGroupSelection(doc);
         CheckAlignKeys();
@@ -81,13 +91,22 @@ internal static partial class Program
         CheckCanvasTools(doc);
         CheckCanvasInput(doc);
         CheckToolChoice();
+        CheckStatusLine(dir);
+        CheckTopBar(dir);
+        CheckControlBar(dir);
+        CheckDialogs(dir);
+        CheckDpi();
+    }
+
+    static void CheckEditorParts(StudioDocument doc, string dir)
+    {
+        CheckEditor(doc);
+        CheckProjectWindow(dir);
+        CheckMainScenario(doc, dir);
+        CheckMoveResize(doc);
         CheckPanelActions(doc);
         CheckControlKinds();
         CheckDescriptions();
-        CheckStatusLine(dir);
-        CheckTopBar(dir);
-        CheckDialogs(dir);
-        CheckDpi();
     }
 
     static void CheckExport(string home, StudioDocument doc, string dir, string[] args)

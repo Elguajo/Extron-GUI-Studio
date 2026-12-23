@@ -66,12 +66,14 @@ public partial class EditorWindow : Window
         {
             foreach (var bar in bars) LabelBar(bar);
             LabelTopBar();
+            LabelControlBar();
             if (session is not null) Refresh();
         };
         Loc.Instance.PropertyChanged += languageChanged;
         ScreenFit.Attach(this);
         SetupBars();
         SetupTopBar();
+        SetupControlBar();
         SourceInitialized += (_, _) => DarkFrame();
         if (file is null)
         {
@@ -575,6 +577,7 @@ public partial class EditorWindow : Window
             return;
         }
         if (PaletteOpen) { e.Handled = PaletteKey(key, modifiers); return; }
+        if (!SettingsOpen && !Gesture && CustomizeKey(key, modifiers)) { e.Handled = true; return; }
         // An open menu reads its own keys: the arrows would move the layer
         if (MenuOpen || MainMenuItem.IsKeyboardFocusWithin)
         {
@@ -603,7 +606,7 @@ public partial class EditorWindow : Window
         if ((choice.HandHeld || (!SettingsOpen && !WelcomeOpen)) && ToolKey(e.Key, down: false)) e.Handled = true;
     }
 
-    private void Align(LayerAlign align) => CommitGeometry(() => session.AlignSelection(align));
+    private void Align(LayerAlign align) => CommitGeometry(() => session.AlignSelection(align, AlignsToScreen));
 
     private void Space(LayerAxis axis) => CommitGeometry(() => session.SpaceSelection(axis));
 
@@ -773,6 +776,7 @@ public partial class EditorWindow : Window
 
     private void UpdateGeometryInspector(string key, PixelRect rect)
     {
+        ShowBarGeometry(rect);
         if (session.Selection != key || InspectorSections.Count < 2) return;
         if (InspectorSections[0].Rows[0] is FieldPair position && InspectorSections[1].Rows[0] is FieldPair size)
         {

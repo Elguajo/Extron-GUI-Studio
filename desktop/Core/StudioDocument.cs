@@ -372,10 +372,11 @@ public sealed partial class StudioDocument
     // a single layer lines up with its screen, as Figma aligns one layer to its parent frame. No key object yet (its
     // gesture is open, docs/reference/DESIGN_TOOLS.ru.md). Size, keys, IDs and links stay. A group already in line
     // comes back as this document, so the editor adds no undo step.
-    public StudioDocument AlignLayers(IReadOnlyCollection<string> layerKeys, LayerAlign align)
+    // toScreen: each of several layers by the screen as well, as Illustrator's Align to Artboard (05-037)
+    public StudioDocument AlignLayers(IReadOnlyCollection<string> layerKeys, LayerAlign align, bool toScreen = false)
     {
         var rects = GroupRects(layerKeys);
-        var frame = rects.Count == 1 ? new PixelRect(0, 0, Size.Width, Size.Height) : LayerGeometry.Bounds(rects.Values)!.Value;
+        var frame = toScreen || rects.Count == 1 ? new PixelRect(0, 0, Size.Width, Size.Height) : LayerGeometry.Bounds(rects.Values)!.Value;
         return Placed(rects, rects.Values.Select(rect => LayerGeometry.Align(rect, frame, align)));
     }
 
@@ -388,6 +389,16 @@ public sealed partial class StudioDocument
         if (rects.Count < least) throw new InvalidOperationException($"Equal spacing needs at least {least} layers.");
         if (gap < 0 || gap > most) throw new InvalidOperationException($"The gap must be a whole number of pixels from 0 to {most}.");
         return Placed(rects, LayerGeometry.Space([.. rects.Values], axis, gap));
+    }
+
+    // The width or the height of one of the layers for all of them (05-037, GUI Designer's Layout → Sizing); their top
+    // left corners stay
+    public StudioDocument MatchLayers(IReadOnlyCollection<string> layerKeys, string like, LayerAxis axis)
+    {
+        var rects = GroupRects(layerKeys);
+        if (rects.Count < 2) throw new InvalidOperationException("The same size needs at least 2 layers.");
+        if (!rects.TryGetValue(like, out var model)) throw new InvalidOperationException($"Layer '{like}' is not one of the layers given.");
+        return Placed(rects, rects.Values.Select(rect => axis == LayerAxis.Horizontal ? rect with { Width = model.Width } : rect with { Height = model.Height }));
     }
 
     // The group's rects in document order

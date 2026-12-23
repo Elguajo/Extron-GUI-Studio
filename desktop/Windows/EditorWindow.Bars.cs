@@ -175,6 +175,8 @@ public partial class EditorWindow
     {
         settings.Panels.Clear();
         settings.HiddenTools.Clear();
+        settings.ControlBarHidden = false;  // what stands on it has its own reset
+        UpdateControlBar();
         ShowCanvasOnly(false);
         foreach (var bar in bars) ApplyBar(bar);
         ApplyArrange();

@@ -64,6 +64,12 @@ public static class StudioCommands
             Schema(("layers", "array", LayersField), ("front", "boolean", "true: in front of every other layer; false: behind them."))),
         new("alignLayers", "Lines up layers of one screen by their common frame, or a single layer by its screen; sizes, IDs and links stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
+        new("alignLayersToScreen", "Lines up each of the layers by their screen; sizes, IDs and links stay.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
+        new("matchLayers", "Gives layers of one screen the width or the height of one of them; their top left corners stay.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("like", "string", "The key of the layer whose size the others take."), ("axis", "string", "horizontal: the width; vertical: the height."))),
+        new("setProperties", "Changes one field of several layers of one screen to the same value: every layer takes it or none does. IDs cannot be changed.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("field", "string", "A path every one of the layers has, as in setProperty."), ("value", "string", Value))),
         new("distributeLayers", "Gives three or more layers of one screen equal gaps along one axis; their common frame, sizes, order, IDs and links stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."))),
         new("spaceLayers", "Sets the gap between neighbouring layers of one screen along one axis; the first layer stays, the others follow it.", CommandEffect.Edit,
@@ -171,6 +177,13 @@ public static class StudioCommands
                 return (document.StackLayers(Texts(op, "layers"), Flag(op, "front")), Done());
             case "alignLayers":
                 return (document.AlignLayers(Texts(op, "layers"), Align(op)), Done());
+            case "alignLayersToScreen":
+                return (document.AlignLayers(Texts(op, "layers"), Align(op), toScreen: true), Done());
+            case "matchLayers":
+                return (document.MatchLayers(Texts(op, "layers"), Text(op, "like"), Axis(op)), Done());
+            case "setProperties":
+                if (Text(op, "field") is "controlId" or "objectId") throw new InvalidOperationException("Object and Control IDs are given by Studio.");
+                return (document.WithProperties(Texts(op, "layers"), Text(op, "field"), Text(op, "value")), Done());
             case "distributeLayers":
                 return (document.SpaceLayers(Texts(op, "layers"), Axis(op)), Done());
             case "spaceLayers":

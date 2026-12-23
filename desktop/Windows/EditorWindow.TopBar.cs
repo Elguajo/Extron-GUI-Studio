@@ -72,6 +72,7 @@ public partial class EditorWindow
         PanelsButton.IsEnabled = commands["LayersBar"].Can;
         FileTitle.Text = WelcomeOpen ? "Extron GUI Studio" : (Modified ? "● " : "") + System.IO.Path.GetFileName(path);
         FileTitle.ToolTip = WelcomeOpen ? null : path;
+        UpdateControlBar();
     }
 
     // ---------- The menu ----------

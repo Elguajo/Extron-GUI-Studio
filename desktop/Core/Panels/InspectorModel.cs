@@ -68,6 +68,7 @@ public sealed class InspectorModel(EditorSession session)
             if (!int.TryParse(text, out int gap)) throw new InvalidOperationException("Enter a whole number of pixels.");
             session.SpaceSelection(edit.Field == GapX ? LayerAxis.Horizontal : LayerAxis.Vertical, gap);
         }
+        else if (session.Selected.Count > 1) session.EditSelection(edit.Field, text);
         else session.EditProperty(edit.Key, edit.Field, text, edit.Screen);
     }
 

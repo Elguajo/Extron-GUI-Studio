@@ -96,10 +96,12 @@ public partial class EditorWindow
                 new Command("HoverOutline", ToggleHoverOutline, Open) { On = () => settings.HoverOutline }),
             new CommandMenu("WindowMenu",
                 Panel("LayersBar", () => !Folded(LeftPanel), show => Fold(LeftPanel, !show)),
+                Panel("ControlBar", () => !settings.ControlBarHidden, ShowControlBar),
                 Panel("ArrangeBar", () => !LayoutOf(ArrangeBar).Hidden, show => SetArrange(LayoutOf(ArrangeBar) with { Hidden = !show })),
                 Panel("InspectorBar", () => !Folded(RightPanel), show => Fold(RightPanel, !show)),
                 null,
                 new Command("CanvasOnly", () => ShowCanvasOnly(!canvasOnly), Live, new Shortcut(Key.OemPipe, ctrl)) { WhileTyping = true, On = () => canvasOnly },
+                new Command("CustomizeBar", () => Customize(!Customizing), Live) { On = () => Customizing },
                 new Command("ResetBars", ResetBars, Open, new Shortcut(Key.D0, ctrl | alt)) { WhileTyping = true }),
             null,
             new Command("SettingsCommand", OpenSettings, Always, new Shortcut(Key.OemComma, ctrl)) { WhileTyping = true },
@@ -141,6 +143,7 @@ public partial class EditorWindow
     {
         Surface.Focus();
         command.Run();
+        UpdateControlBar();  // a switch there may show what was just turned
     }
 
     private Point Middle => new(Surface.ActualWidth / 2, Surface.ActualHeight / 2);
@@ -172,6 +175,7 @@ public partial class EditorWindow
         canvasOnly = only;
         LeftPanel.Visibility = RightPanel.Visibility = only ? Visibility.Collapsed : Visibility.Visible;
         ShowArrange();
+        UpdateControlBar();
         if (fitted) Fit();
     }
 

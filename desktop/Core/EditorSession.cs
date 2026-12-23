@@ -240,6 +240,33 @@ public sealed class EditorSession
         Commit(history.Apply(d => d.WithProperty(key, field, value, screen)));
     }
 
+    // One value for every selected layer (05-037), one undo step. X, Y, W and H are each layer's own, as Figma sets them
+    // for a mixed selection.
+    public void EditSelection(string field, string value)
+    {
+        RequireEdit();
+        if (Selected.Count == 0) return;
+        if (Selected.Count == 1) { EditProperty(Selection!, field, value); return; }
+        if (field is not ("X" or "Y" or "W" or "H")) { Commit(history.Apply(d => d.WithProperties(Selected, field, value))); return; }
+        if (!int.TryParse(value, out int pixels)) throw new InvalidOperationException("Enter a whole number of pixels.");
+        SetRects(SelectedLayers.ToDictionary(layer => layer.Key, layer => field switch
+        {
+            "X" => layer.Rect with { X = pixels }, "Y" => layer.Rect with { Y = pixels },
+            "W" => layer.Rect with { Width = pixels }, _ => layer.Rect with { Height = pixels }
+        }));
+    }
+
+    // The width or the height of the layer chosen first, for all selected (05-037)
+    public void MatchSelection(LayerAxis axis)
+    {
+        RequireEdit();
+        if (!CanMatch) return;
+        var matched = Document.MatchLayers(Selected, Selected[0], axis);
+        if (!ReferenceEquals(matched, Document)) Commit(history.Apply(_ => matched));
+    }
+
+    public bool CanMatch => CanEdit && Selected.Count > 1;
+
     public void DuplicateSelection()
     {
         RequireEdit();
@@ -277,11 +304,11 @@ public sealed class EditorSession
     }
 
     // Alignment by selection (05-010): one command, one undo step; a selection already in line adds none.
-    public void AlignSelection(LayerAlign align)
+    public void AlignSelection(LayerAlign align, bool toScreen = false)
     {
         RequireEdit();
         if (!CanAlign) return;
-        var aligned = Document.AlignLayers(Selected, align);
+        var aligned = Document.AlignLayers(Selected, align, toScreen);
         if (!ReferenceEquals(aligned, Document)) Commit(history.Apply(_ => aligned));
     }
 

@@ -44,6 +44,7 @@ internal static partial class Program
         CheckOperations();
         CheckAlignment(doc, dir);
         CheckSpacing(doc, dir);
+        CheckControlBarModel(doc);
         CheckPanels(dir);
         CheckStatus(dir);
         CheckCatalog();

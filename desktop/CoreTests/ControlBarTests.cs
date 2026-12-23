@@ -1,0 +1,90 @@
+using System.IO;
+using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
+
+// 05-037: what the Control Panel edits and what stands on it, without a window. Input → expected result on Home:
+// Card 800 × 320, Title 390 × 56, Mute 172 × 66 at 112, 218, Volume 440 × 40 at 330, 230 on a 1280 × 800 screen.
+internal static partial class Program
+{
+    static void CheckControlBarModel(StudioDocument home)
+    {
+        string untouched = home.Serialize();
+        EditorSession Picked(params string[] keys) { var s = new EditorSession(home); s.SelectMany(keys); return s; }
+        bool OneStep(EditorSession s) { string after = s.Document.Serialize(); return s.Undo() && !s.CanUndo && s.Document.Serialize() == untouched && s.Redo() && s.Document.Serialize() == after; }
+
+        // One value for several layers
+        var pair = Picked("mute", "volume");
+        pair.EditSelection("Y", "300");
+        Check(pair.RectOf("mute") == new PixelRect(112, 300, 172, 66) && pair.RectOf("volume") == new PixelRect(330, 300, 440, 40) && OneStep(pair), "several layers: one Y for each, one undo step");
+        pair = Picked("mute", "volume");
+        pair.EditSelection("W", "200");
+        Check(pair.RectOf("mute").Width == 200 && pair.RectOf("volume") == new PixelRect(330, 230, 200, 40) && OneStep(pair), "several layers: one width, their corners stay");
+        var texts = Picked("mute", "title");
+        texts.EditSelection("font.size", "18");
+        Check(new ControlBarModel(texts).Text("font.size") == "18" && OneStep(texts), "several layers of different kinds: one font size");
+        foreach (var (keys, field, value, why) in new[]
+        {
+            (new[] { "mute", "volume" }, "W", "0", "a width of zero"), (["mute", "volume"], "X", "left", "a place that is not a number"),
+            (["mute", "volume"], "font.size", "18", "a property one of the layers does not have"), (["mute", "title"], "font.size", "0", "a font size of zero")
+        })
+        {
+            var s = Picked(keys);
+            Reject(() => s.EditSelection(field, value), $"several layers: {why}");
+            Check(!s.CanUndo && s.Document.Serialize() == untouched, $"several layers: {why} changes none of them");
+        }
+
+        // As the first one chosen; by the screen
+        var same = Picked("volume", "mute");
+        same.MatchSelection(LayerAxis.Horizontal);
+        Check(same.RectOf("mute") == new PixelRect(112, 218, 440, 66) && same.RectOf("volume") == new PixelRect(330, 230, 440, 40) && OneStep(same), "same width: as the layer chosen first");
+        same = Picked("mute", "volume", "title");
+        same.MatchSelection(LayerAxis.Vertical);
+        Check(same.SelectedLayers.All(layer => layer.Height == 66) && same.RectOf("title").Width == 390 && OneStep(same), "same height: as the layer chosen first, the widths stay");
+        same = Picked("mute");
+        same.MatchSelection(LayerAxis.Vertical);
+        Check(!same.CanMatch && !same.CanUndo, "same size: nothing to do for one layer");
+        Reject(() => home.MatchLayers(["mute", "title"], "volume", LayerAxis.Vertical), "same size as a layer that is not chosen");
+        var screen = Picked("mute", "volume");
+        screen.AlignSelection(LayerAlign.Right, toScreen: true);
+        Check(screen.RectOf("mute") == new PixelRect(1108, 218, 172, 66) && screen.RectOf("volume") == new PixelRect(840, 230, 440, 40) && OneStep(screen), "to the screen: each layer reaches the edge");
+
+        // What suits the selection, in the panel's own order
+        string Shown(EditorSession s) { var bar = new ControlBarModel(s); return string.Join(" ", ControlBar.Sections(s.Mode).Where(bar.Shows)); }
+        Check(Shown(Picked()) == "screen" && Shown(Picked("mute")) == "state text font align geometry id order" &&
+            Shown(Picked("title")) == "fill text font align geometry order" && Shown(Picked("card")) == "fill radius align geometry order" &&
+            Shown(Picked("volume")) == "fill radius range align geometry id order", "sections: each kind has its own");
+        Check(Shown(Picked("mute", "volume")) == "align gap same geometry order" && Shown(Picked("mute", "title")) == "font align gap same geometry order", "sections: different kinds share what both have");
+        var logic = Picked("mute");
+        logic.SetMode(EditorMode.Logic);
+        Check(Shown(logic) == "behavior connect ids", "sections: a button in Logic");
+        logic.Select("title");
+        Check(Shown(logic) == "ids", "sections: a label has no behavior");
+
+        // Shared values and the project's colours
+        var several = new ControlBarModel(Picked("mute", "volume"));
+        Check(several.Text("X") is null && several.SharedKind is null && new ControlBarModel(Picked("mute")).Text("states.feedback.fill") == "#9E223D" &&
+            new ControlBarModel(Picked("volume")).Text("controlId") == "8102", "values: one layer's own, nothing where layers differ");
+        Check(string.Join(" ", new ControlBarModel(Picked("volume")).Colors().Select(color => color.Word)) == "LevelKey TrackKey ThumbKey" &&
+            string.Join(" ", new ControlBarModel(Picked("title")).Colors().Select(color => color.Path)) == "textColor" && new ControlBarModel(Picked("mute")).Colors().Count == 0, "values: the colours of a kind come from the catalog");
+        var colors = several.ProjectColors();
+        Check(colors[0] == "#F7FAFF" && colors.Contains("#49A6D8") && colors.Distinct().Count() == colors.Count && several.ProjectColors(2).Count == 2, "values: the project's colours, the most used first");
+
+        // The user's own set
+        var saved = new Dictionary<string, List<string>>();
+        IReadOnlyList<string> Items(EditorMode mode = EditorMode.Design) => ControlBar.Items(saved, mode, id => id is "Undo" or "ExportCommand");
+        Check(Items().SequenceEqual(ControlBar.Sections(EditorMode.Design)) && Items(EditorMode.Logic).SequenceEqual(ControlBar.Sections(EditorMode.Logic)), "set: the usual one until it is changed");
+        saved["Design"] = ["align", "command:Undo", "gone", "command:Gone", "behavior", "align", "geometry"];
+        Check(string.Join(" ", Items()) == "align command:Undo geometry" && Items(EditorMode.Logic).Count == 3, "set: unknown and repeated items are passed over, Logic keeps its own");
+        saved["Design"] = [];
+        Check(Items().Count == 0, "set: an empty panel stays empty");
+        string Placed(string item, int index) => string.Join("", ControlBar.Place(["a", "b", "c"], item, index));
+        Check(Placed("x", 0) == "xabc" && Placed("x", 1) == "axbc" && Placed("x", 9) == "abcx" && Placed("a", 3) == "bca" && Placed("c", 0) == "cab" &&
+            Placed("b", 1) == "abc" && Placed("b", 2) == "abc" && Placed("a", 2) == "bac", "set: an item goes before the one it is let go at");
+        Check(string.Join("", ControlBar.Without(["a", "b", "c"], "b")) == "ac", "set: an item is taken off");
+
+        // Not enough room
+        string Fit(double room) => string.Concat(ControlBar.Fit([100, 100, 100], [5, 1, 5], room, 20).Select(stays => stays ? "+" : "-"));
+        Check(Fit(300) == "+++" && Fit(299) == "+-+" && Fit(220) == "+-+" && Fit(219) == "+--" && Fit(10) == "---", "room: the least needed leaves first, the button takes its place too");
+        Check(home.Serialize() == untouched, "the panel's edits leave the source document alone");
+    }
+}

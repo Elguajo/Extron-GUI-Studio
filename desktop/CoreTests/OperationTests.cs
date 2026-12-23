@@ -198,6 +198,19 @@ internal static partial class Program
             [.. strangers.Select(keys => $$"""[{"op":"spaceLayers","layers":{{keys}},"axis":"vertical","gap":16}]"""),
                 $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":-1}]""", $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":801}]""",
                 $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":1.5}]""", $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical"}]"""]);
+        // 05-037: what the Control Panel does to several layers
+        Same("group align to the screen", EditorMode.Design, s => Group(s).AlignSelection(LayerAlign.Right, toScreen: true),
+            $$"""[{"op":"alignLayersToScreen","layers":{{pair}},"align":"right"}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"alignLayersToScreen","layers":{{keys}},"align":"right"}]"""), $$"""[{"op":"alignLayersToScreen","layers":{{pair}},"align":"middle"}]"""]);
+        Same("group same width", EditorMode.Design, s => { s.SelectMany([label, "open-audio"]); s.MatchSelection(LayerAxis.Horizontal); },
+            $$"""[{"op":"matchLayers","layers":{{pair}},"like":"{{label}}","axis":"horizontal"}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"matchLayers","layers":{{keys}},"like":"open-audio","axis":"horizontal"}]"""),
+                $$"""[{"op":"matchLayers","layers":{{pair}},"like":"{{copied}}","axis":"horizontal"}]""", """[{"op":"matchLayers","layers":["open-audio"],"like":"open-audio","axis":"horizontal"}]"""]);
+        Same("group one value", EditorMode.Design, s => Group(s).EditSelection("name", "Sound"),
+            $$"""[{"op":"setProperties","layers":{{pair}},"field":"name","value":"Sound"}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"setProperties","layers":{{keys}},"field":"name","value":"Sound"}]"""),
+                $$"""[{"op":"setProperties","layers":{{pair}},"field":"name","value":" "}]""", $$"""[{"op":"setProperties","layers":{{pair}},"field":"states.normal.text","value":"A"}]""",
+                $$"""[{"op":"setProperties","layers":{{pair}},"field":"controlId","value":"900"}]"""]);
         Same("one layer to the screen", EditorMode.Design, s => { s.Select("open-audio"); s.AlignSelection(LayerAlign.HorizontalCenter); },
             """[{"op":"alignLayers","layers":["open-audio"],"align":"horizontalCenter"}]""");
     }

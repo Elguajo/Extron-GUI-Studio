@@ -92,7 +92,22 @@ public sealed partial class StudioDocument
     public StudioDocument WithProperty(string key, string field, string value, bool screen = false)
     {
         var updated = Snapshot();
+        SetProperty(Screens(updated), key, field, value, screen);
+        return new StudioDocument(updated, Behavior is not null);
+    }
+
+    // The same value for several layers of one screen (05-037): every layer takes it or none does
+    public StudioDocument WithProperties(IReadOnlyCollection<string> layerKeys, string field, string value)
+    {
+        var updated = Snapshot();
         var screens = Screens(updated);
+        _ = FindGroup(screens, layerKeys);
+        foreach (string key in layerKeys) SetProperty(screens, key, field, value, screen: false);
+        return new StudioDocument(updated, Behavior is not null);
+    }
+
+    private static void SetProperty(List<JsonObject> screens, string key, string field, string value, bool screen)
+    {
         var node = screen ? (screens.FirstOrDefault(s => s["page"]?["key"]?.GetValue<string>() == key)
                 ?? throw new InvalidOperationException($"Unknown screen '{key}'."))["page"]!.AsObject()
             : GetLayer();
@@ -125,7 +140,6 @@ public sealed partial class StudioDocument
             parsed = Parse(rule, field, value, node);
         else throw new InvalidOperationException($"Property '{field}' cannot be edited.");
         parent[member] = parsed;
-        return new StudioDocument(updated, Behavior is not null);
     }
 
     // The text a person or an agent gave for one property, as the document keeps it

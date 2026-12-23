@@ -4,7 +4,7 @@
 
 **In development · Visual editor · Stages 04–05**
 
-Our first editing milestone is a room controller you can build from scratch. You can already draw its controls, align and space them, link its screens, run it in Try and save it. [0.3.1](https://elguajo.github.io/Extron-GUI-Studio/download/release-notes/0.3.1/) added the arrange panel and links you can redirect. [0.3.2](https://elguajo.github.io/Extron-GUI-Studio/download/release-notes/0.3.2/) follows the scale of each monitor and adds a status bar with problems and saving. Dragging layers in the list and movable panels come next.
+Our first editing milestone is a room controller you can build from scratch. You can already draw its controls, align and space them, link its screens, run it in Try and save it. [0.3.1](https://elguajo.github.io/Extron-GUI-Studio/download/release-notes/0.3.1/) added the arrange panel and links you can redirect. [0.3.2](https://elguajo.github.io/Extron-GUI-Studio/download/release-notes/0.3.2/) follows the scale of each monitor and adds a status bar with problems and saving. [0.3.3](https://elguajo.github.io/Extron-GUI-Studio/download/release-notes/0.3.3/) puts every command in one menu with a search. Dragging layers in the list and movable panels come next.
 
 ![Logic shows the Boardroom sample: Home, Audio, Lighting and the End meeting popup joined by arrows](docs/screenshots/studio-boardroom-logic.png)
 
@@ -29,7 +29,7 @@ Versions group related work. They are provisional targets. Only [published relea
 | --- | --- | --- | --- |
 | 0.1 | 01 | Awaiting GUI Designer | Edit four native objects in Home A and B, preserve IDs and build both projects. |
 | 0.2 | 02–03 | Complete in the core | Reopen a project, undo an edit and recover a conflicting save while preserving IDs and links. |
-| **0.3** | **04–05** | **[Dev preview 0.3.2](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.2-preview); 04–05 active** | Build Home with the inspector, layers and page tree. Move, resize, snap, align and distribute controls in whole panel pixels. Test a link and undo its removal. |
+| **0.3** | **04–05** | **[Dev preview 0.3.3](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.3-preview); 04–05 active** | Build Home with the inspector, layers and page tree. Move, resize, snap, align and distribute controls in whole panel pixels. Test a link and undo its removal. |
 | 0.4–0.5 | 06 | Planned | Use native controls, states and resources. Open and close one shared popup from two pages. |
 | 0.6 | 07 | Planned | Trace events in Try and distinguish a press from delayed or missing device feedback. |
 | 0.7 | 08 | Planned | Import an existing GDL, edit it and reopen the result in GUI Designer. |

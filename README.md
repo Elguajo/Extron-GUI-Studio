@@ -19,7 +19,7 @@
 
 <br />
 
-<img src="docs/screenshots/studio-home-design.png" alt="Boardroom panel in Design: source buttons, volume and display controls on the canvas, layers on the left, position, states and IDs of the selected Mute button on the right" width="100%" />
+<img src="docs/screenshots/studio-home-design.png" alt="Boardroom panel in Design: source buttons, volume and display controls on the canvas, layers on the left, position and states of the selected Mute button on the right" width="100%" />
 
 </div>
 
@@ -37,6 +37,8 @@ Draw buttons, labels, shapes and sliders, then edit position, text, colors and t
 Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Hold **Alt** to move freely.
 
 The arrange panel aligns the selected controls, sets equal or exact gaps and changes their order. Drag it anywhere on the canvas.
+
+Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, and **Ctrl+\\** to leave only the canvas.
 
 <div align="center">
 <img src="docs/screenshots/studio-arrange.png" alt="Laptop, Wireless and Room PC selected on the Boardroom panel; the arrange panel stands beside the layers and the inspector shows a gap of 40 pixels" width="80%" />
@@ -84,7 +86,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.3.2-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.2-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.3.3-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.3-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |
@@ -122,6 +124,10 @@ dotnet run --project desktop/Windows -c Release
 | **Ctrl+A** · **Ctrl+D** · **Delete** | Select the whole screen · duplicate · delete |
 | **Ctrl+Z** · **Ctrl+Y** | Undo · redo |
 | **Ctrl+N** · **Ctrl+O** · **Ctrl+S** | New · open · save |
+| **Ctrl+K** · **F10** | Find a command · open the menu |
+| **Ctrl+=** · **Ctrl+-** · **Ctrl+0** · **Ctrl+1** | Zoom in · out · fit everything · 100% |
+| **Ctrl+\\** · **Ctrl+'** | Canvas only · dot grid |
+| **Ctrl+Alt+E** | Export GDL |
 | **Ctrl+,** | Settings, including English or Russian interface |
 
 </details>

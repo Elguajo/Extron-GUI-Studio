@@ -19,7 +19,7 @@
 
 <br />
 
-<img src="docs/screenshots/studio-home-design.png" alt="Панель Boardroom в Design: на холсте кнопки источников, громкость и дисплей, слева слои, справа положение, состояния и ID выбранной кнопки Mute" width="100%" />
+<img src="docs/screenshots/studio-home-design.png" alt="Панель Boardroom в Design: на холсте кнопки источников, громкость и дисплей, слева слои, справа положение и состояния выбранной кнопки Mute" width="100%" />
 
 </div>
 
@@ -37,6 +37,8 @@ Extron GUI Designer задаёт формат проекта TouchLink Pro: ко
 Края и центры притягиваются к экрану и соседним контролам, у равных промежутков виден размер. Удерживайте **Alt**, чтобы двигать свободно.
 
 Панель расстановки выравнивает выбранные контролы, задаёт равные или точные промежутки и меняет порядок слоёв. Её можно перетащить в любое место холста.
+
+Все команды собраны в одном меню за иконкой Studio. **Ctrl+K** находит команду по названию, **Ctrl+\\** оставляет только холст.
 
 <div align="center">
 <img src="docs/screenshots/studio-arrange.png" alt="На панели Boardroom выбраны Laptop, Wireless и Room PC: рядом со слоями стоит панель расстановки, в инспекторе промежуток 40 пикселей" width="80%" />
@@ -84,7 +86,7 @@ Studio работает в Windows x64. Стабильного выпуска п
 
 | Вариант | Что нужно | Как |
 | :-- | :-- | :-- |
-| **Dev v0.3.2-preview** | Windows x64 | Скачайте [установщик](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.2-preview). В него входит .NET Desktop Runtime. |
+| **Dev v0.3.3-preview** | Windows x64 | Скачайте [установщик](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.3-preview). В него входит .NET Desktop Runtime. |
 | **Тестовая сборка** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) и аккаунт GitHub | Откройте последнюю успешную [сборку `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), скачайте артефакт (хранится семь дней), распакуйте и запустите `Extron.Studio.exe`. |
 | **Из исходников** | Git и [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Выполните команды ниже. |
 | **Свой установщик** | .NET 10 SDK, PowerShell 7 и NSIS 3.13 | По [инструкции установщика](desktop/Installer/README.ru.md). |
@@ -122,6 +124,10 @@ dotnet run --project desktop/Windows -c Release
 | **Ctrl+A** · **Ctrl+D** · **Delete** | Выделить весь экран · дублировать · удалить |
 | **Ctrl+Z** · **Ctrl+Y** | Отменить · повторить |
 | **Ctrl+N** · **Ctrl+O** · **Ctrl+S** | Создать · открыть · сохранить |
+| **Ctrl+K** · **F10** | Найти команду · открыть меню |
+| **Ctrl+=** · **Ctrl+-** · **Ctrl+0** · **Ctrl+1** | Увеличить · уменьшить · показать всё · 100 % |
+| **Ctrl+\\** · **Ctrl+'** | Только холст · точечная сетка |
+| **Ctrl+Alt+E** | Экспорт в GDL |
 | **Ctrl+,** | Настройки, в том числе русский или английский интерфейс |
 
 </details>

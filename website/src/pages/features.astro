@@ -17,7 +17,7 @@ const metrics = [
 <Site
   title="Features"
   active="features/"
-  description="Draw a touchpanel, link its screens and press its buttons on one canvas. Features of the Extron GUI Studio 0.3.2 preview."
+  description="Draw a touchpanel, link its screens and press its buttons on one canvas. Features of the Extron GUI Studio 0.3.3 preview."
 >
   <section class="features-hero relative overflow-x-clip">
     <div
@@ -31,7 +31,7 @@ const metrics = [
             <span class="tag-dot" aria-hidden="true"></span>
             Features
           </span>
-          <span class="tag-text">Studio 0.3.2 · Dev preview</span>
+          <span class="tag-text">Studio 0.3.3 · Dev preview</span>
         </span>
       </div>
       <h1
@@ -75,8 +75,8 @@ const metrics = [
         <div class="hero-shot-frame">
           <img
             src={url('media/studio-home-design.png')}
-            width="2000"
-            height="1130"
+            width="1920"
+            height="1085"
             alt="The Studio window in Design, with Mute selected on the Boardroom panel."
           />
         </div>
@@ -122,6 +122,43 @@ const metrics = [
     </div>
   </section>
 
+  <section id="menu" class="section pt-0" aria-labelledby="menu-heading">
+    <div class="container-page">
+      <div class="content-max">
+        <div class="reveal narrow-copy text-center">
+          <span class="tag">
+            <span class="tag-chip">
+              <span class="tag-dot" aria-hidden="true"></span>
+              New in 0.3.3
+            </span>
+            <span class="tag-text">Main menu</span>
+          </span>
+          <h2 id="menu-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+            Find any command
+          </h2>
+          <p class="text-lead mt-[var(--space-heading-copy)]">
+            Every command is in one menu behind the Studio icon, with its shortcut beside it. Press Ctrl+K to find a command by name and Enter to run it. Hide the panels when you need the whole canvas.
+          </p>
+        </div>
+        <figure class="reveal mt-10" style="--delay: 100ms">
+          <div class="shot-card">
+            <img
+              src={url('media/studio-menu.png')}
+              width="1715"
+              height="993"
+              loading="lazy"
+              alt="The main menu open at Layer, then Align, with six alignment commands and their shortcuts."
+            />
+          </div>
+          <figcaption class="figure-caption">Studio 0.3.3 · Layer → Align in the main menu</figcaption>
+        </figure>
+        <p class="mt-8 text-center">
+          <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.3/')}>See everything new in 0.3.3 ↗</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
   <section id="arrange" class="section pt-0" aria-labelledby="arrange-heading">
     <div class="container-page">
       <div class="content-max">
@@ -150,7 +187,7 @@ const metrics = [
               alt="Three source buttons selected on the Boardroom panel, with the arrange panel beside the layers and a gap of 40 pixels in the inspector."
             />
           </div>
-          <figcaption class="figure-caption">Studio 0.3.1 · Three buttons with equal gaps of 40 px</figcaption>
+          <figcaption class="figure-caption">Studio 0.3.3 · Three buttons with equal gaps of 40 px</figcaption>
         </figure>
         <p class="mt-8 text-center">
           <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.1/')}>See everything new in 0.3.1 ↗</a>
@@ -373,7 +410,7 @@ const metrics = [
             </span>
           </summary>
           <div class="more-body">
-            <p>Create, open and save projects from the File menu or the start screen. Studio keeps a draft two seconds after a change and offers it back after a crash. If another program changed the file, Studio keeps both versions.</p>
+            <p>Create, open and save projects from the main menu or the start screen. Studio keeps a draft two seconds after a change and offers it back after a crash. If another program changed the file, Studio keeps both versions.</p>
           </div>
         </details>
         <details class="more-card">

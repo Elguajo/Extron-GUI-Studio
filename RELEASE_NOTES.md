@@ -2,11 +2,75 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.3.3 · Movable panels · Unreleased
+## 0.3.4 · Movable panels · Unreleased
 
 Nothing here is in a release yet.
 
 - **Movable panels.** The behavior is being tried in a mockup based on Adobe's panels. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+
+## 0.3.3 · One menu and command search · 2026-12-23
+
+**Dev v0.3.3-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.3-preview) · [Build from source](README.md#run-from-source)
+
+Every editor command is now in one menu, and you can find it by name. Projects keep the same format, so files from 0.3 open as before.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### One menu for every command
+
+The top bar replaces the Windows title bar and the old **File** button. Click the Studio icon or press **F10** to open the menu.
+
+![The main menu open at Layer, then Align: six alignment commands with their shortcuts](docs/screenshots/studio-menu.png)
+
+- **Same places every time.** The menu lists the same commands in Design and Logic. A command that cannot run now is dimmed, and each one shows its shortcut.
+- **Unsaved changes.** A dot appears before the file name.
+- **Undo and redo** have buttons on the right.
+- **The window** still moves by the bar, maximizes with a double-click and offers Windows 11 Snap layouts over the maximize button.
+
+[Details and tests](docs/history/05-034-menu-bar.md)
+
+### Find a command by name
+
+Press **Ctrl+K** and type part of the name. Each result shows where the command is in the menu and its shortcut. **Enter** runs it.
+
+![Command search with the word align: six commands, their place in the menu and their shortcuts](docs/screenshots/studio-search.png)
+
+### Hide the panels
+
+**Panels** on the right shows or hides pages and layers, the arrange panel and the inspector. **Ctrl+\\** leaves only the canvas, and pressing it again brings the panels back.
+
+### New shortcuts
+
+| Keys | Action |
+| --- | --- |
+| **F10** | Open the menu |
+| **Ctrl+K** | Find a command |
+| **Ctrl+\\** | Canvas only |
+| **Ctrl+=** · **Ctrl+-** | Zoom in · out |
+| **Ctrl+0** · **Ctrl+1** | Fit everything · 100% |
+| **Ctrl+'** | Dot grid |
+| **Ctrl+Alt+E** | Export GDL |
+
+**Help → About Studio** now shows the version you have.
+
+### For developers
+
+- Commands are described once, in [EditorWindow.Commands.cs](desktop/Windows/EditorWindow.Commands.cs). The menu, shortcuts, search, arrange panel and right-click menus are built from that table.
+- `Studio.Tests.exe --top` runs only the top bar checks.
+- Plans for [speed on large projects](docs/reference/PERFORMANCE.ru.md), [security fixes](docs/history/05-019-security-plan.md), an [easier first contribution](docs/DEVELOPMENT_ROADMAP.ru.md#удобство-разработки-по-этапам) and [pasting from Figma](docs/history/06-001-figma-paste.md) are published. None of them is built yet.
+
+### Checked for this release
+
+The editor passed 1016 checks, and both reference GDL files matched their expected hashes. The menu, search and window controls were also tried with a mouse and keyboard on one monitor at about 135% scaling. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-035-dev-release-0-3-3.md)
+
+Still open: the top bar at 150% scaling and on a second monitor, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
+
+### Every change since 0.3.2
+
+| Change | Commit |
+| --- | --- |
+| Menu, command search and window buttons in the top bar | [1af8a38](https://github.com/Elguajo/Extron-GUI-Studio/commit/1af8a38) |
+| Plans for speed, security, contributors and Figma paste | [c40f81d](https://github.com/Elguajo/Extron-GUI-Studio/commit/c40f81d) |
 
 ## 0.3.2 · Status bar and scaling on every monitor · 2026-12-22
 
@@ -35,7 +99,7 @@ Until now Studio used one scale for all monitors. On a monitor with a different 
 
 The smallest window size also depends on the monitor. At 200% on a Full HD screen the old limit was larger than the screen. [Details and tests](docs/history/05-032-per-monitor-dpi.md)
 
-We checked this with the message Windows sends when the scale changes, not yet with two real monitors. If you have two monitors with different scaling, drag the window across, open the **File** menu and [tell us what you see](https://github.com/Elguajo/Extron-GUI-Studio/issues/4).
+We checked this with the message Windows sends when the scale changes, not yet with two real monitors. If you have two monitors with different scaling, drag the window across, open a menu and [tell us what you see](https://github.com/Elguajo/Extron-GUI-Studio/issues/4).
 
 ### Space lets go of the Hand
 
@@ -141,7 +205,7 @@ The Windows editor was checked after installation: inspector editing, drag and r
 
 You can now build a room controller from scratch, link its screens, try it and save the project. Studio runs without a panel, GUI Designer or the external exporter, and exports one-page layouts based on Home to GDL.
 
-![Boardroom panel in Design with the Mute button, its states and IDs in the inspector](docs/screenshots/studio-home-design.png)
+![Boardroom panel in Design with the Mute button and its states in the inspector](docs/screenshots/studio-home-design.png)
 
 ### Draw a screen
 

@@ -5,6 +5,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using Extron.Studio.Canvas;
 using Extron.Studio.Core;
 using Extron.Studio.Core.Panels;
@@ -38,6 +39,8 @@ public partial class EditorWindow : Window
     private string? hover;
     private string? hoverLink;  // Logic: the link whose end is under the mouse
     private Point? panFrom;
+    private Point? panTarget;
+    private TimeSpan? lastPanFrame;
     private bool updating;
     private sealed record InspectorLayout(string Key, ObservableCollection<InspectorSectionSlot> Slots, ItemsControl View);
     private const int InspectorCacheLimit = 8;
@@ -95,9 +98,10 @@ public partial class EditorWindow : Window
         PreviewKeyUp += KeyReleased;
         Deactivated += (_, _) => LetHandGo();
         // Another window took the mouse mid-drag: the drag ends where it is, as one step; other gestures are dropped
-        Surface.LostMouseCapture += (_, _) => { EndTool(commit: tool?.CommitOnLostCapture == true); panFrom = null; Surface.Invalidate(); };
+        Surface.LostMouseCapture += (_, _) => { EndTool(commit: tool?.CommitOnLostCapture == true); EndPan(); Surface.Invalidate(); };
         Closed += (_, _) =>
         {
+            StopPanFrames();
             Loc.Instance.PropertyChanged -= languageChanged;
             session.Changed -= SessionChanged;
             draftTimer.Stop();
@@ -113,7 +117,7 @@ public partial class EditorWindow : Window
     public Camera View
     {
         get => camera;
-        set { camera = value; fitted = false; Surface.Invalidate(); }
+        set { StopPanFrames(); camera = value; fitted = false; Surface.Invalidate(); }
     }
 
     // Windows draws the frame's line and the system menu dark. On systems without this attribute the call fails quietly.
@@ -469,6 +473,7 @@ public partial class EditorWindow : Window
     private void Fit()
     {
         if (Surface.ActualWidth <= 0) return;
+        StopPanFrames();
         camera = SceneLayout.Fit(session, Surface.ActualWidth, Surface.ActualHeight, Covered());
         fitted = true;
         ShowZoom();
@@ -477,6 +482,7 @@ public partial class EditorWindow : Window
 
     private void ZoomAt(double factor, Point at)
     {
+        StopPanFrames();
         double scale = Math.Clamp(camera.Scale * factor, 0.05, 8);
         double k = scale / camera.Scale;
         camera = new Camera(scale, at.X - (at.X - camera.X) * k, at.Y - (at.Y - camera.Y) * k);
@@ -504,6 +510,7 @@ public partial class EditorWindow : Window
         double cy = (Surface.ActualHeight + inset.Top - inset.Bottom) / 2;
         double scale = Math.Min(Math.Max(1, Surface.ActualWidth - inset.Left - inset.Right - 48) / session.Size.Width,
             Math.Max(1, Surface.ActualHeight - inset.Top - inset.Bottom - 96) / session.Size.Height);
+        StopPanFrames();
         camera = new Camera(scale, cx - (page.X + session.Size.Width / 2.0) * scale,
             cy - (page.Y + session.Size.Height / 2.0) * scale);
         ShowZoom();
@@ -651,21 +658,14 @@ public partial class EditorWindow : Window
     private void SurfaceMove(object sender, MouseEventArgs e)
     {
         var at = e.GetPosition(Surface);
+        pointer = at;
+        if (panFrom is not null) { DragTo(at, Keyboard.Modifiers); return; }
         MoveTo(at);
-        pointer = at;  // after the view has followed the mouse
         ShowPointer();
     }
 
     private void MoveTo(Point at)
     {
-        if (panFrom is { } from)
-        {
-            camera = camera with { X = camera.X + at.X - from.X, Y = camera.Y + at.Y - from.Y };
-            panFrom = at;
-            fitted = false;
-            Surface.Invalidate();
-            return;
-        }
         if (session.Trying)
         {
             if (session.Pressed is not null)
@@ -688,7 +688,12 @@ public partial class EditorWindow : Window
 
     private void SurfaceUp(object sender, MouseButtonEventArgs e)
     {
-        if (panFrom is not null) { panFrom = null; Surface.ReleaseMouseCapture(); return; }
+        if (panFrom is not null)
+        {
+            DragTo(e.GetPosition(Surface), Keyboard.Modifiers);
+            Release();
+            return;
+        }
         if (tool is not null)
         {
             if (e.ChangedButton == MouseButton.Left)
@@ -761,8 +766,19 @@ public partial class EditorWindow : Window
         BeginTool(new MoveResizeTool(session, key, grip, at.X, at.Y));
     }
 
-    public void DragTo(Point at, ModifierKeys modifiers) =>
+    public void DragTo(Point at, ModifierKeys modifiers)
+    {
+        if (panFrom is { } from)
+        {
+            if (at == from) return;
+            if (panTarget is null) CompositionTarget.Rendering += PanFrame;
+            panTarget = (panTarget ?? new Point(camera.X, camera.Y)) + (at - from);
+            panFrom = at;
+            fitted = false;
+            return;
+        }
         ShowGesture(tool?.Update(camera, at.X, at.Y, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)));
+    }
 
     // Shift or Alt during a gesture, the mouse standing still. Public for the tests, which have no keyboard.
     public void ChangeModifiers(ModifierKeys modifiers) =>
@@ -788,7 +804,15 @@ public partial class EditorWindow : Window
 
     public void EndDrag() => EndTool(commit: true);
 
-    public void Release() => FinishTool(commit: true);
+    public void Release()
+    {
+        if (panFrom is null) FinishTool(commit: true);
+        else
+        {
+            EndPan();
+            Surface.ReleaseMouseCapture();
+        }
+    }
 
     private void EndMove(MoveResizeTool move, bool commit, Action complete)
     {
@@ -825,8 +849,50 @@ public partial class EditorWindow : Window
 
     private void StartPan(Point at)
     {
+        EndPan();
         panFrom = at;
         Surface.CaptureMouse();
+    }
+
+    private void PanFrame(object? sender, EventArgs e)
+    {
+        if (panTarget is not { } target) return;
+        var now = ((RenderingEventArgs)e).RenderingTime;
+        if (lastPanFrame == now) return;
+        // Exponential follow in screen units. Bound the lag on fast strokes at every zoom.
+        double elapsed = lastPanFrame is { } last ? (now - last).TotalMilliseconds : 12;
+        lastPanFrame = now;
+        var gap = target - new Point(camera.X, camera.Y);
+        double remaining = Math.Min(12, gap.Length * Math.Exp(-elapsed / 12));
+        if (remaining < .05)
+        {
+            StopPanFrames();
+            MoveCamera(target);
+        }
+        else MoveCamera(target - gap * (remaining / gap.Length));
+    }
+
+    private void MoveCamera(Point position)
+    {
+        camera = camera with { X = position.X, Y = position.Y };
+        ShowPointer();
+        Surface.Invalidate();
+    }
+
+    private void StopPanFrames()
+    {
+        if (panTarget is null) return;
+        CompositionTarget.Rendering -= PanFrame;
+        panTarget = null;
+        lastPanFrame = null;
+    }
+
+    private void EndPan()
+    {
+        panFrom = null;
+        if (panTarget is not { } target) return;
+        StopPanFrames();
+        MoveCamera(target);
     }
 
     private void ZoomIn(object sender, RoutedEventArgs e) => ZoomAt(1.25, Middle);

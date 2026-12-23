@@ -1,6 +1,8 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
 using Extron.Studio.Canvas;
 using Extron.Studio.Core;
 using Extron.Studio.Windows;
@@ -86,5 +88,56 @@ internal static partial class Program
         window.ToolKey(Key.L, down: true);
         Check(Over(end.Value.X, end.Value.Y) == Cursors.Cross, "a chosen tool keeps its own cursor over an arrow's end");
         window.Close();
+
+        CheckPanFrames();
+    }
+
+    static void CheckPanFrames()
+    {
+        var window = new EditorWindow();
+        window.Show();
+        var surface = (SkiaSurface)window.FindName("Surface");
+        // Keep physical mouse movement out of the scripted drag while the dispatcher runs.
+        surface.PreviewMouseMove += (_, e) => e.Handled = true;
+        window.View = new Camera(.5, 40, 60);
+        window.ToolKey(Key.H, down: true);
+        window.Press(new Point(300, 300), ModifierKeys.None);
+        window.DragTo(new Point(320, 290), ModifierKeys.None);
+        var loop = new DispatcherFrame();
+        var timeout = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        timeout.Tick += (_, _) => loop.Continue = false;
+        bool intermediate = false;
+        void Observe(object? sender, EventArgs args)
+        {
+            intermediate |= window.View.X is > 40 and < 60;
+            if (window.View.X == 60) loop.Continue = false;
+        }
+        CompositionTarget.Rendering += Observe;
+        timeout.Start();
+        Dispatcher.PushFrame(loop);
+        timeout.Stop();
+        CompositionTarget.Rendering -= Observe;
+        var settled = window.View;
+        window.DragTo(new Point(295, 305), ModifierKeys.None);
+        window.Release();
+        var released = window.View;
+        Point Middle(RoutedEvent action)
+        {
+            var e = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Middle) { RoutedEvent = action };
+            var position = e.GetPosition(surface);
+            surface.RaiseEvent(e);
+            return position;
+        }
+        window.ToolKey(Key.V, down: true);
+        var start = Middle(Mouse.MouseDownEvent);
+        bool captured = surface.IsMouseCaptured;
+        window.DragTo(start + new Vector(20, 10), ModifierKeys.None);
+        var delta = Middle(Mouse.MouseUpEvent) - start;
+        bool stopped = captured && !surface.IsMouseCaptured && Math.Abs(window.View.X - released.X - delta.X) < .001 &&
+            Math.Abs(window.View.Y - released.Y - delta.Y) < .001;
+        window.Close();
+        Check(intermediate && settled == new Camera(.5, 60, 50), "Pan eases into the pointer position across frames");
+        Check(released == new Camera(.5, 35, 65), "Pan reverses and stops exactly on release");
+        Check(stopped, "Middle pan uses the release position even without a final move");
     }
 }

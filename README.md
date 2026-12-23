@@ -39,15 +39,15 @@ Edges and centers snap to the screen and to neighboring controls. Equal gaps sho
 The Control Panel under the menu shows the state, colors, text, position and size of what you selected. With several controls selected, one value goes to all of them. Click **☰** to choose what stands there and in what order.
 
 <div align="center">
-<img src="docs/screenshots/studio-control-panel.png" alt="The Control Panel being arranged: its sections as chips under the menu, and the list of sections with a search on the right" width="80%" />
+<img src="docs/screenshots/studio-toolbar.png" alt="The list of tools open beside the toolbar, with Duplicate, Delete and Fit added to it; the Control Panel above shows the values of the selected Mute button" width="80%" />
 </div>
 
-The arrange panel aligns the selected controls, sets equal or exact gaps and changes their order. Drag it anywhere on the canvas. Pages and layers and the inspector dock at either edge or float, dragged by their top strip.
+The toolbar on the left aligns the selected controls, sets equal gaps and changes their order. Click **…** under its tools to add any other command or take one off. The inspector has the same **…** for its sections. The toolbar and the side panels dock at either edge or float, dragged by the dots at the top.
 
 Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, and **Ctrl+\\** to leave only the canvas.
 
 <div align="center">
-<img src="docs/screenshots/studio-arrange.png" alt="Laptop, Wireless and Room PC selected on the Boardroom panel; the Control Panel shows what they share, and the gap between them is 40 pixels" width="80%" />
+<img src="docs/screenshots/studio-arrange.png" alt="Laptop, Wireless and Room PC selected on the Boardroom panel; the Control Panel shows what they share, and the inspector shows a gap of 40 pixels" width="80%" />
 </div>
 
 <div align="center">
@@ -92,7 +92,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.3.4-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.4-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.3.5-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.5-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |

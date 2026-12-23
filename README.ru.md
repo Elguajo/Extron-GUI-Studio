@@ -39,15 +39,15 @@ Extron GUI Designer задаёт формат проекта TouchLink Pro: ко
 Control Panel под меню показывает состояние, цвета, надпись, положение и размер выбранного. Если выбрано несколько контролов, одно значение получают все. Кнопка **☰** настраивает состав и порядок.
 
 <div align="center">
-<img src="docs/screenshots/studio-control-panel.png" alt="Настройка Control Panel: разделы под меню, справа их список с поиском" width="80%" />
+<img src="docs/screenshots/studio-toolbar.png" alt="Список инструментов рядом с панелью, на неё добавлены Duplicate, Delete и Fit. Control Panel сверху показывает значения выбранной кнопки Mute" width="80%" />
 </div>
 
-Панель расстановки выравнивает выбранные контролы, задаёт равные или точные промежутки и меняет порядок слоёв. Её можно перетащить в любое место холста. Страницы со слоями и инспектор прикрепляются к любому краю или плавают: тяните их за верхнюю полосу.
+Панель инструментов слева выравнивает выбранные контролы, делает промежутки равными и меняет порядок слоёв. Кнопка **…** под инструментами добавляет любую другую команду или убирает лишнюю. Такая же **…** в инспекторе настраивает его разделы. Панель инструментов и боковые панели прикрепляются к любому краю или плавают: тяните их за точки вверху.
 
 Все команды собраны в одном меню за иконкой Studio. **Ctrl+K** находит команду по названию, **Ctrl+\\** оставляет только холст.
 
 <div align="center">
-<img src="docs/screenshots/studio-arrange.png" alt="На панели Boardroom выбраны Laptop, Wireless и Room PC: Control Panel показывает их общие значения, промежуток между ними 40 пикселей" width="80%" />
+<img src="docs/screenshots/studio-arrange.png" alt="На панели Boardroom выбраны Laptop, Wireless и Room PC: Control Panel показывает их общие значения, инспектор — промежуток 40 пикселей" width="80%" />
 </div>
 
 <div align="center">
@@ -92,7 +92,7 @@ Studio работает в Windows x64. Стабильного выпуска п
 
 | Вариант | Что нужно | Как |
 | :-- | :-- | :-- |
-| **Dev v0.3.4-preview** | Windows x64 | Скачайте [установщик](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.4-preview). В него входит .NET Desktop Runtime. |
+| **Dev v0.3.5-preview** | Windows x64 | Скачайте [установщик](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.5-preview). В него входит .NET Desktop Runtime. |
 | **Тестовая сборка** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) и аккаунт GitHub | Откройте последнюю успешную [сборку `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), скачайте артефакт (хранится семь дней), распакуйте и запустите `Extron.Studio.exe`. |
 | **Из исходников** | Git и [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Выполните команды ниже. |
 | **Свой установщик** | .NET 10 SDK, PowerShell 7 и NSIS 3.13 | По [инструкции установщика](desktop/Installer/README.ru.md). |

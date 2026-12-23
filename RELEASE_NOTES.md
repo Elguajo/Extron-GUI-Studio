@@ -2,11 +2,74 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.3.5 · Panel tabs · Unreleased
+## 0.3.6 · Panel tabs · Unreleased
 
 Nothing here is in a release yet.
 
-- **Panel tabs.** The panels docked in 0.3.4 cannot share a place, change width or move to a second monitor yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+- **Panel tabs.** Docked panels cannot share a place, change width or move to a second monitor yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+
+## 0.3.5 · Panels you fill yourself · 2026-12-23
+
+**Dev v0.3.5-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.5-preview) · [Build from source](README.md#run-from-source)
+
+You choose the tools on the left and the properties on the right. The window lost the buttons and labels that repeated each other, so the lists and the canvas have more room. Projects keep the same format, so files from 0.3 open as before.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### Fill the toolbar
+
+The vertical toolbar on the left takes any command of the main menu. Click **…** under its tools, then drag a tool onto it, along it or off it. A click in the list adds or removes a tool, and **Reset** brings back the usual set.
+
+![The toolbar list open beside the toolbar: groups and menu commands with a search, and Duplicate, Delete and Fit added to the toolbar](docs/screenshots/studio-toolbar.png)
+
+- **Docked or floating.** Docked, the toolbar is a flat column beside a side panel, on the left or the right. Drag it off by the dots and it becomes a card over the canvas. A blue zone shows where it will dock.
+- **Your earlier choice stays.** Groups you took off in 0.3.4 stay off.
+- **Not yet.** You cannot combine tools into your own groups.
+
+[Filling](docs/history/05-046-fill-panels.md) · [Docking](docs/history/05-041-arrange-dock.md)
+
+### Choose what the inspector shows
+
+Click **…** under the properties to take off the sections you do not need and put the rest in your order. The choice applies to every layer in Design and does not change the project. Logic keeps its own view.
+
+![The inspector being arranged: its sections as a list on the right and the same sections with check marks beside it](docs/screenshots/studio-inspector.png)
+
+[Details and tests](docs/history/05-046-fill-panels.md)
+
+### More room, less repetition
+
+- **The Control Panel stands between the side panels.** Docked side panels run from the top bar to the status line. Detach or fold one and the Control Panel takes its room. The name of the selected layer is gone from it, so more sections fit. [Layout](docs/history/05-042-control-panel-between.md) · [Name](docs/history/05-045-selection-name.md)
+- **The side panels start with their content.** The **Add** and **Panel** tiles, the project name and the row with the model and **Export** are gone. In Try both panels are hidden. [Tiles](docs/history/05-039-less-repetition.md) · [Project name](docs/history/05-043-project-name-row.md) · [Model and Export](docs/history/05-044-right-panel-head.md)
+
+Where the commands are now:
+
+| Before | Now |
+| --- | --- |
+| **Export** on the right panel | **Export GDL** in the menu behind the Studio icon, or **Ctrl+Alt+E** |
+| **Screens** and **Controls** tiles | **+ New** above the screens and the bottom bar |
+| Start page and Offline Page | The panel model in the status bar |
+| Project name | The tip of **Saved** in the status bar |
+
+### Smoother panning
+
+The canvas now moves between the steps of the mouse and stops exactly where you let go. [Details and tests](docs/history/05-040-pan.md)
+
+### Reset
+
+**Ctrl+Alt+0** returns every panel to its place. It no longer changes which tools stand on the toolbar. The toolbar, the inspector and the Control Panel each have a **Reset** in their own list.
+
+### Checked for this release
+
+The editor passed 1,248 checks, and both reference GDL files matched their expected hashes. In the built application, tools and sections were added and removed on a copy of the Audio sample through UI Automation, without a real mouse. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-047-dev-release-0-3-5.md)
+
+Still open: dragging tools and sections with a real mouse, 150% scaling and a second monitor, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
+
+### Every change since 0.3.4
+
+| Change | Commit |
+| --- | --- |
+| Smoother panning | [e94c1d0](https://github.com/Elguajo/Extron-GUI-Studio/commit/e94c1d0) |
+| Toolbar and inspector filled by the user, docked toolbar, less repetition | [e5daf6a](https://github.com/Elguajo/Extron-GUI-Studio/commit/e5daf6a) |
 
 ## 0.3.4 · Control Panel and movable panels · 2026-12-23
 
@@ -20,7 +83,7 @@ The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a D
 
 Select a button in **Design**. The Control Panel shows its state, colors, text, position, size and Control ID. In **Logic** it shows the action, the link button and the IDs.
 
-![Three source buttons selected on the Boardroom panel: the Control Panel shows their shared text color, font size, alignment and a gap of 40 pixels](docs/screenshots/studio-arrange.png)
+![Three source buttons selected on the Boardroom panel: the Control Panel shows their shared text color, font size and alignment, and the inspector shows a gap of 40 pixels](docs/screenshots/studio-arrange.png)
 
 - **Several layers at once.** Select a group and type a value to give it to every layer. A dash means that the layers differ.
 - **Same size.** Two buttons give the group the width or height of the layer you selected first.

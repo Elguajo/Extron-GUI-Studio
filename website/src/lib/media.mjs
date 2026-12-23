@@ -7,6 +7,8 @@ export const media = [
   'docs/screenshots/studio-status.png',
   'docs/screenshots/studio-control-panel.png',
   'docs/screenshots/studio-panels.png',
+  'docs/screenshots/studio-toolbar.png',
+  'docs/screenshots/studio-inspector.png',
   'docs/screenshots/studio-menu.png',
   'docs/screenshots/studio-search.png',
   'docs/screenshots/studio-boardroom-logic.png',

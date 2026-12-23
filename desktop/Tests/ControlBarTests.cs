@@ -33,7 +33,12 @@ internal static partial class Program
         var chips = Part<WrapPanel>("ControlChips");
         var list = Part<StackPanel>("CustomizeList");
         void Settle() { window.UpdateLayout(); window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); }
+        // Windows keeps a window no wider than the screen, and the CI server has 1024: there the content is given its width
+        void Width(double width) { window.Width = Part<FrameworkElement>("TopRoot").Width = width; Settle(); }
+        Width(1600);
         void Click(ButtonBase button) { button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Settle(); }
+        // A list closes by itself when another program's window comes forward, so it is looked at before that can happen
+        void Open(ButtonBase button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         static IEnumerable<T> Inside<T>(DependencyObject at) where T : DependencyObject => LogicalTreeHelper.GetChildren(at).OfType<DependencyObject>()
             .SelectMany(child => Inside<T>(child).Concat(child is T found ? [found] : []));
         TextBox Field(string item, string path) => Inside<TextBox>(window.BarContent(item)).Where(box => Equals(box.Tag, path)).OrderByDescending(box => box.IsVisible).First();
@@ -84,12 +89,13 @@ internal static partial class Program
         while (w.Undo()) { }
 
         // The project's colours under a swatch: Esc is theirs first, another kind of layer puts them away
-        Click(Named("state", "Normal"));
+        Open(Named("state", "Normal"));
         Check(window.BarColors.IsOpen && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.BarColors.IsOpen && w.Selection == "mute" &&
             !window.CustomizeKey(Key.Escape, ModifierKeys.None), "control panel: Esc closes the colours and keeps the selection");
-        Click(Named("state", "Normal"));
+        Open(Named("state", "Normal"));
         bool colors = window.BarColors.IsOpen;
         w.Select("card");
+        Settle();
         Check(colors && !window.BarColors.IsOpen, "control panel: the colours go with the layer they were for");
         w.SelectMany(["mute", "title"]);
         Type(Field("font", "font.size"), "18");
@@ -131,14 +137,12 @@ internal static partial class Program
         w.Select("mute");
         Settle();
         var (all, wide) = (Shown(), window.BarHeld.Count);
-        window.Width = 960;
-        Settle();
+        Width(960);
         Check(window.BarHeld.Count > wide && Shown() == all && Part<Button>("ControlMore").IsVisible && window.BarHeld.Contains("order") && window.BarShown.Contains("state") &&
             Part<StackPanel>("ControlItems").DesiredSize.Width <= Part<Grid>("ControlRoom").ActualWidth + 0.5, "control panel: in a narrow window the least needed goes behind …");
-        Click(Part<Button>("ControlMore"));
+        Open(Part<Button>("ControlMore"));
         Check(Part<Popup>("ControlRest").IsOpen && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !Part<Popup>("ControlRest").IsOpen && w.Selection == "mute", "control panel: … opens, Esc closes it and keeps the selection");
-        window.Width = 1600;
-        Settle();
+        Width(1600);
         Check(window.BarHeld.Count == wide && Shown() == all && Part<Button>("ControlMore").IsVisible == wide > 0, "control panel: with the room back they return to the row");
 
         // Arranging it

@@ -44,6 +44,15 @@ The [stages 04–09 plan](docs/DEVELOPMENT_ROADMAP.ru.md#независимый-
 
 ## Community & Open Development
 
+**Planned developer experience improvements**
+
+- **Stage 05.** Start with one-command setup and diagnostics. Pilot one small coding issue through independent review, then use it to prepare 5–10 starter issues. Reduce overlapping edits to the editor window and check the website and documentation before merge. Test GitHub monitoring and handoffs between people and authorized agents.
+- **Stage 06.** Extend the control catalog and give each active module a guide, a contact and a focused test.
+- **Stages 07–09.** Expand regression and compatibility tests and compare performance with the previous release.
+- **After GUI Designer parity.** Evaluate an extension SDK once the control catalog and operation APIs are stable.
+
+We aim for three minutes to choose a task, ten minutes from a clone to a passing test and fifteen to open the editor. These targets still need measurements on fresh machines. Use the [current setup guide](docs/development/GETTING_STARTED.md) until the new commands are verified.
+
 | Stage | What a new contributor should be able to do |
 | --- | --- |
 | 04–05 | [Choose by time](CONTRIBUTING.md#first-contributions), [build a clean copy](docs/development/GETTING_STARTED.md) and report one step. Find a module and run its test independently. |

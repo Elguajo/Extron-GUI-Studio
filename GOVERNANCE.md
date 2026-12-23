@@ -39,6 +39,14 @@ See [Community & Open Development](COMMUNITY.md) for the coordination plan.
 - When commands, sample locations, UI or prerequisites change, check affected open issues against the public branch. Repeat before a Dev or Stable release. Record the reviewed commit, agent, observed result and remaining checks. Preserve older reports with their revision. Keep unpublished instructions clearly marked.
 - Follow up with a specific thank-you, the impact and one optional next step. Ask separately for permission to list a name in [Contributors](CONTRIBUTORS.md) and release notes. Without permission, describe the result without naming the person.
 
+## First patches and review
+
+Keep at least five verified starter coding tasks available when possible. Label them `good first issue`, identify the relevant files, estimate the effort and name a review contact. Keep tasks for reports and manual checks open to people without a development environment. Aim to give a useful first reply within 24 hours.
+
+The owner can invite regular contributors to coordinate a module as they gain experience. A coordinator maintains its guide, helps with triage and finds reviewers. For each change, identify who implements it, who tests the scenario, who updates the guide and who reviews the result. One person may cover multiple roles. An independent reviewer must be someone other than the implementer. An authorized AI assistant can help in any module within its access limits. Record the scope of delegated decisions in the issue. Repository access, acceptance, public replies and merges remain under the owner's control.
+
+For each PR, check the current revision, record automated results and list manual gaps. Ask a different reviewer to reproduce the example on that revision for independent review. If a check is missing, say which one and why. A new commit needs a fresh assessment of affected checks.
+
 ## Decisions
 
 Anyone can propose a change. Discuss the user scenario, alternatives and acceptance check in a public issue. Maintainers review the relevant code and tests. The owner resolves disagreements about scope, compatibility and releases, recording the reasoning in the issue or pull request. A proposal enters the roadmap when accepted.

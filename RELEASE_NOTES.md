@@ -58,8 +58,6 @@ The canvas now moves between the steps of the mouse and stops exactly where you 
 
 [Restaurant](desktop/Samples/Restaurant.studio.json) is a made-up venue with five pages, a popup, 170 layers and 20 links: audio for two zones, a video wall and scenes. Open it with **Ctrl+O** from a copy of the repository. The installer does not include it. GDL export does not cover projects with several pages yet.
 
-![Four screens of the Restaurant sample: Home with three sections, a video wall split between two inputs, the Choose input popup and six scenes](docs/screenshots/studio-restaurant-screens.png)
-
 ### Reset
 
 **Ctrl+Alt+0** returns every panel to its place. It no longer changes which tools stand on the toolbar. The toolbar, the inspector and the Control Panel each have a **Reset** in their own list.

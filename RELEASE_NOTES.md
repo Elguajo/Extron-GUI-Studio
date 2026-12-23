@@ -54,13 +54,19 @@ Where the commands are now:
 
 The canvas now moves between the steps of the mouse and stops exactly where you let go. [Details and tests](docs/history/05-040-pan.md)
 
+### A larger sample
+
+[Restaurant](desktop/Samples/Restaurant.studio.json) is a made-up venue with five pages, a popup, 170 layers and 20 links: audio for two zones, a video wall and scenes. Open it with **Ctrl+O** from a copy of the repository. The installer does not include it. GDL export does not cover projects with several pages yet.
+
+![Four screens of the Restaurant sample: Home with three sections, a video wall split between two inputs, the Choose input popup and six scenes](docs/screenshots/studio-restaurant-screens.png)
+
 ### Reset
 
 **Ctrl+Alt+0** returns every panel to its place. It no longer changes which tools stand on the toolbar. The toolbar, the inspector and the Control Panel each have a **Reset** in their own list.
 
 ### Checked for this release
 
-The editor passed 1,248 checks, and both reference GDL files matched their expected hashes. In the built application, tools and sections were added and removed on a copy of the Audio sample through UI Automation, without a real mouse. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-047-dev-release-0-3-5.md)
+The editor passed 1,251 checks, and both reference GDL files matched their expected hashes. In the built application, tools and sections were added and removed on a copy of the Audio sample through UI Automation, without a real mouse. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-047-dev-release-0-3-5.md)
 
 Still open: dragging tools and sections with a real mouse, 150% scaling and a second monitor, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
 
@@ -83,7 +89,7 @@ The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a D
 
 Select a button in **Design**. The Control Panel shows its state, colors, text, position, size and Control ID. In **Logic** it shows the action, the link button and the IDs.
 
-![Three source buttons selected on the Boardroom panel: the Control Panel shows their shared text color, font size and alignment, and the inspector shows a gap of 40 pixels](docs/screenshots/studio-arrange.png)
+![Three source buttons selected on the Restaurant panel: the Control Panel shows their shared colors and font size, and the inspector shows a gap of 12 pixels](docs/screenshots/studio-arrange.png)
 
 - **Several layers at once.** Select a group and type a value to give it to every layer. A dash means that the layers differ.
 - **Same size.** Two buttons give the group the width or height of the layer you selected first.
@@ -103,7 +109,7 @@ Click **☰** at the right end of the panel. Drag sections and commands onto the
 
 Pages and layers and the inspector are now docked flush with the edges and take their full height. Drag a panel by its top strip to float it over the canvas. Near either edge a blue zone shows where it will dock, also beside the other panel. Double-click the strip to collapse the panel, or right-click it for the same commands. **Ctrl+Alt+0** puts everything back.
 
-![The inspector floating over the Boardroom panel while pages and layers stay docked on the left](docs/screenshots/studio-panels.png)
+![The inspector floating over the Restaurant panel while screens and layers stay docked on the left](docs/screenshots/studio-panels.png)
 
 Places saved for the side panels in earlier versions are not used. [Details and tests](docs/history/05-015-panel-layout.md)
 
@@ -268,7 +274,7 @@ You can now line up and space a group of controls in one step, draw several link
 
 The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
 
-![Three source buttons selected on the Boardroom panel, with the arrange panel beside the layers and a gap of 40 pixels in the inspector](docs/screenshots/studio-arrange.png)
+![Three source buttons selected on the Restaurant panel, with the toolbar beside the layers and a gap of 12 pixels in the inspector](docs/screenshots/studio-arrange.png)
 
 ### Align controls
 
@@ -332,7 +338,7 @@ The Windows editor was checked after installation: inspector editing, drag and r
 
 You can now build a room controller from scratch, link its screens, try it and save the project. Studio runs without a panel, GUI Designer or the external exporter, and exports one-page layouts based on Home to GDL.
 
-![Boardroom panel in Design with the Mute button and its states in the inspector](docs/screenshots/studio-home-design.png)
+![Hall audio in Design with the Mute button and its states in the inspector](docs/screenshots/studio-home-design.png)
 
 ### Draw a screen
 

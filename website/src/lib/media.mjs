@@ -12,6 +12,8 @@ export const media = [
   'docs/screenshots/studio-menu.png',
   'docs/screenshots/studio-search.png',
   'docs/screenshots/studio-boardroom-logic.png',
+  'docs/screenshots/studio-restaurant-logic.png',
+  'docs/screenshots/studio-restaurant-screens.png',
   'docs/screenshots/studio-try.gif',
   'docs/screenshots/studio-try-still.png',
   'docs/screenshots/studio-design.png',

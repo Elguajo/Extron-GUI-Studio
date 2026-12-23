@@ -32,6 +32,7 @@ internal static partial class Program
     {
         CheckBoundaries();
         CheckBehavior(doc, dir);
+        CheckRestaurant();
         CheckIdentities(doc, dir);
         CheckArrangement(doc, dir);
         CheckScreenMove(doc);

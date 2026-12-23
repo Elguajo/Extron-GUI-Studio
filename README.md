@@ -19,7 +19,7 @@
 
 <br />
 
-<img src="docs/screenshots/studio-home-design.png" alt="Boardroom panel in Design: source buttons, volume and display controls on the canvas, layers on the left, position and states of the selected Mute button on the right" width="100%" />
+<img src="docs/screenshots/studio-home-design.png" alt="Hall audio screen of the Restaurant sample in Design: sound sources, volume and zones on the canvas, screens and layers on the left, position and states of the selected Mute button on the right" width="100%" />
 
 </div>
 
@@ -47,7 +47,7 @@ The toolbar on the left aligns the selected controls, sets equal gaps and change
 Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, and **Ctrl+\\** to leave only the canvas.
 
 <div align="center">
-<img src="docs/screenshots/studio-arrange.png" alt="Laptop, Wireless and Room PC selected on the Boardroom panel; the Control Panel shows what they share, and the inspector shows a gap of 40 pixels" width="80%" />
+<img src="docs/screenshots/studio-arrange.png" alt="Radio, Stage mics and TV sound selected on the Restaurant panel; the Control Panel shows what they share, and the inspector shows a gap of 12 pixels" width="80%" />
 </div>
 
 <div align="center">
@@ -58,7 +58,7 @@ Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a 
 
 All pages and popups sit side by side, and every link is an arrow. Press **L** and drag from a button to a screen to connect them. The tool stays on for the next link. Drag the end of an arrow to point it at another screen. Click the behavior row in the inspector to change the event or remove the link. Object ID, Control ID and the Studio JSON are in the same panel.
 
-<img src="docs/screenshots/studio-boardroom-logic.png" alt="Logic with Home, Audio, Lighting and the End meeting popup; arrows show which button opens which screen, and the inspector shows Press to Audio for the selected button" width="100%" />
+<img src="docs/screenshots/studio-restaurant-logic.png" alt="Logic with Home, Hall audio, Terrace audio and Video wall; arrows show which button opens which screen, and the inspector shows Press to Hall audio for the selected button" width="100%" />
 
 ## Try
 
@@ -107,10 +107,16 @@ dotnet run --project desktop/Windows -c Release
 
 ### Your first two minutes
 
-1. Press **Ctrl+O** and open [`desktop/Samples/Boardroom.studio.json`](desktop/Samples/Boardroom.studio.json), the project in these pictures.
-2. Drag a button in **Design** and watch the guides.
+1. Press **Ctrl+O** and open [`desktop/Samples/Restaurant.studio.json`](desktop/Samples/Restaurant.studio.json), the project in most of these pictures. It has five pages, a popup and 20 links.
+2. Pick **Hall audio** on the left, drag a source button in **Design** and watch the guides.
 3. Switch to **Logic** and follow the arrows from Home.
-4. Start **Try**, press **End meeting**, then **Cancel**.
+4. Select **Home**, start **Try**, press **Video wall**, then **Choose input**.
+
+<div align="center">
+<img src="docs/screenshots/studio-restaurant-screens.png" alt="Four screens of the Restaurant sample: Home with three sections, a video wall split between two inputs, the Choose input popup and six scenes" width="80%" />
+</div>
+
+The restaurant is made up. [Boardroom](desktop/Samples/Boardroom.studio.json) is a smaller project to start with.
 
 <details>
 <summary><b>Keyboard shortcuts</b></summary>

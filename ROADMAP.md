@@ -38,6 +38,8 @@ Versions group related work. They are provisional targets. Only [published relea
 
 An AI assistant is an exploration for a possible 3.0. The [MCP command server](desktop/Mcp/) already works with project files. Equipment and processor integration stay in stage 10.
 
+**Figma plugin, an idea for later.** Move selected objects from Figma to Studio in one click and send a screen back as editable layers, much as [Overlord](https://battleaxe.co/overlord) moves shapes between apps. Object IDs, Control IDs and links should survive the round trip. It needs the images of stage 06 and the import work of stage 08, so it does not change the order above. [Outline in Russian](docs/DEVELOPMENT_ROADMAP.ru.md#идея-плагин-для-figma)
+
 ## Independent GDL export
 
 The [stages 04–09 plan](docs/DEVELOPMENT_ROADMAP.ru.md#независимый-экспорт-gdl) starts with [Home on the TLP Pro 1025M](docs/history/04-015-native-home.md). Native export already works without a kit for one-page layouts based on Home. New and multi-page projects are refused until stage 06. We plan to extend coverage to controls, resources, pages and popups, compare previews and test edits to existing GDL files. We will retire ExporterKit from the editor once each supported profile passes editing, Verify, Save and Build, and reopening in GUI Designer. The goal is to create editable files on Windows without installing GUI Designer or supplying a donor project.

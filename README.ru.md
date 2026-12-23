@@ -19,7 +19,7 @@
 
 <br />
 
-<img src="docs/screenshots/studio-home-design.png" alt="Панель Boardroom в Design: на холсте кнопки источников, громкость и дисплей, слева слои, справа положение и состояния выбранной кнопки Mute" width="100%" />
+<img src="docs/screenshots/studio-home-design.png" alt="Экран Hall audio из примера Restaurant в Design: на холсте источники звука, громкость и зоны, слева экраны и слои, справа положение и состояния выбранной кнопки Mute" width="100%" />
 
 </div>
 
@@ -47,7 +47,7 @@ Control Panel под меню показывает состояние, цвет�
 Все команды собраны в одном меню за иконкой Studio. **Ctrl+K** находит команду по названию, **Ctrl+\\** оставляет только холст.
 
 <div align="center">
-<img src="docs/screenshots/studio-arrange.png" alt="На панели Boardroom выбраны Laptop, Wireless и Room PC: Control Panel показывает их общие значения, инспектор — промежуток 40 пикселей" width="80%" />
+<img src="docs/screenshots/studio-arrange.png" alt="На панели Restaurant выбраны Radio, Stage mics и TV sound: Control Panel показывает их общие значения, инспектор — промежуток 12 пикселей" width="80%" />
 </div>
 
 <div align="center">
@@ -58,7 +58,7 @@ Control Panel под меню показывает состояние, цвет�
 
 Все страницы и всплывающие окна видны рядом, каждая связь показана стрелкой. Нажмите **L** и протяните линию от кнопки к экрану. Инструмент остаётся включённым для следующей связи. Конец стрелки можно перетащить на другой экран. Строка поведения в инспекторе меняет событие и удаляет связь. Там же Object ID, Control ID и Studio JSON.
 
-<img src="docs/screenshots/studio-boardroom-logic.png" alt="Logic с экранами Home, Audio, Lighting и всплывающим окном End meeting: стрелки показывают, какая кнопка какой экран открывает, в инспекторе действие Press → Audio" width="100%" />
+<img src="docs/screenshots/studio-restaurant-logic.png" alt="Logic с экранами Home, Hall audio, Terrace audio и Video wall: стрелки показывают, какая кнопка какой экран открывает, в инспекторе действие Press → Hall audio" width="100%" />
 
 ## Try
 
@@ -107,10 +107,16 @@ dotnet run --project desktop/Windows -c Release
 
 ### Первые две минуты
 
-1. Нажмите **Ctrl+O** и откройте [`desktop/Samples/Boardroom.studio.json`](desktop/Samples/Boardroom.studio.json). Это проект с картинок.
-2. Перетащите кнопку в **Design** и посмотрите на направляющие.
+1. Нажмите **Ctrl+O** и откройте [`desktop/Samples/Restaurant.studio.json`](desktop/Samples/Restaurant.studio.json). Это проект с большинства картинок: пять страниц, всплывающее окно и 20 связей.
+2. Выберите слева **Hall audio**, перетащите кнопку источника в **Design** и посмотрите на направляющие.
 3. Перейдите в **Logic** и проследите стрелки от Home.
-4. Запустите **Try**, нажмите **End meeting**, затем **Cancel**.
+4. Выберите **Home**, запустите **Try**, нажмите **Video wall**, затем **Choose input**.
+
+<div align="center">
+<img src="docs/screenshots/studio-restaurant-screens.png" alt="Четыре экрана примера Restaurant: Home с тремя разделами, видеостена из двух половин, всплывающее окно Choose input и шесть сцен" width="80%" />
+</div>
+
+Ресторан вымышленный. Для начала есть проект поменьше — [Boardroom](desktop/Samples/Boardroom.studio.json).
 
 <details>
 <summary><b>Горячие клавиши</b></summary>

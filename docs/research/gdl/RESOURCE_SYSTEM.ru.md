@@ -72,7 +72,7 @@
 ## Шрифты и лицензии
 
 - Встраиваем только шрифты под OFL-1.1 или совместимой лицензией. Происхождение указываем вместе с файлом.
-- Опыты E-025 и ворота используют Lato Regular (Łukasz Dziedzic, OFL-1.1). Файл побайтово равен google/fonts@7085eb8 `ofl/lato/Lato-Regular.ttf`, SHA-256 `d636e468…f185b251`, взят из локального набора `D:\DEV\GUI-Studio\.tools\craft-fonts`. В Git файл не попадает: он лежит только в `.research/gdl/runs`.
+- Опыты E-025 и ворота используют Lato Regular (Łukasz Dziedzic, OFL-1.1). Файл побайтово равен google/fonts@7085eb8 `ofl/lato/Lato-Regular.ttf`, SHA-256 `d636e468…f185b251`, взят из локального набора craft-fonts; та же копия лежит в `D:\DEV\GUI-Studio\vendor\craft-fonts`. В Git файл не попадает: он лежит только в `.research/gdl/runs`.
 - Для замены Arial по метрикам подходит Liberation Sans 2.1.5 (Red Hat, OFL-1.1, данные Arimo). Он нужен для `.tgz4`: Save and Build кладёт туда `arial.ttf` и `ariblk.ttf`.
 - Ссылки на системный шрифт недостаточно (E-025, 34b). Если Lato не установлен в системе, GUI Designer показывает в свойствах «Lato», а рисует другим шрифтом. Verify проходит 0/0, ресурс при Save не появляется. Поэтому Studio всегда встраивает шрифт.
 - В `.tgz4` каждый встроенный шрифт кладётся отдельным файлом (`lato-regular.ttf`), а `layout.json` перечисляет их в `NonDefaultFontResources`. `arial.ttf` и `ariblk.ttf` попадают в пакет всегда: это ресурсы по умолчанию GUI Designer.

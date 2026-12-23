@@ -14,6 +14,8 @@ Nothing here is in a release yet.
 
 You choose the tools on the left and the properties on the right. The window lost the buttons and labels that repeated each other, so the lists and the canvas have more room. Projects keep the same format, so files from 0.3 open as before.
 
+**The installer was replaced on 2026-12-23.** In the first 0.3.5 setup the buttons that fold the side panels were white double arrows. If you downloaded it, download 0.3.5 again and run it over the installed copy. The current setup matches the checksum in `SHA256SUMS.txt`.
+
 The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
 
 ### Fill the toolbar
@@ -40,6 +42,7 @@ Click **…** under the properties to take off the sections you do not need and 
 
 - **The Control Panel stands between the side panels.** Docked side panels run from the top bar to the status line. Detach or fold one and the Control Panel takes its room. The name of the selected layer is gone from it, so more sections fit. [Layout](docs/history/05-042-control-panel-between.md) · [Name](docs/history/05-045-selection-name.md)
 - **The side panels start with their content.** The **Add** and **Panel** tiles, the project name and the row with the model and **Export** are gone. In Try both panels are hidden. [Tiles](docs/history/05-039-less-repetition.md) · [Project name](docs/history/05-043-project-name-row.md) · [Model and Export](docs/history/05-044-right-panel-head.md)
+- **Quieter fold buttons.** The buttons that fold and unfold the side panels show the same panel icon as the **Panels** menu, in the style of the other buttons. The tip says **Collapse** or **Expand**. Most pictures here still show the old arrows. [Details and tests](docs/history/05-048-fold-buttons.md)
 
 Where the commands are now:
 
@@ -64,7 +67,7 @@ The canvas now moves between the steps of the mouse and stops exactly where you 
 
 ### Checked for this release
 
-The editor passed 1,251 checks, and both reference GDL files matched their expected hashes. In the built application, tools and sections were added and removed on a copy of the Audio sample through UI Automation, without a real mouse. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-047-dev-release-0-3-5.md)
+The editor passed 1,252 checks, and both reference GDL files matched their expected hashes. In the built application, tools and sections were added and removed on a copy of the Audio sample through UI Automation, without a real mouse. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-047-dev-release-0-3-5.md)
 
 Still open: dragging tools and sections with a real mouse, 150% scaling and a second monitor, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
 
@@ -76,6 +79,7 @@ Still open: dragging tools and sections with a real mouse, 150% scaling and a se
 | Toolbar and inspector filled by the user, docked toolbar, less repetition | [e5daf6a](https://github.com/Elguajo/Extron-GUI-Studio/commit/e5daf6a) |
 | Release preparation | [1f05467](https://github.com/Elguajo/Extron-GUI-Studio/commit/1f05467) |
 | Restaurant sample and new pictures | [c7ab62d](https://github.com/Elguajo/Extron-GUI-Studio/commit/c7ab62d) |
+| Fold buttons in the style of the window | [6f903c0](https://github.com/Elguajo/Extron-GUI-Studio/commit/6f903c0) |
 
 ## 0.3.4 · Control Panel and movable panels · 2026-12-23
 

@@ -67,6 +67,7 @@ Still open: 150% scaling and a second monitor, a clean Windows without .NET, Hom
 | Control Panel and its settings, operations for several layers | [162b041](https://github.com/Elguajo/Extron-GUI-Studio/commit/162b041) |
 | Side panels dock and float, Save and the tools beside the icon | [d00d5e3](https://github.com/Elguajo/Extron-GUI-Studio/commit/d00d5e3) |
 | Both together | [819f874](https://github.com/Elguajo/Extron-GUI-Studio/commit/819f874) |
+| Release preparation, checks independent of the screen size | [7ee56f7](https://github.com/Elguajo/Extron-GUI-Studio/commit/7ee56f7), [b037a0d](https://github.com/Elguajo/Extron-GUI-Studio/commit/b037a0d) |
 | Browser viewer for the open format draft, research of 12 editors | [dfa1185](https://github.com/Elguajo/Extron-GUI-Studio/commit/dfa1185) |
 | Studio's own behavior is the reference for new work | [4225723](https://github.com/Elguajo/Extron-GUI-Studio/commit/4225723) |
 | Research and draft of an open project format | [f37a8e1](https://github.com/Elguajo/Extron-GUI-Studio/commit/f37a8e1) |

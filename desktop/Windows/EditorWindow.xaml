@@ -650,15 +650,6 @@
   <GeometryGroup x:Key="IconError"><EllipseGeometry Center="8,8" RadiusX="5.8" RadiusY="5.8"/><PathGeometry Figures="M6,6 L10,10 M10,6 L6,10"/></GeometryGroup>
   <GeometryGroup x:Key="IconWarning"><PathGeometry Figures="M8,2.5 L14,13 H2 Z M8,6.5 V9 M8,11 V11.01"/></GeometryGroup>
   <GeometryGroup x:Key="IconDots"><PathGeometry Figures="M3,3 V3.01 M8,3 V3.01 M13,3 V3.01 M3,8 V8.01 M8,8 V8.01 M13,8 V8.01 M3,13 V13.01 M8,13 V13.01 M13,13 V13.01"/></GeometryGroup>
-  <!-- The canvas lies under the docked panels: its focus line goes around what is seen of it (05-044) -->
-  <Thickness x:Key="FieldMargin">1</Thickness>
-  <Style x:Key="FieldFocus">
-   <Setter Property="Control.Template">
-    <Setter.Value>
-     <ControlTemplate><Rectangle Margin="{DynamicResource FieldMargin}" Stroke="{DynamicResource Dim}" StrokeThickness="1" StrokeDashArray="1 2" SnapsToDevicePixels="True"/></ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
   <Style x:Key="StatusText" TargetType="TextBlock">
    <Setter Property="FontSize" Value="12"/>
    <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
@@ -1058,7 +1049,8 @@
    </DockPanel>
   </local:Card>
   <Grid x:Name="Workspace" Grid.Row="1">
-  <local:SkiaSurface x:Name="Surface" FocusVisualStyle="{StaticResource FieldFocus}"
+  <!-- No focus line around the canvas: the owner's decision (05-052) -->
+  <local:SkiaSurface x:Name="Surface" FocusVisualStyle="{x:Null}"
                   MouseDown="SurfaceDown" MouseMove="SurfaceMove" MouseUp="SurfaceUp" MouseWheel="SurfaceWheel"
                   MouseLeave="SurfaceLeave" AllowDrop="True" DragOver="ControlDragOver" Drop="ControlDrop"/>
 

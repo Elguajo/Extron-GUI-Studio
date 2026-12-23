@@ -43,10 +43,7 @@ internal static partial class Program
         Check(At(left) == Column(0, 256) && At(right) == Column(wide - 276, 276) && left.Flat && right.Flat, "side panels: docked at both edges, the whole height");
         Check(above > 40 && At(strip) == new Rect(256, -above, wide - 256 - 276, above) && At(arrange) == new Rect(256, 0, 43, tall), "side panels: the Control Panel stands between them, the arrange panel under it");
         var surface = Part<FrameworkElement>("Surface");
-        var focus = new FocusLine(surface);
-        System.Windows.Documents.AdornerLayer.GetAdornerLayer(surface)!.Add(focus);
-        Settle();
-        Check(At(focus.Line) == new Rect(1 + 256 + 43, 1, wide - 256 - 43 - 276 - 2, tall - 2), $"side panels: the canvas' focus line does not cross them ({At(focus.Line)})");
+        Check(surface.Focusable && surface.FocusVisualStyle is null, "side panels: the canvas takes the keys without a focus line around it");
         window.CommandOf("ControlBar").Run();
         Settle();
         Check(!strip.IsVisible && At(left).Y == 0 && At(left).Height == space.ActualHeight && space.ActualHeight == tall + above, "side panels: without the Control Panel they stay as high");
@@ -65,10 +62,8 @@ internal static partial class Program
         var (screensAt, layersAt) = (At(screens), At(layers));
         window.Session.StartTry();
         Settle();
-        Check(At(focus.Line) == new Rect(1, 1, wide - 2, tall - 2), "side panels: in Try the line goes around the whole canvas");
         bool bare = !left.IsVisible && !right.IsVisible && At(strip) is { X: 0 } running && running.Width == wide;
         window.Session.StopTry();
-        System.Windows.Documents.AdornerLayer.GetAdornerLayer(surface)!.Remove(focus);
         Settle();
         Check(bare && left.IsVisible && right.IsVisible && At(strip).X == 256 && At(strip).Width == wide - 532 && At(screens) == screensAt && At(layers) == layersAt, "side panels: away in Try, then the lists stand where they were");
         // Asked as Windows does: the caption would drag the window
@@ -176,17 +171,5 @@ internal static partial class Program
         Check(At((Card)window.FindName("LeftPanel")) == place, "side panels: the next start opens it there");
         window.ResetBars();
         window.Close();
-    }
-
-    // The focus line where WPF draws it: in the layer above the window's content. The keyboard focus itself needs an active window.
-    private sealed class FocusLine : System.Windows.Documents.Adorner
-    {
-        private readonly Control line;
-        public FocusLine(FrameworkElement over) : base(over) => AddVisualChild(line = new Control { Style = over.FocusVisualStyle, IsHitTestVisible = false });
-        public FrameworkElement Line => (FrameworkElement)System.Windows.Media.VisualTreeHelper.GetChild(line, 0);
-        protected override int VisualChildrenCount => line is null ? 0 : 1;
-        protected override System.Windows.Media.Visual GetVisualChild(int index) => line;
-        protected override Size MeasureOverride(Size size) { line.Measure(AdornedElement.RenderSize); return AdornedElement.RenderSize; }
-        protected override Size ArrangeOverride(Size size) { line.Arrange(new Rect(size)); return size; }
     }
 }

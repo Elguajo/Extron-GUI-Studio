@@ -195,7 +195,6 @@ public partial class EditorWindow
     private void ShowArrange()
     {
         ArrangeBar.Visibility = session.CanEdit && !canvasOnly && !LayoutOf(ArrangeBar).Hidden ? Visibility.Visible : Visibility.Collapsed;
-        ShowFieldMargin();
         if (ArrangingTools) ShowFilling(toolFilling); else MakeTools(ToolItems);
         foreach (var button in ArrangeTools.Children.OfType<Button>()) ShowTool(button);
     }
@@ -212,13 +211,6 @@ public partial class EditorWindow
         Item(menu, Loc.T(wide ? "OneColumn" : "TwoColumns"), () => SetArrange(LayoutOf(ArrangeBar) with { Wide = !wide }));
         Item(menu, Loc.T("CustomizeTools"), () => CustomizeTools(true), !ArrangingTools);
         return menu;
-    }
-
-    // Where the canvas' focus line goes: around what no docked panel covers
-    private void ShowFieldMargin()
-    {
-        double Seen(DockSide side) => 1 + Docked(side) + (ArrangeBar.Visibility == Visibility.Visible ? ArrangeInset(side) : 0);
-        Resources["FieldMargin"] = new Thickness(Seen(DockSide.Left), 1, Seen(DockSide.Right), 1);
     }
 
     private void SetArrange(PanelLayout layout)
@@ -313,7 +305,6 @@ public partial class EditorWindow
 
     private void PlaceArrange()
     {
-        ShowFieldMargin();
         ArrangeBar.Flat = !ArrangeFree;
         ArrangeBar.Themed(Border.BackgroundProperty, "Panel");
         Panel.SetZIndex(ArrangeBar, arrangeDrag is { Moved: true } ? 2 : ArrangeFree ? 1 : 0);

@@ -17,8 +17,8 @@ public sealed record FoundCommand(Command Command, string Path)
     public bool Can { get; } = Command.Can;
 }
 
-// The top bar (05-034) in place of Windows' caption: Studio's icon with the whole menu behind it, as in Figma, the file,
-// undo and redo, the command search, the panels and the window's buttons.
+// The top bar (05-034) in place of Windows' caption: Studio's icon with the whole menu behind it, as in Figma. Beside it
+// saving, undo and redo, the panels and settings; the file in the middle; the command search and the window's buttons.
 public partial class EditorWindow
 {
     private const int Found = 8;
@@ -27,6 +27,7 @@ public partial class EditorWindow
     {
         MainMenuItem.SubmenuOpened += (_, e) => { if (ReferenceEquals(e.OriginalSource, MainMenuItem)) FillMenu(MainMenuItem, mainMenu); };
         MainMenuItem.Items.Add(new MenuItem());  // so that it opens; the real ones come with the opening
+        SaveButton.Click += (_, _) => RunFromMenu(commands["SaveProject"]);
         UndoButton.Click += (_, _) => RunFromMenu(commands["Undo"]);
         RedoButton.Click += (_, _) => RunFromMenu(commands["Redo"]);
         FindButton.Click += (_, _) => ShowPalette(true);
@@ -39,7 +40,10 @@ public partial class EditorWindow
         MinimizeButton.Click += (_, _) => WindowState = WindowState.Minimized;
         MaximizeButton.Click += (_, _) => ToggleMaximized();
         CloseButton.Click += (_, _) => Close();
-        SizeChanged += (_, _) => FindText.Visibility = PanelsText.Visibility = ActualWidth < 760 ? Visibility.Collapsed : Visibility.Visible;
+        SizeChanged += (_, _) => FindText.Visibility = SaveText.Visibility = ActualWidth < 760 ? Visibility.Collapsed : Visibility.Visible;
+        TopBar.SizeChanged += (_, _) => FitTitle();
+        TopTools.SizeChanged += (_, _) => FitTitle();
+        FindButton.SizeChanged += (_, _) => FitTitle();
         StateChanged += (_, _) => ShowWindowState();
         SourceInitialized += (_, _) =>
         {
@@ -57,6 +61,7 @@ public partial class EditorWindow
     // The language changed
     private void LabelTopBar()
     {
+        SaveButton.ToolTip = commands["SaveProject"].Label;
         UndoButton.ToolTip = commands["Undo"].Label;
         RedoButton.ToolTip = commands["Redo"].Label;
         FindButton.ToolTip = $"{Loc.T("FindButton")} ({commands["FindCommand"].Keys})";
@@ -70,8 +75,17 @@ public partial class EditorWindow
         UndoButton.IsEnabled = commands["Undo"].Can;
         RedoButton.IsEnabled = commands["Redo"].Can;
         PanelsButton.IsEnabled = commands["LayersBar"].Can;
+        SaveButton.IsEnabled = commands["SaveProject"].Can;
+        SaveButton.Style = (Style)FindResource(Modified && !WelcomeOpen ? "Strong" : "Flat");
         FileTitle.Text = WelcomeOpen ? "Extron GUI Studio" : (Modified ? "● " : "") + System.IO.Path.GetFileName(path);
         FileTitle.ToolTip = WelcomeOpen ? null : path;
+    }
+
+    // The middle is the window's, so the wider side leaves the same room on both
+    private void FitTitle()
+    {
+        double left = TopTools.TranslatePoint(new Point(TopTools.ActualWidth, 0), TopBar).X, right = TopBar.ActualWidth - FindButton.TranslatePoint(new Point(), TopBar).X;
+        FileTitle.MaxWidth = Math.Max(0, TopBar.ActualWidth - 2 * Math.Max(left, right) - 24);
     }
 
     // ---------- The menu ----------

@@ -48,6 +48,44 @@ internal static partial class Program
         }
         IEnumerable<string> Menus(CommandMenu at) => at.Entries().OfType<CommandMenu>().SelectMany(inner => Menus(inner).Prepend(inner.Id));
 
+        // Settings name each language in itself, so it can be found from the other one
+        window.CommandOf("SettingsCommand").Run();
+        window.UpdateLayout();
+        RadioButton english = Part<RadioButton>("LangEn"), russian = Part<RadioButton>("LangRu");
+        Check(english is { Content: "English", IsChecked: true, IsVisible: true } && russian is { Content: "Русский", IsVisible: true },
+            "settings: the languages are English and Русский");
+        russian.IsChecked = true;
+        bool switched = Loc.Instance.Language == "ru" && AppSettings.Load(AppSettings.DefaultPath).Language == "ru";
+        english.IsChecked = true;
+        Check(switched && Loc.Instance.Language == "en" && saved.Language == "en", "settings: a click on a language switches the window and is saved");
+        window.ShowSettings(false);
+
+        // The tools stand beside the icon, the file in the middle of the window, the search on the right
+        double Left(string name) => Part<FrameworkElement>(name).TranslatePoint(new Point(), Part<FrameworkElement>("TopBar")).X;
+        double Right(string name) => Left(name) + Part<FrameworkElement>(name).ActualWidth;
+        bool Row(params string[] names) => names.Zip(names.Skip(1)).All(pair => Right(pair.First) <= Left(pair.Second) + 0.5);
+        bool Middle() => Math.Abs(Left("FileTitle") + Right("FileTitle") - Part<FrameworkElement>("TopBar").ActualWidth) < 2;
+        string[] row = ["TopMenu", "SaveButton", "UndoButton", "RedoButton", "PanelsButton", "SettingsButton", "FileTitle", "FindButton", "MinimizeButton"];
+        Check(Row(row) && Middle(), "top bar: the tools on the left, the file in the middle, the search on the right");
+        double wide = window.Width;
+        window.Width = window.MinWidth;
+        var name = Part<TextBlock>("FileTitle");
+        string shown = name.Text;
+        name.Text = new string('W', 200);
+        Settle();
+        Check(Row(row) && Middle() && name.ActualWidth > 100, $"top bar: a long name is cut in the middle of a narrow window ({name.ActualWidth:0})");
+        name.Text = shown;
+        window.Width = wide;
+        Settle();
+        var save = Part<Button>("SaveButton");
+        object light = window.FindResource("Strong");
+        double width = save.ActualWidth;
+        bool quiet = save.IsEnabled && save.Style != light;
+        window.CommandOf("NewPage").Run();
+        window.UpdateLayout();
+        Check(quiet && window.Modified && save.Style == light && Math.Abs(save.ActualWidth - width) < 0.5 && (string)save.ToolTip == "Save (Ctrl+S)", "top bar: Save is light once there is something to save, at the same width");
+        Check(w.Undo() && !window.Modified && save.Style != light, "top bar: Save is quiet again after the step back");
+
         // The table
         var all = window.MainMenu.All().Select(item => item.Command).ToList();
         var keys = all.SelectMany(command => command.Shortcuts).ToList();
@@ -107,7 +145,7 @@ internal static partial class Program
         FrameworkElement leftPanel = Part<Card>("LeftPanel"), rightPanel = Part<Card>("RightPanel");
         var list = window.PanelsMenu();
         Check(string.Join(" ", list.Items.Cast<object>().Select(item => item is MenuItem entry ? $"{entry.Header}{(entry.IsChecked ? "+" : "")}" : "-")) ==
-            "Pages and layers+ Arrange+ Inspector+ - Canvas only Reset panels", "panels: the list says which are shown");
+            "Pages and layers+ Arrange+ Inspector+ - Detach pages and layers Detach inspector - Canvas only Reset panels", "panels: the list says which are shown");
         window.CommandOf("ArrangeBar").Run();
         Check(!arrange.IsVisible && saved.Panels["ArrangeBar"].Hidden && AppSettings.Load(AppSettings.DefaultPath).Panels["ArrangeBar"].Hidden, "panels: the arrange panel is hidden and stays so after a restart");
         window.CommandOf("ArrangeBar").Run();
@@ -147,9 +185,10 @@ internal static partial class Program
         window.CommandOf("TryCommand").Run();
         Check(w.Trying && !window.CommandOf("Undo").Can && !Part<Button>("PanelsButton").IsEnabled && window.CommandOf("TryCommand").Run() && !w.Trying, "Try: undo and panels wait");
         window.CommandOf("SettingsCommand").Run();
-        Check(window.SettingsOpen && !Part<Menu>("TopMenu").IsEnabled && !Part<StackPanel>("TopTools").IsEnabled && Part<Button>("CloseButton").IsEnabled, "settings: the menu waits, the window's buttons do not");
+        Check(window.SettingsOpen && !Part<Menu>("TopMenu").IsEnabled && !Part<StackPanel>("TopTools").IsEnabled && !Part<Button>("FindButton").IsEnabled && Part<Button>("CloseButton").IsEnabled, "settings: the menu waits, the window's buttons do not");
         window.ShowSettings(false);
         window.CommandOf("NewCommand").Run();
+        Check(!save.IsEnabled && Part<Button>("SettingsButton").IsEnabled, "start screen: settings open from the bar, there is nothing to save");
         Check(window.WelcomeOpen && Part<TextBlock>("FileTitle").Text == "Extron GUI Studio" && !window.CommandOf("SaveProject").Can && !window.EditKey(Key.D1, ModifierKeys.None) && window.CommandOf("Open").Can,
             "start screen: only opening and settings can run");
         window.Open(file);
@@ -157,6 +196,11 @@ internal static partial class Program
         window.Session.Select("open-audio");
         window.Session.Nudge(1, 0);
         Check(Part<TextBlock>("FileTitle").Text == "● Top.studio.json" && window.Session.Undo() && Part<TextBlock>("FileTitle").Text == "Top.studio.json", "top bar: a dot while it is not saved");
+        // Its own file: the example opened before asks where to put the copy
+        window.Session.Nudge(3, 0);
+        string before = File.ReadAllText(file);
+        Click(save);
+        Check(!window.Modified && save.Style != light && File.ReadAllText(file) != before && Part<TextBlock>("FileTitle").Text == "Top.studio.json", "top bar: a click on Save writes the file");
 
         // The caption: what Windows is told is under the mouse
         window.UpdateLayout();

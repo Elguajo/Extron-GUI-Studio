@@ -10,7 +10,7 @@ namespace Extron.Studio.Windows;
 public partial class EditorWindow
 {
     // Keep the original cards and controls alive. Only their chrome and position change.
-    // The side panels stay at their edges and only fold, the bar with the modes only moves. The tools
+    // The side panels fold, dock and float (EditorWindow.Sides.cs), the bar with the modes only moves. The tools
     // are fixed and need nothing from here.
     private sealed record FloatingBar(Card Card, UIElement Body, Thumb? Grip, DockPanel Header,
         string Label, double Width, FoldButton? Fold);
@@ -22,18 +22,20 @@ public partial class EditorWindow
         AddBar(LeftPanel, "LayersBar", "\uE8FD");
         AddBar(RightPanel, "InspectorBar", "\uE9E9");
         AddBar(Bar, "ModesBar");
-        Panel.SetZIndex(Bar, 1);    // the only card that can land on another: it stays above, so it is never lost
+        Panel.SetZIndex(Bar, 3);    // it can land on another card and a panel on it: it stays above, so it is never lost
         Bar.SizeChanged += (_, _) => PositionBar();
         Workspace.SizeChanged += (_, _) => PositionBar();
         SetupArrange();
+        SetupSides();
     }
 
     // Settings written while every card could move and fold may still hold a place for a side panel or a folded
-    // bar: both are ignored.
+    // bar: both are ignored. A side panel has a place only while it floats.
     private PanelLayout LayoutOf(Card card)
     {
         var layout = settings.Panels.GetValueOrDefault(card.Name) ?? new();
-        return card == Bar || card == ArrangeBar ? layout with { Folded = false } : new(layout.Folded);
+        return card == Bar || card == ArrangeBar ? layout with { Folded = false }
+            : layout.Floating ? layout : new(layout.Folded, Side: layout.Side);
     }
     private bool Folded(Card card) => LayoutOf(card).Folded;
 
@@ -42,8 +44,8 @@ public partial class EditorWindow
         var body = card.Child;
         card.Child = null;
         var group = new DockPanel();
-        var header = new DockPanel { LastChildFill = false };
-        var grip = foldSymbol is null ? CreateGrip(card) : null;
+        var header = new DockPanel { LastChildFill = foldSymbol is not null };
+        var grip = foldSymbol is null ? CreateGrip(card) : CreateSideGrip(card);
         var fold = foldSymbol is null ? null : CreateFold(card, foldSymbol);
         var bar = new FloatingBar(card, body, grip, header, label, card.Width, fold);
         bars.Add(bar);
@@ -53,11 +55,13 @@ public partial class EditorWindow
             header.Children.Add(fold.Toggle);
             fold.Toggle.Click += (_, _) => Fold(card, !Folded(card));
         }
-        if (grip is not null) header.Children.Add(grip);
+        header.Children.Add(grip);
+        // A docked panel starts at the top bar: its first points would move the window instead
+        System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(header, true);
         group.Children.Add(header);
         group.Children.Add(body);
         card.Child = group;
-        if (grip is not null)
+        if (fold is null)
         {
             card.RenderTransform = new TranslateTransform();
             grip.PreviewMouseDoubleClick += (_, e) =>
@@ -124,18 +128,25 @@ public partial class EditorWindow
         bool headerAbove = bar.Fold is not null && !folded;
         DockPanel.SetDock(bar.Header, headerAbove ? Dock.Top : Dock.Left);
         bar.Header.Height = headerAbove ? 24 : double.NaN;
+        // Docked and folded: Illustrator's narrow column, the arrow on top; floating and folded: the head alone
+        bool strip = bar.Fold is not null && folded && !Floating(bar.Card);
         if (bar.Fold is { } fold)
         {
             // Point toward the panel's own edge when collapsing, back into the workspace when opening.
-            fold.Chevron.RenderTransform = new RotateTransform((bar.Card == LeftPanel ? 180 : 0) + (folded ? 180 : 0));
+            fold.Chevron.RenderTransform = new RotateTransform((SideOf(bar.Card) == Core.DockSide.Left ? 180 : 0) + (folded ? 180 : 0));
+            bar.Header.Width = strip ? Strip - 1 : double.NaN;
+            DockPanel.SetDock(fold.Toggle, strip ? Dock.Top : Dock.Right);
+            ((StackPanel)fold.Toggle.Content).Orientation = strip ? Orientation.Vertical : Orientation.Horizontal;
+            fold.Symbol.Margin = strip ? new Thickness(0, 5, 0, 7) : new Thickness(1, 0, 7, 0);
+            fold.Chevron.Margin = strip ? new Thickness(0, 0, 0, 5) : default;
+            if (bar.Grip is { } dots) (dots.VerticalContentAlignment, dots.Padding) = strip ? (VerticalAlignment.Top, new Thickness(0, 10, 0, 0)) : (VerticalAlignment.Center, default);
+            fold.Toggle.Margin = strip ? new Thickness(4, 4, 4, 0) : default;
             fold.Symbol.Visibility = folded ? Visibility.Visible : Visibility.Collapsed;
         }
         bar.Body.Visibility = folded ? Visibility.Collapsed : Visibility.Visible;
-        bar.Card.Width = folded ? double.NaN : bar.Width;
-        if (bar.Card == LeftPanel) LeftPanel.VerticalAlignment = folded || session?.Trying == true
-            ? VerticalAlignment.Top : VerticalAlignment.Stretch;
+        bar.Card.Width = strip ? Strip : folded ? double.NaN : bar.Width;
         LabelBar(bar);
-        if (bar.Card == Bar) PositionBar();
+        if (bar.Card == Bar) PositionBar(); else PlaceSides();
     }
 
     private void LabelBar(FloatingBar bar)
@@ -147,7 +158,7 @@ public partial class EditorWindow
             AutomationProperties.SetName(fold.Toggle, tip);
         }
         if (bar.Grip is not { } grip) return;
-        grip.ToolTip = Loc.T("DragBar");
+        grip.ToolTip = Loc.T(bar.Fold is null ? "DragBar" : "SideGrip");
         AutomationProperties.SetName(grip, Loc.T(bar.Label));
     }
 

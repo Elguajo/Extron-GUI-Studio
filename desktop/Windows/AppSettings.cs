@@ -7,7 +7,8 @@ namespace Extron.Studio.Windows;
 // (EXTRON_STUDIO_SETTINGS points elsewhere, for tests). A missing or broken file gives the defaults; a save goes
 // through a temporary file, so a crash never leaves half a file.
 // X null: the panel is at its own edge. Wide: the arrange panel's two columns. Hidden: the arrange panel alone, too.
-public sealed record PanelLayout(bool Folded = false, double? X = null, double? Y = null, bool Wide = false, bool Hidden = false);
+public sealed record PanelLayout(bool Folded = false, double? X = null, double? Y = null, bool Wide = false, bool Hidden = false,
+    bool Floating = false, Core.DockSide? Side = null);
 
 public sealed class AppSettings
 {

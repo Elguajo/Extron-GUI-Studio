@@ -37,9 +37,12 @@ public partial class EditorWindow
     // the workspace, whose top is under it
     private double AboveField => ControlStrip.Visibility == Visibility.Visible ? ControlStrip.ActualHeight : 0;
 
-    // What the docked panels take from a side of the workspace
+    // What the docked panels take from a side of the workspace. Each width is rounded to the screen's pixels as the layout
+    // rounds the panel itself: the sum rounded at once left a pixel of the canvas between two of them (05-053)
     private double Docked(DockSide side, Card? without = null) => SidesHidden ? 0
-        : SidePanels.Where(card => card != without && !Floating(card) && SideOf(card) == side).Sum(SideWidth);
+        : SidePanels.Where(card => card != without && !Floating(card) && SideOf(card) == side).Sum(card => Math.Round(SideWidth(card) * PixelScale) / PixelScale);
+
+    private double PixelScale => VisualTreeHelper.GetDpi(this).DpiScaleX;
 
     private void SetupSides()
     {
@@ -49,6 +52,7 @@ public partial class EditorWindow
         Panel.SetZIndex(dockZone, 1);
         Workspace.Children.Add(dockZone);
         Workspace.SizeChanged += (_, _) => PlaceSides();
+        DpiChanged += (_, _) => PlaceSides();
         PlaceSides();
     }
 

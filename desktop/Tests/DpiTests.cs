@@ -2,8 +2,12 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Extron.Studio.Core;
 using Extron.Studio.Windows;
 
 // 05-032: Studio draws itself at the scale of the monitor its window is on. One monitor is enough here: Windows'
@@ -48,6 +52,58 @@ internal static partial class Program
             Check(Math.Abs(window.MinWidth - Math.Min(smallest.MinWidth, window.Width)) <= 1 &&
                 Math.Abs(window.MinHeight - Math.Min(smallest.MinHeight, window.Height)) <= 1,
                 $"DPI: {name} at 100 % again has its smallest size, but does not grow to it by itself ({window.MinWidth:0}×{window.MinHeight:0})");
+            window.Close();
+        }
+        CheckSeams();
+    }
+
+    // 05-053: the canvas lies under the docked panels and must not show between them, nor through their lines. The
+    // field is painted magenta here, which no panel has.
+    static void CheckSeams()
+    {
+        var saved = AppSettings.Current;
+        saved.Panels.Clear();
+        var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false, Width = 1280, Height = 700 };
+        window.Show();
+        try
+        {
+            var root = (FrameworkElement)window.Content;
+            var space = (Grid)window.FindName("Workspace");
+            ((UIElement)window.FindName("Surface")).Visibility = Visibility.Hidden;
+            space.Background = Brushes.Magenta;
+            var wrong = new List<string>();
+            foreach (string theme in new[] { "dark", "light" })
+                foreach (var (side, together) in new[] { (DockSide.Left, false), (DockSide.Right, false), (DockSide.Left, true), (DockSide.Right, true) })
+                    foreach (int dpi in new[] { 96, 101, 120, 130, 144, 168 })  // 101 and 130: scales set by hand
+                    {
+                        Theme.Apply(theme);
+                        window.DetachSide("LeftPanel", false, together ? side : DockSide.Left);
+                        window.DetachSide("RightPanel", false, together ? side : DockSide.Right);
+                        window.DetachArrange(false, side);
+                        ChangeDpi(window, dpi);
+                        window.UpdateLayout();
+                        double scale = dpi / 96.0;
+                        var picture = new RenderTargetBitmap((int)Math.Ceiling(root.ActualWidth * scale), (int)Math.Ceiling(root.ActualHeight * scale), dpi, dpi, PixelFormats.Pbgra32);
+                        picture.Render(root);
+                        // Under the Toolbar's buttons and above the floating bar at the bottom
+                        int row = (int)(space.TranslatePoint(new Point(0, space.ActualHeight * 0.75), root).Y * scale);
+                        var line = new byte[picture.PixelWidth * 4];
+                        picture.CopyPixels(new Int32Rect(0, row, picture.PixelWidth, 1), line, line.Length, 0);
+                        // Magenta has no green: over a grey panel it takes the green below the red
+                        bool Through(int x) => line[x * 4 + 2] - line[x * 4 + 1] > 6;
+                        bool Field(int x) => line[x * 4 + 2] > 250 && line[x * 4 + 1] < 5;
+                        var seen = Enumerable.Range(0, picture.PixelWidth).Where(Through).ToList();
+                        var field = seen.Where(Field).ToList();
+                        var seams = seen.Except(field).ToList();
+                        if (field.Count < 100 || field[^1] - field[0] != field.Count - 1 || seams.Count > 0)
+                            wrong.Add($"{theme}, {(together ? "all" : "Toolbar")} at the {side}, {scale:0%}: pixels {string.Join(' ', seams.Take(6))}");
+                    }
+            Check(wrong.Count == 0, $"seams: the canvas does not show between the docked panels at any scale, in both themes {string.Join("; ", wrong)}");
+        }
+        finally
+        {
+            Theme.Apply(Theme.Default);
+            window.ResetBars();
             window.Close();
         }
     }

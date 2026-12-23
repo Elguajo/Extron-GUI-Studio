@@ -1001,7 +1001,8 @@
    </Grid>
   </Border>
   <Grid Grid.Row="1">
-  <Grid x:Name="EditorArea">
+  <!-- Rounded to the screen's pixels: at 135 % the canvas showed between the docked panels (05-053) -->
+  <Grid x:Name="EditorArea" UseLayoutRounding="True">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <!-- Under the top bar, between the docked side panels (05-037, 05-042): what is asked for most often of the selection, as Illustrator's Control panel. The user
        chooses what stands here and in what order (EditorWindow.ControlBar.cs). -->

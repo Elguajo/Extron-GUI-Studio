@@ -38,7 +38,14 @@ public sealed class Card : Border
 
     protected override void OnRender(DrawingContext drawingContext)
     {
-        if (Flat) { base.OnRender(drawingContext); return; }
+        if (Flat)
+        {
+            // Border fills only what is inside its line: the canvas under a docked panel showed through a translucent line
+            // and, at a fractional scale, between the line and the fill (05-053)
+            drawingContext.DrawRectangle(Background, null, new Rect(RenderSize));
+            base.OnRender(drawingContext);
+            return;
+        }
         var size = RenderSize;
         if (size.Width <= 0 || size.Height <= 0) return;
         double scale = VisualTreeHelper.GetDpi(this).PixelsPerDip;

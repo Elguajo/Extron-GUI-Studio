@@ -19,6 +19,7 @@ internal static partial class Program
         saved.Language = "en";
         var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false };
         window.Show();
+        ChangeDpi(window, 96);  // the sizes below are for 100 %; the other scales are CheckSeams' (05-053)
         window.UpdateLayout();
         var w = window.Session;
         string untouched = w.Document.Serialize();
@@ -400,6 +401,7 @@ internal static partial class Program
         saved.Language = "en";
         var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false };
         window.Show();
+        ChangeDpi(window, 96);  // the sizes below are for 100 %; the other scales are CheckSeams' (05-053)
         window.UpdateLayout();
         return (window, saved);
     }

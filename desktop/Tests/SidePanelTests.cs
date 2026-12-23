@@ -24,6 +24,7 @@ internal static partial class Program
         saved.Language = "en";
         var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false };
         window.Show();
+        ChangeDpi(window, 96);  // the sizes below are for 100 %; the other scales are CheckSeams' (05-053)
         window.UpdateLayout();
         T Part<T>(string name) => (T)window.FindName(name);
         Card left = Part<Card>("LeftPanel"), right = Part<Card>("RightPanel"), arrange = Part<Card>("ArrangeBar");
@@ -166,6 +167,7 @@ internal static partial class Program
         saved.Panels["LeftPanel"] = AppSettings.Load(AppSettings.DefaultPath).Panels["LeftPanel"];
         window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false };
         window.Show();
+        ChangeDpi(window, 96);  // the sizes below are for 100 %; the other scales are CheckSeams' (05-053)
         window.UpdateLayout();
         space = (Grid)window.FindName("Workspace");
         Check(At((Card)window.FindName("LeftPanel")) == place, "side panels: the next start opens it there");

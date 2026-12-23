@@ -413,9 +413,8 @@ public partial class EditorWindow : Window
         if (show == SettingsOpen) return;
         SettingsLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         EditorArea.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
-        EditorArea.IsHitTestVisible = TopMenu.IsEnabled = TopTools.IsEnabled = !show;
-        // The left panel may be folded away or hidden with its button
-        if (!show) { if (!(WelcomeOpen ? WelcomeSettings : SettingsButton).Focus()) Surface.Focus(); return; }
+        EditorArea.IsHitTestVisible = TopMenu.IsEnabled = TopTools.IsEnabled = FindButton.IsEnabled = !show;
+        if (!show) { SettingsButton.Focus(); return; }
         var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
         var grow = new System.Windows.Media.Animation.DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(250)) { EasingFunction = ease };
         SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, grow);
@@ -461,11 +460,11 @@ public partial class EditorWindow : Window
         Surface.Invalidate();
     }
 
-    // The floating panels cover the field: the fit keeps the screen clear of them.
+    // The docked panels cover the field: the fit keeps the screen clear of them. A floating one lies over it, as in Illustrator.
     private Insets Covered() => session.Trying
         ? new Insets(0, 62, 0, 12)
         : canvasOnly ? new Insets(12, 62, 12, 64)
-        : new Insets((Folded(LeftPanel) ? 60 : 280) + ArrangeInset, 62, Folded(RightPanel) ? 60 : 300, 64);
+        : new Insets(Docked(DockSide.Left) + 24 + ArrangeInset, 62, Docked(DockSide.Right) + 24, 64);
 
     private void Fit()
     {
@@ -576,6 +575,8 @@ public partial class EditorWindow : Window
             e.Handled = true;
             return;
         }
+        // A panel is being dragged: the keys wait until it is let go
+        if (sideDrag is not null) { e.Handled = true; return; }
         if (PaletteOpen) { e.Handled = PaletteKey(key, modifiers); return; }
         if (!SettingsOpen && !Gesture && CustomizeKey(key, modifiers)) { e.Handled = true; return; }
         // An open menu reads its own keys: the arrows would move the layer
@@ -874,7 +875,7 @@ public partial class EditorWindow : Window
         }
         foreach (UIElement part in new UIElement[] { Folders, ScreensPanel, Split, LayersPanel })
             part.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        LeftPanel.VerticalAlignment = show && !Folded(LeftPanel) ? VerticalAlignment.Stretch : VerticalAlignment.Top;
+        PlaceSides();
     }
 
     private void ScreenRowClick(object sender, RoutedEventArgs e)

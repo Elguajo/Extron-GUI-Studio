@@ -72,7 +72,6 @@ public partial class EditorWindow
             else if (!e.Canceled) SetArrange(LayoutOf(ArrangeBar) with { Wide = !LayoutOf(ArrangeBar).Wide });
         };
         ArrangeGripThumb.PreviewMouseDoubleClick += (_, e) => { e.Handled = true; SetArrange(new()); };
-        LeftPanel.SizeChanged += (_, _) => PlaceArrange();
         Workspace.SizeChanged += (_, _) => PlaceArrange();
         ArrangeBar.SizeChanged += (_, _) => { PlaceArrange(); if (fitted) Fit(); };
         ApplyArrange();
@@ -199,7 +198,8 @@ public partial class EditorWindow
         PlaceArrange();
     }
 
-    private double AttachedX => Edge + LeftPanel.ActualWidth + Attached;
+    // Beside what is docked on the left; with nothing there, at the window's edge
+    private double AttachedX => Docked(Core.DockSide.Left) is > 0 and var docked ? docked + Attached : Edge;
 
     // What the attached panel takes from the field beside the left one. The same in Logic, where it is hidden: the
     // view must not jump with the mode.

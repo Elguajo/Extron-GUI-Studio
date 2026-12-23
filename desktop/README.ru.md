@@ -86,7 +86,7 @@ node studio/extron/prepare.mjs studio/extron/home.json | Set-Content build/Home-
 & $dotnet run -c Release --project desktop/Tests -- ../figma-extron-exporter/samples/donors.json build/Home-reference.json
 ~~~
 
-Независимые части можно запустить одновременно, каждая в своём процессе: `--core`, `--window` и `--export` с теми же двумя путями. Вместе они равны полному прогону. `--window` тоже делится на независимые части: `--editor`, `--canvas` (холст и выбор), `--status`, `--top`, `--control` и `--dpi`. `--shots папка` сохраняет снимки Control Panel на двух языках, это не проверка. Проверки ядра без WPF и Windows лежат в `desktop/CoreTests`: `dotnet run --project desktop/CoreTests -c Release`. Полный прогон включает их же. [Замеры](../docs/reference/PERFORMANCE.ru.md) — `dotnet run --project desktop/Bench -c Release`.
+Независимые части можно запустить одновременно, каждая в своём процессе: `--core`, `--window` и `--export` с теми же двумя путями. Вместе они равны полному прогону. `--window` тоже делится на независимые части: `--editor`, `--canvas` (холст и выбор), `--sides` (боковые панели), `--status`, `--top`, `--control` и `--dpi`. `--shots папка` сохраняет снимки Control Panel на двух языках, это не проверка. Проверки ядра без WPF и Windows лежат в `desktop/CoreTests`: `dotnet run --project desktop/CoreTests -c Release`. Полный прогон включает их же. [Замеры](../docs/reference/PERFORMANCE.ru.md) — `dotnet run --project desktop/Bench -c Release`.
 
 Node нужен только для сравнения с JS-эталоном. Без аргументов тесты пропускают сравнение и генерацию GDL. С аргументами и без комплекта тесты завершаются ошибкой.
 

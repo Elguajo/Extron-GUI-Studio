@@ -16,6 +16,11 @@ public sealed class Card : Border
     public const double ShadowBlur = 40, ShadowDepth = 14, ShadowOpacity = 0.45;
     private const double Pad = ShadowBlur + ShadowDepth;
 
+    // Docked at the window's edge: a plain surface, no shadow
+    public static readonly DependencyProperty FlatProperty = DependencyProperty.Register(nameof(Flat), typeof(bool), typeof(Card),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
+    public bool Flat { get => (bool)GetValue(FlatProperty); set => SetValue(FlatProperty, value); }
+
     private readonly List<(object Key, Chrome Chrome)> cache = [];
     private const int CachedSizes = 4;
 
@@ -23,6 +28,7 @@ public sealed class Card : Border
 
     protected override void OnRender(DrawingContext drawingContext)
     {
+        if (Flat) { base.OnRender(drawingContext); return; }
         var size = RenderSize;
         if (size.Width <= 0 || size.Height <= 0) return;
         double scale = VisualTreeHelper.GetDpi(this).PixelsPerDip;

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Open Panel · Навигация</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0 auto; padding:16px; max-width:1312px; background:#090f19; color:#eaf1fb; font:15px system-ui }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center }
+  strong { margin-right:auto }
+  input { max-width:100% }
+  input::file-selector-button { background:#c4e4ff; padding:8px 14px; border:0; border-radius:6px }
+  p { color:#a8bdd6 }
+  output { display:block; margin:14px 0; color:#92ceff }
+  main { position:relative; overflow:hidden; margin:auto; border-radius:12px }
+  section { position:absolute; inset:0; transform-origin:top left; overflow:hidden }
+  section > * { position:absolute; display:flex; align-items:center; white-space:pre-line; padding:0; border:none }
+  button { border-radius:12px; touch-action:manipulation }
+  button:enabled { cursor:pointer; box-shadow:inset 0 0 0 2px #bce5ff99 }
+  button:enabled:hover { filter:brightness(1.22) }
+  button:active { filter:brightness(.8) }
+  button:focus-visible { outline:4px solid white }
+</style>
+<header><strong>Open Panel &nbsp; / &nbsp; 0.1</strong>
+<input type="file" accept=".json" aria-label="Открыть проект"></header>
+<p>Выберите boardroom.openpanel.json. Обводка отмечает кнопки переходов. Устройства и ползунки отключены.</p>
+<output></output>
+<main></main>
+<script>
+const stage = document.querySelector('main')
+const statusLine = document.querySelector('output')
+const px = n => n + 'px'
+
+function preview(project) {
+  const {format, requires, screens, canvas, interactions = []} = project
+  if (format !== 'open-panel/0.1' || requires?.length)
+    throw Error('Неизвестная версия или обязательное расширение')
+  if (project.signals?.length || project.assets?.length)
+    throw Error('Сигналы и внешние ресурсы пока не поддерживаются')
+  const index = new Map(screens.map(s => [s.id, s]))
+  let page = index.get(project.start), popup
+  if (page?.role !== 'page' || index.size !== screens.length)
+    throw Error('Проверьте начальную страницу и ID экранов')
+  const ids = new Set(index.keys())
+  const buttons = new Set()
+  for (const screen of screens) for (const c of screen.controls) {
+    if (ids.has(c.id) || c.bind || !['button','label','shape','slider'].includes(c.type))
+      throw Error('Проверьте контрол ' + c.id)
+    ids.add(c.id)
+    if (c.type === 'button') buttons.add(c.id)
+  }
+  for (const row of interactions) {
+    if (!buttons.has(row.control) || !['press','release'].includes(row.event))
+      throw Error('Неизвестный источник события ' + row.control)
+    for (const action of row.actions) {
+      const role = action.do === 'navigate' ? 'page' : 'popup'
+      if (!['navigate','showPopup','hidePopup'].includes(action.do) || index.get(action.screen)?.role !== role)
+        throw Error('Проверьте переход ' + row.control)
+    }
+  }
+
+  function control(c) {
+    const [x,y,w,h] = c.rect
+    const view = c.states?.normal ?? c
+    const el = document.createElement(c.type === 'button' ? 'button' : 'div')
+    el.textContent = view.text ?? ''
+    Object.assign(el.style, {
+      left:px(x), top:px(y), width:px(w), height:px(h), backgroundColor:view.fill ?? 'transparent',
+      color:view.textColor, fontFamily:'Arial', fontSize:px(c.font?.size ?? 16),
+      fontWeight:c.font?.bold ? 'bold' : 'normal',
+      justifyContent:view.textAlign?.split('-')[1] ?? 'center'
+    })
+    if (c.type === 'shape') el.style.borderRadius = px(c.radius ?? 0)
+    if (c.type === 'slider') Object.assign(el.style, {
+      top:px(y+(h-c.trackWidth)/2), height:px(c.trackWidth),
+      backgroundColor:c.trackColor, borderRadius:px(c.trackRadius)
+    })
+    if (c.type !== 'button') return el
+    const rows = interactions.filter(r => r.control === c.id)
+    el.disabled = !rows.length
+    function fire(event) {
+      const actions = rows.filter(r => r.event === event).flatMap(r => r.actions)
+      for (const a of actions) {
+        if (a.do === 'navigate') { page = index.get(a.screen); popup = null }
+        if (a.do === 'showPopup') popup = index.get(a.screen)
+        if (a.do === 'hidePopup' && popup?.id === a.screen) popup = null
+      }
+      if (actions.length) draw()
+    }
+    el.onpointerdown = e => { if (e.isPrimary && e.button === 0) fire('press') }
+    el.onclick = e => {
+      if (!e.detail) fire('press')
+      fire('release')
+    }
+    return el
+  }
+
+  function draw() {
+    statusLine.textContent = [project.name, page.name, popup?.name].filter(Boolean).join('  /  ')
+    stage.style.maxWidth = px(canvas.width)
+    stage.style.aspectRatio = canvas.width + '/' + canvas.height
+    stage.style.backgroundColor = page.background
+    stage.replaceChildren()
+    for (const screen of [page,popup].filter(Boolean)) {
+      const layer = document.createElement('section')
+      layer.inert = !!popup && screen === page
+      layer.style.width = px(canvas.width)
+      layer.style.height = px(canvas.height)
+      layer.append(...screen.controls.map(control))
+      stage.append(layer)
+    }
+    resize()
+  }
+  function resize() {
+    for (const layer of stage.children)
+      layer.style.transform = 'scale(' + stage.clientWidth / canvas.width + ')'
+  }
+  window.onresize = resize
+  draw()
+}
+
+function openPanel(data) {
+  try { preview(data) }
+  catch (error) {
+    stage.replaceChildren()
+    statusLine.textContent = error.message
+  }
+}
+document.querySelector('input').onchange = async e => {
+  const file = e.target.files[0]
+  if (!file) return
+  try { openPanel(JSON.parse(await file.text())) }
+  catch { stage.replaceChildren(); statusLine.textContent = 'Не удалось прочитать JSON' }
+}
+// Embedded example
+</script>
+</html>

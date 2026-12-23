@@ -51,7 +51,7 @@ For each PR, check the current revision, record automated results and list manua
 
 Anyone can propose a change. Discuss the user scenario, alternatives and acceptance check in a public issue. Maintainers review the relevant code and tests. The owner resolves disagreements about scope, compatibility and releases, recording the reasoning in the issue or pull request. A proposal enters the roadmap when accepted.
 
-[PopkaStudio](docs/UPSTREAM_ATTRIBUTION.md) informs editor interactions. GUI Designer establishes native file behavior. Explain intentional interaction differences and preserve format constraints. Hardware control follows GUI Designer parity.
+Studio's own behavior and [design system](desktop/DESIGN.md) are the reference for editor interactions. They grew out of [PopkaStudio](docs/UPSTREAM_ATTRIBUTION.md), which new work no longer has to match. GUI Designer establishes native file behavior. Explain intentional interaction differences and preserve format constraints. Hardware control follows GUI Designer parity.
 
 ## Releases
 

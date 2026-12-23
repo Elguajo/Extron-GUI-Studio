@@ -42,6 +42,12 @@ internal static partial class Program
             return;
         }
         // The run's parts share only the sample, so separate processes can take them at once (desktop/README.ru.md)
+        if (args is ["--sides"])
+        {
+            Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
+            CheckSidePanels();
+            return;
+        }
         if (args is ["--dpi"])
         {
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
@@ -66,7 +72,7 @@ internal static partial class Program
             if (args is [_, var shots]) ShootControlBar(dir, shots); else CheckControlBar(dir);
             return;
         }
-        // --window without what --canvas, --status, --top, --control and --dpi check: run them all at once
+        // --window without what --canvas, --sides, --status, --top, --control and --dpi check: run them all at once
         if (args is ["--editor"])
         {
             CheckEditorParts(doc, dir);
@@ -88,6 +94,7 @@ internal static partial class Program
         CheckGroupSelection(doc);
         CheckAlignKeys();
         CheckArrangePanel();
+        CheckSidePanels();
         CheckCanvasTools(doc);
         CheckCanvasInput(doc);
         CheckToolChoice();

@@ -100,6 +100,9 @@ public partial class EditorWindow
                 Panel("ArrangeBar", () => !LayoutOf(ArrangeBar).Hidden, show => SetArrange(LayoutOf(ArrangeBar) with { Hidden = !show })),
                 Panel("InspectorBar", () => !Folded(RightPanel), show => Fold(RightPanel, !show)),
                 null,
+                new Command("DetachLayers", () => ToggleSide(LeftPanel), Live) { On = () => Floating(LeftPanel) },
+                new Command("DetachInspector", () => ToggleSide(RightPanel), Live) { On = () => Floating(RightPanel) },
+                null,
                 new Command("CanvasOnly", () => ShowCanvasOnly(!canvasOnly), Live, new Shortcut(Key.OemPipe, ctrl)) { WhileTyping = true, On = () => canvasOnly },
                 new Command("CustomizeBar", () => Customize(!Customizing), Live) { On = () => Customizing },
                 new Command("ResetBars", ResetBars, Open, new Shortcut(Key.D0, ctrl | alt)) { WhileTyping = true }),
@@ -169,11 +172,17 @@ public partial class EditorWindow
         show(!shown());
     }
 
+    private void ToggleSide(Card card)
+    {
+        ShowCanvasOnly(false);
+        DetachSide(card.Name, !Floating(card));
+    }
+
     private void ShowCanvasOnly(bool only)
     {
         if (canvasOnly == only) return;
         canvasOnly = only;
-        LeftPanel.Visibility = RightPanel.Visibility = only ? Visibility.Collapsed : Visibility.Visible;
+        PlaceSides();
         ShowArrange();
         UpdateControlBar();
         if (fitted) Fit();

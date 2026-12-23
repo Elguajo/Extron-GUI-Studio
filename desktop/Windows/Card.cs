@@ -14,7 +14,17 @@ namespace Extron.Studio.Windows;
 public sealed class Card : Border
 {
     public const double ShadowBlur = 40, ShadowDepth = 14, ShadowOpacity = 0.45;
-    private const double Pad = ShadowBlur + ShadowDepth;
+    private const double Pad = ShadowBlur + ShadowDepth;  // the light theme's shadows are smaller and fit in it
+
+    // The light theme has the site's two soft shadows, one inside the other
+    private static readonly DropShadowEffect[] Dark = [Shadow(ShadowBlur, ShadowDepth, ShadowOpacity)], Light = [Shadow(2, 1, 0.04), Shadow(16, 4, 0.06)];
+
+    private static DropShadowEffect Shadow(double blur, double depth, double opacity)
+    {
+        var shadow = new DropShadowEffect { BlurRadius = blur, ShadowDepth = depth, Direction = 270, Opacity = opacity, Color = Colors.Black };
+        shadow.Freeze();
+        return shadow;
+    }
 
     // Docked at the window's edge: a plain surface, no shadow
     public static readonly DependencyProperty FlatProperty = DependencyProperty.Register(nameof(Flat), typeof(bool), typeof(Card),
@@ -43,7 +53,7 @@ public sealed class Card : Border
         bool flat = (Background is null or SolidColorBrush) && (BorderBrush is null or SolidColorBrush);
         var sample = flat ? new Size(Math.Min(size.Width, sampleSize), Math.Min(size.Height, sampleSize)) : size;
         bool stretchX = size.Width > sample.Width, stretchY = size.Height > sample.Height;
-        var key = (sample, stretchX, stretchY, scale, Background, BorderBrush, BorderThickness, CornerRadius);
+        var key = (sample, stretchX, stretchY, scale, Theme.IsLight, Background, BorderBrush, BorderThickness, CornerRadius);
         int existing = cache.FindIndex(entry => key.Equals(entry.Key));
         Chrome chrome;
         if (existing >= 0)
@@ -96,17 +106,17 @@ public sealed class Card : Border
 
     private BitmapSource RenderChrome(Size size, double scale)
     {
-        var shape = new Border
+        FrameworkElement shape = new Border
         {
             Width = size.Width,
             Height = size.Height,
-            Margin = new Thickness(Pad),
             Background = Background,
             BorderBrush = BorderBrush,
             BorderThickness = BorderThickness,
-            CornerRadius = CornerRadius,
-            Effect = new DropShadowEffect { BlurRadius = ShadowBlur, ShadowDepth = ShadowDepth, Direction = 270, Opacity = ShadowOpacity, Color = Colors.Black }
+            CornerRadius = CornerRadius
         };
+        foreach (var shadow in Theme.IsLight ? Light : Dark) shape = new Border { Child = shape, Effect = shadow };
+        shape.Margin = new Thickness(Pad);
         var host = new Grid();
         host.Children.Add(shape);
         var full = new Size(size.Width + 2 * Pad, size.Height + 2 * Pad);

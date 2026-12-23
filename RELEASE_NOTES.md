@@ -6,6 +6,7 @@
 
 Nothing here is in a release yet.
 
+- **Light theme.** Built, waiting for the owner's check. **Settings → General → Theme** switches the editor between dark and light at once. Dark stays the default. The theme colours the editor only, so your project and its GDL do not change. The Export window looks the same in both themes. [Details and tests](docs/history/05-049-light-theme.md)
 - **Panel tabs.** Docked panels cannot share a place, change width or move to a second monitor yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
 
 ## 0.3.5 · Panels you fill yourself · 2026-12-23

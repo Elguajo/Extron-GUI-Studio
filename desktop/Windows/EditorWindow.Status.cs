@@ -32,8 +32,8 @@ public partial class EditorWindow
 
         ErrorCount.Text = Number(state.Errors);
         WarningCount.Text = Number(state.Warnings);
-        ErrorIcon.Stroke = (Brush)FindResource(state.Errors > 0 ? "Problem" : "Dim");
-        WarningIcon.Stroke = (Brush)FindResource(state.Warnings > 0 ? "Caution" : "Dim");
+        ErrorIcon.Themed(System.Windows.Shapes.Shape.StrokeProperty, state.Errors > 0 ? "Problem" : "Dim");
+        WarningIcon.Themed(System.Windows.Shapes.Shape.StrokeProperty, state.Warnings > 0 ? "Caution" : "Dim");
         string problems = Loc.Format("Problems", state.Errors, state.Warnings);
         StatusProblems.ToolTip = problems;
         AutomationProperties.SetName(StatusProblems, problems);
@@ -55,7 +55,7 @@ public partial class EditorWindow
     {
         StatusSave.Content = Loc.T(Modified ? "NotSaved" : copyOnly ? "Example" : "Saved");
         StatusSave.ToolTip = Loc.Format(copyOnly ? "ExampleTip" : "SavedTip", path) + "\n" + Loc.Format("ProjectTip", session.Document.Name);
-        StatusSave.Foreground = Modified ? Brushes.WhiteSmoke : (Brush)FindResource("Dim");
+        StatusSave.Themed(ForegroundProperty, Modified ? "Text" : "Dim");
     }
 
     private void ShowPointer() => StatusPointer.Text =
@@ -106,9 +106,8 @@ public partial class EditorWindow
                 IsEnabled = problem.Layer is not null,
                 Icon = new System.Windows.Shapes.Path
                 {
-                    Style = (Style)FindResource("Icon"), Data = Glyph(problem.Error ? "IconError" : "IconWarning"),
-                    Stroke = (Brush)FindResource(problem.Error ? "Problem" : "Caution")
-                }
+                    Style = (Style)FindResource("Icon"), Data = Glyph(problem.Error ? "IconError" : "IconWarning")
+                }.Themed(System.Windows.Shapes.Shape.StrokeProperty, problem.Error ? "Problem" : "Caution")
             };
             item.Click += (_, _) => { status.Show(problem); FocusScreen(); };
             menu.Items.Add(item);

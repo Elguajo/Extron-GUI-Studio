@@ -86,6 +86,7 @@ public static class LinkCurves
         builder.CubicTo(curve.C1, curve.C2, curve.End);
         using var path = builder.Detach();
         using var line = new SKPaint { Color = Palette.Accent.WithAlpha(on || hot ? (byte)255 : (byte)204), IsStroke = true, StrokeWidth = on || hot ? 2.5f : 1.75f, IsAntialias = true };
+        if (CanvasRenderer.HaloUnder(line) is { } halo) using (halo) canvas.DrawPath(path, halo);
         canvas.DrawPath(path, line);
         // The arrow along the curve's last part
         var end = curve.End;

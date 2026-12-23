@@ -10,17 +10,16 @@ namespace Extron.Studio.Windows;
 public sealed class CodePreview : FrameworkElement
 {
     private static readonly Typeface Font = new(new FontFamily("Cascadia Mono, Consolas"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
-    private static readonly IReadOnlyDictionary<CodeKind, Brush> Brushes = new Dictionary<CodeKind, Brush>
-    {
-        [CodeKind.Plain] = ColorBrush("#9C9DA4"),
-        [CodeKind.Key] = ColorBrush("#8FB6FF"),
-        [CodeKind.Text] = ColorBrush("#E9B98A"),
-        [CodeKind.Number] = ColorBrush("#A8D8A0"),
-        [CodeKind.Literal] = ColorBrush("#D3A6F2"),
-    };
+
+    // The theme's colours are CodePlain, CodeKey… The plain one stands for them all: with another theme it changes and the text is drawn again.
+    private static readonly DependencyProperty InkProperty = DependencyProperty.Register("Ink", typeof(Brush), typeof(CodePreview),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    private Brush Ink(CodeKind kind) => (Brush)FindResource("Code" + kind);
+
+    public CodePreview() => SetResourceReference(InkProperty, "CodePlain");
 
     private IReadOnlyList<(string Text, CodeKind Kind)> tokens = [];
-    private sealed record TextLayout(string Text, double Width, double Dpi, FormattedText Formatted);
+    private sealed record TextLayout(string Text, double Width, double Dpi, string Theme, FormattedText Formatted);
     private readonly List<TextLayout> layouts = [];
     private const int LayoutLimit = 8;
     public string Text { get; private set; } = "";
@@ -57,7 +56,7 @@ public sealed class CodePreview : FrameworkElement
     {
         double available = double.IsPositiveInfinity(measuredWidth) ? 100_000 : Math.Max(1, measuredWidth);
         double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        var cached = layouts.FirstOrDefault(item => item.Text == Text && item.Width == available && item.Dpi == dpi);
+        var cached = layouts.FirstOrDefault(item => item.Text == Text && item.Width == available && item.Dpi == dpi && item.Theme == Theme.Name);
         if (cached is not null)
         {
             layouts.Remove(cached);
@@ -65,7 +64,7 @@ public sealed class CodePreview : FrameworkElement
             return cached.Formatted;
         }
         var formatted = new FormattedText(Text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight, Font, 11.5,
-            Brushes[CodeKind.Plain], null, TextFormattingMode.Display, dpi)
+            Ink(CodeKind.Plain), null, TextFormattingMode.Display, dpi)
         {
             MaxTextWidth = available,
             LineHeight = 17,
@@ -73,10 +72,10 @@ public sealed class CodePreview : FrameworkElement
         int offset = 0;
         foreach (var (text, kind) in tokens)
         {
-            if (kind != CodeKind.Plain && text.Length > 0) formatted.SetForegroundBrush(Brushes[kind], offset, text.Length);
+            if (kind != CodeKind.Plain && text.Length > 0) formatted.SetForegroundBrush(Ink(kind), offset, text.Length);
             offset += text.Length;
         }
-        layouts.Add(new(Text, available, dpi, formatted));
+        layouts.Add(new(Text, available, dpi, Theme.Name, formatted));
         if (layouts.Count > LayoutLimit) layouts.RemoveAt(0);
         return formatted;
     }
@@ -87,12 +86,5 @@ public sealed class CodePreview : FrameworkElement
     {
         protected override string GetNameCore() => owner.Text;
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
-    }
-
-    private static Brush ColorBrush(string hex)
-    {
-        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
-        brush.Freeze();
-        return brush;
     }
 }

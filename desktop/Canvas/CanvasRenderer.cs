@@ -3,14 +3,36 @@ using SkiaSharp;
 
 namespace Extron.Studio.Canvas;
 
-// PopkaStudio's look (studio.css :root, stage.js overlay): the field, the accent of selection and links.
+// The editor's colours on the canvas. Dots: the field's grid. PageLine: round a page, where the field is nearly as light.
+// Halo: under the accent's lines, where a dark page would swallow the accent. A transparent one is not drawn.
+public sealed record CanvasColors(SKColor Field, SKColor Dots, SKColor Ring, SKColor Accent, SKColor NameActive, SKColor NameOther,
+    SKColor PageLine = default, SKColor Halo = default)
+{
+    // PopkaStudio's look (studio.css :root, stage.js overlay)
+    public static readonly CanvasColors Dark = new(SKColor.Parse("#131416"), SKColors.White.WithAlpha(14), SKColor.Parse("#1C1D20"),
+        SKColor.Parse("#4C8DFF"), SKColor.Parse("#C9CAD0"), SKColor.Parse("#85868D"));
+    // The site's (05-049)
+    public static readonly CanvasColors Light = new(SKColor.Parse("#F7F7F9"), SKColor.Parse("#240D0D12"), SKColor.Parse("#FFFFFF"),
+        SKColor.Parse("#4143F6"), SKColor.Parse("#0D0D12"), SKColor.Parse("#606270"), SKColor.Parse("#260D0D12"), SKColor.Parse("#CCFFFFFF"));
+}
+
 public static class Palette
 {
-    public static readonly SKColor Field = SKColor.Parse("#131416");
-    public static readonly SKColor Ring = SKColor.Parse("#1C1D20");
-    public static readonly SKColor Accent = SKColor.Parse("#4C8DFF");
-    public static readonly SKColor NameActive = SKColor.Parse("#C9CAD0");
-    public static readonly SKColor NameOther = SKColor.Parse("#85868D");
+    private static CanvasColors now = CanvasColors.Dark;
+    public static void Use(CanvasColors colors) => now = colors;
+
+    public static SKColor Field => now.Field;
+    public static SKColor Dots => now.Dots;
+    public static SKColor Ring => now.Ring;
+    public static SKColor Accent => now.Accent;
+    public static SKColor NameActive => now.NameActive;
+    public static SKColor NameOther => now.NameOther;
+    public static SKColor PageLine => now.PageLine;
+    public static SKColor Halo => now.Halo;
+
+    // What a layer without its own colour is drawn with. These belong to the project's picture, not to the theme.
+    public static readonly SKColor Level = SKColor.Parse("#4C8DFF");
+    public static readonly SKColor Unknown = SKColor.Parse("#85868D");
     // GUI Designer: a new page is white (KnownColor 164, docs/research/gdl/OBJECT_MODEL.ru.md).
     public static readonly SKColor Page = SKColors.White;
 }
@@ -127,6 +149,11 @@ public static class CanvasRenderer
                 using var line = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 2, IsAntialias = true };
                 canvas.DrawRect(Inflate(rect, 10), line);
             }
+            if (Palette.PageLine.Alpha > 0)
+            {
+                using var edge = new SKPaint { Color = Palette.PageLine, IsStroke = true, StrokeWidth = 1, IsAntialias = true };
+                canvas.DrawRect(Inflate(rect, 0.5f), edge);
+            }
             canvas.Save();
             canvas.ClipRect(rect);
             canvas.Translate(origin.X, origin.Y);
@@ -162,7 +189,7 @@ public static class CanvasRenderer
 
     // The field with its dots is fixed to the window, so it is drawn once per surface size and scale and then only
     // copied: thousands of antialiased points took 6 ms of a frame at 1440p; a tiling picture shader took 19 ms.
-    [ThreadStatic] private static (SKSizeI Size, SKMatrix Matrix, SKImage Image)? field;
+    [ThreadStatic] private static (SKSizeI Size, SKMatrix Matrix, SKColor Color, SKImage Image)? field;
 
     private static void DrawField(SKCanvas canvas, bool dots)
     {
@@ -173,14 +200,14 @@ public static class CanvasRenderer
         }
         var size = canvas.DeviceClipBounds.Size;
         var matrix = canvas.TotalMatrix;
-        if (field is not { } cached || cached.Size != size || cached.Matrix != matrix)
+        if (field is not { } cached || cached.Size != size || cached.Matrix != matrix || cached.Color != Palette.Field)
         {
             field?.Image.Dispose();
             using var surface = SKSurface.Create(new SKImageInfo(size.Width, size.Height, SKImageInfo.PlatformColorType, SKAlphaType.Premul));
             surface.Canvas.SetMatrix(matrix);
             surface.Canvas.Clear(Palette.Field);
             DrawDots(surface.Canvas);
-            field = cached = (size, matrix, surface.Snapshot());
+            field = cached = (size, matrix, Palette.Field, surface.Snapshot());
         }
         canvas.Save();
         canvas.ResetMatrix();
@@ -195,7 +222,7 @@ public static class CanvasRenderer
         for (float y = DotStep / 2; y < area.Bottom; y += DotStep)
             for (float x = DotStep / 2; x < area.Right; x += DotStep)
                 points.Add(new SKPoint(x, y));
-        using var dot = new SKPaint { Color = SKColors.White.WithAlpha(14), StrokeWidth = 1.6f, StrokeCap = SKStrokeCap.Round, IsAntialias = true };
+        using var dot = new SKPaint { Color = Palette.Dots, StrokeWidth = 1.6f, StrokeCap = SKStrokeCap.Round, IsAntialias = true };
         canvas.DrawPoints(SKPointMode.Points, points.ToArray(), dot);
     }
 
@@ -342,9 +369,9 @@ public static class CanvasRenderer
         string? page = drag?.Target.Key ?? session.OwnerOf(session.Selection!)?.Key;
         if (layers.Count == 0 || placed.FirstOrDefault(item => item.Screen.Key == page) is not { } p) return;
         using var thin = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1, IsAntialias = true };
-        foreach (var layer in layers) canvas.DrawRect(ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), thin);
+        foreach (var layer in layers) Outline(canvas, ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), thin);
         using var line = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1.5f, IsAntialias = true };
-        canvas.DrawRect(ToView(camera, p, drag?.Rect ?? session.SelectionBounds!.Value), line);
+        Outline(canvas, ToView(camera, p, drag?.Rect ?? session.SelectionBounds!.Value), line);
     }
 
     // The selected layer: a 1.5 px accent frame and, in Design, white corners; hover: a thin frame (stage.js frame).
@@ -353,7 +380,7 @@ public static class CanvasRenderer
     {
         if (LayerRect(session, camera, placed, key, drag) is not { } r) return;
         using var line = new SKPaint { Color = color, IsStroke = true, StrokeWidth = width, IsAntialias = true };
-        canvas.DrawRect(r, line);
+        Outline(canvas, r, line);
         if (!corners) return;
         using var white = new SKPaint { Color = SKColors.White };
         using var edge = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1 };
@@ -364,6 +391,16 @@ public static class CanvasRenderer
             canvas.DrawRect(h, edge);
         }
     }
+
+    private static void Outline(SKCanvas canvas, SKRect rect, SKPaint line)
+    {
+        if (HaloUnder(line) is { } halo) using (halo) canvas.DrawRect(rect, halo);
+        canvas.DrawRect(rect, line);
+    }
+
+    // One pixel wider than the line on each side
+    internal static SKPaint? HaloUnder(SKPaint line) => Palette.Halo.Alpha == 0 ? null
+        : new SKPaint { Color = Palette.Halo, IsStroke = true, StrokeWidth = line.StrokeWidth + 2, IsAntialias = true };
 
     // Looking a family up in the system's fonts is the slow part of text; each typeface and font is made once.
     // Kept for the process: a project uses a handful of families and sizes.

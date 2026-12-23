@@ -56,6 +56,7 @@ public partial class EditorWindow : Window
 
     public EditorWindow(string? file)
     {
+        Theme.Apply(settings.Theme);
         InitializeComponent();
         SetupTools();
         SetupCommands();
@@ -73,11 +74,12 @@ public partial class EditorWindow : Window
             if (session is not null) Refresh();
         };
         Loc.Instance.PropertyChanged += languageChanged;
+        Theme.Changed += ThemeChanged;
         ScreenFit.Attach(this);
         SetupBars();
         SetupTopBar();
         SetupControlBar();
-        SourceInitialized += (_, _) => DarkFrame();
+        SourceInitialized += (_, _) => TintFrame();
         if (file is null)
         {
             SetSession(new EditorSession(StudioDocument.Create("tlp-pro-1025m", "Studio")));
@@ -103,6 +105,7 @@ public partial class EditorWindow : Window
         {
             StopPanFrames();
             Loc.Instance.PropertyChanged -= languageChanged;
+            Theme.Changed -= ThemeChanged;
             session.Changed -= SessionChanged;
             draftTimer.Stop();
             project?.Dispose();
@@ -120,11 +123,17 @@ public partial class EditorWindow : Window
         set { StopPanFrames(); camera = value; fitted = false; Surface.Invalidate(); }
     }
 
-    // Windows draws the frame's line and the system menu dark. On systems without this attribute the call fails quietly.
-    private void DarkFrame()
+    private void ThemeChanged()
     {
-        int on = 1;
-        _ = DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle, 20, ref on, sizeof(int));  // DWMWA_USE_IMMERSIVE_DARK_MODE
+        TintFrame();
+        Surface.Invalidate();
+    }
+
+    // Windows draws the frame's line and the system menu in the theme's tone. On systems without this attribute the call fails quietly.
+    private void TintFrame()
+    {
+        int dark = Theme.IsLight ? 0 : 1;
+        _ = DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle, 20, ref dark, sizeof(int));  // DWMWA_USE_IMMERSIVE_DARK_MODE
     }
 
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
@@ -400,6 +409,8 @@ public partial class EditorWindow : Window
         updating = true;
         LangEn.IsChecked = Loc.Instance.Language == "en";
         LangRu.IsChecked = Loc.Instance.Language == "ru";
+        ThemeDark.IsChecked = !Theme.IsLight;
+        ThemeLight.IsChecked = Theme.IsLight;
         GridSwitch.IsChecked = settings.DottedGrid;
         HoverSwitch.IsChecked = settings.HoverOutline;
         ReopenSwitch.IsChecked = settings.ReopenLast;
@@ -450,6 +461,14 @@ public partial class EditorWindow : Window
         settings.Language = sender == LangRu ? "ru" : "en";
         settings.Save();
         Loc.Instance.Language = settings.Language;
+    }
+
+    private void ThemeChecked(object sender, RoutedEventArgs e)
+    {
+        if (updating) return;
+        settings.Theme = sender == ThemeLight ? "light" : "dark";
+        settings.Save();
+        Theme.Apply(settings.Theme);
     }
 
     private void SettingClick(object sender, RoutedEventArgs e)

@@ -19,6 +19,7 @@
 - Состояние редактора ведёт [EditorSession](Core/EditorSession.cs) без WPF. Слой можно править на холсте и в инспекторе, связи редактируются в Logic.
 - Экспорт открывается командой «Экспорт GDL…» в меню за иконкой Studio или клавишами Ctrl+Alt+E. С [05-001](../docs/history/05-001-native-export-button.md) основное действие окна записывает GDL из открытого документа без ExporterKit и GUI Designer ([NativeHomeExport](Export/NativeHomeExport.cs)): одна страница Studio/1 на TLP Pro 1025M, прямоугольники, надписи, кнопки и ползунки в любом числе и порядке. Для остальных данных окно объясняет причину на языке интерфейса и не создаёт файл. Путь через ExporterKit остаётся ниже в том же окне для сравнения до этапа 09. Интерфейс по умолчанию на английском; язык, точечная сетка, рамка при наведении и открытие последнего проекта настраиваются кнопкой справа в верхней панели (`%LOCALAPPDATA%\Extron GUI Studio\settings.json`).
 
+- Settings → General переключает тёмную и светлую темы. Тема меняет только редактор, проект и GDL остаются прежними. По умолчанию тёмная.
 - Settings → App icon позволяет выбрать Outline, Frost, Indigo, Ceramic или Fluent. Выбор применяется к окну и сохраняется в настройках пользователя. Outline используется как встроенная иконка EXE. [04-016](../docs/history/04-016-application-icons.md)
 
 ## ИИ-агенты и MCP · 04-004
@@ -86,7 +87,7 @@ node studio/extron/prepare.mjs studio/extron/home.json | Set-Content build/Home-
 & $dotnet run -c Release --project desktop/Tests -- ../figma-extron-exporter/samples/donors.json build/Home-reference.json
 ~~~
 
-Независимые части можно запустить одновременно, каждая в своём процессе: `--core`, `--window` и `--export` с теми же двумя путями. Вместе они равны полному прогону. `--window` тоже делится на независимые части: `--editor`, `--canvas` (холст и выбор), `--sides` (боковые панели), `--status`, `--top`, `--control` и `--dpi`. `--shots папка` сохраняет снимки Control Panel на двух языках, это не проверка. Проверки ядра без WPF и Windows лежат в `desktop/CoreTests`: `dotnet run --project desktop/CoreTests -c Release`. Полный прогон включает их же. [Замеры](../docs/reference/PERFORMANCE.ru.md) — `dotnet run --project desktop/Bench -c Release`.
+Независимые части можно запустить одновременно, каждая в своём процессе: `--core`, `--window` и `--export` с теми же двумя путями. Вместе они равны полному прогону. `--window` тоже делится на независимые части: `--editor`, `--canvas` (холст и выбор), `--sides` (боковые панели), `--status`, `--top`, `--control`, `--dpi` и `--theme` (светлая и тёмная темы). `--shots папка` сохраняет снимки окна на двух языках в обеих темах, это не проверка. Проверки ядра без WPF и Windows лежат в `desktop/CoreTests`: `dotnet run --project desktop/CoreTests -c Release`. Полный прогон включает их же. [Замеры](../docs/reference/PERFORMANCE.ru.md) — `dotnet run --project desktop/Bench -c Release`.
 
 Node нужен только для сравнения с JS-эталоном. Без аргументов тесты пропускают сравнение и генерацию GDL. С аргументами и без комплекта тесты завершаются ошибкой.
 

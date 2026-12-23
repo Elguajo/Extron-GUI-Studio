@@ -22,6 +22,7 @@ public sealed class AppSettings
     public Dictionary<string, List<string>> ControlBar { get; set; } = [];  // the Control Panel's items by mode, once changed
     public bool ControlBarHidden { get; set; }
     public string Language { get; set; } = "en";
+    public string Theme { get; set; } = Windows.Theme.Default;  // of the editor, not of the project
     public bool DottedGrid { get; set; } = true;        // PopkaStudio's field: dots 18 px apart
     public bool HoverOutline { get; set; } = true;      // stage.js: a thin frame round the layer under the mouse
     public bool ReopenLast { get; set; }
@@ -49,6 +50,7 @@ public sealed class AppSettings
             settings.SectionsHidden ??= [];
             settings.ControlBar ??= [];
             if (!Loc.Languages.Contains(settings.Language)) settings.Language = "en";
+            if (!Windows.Theme.Names.Contains(settings.Theme)) settings.Theme = Windows.Theme.Default;
             if (!AppIcons.IsSupported(settings.AppIcon)) settings.AppIcon = AppIcons.Default;
             return settings;
         }

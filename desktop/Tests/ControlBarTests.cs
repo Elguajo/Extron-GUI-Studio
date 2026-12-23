@@ -241,8 +241,11 @@ internal static partial class Program
     {
         Directory.CreateDirectory(to);
         var saved = AppSettings.Current;
+        foreach (string theme in Theme.Names)
         foreach (string language in new[] { "ru", "en" })
         {
+            saved.Theme = theme;
+            Theme.Apply(theme);
             saved.Language = Loc.Instance.Language = language;
             saved.ControlBar.Clear();
             var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false, Width = 1500, Height = 860 };
@@ -257,7 +260,7 @@ internal static partial class Program
                 image.Render(root);
                 var png = new PngBitmapEncoder();
                 png.Frames.Add(BitmapFrame.Create(image));
-                using var stream = File.Create(Path.Combine(to, $"{language}-{name}.png"));
+                using var stream = File.Create(Path.Combine(to, $"{(theme == Theme.Default ? "" : theme + "-")}{language}-{name}.png"));
                 png.Save(stream);
             }
             w.Select(null); Shot("1-screen");
@@ -271,7 +274,17 @@ internal static partial class Program
             foreach (string bar in new[] { "LayersBar", "InspectorBar" }) window.CommandOf(bar).Run();
             Shot("8-folded");
             window.ResetBars();
+            ((System.Windows.Controls.Button)window.FindName("SettingsButton")).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+            ((UIElement)window.FindName("SettingsLayer")).BeginAnimation(UIElement.OpacityProperty, null);  // not halfway in
+            Shot("9-settings");
+            window.ShowSettings(false);
+            window.Close();
+            window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false, Width = 1500, Height = 860 };
+            window.Show();
+            Shot("10-start");
             window.Close();
         }
+        saved.Theme = Theme.Default;
+        Theme.Apply(Theme.Default);
     }
 }

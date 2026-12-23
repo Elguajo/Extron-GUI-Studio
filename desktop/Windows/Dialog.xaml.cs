@@ -17,9 +17,6 @@ public partial class Dialog : Window
     public Dialog(Window owner, string title, string message, string primary, string? secondary = null, string? cancel = null)
     {
         InitializeComponent();
-        foreach (var key in new[] { "Panel", "Panel3", "Line2", "Accent" })
-            Resources[key] = owner.FindResource(key);
-        Resources["Text"] = owner.Foreground;
         Title = Heading.Text = title;
         Message.Text = message;
         Setup(PrimaryButton, primary, DialogChoice.Primary);
@@ -38,7 +35,7 @@ public partial class Dialog : Window
         var dialog = new Dialog(owner, title, message, primary, secondary, cancel);
         // The window behind dims, as under Settings
         var root = owner.Content as Grid;
-        var shade = new Border { Background = new SolidColorBrush(Color.FromArgb(0x61, 0x0A, 0x0A, 0x0C)) };
+        var shade = new Border().Themed(Border.BackgroundProperty, "Shade");
         Grid.SetRowSpan(shade, Math.Max(1, root?.RowDefinitions.Count ?? 1));
         root?.Children.Add(shade);
         try { dialog.ShowDialog(); }

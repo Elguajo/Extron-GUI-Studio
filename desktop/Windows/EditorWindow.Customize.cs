@@ -248,7 +248,7 @@ public partial class EditorWindow
         CustomizeList.Children.Clear();
         foreach (var group in all.Where(item => words.All(word => $"{item.Path} {LabelOf(item.Id)}".Contains(word, StringComparison.CurrentCultureIgnoreCase))).GroupBy(item => item.Path))
         {
-            CustomizeList.Children.Add(new TextBlock { Text = group.Key == "" ? "Studio" : group.Key, Foreground = (Brush)FindResource("Faint"), FontSize = 11.5, Margin = new Thickness(7, 8, 0, 2) });
+            CustomizeList.Children.Add(new TextBlock { Text = group.Key == "" ? "Studio" : group.Key, FontSize = 11.5, Margin = new Thickness(7, 8, 0, 2) }.Themed(TextBlock.ForegroundProperty, "Faint"));
             foreach (var (id, _) in group)
             {
                 bool on = items.Contains(id);
@@ -260,7 +260,7 @@ public partial class EditorWindow
             }
         }
         if (CustomizeList.Children.Count == 0)
-            CustomizeList.Children.Add(new TextBlock { Text = PaletteNothing.Text, Foreground = (Brush)FindResource("Dim"), Margin = new Thickness(7, 8, 0, 8) });
+            CustomizeList.Children.Add(new TextBlock { Text = PaletteNothing.Text, Margin = new Thickness(7, 8, 0, 8) }.Themed(TextBlock.ForegroundProperty, "Dim"));
     }
 
     private void ToggleOnBar(string item)

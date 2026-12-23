@@ -20,6 +20,7 @@ internal static partial class Program
         var dir = Directory.CreateTempSubdirectory("StudioBench-");
         Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir.FullName, "settings.json"));
         Environment.SetEnvironmentVariable("EXTRON_STUDIO_CANVAS", "cpu");
+        _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };  // the theme stands on it
         try
         {
             int[] sizes = args.Length > 0 ? [.. args.Select(int.Parse)] : [100, 500, 1000, 3000];

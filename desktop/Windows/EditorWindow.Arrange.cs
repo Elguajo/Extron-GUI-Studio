@@ -99,7 +99,7 @@ public partial class EditorWindow
             // Tools of one menu stand together, a line parts them from the next. Two columns fill row by row; a line would
             // leave half of a row empty
             if (i > 0 && !wide && MenuOf(items[i]) != MenuOf(items[i - 1]))
-                ArrangeTools.Children.Add(new Border { Width = 32, Height = 1, Margin = new Thickness(1, 7, 1, 7), Background = (Brush)FindResource("Line") });
+                ArrangeTools.Children.Add(new Border { Width = 32, Height = 1, Margin = new Thickness(1, 7, 1, 7) }.Themed(Border.BackgroundProperty, "Line"));
             ArrangeTools.Children.Add(MakeTool(items[i]));
         }
         MoreLine.Visibility = items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -144,7 +144,7 @@ public partial class EditorWindow
             return;
         }
         button.IsEnabled = group is null ? command.Can : group.Commands.Any(one => one.Can);
-        if (command.On?.Invoke() == true) button.Background = (Brush)FindResource("Panel3"); else button.ClearValue(BackgroundProperty);
+        if (command.On?.Invoke() == true) button.Themed(BackgroundProperty, "Panel3"); else button.ClearValue(BackgroundProperty);
         bool said = group is null || button.IsEnabled || (item == "GroupOrder" && session.Selection is not null);
         button.ToolTip = said ? command.Label : command.Text + " · " + Loc.T(item == "GroupSpace" ? "NeedsThree" : "NeedsLayer");
         AutomationProperties.SetName(button, command.Text);
@@ -182,9 +182,8 @@ public partial class EditorWindow
                 Header = command.Text, InputGestureText = command.Keys, Style = (Style)FindResource("ArrangeItem"), IsEnabled = command.Can,
                 Icon = new System.Windows.Shapes.Path
                 {
-                    Style = (Style)FindResource("Icon"), Data = Glyph("Icon" + command.Id),
-                    Stroke = command == group.Shown ? (Brush)FindResource("Accent") : new SolidColorBrush(Color.FromRgb(0xC9, 0xCA, 0xD0))
-                }
+                    Style = (Style)FindResource("Icon"), Data = Glyph("Icon" + command.Id)
+                }.Themed(System.Windows.Shapes.Shape.StrokeProperty, command == group.Shown ? "Accent" : "Soft")
             };
             item.Click += (_, _) => { group.Shown = command; ShowArrange(); command.Run(); };
             menu.Items.Add(item);
@@ -316,7 +315,7 @@ public partial class EditorWindow
     {
         ShowFieldMargin();
         ArrangeBar.Flat = !ArrangeFree;
-        ArrangeBar.Background = (Brush)FindResource("Panel");
+        ArrangeBar.Themed(Border.BackgroundProperty, "Panel");
         Panel.SetZIndex(ArrangeBar, arrangeDrag is { Moved: true } ? 2 : ArrangeFree ? 1 : 0);
         // More tools than the window is tall: the wheel moves them, the head and "…" stay (68: the two and the line)
         ArrangeRoom.MaxHeight = Math.Max(34, Workspace.ActualHeight - 68 - (ArrangeFree ? 16 : 0));

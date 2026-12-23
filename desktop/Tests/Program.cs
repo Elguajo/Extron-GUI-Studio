@@ -13,6 +13,8 @@ internal static partial class Program
     {
         Check(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
             System.Runtime.InteropServices.Architecture.X64, "x64 Windows process");
+        // The theme stands on the application. This one runs no App and does not end with a window
+        _ = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
         var window = new ExportWindow();
         window.Measure(new System.Windows.Size(740, 500));
         Check(window.Content != null, "WPF XAML loaded");
@@ -56,6 +58,12 @@ internal static partial class Program
             CheckDpi();
             return;
         }
+        if (args is ["--theme"])
+        {
+            Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
+            CheckThemes(dir);
+            return;
+        }
         if (args is ["--status"])
         {
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
@@ -74,7 +82,7 @@ internal static partial class Program
             if (args is [_, var shots]) ShootControlBar(dir, shots); else CheckControlBar(dir);
             return;
         }
-        // --window without what --canvas, --sides, --status, --top, --control and --dpi check: run them all at once
+        // --window without what --canvas, --sides, --status, --top, --control, --theme and --dpi check: run them all at once
         if (args is ["--editor"])
         {
             CheckEditorParts(doc, dir);
@@ -106,6 +114,7 @@ internal static partial class Program
         CheckTopBar(dir);
         CheckControlBar(dir);
         CheckDialogs(dir);
+        CheckThemes(dir);
         CheckDpi();
     }
 

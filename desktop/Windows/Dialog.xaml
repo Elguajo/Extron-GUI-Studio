@@ -2,10 +2,9 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize" ShowInTaskbar="False"
- SizeToContent="WidthAndHeight" Foreground="#ECECEE" FontFamily="Segoe UI" FontSize="13"
+ SizeToContent="WidthAndHeight" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="13"
  TextOptions.TextFormattingMode="Display">
- <!-- The app's own question and message box, in Settings' look. The brushes are the owner window's (Dialog.cs),
-      so a theme of the shell reaches it too. -->
+ <!-- The app's own question and message box, in Settings' look and in the editor's theme. -->
  <Window.Resources>
   <Style x:Key="Choice" TargetType="Button">
    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
@@ -34,11 +33,10 @@
   </Style>
  </Window.Resources>
  <!-- The margin is the shadow's room -->
- <Border x:Name="Card" Width="460" Margin="40" CornerRadius="18" Background="{DynamicResource Panel}"
+ <Border x:Name="Card" Effect="{DynamicResource DialogShadow}" Width="460" Margin="40" CornerRadius="18" Background="{DynamicResource Panel}"
          BorderBrush="{DynamicResource Line2}" BorderThickness="1" Padding="22,20,20,16" RenderTransformOrigin="0.5,0.5"
          KeyboardNavigation.TabNavigation="Cycle" MouseLeftButtonDown="CardDown">
   <Border.RenderTransform><ScaleTransform x:Name="CardScale"/></Border.RenderTransform>
-  <Border.Effect><DropShadowEffect BlurRadius="40" ShadowDepth="12" Direction="270" Opacity="0.55" Color="Black"/></Border.Effect>
   <StackPanel>
    <TextBlock x:Name="Heading" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10"/>
    <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -47,7 +45,7 @@
    <!-- As Windows orders them: the action, the other answer, Cancel -->
    <StackPanel x:Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,-3,0">
     <Button x:Name="PrimaryButton" Style="{StaticResource Choice}" IsDefault="True" FontWeight="SemiBold"
-            Background="{DynamicResource Accent}" Foreground="#131416"/>
+            Background="{DynamicResource Accent}" Foreground="{DynamicResource OnAccent}"/>
     <Button x:Name="SecondaryButton" Style="{StaticResource Choice}"/>
     <Button x:Name="CancelButton" Style="{StaticResource Choice}"/>
    </StackPanel>

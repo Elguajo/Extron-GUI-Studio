@@ -43,8 +43,7 @@ public partial class EditorWindow
 
     private void SetupSides()
     {
-        dockZone.Background = (Brush)FindResource("AccentSoft");
-        dockZone.BorderBrush = (Brush)FindResource("Accent");
+        dockZone.Themed(Border.BackgroundProperty, "AccentSoft").Themed(Border.BorderBrushProperty, "Accent");
         dockZone.VerticalAlignment = VerticalAlignment.Stretch;
         AutomationProperties.SetAutomationId(dockZone, "DockZone");
         Panel.SetZIndex(dockZone, 1);
@@ -169,7 +168,7 @@ public partial class EditorWindow
             var layout = LayoutOf(card);
             card.Visibility = SidesHidden ? Visibility.Collapsed : Visibility.Visible;
             card.Flat = !layout.Floating;
-            card.Background = (Brush)FindResource("Panel");  // the canvas does not show through a list
+            card.Themed(Border.BackgroundProperty, "Panel");  // the canvas does not show through a list
             if (layout.Floating)
             {
                 foreach (var property in new[] { BorderThicknessProperty, Border.CornerRadiusProperty }) card.ClearValue(property);

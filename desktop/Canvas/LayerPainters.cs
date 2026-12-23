@@ -90,7 +90,7 @@ public static class LayerPainters
         var filled = vertical
             ? (orientation == "top-to-bottom" ? new SKRect(bar.Left, bar.Top, bar.Right, at) : new SKRect(bar.Left, at, bar.Right, bar.Bottom))
             : (orientation == "right-to-left" ? new SKRect(at, bar.Top, bar.Right, bar.Bottom) : new SKRect(bar.Left, bar.Top, at, bar.Bottom));
-        using var fill = new SKPaint { Color = Color(layer.Data["fillColor"]) ?? Palette.Accent, IsAntialias = true };
+        using var fill = new SKPaint { Color = Color(layer.Data["fillColor"]) ?? Palette.Level, IsAntialias = true };
         canvas.DrawRoundRect(filled, radius, radius, fill);
         var thumb = vertical ? SKRect.Create(rect.MidX - tw / 2, at - th / 2, tw, th) : SKRect.Create(at - tw / 2, rect.MidY - th / 2, tw, th);
         using var knob = new SKPaint { Color = Color(native?["thumbColor"]) ?? SKColors.White, IsAntialias = true };
@@ -99,7 +99,7 @@ public static class LayerPainters
 
     private static void Unknown(SKCanvas canvas, SKRect rect)
     {
-        using var line = new SKPaint { Color = Palette.NameOther, IsStroke = true, StrokeWidth = 1, PathEffect = SKPathEffect.CreateDash([4, 3], 0) };
+        using var line = new SKPaint { Color = Palette.Unknown, IsStroke = true, StrokeWidth = 1, PathEffect = SKPathEffect.CreateDash([4, 3], 0) };
         canvas.DrawRect(rect, line);
     }
 

@@ -170,7 +170,7 @@ public partial class EditorWindow
             var item = barShown[i];
             item.Line.Opacity = barStays[i] ? 1 : 0;
             if (barStays[i]) { ControlItems.Children.Add(item.View); continue; }
-            var name = new TextBlock { Text = item.Label, Foreground = (Brush)FindResource("Dim"), FontSize = 12, Width = 130, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
+            var name = new TextBlock { Text = item.Label, FontSize = 12, Width = 130, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, "Dim");
             ControlRestItems.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, MinHeight = 36, Children = { name, item.View } });
         }
         bool more = barStays.Contains(false);
@@ -205,7 +205,7 @@ public partial class EditorWindow
         var content = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         var show = ControlBar.CommandOf(id) is { } command ? CommandContent(content, commands[command]) : SectionContent(id, content);
         var item = new BarItem(id, LabelOf(id), content, show);
-        item.Line.Background = (Brush)FindResource("Line2");
+        item.Line.Themed(Border.BackgroundProperty, "Line2");
         item.View.Children.Add(item.Line);
         item.View.Children.Add(content);
         AutomationProperties.SetName(content, item.Label);
@@ -304,7 +304,8 @@ public partial class EditorWindow
         var row = new DockPanel();
         // X, Y, W, H and ID are signs already; the rest has a picture
         if (key.StartsWith("Icon", StringComparison.Ordinal))
-            row.Children.Add(new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = Glyph(key), Stroke = (Brush)FindResource("Dim"), StrokeThickness = 1.4, Margin = new Thickness(-2, 0, 6, 0) });
+            row.Children.Add(new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = Glyph(key), StrokeThickness = 1.4, Margin = new Thickness(-2, 0, 6, 0) }
+                .Themed(System.Windows.Shapes.Shape.StrokeProperty, "Dim"));
         else if (key != "") row.Children.Add(new TextBlock { Style = (Style)FindResource("FieldKey"), Text = key });
         row.Children.Add(box);
         var frame = new Border { Style = (Style)FindResource("Field"), Child = row, Margin = new Thickness(to.Children.Count == 0 ? 0 : 4, 0, 0, 0) };
@@ -496,11 +497,11 @@ public partial class EditorWindow
             to.Children.Add(button);
         }
         if (state.Behavior.Count == 0)
-            to.Children.Add(new TextBlock { Text = Loc.T(state.Hint.ToString()), Foreground = (Brush)FindResource("Dim"), VerticalAlignment = VerticalAlignment.Center });
+            to.Children.Add(new TextBlock { Text = Loc.T(state.Hint.ToString()), VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, "Dim"));
         else if (state.Behavior.Count > most)
         {
             // The right card has them all
-            var rest = new TextBlock { Text = $"+{state.Behavior.Count - most}", Foreground = (Brush)FindResource("Dim"), Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            var rest = new TextBlock { Text = $"+{state.Behavior.Count - most}", Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, "Dim");
             Tell(rest, string.Join('\n', state.Behavior.Skip(most).Select(entry => (entry.SourceName is { } from ? $"{from} · " : "") + Describe(entry.Step))));
             to.Children.Add(rest);
         }

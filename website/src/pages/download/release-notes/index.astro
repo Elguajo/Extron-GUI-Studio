@@ -1,5 +1,8 @@
 ---
 import Site from '../../../layouts/Site.astro';
+import InfoCard from '../../../components/InfoCard.astro';
+import PageHero from '../../../components/PageHero.astro';
+import SectionIntro from '../../../components/SectionIntro.astro';
 import { releases, repo, url } from '../../../lib/content.mjs';
 const all = releases();
 const current = all.find(({ released }) => released);
@@ -7,28 +10,71 @@ const active = all.filter((release) => !release.released || release === current)
 const previous = all.filter((release) => !active.includes(release));
 ---
 <Site title="Release notes" active="download/" description="What changed in each version of Extron GUI Studio, for developers and testers.">
-  <section class="shell article">
-    <p><a href={url('download/')}>← Download</a></p>
-    <h1>Release notes</h1>
-    <p>What changed in each version, for developers and testers. For a tour with screenshots, see <a href={url('features/')}>Features</a>.</p>
+  <PageHero chip="Download" text="Every version" title="Release notes">
+    <Fragment slot="lead">What changed in each version, for developers and testers. For a tour with screenshots, see <a href={url('features/')}>Features</a>.</Fragment>
+    <Fragment slot="note"><a href={url('download/')}>← Download</a></Fragment>
+  </PageHero>
 
-    <h2 id="currently-active">Currently active</h2>
-    <ul>
-      {active.map(({ version, name, status, released, path }) => (
-        <li><a href={url(path)}>Studio {version}</a> · {name} <em>({released ? 'current release, ' + status : 'in development, unreleased'})</em></li>
-      ))}
-    </ul>
+  <section class="section pt-0" aria-labelledby="currently-active">
+    <div class="container-page">
+      <SectionIntro id="currently-active" chip="Versions" text="Current & next" title="Currently active" />
+      <ul class="version-cards">
+        {active.map((release, index) => (
+          <li class="reveal" style={`--delay: ${index * 120}ms`}>
+            <article class="plan-card version-card" data-highlighted={release === current ? 'true' : undefined}>
+              <p class="version-state">{release.released ? 'Current release, ' + release.status : 'In development, unreleased'}</p>
+              <h3><span class="version-number">{release.version}</span><span class="text-h3">{release.name}</span></h3>
+              <a class={release === current ? 'button' : 'secondary'} href={url(release.path)} aria-label={`Read the ${release.version} release notes`}>Read the notes</a>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
-    <h2 id="previous-versions">Previous versions</h2>
-    {previous.length > 0
-      ? <ul>{previous.map(({ version, name, status, path }) => <li><a href={url(path)}>Studio {version}</a> · {name} <em>({status})</em></li>)}</ul>
-      : <p>None yet. Published versions will also appear on <a href={repo + '/releases'}>GitHub Releases ↗</a>.</p>}
+  <section class="section pt-0" aria-labelledby="previous-versions">
+    <div class="container-page">
+      <SectionIntro id="previous-versions" chip="Archive" text="Newest first" title="Previous versions" />
+      {previous.length > 0
+        ? <ul class="link-list content-max mt-[var(--space-intro-content)] grid gap-5 md:grid-cols-2 md:gap-6">
+            {previous.map(({ version, name, status, path }, index) => (
+              <li class="reveal" style={`--delay: ${(index % 2) * 90}ms`}>
+                <a class="link-card" href={url(path)}>
+                  <span><strong>Studio {version}</strong><span>{name} · {status}</span></span>
+                  <span class="link-arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        : <p class="section-note">None yet. Published versions will also appear on <a class="text-link" href={repo + '/releases'}>GitHub Releases ↗</a>.</p>}
+    </div>
+  </section>
 
-    <h2 id="follow">Follow the changes</h2>
-    <p>Every change is public. <a href={repo + '/commits/main'}>Commits on GitHub ↗</a> show each step, the <a href={url('roadmap/')}>roadmap</a> shows what comes next, and the <a href={repo + '/releases.atom'}>release feed ↗</a> tells your feed reader about new versions.</p>
-
-    <h2 id="compatibility">Compatibility</h2>
-    <p>The <a href={url('compatibility/')}>compatibility matrix</a> lists the panels, GUI Designer versions and export features that have been tested.</p>
-    <p>The <a href={url('blog/')}>developer blog</a> explains how the larger changes were made.</p>
+  <section class="section pt-0" aria-labelledby="follow">
+    <div class="container-page">
+      <SectionIntro id="follow" chip="Open source" text="Every change is public" title="Follow the changes" />
+      <ul class="content-max mt-[var(--space-intro-content)] grid gap-5 md:grid-cols-3 md:gap-6">
+        <InfoCard title="Commits" href={repo + '/commits/main'} action="Commits on GitHub ↗" icon='<circle cx="12" cy="12" r="3"/><path d="M3 12h6M15 12h6"/>'>
+          Commits show each step, the <a href={url('roadmap/')}>roadmap</a> shows what comes next, and the <a href={repo + '/releases.atom'}>release feed ↗</a> tells your feed reader about new versions.
+        </InfoCard>
+        <InfoCard id="compatibility" title="Compatibility" href={url('compatibility/')} action="Compatibility matrix →" delay={90} icon='<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>'>
+          The matrix lists the panels, GUI Designer versions and export features that have been tested.
+        </InfoCard>
+        <InfoCard title="Developer blog" href={url('blog/')} action="Read the articles →" delay={180} icon='<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'>
+          The articles explain how the larger changes were made.
+        </InfoCard>
+      </ul>
+    </div>
   </section>
 </Site>
+<style>
+  .version-cards{display:grid;gap:1.5rem;max-width:880px;margin:var(--space-intro-content) auto 0}
+  .version-card{position:relative;display:flex;flex-direction:column;height:100%;padding:1.75rem;border-radius:var(--radius-plan)}
+  .version-state{color:rgb(var(--color-muted));font-size:14px}
+  .version-card h3{flex:1;margin:1.25rem 0 1.75rem}
+  .version-number{display:block;margin-bottom:.6rem;font-size:52px;font-weight:500;line-height:1;letter-spacing:-.045em}
+  @media(min-width:768px){
+    .version-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .version-card{padding:2.25rem}
+  }
+</style>

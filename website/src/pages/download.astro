@@ -1,60 +1,90 @@
 ---
 import Site from '../layouts/Site.astro';
+import InfoCard from '../components/InfoCard.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionIntro from '../components/SectionIntro.astro';
 import { url, repo, releases, devVersion } from '../lib/content.mjs';
 const runs = repo + '/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess';
 const latest = releases().find(({ released }) => released) ?? releases()[0];
 ---
 <Site title="Download" active="download/">
-  <section class="shell article">
-    <div class="label">Windows x64</div>
-    <h1>Download</h1>
-    <p class="notice">Dev v{devVersion} is available for Windows x64. The unsigned installer includes the .NET 10 Desktop Runtime. Stable is still in development.</p>
-    <a class="button" href={`${repo}/releases/download/v${devVersion}/Extron-GUI-Studio-Setup-${devVersion}.exe`}>Download Dev installer ↗</a>
-    <p><a href={`${repo}/releases/tag/v${devVersion}`}>Release details and SHA-256 checksum</a></p>
+  <PageHero chip="Windows x64" text={`Dev v${devVersion}`} title="Download">
+    <Fragment slot="lead">The unsigned installer includes the .NET 10 Desktop Runtime. This is a Dev version. Stable is still in development.</Fragment>
+    <Fragment slot="actions">
+      <a class="button" href={`${repo}/releases/download/v${devVersion}/Extron-GUI-Studio-Setup-${devVersion}.exe`}>Download Dev installer <span aria-hidden="true">↗</span></a>
+      <a class="secondary" href="#build">Build it yourself <span aria-hidden="true">↓</span></a>
+    </Fragment>
+    <Fragment slot="note"><a href={`${repo}/releases/tag/v${devVersion}`}>Release details and SHA-256 checksum</a></Fragment>
+  </PageHero>
 
-    <h2>Build from main</h2>
-    <p>Every push to <code>main</code> runs the <a href={repo + '/blob/main/.github/workflows/community.yml'}>build workflow</a>: the JS, GDL, desktop and MCP checks on Windows, then a Windows package. GitHub keeps the package for seven days. You need to sign in to GitHub to download it.</p>
-    <div class="build" id="build" aria-live="polite">
-      <p id="build-state">Checking the latest successful build…</p>
-      <dl id="build-facts" hidden>
-        <dt>Commit</dt><dd><a id="build-commit"></a> <span id="build-title"></span></dd>
-        <dt>Built</dt><dd id="build-date"></dd>
-        <dt>Package</dt><dd id="build-package"></dd>
-      </dl>
-      <a class="button" id="build-link" href={runs}>Open successful builds ↗</a>
+  <section class="section pt-0" aria-label="Before you start">
+    <div class="container-page">
+      <ul class="content-max grid gap-5 md:grid-cols-3 md:gap-6">
+        <InfoCard title="First launch" href={url('features/')} action="See what to try first →" icon='<polygon points="6 3 20 12 6 21 6 3"/>'>
+          Home and Audio are on the start screen under <strong>Examples</strong>.
+        </InfoCard>
+        <InfoCard title="Export" href={url('compatibility/')} action="Check what has been tested →" delay={90} icon='<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m5 12-3 3 3 3"/><path d="m9 18 3-3-3-3"/>'>
+          <strong>Export</strong> writes a GDL from a one-page TLP Pro 1025M layout based on Home. It needs neither GUI Designer nor an export kit. If Studio cannot carry something over yet, it says why and writes no file.
+        </InfoCard>
+        <InfoCard id="release-notes" title="Release notes" href={url(latest.path)} action={`Read the ${latest.version} notes →`} delay={180} icon='<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>'>
+          Changes by topic, with samples, measurements and source links for developers and testers. <a href={url('download/release-notes/')}>All versions</a>
+        </InfoCard>
+      </ul>
     </div>
-    <p>Extract the entire archive and run <code>Extron.Studio.exe</code> with the .NET 10 Desktop Runtime x64. Home and Audio are on the start screen under <strong>Examples</strong>. <a href={url('features/')}>Features</a> shows what to try first.</p>
-    <p><strong>Export</strong> writes a GDL from a one-page TLP Pro 1025M layout based on Home. It needs neither GUI Designer nor an export kit. If Studio cannot carry something over yet, it says why and writes no file. <a href={url('compatibility/')}>Check what has been tested.</a></p>
+  </section>
 
-    <h2 id="release-notes">Release notes</h2>
-    <p>The <a href={url(latest.path)}>{latest.version} release notes</a> list the changes by topic, with samples, measurements and source links for developers and testers. <a href={url('download/release-notes/')}>All versions</a></p>
-
-    <h2>Build from source</h2>
-    <p>With Windows x64, Git and the .NET 10 SDK x64, run these commands in PowerShell.</p>
-    <pre><code>git clone {repo}.git
+  <section id="build" class="section pt-0" aria-labelledby="build-heading">
+    <div class="container-page">
+      <SectionIntro id="build-heading" chip="Open source" text="Two more ways" title="Build it yourself">
+        Take the latest package from GitHub or compile the source on your own machine.
+      </SectionIntro>
+      <div class="ways">
+        <article class="card way reveal">
+          <h3 class="text-h3">Build from main</h3>
+          <p>Every push to <code>main</code> runs the <a href={repo + '/blob/main/.github/workflows/community.yml'}>build workflow</a>: the JS, GDL, desktop and MCP checks on Windows, then a Windows package. GitHub keeps the package for seven days. You need to sign in to GitHub to download it.</p>
+          <div class="build" aria-live="polite">
+            <p id="build-state">Checking the latest successful build…</p>
+            <dl id="build-facts" hidden>
+              <dt>Commit</dt><dd><a id="build-commit"></a> <span id="build-title"></span></dd>
+              <dt>Built</dt><dd id="build-date"></dd>
+              <dt>Package</dt><dd id="build-package"></dd>
+            </dl>
+          </div>
+          <p>Extract the entire archive and run <code>Extron.Studio.exe</code> with the .NET 10 Desktop Runtime x64.</p>
+          <a class="button" id="build-link" href={runs}>Open successful builds ↗</a>
+        </article>
+        <article class="card way reveal" style="--delay: 90ms">
+          <h3 class="text-h3">Build from source</h3>
+          <p>With Windows x64, Git and the .NET 10 SDK x64, run these commands in PowerShell.</p>
+          <pre tabindex="0"><code>git clone {repo}.git
 cd Extron-GUI-Studio
 dotnet run --project desktop/Windows -c Release</code></pre>
-    <p>See the <a href={url('community/#build-and-test')}>contribution guide</a> for tests and the comparison checks with ExporterKit.</p>
-
-    <h2>Requirements</h2>
-    <ul><li>Windows x64 and .NET 10 Desktop Runtime for the Studio executable.</li><li>Git and .NET 10 SDK for building from source.</li></ul>
-    <p><a href={repo}>Source repository ↗</a> · <a href={repo + '/releases'}>Published releases ↗</a></p>
+          <p>See the <a href={url('community/#build-and-test')}>contribution guide</a> for tests and the comparison checks with ExporterKit.</p>
+          <a class="secondary" href={repo}>Source repository ↗</a>
+        </article>
+      </div>
+      <p class="section-note"><a class="text-link" href={repo + '/releases'}>Published releases ↗</a></p>
+    </div>
   </section>
   <style>
-    .build{
-      margin:1.4rem 0;
-      padding:1.2rem 1.35rem;
-      border:1px solid rgb(var(--color-line) / 0.08);
-      border-radius:18px;
-      background:rgb(var(--color-surface));
-      box-shadow:var(--shadow-card);
-    }
-    .build p{margin:0 0 1rem}
-    .build dl{display:grid;grid-template-columns:max-content 1fr;gap:.45rem 1.1rem;margin:0 0 1.1rem}
+    .ways{display:grid;gap:1.25rem;max-width:var(--content-max);margin:var(--space-intro-content) auto 0}
+    .way{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:1.5rem}
+    .way p{margin-top:1rem;color:rgb(var(--color-muted));line-height:1.55}
+    .way p a,.way dd a{color:rgb(var(--color-accent));text-decoration:underline;text-decoration-color:rgb(var(--color-accent) / .35);text-underline-offset:4px}
+    .way p a:hover,.way dd a:hover{text-decoration-color:currentColor}
+    .way>.button,.way>.secondary{margin-top:auto}
+    .way>p:last-of-type{margin-bottom:1.75rem}
+    .way code{padding:.14em .4em;border-radius:6px;background:rgb(var(--color-subtle));color:rgb(var(--color-ink));font-family:var(--font-mono);font-size:.88em}
+    .way pre{width:100%;margin-top:1.25rem;padding:1.25rem;overflow:auto;border-radius:var(--radius-inner);background:rgb(var(--color-subtle))}
+    .way pre code{padding:0;background:none;font-size:13px;line-height:1.7}
+    .build{width:100%;margin-top:1.25rem;padding:1rem 1.25rem;border-radius:var(--radius-inner);background:rgb(var(--color-subtle))}
+    .build p{margin:0;color:rgb(var(--color-ink));font-weight:500}
+    .build dl{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1.1rem;margin:.75rem 0 0;font-size:15px}
     .build dl[hidden]{display:none}
-    .build dt{color:rgb(var(--color-muted));font-size:.9rem}
+    .build dt{color:rgb(var(--color-muted))}
     .build dd{margin:0;overflow-wrap:anywhere;color:rgb(var(--color-copy))}
-    .build .button{min-height:46px;font-size:15px}
+    @media(min-width:640px){.way{padding:2rem}}
+    @media(min-width:768px){.ways{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}}
     @media(max-width:520px){.build dl{grid-template-columns:1fr;gap:.15rem}.build dd{margin-bottom:.6rem}}
   </style>
   <script is:inline define:vars={{ api: 'https://api.github.com/repos/Elguajo/Extron-GUI-Studio', repo }}>

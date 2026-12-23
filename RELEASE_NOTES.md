@@ -76,6 +76,8 @@ Still open: dragging tools and sections with a real mouse, 150% scaling and a se
 | --- | --- |
 | Smoother panning | [e94c1d0](https://github.com/Elguajo/Extron-GUI-Studio/commit/e94c1d0) |
 | Toolbar and inspector filled by the user, docked toolbar, less repetition | [e5daf6a](https://github.com/Elguajo/Extron-GUI-Studio/commit/e5daf6a) |
+| Release preparation | [1f05467](https://github.com/Elguajo/Extron-GUI-Studio/commit/1f05467) |
+| Restaurant sample and new pictures | [c7ab62d](https://github.com/Elguajo/Extron-GUI-Studio/commit/c7ab62d) |
 
 ## 0.3.4 · Control Panel and movable panels · 2026-12-23
 

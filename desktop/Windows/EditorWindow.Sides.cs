@@ -27,10 +27,18 @@ public partial class EditorWindow
     private DockSide SideOf(Card card) => LayoutOf(card).Side ?? Home(card);
     private bool Floating(Card card) => LayoutOf(card).Floating;
     private bool Trying => session?.Trying == true;
+    private bool sidesTrying;  // what they were last placed for
+
+    // The canvas alone and Try, where they have nothing to show
+    private bool SidesHidden => canvasOnly || Trying;
     private double SideWidth(Card card) => Folded(card) ? Strip : bars.First(bar => bar.Card == card).Width;
 
+    // The Control Panel stands between the docked panels, not over them (05-042): they start as high as it does, above
+    // the workspace, whose top is under it
+    private double AboveField => ControlStrip.Visibility == Visibility.Visible ? ControlStrip.ActualHeight : 0;
+
     // What the docked panels take from a side of the workspace
-    private double Docked(DockSide side, Card? without = null) => canvasOnly ? 0
+    private double Docked(DockSide side, Card? without = null) => SidesHidden ? 0
         : SidePanels.Where(card => card != without && !Floating(card) && SideOf(card) == side).Sum(SideWidth);
 
     private void SetupSides()
@@ -79,8 +87,9 @@ public partial class EditorWindow
         foreach (var card in SidePanels) Panel.SetZIndex(card, card == drag.Card ? 2 : Floating(card) ? 1 : 0);
         settings.Panels[drag.Card.Name] = LayoutOf(drag.Card) with { Floating = true, X = at.X - drag.Offset.X, Y = at.Y - drag.Offset.Y };
         ApplyBar(bars.First(bar => bar.Card == drag.Card));
-        drag.Zone = SideDock.Zone(at.X, Workspace.ActualWidth, Docked(DockSide.Left, drag.Card), Docked(DockSide.Right, drag.Card));
-        ShowDockZone(drag);
+        drag.Zone = SideDock.Zone(at.X, Workspace.ActualWidth, Docked(DockSide.Left, drag.Card) + ArrangeInset(DockSide.Left),
+            Docked(DockSide.Right, drag.Card) + ArrangeInset(DockSide.Right));
+        ShowDockZone(drag.Zone, SideWidth(drag.Card), drag.Zone is { } side ? Before(drag.Card, side) : 0, AboveField);
     }
 
     // cancel: Windows took the mouse away in the middle of the drag
@@ -88,7 +97,7 @@ public partial class EditorWindow
     {
         if (sideDrag is not { } drag) return;
         sideDrag = null;
-        dockZone.Visibility = Visibility.Collapsed;
+        ShowDockZone(null, 0, 0);
         if (!drag.Moved) return;
         SetBar(bars.First(bar => bar.Card == drag.Card), cancel ? drag.Before
             : drag.Zone is { } side ? drag.Before with { Floating = false, X = null, Y = null, Side = side }
@@ -106,18 +115,21 @@ public partial class EditorWindow
     private (double X, double Y) Corner(Card card, PanelLayout layout)
     {
         double width = Folded(card) ? card.ActualWidth : SideWidth(card);
-        return SideDock.Keep(layout.X ?? 0, layout.Y ?? 0, width, Workspace.ActualWidth, Workspace.ActualHeight);
+        // While dragged it keeps under the mouse, which took a docked head above the workspace; let go it stands clear of the Control Panel
+        double above = sideDrag?.Card == card ? AboveField : 0;
+        var (x, y) = SideDock.Keep(layout.X ?? 0, (layout.Y ?? 0) + above, width, Workspace.ActualWidth, Workspace.ActualHeight + above);
+        return (x, y - above);
     }
 
-    private void ShowDockZone(SideDrag drag)
+    // Where what is dragged will stand: at a side, that far from the window's edge
+    private void ShowDockZone(DockSide? zone, double width, double edge, double above = 0)
     {
-        dockZone.Visibility = drag.Zone is null ? Visibility.Collapsed : Visibility.Visible;
-        if (drag.Zone is not { } side) return;
+        dockZone.Visibility = zone is null ? Visibility.Collapsed : Visibility.Visible;
+        if (zone is not { } side) return;
         bool left = side == DockSide.Left;
-        double edge = Before(drag.Card, side);
-        dockZone.Width = SideWidth(drag.Card);
+        dockZone.Width = width;
         dockZone.HorizontalAlignment = left ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-        dockZone.Margin = new(left ? edge : 0, 0, left ? 0 : edge, 0);
+        dockZone.Margin = new(left ? edge : 0, -above, left ? 0 : edge, 0);
         dockZone.BorderThickness = new(left ? 0 : 3, 0, left ? 3 : 0, 0);
     }
 
@@ -130,7 +142,8 @@ public partial class EditorWindow
         var card = SidePanels.First(card => card.Name == name);
         var layout = LayoutOf(card);
         var to = side ?? SideOf(card);
-        double x = to == DockSide.Left ? Docked(to, card) + ArrangeInset + SideDock.Reach : Workspace.ActualWidth - Docked(to, card) - SideWidth(card) - SideDock.Reach;
+        double inner = Docked(to, card) + ArrangeInset(to) + SideDock.Reach;
+        double x = to == DockSide.Left ? inner : Workspace.ActualWidth - inner - SideWidth(card);
         SetBar(bars.First(bar => bar.Card == card), detach ? layout with { Floating = true, X = x, Y = SideDock.Reach } : layout with { Floating = false, X = null, Y = null, Side = to });
     }
 
@@ -143,16 +156,18 @@ public partial class EditorWindow
         Item(menu, Loc.T("DockLeft"), () => DetachSide(name, false, DockSide.Left), Floating(card) || SideOf(card) != DockSide.Left);
         Item(menu, Loc.T("DockRight"), () => DetachSide(name, false, DockSide.Right), Floating(card) || SideOf(card) != DockSide.Right);
         Item(menu, Loc.T(Folded(card) ? "ExpandBar" : "FoldBar"), () => Fold(card, !Folded(card)));
+        if (card == RightPanel) Item(menu, Loc.T("CustomizeSections"), () => CustomizeSections(true), session.CanEdit && !ArrangingSections);
         return menu;
     }
 
     private void PlaceSides()
     {
         if (dockZone.Parent is null) return;  // the panels are still being set up
+        sidesTrying = Trying;
         foreach (var card in SidePanels)
         {
             var layout = LayoutOf(card);
-            card.Visibility = canvasOnly || (Trying && layout.Floating) ? Visibility.Collapsed : Visibility.Visible;
+            card.Visibility = SidesHidden ? Visibility.Collapsed : Visibility.Visible;
             card.Flat = !layout.Floating;
             card.Background = (Brush)FindResource("Panel");  // the canvas does not show through a list
             if (layout.Floating)
@@ -170,14 +185,14 @@ public partial class EditorWindow
             bool left = SideOf(card) == DockSide.Left;
             double edge = canvasOnly ? 0 : Before(card, SideOf(card));
             card.CornerRadius = default;
-            // Try keeps the head alone, so the panel ends under it
-            card.BorderThickness = new(left ? 0 : 1, 0, left ? 1 : 0, Trying ? 1 : 0);
+            card.BorderThickness = new(left ? 0 : 1, 0, left ? 1 : 0, 0);
             card.HorizontalAlignment = left ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-            card.VerticalAlignment = Trying ? VerticalAlignment.Top : VerticalAlignment.Stretch;
-            card.Margin = new(left ? edge : 0, 0, left ? 0 : edge, 0);
+            card.VerticalAlignment = VerticalAlignment.Stretch;
+            card.Margin = new(left ? edge : 0, -AboveField, left ? 0 : edge, 0);
             (card.Height, card.MaxHeight) = (double.NaN, double.PositiveInfinity);
             Panel.SetZIndex(card, 0);
         }
+        ControlStrip.Margin = new(Docked(DockSide.Left), 0, Docked(DockSide.Right), 0);
         PlaceArrange();
     }
 }

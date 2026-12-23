@@ -14,7 +14,11 @@ namespace Extron.Studio.Windows;
 // The right card's two tabs, built from the layer's record. Properties after Figma's Design panel: sections with a
 // line between them, a title in sentence case, fields with their key inside, colours as a swatch and a hex.
 // Code after Figma's Dev Mode: the values one copies with a click and the record itself, coloured.
-public sealed record InspectorSection(string Title, IReadOnlyList<object> Rows);
+// Key is the section's name whatever the language: the user's order goes by it (Core/Panels/PanelSections.cs).
+public sealed record InspectorSection(string Key, IReadOnlyList<object> Rows)
+{
+    public string Title { get; } = Loc.T(Key + "Head");
+}
 
 // Keep the WPF containers when the selected layer changes. A presenter binds to the current row;
 // changing its content reuses the template when the row type is the same.
@@ -123,9 +127,9 @@ public static class Inspector
     // drag updates them the same way. A dash: the gaps differ or the layers overlap on that axis.
     public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, int? gapX, int? gapY) =>
     [
-        new(Loc.T("PositionHead"), [new FieldPair("X", Num(bounds.X), "Y", Num(bounds.Y))]),
-        new(Loc.T("LayoutHead"), [new FieldPair("W", Num(bounds.Width), "H", Num(bounds.Height))]),
-        new(Loc.T("SpacingHead"), [new FieldPair(Loc.T("GapXKey"), GapText(gapX), Loc.T("GapYKey"), GapText(gapY),
+        new("Position", [new FieldPair("X", Num(bounds.X), "Y", Num(bounds.Y))]),
+        new("Layout", [new FieldPair("W", Num(bounds.Width), "H", Num(bounds.Height))]),
+        new("Spacing", [new FieldPair(Loc.T("GapXKey"), GapText(gapX), Loc.T("GapYKey"), GapText(gapY),
             LeftProperty: InspectorModel.GapX, RightProperty: InspectorModel.GapY)]),
     ];
 
@@ -137,10 +141,10 @@ public static class Inspector
         var data = layer.Data;
         return
         [
-            new(Loc.T("PositionHead"), [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: "X", RightProperty: "Y")]),
-            new(Loc.T("LayoutHead"), [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height), LeftProperty: "W", RightProperty: "H")]),
+            new("Position", [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: "X", RightProperty: "Y")]),
+            new("Layout", [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height), LeftProperty: "W", RightProperty: "H")]),
             .. Sections(ControlCatalog.Find(layer.Kind)?.Card ?? [], data),
-            new(Loc.T("IdsHead"), [new FieldPair("Object", Str(data["objectId"]) ?? "—", "Control", Str(data["controlId"]) ?? "—", RightProperty: data["controlId"] is null ? null : "controlId")])
+            new("Ids", [new FieldPair("Object", Str(data["objectId"]) ?? "—", "Control", Str(data["controlId"]) ?? "—", RightProperty: data["controlId"] is null ? null : "controlId")])
         ];
     }
 
@@ -151,7 +155,7 @@ public static class Inspector
         {
             if (section.Hidden || !Has(data, section.Needs)) continue;
             var rows = section.Rows.Where(row => Has(data, row.Needs)).Select(row => Row(row, data)).OfType<object>().ToList();
-            if (rows.Count > 0) yield return new(Loc.T(section.Title + "Head"), rows);
+            if (rows.Count > 0) yield return new(section.Title, rows);
         }
     }
 
@@ -209,15 +213,15 @@ public static class Inspector
         string start = session.StartPage is { } key ? session.Screens.FirstOrDefault(s => s.Key == key)?.Name ?? key : session.Screens[0].Name;
         return
         [
-            new(Loc.T("BackgroundHead"), [new ColorRow(null, background with { Property = "background" })]),
-            new(Loc.T("PanelHead"), [
+            new("Background", [new ColorRow(null, background with { Property = "background" })]),
+            new("Panel", [
                 new FieldPair(Loc.T("ModelKey"), panel, Wide: true),
                 new FieldPair("W", Num(session.Size.Width), "H", Num(session.Size.Height))]),
-            new(Loc.T("ProjectHead"), [
+            new("Project", [
                 new FieldPair(Loc.T("StartKey"), start, Wide: true),
                 new FieldPair(Loc.T("PagesKey"), Num(pages), Loc.T("PopupsKey"), Num(popups)),
                 new FieldPair("Offline Page", Loc.T(offline ? "On" : "Off"), Wide: true)]),
-            new(Loc.T("IdsHead"), [new FieldPair("Object", Str(screen.Page["objectId"]) ?? "—", Wide: true)]),
+            new("Ids", [new FieldPair("Object", Str(screen.Page["objectId"]) ?? "—", Wide: true)]),
         ];
     }
 
@@ -225,14 +229,14 @@ public static class Inspector
     {
         var sections = new List<InspectorSection>
         {
-            new(Loc.T("IdsHead"), [new ValueRow("Object ID", Str(screen.Page["objectId"]) ?? "—"), new ValueRow("key", screen.Key)]),
+            new("Ids", [new ValueRow("Object ID", Str(screen.Page["objectId"]) ?? "—"), new ValueRow("key", screen.Key)]),
         };
         var project = new List<object>();
         project.Add(new ValueRow("profile", session.Document.Profile));
         if (session.StartPage is { } start) project.Add(new ValueRow("startPage", start));
-        if (project.Count > 0) sections.Add(new(Loc.T("ProjectHead"), project));
+        if (project.Count > 0) sections.Add(new("Project", project));
         if (Color(screen.Background) is { } background)
-            sections.Add(new(Loc.T("ColorsHead"), [new ValueRow("background", screen.Background!.ToUpperInvariant(), background.Brush)]));
+            sections.Add(new("Colors", [new ValueRow("background", screen.Background!.ToUpperInvariant(), background.Brush)]));
         return sections;
     }
 
@@ -245,15 +249,15 @@ public static class Inspector
         ids.Add(new ValueRow("key", layer.Key));
         var sections = new List<InspectorSection>
         {
-            new(Loc.T("IdsHead"), ids),
-            new(Loc.T("LayoutHead"), [new ValueRow("rect", $"{layer.X}, {layer.Y}, {layer.Width}, {layer.Height}")]),
+            new("Ids", ids),
+            new("Layout", [new ValueRow("rect", $"{layer.X}, {layer.Y}, {layer.Width}, {layer.Height}")]),
         };
         var colors = new List<object>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name, value) in Colors(data))
             if (seen.Add(value) && Color(value) is { } swatch)
                 colors.Add(new ValueRow(name, value.ToUpperInvariant(), swatch.Brush));
-        if (colors.Count > 0) sections.Add(new(Loc.T("ColorsHead"), colors));
+        if (colors.Count > 0) sections.Add(new("Colors", colors));
         return sections;
     }
 

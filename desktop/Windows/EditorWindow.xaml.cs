@@ -154,7 +154,7 @@ public partial class EditorWindow : Window
         {
             committingGeometry = false;
             UpdateGeometryInspector(moved.Key, session.SelectionBounds!.Value);
-            if (session.Selected.Count > 1 && InspectorSections is [_, _, { Rows: [FieldPair gaps] }])
+            if (session.Selected.Count > 1 && PairOf("Spacing") is { } gaps)
                 gaps.UpdateValues(Inspector.GapText(session.SelectionGap(LayerAxis.Horizontal)), Inspector.GapText(session.SelectionGap(LayerAxis.Vertical)));
             if (session.Selected.Count == 1) ShowCode(Inspector.Code(moved), Inspector.Json(moved.Data));
             UpdateStatus();
@@ -170,26 +170,15 @@ public partial class EditorWindow : Window
         DesignMode.IsChecked = session.Mode == EditorMode.Design;
         LogicMode.IsChecked = session.Mode == EditorMode.Logic;
         TryButton.Content = Loc.T(session.Trying ? "Stop" : "Try");
-        ShowLeftBody(!session.Trying);
+        if (sidesTrying != session.Trying) PlaceSides();
 
-        ProjectName.Text = session.Document.Name;
-        AddCount.Text = ControlCatalog.All.Count.ToString(CultureInfo.InvariantCulture);
-        PanelTile.Content = session.Document.Profile switch
-        {
-            "tlp-pro-1025m" => "1025M",
-            "tlp-pro-300m-portrait" => "300M",
-            var other => other ?? ""
-        };
-        PanelTile.ToolTip = Loc.Format("PanelTip", session.Size.Width, session.Size.Height);
-        PanelName.Text = "TLP Pro " + PanelTile.Content;
-        PanelButton.ToolTip = Loc.Format("PanelButtonTip", PanelName.Text, session.Size.Width, session.Size.Height);
+        PanelButton.ToolTip = Loc.Format("PanelButtonTip", PanelModel, session.Size.Width, session.Size.Height);
         ShowRows(ScreenRows, screenList.Rows(), ScreenIcon);
         LayersTitle.Text = layerList.Title;
         ShowRows(LayerRows, layerList.Rows(), KindIcon);
 
         ShowInspector();
-        ScreensTile.IsEnabled = ControlsTile.IsEnabled = NewScreenButton.IsEnabled = session.CanEdit;
-        PanelButton.IsEnabled = PanelTile.IsEnabled = session.CanEdit;
+        NewScreenButton.IsEnabled = PanelButton.IsEnabled = session.CanEdit;
         bool logic = session.Mode == EditorMode.Logic;
         UpdateStatus();
         ShowZoom();
@@ -206,7 +195,7 @@ public partial class EditorWindow : Window
     }
 
     // The right card: InspectorModel says what it holds, here it gets its icons, words and fields. In Try the card is
-    // its head alone, as PopkaStudio's .right.bare. With nothing selected it shows the screen and the project, as
+    // hidden. With nothing selected it shows the screen and the project, as
     // Figma's right panel shows the page (a departure from PopkaStudio, which shows the head alone).
     private void ShowInspector()
     {
@@ -240,18 +229,23 @@ public partial class EditorWindow : Window
                 });
                 PropsTitle.Text = state.Screen.Name;
                 PropsKind.Text = Loc.T("Screen." + state.Screen.Kind) + (state.Start ? " · " + Loc.T("StartPageNote") : "");
-                ShowProperties(Inspector.ScreenDesign(session, state.Screen, PanelName.Text));
+                ShowProperties(Inspector.ScreenDesign(session, state.Screen, PanelModel));
                 ShowCode(Inspector.ScreenCode(session, state.Screen), Inspector.Json(state.Screen.Page));
                 BehaviorTitle.Text = Loc.T("OpenedByHead");
                 break;
         }
-        BehaviorBlock.Visibility = Show(state.HasBehavior);
+        // While the sections are arranged they stand as a list, whatever is selected (EditorWindow.Customize.cs)
+        bool arranging = ArrangingSections;
+        BehaviorBlock.Visibility = Show(state.HasBehavior && !arranging && (!inspector.ShowsProperties || SectionItems.Contains(PanelSections.Behavior)));
         // "Громкость · Press → show Volume" for a link into the screen, "Press → Audio" for the button's own
         BehaviorRows.ItemsSource = state.Behavior.Select(entry => new BehaviorRow(
             (entry.SourceName is { } from ? $"{from} · " : "") + Describe(entry.Step), entry.Source, entry.LinkKey)).ToList();
         BehaviorNote.Text = state.Hint == BehaviorHint.None ? "" : Loc.T(state.Hint.ToString());
         PropsTitle.Tag = state.CanRename ? "name" : null;
-        PropertiesBody.Visibility = Show(inspector.ShowsProperties);
+        PropertiesBody.Visibility = Show(inspector.ShowsProperties && !arranging);
+        SectionsRoom.Visibility = Show(arranging);
+        SectionsMore.Visibility = Show(inspector.ShowsProperties);
+        ShowFilling(sectionFilling);
         CodeBody.Visibility = Show(inspector.ShowsCode);
 
         static Visibility Show(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
@@ -287,8 +281,12 @@ public partial class EditorWindow : Window
         while (slots.Count > sections.Count) slots.RemoveAt(slots.Count - 1);
     }
 
+    private IReadOnlyList<string> SectionItems => PanelSections.Shown(settings.SectionOrder, settings.SectionsHidden);
+    private IReadOnlyList<InspectorSection> Arranged(IReadOnlyList<InspectorSection> sections) => PanelSections.Arrange(sections, SectionItems, section => section.Key);
+
     private void ShowProperties(IReadOnlyList<InspectorSection> sections)
     {
+        sections = Arranged(sections);
         InspectorSections = sections;
         if (inspector.Shown && inspector.ShowsProperties)
             ShowLayout(PropSections, propertyLayouts, sections, "PropertySection");
@@ -347,7 +345,7 @@ public partial class EditorWindow : Window
         if (width <= 0) return;
         foreach (var layer in session.Screen(session.ActiveScreen).Layers.DistinctBy(item => item.Kind))
         {
-            PrepareLayout(PropSections, propertyLayouts, Inspector.Design(layer), "PropertySection", width);
+            PrepareLayout(PropSections, propertyLayouts, Arranged(Inspector.Design(layer)), "PropertySection", width);
             PrepareLayout(CodeSections, codeLayouts, Inspector.Code(layer), "CodeSection", width);
         }
     }
@@ -468,7 +466,7 @@ public partial class EditorWindow : Window
     private Insets Covered() => session.Trying
         ? new Insets(0, 62, 0, 12)
         : canvasOnly ? new Insets(12, 62, 12, 64)
-        : new Insets(Docked(DockSide.Left) + 24 + ArrangeInset, 62, Docked(DockSide.Right) + 24, 64);
+        : new Insets(Docked(DockSide.Left) + ArrangeInset(DockSide.Left) + 24, 62, Docked(DockSide.Right) + ArrangeInset(DockSide.Right) + 24, 64);
 
     private void Fit()
     {
@@ -794,13 +792,13 @@ public partial class EditorWindow : Window
     private void UpdateGeometryInspector(string key, PixelRect rect)
     {
         ShowBarGeometry(rect);
-        if (session.Selection != key || InspectorSections.Count < 2) return;
-        if (InspectorSections[0].Rows[0] is FieldPair position && InspectorSections[1].Rows[0] is FieldPair size)
-        {
-            position.UpdateValues(rect.X.ToString(CultureInfo.InvariantCulture), rect.Y.ToString(CultureInfo.InvariantCulture));
-            size.UpdateValues(rect.Width.ToString(CultureInfo.InvariantCulture), rect.Height.ToString(CultureInfo.InvariantCulture));
-        }
+        if (session.Selection != key) return;
+        PairOf("Position")?.UpdateValues(rect.X.ToString(CultureInfo.InvariantCulture), rect.Y.ToString(CultureInfo.InvariantCulture));
+        PairOf("Layout")?.UpdateValues(rect.Width.ToString(CultureInfo.InvariantCulture), rect.Height.ToString(CultureInfo.InvariantCulture));
     }
+
+    // The two fields a section starts with; null when the user took the section off
+    private FieldPair? PairOf(string section) => InspectorSections.FirstOrDefault(one => one.Key == section)?.Rows[0] as FieldPair;
 
     public void EndDrag() => EndTool(commit: true);
 
@@ -909,8 +907,6 @@ public partial class EditorWindow : Window
 
     // ---------- The left card ----------
 
-    private GridLength[]? bodyRows;
-
     private System.Windows.Media.Geometry ScreenIcon(string kind) => Glyph(kind switch
     {
         "start" => "IconHome",
@@ -924,25 +920,6 @@ public partial class EditorWindow : Window
 
     private System.Windows.Media.Geometry KindIcon(string kind) =>
         Glyph("Icon" + (ControlCatalog.Find(kind)?.Title ?? "Unknown"));
-
-    // Try: the card keeps only its head (studio.css body[data-mode="try"] .card > :not(.card-head)).
-    private void ShowLeftBody(bool show)
-    {
-        var defs = LeftGrid.RowDefinitions;
-        bool shown = Folders.Visibility == Visibility.Visible;
-        if (show == shown) return;
-        // The line stays where it was let go (PopkaStudio initSplit): the heights are kept when Try hides the body
-        if (!show) bodyRows = defs.Skip(1).Select(d => d.Height).ToArray();
-        if (bodyRows is null) return;
-        for (int i = 1; i < defs.Count; i++)
-        {
-            defs[i].Height = show ? bodyRows[i - 1] : new GridLength(0);
-            defs[i].MinHeight = show && i is 2 or 4 ? 80 : 0;
-        }
-        foreach (UIElement part in new UIElement[] { Folders, ScreensPanel, Split, LayersPanel })
-            part.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        PlaceSides();
-    }
 
     private void ScreenRowClick(object sender, RoutedEventArgs e)
     {
@@ -968,8 +945,6 @@ public partial class EditorWindow : Window
     // ---------- Files ----------
 
     // The session's document, not the file: once the editor gets edit commands, their result is what is exported.
-    private void ExportClick(object sender, RoutedEventArgs e) => Export();
-
     private void Export() =>
         new ExportWindow(session.Document, path) { Owner = this, Icon = Icon }.ShowDialog();
 }

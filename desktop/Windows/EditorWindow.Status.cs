@@ -18,10 +18,17 @@ public partial class EditorWindow
     private Point? pointer;  // the mouse over the canvas
     private readonly DispatcherTimer messageTimer = new() { Interval = TimeSpan.FromSeconds(1.6) };
 
+    private string PanelModel => "TLP Pro " + session.Document.Profile switch
+    {
+        "tlp-pro-1025m" => "1025M",
+        "tlp-pro-300m-portrait" => "300M",
+        var other => other
+    };
+
     private void UpdateStatus()
     {
         var state = status.Read();
-        StatusPanel.Text = $"{PanelName.Text} · {session.Size.Width} × {session.Size.Height}";
+        StatusPanel.Text = $"{PanelModel} · {session.Size.Width} × {session.Size.Height}";
 
         ErrorCount.Text = Number(state.Errors);
         WarningCount.Text = Number(state.Warnings);
@@ -47,7 +54,7 @@ public partial class EditorWindow
     private void ShowSaved()
     {
         StatusSave.Content = Loc.T(Modified ? "NotSaved" : copyOnly ? "Example" : "Saved");
-        StatusSave.ToolTip = Loc.Format(copyOnly ? "ExampleTip" : "SavedTip", path);
+        StatusSave.ToolTip = Loc.Format(copyOnly ? "ExampleTip" : "SavedTip", path) + "\n" + Loc.Format("ProjectTip", session.Document.Name);
         StatusSave.Foreground = Modified ? Brushes.WhiteSmoke : (Brush)FindResource("Dim");
     }
 

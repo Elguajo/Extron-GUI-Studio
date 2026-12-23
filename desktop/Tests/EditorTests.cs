@@ -155,16 +155,14 @@ internal static partial class Program
         Check(window.Session.Screens.Count == 1 && window.Session.Mode == EditorMode.Design && Loc.Instance.Language == "en",
             "editor window opens Home in Design, in English");
 
-        var export = (System.Windows.Controls.Button)window.FindName("ExportButton");
-        Check(export.IsEnabled, "Export available");
+        Check(window.CommandOf("ExportCommand").Can, "Export available");
         // 05-001: Export no longer needs ExporterKit; without the kit only the kit's comparison path is refused
         var kitSetting = Environment.GetEnvironmentVariable(ExporterKit.Variable);
         Environment.SetEnvironmentVariable(ExporterKit.Variable, Path.Combine(Path.GetTempPath(), "no-exporter-kit"));
         try
         {
             var bare = new EditorWindow();
-            var bareExport = (System.Windows.Controls.Button)bare.FindName("ExportButton");
-            Check(bareExport.IsEnabled && bareExport.ToolTip?.ToString() == Loc.T("ExportTip"), "Export available without ExporterKit");
+            Check(bare.CommandOf("ExportCommand").Can, "Export available without ExporterKit");
             bare.Close();
             string target = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.exui");
             try { StudioExporter.ExportExui(home, target); throw new Exception("EXUI export ran without the kit"); }

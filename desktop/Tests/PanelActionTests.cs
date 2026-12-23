@@ -75,7 +75,7 @@ internal static partial class Program
         window.Session.SetMode(EditorMode.Logic);
         Check(window.ActiveTool == "Move" && window.ToolKey(Key.L, true) && ((RadioButton)window.FindName("LinkTool")).IsChecked == true, "Logic switches from creation to the Link tool");
         window.Session.SetMode(EditorMode.Design);
-        Check(window.ActiveTool == "Move" && ((Button)window.FindName("ControlsTile")).IsEnabled && ((Button)window.FindName("NewScreenButton")).IsEnabled, "Design activates the left catalog and new-screen command");
+        Check(window.ActiveTool == "Move" && ((Button)window.FindName("NewScreenButton")).IsEnabled, "Design activates the new-screen command");
         window.Session.Select("mute");
         Check(window.InspectorSections.SelectMany(s => s.Rows).OfType<FieldPair>().Any(f => f.LeftProperty == "X" && f.RightProperty == "Y") &&
             window.InspectorSections.SelectMany(s => s.Rows).OfType<ColorRow>().Any(r => r.First.Property == "states.normal.fill"), "inspector supplies editable geometry and state colors");

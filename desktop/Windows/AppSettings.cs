@@ -6,7 +6,7 @@ namespace Extron.Studio.Windows;
 // The application's own settings, not the project's: kept per user in %LOCALAPPDATA%\Extron GUI Studio\settings.json
 // (EXTRON_STUDIO_SETTINGS points elsewhere, for tests). A missing or broken file gives the defaults; a save goes
 // through a temporary file, so a crash never leaves half a file.
-// X null: the panel is at its own edge. Wide: the arrange panel's two columns. Hidden: the arrange panel alone, too.
+// X null: the panel is at its own edge. Wide: the toolbar's two columns. Hidden: the toolbar alone, too.
 public sealed record PanelLayout(bool Folded = false, double? X = null, double? Y = null, bool Wide = false, bool Hidden = false,
     bool Floating = false, Core.DockSide? Side = null);
 
@@ -15,7 +15,10 @@ public sealed class AppSettings
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
     public Dictionary<string, PanelLayout> Panels { get; set; } = [];
-    public List<string> HiddenTools { get; set; } = [];  // groups taken off the arrange panel in its "…" menu
+    public List<string>? Toolbar { get; set; }  // the vertical toolbar's tools, once changed
+    public List<string> HiddenTools { get; set; } = [];  // up to 0.3.4: groups taken off it; read into Toolbar
+    public List<string> SectionOrder { get; set; } = [];  // the properties panel's sections, once moved
+    public List<string> SectionsHidden { get; set; } = [];
     public Dictionary<string, List<string>> ControlBar { get; set; } = [];  // the Control Panel's items by mode, once changed
     public bool ControlBarHidden { get; set; }
     public string Language { get; set; } = "en";
@@ -40,7 +43,10 @@ public sealed class AppSettings
             var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new AppSettings();
             settings.RecentProjects ??= [];
             settings.Panels ??= [];
-            settings.HiddenTools ??= [];
+            if (settings.HiddenTools is { Count: > 0 } hidden) settings.Toolbar ??= [.. Core.Panels.Toolbar.Groups.Except(hidden)];
+            settings.HiddenTools = [];
+            settings.SectionOrder ??= [];
+            settings.SectionsHidden ??= [];
             settings.ControlBar ??= [];
             if (!Loc.Languages.Contains(settings.Language)) settings.Language = "en";
             if (!AppIcons.IsSupported(settings.AppIcon)) settings.AppIcon = AppIcons.Default;

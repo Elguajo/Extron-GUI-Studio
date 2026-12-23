@@ -18,7 +18,7 @@ internal static partial class Program
     {
         var saved = AppSettings.Current;
         saved.Panels.Clear();
-        saved.HiddenTools.Clear();
+        saved.Toolbar = null;
         saved.ControlBar.Clear();
         saved.ControlBarHidden = false;
         saved.DottedGrid = true;
@@ -60,19 +60,21 @@ internal static partial class Program
         Check(items.Count > 60 && bare.Count == 0, "control panel: every item has a picture" + string.Concat(bare.Select(id => " " + id)));
 
         // It follows the selection
-        Check(strip.IsVisible && Math.Abs(strip.ActualHeight - 44) < 0.5 && Who() == "Home | Page" && Shown() == "screen", "control panel: nothing selected, the screen");
+        Check(strip.IsVisible && Math.Abs(strip.ActualHeight - 44) < 0.5 && !Part<StackPanel>("ControlWho").IsVisible && Shown() == "screen" && !Inside<TextBlock>(window.BarContent("screen")).Any() &&
+            Inside<Button>(window.BarContent("screen")).Count() == 1 && Field("screen", "background").IsVisible, "control panel: nothing selected, only the screen's background, no name and no page buttons");
+        Check(Math.Abs(window.BarContent("screen").TranslatePoint(new Point(), strip).X - 11) < 0.5, "control panel: with no name the first section stands at the left edge");
         w.Select("mute");
-        Check(Who() == "Mute | Button" && Shown() == "state text font align geometry id order" && Field("geometry", "X").Text == "112" && Field("id", "controlId").Text == "8101" &&
+        Check(!Part<StackPanel>("ControlWho").IsVisible && Math.Abs(window.BarContent("state").TranslatePoint(new Point(), strip).X - 11) < 0.5 && Shown() == "state text font align geometry id order" && Field("geometry", "X").Text == "112" && Field("id", "controlId").Text == "8101" &&
             Field("state", "states.normal.fill").Text == "284266" && Field("text", "states.normal.text").Text == "Mute", "control panel: a button, its state, text, place and ID");
         w.Select("volume");
-        Check(Who() == "Volume | Slider" && Field("fill", "native.trackColor").Text == "455872" && Field("range", "max").Text == "100" && Shown() == "fill radius range align geometry id order", "control panel: a slider's colours and range");
+        Check(Field("fill", "native.trackColor").Text == "455872" && Field("range", "max").Text == "100" && Shown() == "fill radius range align geometry id order", "control panel: a slider's colours and range");
         w.Select("card");
         Check(Field("fill", "fillColor").Text == "1D2D45" && string.Join(" ", Inside<TextBox>(window.BarContent("fill")).Where(box => box.IsVisible).Select(box => box.Tag)) ==
             "fillColor native.strokeColor native.thickness", "control panel: a shape after a slider shows only its own colours, the stroke with its width");
         Type(Field("fill", "native.thickness"), "3");
         Check(w.Layer("card")!.Data["native"]!["thickness"]!.GetValue<int>() == 3 && w.Undo() && !w.CanUndo, "control panel: a stroke gets its width");
         w.SelectMany(["mute", "volume"]);
-        Check(Who() == "2 layers selected | different types" && Field("geometry", "X").Text == "—" && Shown() == "align gap same geometry order", "control panel: several layers of different types");
+        Check(Field("geometry", "X").Text == "—" && Shown() == "align gap same geometry order", "control panel: several layers of different types");
 
         // It edits as the right card does
         w.Select("mute");
@@ -154,7 +156,7 @@ internal static partial class Program
         window.TakeOffBar("order");
         window.PlaceOnBar("command:Undo", 1);
         window.PlaceOnBar("command:ExportCommand", 2);
-        string Chips() => string.Join(" ", chips.Children.OfType<Button>().Select(chip => (string)chip.Tag));
+        string Chips() => string.Join(" ", chips.Children.OfType<Button>().Select(chip => (string)chip.DataContext));
         Check(Chips() == "geometry command:Undo command:ExportCommand screen state fill text font radius range align gap same id" &&
             AppSettings.Load(AppSettings.DefaultPath).ControlBar["Design"].SequenceEqual(Chips().Split(' ')), "customize: placed, taken off, a command added, saved at once");
         var search = Part<TextBox>("CustomizeSearch");
@@ -216,14 +218,14 @@ internal static partial class Program
         window.EditKey(Key.OemPipe, ModifierKeys.Control);
         window.CommandOf("TryCommand").Run();
         Settle();
-        Check(strip.IsVisible && Shown() == "" && Who() == "Home | Page" && !Part<Button>("CustomizeButton").IsVisible && !window.CommandOf("CustomizeBar").Can, "control panel: in Try only the screen's name");
+        Check(strip.IsVisible && Shown() == "" && Part<StackPanel>("ControlWho").IsVisible && Who() == "Home | Page" && !Part<Button>("CustomizeButton").IsVisible && !window.CommandOf("CustomizeBar").Can, "control panel: in Try only the screen's name");
         window.CommandOf("TryCommand").Run();
 
         // The words
         Loc.Instance.Language = "ru";
         w.Select("mute");
         Settle();
-        Check(Who() == "Mute | Кнопка" && Named("state", "Состояние кнопки").IsVisible && ControlBar.Sections(EditorMode.Design).Concat(ControlBar.Sections(EditorMode.Logic)).All(id => Loc.Complete("Bar." + id)), "control panel: in Russian");
+        Check(Who() == "Home | Страница" && Named("state", "Состояние кнопки").IsVisible && ControlBar.Sections(EditorMode.Design).Concat(ControlBar.Sections(EditorMode.Logic)).All(id => Loc.Complete("Bar." + id)), "control panel: in Russian");
         Loc.Instance.Language = "en";
         window.Customize(true);
         Click(Part<Button>("CustomizeReset"));

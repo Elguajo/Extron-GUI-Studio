@@ -71,7 +71,7 @@ internal static partial class Program
 
         var window = new EditorWindow();
         var layers = (ItemsControl)window.FindName("LayerRows");
-        Check(((TextBlock)window.FindName("AddCount")).Text == ControlCatalog.All.Count.ToString(), "the window offers as many controls as the catalog has");
+        Check(ControlCatalog.All.All(kind => window.FindName(kind.Title + "Tool") is RadioButton { IsEnabled: true } && window.CommandOf("Add" + kind.Title).Can), "the bottom bar and the menu offer every control the catalog has");
         foreach (var (kind, name, key, icon) in new[]
         {
             ("button", "ButtonTool", Key.B, "IconButton"), ("label", "LabelTool", Key.T, "IconLabel"),

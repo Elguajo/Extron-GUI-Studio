@@ -29,7 +29,7 @@ Run one command at a time. Expect exit code 0 after each test run and publish. T
 1. Choose **Home** under **Examples**. If a previous project reopened, use Ctrl+O and open `build/Studio/Samples/Home.json`.
 2. Select **Mute** and switch to **Logic**. Find Control ID **8101** in the inspector.
 3. Start **Try** and press Esc. Check that Logic returns with Mute selected.
-4. Open **Export**. With the unmodified Home sample, native GDL export should be available. The comparison section explains a missing kit. Close the dialog.
+4. Click the Studio icon and choose **Export GDL…**, or press Ctrl+Alt+E. With the unmodified Home sample, native GDL export should be available. The comparison section explains a missing kit. Close the dialog.
 5. Use Ctrl+O to open [Audio](../../desktop/Samples/Audio.studio.json). Check that you can see Home, Audio and the Volume popup in Logic.
 
 Reply to [#3](https://github.com/Elguajo/Extron-GUI-Studio/issues/3) with what you tried. Say whether this was a first build or a machine with an existing SDK cache.

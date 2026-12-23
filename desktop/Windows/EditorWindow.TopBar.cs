@@ -122,7 +122,7 @@ public partial class EditorWindow
             Header = command.Text, InputGestureText = command.Keys, IsEnabled = command.Can, Style = (Style)FindResource("MenuEntry"),
             IsCheckable = command.On is not null, IsChecked = command.On?.Invoke() == true
         };
-        if (command.Id == "FindCommand") item.Icon = new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = Glyph("IconFind"), Stroke = (Brush)FindResource("Dim") };
+        if (command.Id is "FindCommand" or "ExportCommand") item.Icon = new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = Glyph(command.Id == "FindCommand" ? "IconFind" : "IconExport"), Stroke = (Brush)FindResource("Dim") };
         AutomationProperties.SetAutomationId(item, command.Id);
         item.Click += (_, _) => RunFromMenu(command);
         return item;

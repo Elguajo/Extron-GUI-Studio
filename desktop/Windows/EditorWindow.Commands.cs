@@ -15,7 +15,7 @@ public partial class EditorWindow
 {
     private CommandMenu mainMenu = null!;
     private Dictionary<string, Command> commands = [];
-    private bool canvasOnly;  // Ctrl+\: the side and arrange panels are away for this run
+    private bool canvasOnly;  // Ctrl+\: the side panels and the toolbar are away for this run
 
     private const string Site = "https://elguajo.github.io/Extron-GUI-Studio/";
     private const string Problem = "https://github.com/Elguajo/Extron-GUI-Studio/issues/new/choose";
@@ -37,6 +37,9 @@ public partial class EditorWindow
         mainMenu = new("MainMenu",
             new Command("FindCommand", () => ShowPalette(true), Always, new Shortcut(Key.K, ctrl)) { WhileTyping = true },
             null,
+            // What the work is for: seen as soon as the menu opens, not inside File (05-045)
+            new Command("ExportCommand", Export, Open, new Shortcut(Key.E, ctrl | alt)),
+            null,
             new CommandMenu("FileMenu",
                 new Command("NewCommand", ShowWelcome, Open, new Shortcut(Key.N, ctrl)) { WhileTyping = true },
                 new Command("Open", OpenProject, Always, new Shortcut(Key.O, ctrl)) { WhileTyping = true },
@@ -47,8 +50,6 @@ public partial class EditorWindow
                 null,
                 new Command("SaveProject", () => SaveInteractive(), Open, new Shortcut(Key.S, ctrl)) { WhileTyping = true },
                 new Command("SaveAs", () => SaveInteractive(true), Open, new Shortcut(Key.S, ctrl | shift)) { WhileTyping = true },
-                null,
-                new Command("ExportCommand", Export, Open, new Shortcut(Key.E, ctrl | alt)),
                 null,
                 new Command("ExitCommand", Close, Always) { OtherKey = "Alt+F4" }),
             new CommandMenu("EditMenu",
@@ -101,10 +102,13 @@ public partial class EditorWindow
                 Panel("InspectorBar", () => !Folded(RightPanel), show => Fold(RightPanel, !show)),
                 null,
                 new Command("DetachLayers", () => ToggleSide(LeftPanel), Live) { On = () => Floating(LeftPanel) },
+                new Command("DetachArrange", () => DetachArrange(!ArrangeFree), Edit) { On = () => ArrangeFree },
                 new Command("DetachInspector", () => ToggleSide(RightPanel), Live) { On = () => Floating(RightPanel) },
                 null,
                 new Command("CanvasOnly", () => ShowCanvasOnly(!canvasOnly), Live, new Shortcut(Key.OemPipe, ctrl)) { WhileTyping = true, On = () => canvasOnly },
-                new Command("CustomizeBar", () => Customize(!Customizing), Live) { On = () => Customizing },
+                new Command("CustomizeBar", () => Customize(!ArrangingBar), Live) { On = () => ArrangingBar },
+                new Command("CustomizeTools", () => CustomizeTools(!ArrangingTools), Edit) { On = () => ArrangingTools },
+                new Command("CustomizeSections", () => CustomizeSections(!ArrangingSections), Edit) { On = () => ArrangingSections },
                 new Command("ResetBars", ResetBars, Open, new Shortcut(Key.D0, ctrl | alt)) { WhileTyping = true }),
             null,
             new Command("SettingsCommand", OpenSettings, Always, new Shortcut(Key.OemComma, ctrl)) { WhileTyping = true },
@@ -147,6 +151,7 @@ public partial class EditorWindow
         Surface.Focus();
         command.Run();
         UpdateControlBar();  // a switch there may show what was just turned
+        ShowArrange();
     }
 
     private Point Middle => new(Surface.ActualWidth / 2, Surface.ActualHeight / 2);
@@ -161,7 +166,11 @@ public partial class EditorWindow
         PropsTitle.SelectAll();
     }
 
-    private void Fold(Card card, bool folded) => SetBar(bars.First(bar => bar.Card == card), LayoutOf(card) with { Folded = folded });
+    private void Fold(Card card, bool folded)
+    {
+        if (folded && card == RightPanel && ArrangingSections) Customize(false);
+        SetBar(bars.First(bar => bar.Card == card), LayoutOf(card) with { Folded = folded });
+    }
 
     // With the canvas alone the command brings its panel back, folded away before or not
     private void ShowPanel(Func<bool> shown, Action<bool> show)
@@ -192,6 +201,7 @@ public partial class EditorWindow
     {
         settings.DottedGrid = shown;
         settings.Save();
+        ShowArrange();  // its switch may stand on the toolbar
         UpdateStatus();
         Surface.Invalidate();
     }

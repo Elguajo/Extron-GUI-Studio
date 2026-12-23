@@ -42,7 +42,8 @@ public static class ControlBar
     public static IReadOnlyList<string> Without(IReadOnlyList<string> items, string item) => [.. items.Where(other => other != item)];
 
     // Which items stay when the window is too narrow for all: the least needed leave first, of equal ones the last. more is
-    // the width of the button that opens the rest; it takes room only when something is behind it.
+    // the width of the button that opens the rest; it takes room only when something is behind it. A wide one gone may leave room for
+    // smaller ones: they come back, the most needed first (05-042).
     public static IReadOnlyList<bool> Fit(IReadOnlyList<double> widths, IReadOnlyList<int> needs, double room, double more)
     {
         var stays = Enumerable.Repeat(true, widths.Count).ToArray();
@@ -53,6 +54,12 @@ public static class ControlBar
             if (taken <= room - more) break;
             stays[i] = false;
             taken -= widths[i];
+        }
+        foreach (int i in Enumerable.Range(0, widths.Count).Where(i => !stays[i]).OrderByDescending(i => needs[i]).ThenBy(i => i))
+        {
+            if (taken + widths[i] > room - more) continue;
+            stays[i] = true;
+            taken += widths[i];
         }
         return stays;
     }

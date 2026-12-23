@@ -227,35 +227,6 @@
     </Setter.Value>
    </Setter>
   </Style>
-  <!-- A folder tile (studio.css .folder): 44 px, radius 9, panel 2, an icon over the name 10.5 px -->
-  <Style x:Key="Folder" TargetType="Button">
-   <Setter Property="Foreground" Value="{StaticResource Dim}"/>
-   <Setter Property="Focusable" Value="False"/>
-   <Setter Property="FontSize" Value="10.5"/>
-   <Setter Property="FontWeight" Value="SemiBold"/>
-   <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="Button">
-      <Border x:Name="B" Height="44" Background="{StaticResource Panel2}" CornerRadius="9">
-       <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-        <Path Style="{StaticResource Icon}" Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5" Width="17" Height="17" Stretch="Uniform" Margin="0,0,0,4"/>
-        <ContentPresenter HorizontalAlignment="Center"/>
-       </StackPanel>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True">
-        <Setter TargetName="B" Property="Background" Value="{StaticResource Panel3}"/>
-        <Setter Property="Foreground" Value="#ECECEE"/>
-       </Trigger>
-       <Trigger Property="IsEnabled" Value="False">
-        <Setter TargetName="B" Property="Opacity" Value="0.7"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
   <!-- h2 of the left card (studio.css h2): 11 px, 600, capitals, dim -->
   <Style x:Key="H2" TargetType="TextBlock">
    <Setter Property="FontSize" Value="11"/>
@@ -567,7 +538,9 @@
   <Style x:Key="ArrangeTool" TargetType="Button">
    <Setter Property="Foreground" Value="#C9CAD0"/>
    <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Background" Value="Transparent"/>
    <Setter Property="Focusable" Value="False"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
    <Setter Property="Width" Value="32"/>
    <Setter Property="Height" Value="32"/>
    <Setter Property="Margin" Value="1"/>
@@ -576,13 +549,16 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="Button">
-      <Border x:Name="B" Background="Transparent" CornerRadius="6">
+      <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6">
        <Grid>
         <Path Style="{StaticResource Icon}" Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-        <Path Data="M4,0 V4 H0 Z" Fill="{TemplateBinding Foreground}" Opacity="0.65" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3,3"/>
+        <Path x:Name="Corner" Data="M4,0 V4 H0 Z" Fill="{TemplateBinding Foreground}" Opacity="0.65" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,2,2"/>
        </Grid>
       </Border>
       <ControlTemplate.Triggers>
+       <!-- One command, nothing under it -->
+       <Trigger Property="ContextMenu" Value="{x:Null}"><Setter TargetName="Corner" Property="Visibility" Value="Collapsed"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
        <Trigger Property="IsMouseOver" Value="True">
         <Setter TargetName="B" Property="Background" Value="{StaticResource Panel3}"/>
         <Setter Property="Foreground" Value="#ECECEE"/>
@@ -599,11 +575,40 @@
     </Setter.Value>
    </Setter>
   </Style>
+
+  <!-- The three dots under the toolbar's tools and the inspector's sections: they open the list that fills them -->
+  <Style x:Key="MoreDots" TargetType="Button" BasedOn="{StaticResource Flat}">
+   <Setter Property="Height" Value="24"/>
+   <Setter Property="Padding" Value="0"/>
+   <Setter Property="Margin" Value="1,0"/>
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="Content" Value="…"/>
+   <Setter Property="ContentTemplate">
+    <Setter.Value>
+     <DataTemplate>
+      <Path Data="M0,0 h0.01 M5,0 h0.01 M10,0 h0.01" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+     </DataTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <!-- Where a dragged item will stand -->
+  <Style x:Key="DropMark" TargetType="Border">
+   <Setter Property="Width" Value="2"/>
+   <Setter Property="CornerRadius" Value="1"/>
+   <Setter Property="Background" Value="{StaticResource Accent}"/>
+   <Setter Property="HorizontalAlignment" Value="Left"/>
+   <Setter Property="VerticalAlignment" Value="Top"/>
+   <Setter Property="IsHitTestVisible" Value="False"/>
+   <Setter Property="Visibility" Value="Collapsed"/>
+  </Style>
   <!-- The panel's title strip: a short line, under the mouse Illustrator's double arrow (one or two columns) -->
   <ControlTemplate x:Key="ArrangeGrip" TargetType="Thumb">
    <Border Background="Transparent">
     <Grid>
-     <Border x:Name="Rest" Width="14" Height="2" CornerRadius="1" Background="{StaticResource Faint}"/>
+     <!-- The side panels' dots: the same head, the same drag -->
+     <Path x:Name="Rest" Fill="{StaticResource Faint}" HorizontalAlignment="Center" VerticalAlignment="Center"
+           Data="M0,0h2v2h-2Z M4,0h2v2h-2Z M8,0h2v2h-2Z M12,0h2v2h-2Z M0,4h2v2h-2Z M4,4h2v2h-2Z M8,4h2v2h-2Z M12,4h2v2h-2Z"/>
      <Path x:Name="Arrow" Visibility="Hidden" Data="M0,0 L3.5,3.5 L0,7 M4.5,0 L8,3.5 L4.5,7" Stroke="#C9CAD0" StrokeThickness="1.4"
            StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"
            RenderTransformOrigin="0.5,0.5"/>
@@ -656,6 +661,15 @@
   <GeometryGroup x:Key="IconError"><EllipseGeometry Center="8,8" RadiusX="5.8" RadiusY="5.8"/><PathGeometry Figures="M6,6 L10,10 M10,6 L6,10"/></GeometryGroup>
   <GeometryGroup x:Key="IconWarning"><PathGeometry Figures="M8,2.5 L14,13 H2 Z M8,6.5 V9 M8,11 V11.01"/></GeometryGroup>
   <GeometryGroup x:Key="IconDots"><PathGeometry Figures="M3,3 V3.01 M8,3 V3.01 M13,3 V3.01 M3,8 V8.01 M8,8 V8.01 M13,8 V8.01 M3,13 V13.01 M8,13 V13.01 M13,13 V13.01"/></GeometryGroup>
+  <!-- The canvas lies under the docked panels: its focus line goes around what is seen of it (05-044) -->
+  <Thickness x:Key="FieldMargin">1</Thickness>
+  <Style x:Key="FieldFocus">
+   <Setter Property="Control.Template">
+    <Setter.Value>
+     <ControlTemplate><Rectangle Margin="{DynamicResource FieldMargin}" Stroke="{StaticResource Dim}" StrokeThickness="1" StrokeDashArray="1 2" SnapsToDevicePixels="True"/></ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <Style x:Key="StatusText" TargetType="TextBlock">
    <Setter Property="FontSize" Value="12"/>
    <Setter Property="Foreground" Value="{StaticResource Dim}"/>
@@ -719,6 +733,7 @@
   <GeometryGroup x:Key="IconLayersBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M6,3 V13"/></GeometryGroup>
   <GeometryGroup x:Key="IconInspectorBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M10,3 V13"/></GeometryGroup>
   <GeometryGroup x:Key="IconDetachLayers"><PathGeometry Figures="M7,3 H14 V13 H7 M2,5 H6 V11 H2 Z"/></GeometryGroup>
+  <GeometryGroup x:Key="IconDetachArrange"><PathGeometry Figures="M8,3 H14 V13 H8 M3,2 H5.5 V14 H3 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconDetachInspector"><PathGeometry Figures="M9,3 H2 V13 H9 M10,5 H14 V11 H10 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconControlBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M2,6.5 H14"/></GeometryGroup>
   <GeometryGroup x:Key="IconArrangeBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M5,5.5 V10.5 H7.5 V5.5 Z"/></GeometryGroup>
@@ -1008,7 +1023,7 @@
   <Grid Grid.Row="1">
   <Grid x:Name="EditorArea">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <!-- Under the top bar (05-037): what is asked for most often of the selection, as Illustrator's Control panel. The user
+  <!-- Under the top bar, between the docked side panels (05-037, 05-042): what is asked for most often of the selection, as Illustrator's Control panel. The user
        chooses what stands here and in what order (EditorWindow.ControlBar.cs). -->
   <Border x:Name="ControlStrip" WindowChrome.IsHitTestVisibleInChrome="True" MinHeight="44" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="11,0,8,0"
           Visibility="Collapsed" AutomationProperties.Name="{local:T ControlBar}">
@@ -1019,7 +1034,7 @@
     <Button x:Name="ControlMore" DockPanel.Dock="Right" Style="{StaticResource BarButton}" ToolTip="{local:T BarMore}" AutomationProperties.Name="{local:T BarMore}" Visibility="Collapsed">
      <Path Style="{StaticResource Icon}" Data="{StaticResource IconMore}" StrokeThickness="2" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
     </Button>
-    <StackPanel x:Name="ControlWho" DockPanel.Dock="Left" Orientation="Horizontal" MinWidth="136" Margin="0,0,4,0">
+    <StackPanel x:Name="ControlWho" DockPanel.Dock="Left" Orientation="Horizontal">
      <TextBlock x:Name="ControlName" FontWeight="SemiBold" MaxWidth="150" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
      <TextBlock x:Name="ControlKindText" Foreground="{StaticResource Dim}" FontSize="12" Margin="6,1,0,0" VerticalAlignment="Center"/>
     </StackPanel>
@@ -1027,7 +1042,7 @@
      <StackPanel x:Name="ControlItems" Orientation="Horizontal"/>
      <WrapPanel x:Name="ControlChips" KeyboardNavigation.TabNavigation="Once" Margin="0,8,0,4" Visibility="Collapsed" Background="Transparent"/>
      <TextBlock x:Name="ControlEmpty" Text="{local:T BarEmpty}" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
-     <Border x:Name="ControlMark" Width="2" Height="28" CornerRadius="1" Background="{StaticResource Accent}" HorizontalAlignment="Left" VerticalAlignment="Top" Visibility="Collapsed" IsHitTestVisible="False"/>
+     <Border x:Name="ControlMark" Style="{StaticResource DropMark}"/>
     </Grid>
    </DockPanel>
   </Border>
@@ -1042,19 +1057,19 @@
      <Button x:Name="CustomizeDone" TabIndex="4" DockPanel.Dock="Right" Style="{StaticResource Primary}" Height="26" Content="{local:T BarDone}"/>
      <TextBlock x:Name="CustomizeTitle" FontWeight="SemiBold" VerticalAlignment="Center"/>
     </DockPanel>
-    <TextBlock DockPanel.Dock="Top" Text="{local:T BarHint}" Foreground="{StaticResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
+    <TextBlock x:Name="CustomizeText" DockPanel.Dock="Top" Foreground="{StaticResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
     <Border DockPanel.Dock="Top" Style="{StaticResource Field}" Margin="0,0,0,8">
      <Grid>
-      <TextBlock x:Name="CustomizeHint" Text="{local:T BarSearch}" Foreground="{StaticResource Dim}" VerticalAlignment="Center" IsHitTestVisible="False"/>
-      <TextBox x:Name="CustomizeSearch" TabIndex="1" Background="Transparent" BorderThickness="0" Foreground="#ECECEE" CaretBrush="#ECECEE" Padding="0" Margin="-2,0,0,0" VerticalContentAlignment="Center" AutomationProperties.Name="{local:T BarSearch}"/>
+      <TextBlock x:Name="CustomizeHint" Foreground="{StaticResource Dim}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+      <TextBox x:Name="CustomizeSearch" TabIndex="1" Background="Transparent" BorderThickness="0" Foreground="#ECECEE" CaretBrush="#ECECEE" Padding="0" Margin="-2,0,0,0" VerticalContentAlignment="Center"/>
      </Grid>
     </Border>
-    <Button x:Name="CustomizeReset" TabIndex="3" DockPanel.Dock="Bottom" Style="{StaticResource Flat}" Height="28" Margin="0,8,0,0" HorizontalAlignment="Left" Content="{local:T BarReset}" ToolTip="{local:T BarResetTip}"/>
+    <Button x:Name="CustomizeReset" TabIndex="3" DockPanel.Dock="Bottom" Style="{StaticResource Flat}" Height="28" Margin="0,8,0,0" HorizontalAlignment="Left" Content="{local:T BarReset}"/>
     <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="CustomizeList" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.TabIndex="2"/></ScrollViewer>
    </DockPanel>
   </local:Card>
   <Grid x:Name="Workspace" Grid.Row="1">
-  <local:SkiaSurface x:Name="Surface"
+  <local:SkiaSurface x:Name="Surface" FocusVisualStyle="{StaticResource FieldFocus}"
                   MouseDown="SurfaceDown" MouseMove="SurfaceMove" MouseUp="SurfaceUp" MouseWheel="SurfaceWheel"
                   MouseLeave="SurfaceLeave" AllowDrop="True" DragOver="ControlDragOver" Drop="ControlDrop"/>
 
@@ -1071,54 +1086,17 @@
    </StackPanel>
   </local:Card>
 
-  <!-- Left (index.html aside.left): head with the project, ADD and the panel's tiles, Screens, the line, Layers -->
+  <!-- Left (index.html aside.left): Screens, the line, Layers. The project's name is in the tip of Saved (05-043) -->
   <local:Card x:Name="LeftPanel" Style="{StaticResource Card}" HorizontalAlignment="Left" Width="256" Margin="12,12,0,12">
    <Grid x:Name="LeftGrid">
     <Grid.RowDefinitions>
-     <RowDefinition Height="33"/>
-     <RowDefinition Height="Auto"/>
      <RowDefinition x:Name="ScreensRow" Height="2*" MinHeight="80"/>
      <RowDefinition Height="9"/>
      <RowDefinition Height="3*" MinHeight="80"/>
     </Grid.RowDefinitions>
 
-    <!-- card-head: the app / the project -->
-    <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="2,0">
-     <DockPanel VerticalAlignment="Center" LastChildFill="True">
-      <TextBlock DockPanel.Dock="Left" Text="Extron GUI Studio" FontWeight="SemiBold" Margin="9,0,0,0" VerticalAlignment="Center"/>
-      <TextBlock DockPanel.Dock="Left" Text="/" Foreground="{StaticResource Faint}" Margin="8,0" VerticalAlignment="Center"/>
-      <TextBlock x:Name="ProjectName" Foreground="{StaticResource Dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,9,0"/>
-     </DockPanel>
-    </Border>
-
-    <!-- .folders: what can be added and, past a line, the panel -->
-    <Border x:Name="Folders" Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,10,8,8">
-     <Grid>
-      <Grid.ColumnDefinitions>
-       <ColumnDefinition Width="*"/><ColumnDefinition Width="6"/>
-       <ColumnDefinition Width="*"/><ColumnDefinition Width="6"/>
-       <ColumnDefinition Width="*"/><ColumnDefinition Width="6"/>
-       <ColumnDefinition Width="1"/><ColumnDefinition Width="6"/>
-       <ColumnDefinition Width="*"/>
-      </Grid.ColumnDefinitions>
-      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
-      <StackPanel Grid.ColumnSpan="5" Orientation="Horizontal" Margin="2,0,0,8">
-       <TextBlock Style="{StaticResource H2}" Text="{local:T Add}"/>
-       <TextBlock x:Name="AddCount" Style="{StaticResource H2}" Foreground="{StaticResource Faint}" Margin="6,0,0,0"/>
-      </StackPanel>
-      <StackPanel Grid.Column="8" Orientation="Horizontal" Margin="0,0,0,8" HorizontalAlignment="Right">
-       <TextBlock Style="{StaticResource H2}" Text="{local:T Panel}"/>
-      </StackPanel>
-      <Button x:Name="ScreensTile" Grid.Row="1" Grid.Column="0" Style="{StaticResource Folder}" Tag="{StaticResource IconPage}" Click="ScreensMenuClick" ToolTip="{local:T ScreensTip}" Content="{local:T Screens}"/>
-      <Button x:Name="ControlsTile" Grid.Row="1" Grid.Column="2" Style="{StaticResource Folder}" Tag="{StaticResource IconLayers}" Click="ControlsMenuClick" ToolTip="{local:T ControlsTip}" Content="{local:T Controls}"/>
-      <Button Grid.Row="1" Grid.Column="4" Style="{StaticResource Folder}" Tag="{StaticResource IconImage}" IsEnabled="False" ToolTip="{local:T ResourcesTip}" Content="{local:T Resources}"/>
-      <Border Grid.Row="1" Grid.Column="6" Background="{StaticResource Line2}" Margin="0,8"/>
-      <Button x:Name="PanelTile" Grid.Row="1" Grid.Column="8" Style="{StaticResource Folder}" Tag="{StaticResource IconSystem}" Click="PanelMenuClick">1025M</Button>
-     </Grid>
-    </Border>
-
     <!-- Screens -->
-    <DockPanel x:Name="ScreensPanel" Grid.Row="2" Margin="10,12,10,0">
+    <DockPanel x:Name="ScreensPanel" Margin="10,8,10,0">
      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
       <Button x:Name="NewScreenButton" DockPanel.Dock="Right" Style="{StaticResource Ghost}" Click="ScreensMenuClick" ToolTip="{local:T NewTip}" Margin="0,-4,-4,-4" Content="{local:T New}"/>
       <TextBlock Style="{StaticResource H2}" Text="{local:T ScreensHead}"/>
@@ -1133,7 +1111,7 @@
     </DockPanel>
 
     <!-- .split: the line between Screens and Layers, a grip in its middle; dragged — it stays -->
-    <GridSplitter x:Name="Split" Grid.Row="3" HorizontalAlignment="Stretch" Height="9" Background="Transparent" Focusable="True"
+    <GridSplitter x:Name="Split" Grid.Row="1" HorizontalAlignment="Stretch" Height="9" Background="Transparent" Focusable="True"
                   ResizeBehavior="PreviousAndNext" Cursor="SizeNS" AutomationProperties.Name="{local:T Split}">
      <GridSplitter.Template>
       <ControlTemplate TargetType="GridSplitter">
@@ -1160,7 +1138,7 @@
     </GridSplitter>
 
     <!-- Layers · the screen shown -->
-    <DockPanel x:Name="LayersPanel" Grid.Row="4" Margin="10,12,10,10">
+    <DockPanel x:Name="LayersPanel" Grid.Row="2" Margin="10,12,10,10">
      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
       <TextBlock Style="{StaticResource H2}" Text="{local:T LayersHead}"/>
       <TextBlock x:Name="LayersTitle" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -1176,40 +1154,18 @@
    </Grid>
   </local:Card>
 
-  <!-- Right: PopkaStudio's right card (index.html aside.right, studio.css .right, panels.js renderProps). Its head is
-       the target and the way out: the panel (PopkaStudio: the board) and Export (there: Load).
-       Under it the selection's properties; with nothing selected the card is its head alone (.right.bare). -->
+  <!-- Right: PopkaStudio's right card (index.html aside.right, studio.css .right, panels.js renderProps):
+       the selection's properties, with nothing selected the screen's. The panel's model is in the status bar, Export in
+       the File menu (05-044). -->
   <local:Card x:Name="RightPanel" Style="{StaticResource Card}" HorizontalAlignment="Right" VerticalAlignment="Top" Width="276" Margin="0,12,12,12">
    <DockPanel>
-    <Grid x:Name="RightHead" DockPanel.Dock="Top" Height="33" Margin="2,0">
-     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
-     </Grid.ColumnDefinitions>
-     <Button x:Name="PanelButton" Style="{StaticResource Flat}" HorizontalAlignment="Left" Padding="8,0" Height="28" Click="PanelMenuClick"
-             ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{local:T PanelHead}">
-      <StackPanel Orientation="Horizontal">
-       <Path Style="{StaticResource Icon}" Data="{StaticResource IconSystem}" Stroke="{StaticResource Dim}" Margin="0,0,6,0"/>
-       <TextBlock x:Name="PanelName" Foreground="#ECECEE" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-      </StackPanel>
-     </Button>
-     <!-- studio.css .grp #flash: accent-soft, #8FB6FF, 600 -->
-     <Button x:Name="ExportButton" Grid.Column="1" Style="{StaticResource Primary}" Click="ExportClick" Height="28"
-             ToolTip="{local:T ExportTip}" AutomationProperties.Name="{local:T ExportName}">
-      <StackPanel Orientation="Horizontal">
-       <Path Style="{StaticResource Icon}" Data="{StaticResource IconExport}" Width="14" Height="14" Margin="0,0,6,0"
-             Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-       <TextBlock Text="{local:T ExportName}" VerticalAlignment="Center"/>
-      </StackPanel>
-     </Button>
-    </Grid>
-
-    <!-- .props: a line on top. What it shows follows the mode, as Figma's Design panel and Dev Mode are two modes:
+    <!-- .props. What it shows follows the mode, as Figma's Design panel and Dev Mode are two modes:
          Design — the properties (Figma's Design panel), then the behaviour line;
          Logic — the behaviour first, then what a program needs (Dev Mode): IDs, rect, colours, the record -->
-    <Border x:Name="Props" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Visibility="Collapsed">
+    <Border x:Name="Props" Visibility="Collapsed">
      <DockPanel>
       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-       <StackPanel Margin="14,14,14,4">
+       <StackPanel Margin="14,8,14,4">
         <!-- .props-head: a 30 px icon, the name 15/600 and what it is -->
         <DockPanel Margin="0,0,0,12">
          <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="8" Background="{StaticResource Panel2}" Margin="0,0,10,0">
@@ -1296,6 +1252,15 @@
          </StackPanel>
         </Border>
 
+        <!-- The sections as a list while the user arranges them (05-046), then the way there -->
+        <Grid x:Name="SectionsRoom" Visibility="Collapsed">
+         <StackPanel x:Name="SectionChips" KeyboardNavigation.TabNavigation="Once"/>
+         <Border x:Name="SectionMark" Style="{StaticResource DropMark}"/>
+        </Grid>
+        <Border x:Name="SectionsMore" Style="{StaticResource Group}" Padding="0,8">
+         <Button Style="{StaticResource MoreDots}" Click="SectionsMoreClick" ToolTip="{local:T CustomizeSections}" AutomationProperties.Name="{local:T CustomizeSections}" AutomationProperties.AutomationId="SectionsMoreButton"/>
+        </Border>
+
         <!-- Code: Dev Mode's values a click copies, then the record as the project keeps it -->
         <StackPanel x:Name="CodeBody" Visibility="Collapsed">
          <StackPanel x:Name="CodeSections">
@@ -1347,26 +1312,20 @@
    </DockPanel>
   </local:Card>
 
-  <!-- Beside the left panel (05-014): what arranges the selection, with Illustrator's toolbar groups. Attached to the
-       left panel or free anywhere over the canvas (EditorWindow.Arrange.cs). Only Design has it. -->
+  <!-- The vertical toolbar (05-014, 05-046), as Illustrator's: the user fills it. A column beside the side panels or a card
+       anywhere over the canvas; its tools are made in EditorWindow.Arrange.cs. Only Design has it. -->
   <local:Card x:Name="ArrangeBar" Style="{StaticResource Card}" HorizontalAlignment="Left" VerticalAlignment="Top" Padding="4,0,4,4">
    <StackPanel AutomationProperties.Name="{local:T ArrangeBar}">
-    <Thumb x:Name="ArrangeGripThumb" Template="{StaticResource ArrangeGrip}" Height="18" Cursor="SizeAll" Focusable="False"
+    <Thumb x:Name="ArrangeGripThumb" Template="{StaticResource ArrangeGrip}" Height="24" Cursor="SizeAll" Focusable="False"
            ToolTip="{local:T ArrangeGrip}" AutomationProperties.Name="{local:T ArrangeBar}" AutomationProperties.AutomationId="ArrangeBarGrip"/>
-    <WrapPanel x:Name="ArrangeTools" Width="34">
-     <Button x:Name="AlignXTool" Style="{StaticResource ArrangeTool}"/>
-     <Button x:Name="AlignYTool" Style="{StaticResource ArrangeTool}"/>
-     <Border x:Name="SpaceLine" Width="32" Height="1" Margin="1,7" Background="{StaticResource Line}"/>
-     <Button x:Name="SpaceTool" Style="{StaticResource ArrangeTool}"/>
-     <Border x:Name="OrderLine" Width="32" Height="1" Margin="1,7" Background="{StaticResource Line}"/>
-     <Button x:Name="OrderTool" Style="{StaticResource ArrangeTool}"/>
-    </WrapPanel>
+    <ScrollViewer x:Name="ArrangeRoom" VerticalScrollBarVisibility="Hidden" Focusable="False">
+     <Grid>
+      <WrapPanel x:Name="ArrangeTools" Width="34" KeyboardNavigation.TabNavigation="Once"/>
+      <Border x:Name="ToolMark" Style="{StaticResource DropMark}"/>
+     </Grid>
+    </ScrollViewer>
     <Border x:Name="MoreLine" Height="1" Margin="1,7" Background="{StaticResource Line}"/>
-    <Button x:Name="ArrangeMore" Style="{StaticResource Flat}" Height="24" Padding="0" Margin="1,0" Focusable="False" ToolTipService.Placement="Right"
-            ToolTip="{local:T ArrangeMore}" AutomationProperties.Name="{local:T ArrangeMore}">
-     <Path Data="M0,0 h0.01 M5,0 h0.01 M10,0 h0.01" StrokeThickness="2.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-    </Button>
+    <Button x:Name="ArrangeMore" Style="{StaticResource MoreDots}" ToolTipService.Placement="Right" ToolTip="{local:T CustomizeTools}" AutomationProperties.Name="{local:T CustomizeTools}"/>
    </StackPanel>
   </local:Card>
 
@@ -1392,7 +1351,9 @@
    <Grid Margin="6,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
     <StackPanel Orientation="Horizontal">
-     <TextBlock x:Name="StatusPanel" Style="{StaticResource StatusText}"/>
+     <Button x:Name="PanelButton" Style="{StaticResource StatusButton}" Click="PanelMenuClick" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{local:T PanelHead}">
+      <TextBlock x:Name="StatusPanel" VerticalAlignment="Center"/>
+     </Button>
      <Button x:Name="StatusProblems" Style="{StaticResource StatusButton}" Click="ProblemsClick">
       <StackPanel Orientation="Horizontal">
        <Path x:Name="ErrorIcon" Style="{StaticResource Icon}" Data="{StaticResource IconError}"/>

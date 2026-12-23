@@ -138,21 +138,19 @@ public partial class EditorWindow
         FocusScreen();
     }
 
-    private void ControlsMenuClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement element || !session.CanEdit) return;
-        var menu = Menu(element);
-        foreach (var control in ControlCatalog.All) Item(menu, Loc.T("Kind." + control.Key), () => ChooseTool(control.Key));
-        menu.IsOpen = true;
-    }
-
     private void PanelMenuClick(object sender, RoutedEventArgs e)
     {
-        if (sender is not FrameworkElement element || !session.CanEdit) return;
-        var menu = Menu(element);
+        if (session.CanEdit) PanelMenu().IsOpen = true;
+    }
+
+    // Over the model in the status bar. Public for the tests.
+    public ContextMenu PanelMenu()
+    {
+        var menu = Menu(PanelButton);
+        menu.Placement = PlacementMode.Top;
         Item(menu, "MakeStartPage");
         Item(menu, Loc.T(screenList.OfflineOn ? "DisableOffline" : "EnableOffline"), session.ToggleOfflinePage);
-        menu.IsOpen = true;
+        return menu;
     }
 
     private void ScreenMenu(object sender, MouseButtonEventArgs e)

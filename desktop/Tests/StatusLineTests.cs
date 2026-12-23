@@ -41,6 +41,13 @@ internal static partial class Program
             "status bar: the list of a clean project says so and opens upwards");
 
         // The number follows every kind of edit, the arrow keys too: they refresh only the numbers of the inspector
+        // The model opens what it did at the top of the right panel (05-044)
+        var model = Part<Button>("PanelButton");
+        var models = window.PanelMenu();
+        Check(model.IsEnabled && ((string)model.ToolTip).StartsWith("TLP Pro 1025M", StringComparison.Ordinal) && models.PlacementTarget == model &&
+            models.Items.Cast<MenuItem>().Select(entry => (string)entry.Header).SequenceEqual(["Make start page", "Enable Offline Page"]), "status bar: the model opens the start page and Offline Page");
+        models.Items.Cast<MenuItem>().Last().RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Check((string)window.PanelMenu().Items.Cast<MenuItem>().Last().Header == "Disable Offline Page" && session.Undo(), "status bar: Offline Page is turned on there");
         session.Select("open-audio");
         var rect = session.RectOf("open-audio");
         session.SetRect("open-audio", rect with { X = 0 });

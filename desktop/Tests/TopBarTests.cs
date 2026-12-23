@@ -18,7 +18,7 @@ internal static partial class Program
     {
         var saved = AppSettings.Current;
         saved.Panels.Clear();
-        saved.HiddenTools.Clear();
+        saved.Toolbar = null;
         saved.DottedGrid = true;
         saved.Language = Loc.Instance.Language = "en";
         string file = Path.Combine(dir, "Top.studio.json");
@@ -99,7 +99,8 @@ internal static partial class Program
         // The menu behind the icon
         Entry();
         var top = menu.Items.Cast<object>().Select(item => item is MenuItem entry ? (string)entry.Header : "-");
-        Check(string.Join(" ", top) == "Find a command… - File Edit Screen Layer View Window - Settings… Help", "menu: its order, the search first");
+        Check(string.Join(" ", top) == "Find a command… - Export GDL… - File Edit Screen Layer View Window - Settings… Help", "menu: its order, the search first, then Export");
+        Check(Entry("ExportCommand") is { IsEnabled: true, Icon: not null, InputGestureText: "Ctrl+Alt+E" }, "menu: Export with its picture and key, no menu to open first");
         w.Select(null);
         Check(!Entry("LayerMenu", "AlignMenu").IsEnabled && !Entry("EditMenu", "Undo").IsEnabled && !Entry("EditMenu", "DeleteAction").IsEnabled && Entry("LayerMenu", "AddMenu").IsEnabled,
             "menu: nothing selected, what needs a layer is dimmed");
@@ -117,7 +118,7 @@ internal static partial class Program
 
         window.CommandOf("LogicCommand").Run();
         Check(Entry("ViewMenu", "LogicCommand").IsChecked && !Entry("ViewMenu", "DesignCommand").IsChecked && !Entry("LayerMenu").IsEnabled &&
-            !Entry("ScreenMenu").IsEnabled && Entry("FileMenu", "ExportCommand").IsEnabled, "menu: Logic has the same commands, layout is dimmed");
+            !Entry("ScreenMenu").IsEnabled && Entry("ExportCommand").IsEnabled, "menu: Logic has the same commands, layout is dimmed");
         window.CommandOf("DesignCommand").Run();
         menu.IsSubmenuOpen = false;
 
@@ -145,12 +146,12 @@ internal static partial class Program
         FrameworkElement leftPanel = Part<Card>("LeftPanel"), rightPanel = Part<Card>("RightPanel");
         var list = window.PanelsMenu();
         Check(string.Join(" ", list.Items.Cast<object>().Select(item => item is MenuItem entry ? $"{entry.Header}{(entry.IsChecked ? "+" : "")}" : "-")) ==
-            "Pages and layers+ Control Panel+ Arrange+ Inspector+ - Detach pages and layers Detach inspector - Canvas only Customize Control Panel… Reset panels", "panels: the list says which are shown");
+            "Pages and layers+ Control Panel+ Toolbar+ Inspector+ - Detach pages and layers Detach toolbar Detach inspector - Canvas only Customize Control Panel… Customize toolbar… Customize inspector… Reset panels", "panels: the list says which are shown");
         window.CommandOf("ArrangeBar").Run();
         Check(!arrange.IsVisible && saved.Panels["ArrangeBar"].Hidden && AppSettings.Load(AppSettings.DefaultPath).Panels["ArrangeBar"].Hidden, "panels: the arrange panel is hidden and stays so after a restart");
         window.CommandOf("ArrangeBar").Run();
         window.UpdateLayout();
-        Check(arrange.IsVisible && Math.Abs(arrange.TranslatePoint(new Point(), leftPanel).X - leftPanel.ActualWidth - 8) < 1, "panels: it comes back to its place");
+        Check(arrange.IsVisible && Math.Abs(arrange.TranslatePoint(new Point(), leftPanel).X - leftPanel.ActualWidth) < 1, "panels: it comes back to its place");
         Check(window.EditKey(Key.OemPipe, ctrl) && !leftPanel.IsVisible && !rightPanel.IsVisible && !arrange.IsVisible && Part<Card>("Bar").IsVisible && window.View.Scale > fit, "Ctrl+\\: the canvas alone, the fit takes the room");
         window.CommandOf("InspectorBar").Run();
         window.UpdateLayout();

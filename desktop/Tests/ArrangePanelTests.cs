@@ -1,19 +1,21 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
 using Extron.Studio.Windows;
 
 // 05-014: the arrange panel in a shown window. Its groups run, list and turn over their commands as Illustrator's
-// toolbar groups; the panel attaches to the left panel, comes off it and remembers its place.
+// toolbar groups; the panel docks at either side, comes off and remembers its place (05-041).
 internal static partial class Program
 {
     static void CheckArrangePanel()
     {
         var saved = AppSettings.Current;
         saved.Panels.Clear();
-        saved.HiddenTools.Clear();
+        saved.Toolbar = null;
         saved.Language = "en";
         var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false };
         window.Show();
@@ -24,7 +26,7 @@ internal static partial class Program
         var bar = Part<Card>("ArrangeBar");
         var left = Part<Card>("LeftPanel");
         var space = Part<FrameworkElement>("Workspace");
-        Button alignX = Part<Button>("AlignXTool"), gaps = Part<Button>("SpaceTool"), order = Part<Button>("OrderTool"), more = Part<Button>("ArrangeMore");
+        Button alignX = window.ToolOf("GroupAlignX")!, gaps = window.ToolOf("GroupSpace")!, order = window.ToolOf("GroupOrder")!;
         void Click(ButtonBase button) { button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); window.UpdateLayout(); }
         static MenuItem Item(Button button, string header) => button.ContextMenu.Items.Cast<MenuItem>().First(item => (string)item.Header == header);
         static void Choose(MenuItem item) => item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
@@ -71,54 +73,91 @@ internal static partial class Program
         while (w.Undo()) { }
         Check(w.Document.Serialize() == untouched, "arrange panel: undo returns the document");
 
-        // Attached: beside the left panel, at its top, along with its folding
-        double Beside() => left.TranslatePoint(new Point(left.ActualWidth, 0), space).X + 8;
-        Check(Math.Abs(At().X - Beside()) < 1 && At().Y == 12, "arrange panel: attached to the left panel's edge");
+        // Docked (05-041): a flat column of the window's frame beside the left panel, along with its folding
+        var right = Part<Card>("RightPanel");
+        var zone = ((Grid)space).Children.OfType<Border>().First(part => System.Windows.Automation.AutomationProperties.GetAutomationId(part) == "DockZone");
+        double tallest = space.ActualHeight;
+        double Beside() { window.UpdateLayout(); return left.TranslatePoint(new Point(left.ActualWidth, 0), space).X; }
+        double Inner() { window.UpdateLayout(); return right.TranslatePoint(new Point(), space).X; }
+        bool DockedLeft() => At() == new Point(Beside(), 0) && bar.ActualHeight == tallest && bar.Flat && bar.CornerRadius == default && bar.BorderThickness == new Thickness(0, 0, 1, 0);
+        bool Loose() => !bar.Flat && bar.CornerRadius.TopLeft == 12 && bar.BorderThickness == new Thickness(1) && bar.ActualHeight < 320;
+        Check(DockedLeft() && bar.ActualWidth == 43, "arrange panel: docked it is a flat column beside the left panel, the whole height, no shadow");
         var grip = Part<Thumb>("ArrangeGripThumb");
         var fold = (Button)((DockPanel)((DockPanel)left.Child).Children[0]).Children[0];
         Click(fold);
-        Check(left.ActualWidth < 100 && Math.Abs(At().X - Beside()) < 1, "arrange panel: follows the left panel when it folds");
+        Check(left.ActualWidth < 100 && DockedLeft(), "arrange panel: follows the left panel when it folds");
         Click(fold);
-        Check(left.ActualWidth == 256 && Math.Abs(At().X - Beside()) < 1, "arrange panel: and when it opens");
+        Check(left.ActualWidth == 256 && DockedLeft(), "arrange panel: and when it opens");
+        window.CommandOf("Fit").Run();
+        double fitted = window.View.X, scale = window.View.Scale;
 
-        // Free: where it was let go, within the window, kept between runs
-        window.MoveArrange(600, 300);
+        // Dragged off by the head: a card with a shadow under the mouse, the field takes its room
+        Point Head() => At() + new Vector(20, 12);
+        void Drag(Point to) { window.StartArrange(Head()); window.DragArrange(to); window.UpdateLayout(); }
+        var head = Head();
+        window.StartArrange(head);
+        window.DragArrange(new(head.X + 1, head.Y));
+        Check(DockedLeft(), "arrange panel: a hand that shakes does not take it off");
+        window.DragArrange(new(620, 312));
+        Check(Loose() && Math.Abs(At().X - 600) <= 1 && Math.Abs(At().Y - 300) <= 1 && !zone.IsVisible && window.View.X == fitted, "arrange panel: dragged off by the head it is a card under the mouse, the field does not jump meanwhile");
+        window.EndArrange();
         var free = At();
-        Check(Math.Abs(free.X - 600) <= 1 && Math.Abs(free.Y - 300) <= 1, "arrange panel: dragged away it is free");
+        Check(Loose() && Math.Abs(free.X - 600) <= 1 && (window.View.X < fitted || window.View.Scale > scale), "arrange panel: let go it stays there, the field takes the room left");
         Click(fold);
         Check(At() == free, "arrange panel: free, it does not follow the left panel");
         Click(fold);
-        saved.Save();
         Check(AppSettings.Load(AppSettings.DefaultPath).Panels["ArrangeBar"] is { X: > 0 and < 1, Y: > 0 and < 1 }, "arrange panel: its place is saved");
         window.MoveArrange(99999, 99999);
         var corner = At();
         Check(corner.X + bar.ActualWidth <= space.ActualWidth && corner.Y + bar.ActualHeight <= space.ActualHeight, "arrange panel: cannot leave the window");
         window.MoveArrange(-500, -500);
         Check(At() is { X: >= 0, Y: >= 0 }, "arrange panel: nor past the top left corner");
-        window.MoveArrange(Beside() + 20, 200);
-        Check(Math.Abs(At().X - Beside()) < 1 && Math.Abs(At().Y - 200) <= 1 && saved.Panels["ArrangeBar"].X is null, "arrange panel: near the edge it attaches at the height it has");
-        window.MoveArrange(Beside() - 20, 20);
-        Check(At().Y == 12 && saved.Panels["ArrangeBar"] is { X: null, Y: null }, "arrange panel: near the top it lines up with the left panel");
-        window.MoveArrange(Beside() + 40, 200);
-        Check(saved.Panels["ArrangeBar"].X is not null, "arrange panel: farther than 24 px it stays free");
-        window.OpenArrangeMore();
-        Choose(Item(more, "Attach to the sidebar"));
-        more.ContextMenu.IsOpen = false;
-        Check(At().Y == 12 && Math.Abs(At().X - Beside()) < 1, "arrange panel: the … menu attaches it");
+
+        // Back: the zone shows the place, at both edges
+        window.MoveArrange(600, 300);
+        Drag(new(Beside() + 25, 300));
+        Check(!zone.IsVisible && Loose(), "arrange panel: farther than 24 px from the left panel it stays free");
+        window.DragArrange(new(Beside() + 20, 300));
+        window.UpdateLayout();
+        Check(zone.IsVisible && zone.TranslatePoint(new Point(), space) == new Point(Beside(), 0) && zone.RenderSize == new Size(43, tallest), "arrange panel: near the left panel the zone shows the column's place");
+        window.EndArrange(cancel: true);
+        Check(Loose() && Math.Abs(At().X - 600) <= 1 && !zone.IsVisible, "arrange panel: the mouse taken away puts it back");
+        Drag(new(Beside() + 20, 300));
+        window.EndArrange();
+        Check(DockedLeft() && !zone.IsVisible && Math.Abs(window.View.X - fitted) < 0.01, "arrange panel: let go there it is docked, everything as it was");
+        Drag(new(Inner() - 10, 300));
+        Check(zone.IsVisible && zone.TranslatePoint(new Point(43, 0), space).X == Inner(), "arrange panel: the zone at the right, beside the inspector");
+        window.EndArrange();
+        Check(At() == new Point(Inner() - 43, 0) && bar.Flat && bar.BorderThickness == new Thickness(1, 0, 0, 0) && bar.ActualHeight == tallest &&
+            AppSettings.Load(AppSettings.DefaultPath).Panels["ArrangeBar"] is { X: null, Side: DockSide.Right }, "arrange panel: docked at the right, saved");
+        window.OpenArrange("GroupAlignX");
+        Check(alignX.ContextMenu.Placement == PlacementMode.Left, "arrange panel: at the right its lists open to the left, over the canvas");
+        alignX.ContextMenu.IsOpen = false;
+
+        // Without a mouse: the head's menu, the … menu and the command
+        string Places() => string.Join(" | ", window.ArrangeHeadMenu().Items.Cast<MenuItem>().Select(item => $"{item.Header}{(item.IsEnabled ? "" : " -")}"));
+        Check(Places() == "Detach | Dock left | Dock right - | Two columns | Customize toolbar…", "arrange panel: the head's menu");
+        window.ArrangeHeadMenu().Items.Cast<MenuItem>().First(item => (string)item.Header == "Dock left").RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Check(DockedLeft(), "arrange panel: the head's menu docks it at the left");
+        window.CommandOf("DetachArrange").Run();
+        Check(Loose() && window.CommandOf("DetachArrange").On!() && Math.Abs(At().X - Beside() - 24) <= 1 && Math.Abs(At().Y - 24) <= 1 && Places() == "Detach - | Dock left | Dock right | Two columns | Customize toolbar…", "arrange panel: the command detaches it beside its place");
+        window.CommandOf("DetachArrange").Run();
+        Check(DockedLeft() && !window.CommandOf("DetachArrange").On!(), "arrange panel: and docks it again");
 
         // Another size does not take the strip from under the mouse, or a double click on it would miss
         void Wider() { grip.RaiseEvent(new DragStartedEventArgs(0, 0)); grip.RaiseEvent(new DragCompletedEventArgs(0, 0, false)); }
-        foreach (var place in new[] { new Point(600, 300), new Point(Beside(), 200) })
-        {
-            window.MoveArrange(place.X, place.Y);
-            var held = At();
-            Wider();
-            var wider = At();
-            Wider();
-            Check(wider == held && At() == held, $"arrange panel: two columns and back leave its corner at {place.X}, {place.Y}");
-        }
+        Wider();
+        Check(At() == new Point(Beside(), 0) && bar.ActualWidth == 77 && bar.ActualHeight == tallest, "arrange panel: docked, two columns widen it where it stands");
+        Wider();
+        window.MoveArrange(600, 300);
+        var held = At();
+        Wider();
+        var wider = At();
+        Wider();
+        Check(wider == held && At() == held, "arrange panel: free, two columns and back leave its corner");
         window.ResetBars();
         window.UpdateLayout();
+        Check(DockedLeft(), "arrange panel: the reset docks it");
 
         // Columns and contents
         double tall = bar.ActualHeight, narrow = bar.ActualWidth;
@@ -126,16 +165,10 @@ internal static partial class Program
         grip.RaiseEvent(new DragStartedEventArgs(0, 0));
         Strip();
         window.UpdateLayout();
-        Check(bar.ActualWidth > narrow && bar.ActualHeight < tall && AppSettings.Load(AppSettings.DefaultPath).Panels["ArrangeBar"].Wide, "arrange panel: a click on its strip gives two columns");
-        window.OpenArrangeMore();
-        var shown = Item(more, "Equal gaps");
-        shown.IsChecked = false;
-        Choose(shown);
-        more.ContextMenu.IsOpen = false;
-        Check(!gaps.IsVisible && AppSettings.Load(AppSettings.DefaultPath).HiddenTools is ["GroupSpace"], "arrange panel: the … menu takes a group off");
+        Check(bar.ActualWidth > narrow && bar.ActualHeight == tall && AppSettings.Load(AppSettings.DefaultPath).Panels["ArrangeBar"].Wide, "arrange panel: a click on its strip gives two columns");
         window.ResetBars();
         window.UpdateLayout();
-        Check(gaps.IsVisible && bar.ActualWidth == narrow && AppSettings.Load(AppSettings.DefaultPath) is { Panels.Count: 0, HiddenTools.Count: 0 }, "arrange panel: the reset returns its place, column and groups");
+        Check(bar.ActualWidth == narrow && AppSettings.Load(AppSettings.DefaultPath).Panels.Count == 0, "arrange panel: the reset returns its place and column");
 
         // Only Design arranges; the bottom bar keeps its tools
         w.SetMode(EditorMode.Logic);
@@ -148,5 +181,226 @@ internal static partial class Program
         Check(bar.IsVisible && w.Document.Serialize() == untouched, "after Try it is back, the document never changed");
         saved.Language = "en";
         window.Close();
+    }
+
+    // 05-046: the user fills the vertical toolbar, as Illustrator's
+    static void CheckToolbar()
+    {
+        var (window, saved) = FillingWindow();
+        var w = window.Session;
+        string untouched = w.Document.Serialize();
+        T Part<T>(string name) => (T)window.FindName(name);
+        var space = Part<FrameworkElement>("Workspace");
+        Card bar = Part<Card>("ArrangeBar"), card = Part<Card>("CustomizeCard");
+        StackPanel list = Part<StackPanel>("CustomizeList");
+        var tools = Part<WrapPanel>("ArrangeTools");
+        var more = Part<Button>("ArrangeMore");
+        void Click(ButtonBase button) { button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); window.UpdateLayout(); }
+        Rect At(FrameworkElement of) { window.UpdateLayout(); return new(of.TranslatePoint(new Point(), space), of.RenderSize); }
+        string Short(object item) => ((string)item).Replace("command:", "", StringComparison.Ordinal).Replace("Group", "", StringComparison.Ordinal);
+        string On() => string.Join(" ", tools.Children.Cast<FrameworkElement>().Select(part => part is Button tool ? Short(tool.DataContext) : "|"));
+        Button Line(string item) => list.Children.OfType<Button>().First(line => Equals(line.DataContext, item));
+        Point Middle(string item, double down) { var at = At(window.ToolOf(item)!); return new(at.X + at.Width / 2, at.Y + at.Height / 2 + down); }
+        const string dots = "command:DottedGrid", copy = "command:DuplicateAction", usual = "AlignX AlignY | Space | Order";
+
+        // … opens the list of all tools beside it
+        w.Select("mute");
+        Check(On() == usual, "toolbar: what it holds at first, a line between menus");
+        Click(more);
+        Check(window.Customizing && At(card).X == At(bar).Right + 12 && Part<TextBlock>("CustomizeTitle").Text == "Toolbar" && Part<StackPanel>("ControlItems").IsVisible &&
+            window.CommandOf("CustomizeTools").On!() && !window.CommandOf("CustomizeBar").On!(), "toolbar: … opens the list beside it, the Control Panel stays as it is");
+        Check(list.Children.OfType<Button>().Count() > 60 && Equals(Line("GroupSpace").Tag, "on") && Line(copy).Tag is null && window.ToolOf("GroupSpace")!.IsEnabled, "toolbar: the list has every tool and marks those that stand there");
+        Click(Line(copy));
+        Click(Line(dots));
+        Check(On() == usual + " | DuplicateAction | DottedGrid" && Equals(Line(dots).Tag, "on") && AppSettings.Load(AppSettings.DefaultPath).Toolbar!.Count == 6, "toolbar: a click in the list adds a tool, saved at once");
+        Click(window.ToolOf("GroupSpace")!);
+        Check(On() == "AlignX AlignY | Order | DuplicateAction | DottedGrid" && Line("GroupSpace").Tag is null && !w.CanUndo && window.ToolOf("GroupSpace") is null, "toolbar: a click on a tool takes it off and runs nothing");
+
+        // Where a dragged tool lands
+        Check(window.DropAt(Middle("GroupAlignY", -6)) == 1 && window.DropAt(Middle("GroupAlignY", 6)) == 2 && window.DropAt(new(At(bar).X + 20, space.ActualHeight - 20)) == 5 &&
+            window.DropAt(new(space.ActualWidth / 2, 300)) is null, "toolbar: a tool lands before the one whose upper half it is over, past the last at the end, over the canvas nowhere");
+        window.PlaceTool("GroupOrder", 0);
+        Check(On() == "Order | AlignX AlignY | DuplicateAction | DottedGrid", "toolbar: a tool moves along it");
+
+        // The keyboard does the same
+        window.ToolOf("GroupOrder")!.Focus();
+        bool moved = window.CustomizeKey(Key.Down, ModifierKeys.Control) && On().StartsWith("AlignX | Order | AlignY", StringComparison.Ordinal);
+        Check(moved && (FocusManager.GetFocusedElement(window) as Button)?.DataContext is "GroupOrder", "toolbar: Ctrl+Down moves a tool, the keyboard stays on it");
+        int layers = w.Screen("home").Layers.Count;
+        Check(window.CustomizeKey(Key.Delete, ModifierKeys.None) && On() == "AlignX AlignY | DuplicateAction | DottedGrid" && w.Selection == "mute" && w.Screen("home").Layers.Count == layers, "toolbar: Delete takes the tool off, not the layer");
+        void Turn() { window.StartArrange(At(bar).TopLeft + new Vector(20, 12)); window.EndArrange(); }
+        Turn();
+        var pair = At(window.ToolOf("GroupAlignY")!);
+        Check(On() == "AlignX AlignY DuplicateAction DottedGrid" && pair.Y == At(window.ToolOf("GroupAlignX")!).Y && window.DropAt(new(pair.X + 6, pair.Y + 16)) == 1 && window.DropAt(new(pair.X + 26, pair.Y + 16)) == 2 &&
+            At(card).X == At(bar).Right + 12, "toolbar: in two columns the halves are left and right, no lines, the list makes room");
+        Turn();
+        Check(window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing && w.Selection == "mute" && On() == "AlignX AlignY | DuplicateAction | DottedGrid", "toolbar: Esc closes the list and keeps the selection");
+
+        // A command that stands alone: its keys in the tip, no corner, a click runs it
+        var one = window.ToolOf(copy)!;
+        window.UpdateLayout();
+        FrameworkElement Corner(Button tool) => (FrameworkElement)tool.Template.FindName("Corner", tool);
+        Check((string)one.ToolTip == "Duplicate (Ctrl+D)" && !Corner(one).IsVisible && Corner(window.ToolOf("GroupAlignX")!).IsVisible, "toolbar: a command has its keys in the tip and no corner, a group has one");
+        Click(one);
+        Check(w.Screen("home").Layers.Count == layers + 1 && w.Undo() && !w.CanUndo, "toolbar: a click runs the command, one undo step");
+        w.Select(null);
+        Check(!one.IsEnabled, "toolbar: a command that cannot run is dimmed");
+        bool dotted = saved.DottedGrid;
+        var grid = window.ToolOf(dots)!;
+        bool Lit() => grid.ReadLocalValue(Control.BackgroundProperty) != DependencyProperty.UnsetValue;
+        bool before = Lit();
+        window.CommandOf("DottedGrid").Run();
+        bool after = Lit();
+        Click(grid);
+        Check(before == dotted && after != dotted && saved.DottedGrid == dotted && Lit() == dotted, "toolbar: a switch is lit while it is on, wherever it was turned");
+
+        // Everything off, more than fits, the reset
+        window.CommandOf("CustomizeTools").Run();
+        foreach (var tool in tools.Children.OfType<Button>().ToList()) Click(tool);
+        Check(On() == "" && bar.IsVisible && more.IsVisible && window.DropAt(new(At(bar).X + 20, 200)) == 0, "toolbar: empty it keeps its … and takes a tool");
+        foreach (string item in list.Children.OfType<Button>().Select(line => (string)line.DataContext).ToList()) window.PlaceTool(item, 0);
+        Check(At(tools).Height > space.ActualHeight && At(more).Bottom <= space.ActualHeight, "toolbar: with more tools than fit … is still in the window");
+        Click(Part<Button>("CustomizeReset"));
+        Check(On() == usual && AppSettings.Load(AppSettings.DefaultPath).Toolbar is null && !Part<Button>("CustomizeReset").IsEnabled, "toolbar: the reset returns the usual tools");
+        window.PlaceTool(dots, 0);
+        window.ResetBars();
+        Check(On().StartsWith("DottedGrid", StringComparison.Ordinal), "toolbar: Reset panels returns the places, not the tools");
+
+        // Free, at the right, hidden, another mode
+        window.DetachArrange(true);
+        window.MoveArrange(space.ActualWidth - 420, 100);
+        Check(At(card).Right == At(bar).X - 12, "toolbar: beside a free one the list stands where there is room");
+        window.DetachArrange(false, DockSide.Right);
+        Check(At(card).Right == At(bar).X - 12, "toolbar: docked at the right the list is on its left");
+        window.CommandOf("ArrangeBar").Run();
+        Check(!bar.IsVisible && !window.Customizing, "toolbar: hidden, its list goes too");
+        window.CommandOf("CustomizeTools").Run();
+        Check(bar.IsVisible && window.Customizing, "toolbar: asked to be filled it is back");
+        w.SetMode(EditorMode.Logic);
+        Check(!window.Customizing && !bar.IsVisible && !window.CommandOf("CustomizeTools").Can, "toolbar: only Design has it, the list closes");
+        w.SetMode(EditorMode.Design);
+        Check(w.Document.Serialize() == untouched, "toolbar: the project is not touched");
+        window.Close();
+
+        // Another start; what 0.3.4 kept as groups taken off
+        (window, _) = FillingWindow(keep: true);
+        Check(window.ToolOf(dots) is not null, "toolbar: the next start has the same tools");
+        window.Close();
+        string old = Path.Combine(Path.GetTempPath(), $"studio-old-{Guid.NewGuid():N}.json");
+        File.WriteAllText(old, """{ "HiddenTools": ["GroupSpace"] }""");
+        var read = AppSettings.Load(old);
+        File.Delete(old);
+        Check(read is { HiddenTools.Count: 0, Toolbar: ["GroupAlignX", "GroupAlignY", "GroupOrder"] }, "toolbar: a group taken off in 0.3.4 stays off");
+        saved.Toolbar = null;
+        saved.Panels.Clear();
+        saved.Save();
+    }
+
+    // 05-046: the user chooses the sections of the properties panel, as the panels of Figma and GUI Designer have them
+    static void CheckPanelSections()
+    {
+        var (window, saved) = FillingWindow();
+        var w = window.Session;
+        string untouched = w.Document.Serialize();
+        T Part<T>(string name) => (T)window.FindName(name);
+        var space = Part<FrameworkElement>("Workspace");
+        Card right = Part<Card>("RightPanel"), card = Part<Card>("CustomizeCard");
+        StackPanel list = Part<StackPanel>("CustomizeList"), chips = Part<StackPanel>("SectionChips");
+        FrameworkElement body = Part<FrameworkElement>("PropertiesBody"), behavior = Part<FrameworkElement>("BehaviorBlock"), more = Part<FrameworkElement>("SectionsMore");
+        void Click(ButtonBase button) { button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); window.UpdateLayout(); }
+        Rect At(FrameworkElement of) { window.UpdateLayout(); return new(of.TranslatePoint(new Point(), space), of.RenderSize); }
+        string Titles() => string.Join(" ", window.InspectorSections.Select(section => section.Title)) + (behavior.Visibility == Visibility.Visible ? " +" : "");
+        string Chips() => string.Join(" ", chips.Children.OfType<Button>().Select(chip => (string)chip.DataContext));
+        Button Line(string item) => list.Children.OfType<Button>().First(line => Equals(line.DataContext, item));
+        Button Chip(string item) => chips.Children.OfType<Button>().First(chip => Equals(chip.DataContext, item));
+
+        w.Select("mute");
+        window.UpdateLayout();
+        string button = Titles();
+        Check(button == "Position Layout States Text IDs +" && more.IsVisible, "sections: a button's as before, … under them");
+        Check(PanelSections.All.All(section => Loc.Complete(section + "Head")) && ControlCatalog.All.SelectMany(kind => kind.Card).All(section => PanelSections.All.Contains(section.Title)),
+            "sections: every section of every kind has a place and a name");
+        Click((Button)((Border)more).Child);
+        Check(window.Customizing && !body.IsVisible && !behavior.IsVisible && Chips() == string.Join(" ", PanelSections.All) && list.Children.OfType<Button>().All(line => Equals(line.Tag, "on")) &&
+            At(card).Right == At(right).X - 12 && Part<StackPanel>("ControlItems").IsVisible, "sections: … shows all of them as a list, whatever is selected, the card beside the panel");
+
+        // Off, back, along
+        Click(Line("Text"));
+        Click(Chip("Behavior"));
+        Check(!Chips().Contains("Text", StringComparison.Ordinal) && !Chips().Contains("Behavior", StringComparison.Ordinal) && AppSettings.Load(AppSettings.DefaultPath).SectionsHidden is ["Text", "Behavior"], "sections: a click takes one off, in the list or on the panel, saved at once");
+        window.PlaceSection("Ids", 0);
+        Rect layout = At(Chip("Layout"));
+        Check(window.DropAt(new(layout.X + 40, layout.Y + 4)) == 2 && window.DropAt(new(layout.X + 40, layout.Bottom - 4)) == 3 && window.DropAt(new(space.ActualWidth / 2, 300)) is null, "sections: a dragged one lands before the one whose upper half it is over");
+        Chip("States").Focus();
+        Check(window.CustomizeKey(Key.Up, ModifierKeys.Control) && (FocusManager.GetFocusedElement(window) as Button)?.DataContext is "States" && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing,
+            "sections: the keyboard moves one, Esc closes the list");
+        window.UpdateLayout();
+        Check(Titles() == "IDs Position Layout States" && body.IsVisible && chips.Children.Count == 0, "sections: the panel has the user's order without those taken off");
+
+        // The values still follow the layer, wherever their section stands
+        string Pair(string key) { var pair = (FieldPair)window.InspectorSections.First(section => section.Key == key).Rows[0]; return $"{pair.LeftValue}, {pair.RightValue}"; }
+        window.EditKey(Key.Right, ModifierKeys.None);
+        Check(Pair("Position") == "113, 218" && Pair("Layout") == "172, 66" && w.Undo(), "sections: an arrow key moves the layer, its fields follow in their new place");
+        window.TakeOffSection("Position");
+        window.EditKey(Key.Right, ModifierKeys.None);
+        Check(Titles() == "IDs Layout States" && Pair("Layout") == "172, 66" && w.RectOf("mute").X == 113 && w.Undo(), "sections: without the position a layer still moves");
+        w.SelectMany(["mute", "volume", "title"]);
+        window.EditKey(Key.Right, ModifierKeys.None);
+        Check(Titles() == "Layout Gaps" && w.Undo(), "sections: several layers keep the same choice");
+        w.Select(null);
+        Check(Titles() == "IDs Background Panel Project", "sections: so does the screen");
+
+        // Logic is not touched: there the panel is the button's behaviour and its record
+        w.Select("mute");
+        window.CustomizeSections(true);
+        w.SetMode(EditorMode.Logic);
+        window.UpdateLayout();
+        Check(!window.Customizing && behavior.IsVisible && window.CodeShown && !more.IsVisible && !window.CommandOf("CustomizeSections").Can, "sections: Logic shows the behaviour whatever was taken off in Design");
+        w.SetMode(EditorMode.Design);
+
+        // Everything off, folded, from one to another, the reset
+        foreach (string section in PanelSections.All) window.TakeOffSection(section);
+        Check(Titles() == "" && more.IsVisible && window.InspectorLine == "Mute | Button · Home", "sections: with none left the name and … stay");
+        var fold = (Button)((DockPanel)((DockPanel)right.Child).Children[0]).Children[0];
+        Click(fold);
+        window.CommandOf("CustomizeSections").Run();
+        window.UpdateLayout();
+        Check(right.ActualWidth == 276 && window.Customizing && Chips() == "", "sections: asked to be filled a folded panel opens");
+        window.CustomizeTools(true);
+        Check(window.Customizing && Part<TextBlock>("CustomizeTitle").Text == "Toolbar" && chips.Children.Count == 0 && body.IsVisible, "sections: from here straight to the toolbar");
+        window.CustomizeSections(true);
+        Click(fold);
+        Check(!window.Customizing && right.ActualWidth == 36, "sections: folded away, the list goes too");
+        window.CustomizeSections(true);
+        window.ResetBars();
+        Check(Chips() == "", "sections: Reset panels returns the places, not the sections");
+        Click(Part<Button>("CustomizeReset"));
+        window.CustomizeSections(false);
+        Check(Titles() == button && AppSettings.Load(AppSettings.DefaultPath) is { SectionOrder.Count: 0, SectionsHidden.Count: 0 } && w.Document.Serialize() == untouched, "sections: the reset returns every section, the project is not touched");
+
+        // The words
+        window.CustomizeSections(true);
+        Loc.Instance.Language = "ru";
+        window.UpdateLayout();
+        Check(Part<TextBlock>("CustomizeTitle").Text == "Инспектор" && Line("Layout").Content is StackPanel { Children: [TextBlock { Text: "Размеры" }] }, "sections: in Russian");
+        Loc.Instance.Language = "en";
+        window.CustomizeSections(false);
+        window.Close();
+    }
+
+    private static (EditorWindow, AppSettings) FillingWindow(bool keep = false)
+    {
+        var saved = AppSettings.Current;
+        if (!keep)
+        {
+            saved.Panels.Clear();
+            (saved.Toolbar, saved.SectionOrder, saved.SectionsHidden) = (null, [], []);
+        }
+        saved.ControlBarHidden = false;
+        saved.Language = "en";
+        var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false };
+        window.Show();
+        window.UpdateLayout();
+        return (window, saved);
     }
 }

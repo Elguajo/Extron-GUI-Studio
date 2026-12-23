@@ -46,11 +46,12 @@ public partial class EditorWindow
 
     private void SetupControlBar()
     {
-        CustomizeButton.Click += (_, _) => Customize(!Customizing);
+        SetupCustomize();
+        CustomizeButton.Click += (_, _) => Customize(!ArrangingBar);
         CustomizeDone.Click += (_, _) => Customize(false);
-        CustomizeReset.Click += (_, _) => { settings.ControlBar.Remove(session.Mode.ToString()); BarChanged(); };
+        CustomizeReset.Click += (_, _) => filling?.Reset();
         CustomizeSearch.TextChanged += (_, _) => ShowBarList();
-        ControlStrip.SizeChanged += (_, e) => { if (e.WidthChanged) UpdateControlBar(); };
+        ControlStrip.SizeChanged += (_, e) => { if (e.HeightChanged) PlaceSides(); if (e.WidthChanged) UpdateControlBar(); };
         // The button stands at the window's right edge: the list ends where it does, not outside the window
         ControlRest.CustomPopupPlacementCallback = (list, button, _) => [new(new Point(button.Width - list.Width, button.Height + 4), PopupPrimaryAxis.Horizontal)];
         ControlMore.Click += (_, _) => ControlRest.OpenUnder(ControlMore);
@@ -72,7 +73,7 @@ public partial class EditorWindow
         barItems.Clear();
         barShown = [];
         barStays = [];
-        chipsShown = null;
+        fillingShown = null;
         UpdateControlBar();
     }
 
@@ -80,7 +81,7 @@ public partial class EditorWindow
     {
         settings.ControlBarHidden = !shown;
         settings.Save();
-        if (!shown) Customize(false);
+        if (!shown && ArrangingBar) Customize(false);
         UpdateControlBar();
     }
 
@@ -96,30 +97,34 @@ public partial class EditorWindow
     {
         if (session is null || updatingBar) return;
         bool shown = !settings.ControlBarHidden && !canvasOnly && !WelcomeOpen;
-        ControlStrip.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-        if (!shown || session.Trying) Customize(false);
+        if (shown != (ControlStrip.Visibility == Visibility.Visible))
+        {
+            ControlStrip.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+            PlaceSides();  // they reach as high as it does
+        }
+        // The toolbar and the properties are of Design alone and go with the canvas alone
+        if (Customizing && (ArrangingBar ? !shown || session.Trying : canvasOnly || WelcomeOpen || !session.CanEdit)) Customize(false);
         if (!shown) { BarColors.IsOpen = ControlRest.IsOpen = false; return; }
         updatingBar = true;
         try
         {
             bar = new(session);
             CustomizeButton.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
-            CustomizeButton.Tag = Customizing ? "on" : null;
+            CustomizeButton.Tag = ArrangingBar ? "on" : null;
             ShowWho();
-            if (Customizing) ShowChips();
+            if (ArrangingBar) ShowFilling(barFilling);
             else ShowItems();
         }
         finally { updatingBar = false; }
     }
 
+    // The page that runs in Try, where nothing else stands here. What is selected is named by the list and the right
+    // panel, the sections start at the edge (05-045).
     private void ShowWho()
     {
-        string Kind(string kind) => Loc.T("Kind." + kind) is var word && word.StartsWith("Kind.", StringComparison.Ordinal) ? kind : word;
+        ControlWho.Visibility = session.Trying ? Visibility.Visible : Visibility.Collapsed;
         var screen = session.Screen(session.ActiveScreen);
-        (ControlName.Text, ControlKindText.Text) =
-            session.Trying || (!bar.One && !bar.Many) ? (screen.Name, Loc.T("Screen." + screen.Kind))
-            : bar.Many ? (Loc.Format("SelectedLayers", session.Selected.Count), bar.SharedKind is { } shared ? Kind(shared) : Loc.T("MixedKinds"))
-            : (session.Layer(session.Selection)!.Name, Kind(bar.SharedKind!));
+        (ControlName.Text, ControlKindText.Text) = (screen.Name, Loc.T("Screen." + screen.Kind));
         ControlName.ToolTip = ControlName.Text;
     }
 
@@ -135,21 +140,18 @@ public partial class EditorWindow
             foreach (var item in barShown.Concat(items)) (item.View.Parent as Panel)?.Children.Remove(item.View);
             ControlItems.Children.Clear();
             // Measured where they get the window's font
-            for (int i = 0; i < items.Count; i++)
-            {
-                items[i].Line.Visibility = i > 0 && items[i].IsCommand && items[i - 1].IsCommand ? Visibility.Collapsed : Visibility.Visible;
-                ControlItems.Children.Add(items[i].View);
-            }
+            foreach (var item in items) ControlItems.Children.Add(item.View);
             barShown = items;
         }
+        for (int i = 0; i < items.Count; i++)
+            items[i].Line.Visibility = i == 0 || (items[i].IsCommand && items[i - 1].IsCommand) ? Visibility.Collapsed : Visibility.Visible;
         // A word that just changed deep inside does not make its section measure anew by itself: the old width would send
         // it behind "…" for nothing
         ControlStrip.UpdateLayout();
         if (ControlStrip.ActualWidth <= 0) { barStays = [.. items.Select(_ => true)]; return; }
         var free = new Size(double.PositiveInfinity, double.PositiveInfinity);
-        ControlWho.Measure(free);
         foreach (var item in items) item.Content.Measure(free);
-        double room = ControlStrip.ActualWidth - ControlStrip.Padding.Left - ControlStrip.Padding.Right - ControlWho.DesiredSize.Width
+        double room = ControlStrip.ActualWidth - ControlStrip.Padding.Left - ControlStrip.Padding.Right
             - (CustomizeButton.Visibility == Visibility.Visible ? MoreWidth : 0);
         var stays = ControlBar.Fit([.. items.Select(item => item.Width)], [.. items.Select(item => bar.Need(item.Id))], room, MoreWidth);
         if (!changed && stays.SequenceEqual(barStays)) return;
@@ -210,7 +212,8 @@ public partial class EditorWindow
         return barItems[id] = item;
     }
 
-    private string LabelOf(string id) => ControlBar.CommandOf(id) is { } command ? commands[command].Text : Loc.T("Bar." + id);
+    private string LabelOf(string id) => ControlBar.CommandOf(id) is { } command ? commands[command].Text
+        : Loc.T(arrangeGroups.ContainsKey(id) ? id : PanelSections.All.Contains(id) ? id + "Head" : "Bar." + id);
 
     private Action SectionContent(string id, StackPanel to) => id switch
     {
@@ -244,7 +247,7 @@ public partial class EditorWindow
     // The pictures that are not called after their item
     private static readonly Dictionary<string, string> IconNames = new()
     {
-        ["DuplicateAction"] = "Copy", ["DottedGrid"] = "Dots", ["OfflinePage"] = "Offline", ["MakeStartPage"] = "Home", ["CustomizeBar"] = "Customize",
+        ["DuplicateAction"] = "Copy", ["DottedGrid"] = "Dots", ["OfflinePage"] = "Offline", ["MakeStartPage"] = "Home", ["CustomizeBar"] = "Customize", ["CustomizeTools"] = "Customize", ["CustomizeSections"] = "Customize",
         ["screen"] = "Page", ["state"] = "StateNormal", ["fill"] = "Colors", ["text"] = "Label", ["font"] = "FontSize", ["radius"] = "Radius", ["range"] = "Range",
         ["align"] = "AlignLeft", ["gap"] = "GapX", ["same"] = "SameWidth", ["geometry"] = "Geometry", ["id"] = "Ids", ["order"] = "BringToFront",
         ["behavior"] = "Logic", ["connect"] = "Link", ["ids"] = "Ids"
@@ -253,7 +256,7 @@ public partial class EditorWindow
     // "ExportCommand" has IconExport, "AddButton" the tool's own. Public for the tests: every item has one.
     public string IconOf(string item)
     {
-        string id = ControlBar.CommandOf(item) ?? item;
+        string id = ControlBar.CommandOf(item) ?? (arrangeGroups.TryGetValue(item, out var group) ? group.Commands[0].Id : item);
         if (IconNames.TryGetValue(id, out var name)) return "Icon" + name;
         if (id.EndsWith("Command", StringComparison.Ordinal)) id = id[..^"Command".Length];
         return "Icon" + (id.StartsWith("Add", StringComparison.Ordinal) ? id[3..] : id);
@@ -366,19 +369,9 @@ public partial class EditorWindow
 
     // ---------- The sections ----------
 
-    private Action ScreenContent(StackPanel to)
-    {
-        var show = ColorField(to, () => Loc.T("BackgroundHead"), () => "background", () => session.Screen(session.ActiveScreen).Background ?? "#FFFFFF");
-        var start = BarButton(to, BarIcon("IconHome"), () => commands["MakeStartPage"].Run());
-        start.Margin = new Thickness(4, 0, 0, 0);
-        return show + (() =>
-        {
-            bool now = session.IsStart(session.ActiveScreen);
-            start.Visibility = now || commands["MakeStartPage"].Can ? Visibility.Visible : Visibility.Collapsed;
-            start.Tag = now ? "on" : null;
-            Tell(start, now ? Loc.T("StartPageNote") : commands["MakeStartPage"].Text);
-        }) + CommandContent(to, commands["OfflinePage"]);
-    }
+    // The start page and Offline Page are set in the menu and at the panel's name on the right (05-039)
+    private Action ScreenContent(StackPanel to) =>
+        ColorField(to, () => Loc.T("BackgroundHead"), () => "background", () => session.Screen(session.ActiveScreen).Background ?? "#FFFFFF");
 
     private Action StateContent(StackPanel to)
     {

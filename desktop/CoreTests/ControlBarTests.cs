@@ -85,6 +85,31 @@ internal static partial class Program
         // Not enough room
         string Fit(double room) => string.Concat(ControlBar.Fit([100, 100, 100], [5, 1, 5], room, 20).Select(stays => stays ? "+" : "-"));
         Check(Fit(300) == "+++" && Fit(299) == "+-+" && Fit(220) == "+-+" && Fit(219) == "+--" && Fit(10) == "---", "room: the least needed leaves first, the button takes its place too");
+        string Mixed(double room) => string.Concat(ControlBar.Fit([100, 50, 300, 60], [9, 1, 5, 2], room, 20).Select(stays => stays ? "+" : "-"));
+        Check(Mixed(400) == "++-+" && Mixed(230) == "++-+" && Mixed(229) == "+--+" && Mixed(170) == "++--" && Mixed(500) == "+-++", "room: a wide one gone, the smaller ones that fit come back");
         Check(home.Serialize() == untouched, "the panel's edits leave the source document alone");
+    }
+
+    // 05-046: the set of the vertical toolbar and the sections of the properties panel
+    static void CheckPanelSets()
+    {
+        static string Tools(params string[]? saved) => string.Join(" ", Toolbar.Items(saved, id => id is "Undo"));
+        Check(Tools(null) == "GroupAlignX GroupAlignY GroupSpace GroupOrder" && Tools() == "", "toolbar set: the usual one, or empty when the user emptied it");
+        Check(Tools("GroupOrder", "command:FromTheFuture", "command:Undo", "GroupOrder", "fill", null!) == "GroupOrder command:Undo", "toolbar set: unknown and repeated names are passed over");
+
+        static string Said(IEnumerable<string> sections) => string.Join(" ", sections);
+        string usual = Said(PanelSections.All);
+        Check(Said(PanelSections.Shown([], [])) == usual && PanelSections.Saved(PanelSections.All) is { Order.Count: 0, Hidden.Count: 0 }, "panel sections: untouched they are the usual ones and nothing is written down");
+        var (order, hidden) = PanelSections.Saved(ControlBar.Without(PanelSections.All, "Text"));
+        Check(order.Count == 0 && Said(hidden) == "Text" && !Said(PanelSections.Shown(order, hidden)).Contains("Text"), "panel sections: one taken off is written down by name");
+        (order, hidden) = PanelSections.Saved(ControlBar.Place(ControlBar.Without(PanelSections.All, "Text"), "Ids", 0));
+        Check(Said(PanelSections.Shown(order, hidden)) == "Ids Position Layout Spacing Background Panel Project Appearance States Fill Stroke Behavior", "panel sections: moved and taken off");
+        order.Remove("Stroke");  // as if this version had just brought it
+        Check(Said(PanelSections.Shown(order, hidden)).EndsWith("Fill Stroke Behavior", StringComparison.Ordinal), "panel sections: a new one shows up beside the one it usually follows");
+        Check(Said(PanelSections.Shown(["Behavior", "Gone", "Ids", "Ids"], [])).StartsWith("Ids ", StringComparison.Ordinal) == false && PanelSections.Shown(["Behavior", "Gone", "Ids"], []) is [.., "Behavior"] all && all.Count == PanelSections.All.Count,
+            "panel sections: unknown names are passed over, the behaviour stays last");
+        (order, hidden) = PanelSections.Saved([]);
+        Check(PanelSections.Shown(order, hidden).Count == 0, "panel sections: all may go");
+        Check(Said(PanelSections.Arrange(["Position", "Text", "Ids", "New"], ["Ids", "Position"], section => section)) == "Ids Position New", "panel sections: a selection's stand in that order, one without a place is not lost");
     }
 }

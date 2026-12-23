@@ -2,11 +2,74 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.3.4 · Movable panels · Unreleased
+## 0.3.5 · Panel tabs · Unreleased
 
 Nothing here is in a release yet.
 
-- **Movable panels.** The behavior is being tried in a mockup based on Adobe's panels. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+- **Panel tabs.** The panels docked in 0.3.4 cannot share a place, change width or move to a second monitor yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+
+## 0.3.4 · Control Panel and movable panels · 2026-12-23
+
+**Dev v0.3.4-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.4-preview) · [Build from source](README.md#run-from-source)
+
+A new row under the menu shows what you change most often in the selection, and you choose what stands on it. The side panels can now come off the edges. Projects keep the same format, so files from 0.3 open as before.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### Edit the selection from the top
+
+Select a button in **Design**. The Control Panel shows its state, colors, text, position, size and Control ID. In **Logic** it shows the action, the link button and the IDs.
+
+![Three source buttons selected on the Boardroom panel: the Control Panel shows their shared text color, font size, alignment and a gap of 40 pixels](docs/screenshots/studio-arrange.png)
+
+- **Several layers at once.** Select a group and type a value to give it to every layer. A dash means that the layers differ.
+- **Same size.** Two buttons give the group the width or height of the layer you selected first.
+- **Align to the screen.** Choose **To screen** beside the alignment buttons to move each layer of a group to the edge or center of its screen.
+- **Project colors.** Click a swatch to pick a color already used in the project.
+- What does not fit in the window waits behind **…**.
+
+### Arrange the Control Panel
+
+Click **☰** at the right end of the panel. Drag sections and commands onto the panel, along it or off it. A click in the list adds or removes an item, and the search finds any command of the main menu. Design and Logic keep separate sets, and **Reset** brings back the original one. The arrows, **Space** and **Tab** work here too.
+
+![The Control Panel being arranged: its sections as chips under the menu, and the list of sections with a search on the right](docs/screenshots/studio-control-panel.png)
+
+[Details and tests](docs/history/05-037-control-panel.md)
+
+### Move the side panels
+
+Pages and layers and the inspector are now docked flush with the edges and take their full height. Drag a panel by its top strip to float it over the canvas. Near either edge a blue zone shows where it will dock, also beside the other panel. Double-click the strip to collapse the panel, or right-click it for the same commands. **Ctrl+Alt+0** puts everything back.
+
+![The inspector floating over the Boardroom panel while pages and layers stay docked on the left](docs/screenshots/studio-panels.png)
+
+Places saved for the side panels in earlier versions are not used. [Details and tests](docs/history/05-015-panel-layout.md)
+
+### Save from the top bar
+
+**Save** stands beside the Studio icon and turns light while there are unsaved changes. Undo, redo, panels and settings are next to it, the file name is in the middle and the command search is on the right. Settings now name the languages **English** and **Русский**. [Details and tests](docs/history/05-034-menu-bar.md)
+
+### For developers
+
+- Agents get the new operations through [MCP](desktop/Mcp/README.ru.md): `setProperties`, `matchLayers` and `alignLayersToScreen`.
+- `Studio.Tests.exe --sides` and `--control` run only the side panel and Control Panel checks. The independent parts can run at the same time.
+- [Boardroom opens in a browser](docs/format/preview.html) without Studio, from the draft of an open project format. The [architecture](docs/format/STUDIO_ARCHITECTURE.ru.md) and [research of 12 editors](docs/research/editors/README.ru.md) behind it are proposals. Studio's own file format has not changed.
+
+### Checked for this release
+
+The editor passed 1,165 checks, and both reference GDL files matched their expected hashes. The Control Panel, the side panels, saving and Try were also tried together with a mouse and keyboard on one monitor at about 135% scaling. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-038-dev-release-0-3-4.md)
+
+Still open: 150% scaling and a second monitor, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
+
+### Every change since 0.3.3
+
+| Change | Commit |
+| --- | --- |
+| Control Panel and its settings, operations for several layers | [162b041](https://github.com/Elguajo/Extron-GUI-Studio/commit/162b041) |
+| Side panels dock and float, Save and the tools beside the icon | [d00d5e3](https://github.com/Elguajo/Extron-GUI-Studio/commit/d00d5e3) |
+| Both together | [819f874](https://github.com/Elguajo/Extron-GUI-Studio/commit/819f874) |
+| Browser viewer for the open format draft, research of 12 editors | [dfa1185](https://github.com/Elguajo/Extron-GUI-Studio/commit/dfa1185) |
+| Studio's own behavior is the reference for new work | [4225723](https://github.com/Elguajo/Extron-GUI-Studio/commit/4225723) |
+| Research and draft of an open project format | [f37a8e1](https://github.com/Elguajo/Extron-GUI-Studio/commit/f37a8e1) |
 
 ## 0.3.3 · One menu and command search · 2026-12-23
 

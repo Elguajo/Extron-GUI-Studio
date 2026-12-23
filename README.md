@@ -36,12 +36,18 @@ Draw buttons, labels, shapes and sliders, then edit position, text, colors and t
 
 Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Hold **Alt** to move freely.
 
-The arrange panel aligns the selected controls, sets equal or exact gaps and changes their order. Drag it anywhere on the canvas.
+The Control Panel under the menu shows the state, colors, text, position and size of what you selected. With several controls selected, one value goes to all of them. Click **☰** to choose what stands there and in what order.
+
+<div align="center">
+<img src="docs/screenshots/studio-control-panel.png" alt="The Control Panel being arranged: its sections as chips under the menu, and the list of sections with a search on the right" width="80%" />
+</div>
+
+The arrange panel aligns the selected controls, sets equal or exact gaps and changes their order. Drag it anywhere on the canvas. Pages and layers and the inspector dock at either edge or float, dragged by their top strip.
 
 Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, and **Ctrl+\\** to leave only the canvas.
 
 <div align="center">
-<img src="docs/screenshots/studio-arrange.png" alt="Laptop, Wireless and Room PC selected on the Boardroom panel; the arrange panel stands beside the layers and the inspector shows a gap of 40 pixels" width="80%" />
+<img src="docs/screenshots/studio-arrange.png" alt="Laptop, Wireless and Room PC selected on the Boardroom panel; the Control Panel shows what they share, and the gap between them is 40 pixels" width="80%" />
 </div>
 
 <div align="center">
@@ -86,7 +92,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.3.3-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.3-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.3.4-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.4-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |
@@ -127,6 +133,7 @@ dotnet run --project desktop/Windows -c Release
 | **Ctrl+K** · **F10** | Find a command · open the menu |
 | **Ctrl+=** · **Ctrl+-** · **Ctrl+0** · **Ctrl+1** | Zoom in · out · fit everything · 100% |
 | **Ctrl+\\** · **Ctrl+'** | Canvas only · dot grid |
+| **Ctrl+Alt+0** | Put the panels back |
 | **Ctrl+Alt+E** | Export GDL |
 | **Ctrl+,** | Settings, including English or Russian interface |
 

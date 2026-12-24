@@ -34,6 +34,11 @@ public sealed class ProjectFile : IDisposable
     private readonly FileStream owner;
     private readonly List<RecoveredDraft> recovered;
 
+    // A project's own extension (06-007). The text inside is the same as in .studio.json, which stays readable and writable.
+    public const string Extension = ".sgdl";
+    public static bool IsProject(string path) =>
+        path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase) || path.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
+
     public string Path { get; }
     public string Revision { get; private set; }
     public StudioDocument Saved { get; private set; }
@@ -241,7 +246,10 @@ public sealed class ProjectFile : IDisposable
     private static byte[] Encode(StudioDocument document) =>
         Encoding.UTF8.GetBytes(Format(JsonNode.Parse(document.Serialize())!));
 
-    private static StudioDocument Decode(byte[] bytes) => StudioDocument.Read(Encoding.UTF8.GetString(bytes).TrimStart('﻿'));
+    // The next .sgdl is planned as a ZIP (docs/format/SGDL_SPEC.ru.md). This Studio tells it from a damaged file and leaves it alone.
+    private static StudioDocument Decode(byte[] bytes) => bytes.AsSpan().StartsWith("PK"u8)
+        ? throw new InvalidDataException("This project was saved by a newer Studio. Update Studio to open it.")
+        : StudioDocument.Read(Encoding.UTF8.GetString(bytes).TrimStart('﻿'));
 
     // Stable text for Git: two-space indent, LF, an array of numbers or strings on one line. Moving Mute changes
     // only its "rect" line.

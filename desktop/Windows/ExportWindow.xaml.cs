@@ -34,7 +34,7 @@ public partial class ExportWindow : Window
         NativeSummary.Text = summary;
     }
 
-    // Home.json → Home, Audio.studio.json → Audio
+    // Home.json → Home, Audio.studio.json → Audio, Audio.sgdl → Audio
     private static string BaseName(string source)
     {
         var name = Path.GetFileNameWithoutExtension(source);
@@ -117,7 +117,7 @@ public partial class ExportWindow : Window
 
     private void ChooseSource(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "Studio / EXUI|*.json;*.exui" };
+        var dialog = new OpenFileDialog { Filter = "Studio / EXUI|*.sgdl;*.json;*.exui" };
         if (dialog.ShowDialog(this) == true) SourcePath.Text = dialog.FileName;
     }
 
@@ -130,7 +130,7 @@ public partial class ExportWindow : Window
     private void SourceChanged(object sender, RoutedEventArgs e)
     {
         if (SavePackage is null) return;
-        SavePackage.IsEnabled = SourcePath.Text.Trim().EndsWith(".json", StringComparison.OrdinalIgnoreCase);
+        SavePackage.IsEnabled = ProjectFile.IsProject(SourcePath.Text.Trim());
         Status.Clear();
     }
 
@@ -141,7 +141,7 @@ public partial class ExportWindow : Window
     {
         if (busy) return;
         string source = SourcePath.Text.Trim(), registry = RegistryPath.Text.Trim();
-        if (!File.Exists(source) || !(source.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
+        if (!File.Exists(source) || !(ProjectFile.IsProject(source)
             || source.EndsWith(".exui", StringComparison.OrdinalIgnoreCase)))
         {
             Status.Text = Loc.T("PickSource");

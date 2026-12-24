@@ -138,7 +138,7 @@ public sealed class AgentWorkspace(string root) : IDisposable
         if (open.Remove(path, out var old)) old.File.Dispose();
     }
 
-    // Only .json files inside the root: an agent cannot reach other folders with .. or an absolute path.
+    // Only project files inside the root: an agent cannot reach other folders with .. or an absolute path.
     public string Resolve(string project)
     {
         if (string.IsNullOrWhiteSpace(project)) throw new InvalidOperationException("A project path is needed.");
@@ -146,8 +146,8 @@ public sealed class AgentWorkspace(string root) : IDisposable
         string prefix = Root.EndsWith(System.IO.Path.DirectorySeparatorChar) ? Root : Root + System.IO.Path.DirectorySeparatorChar;
         if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"'{project}' is outside the project folder.");
-        if (!path.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("A Studio project is a .json file, for example room.studio.json.");
+        if (!ProjectFile.IsProject(path))
+            throw new InvalidOperationException("A Studio project is a .sgdl or .studio.json file, for example room.sgdl.");
         return path;
     }
 }

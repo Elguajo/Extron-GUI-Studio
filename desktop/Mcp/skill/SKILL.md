@@ -1,6 +1,6 @@
 ---
 name: extron-gui-studio
-description: Build and edit Extron TouchLink panel interfaces in Extron GUI Studio projects (.studio.json) through the extron-gui-studio MCP server. Use when asked to lay out panel screens, add pages, move or align buttons, or wire a button to a page or popup.
+description: Build and edit Extron TouchLink panel interfaces in Extron GUI Studio projects (.sgdl or .studio.json) through the extron-gui-studio MCP server. Use when asked to lay out panel screens, add pages, move or align buttons, or wire a button to a page or popup.
 ---
 
 # Extron GUI Studio

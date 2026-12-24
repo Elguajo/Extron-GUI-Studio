@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
-// Extron GUI Studio over MCP (04-004, docs/research/agents): an agent reads and edits .studio.json projects inside
+// Extron GUI Studio over MCP (04-004, docs/research/agents): an agent reads and edits .sgdl and .studio.json projects inside
 // one folder, with the same core commands as the editor. stdio only: no network port is opened.
 // Usage: Extron.Studio.Mcp.exe [--root <project folder>]; the folder defaults to the current one.
 string root = Directory.GetCurrentDirectory();
@@ -79,7 +79,7 @@ public static class StudioTools
     [McpServerTool(Name = "studio_overview", Title = "Read a Studio project", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Reads a project: revision, panel size, screens with their layers (key, kind, name, rect [x, y, width, height], Object and Control ID), links and issues.")]
     public static string Overview(AgentWorkspace workspace,
-        [Description("Project path inside the project folder, e.g. room.studio.json.")] string project) =>
+        [Description("Project path inside the project folder, e.g. room.sgdl or room.studio.json.")] string project) =>
         Run(() => workspace.Overview(project));
 
     [McpServerTool(Name = "studio_layer", Title = "Read one layer", ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -92,7 +92,7 @@ public static class StudioTools
     [McpServerTool(Name = "studio_create", Title = "Create a Studio project", Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates a new empty project: one start page, Offline Page off. Never overwrites a file.")]
     public static string Create(AgentWorkspace workspace,
-        [Description("New project path inside the project folder, e.g. rooms/board.studio.json.")] string project,
+        [Description("New project path inside the project folder, e.g. rooms/board.sgdl.")] string project,
         [Description("Panel profile from studio_commands, e.g. tlp-pro-1025m.")] string profile,
         [Description("Project name.")] string name) =>
         Run(() => workspace.Create(project, profile, name));

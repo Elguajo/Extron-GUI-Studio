@@ -124,6 +124,12 @@ internal static partial class Program
         Check(ProjectFile.Open(audioPath).Use(f => f.Saved.Serialize()) == audio.Serialize(), "Studio/2 with links survives the file");
         File.WriteAllText(Path.Combine(dir, "Broken.studio.json"), "{\"schema\":\"extron-studio/99\",\"document\":{}}");
         Reject(() => ProjectFile.Open(Path.Combine(dir, "Broken.studio.json")), "unknown version is not opened");
+        string packed = Path.Combine(dir, "Packed.sgdl");
+        using (var zip = System.IO.Compression.ZipFile.Open(packed, System.IO.Compression.ZipArchiveMode.Create)) zip.CreateEntry("project.json");
+        byte[] archive = File.ReadAllBytes(packed);
+        Reject(() => ProjectFile.Open(packed), "a packed .sgdl of a later Studio is not opened");
+        Check(File.ReadAllBytes(packed).SequenceEqual(archive), "a packed .sgdl is left as it was");
+        File.Delete(packed);
     }
 
     // 03-003: 200 undo steps of a large project stay within 100 MB (866 MB when every step was a live document).

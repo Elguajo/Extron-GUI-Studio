@@ -2,7 +2,7 @@
 
 [Исследование и решения](../../docs/research/agents/README.ru.md) · [История](../../docs/history/04-004-agent-api.md) · 18.12.2026
 
-`Extron.Studio.Mcp.exe` — сервер [Model Context Protocol](https://modelcontextprotocol.io/) для ИИ-агентов. Агент читает и правит проекты `.studio.json` в одной папке теми же командами ядра, что и редактор: [StudioCommands](../Core/Agent/StudioCommands.cs) и [AgentWorkspace](../Core/Agent/AgentWorkspace.cs). Транспорт — только stdio, сетевой порт не открывается. Пакет `ModelContextProtocol` 2.5.0.
+`Extron.Studio.Mcp.exe` — сервер [Model Context Protocol](https://modelcontextprotocol.io/) для ИИ-агентов. Агент читает и правит проекты `.sgdl` и `.studio.json` в одной папке теми же командами ядра, что и редактор: [StudioCommands](../Core/Agent/StudioCommands.cs) и [AgentWorkspace](../Core/Agent/AgentWorkspace.cs). Транспорт — только stdio, сетевой порт не открывается. Пакет `ModelContextProtocol` 2.5.0.
 
 ## Инструменты
 

@@ -71,15 +71,23 @@ public partial class EditorWindow
     {
         var dialog = new SaveFileDialog
         {
-            Title = Loc.T(title), InitialDirectory = InitialFolder, DefaultExt = ".studio.json",
-            Filter = "Studio (*.studio.json)|*.studio.json", OverwritePrompt = false
+            Title = Loc.T(title), InitialDirectory = InitialFolder, DefaultExt = ProjectFile.Extension,
+            Filter = Loc.T("SaveFilter"), OverwritePrompt = false
         };
         while (dialog.ShowDialog(this) == true)
         {
-            if (!File.Exists(dialog.FileName)) return dialog.FileName;
+            string target = TargetName(dialog.FileName, json: dialog.FilterIndex == 2);
+            if (!File.Exists(target)) return target;
             Dialog.Ask(this, dialog.Title, Loc.T("NewPath"), Loc.T("Ok"));
         }
         return null;
+    }
+
+    // .sgdl unless the person chose or typed the older kind; any other ending is a part of the name
+    public static string TargetName(string file, bool json)
+    {
+        if (json && file.EndsWith(ProjectFile.Extension, StringComparison.OrdinalIgnoreCase)) file = file[..^ProjectFile.Extension.Length];
+        return ProjectFile.IsProject(file) ? file : file + (json ? ".studio.json" : ProjectFile.Extension);
     }
 
     private void NewClick(object sender, RoutedEventArgs e)

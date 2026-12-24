@@ -70,6 +70,47 @@ internal static partial class Program
             reopened.DiscardRecovered();
         }
 
+        // 06-007: a project's own extension. The older one opens and is saved in place, "Save as" moves on to .sgdl
+        string older = Path.Combine(dir, "Older.studio.json"), own = Path.Combine(dir, "Older.sgdl");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"), older);
+        string before = File.ReadAllText(older);
+        var formats = new EditorWindow(older);
+        formats.Session.Select("open-audio");
+        formats.Session.Nudge(3, 0);
+        string moved = formats.Session.Document.Serialize();
+        formats.SaveProject(own);
+        Check(File.ReadAllText(older) == before && StudioDocument.Read(File.ReadAllText(own)).Serialize() == moved && !formats.Modified &&
+            formats.Project!.Name == "Older" && formats.Title.StartsWith("Older.sgdl") && AppSettings.Current.LastProject == own,
+            "sgdl: a .studio.json project saved as .sgdl keeps everything in it, the older file stays as it was");
+        formats.Session.Nudge(2, 0);
+        formats.FlushDraft();
+        bool draft1 = Directory.GetFiles(dir, ".Older.sgdl.*.draft").Length == 1;
+        formats.SaveProject();
+        moved = formats.Session.Document.Serialize();
+        formats.CloseTab(formats.Project!);
+        formats.Open(own);
+        Check(draft1 && Directory.GetFiles(dir, ".Older.*.draft").Length == 0 && formats.Session.Document.Serialize() == moved, "sgdl: draft, save and reopen");
+        formats.Open(older);
+        formats.Session.Select("open-audio");
+        formats.Session.Nudge(1, 0);
+        formats.SaveProject();
+        Check(formats.Projects.Count == 2 && formats.Project!.File!.Path == older && File.ReadAllText(older) != before, "sgdl: a .studio.json project is still saved in place");
+        formats.Close();
+        var made = new EditorWindow(null);
+        made.CreateProject(Path.Combine(dir, "Fresh.sgdl"), "tlp-pro-1025m");
+        Check(made.Session.Document.Name == "Fresh" && ProjectFile.IsProject(made.Project!.File!.Path), "sgdl: a new project takes its name from the file");
+        made.Close();
+        string Target(string name, bool json = false) => EditorWindow.TargetName(name, json);
+        Check(Target("Room") == "Room.sgdl" && Target("Room.v2") == "Room.v2.sgdl" && Target("Room.SGDL") == "Room.SGDL" && Target("Room.gdl") == "Room.gdl.sgdl" &&
+            Target("Room.studio.json") == "Room.studio.json" && Target("Room", true) == "Room.studio.json" && Target("Room.sgdl", true) == "Room.studio.json",
+            "sgdl: the name in the save window gets .sgdl, or .studio.json when that is chosen");
+        Check(new[] { "en", "ru" }.All(language => { Loc.Instance.Language = language; return Loc.T("SaveFilter").Split('|') is { Length: 4 } save && save[1] == "*.sgdl" &&
+            Loc.T("Filter").Split('|') is { Length: 2 } open && open[1] == "*.sgdl;*.json"; }), "sgdl: both kinds are offered to open and to save");
+        Loc.Instance.Language = AppSettings.Current.Language;
+        var package = new ExportWindow(StudioDocument.Read(File.ReadAllText(own)), own);
+        Check(((TextBox)package.FindName("SourcePath")).Text == own && ((Button)package.FindName("SavePackage")).IsEnabled, "sgdl: the export window takes it as a source");
+        package.Close();
+
         var sample = new EditorWindow();
         sample.Session.AddScreen(false);
         Reject(() => sample.SaveProject(), "installed Home sample requires a copy");

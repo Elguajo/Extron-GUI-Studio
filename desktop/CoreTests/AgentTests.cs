@@ -97,5 +97,9 @@ internal static partial class Program
         Check(board.Behavior!.StartPage == "page-2" && board.Snapshot()["offline"]!["enabled"]!.GetValue<bool>(),
             "agent creates a project, adds a page and makes it the start page");
         Reject(() => workspace.Create("rooms/board.studio.json", "tlp-pro-1025m", "Again"), "agent does not overwrite a project");
+        workspace.Create("rooms/own.sgdl", "tlp-pro-1025m", "Own");
+        Check(workspace.Overview("rooms/own.sgdl")["revision"] is not null && StudioDocument.Read(File.ReadAllText(Path.Combine(root, "rooms", "own.sgdl"))).Name == "Own",
+            "agent creates and reads .sgdl");
+        Reject(() => workspace.Create("rooms/own.gdl", "tlp-pro-1025m", "Own"), "agent does not write a project into a GDL file");
     }
 }

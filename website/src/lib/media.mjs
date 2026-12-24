@@ -23,6 +23,8 @@ export const media = [
   'docs/screenshots/studio-menu-light.png',
   'docs/screenshots/studio-new-canvas-light.png',
   'docs/screenshots/studio-dark.png',
+  'docs/screenshots/studio-theme-light.png',
+  'docs/screenshots/studio-theme-dark.png',
   'docs/screenshots/studio-restaurant-logic-light.png',
   'docs/screenshots/studio-boardroom-logic-light.png',
   'docs/screenshots/studio-inspector-design-light.png',

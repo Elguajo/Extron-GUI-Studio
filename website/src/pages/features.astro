@@ -1,10 +1,10 @@
 ---
-// Six features in the order of work, each with one readable part of the editor, then a short list of the rest.
+// The whole window first, then the features in the order of work, each with one readable part of the editor, then a
+// short list of the rest. The inspector and the themes have a switch.
 // What changed in a version belongs in RELEASE_NOTES.md.
 import Site from '../layouts/Site.astro';
 import Crop from '../components/Crop.astro';
 import NewIn from '../components/NewIn.astro';
-import PageHero from '../components/PageHero.astro';
 import { repo, studioVersion, url } from '../lib/content.mjs';
 
 const more = [
@@ -12,7 +12,7 @@ const more = [
   { id: 'menu', title: 'Find any command', text: 'Press Ctrl+K, type its name and press Enter. The main menu shows every shortcut.' },
   { id: 'files', title: 'One .sgdl file', text: 'Screens, links and Extron IDs are saved together. Projects in .studio.json still open.' },
   { id: 'recovery', title: 'Recovery after a crash', text: 'Studio keeps a draft two seconds after a change and offers it back at the next start.' },
-  { id: 'themes', title: 'Light and dark themes', text: 'The editor changes at once. Your project stays exactly as it is.' },
+  { id: 'language', title: 'English and Russian', text: 'Choose the language of the editor in Settings.' },
   { id: 'canvas', title: 'A smooth canvas', text: 'Panning the Audio sample runs at 60 frames per second on a 60 Hz display.', href: url('blog/canvas/'), action: 'How it was measured →' },
 ];
 ---
@@ -22,12 +22,71 @@ const more = [
   active="features/"
   description="Draw a touchpanel, link its screens and press its buttons on one canvas. What Extron GUI Studio can do today and what it cannot do yet."
 >
-  <PageHero chip="Features" text={`Studio ${studioVersion} · Dev preview`} title={"Draw\u00a0it. Link\u00a0it. Press\u00a0it."}>
-    <Fragment slot="lead">Build a touchpanel interface and try it on your computer, without the hardware.</Fragment>
-    <Fragment slot="actions">
-      <a class="button" href={url('download/')}>Download <span aria-hidden="true">→</span></a>
-    </Fragment>
-  </PageHero>
+  <section class="features-hero relative overflow-x-clip">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgb(13_13_18/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(13_13_18/0.04)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(70%_55%_at_50%_0%,#000_30%,transparent_100%)]"
+    ></div>
+    <div class="container-page flex flex-col items-center text-center">
+      <div class="reveal reveal-on-load">
+        <span class="tag">
+          <span class="tag-chip">
+            <span class="tag-dot" aria-hidden="true"></span>
+            Features
+          </span>
+          <span class="tag-text">Studio {studioVersion} · Dev preview</span>
+        </span>
+      </div>
+      <h1
+        class="text-hero text-gradient-heading reveal reveal-on-load mt-[var(--space-eyebrow-heading)] max-w-[14ch] text-balance"
+        style="--delay: 80ms"
+      >
+        The Visual Editor
+      </h1>
+      <p
+        class="text-lead reveal reveal-on-load mt-[var(--space-heading-copy)] max-w-[46ch] text-balance sm:max-w-[56ch]"
+        style="--delay: 160ms"
+      >
+        Draw a touchpanel, link its screens and press its buttons on one canvas.
+      </p>
+      <div
+        class="reveal reveal-on-load mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center"
+        style="--delay: 240ms"
+      >
+        <a
+          class="btn-surface btn-primary rounded-btn group inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          href={url('download/')}
+        >
+          <span class="btn-roll">
+            <span class="btn-roll-track">
+              <span>Download &amp; build <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></span>
+              <span aria-hidden="true">Download &amp; build <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></span>
+            </span>
+          </span>
+        </a>
+        <a
+          class="btn-surface btn-secondary rounded-btn inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          href="#design"
+        >
+          Explore the features <span aria-hidden="true">↓</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="container-page mt-12 sm:mt-14">
+      <figure class="content-max reveal reveal-on-load" style="--delay: 320ms">
+        <div class="hero-shot-frame">
+          <img
+            src={url('media/studio-home-design-light.png')}
+            width="1920"
+            height="1085"
+            alt="The Studio window in Design, with Mute selected on the Hall audio screen of the Restaurant sample."
+          />
+        </div>
+        <figcaption class="figure-caption">Restaurant sample in Design</figcaption>
+      </figure>
+    </div>
+  </section>
 
   <div class="container-page features">
     <section id="design" class="feature content-max" aria-labelledby="design-heading">
@@ -46,35 +105,56 @@ const more = [
       </figure>
     </section>
 
-    <section id="inspector" class="feature is-flipped content-max" aria-labelledby="inspector-heading">
-      <div class="feature-copy reveal" data-inspector data-mode="design">
-        <h2 id="inspector-heading"><span>One button.</span> Its look and its IDs.</h2>
-        <p class="mode-copy" data-copy="design">In Design you set the size, text and colors. Normal, Feedback and Pressed each have their own.</p>
-        <p class="mode-copy" data-copy="logic">In Logic the same button shows its action, Object ID, Control ID and project record.</p>
+    <section id="inspector" class="inspector-split content-max" aria-labelledby="inspector-heading">
+      <div class="reveal" data-inspector data-mode="design">
+        <h2 id="inspector-heading" class="text-h2 text-gradient-heading text-balance">
+          One button.<br />Two views.
+        </h2>
+        <p class="text-lead mt-[var(--space-heading-copy)]">
+          Switch the inspector between Design and Logic. Mute stays selected in both views.
+        </p>
+
         <fieldset class="mode-switch">
-          <legend class="sr-only">Compare the inspector of the Mute button</legend>
-          <label><input type="radio" name="mode" value="design" checked /><span>Design</span></label>
-          <label><input type="radio" name="mode" value="logic" /><span>Logic</span></label>
+          <legend class="sr-only">Compare the Mute inspector</legend>
+          <label>
+            <input type="radio" name="mode" value="design" checked />
+            <span>Design</span>
+          </label>
+          <label>
+            <input type="radio" name="mode" value="logic" />
+            <span>Logic</span>
+          </label>
         </fieldset>
+
+        <p class="mode-copy" data-copy="design">
+          Compare the Normal, Feedback and Pressed colors. Mute has its own fill and text color for each state.
+        </p>
+        <p class="mode-copy" data-copy="logic">
+          Check Object ID 103, Control ID 8101 and the project record. This Home sample has no action assigned to Mute.
+        </p>
       </div>
-      <figure class="feature-shot is-padded reveal" style="--delay: 100ms" data-inspector-panel data-mode="design">
-        <div class="mode-image" data-image="design">
-          <Crop
-            src="studio-inspector-design-light.png"
-            size={[358, 960]}
-            area={[0, 0, 358, 606]}
-            alt="The inspector of Mute in Design: position, size, and colors and text for the Normal, Feedback and Pressed states."
+
+      <div class="reveal" style="--delay: 100ms" data-inspector-panel data-mode="design">
+        <div class="shot-card shot-card-padded">
+          <img
+            class="mode-image"
+            data-image="design"
+            src={url('media/studio-inspector-design-light.png')}
+            width="358"
+            height="960"
+            alt="Design inspector for Mute showing position, layout, states and typography"
+          />
+          <img
+            class="mode-image"
+            data-image="logic"
+            src={url('media/studio-inspector-logic-light.png')}
+            width="358"
+            height="960"
+            alt="Logic inspector for Mute showing behavior, IDs, bounds, colors and the start of its JSON record"
           />
         </div>
-        <div class="mode-image" data-image="logic">
-          <Crop
-            src="studio-inspector-logic-light.png"
-            size={[358, 960]}
-            area={[0, 0, 358, 606]}
-            alt="The inspector of Mute in Logic: behavior, Object ID 103, Control ID 8101, bounds and colors."
-          />
-        </div>
-      </figure>
+        <p class="figure-caption">Mute selected · Inspector in Design and Logic</p>
+      </div>
     </section>
 
     <section id="logic" class="feature is-wide content-max" aria-labelledby="logic-heading">
@@ -126,6 +206,40 @@ const more = [
       </figure>
     </section>
 
+    <section id="themes" class="themes content-max" aria-labelledby="themes-heading">
+      <div class="themes-copy reveal">
+        <h2 id="themes-heading" class="text-h2 text-gradient-heading text-balance">Light or dark theme</h2>
+        <p class="text-lead mt-[var(--space-heading-copy)] text-balance">
+          Switch the theme in Settings. The editor changes at once, and your project stays exactly as it is.
+        </p>
+        <fieldset class="mode-switch">
+          <legend class="sr-only">Theme of the editor in the picture</legend>
+          <label><input type="radio" name="theme" value="light" checked /><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark" /><span>Dark</span></label>
+        </fieldset>
+      </div>
+      <figure class="reveal" style="--delay: 100ms">
+        <div class="shot-card theme-shot" data-themes data-theme="light">
+          <img
+            src={url('media/studio-theme-light.png')}
+            width="1920"
+            height="1085"
+            loading="lazy"
+            alt="The Boardroom sample in the light theme: project tabs, screens, layers, canvas and inspector."
+          />
+          <img
+            class="theme-dark"
+            src={url('media/studio-theme-dark.png')}
+            width="1920"
+            height="1085"
+            loading="lazy"
+            alt="The same window in the dark theme. The Boardroom screen on the canvas has not changed."
+          />
+        </div>
+        <figcaption class="figure-caption">Boardroom sample in Design</figcaption>
+      </figure>
+    </section>
+
     <section id="panels" class="feature is-wide content-max" aria-labelledby="panels-heading">
       <div class="feature-copy reveal">
         <h2 id="panels-heading"><span>Set up the editor.</span> Keep only what you use.</h2>
@@ -167,22 +281,124 @@ const more = [
     </section>
   </div>
 
-  <section class="credits container-page" aria-labelledby="credits-heading">
-    <div class="reveal">
-      <h2 id="credits-heading" class="text-h2 text-gradient-heading text-balance">Try the preview</h2>
-      <p class="text-lead">
-        <a class="inline-link" href="https://github.com/Elguajo" target="_blank" rel="noreferrer">Elguajo</a> develops Extron GUI Studio. The editor builds on the work of{' '}
-        <a class="inline-link" href={repo + '/blob/main/docs/UPSTREAM_ATTRIBUTION.md'} target="_blank" rel="noreferrer">PopaSpinka and the PopkaStudio contributors</a>.
-      </p>
-    </div>
-    <div class="credits-actions reveal" style="--delay: 80ms">
-      <a class="button" href={url('download/')}>Download <span aria-hidden="true">→</span></a>
-      <a class="secondary" href={url('community/#first-contributions')}>Help test the preview <span aria-hidden="true">→</span></a>
+  <section class="credits-section" aria-labelledby="credits-heading">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgb(13_13_18/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(13_13_18/0.04)_1px,transparent_1px)] bg-[size:56px_56px] bg-center [mask-image:radial-gradient(60%_65%_at_50%_50%,#000_20%,transparent_100%)]"
+    ></div>
+    <div class="container-page flex flex-col items-center">
+      <div class="reveal">
+        <h2 id="credits-heading" class="text-h2 text-gradient-heading mx-auto max-w-[16ch] text-balance">
+          Contributors
+        </h2>
+        <p class="text-lead mx-auto mt-[var(--space-heading-copy)] max-w-[58ch]">
+          <a class="inline-link" href="https://github.com/Elguajo" target="_blank" rel="noreferrer">Elguajo</a> develops Extron GUI Studio. The editor builds on the work of{' '}
+          <a class="inline-link" href={repo + '/blob/main/docs/UPSTREAM_ATTRIBUTION.md'} target="_blank" rel="noreferrer">PopaSpinka and the PopkaStudio contributors</a>.
+        </p>
+      </div>
+      <div class="reveal mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center" style="--delay: 80ms">
+        <a
+          class="btn-surface btn-primary rounded-btn group inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          href={url('community/#first-contributions')}
+        >
+          Help test the preview <span aria-hidden="true">→</span>
+        </a>
+        <a
+          class="btn-surface btn-secondary rounded-btn inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          href={url('download/release-notes/')}
+        >
+          Full release notes <span aria-hidden="true">→</span>
+        </a>
+      </div>
     </div>
   </section>
 </Site>
 
 <style>
+  .features-hero {
+    padding-top: calc(var(--header-h) + 3rem);
+    padding-bottom: calc(var(--section-y) * 0.55);
+  }
+
+  .hero-shot-frame {
+    overflow: hidden;
+    border-radius: 20px;
+    background: rgb(var(--color-surface));
+    box-shadow: var(--shadow-dash-frame);
+  }
+
+  .hero-shot-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .figure-caption {
+    margin-top: 0.9rem;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.5;
+    color: rgb(var(--color-muted));
+  }
+
+  .shot-card {
+    overflow: hidden;
+    border: 1px solid rgb(var(--color-line) / 0.08);
+    border-radius: 20px;
+    background: rgb(var(--color-surface));
+    box-shadow: var(--shadow-dash-frame);
+  }
+
+  .shot-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .shot-card-padded {
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: linear-gradient(180deg, #f4f4f6 0%, #ededf0 100%);
+  }
+
+  .shot-card-padded img {
+    width: auto;
+    height: 600px;
+    max-width: 100%;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .themes-copy {
+    max-width: 720px;
+    margin: 0 auto 2.5rem;
+    text-align: center;
+  }
+
+  /* The dark window lies on the light one and opens from the Settings button of the picture. */
+  .theme-shot {
+    position: relative;
+  }
+
+  .theme-shot .theme-dark {
+    position: absolute;
+    inset: 0;
+    clip-path: circle(0% at 16.5% 2.2%);
+    transition: clip-path 1s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .theme-shot[data-theme='dark'] .theme-dark {
+    clip-path: circle(130% at 16.5% 2.2%);
+  }
+
+  .inspector-split {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
   .features {
     display: grid;
     gap: clamp(5rem, 3.5rem + 5vw, 8rem);
@@ -238,18 +454,8 @@ const more = [
     box-shadow: var(--shadow-dash-frame);
   }
 
-  .feature-shot.is-padded {
-    padding: clamp(1.25rem, 4vw, 2.5rem) 1rem 0;
-    background: linear-gradient(180deg, #f1f1f5 0%, #e6e6ec 100%);
-  }
-
-  .mode-image {
+  .shot-card .mode-image {
     display: none;
-    width: min(100%, 358px);
-    margin-inline: auto;
-    overflow: hidden;
-    border-radius: 14px 14px 0 0;
-    box-shadow: var(--shadow-card);
   }
 
   .feature-points {
@@ -318,24 +524,12 @@ const more = [
     margin-top: 1rem;
   }
 
-  .credits {
-    display: grid;
-    justify-items: center;
-    gap: 2rem;
+  .credits-section {
+    position: relative;
+    overflow: hidden;
+    padding-top: 1rem;
     padding-bottom: calc(var(--section-y) * 0.8);
     text-align: center;
-  }
-
-  .credits .text-lead {
-    max-width: 52ch;
-    margin: var(--space-heading-copy) auto 0;
-  }
-
-  .credits-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    width: 100%;
   }
 
   .inline-link {
@@ -400,8 +594,8 @@ const more = [
     outline-offset: 2px;
   }
 
-  [data-inspector-panel][data-mode='design'] [data-image='design'],
-  [data-inspector-panel][data-mode='logic'] [data-image='logic'] {
+  [data-inspector-panel][data-mode='design'] .mode-image[data-image='design'],
+  [data-inspector-panel][data-mode='logic'] .mode-image[data-image='logic'] {
     display: block;
   }
 
@@ -412,12 +606,16 @@ const more = [
 
   .mode-copy {
     min-height: 4.7em;
+    max-width: 46ch;
+    margin-top: 1.5rem;
+    color: rgb(var(--color-muted));
+    font-size: 17px;
+    line-height: 1.55;
   }
 
   @media (min-width: 640px) {
-    .credits-actions {
-      flex-direction: row;
-      width: auto;
+    .features-hero {
+      padding-top: calc(var(--header-h) + 3.5rem);
     }
 
     .more-grid {
@@ -434,6 +632,11 @@ const more = [
     .feature:not(.is-wide) {
       grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
       gap: clamp(2rem, 5vw, 4rem);
+    }
+
+    .inspector-split {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      gap: 3rem;
     }
 
     .feature.is-flipped {
@@ -457,6 +660,12 @@ const more = [
 
     .limits {
       grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-shot .theme-dark {
+      transition: none;
     }
   }
 
@@ -484,5 +693,35 @@ const more = [
     });
     const initial = inspector.querySelector<HTMLInputElement>('input[name="mode"]:checked');
     if (initial) setMode(initial.value);
+  }
+
+  // The theme changes once by itself when the picture comes into view, then only by the switch
+  const themes = document.querySelector<HTMLElement>('[data-themes]');
+  if (themes) {
+    const inputs = [...document.querySelectorAll<HTMLInputElement>('input[name="theme"]')];
+    const setTheme = (theme: string) => {
+      themes.dataset.theme = theme;
+      inputs.forEach((input) => (input.checked = input.value === theme));
+    };
+    let shown = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    inputs.forEach((input) =>
+      input.addEventListener('change', () => {
+        shown = true;
+        setTheme(input.value);
+      }),
+    );
+    setTheme(inputs.find((input) => input.checked)?.value ?? 'light');
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        watch.disconnect();
+        const pictures = [...themes.querySelectorAll('img')].map((image) => image.decode().catch(() => {}));
+        Promise.all(pictures).then(() => setTimeout(() => {
+          if (!shown && themes.dataset.theme === 'light') setTheme('dark');
+        }, 900));
+      },
+      { threshold: 0.6 },
+    );
+    if (!shown) watch.observe(themes);
   }
 </script>

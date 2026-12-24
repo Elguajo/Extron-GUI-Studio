@@ -111,6 +111,16 @@ internal static partial class Program
         Wrong(SgdlError.Package, "a rect without a width", p => Placed(p)["rect"]![2] = 0);
         Wrong(SgdlError.Package, "a wrong color", p => p["styles"]![0]!["values"]!["fill"] = "blue");
         Wrong(SgdlError.Package, "an id inside a component", p => Nav(p)["template"]!["id"] = "x");
+        Wrong(SgdlError.Target, "an empty table of numbers", p => p["targets"]!["extron-touchlink"] = null);
+        Wrong(SgdlError.Package, "a font of no size", p => Nav(p)["template"]!["font"]!["size"] = 0);
+        Wrong(SgdlError.Package, "a font that is a string", p => Nav(p)["template"]!["font"] = "Arial");
+        Wrong(SgdlError.Package, "a negative radius", p => Nav(p)["template"]!["radius"] = -1);
+        Wrong(SgdlError.Package, "a lock that is a word", p => Placed(p)["locked"] = "yes");
+        foreach (var (field, value) in new (string, JsonNode)[] { ("orientation", "up"), ("trackWidth", 0), ("trackRadius", -1), ("thumbHeight", "16"), ("thumbType", "star") })
+            Wrong(SgdlError.Package, $"a slider with {field} {value.ToJsonString()}", p => p["screens"]![0]!["controls"]!.AsArray().Add(
+                new JsonObject { ["id"] = "level", ["name"] = "Level", ["rect"] = new JsonArray(0, 0, 9, 9), ["type"] = "slider", ["min"] = 0, ["max"] = 100, ["fill"] = "#FFFFFF", [field] = value.DeepClone() }));
+        Check(SgdlProject.From(Changed(p => Nav(p)["template"]!["font"] = new JsonObject { ["size"] = 30.5 })).Control("open-audio")["font"]!.ToJsonString() == """{"size":30.5,"family":"Arial","bold":false}""",
+            "sgdl: a font takes only what it lacks from the defaults");
         Wrong(SgdlError.Package, "a canvas of no size", p => p["canvas"]!["width"] = 0);
         Refused(SgdlError.Parameter, () => project.WithTemplate("nav-button", "/type", "label"), "a change of the component's type");
         Refused(SgdlError.Package, () => project.WithStyle("primary", "fill", "red"), "a wrong color of the style");
@@ -151,9 +161,65 @@ internal static partial class Program
             Bad("one damaged letter", bytes);
         }
 
+        CheckSgdlFile(Directory.CreateDirectory(Path.Combine(dir, "file")).FullName, original, example);
+
         // The editor does not take the container yet and leaves it alone
         Reject(() => ProjectFile.Open(file), "sgdl: the editor's own files stay as they are until the structure is approved");
         Check(File.ReadAllBytes(file).SequenceEqual(original) && ProjectFile.Create(Path.Combine(dir, "Now.sgdl"), StudioDocument.Create("tlp-pro-1025m", "Now")).Use(f => !SgdlPackage.Is(File.ReadAllBytes(f.Path))),
             "sgdl: the refused file is untouched, a new project is still written as JSON");
+    }
+
+    // Open, save and copy on disk: section 10 of the specification
+    static void CheckSgdlFile(string dir, byte[] original, JsonObject example)
+    {
+        string path = Path.Combine(dir, "TwoPages.sgdl"), copyPath = Path.Combine(dir, "TwoPages (copy).sgdl");
+        string[] Files() => [.. Directory.GetFiles(dir).Select(file => Path.GetFileName(file)).Order(StringComparer.Ordinal)];
+        File.WriteAllBytes(path, original);
+
+        var file = SgdlFile.Open(path);
+        file.Save(SgdlProject.From(example));
+        Check(!file.IsModified(file.Saved) && File.ReadAllBytes(path).SequenceEqual(original) && Files() is ["TwoPages.sgdl"],
+            "sgdl file: opening and saving without a change write nothing");
+        var edited = file.Saved.WithStyle("primary", "fill", "#112233").WithValue("open-audio", "caption", null);
+        var copy = SgdlFile.Create(copyPath, edited);
+        Check(file.IsModified(edited) && !copy.IsModified(edited) && File.ReadAllBytes(path).SequenceEqual(original) && SgdlFile.Open(copyPath) is var opened &&
+            opened.Saved.SameAs(edited) && opened.Revision == copy.Revision, "sgdl file: a copy holds the edits, the original is untouched");
+        Reject(() => SgdlFile.Create(copyPath, file.Saved), "sgdl file: a copy does not overwrite a file");
+        string before = file.Revision;
+        file.Save(edited);
+        Check(!file.IsModified(edited) && file.Revision != before && SgdlFile.Open(path).Saved.SameAs(edited) && Files().Length == 2, "sgdl file: a save replaces the file and leaves no temporary one");
+
+        // Another window saved first
+        var other = SgdlFile.Open(path);
+        other.Save(edited.WithStyle("primary", "fill", "#445566"));
+        var mine = edited.WithValue("audio-home", "caption", "Back");
+        SgdlConflictException? conflict = null;
+        try { file.Save(mine); }
+        catch (SgdlConflictException ex) { conflict = ex; }
+        Check(conflict?.Revision == other.Revision && file.IsModified(mine) && SgdlFile.Open(path).Saved.SameAs(other.Saved), "sgdl file: a later save does not cover the other window's");
+        File.WriteAllBytes(path, original[..100]);
+        conflict = null;
+        try { file.Save(mine); }
+        catch (SgdlConflictException ex) { conflict = ex; }
+        Check(conflict is not null && File.ReadAllBytes(path).SequenceEqual(original[..100]), "sgdl file: a file damaged from outside is a conflict too");
+        File.Delete(path);
+        Reject(() => file.Save(mine), "sgdl file: a file that is gone is not made again");
+        Check(Files() is ["TwoPages (copy).sgdl"], "sgdl file: refused saves leave nothing behind");
+
+        // Only Windows refuses to replace a file another program holds open
+        if (OperatingSystem.IsWindows())
+        {
+            byte[] kept = File.ReadAllBytes(copyPath);
+            using (new FileStream(copyPath, FileMode.Open, FileAccess.Read, FileShare.Read)) Reject(() => copy.Save(mine), "sgdl file: a busy file is not written");
+            Check(copy.IsModified(mine) && File.ReadAllBytes(copyPath).SequenceEqual(kept) && Files().Length == 1, "sgdl file: after a failed write the old file stays, the project is still modified");
+            copy.Save(mine);
+            Check(SgdlFile.Open(copyPath).Saved.SameAs(mine), "sgdl file: the next save succeeds");
+        }
+        using (var large = File.Create(path)) large.SetLength(SgdlFile.LargestFile + 1);
+        SgdlException? refused = null;
+        try { SgdlFile.Open(path); }
+        catch (SgdlException ex) { refused = ex; }
+        Check(refused?.Error == SgdlError.Package, $"sgdl file: a file over the limit is refused before it is read ({refused?.Message})");
+        File.Delete(path);
     }
 }

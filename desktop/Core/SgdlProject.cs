@@ -48,6 +48,8 @@ public sealed partial class SgdlProject
 
     public static SgdlProject From(JsonObject project) => new(project.DeepClone().AsObject());
 
+    public bool SameAs(SgdlProject other) => ReferenceEquals(this, other) || JsonNode.DeepEquals(data, other.data);
+
     public JsonObject Snapshot() => data.DeepClone().AsObject();
 
     // Read back before anyone gets the bytes
@@ -64,7 +66,9 @@ public sealed partial class SgdlProject
         var instance = placement["instance"];
         var component = instance is null ? null : components[Text(instance, "component")!];
         var shown = (component?["template"] ?? placement).DeepClone().AsObject();
-        Fill(shown, Defaults[Text(shown, "type")!]);
+        var defaults = JsonNode.Parse(Defaults[Text(shown, "type")!])!.AsObject();
+        if (shown["font"] is JsonObject font) Fill(font, defaults["font"]!.AsObject());
+        Fill(shown, defaults);
         foreach (var state in StatesOf(shown))
         {
             if (Text(state, "style") is { } style) Fill(state, styles[style]["values"]!.AsObject());
@@ -172,6 +176,7 @@ public sealed partial class SgdlProject
             if (control.ContainsKey("instance") == control.ContainsKey("type")) throw Broken($"{owner} needs either type or instance");
             if (control.ContainsKey("type")) CheckControl(control, owner);
             else CheckInstance(control, owner);
+            if (new[] { "locked", "hidden" }.FirstOrDefault(flag => control.ContainsKey(flag) && !IsFlag(control[flag])) is { } wrong) throw Broken($"{wrong} of {owner} is not true or false");
         }
     }
 
@@ -201,6 +206,7 @@ public sealed partial class SgdlProject
             _ => Text(control, "fill") is not null && Number(control["min"]) is { } min && Number(control["max"]) is { } max && min < max
         };
         if (!whole) throw Broken($"{owner} lacks what a {type} needs");
+        CheckOptions(control, type, owner);
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var state in StatesOf(control))
         {
@@ -209,6 +215,22 @@ public sealed partial class SgdlProject
             if (state.ContainsKey("image")) throw Missing($"{owner} uses picture '{Text(state, "image")}', which is not in the project.");
             if (state.ContainsKey("style") && !styles.ContainsKey(Text(state, "style") ?? "")) throw Missing($"{owner} uses style '{Text(state, "style")}', which is not in the project.");
         }
+    }
+
+    // What section 4 lets a type leave out must still be correct when it is there
+    private static void CheckOptions(JsonObject control, string type, string owner)
+    {
+        bool Correct(string field) => (type, field) switch
+        {
+            ("button" or "label", "font") => control[field] is JsonObject font && (!font.ContainsKey("family") || !string.IsNullOrWhiteSpace(Text(font, "family"))) &&
+                (!font.ContainsKey("size") || Number(font["size"]) > 0) && (!font.ContainsKey("bold") || IsFlag(font["bold"])),
+            ("button" or "shape", "radius") or ("shape", "strokeWidth") or ("slider", "trackRadius") => Number(control[field]) >= 0,
+            ("slider", "trackWidth" or "thumbWidth" or "thumbHeight") => Number(control[field]) > 0,
+            ("shape", "outline") or ("slider", "thumbType") => Text(control, field) is "rectangle" or "ellipse",
+            ("slider", "orientation") => Text(control, field) is "left-to-right" or "right-to-left" or "top-to-bottom" or "bottom-to-top",
+            _ => true  // checked elsewhere, or not known to this Studio and kept
+        };
+        if (control.Select(field => field.Key).FirstOrDefault(field => !Correct(field)) is { } wrong) throw Broken($"{wrong} of {owner} is not correct");
     }
 
     private void CheckScreens()
@@ -244,7 +266,7 @@ public sealed partial class SgdlProject
     // Numbers that clash or a missing profile stop the export of GDL, not the project
     private void CheckTargets(HashSet<string> ids)
     {
-        if (data["targets"]![Touchlink] is not { } target) return;
+        if (!data["targets"]!.AsObject().TryGetPropertyValue(Touchlink, out var target)) return;
         if (target is not JsonObject table || table["objects"] is not JsonObject objects || (table.ContainsKey("profile") && string.IsNullOrWhiteSpace(Text(table, "profile"))))
             throw new SgdlException(SgdlError.Target, $"The table {Touchlink} is not correct.");
         foreach (var (id, numbers) in objects)
@@ -327,7 +349,10 @@ public sealed partial class SgdlProject
 
     private static int? Whole(JsonNode? node) => node is JsonValue value && value.TryGetValue(out int number) ? number : null;
 
-    private static double? Number(JsonNode? node) => node?.GetValueKind() == JsonValueKind.Number ? double.Parse(node.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture) : null;
+    private static double? Number(JsonNode? node) => node?.GetValueKind() == JsonValueKind.Number &&
+        double.Parse(node.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture) is var number && double.IsFinite(number) ? number : null;
+
+    private static bool IsFlag(JsonNode? node) => node?.GetValueKind() is JsonValueKind.True or JsonValueKind.False;
 
     private static SgdlException Broken(string why, Exception? inner = null) => new(SgdlError.Package, $"This .sgdl project is not correct: {why}.", inner);
     private static SgdlException Missing(string message) => new(SgdlError.Reference, message);

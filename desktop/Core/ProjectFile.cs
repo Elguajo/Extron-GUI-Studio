@@ -198,7 +198,7 @@ public sealed class ProjectFile : IDisposable
     }
 
     // Studio windows are separate processes, so the check and the replace hold a lock file rather than a thread lock.
-    private static FileStream Lock(string path)
+    internal static FileStream Lock(string path)
     {
         string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, $".{System.IO.Path.GetFileName(path)}.lock");
         var until = DateTime.UtcNow + LockWait;
@@ -217,8 +217,8 @@ public sealed class ProjectFile : IDisposable
     }
 
     // Like PopkaStudio's write_project: a temporary file in the same folder, then os.replace. A failure leaves the
-    // old file as it was and removes the temporary one.
-    private static void Replace(string target, byte[] bytes, bool overwrite)
+    // old file as it was and removes the temporary one. The check gets the closed temporary file before it takes the place.
+    internal static void Replace(string target, byte[] bytes, bool overwrite, Action<string>? check = null)
     {
         string temp = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(target)!,
             $".{System.IO.Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp");
@@ -229,6 +229,7 @@ public sealed class ProjectFile : IDisposable
                 stream.Write(bytes);
                 stream.Flush(flushToDisk: true);
             }
+            check?.Invoke(temp);
             System.IO.File.Move(temp, target, overwrite);
         }
         catch (UnauthorizedAccessException ex)
@@ -241,7 +242,7 @@ public sealed class ProjectFile : IDisposable
         }
     }
 
-    private static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
+    internal static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
     private static byte[] Encode(StudioDocument document) =>
         Encoding.UTF8.GetBytes(Format(JsonNode.Parse(document.Serialize())!));

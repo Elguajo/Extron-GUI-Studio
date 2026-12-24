@@ -2,12 +2,81 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.3.6 · Panel tabs · Unreleased
+## 0.3.7 · Panel tabs · Unreleased
 
 Nothing here is in a release yet.
 
-- **Light theme.** Built, waiting for the owner's check. **Settings → General → Theme** switches the editor between dark and light at once. Dark stays the default. The theme colours the editor only, so your project and its GDL do not change. The Export window looks the same in both themes. [Details and tests](docs/history/05-049-light-theme.md)
 - **Panel tabs.** Docked panels cannot share a place, change width or move to a second monitor yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+
+## 0.3.6 · Project tabs and a light theme · 2026-12-24
+
+**Dev v0.3.6-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.6-preview) · [Build from source](README.md#run-from-source)
+
+Several projects stay open in one window. A new project starts as an empty canvas, for a touch panel or in any size you draw. The editor also has a light theme.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### Project tabs
+
+Every project you open gets a tab in the top bar, with its own undo history, selection, mode and view. Opening another project no longer closes the first one.
+
+- **Switch and close.** **Ctrl+Tab** goes to the next tab and **Ctrl+Shift+Tab** to the one before it. **Ctrl+W**, the cross or the middle mouse button closes a tab. Drag a tab to change the order.
+- **Unsaved work.** A dot marks a project with unsaved changes. Studio asks about it when you close its tab or the window, not when you open another file.
+- **Shorter top bar.** **Save** is an icon now, and the command search says **Find**.
+- **Not yet.** After a restart Studio opens the last project, not every tab.
+
+### A canvas of any size
+
+The plus beside the tabs, or **Ctrl+N**, opens an empty canvas. Choose a touch panel on the right, or drag on the empty field to draw a canvas from 1 to 10,000 pixels a side. **Shift** keeps it square and **Alt** draws from the middle.
+
+![Restaurant, Boardroom and Untitled in tabs; on the empty canvas a frame of 480 × 300 pixels is being drawn, and the touch panels are listed on the right](docs/screenshots/studio-new-canvas-light.png)
+
+- **Choose the panel later.** Your controls stay where they are, and one undo takes the choice back. A touch panel you have already chosen cannot be changed.
+- **More pages.** In a project with pages, the **Canvas** tool (**F**) adds a page of the same size.
+- **No file name at the start.** Studio asks for it when you save. Until then it keeps a recovery copy.
+- **GDL needs a touch panel.** Without one, export says why and writes no file.
+- **Older versions.** Projects made for a touch panel keep their format. A project with its own canvas size does not open in 0.3.5 or earlier.
+
+[Tabs and canvas: details and tests](docs/history/05-054-project-tabs.md)
+
+### Light theme
+
+**Settings → General → Theme** switches the editor between dark and light at once. Dark stays the default. The theme colors the editor only, so your project and its GDL do not change. The export window looks the same in both themes. [Details and tests](docs/history/05-049-light-theme.md)
+
+![The Restaurant sample in the light theme: screens and layers on the left, the Hall audio page on the canvas, properties of Mute on the right](docs/screenshots/studio-home-design-light.png)
+
+### The canvas after sleep
+
+After the computer slept, the canvas could stay black until you restarted Studio. Studio now notices that the graphics card dropped the picture and makes the canvas again. The project, selection and zoom stay as they were. We tested this by taking the picture away on purpose. **Nobody has checked a real sleep yet**, so please [tell us](https://github.com/Elguajo/Extron-GUI-Studio/issues) if the canvas stays black. [Details and tests](docs/history/05-050-canvas-after-sleep.md)
+
+### Toolbar and Control Panel
+
+- **Only tools on the toolbar.** Its list now holds the align, gap and layer order tools. Menu commands you put there in 0.3.5, such as **Duplicate**, no longer show. They are still in the menu, and the Control Panel still takes them. [Details and tests](docs/history/05-046-fill-panels.md)
+- **Close the Control Panel.** The button at its right end closes it. The same button then stands in the top bar and brings it back. [Details and tests](docs/history/05-051-close-control-panel.md)
+
+![The toolbar list with groups and single align and gap tools; Align left, Equal vertical gaps and Send to back stand on the toolbar](docs/screenshots/studio-toolbar-light.png)
+
+### Smaller fixes
+
+- The canvas no longer shows through between docked panels at display scaling such as 135%. [Details](docs/history/05-053-panel-seam.md)
+- The dashed line around the canvas after a key press is gone. [Details](docs/history/05-052-canvas-focus-line.md)
+
+### Checked for this release
+
+The editor passed 1,407 checks, and both reference GDL files matched their expected hashes. The pictures come from this build. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-055-dev-release-0-3-6.md)
+
+Still open: drawing a canvas and dragging a tab with a real mouse, a real sleep, 150% scaling and a second monitor, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
+
+### Every change since 0.3.5
+
+| Change | Commit |
+| --- | --- |
+| Light theme | [8fe7714](https://github.com/Elguajo/Extron-GUI-Studio/commit/8fe7714) |
+| No focus line around the canvas | [6c50492](https://github.com/Elguajo/Extron-GUI-Studio/commit/6c50492) |
+| No canvas between docked panels | [ac6dc5c](https://github.com/Elguajo/Extron-GUI-Studio/commit/ac6dc5c) |
+| Project tabs and a canvas of any size | [07d52fa](https://github.com/Elguajo/Extron-GUI-Studio/commit/07d52fa) |
+| The canvas comes back after sleep | [688adce](https://github.com/Elguajo/Extron-GUI-Studio/commit/688adce) |
+| Only tools on the toolbar, a button that closes the Control Panel | [2b1f17e](https://github.com/Elguajo/Extron-GUI-Studio/commit/2b1f17e) |
 
 ## 0.3.5 · Panels you fill yourself · 2026-12-23
 

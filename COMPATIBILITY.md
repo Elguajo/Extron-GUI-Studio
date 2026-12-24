@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Community](COMMUNITY.md) · [GDL research (RU)](docs/research/gdl/README.ru.md) · [Report a test](https://github.com/Elguajo/Extron-GUI-Studio/issues/new?template=verification.yml)
 
-Studio makes no compatibility claim until a check is recorded. Each cell names the evidence or says what is missing. Updated 20 December 2026. Stage 09 closes this matrix for every profile Studio supports, including the 1025M and the 1035M pilot.
+Studio makes no compatibility claim until a check is recorded. Each cell names the evidence or says what is missing. Updated 24 December 2026. Stage 09 closes this matrix for every profile Studio supports, including the 1025M and the 1035M pilot.
 
 ## Panel profiles
 
@@ -11,6 +11,8 @@ Studio makes no compatibility claim until a check is recorded. Each cell names t
 | TLP Pro 1025M · 1280 × 800 | `tlp-pro-1025m`, reference profile | Home and Audio samples in Design, Logic and Try, with automated tests on every pull request. Boardroom checked by hand. | One-page layouts based on Home, without the kit: five test layouts opened, passed Verify with 0 errors and 0 warnings, and built in GUI Designer 1.28.0.7. Two of them were also reopened there ([05-001](docs/history/05-001-native-export-button.md)). New and multi-page projects are refused until stage 06. Comparison files Home A and B, made with the external kit: 71 checks each, reference hashes match, GUI Designer acceptance [still open](docs/history/01-001-home-ab.md). | Generated Home opens, edits, reopens, passes Verify with 0 errors and 0 warnings, and builds in GUI Designer 1.28.0.7 ([E-006](docs/research/gdl/EXPERIMENTS.ru.md#e-006--home-правка-save-reopen-verify-save-and-build--2026-12-16), [E-012](docs/research/gdl/EXPERIMENTS.ru.md#e-012--итоговый-генератор-home--2026-12-16)). | Not tested |
 | TLP Pro 300M · 320 × 480 portrait | `tlp-pro-300m-portrait`, page size only | A new document gets the right size. No sample or canvas check yet. | Not tested. The external exporter ships a 300M portrait donor; the independent generator accepts only the 1025M. | An existing project saved by GUI Designer, renamed by the C# library, opens and passes Verify 0/0 ([E-014](docs/research/gdl/EXPERIMENTS.ru.md#e-014--генератор-home-на-c-и-правка-существующего-проекта--2026-12-16)). Generating new 300M files is planned for a later research level. | Not tested |
 | TLP Pro 1035M | None | — | — | — | Planned hardware pilot for stage 09 |
+
+A project can also have a canvas of its own size, without a panel profile. It can be edited and tried, but GDL export is refused until you choose a panel ([05-054](docs/history/05-054-project-tabs.md)).
 
 Other TouchLink Pro models are not supported. Their files may open in Studio only if they use one of the profiles above, which Studio does not check.
 

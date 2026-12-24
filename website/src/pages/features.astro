@@ -11,7 +11,7 @@ const metrics = [
 <Site
   title="Features"
   active="features/"
-  description="Draw a touchpanel, link its screens and press its buttons on one canvas. Features of the Extron GUI Studio 0.3.5 preview."
+  description="Draw a touchpanel, link its screens and press its buttons on one canvas. Features of the Extron GUI Studio 0.3.6 preview."
 >
   <section class="features-hero relative overflow-x-clip">
     <div
@@ -25,7 +25,7 @@ const metrics = [
             <span class="tag-dot" aria-hidden="true"></span>
             Features
           </span>
-          <span class="tag-text">Studio 0.3.5 · Dev preview</span>
+          <span class="tag-text">Studio 0.3.6 · Dev preview</span>
         </span>
       </div>
       <h1
@@ -68,13 +68,13 @@ const metrics = [
       <figure class="content-max reveal reveal-on-load" style="--delay: 320ms">
         <div class="hero-shot-frame">
           <img
-            src={url('media/studio-home-design.png')}
+            src={url('media/studio-home-design-light.png')}
             width="1920"
             height="1085"
             alt="The Studio window in Design, with Mute selected on the Hall audio screen of the Restaurant sample."
           />
         </div>
-        <figcaption class="figure-caption">Studio 0.3.5 · Restaurant sample in Design</figcaption>
+        <figcaption class="figure-caption">Studio 0.3.6 · Restaurant sample in Design</figcaption>
       </figure>
     </div>
   </section>
@@ -103,14 +103,85 @@ const metrics = [
         <figure class="reveal" style="--delay: 100ms">
           <div class="shot-card">
             <img
-              src={url('media/studio-snapping.png')}
-              width="1440"
-              height="753"
+              src={url('media/studio-snapping-light.png')}
+              width="1715"
+              height="993"
               loading="lazy"
-              alt="Blank snaps into line with On and Off, with two equal gaps of 32 pixels."
+              alt="Stage mics snaps into line with the buttons beside it, with two equal gaps of 12 pixels."
             />
           </div>
-          <figcaption class="figure-caption">Snapping with equal-gap guides · 32 px</figcaption>
+          <figcaption class="figure-caption">Snapping with equal-gap guides · 12 px</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="tabs" class="section pt-0" aria-labelledby="tabs-heading">
+    <div class="container-page">
+      <div class="content-max">
+        <div class="reveal narrow-copy text-center">
+          <span class="tag">
+            <span class="tag-chip">
+              <span class="tag-dot" aria-hidden="true"></span>
+              New in 0.3.6
+            </span>
+            <span class="tag-text">Project tabs</span>
+          </span>
+          <h2 id="tabs-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+            Several projects, one window
+          </h2>
+          <p class="text-lead mt-[var(--space-heading-copy)]">
+            Every project has its own tab, undo history and view. The plus opens an empty canvas. Pick a touch panel, or draw any size and pick the panel later.
+          </p>
+        </div>
+        <figure class="reveal mt-10" style="--delay: 100ms">
+          <div class="shot-card">
+            <img
+              src={url('media/studio-new-canvas-light.png')}
+              width="1715"
+              height="993"
+              loading="lazy"
+              alt="Three projects in tabs. A canvas of 480 × 300 pixels is being drawn on the empty field, and the touch panels are listed on the right."
+            />
+          </div>
+          <figcaption class="figure-caption">Studio 0.3.6 · Drawing a new canvas</figcaption>
+        </figure>
+        <p class="mt-8 text-center">
+          <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.6/')}>See everything new in 0.3.6 ↗</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="themes" class="section pt-0" aria-labelledby="themes-heading">
+    <div class="container-page">
+      <div class="content-max">
+        <div class="reveal narrow-copy text-center">
+          <span class="tag">
+            <span class="tag-chip">
+              <span class="tag-dot" aria-hidden="true"></span>
+              New in 0.3.6
+            </span>
+            <span class="tag-text">Themes</span>
+          </span>
+          <h2 id="themes-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+            Light or dark
+          </h2>
+          <p class="text-lead mt-[var(--space-heading-copy)]">
+            Switch the theme in Settings. The editor changes at once, and your project stays exactly as it is.
+          </p>
+        </div>
+        <figure class="reveal mt-10" style="--delay: 100ms">
+          <div class="shot-card">
+            <img
+              src={url('media/studio-dark.png')}
+              width="1715"
+              height="993"
+              loading="lazy"
+              alt="The Restaurant sample in the dark theme, with the same project tabs, panels and canvas."
+            />
+          </div>
+          <figcaption class="figure-caption">Studio 0.3.6 · The same project in the dark theme</figcaption>
         </figure>
       </div>
     </div>
@@ -131,32 +202,32 @@ const metrics = [
             Keep only what you use
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
-            Put any menu command on the toolbar and take off the ones you never press. Do the same with the sections of the inspector, in the order you like. The project does not change.
+            Choose which align, gap and layer order tools stand on the toolbar. Do the same with the sections of the inspector, in the order you like. The project does not change.
           </p>
         </div>
         <figure class="reveal mt-10" style="--delay: 100ms">
           <div class="shot-card">
             <img
-              src={url('media/studio-toolbar.png')}
+              src={url('media/studio-toolbar-light.png')}
               width="1715"
               height="993"
               loading="lazy"
-              alt="The list of tools open beside the toolbar, with Duplicate, Delete and Fit added to it."
+              alt="The list of tools open beside the toolbar, with Align left, Equal vertical gaps and Send to back added to it."
             />
           </div>
-          <figcaption class="figure-caption">Studio 0.3.5 · Filling the toolbar</figcaption>
+          <figcaption class="figure-caption">Studio 0.3.6 · Filling the toolbar</figcaption>
         </figure>
         <figure class="reveal mt-10" style="--delay: 100ms">
           <div class="shot-card">
             <img
-              src={url('media/studio-inspector.png')}
+              src={url('media/studio-inspector-light.png')}
               width="1715"
               height="993"
               loading="lazy"
               alt="The inspector being arranged: its sections as a list on the right and the same sections with check marks beside it."
             />
           </div>
-          <figcaption class="figure-caption">Studio 0.3.5 · Choosing the sections of the inspector</figcaption>
+          <figcaption class="figure-caption">Studio 0.3.6 · Choosing the sections of the inspector</figcaption>
         </figure>
         <p class="mt-8 text-center">
           <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.5/')}>See everything new in 0.3.5 ↗</a>
@@ -186,14 +257,14 @@ const metrics = [
         <figure class="reveal mt-10" style="--delay: 100ms">
           <div class="shot-card">
             <img
-              src={url('media/studio-control-panel.png')}
+              src={url('media/studio-control-panel-light.png')}
               width="1715"
               height="993"
               loading="lazy"
               alt="The Control Panel being arranged: its sections as chips under the menu, and the list of sections with a search on the right."
             />
           </div>
-          <figcaption class="figure-caption">Studio 0.3.5 · Arranging the Control Panel</figcaption>
+          <figcaption class="figure-caption">Studio 0.3.6 · Arranging the Control Panel</figcaption>
         </figure>
         <p class="mt-8 text-center">
           <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.4/')}>See everything new in 0.3.4 ↗</a>
@@ -223,14 +294,14 @@ const metrics = [
         <figure class="reveal mt-10" style="--delay: 100ms">
           <div class="shot-card">
             <img
-              src={url('media/studio-panels.png')}
+              src={url('media/studio-panels-light.png')}
               width="1715"
               height="993"
               loading="lazy"
               alt="The inspector floating over the Restaurant panel while screens and layers stay docked on the left."
             />
           </div>
-          <figcaption class="figure-caption">Studio 0.3.5 · The inspector floats, pages and layers are docked</figcaption>
+          <figcaption class="figure-caption">Studio 0.3.6 · The inspector floats, pages and layers are docked</figcaption>
         </figure>
         <p class="mt-8 text-center">
           <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.4/')}>See everything new in 0.3.4 ↗</a>
@@ -260,14 +331,14 @@ const metrics = [
         <figure class="reveal mt-10" style="--delay: 100ms">
           <div class="shot-card">
             <img
-              src={url('media/studio-menu.png')}
+              src={url('media/studio-menu-light.png')}
               width="1715"
               height="993"
               loading="lazy"
               alt="The main menu open at Layer, then Align, with six alignment commands and their shortcuts."
             />
           </div>
-          <figcaption class="figure-caption">Studio 0.3.5 · Layer → Align in the main menu</figcaption>
+          <figcaption class="figure-caption">Studio 0.3.6 · Layer → Align in the main menu</figcaption>
         </figure>
         <p class="mt-8 text-center">
           <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.3/')}>See everything new in 0.3.3 ↗</a>
@@ -297,14 +368,14 @@ const metrics = [
         <figure class="reveal mt-10" style="--delay: 100ms">
           <div class="shot-card">
             <img
-              src={url('media/studio-arrange.png')}
+              src={url('media/studio-arrange-light.png')}
               width="1715"
               height="993"
               loading="lazy"
               alt="Three source buttons selected on the Restaurant panel, with their shared values in the Control Panel and a gap of 12 pixels in the inspector."
             />
           </div>
-          <figcaption class="figure-caption">Studio 0.3.5 · Three buttons with equal gaps of 12 px</figcaption>
+          <figcaption class="figure-caption">Studio 0.3.6 · Three buttons with equal gaps of 12 px</figcaption>
         </figure>
         <p class="mt-8 text-center">
           <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.1/')}>See everything new in 0.3.1 ↗</a>
@@ -396,25 +467,25 @@ const metrics = [
             Follow the signal
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
-            Open <a class="inline-link" href={repo + '/blob/main/desktop/Samples/Audio.studio.json'} target="_blank" rel="noreferrer">Audio</a> and select the first button. Logic shows where each action goes. Try runs those links without a physical panel. To add a link, press <kbd>L</kbd> and drag from a button to a screen. The tool stays on for the next link. To redirect a link, drag the end of its arrow to another screen. Click the behavior row in the inspector to change the event or remove the link.
+            Open <a class="inline-link" href={repo + '/blob/main/desktop/Samples/Restaurant.studio.json'} target="_blank" rel="noreferrer">Restaurant</a> and select Audio on Home. Logic shows where each action goes. Try runs those links without a physical panel. To add a link, press <kbd>L</kbd> and drag from a button to a screen. The tool stays on for the next link. To redirect a link, drag the end of its arrow to another screen. Click the behavior row in the inspector to change the event or remove the link.
           </p>
         </div>
 
         <figure class="reveal mt-10" style="--delay: 100ms">
           <div class="shot-card">
             <img
-              src={url('media/studio-logic.png')}
-              width="1426"
-              height="863"
+              src={url('media/studio-restaurant-logic-light.png')}
+              width="1920"
+              height="880"
               loading="lazy"
-              alt="Logic overview of Home, Audio and the Volume popup"
+              alt="Logic with Home, Hall audio, Terrace audio and Video wall. Arrows show which button opens which screen."
             />
           </div>
-          <figcaption class="figure-caption">Logic overview · Home, Audio and the Volume popup</figcaption>
+          <figcaption class="figure-caption">Studio 0.3.6 · Links of the Restaurant sample in Logic</figcaption>
         </figure>
 
         <p class="mt-8 text-center">
-          <a class="inline-link text-[15px] font-medium" href={url('blog/modes/')}>Repeat the walkthrough ↗</a>
+          <a class="inline-link text-[15px] font-medium" href={url('blog/modes/')}>Try a walkthrough on the Audio sample ↗</a>
         </p>
       </div>
     </div>
@@ -463,17 +534,17 @@ const metrics = [
             <img
               class="mode-image"
               data-image="design"
-              src={url('media/design.png')}
-              width="276"
-              height="684"
+              src={url('media/studio-inspector-design-light.png')}
+              width="358"
+              height="960"
               alt="Design inspector for Mute showing position, layout, states and typography"
             />
             <img
               class="mode-image"
               data-image="logic"
-              src={url('media/logic.png')}
-              width="276"
-              height="793"
+              src={url('media/studio-inspector-logic-light.png')}
+              width="358"
+              height="960"
               alt="Logic inspector for Mute showing behavior, IDs, bounds, colors and the start of its JSON record"
             />
           </div>

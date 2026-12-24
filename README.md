@@ -19,7 +19,7 @@
 
 <br />
 
-<img src="docs/screenshots/studio-home-design.png" alt="Hall audio screen of the Restaurant sample in Design: sound sources, volume and zones on the canvas, screens and layers on the left, position and states of the selected Mute button on the right" width="100%" />
+<img src="docs/screenshots/studio-home-design-light.png" alt="Hall audio screen of the Restaurant sample in Design: sound sources, volume and zones on the canvas, screens and layers on the left, position and states of the selected Mute button on the right" width="100%" />
 
 </div>
 
@@ -30,35 +30,43 @@ Extron GUI Designer defines the format of a TouchLink Pro project: its controls,
 > [!NOTE]
 > **Development preview.** You can build, link, try and save multi-page projects today. Export to GDL covers one-page TLP Pro 1025M layouts based on the Home sample. The [roadmap](ROADMAP.md) shows what comes next.
 
+## Projects
+
+Every project has its own tab, with its own undo history and view. The plus opens an empty canvas. Choose a touch panel on the right, or draw a canvas of any size and choose the panel later.
+
+<div align="center">
+<img src="docs/screenshots/studio-new-canvas-light.png" alt="Three projects in tabs; a canvas of 480 × 300 pixels is being drawn on the empty field, and the touch panels are listed on the right" width="80%" />
+</div>
+
 ## Design
 
 Draw buttons, labels, shapes and sliders, then edit position, text, colors and the Normal, Feedback and Pressed states in the inspector. Select several layers with **Shift** or a marquee and move, copy or reorder them together.
 
 Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Hold **Alt** to move freely.
 
-The Control Panel under the menu shows the state, colors, text, position and size of what you selected. With several controls selected, one value goes to all of them. Click **☰** to choose what stands there and in what order.
+The Control Panel under the menu shows the state, colors, text, position and size of what you selected. With several controls selected, one value goes to all of them. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
 
 <div align="center">
-<img src="docs/screenshots/studio-toolbar.png" alt="The list of tools open beside the toolbar, with Duplicate, Delete and Fit added to it; the Control Panel above shows the values of the selected Mute button" width="80%" />
+<img src="docs/screenshots/studio-toolbar-light.png" alt="The list of tools open beside the toolbar, with Align left, Equal vertical gaps and Send to back added to it; the Control Panel above shows the values of the selected Mute button" width="80%" />
 </div>
 
-The toolbar on the left aligns the selected controls, sets equal gaps and changes their order. Click **…** under its tools to add any other command or take one off. The inspector has the same **…** for its sections. The toolbar and the side panels dock at either edge or float, dragged by the dots at the top.
+The toolbar on the left aligns the selected controls, sets equal gaps and changes their order. Click **…** under its tools to choose which of them stand there. The inspector has the same **…** for its sections. The toolbar and the side panels dock at either edge or float, dragged by the dots at the top.
 
-Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, and **Ctrl+\\** to leave only the canvas.
+Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, and **Ctrl+\\** to leave only the canvas. The window is dark or light: **Settings → General → Theme**.
 
 <div align="center">
-<img src="docs/screenshots/studio-arrange.png" alt="Radio, Stage mics and TV sound selected on the Restaurant panel; the Control Panel shows what they share, and the inspector shows a gap of 12 pixels" width="80%" />
+<img src="docs/screenshots/studio-arrange-light.png" alt="Radio, Stage mics and TV sound selected on the Restaurant panel; the Control Panel shows what they share, and the inspector shows a gap of 12 pixels" width="80%" />
 </div>
 
 <div align="center">
-<img src="docs/screenshots/studio-snapping.png" alt="The Blank button snaps into line with On and Off; guides mark the shared edges and two equal gaps of 32 pixels" width="80%" />
+<img src="docs/screenshots/studio-snapping-light.png" alt="Stage mics snaps into line with the buttons beside it; guides mark the shared edges and two equal gaps of 12 pixels" width="80%" />
 </div>
 
 ## Logic
 
 All pages and popups sit side by side, and every link is an arrow. Press **L** and drag from a button to a screen to connect them. The tool stays on for the next link. Drag the end of an arrow to point it at another screen. Click the behavior row in the inspector to change the event or remove the link. Object ID, Control ID and the Studio JSON are in the same panel.
 
-<img src="docs/screenshots/studio-restaurant-logic.png" alt="Logic with Home, Hall audio, Terrace audio and Video wall; arrows show which button opens which screen, and the inspector shows Press to Hall audio for the selected button" width="100%" />
+<img src="docs/screenshots/studio-restaurant-logic-light.png" alt="Logic with Home, Hall audio, Terrace audio and Video wall; arrows show which button opens which screen, and the inspector shows Press to Hall audio for the selected button" width="100%" />
 
 ## Try
 
@@ -83,6 +91,7 @@ Press the buttons as you would on the panel. Pages switch, popups open and close
 | **TLP Pro 1025M** · 1280 × 800 | Yes, the reference panel | One-page layouts based on Home |
 | **TLP Pro 300M** · 320 × 480 portrait | New projects get the right size, canvas not checked yet | Not yet |
 | **TLP Pro 1035M** | Planned hardware pilot | Not yet |
+| **Your own canvas size** | Yes | After you choose a panel, within the limits above |
 
 No file has been tested on a physical panel yet. The [compatibility matrix](COMPATIBILITY.md) links the evidence for each check.
 
@@ -92,7 +101,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.3.5-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.5-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.3.6-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.6-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |
@@ -126,6 +135,7 @@ The restaurant is made up. [Boardroom](desktop/Samples/Boardroom.studio.json) is
 | :-- | :-- |
 | **1** · **2** · **3** | Design · Logic · Try |
 | **V** · **H** · hold **Space** | Move · Hand · temporary Hand |
+| **F** | Draw a canvas or add a page |
 | **B** · **T** · **R** · **S** | Draw a button · label · shape · slider |
 | **L** | Draw a link in Logic |
 | **Alt+A** · **H** · **D** | Align left · center · right |
@@ -135,13 +145,14 @@ The restaurant is made up. [Boardroom](desktop/Samples/Boardroom.studio.json) is
 | **Arrows** · **Shift+Arrows** | Move by 1 px · 10 px |
 | **Ctrl+A** · **Ctrl+D** · **Delete** | Select the whole screen · duplicate · delete |
 | **Ctrl+Z** · **Ctrl+Y** | Undo · redo |
-| **Ctrl+N** · **Ctrl+O** · **Ctrl+S** | New · open · save |
+| **Ctrl+N** · **Ctrl+O** · **Ctrl+S** | New canvas · open · save |
+| **Ctrl+Tab** · **Ctrl+Shift+Tab** · **Ctrl+W** | Next · previous · close tab |
 | **Ctrl+K** · **F10** | Find a command · open the menu |
 | **Ctrl+=** · **Ctrl+-** · **Ctrl+0** · **Ctrl+1** | Zoom in · out · fit everything · 100% |
 | **Ctrl+\\** · **Ctrl+'** | Canvas only · dot grid |
 | **Ctrl+Alt+0** | Put the panels back |
 | **Ctrl+Alt+E** | Export GDL |
-| **Ctrl+,** | Settings, including English or Russian interface |
+| **Ctrl+,** | Settings, including the theme and English or Russian interface |
 
 </details>
 

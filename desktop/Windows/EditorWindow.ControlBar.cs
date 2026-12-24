@@ -230,6 +230,7 @@ public partial class EditorWindow
     private Action SectionContent(string id, StackPanel to) => id switch
     {
         "kinds" => KindsContent(to),
+        "similar" => SimilarContent(to),
         "fill" => FillContent(to),
         "text" => TextContent(to),
         "font" => ValueField(to, "IconFontSize", Loc.T("Bar.font"), 34, () => "font.size"),
@@ -261,7 +262,7 @@ public partial class EditorWindow
     private static readonly Dictionary<string, string> IconNames = new()
     {
         ["DuplicateAction"] = "Copy", ["DottedGrid"] = "Dots", ["OfflinePage"] = "Offline", ["MakeStartPage"] = "Home", ["StartScreen"] = "Home", ["CustomizeBar"] = "Customize", ["CustomizeTools"] = "Customize", ["CustomizeSections"] = "Customize",
-        ["kinds"] = "SelectAll", ["fill"] = "Colors", ["text"] = "Label", ["font"] = "FontSize", ["radius"] = "Radius", ["range"] = "Range",
+        ["kinds"] = "SelectAll", ["similar"] = "SelectSimilar", ["fill"] = "Colors", ["text"] = "Label", ["font"] = "FontSize", ["radius"] = "Radius", ["range"] = "Range",
         ["align"] = "AlignLeft", ["toscreen"] = "ScreenHorizontalCenter", ["gap"] = "GapX", ["same"] = "SameWidth", ["geometry"] = "Geometry", ["id"] = "Ids", ["order"] = "BringToFront",
         ["behavior"] = "Logic", ["connect"] = "Link", ["ids"] = "Ids"
     };
@@ -442,6 +443,24 @@ public partial class EditorWindow
     private void ShowKindWords(bool shown)
     {
         foreach (var word in kindWords) word.Visibility = shown || bar.LayerCount == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // Where the kinds stood with nothing selected (05-068): from one layer to all that look like it, with their number, as
+    // a kind has. Dimmed without a number when there are no others, so that the sections after it keep their places.
+    private Action SimilarContent(StackPanel to)
+    {
+        var picture = BarIcon("IconSelectSimilar");
+        picture.VerticalAlignment = VerticalAlignment.Center;
+        var count = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) }.Themed(TextBlock.ForegroundProperty, "Dim");
+        var button = BarButton(to, new StackPanel { Orientation = Orientation.Horizontal, Children = { picture, count } }, () => commands["SelectSimilar"].Run());
+        return () =>
+        {
+            button.IsEnabled = bar.MoreSimilar;
+            count.Visibility = bar.MoreSimilar ? Visibility.Visible : Visibility.Collapsed;
+            count.Text = Number(bar.SimilarCount);
+            Tell(button, bar.MoreSimilar ? $"{commands["SelectSimilar"].Label} · {bar.SimilarCount} · {session.Screen(session.ActiveScreen).Name}"
+                : $"{commands["SelectSimilar"].Text} · {Loc.T("SimilarNone")}");
+        };
     }
 
     // The kinds have different colours: their fields are made when a kind first comes

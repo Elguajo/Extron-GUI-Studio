@@ -124,6 +124,24 @@ public sealed partial class StudioDocument
 
     private static readonly string[] LookFields = ["font", "textColor", "textAlign", "fillColor", "native"];
 
+    // Two layers' records of one kind that look the same (05-068), by what LookOf takes: the words, the place, the IDs and
+    // the range may differ. Read from the records as they are, since the editor asks it of a whole screen at every selection.
+    public static bool LookAlike(JsonObject one, JsonObject other)
+    {
+        return Same(one["kind"], other["kind"]) && LookFields.All(field => Same(one[field], other[field])) &&
+            SameFields(one["states"] as JsonObject ?? [], other["states"] as JsonObject ?? [], (a, b) => a is JsonObject x && b is JsonObject y && SameFields(x, y, Same, "name", "text"));
+
+        // A colour may be written in small letters by another program
+        static bool Same(JsonNode? a, JsonNode? b) => (a, b) switch
+        {
+            (JsonObject x, JsonObject y) => SameFields(x, y, Same),
+            (JsonValue x, JsonValue y) when x.TryGetValue(out string? s) && y.TryGetValue(out string? t) => string.Equals(s, t, StringComparison.OrdinalIgnoreCase),
+            _ => JsonNode.DeepEquals(a, b)
+        };
+        static bool SameFields(JsonObject a, JsonObject b, Func<JsonNode?, JsonNode?, bool> same, params string[] but) =>
+            a.Select(field => field.Key).Union(b.Select(field => field.Key)).Where(field => !but.Contains(field)).All(field => same(a[field], b[field]));
+    }
+
     // A layer of the same kind takes the whole look, another one with a text only the font: the same field means
     // another thing there, a shape's fill is a slider's level. What takes nothing stays as it is.
     public StudioDocument WithLook(IReadOnlyCollection<string> layerKeys, LayerLook look)

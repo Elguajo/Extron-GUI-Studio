@@ -78,6 +78,7 @@ public partial class EditorWindow
                 new Command("PasteLook", () => session.GiveLook(copiedLook!), () => Open() && session.CanTake(copiedLook), new Shortcut(Key.V, ctrl | shift)),
                 null,
                 new Command("SelectAll", () => session.SelectAll(), Edit, new Shortcut(Key.A, ctrl)),
+                new Command("SelectSimilar", () => session.SelectSimilar(), () => Edit() && session.Similar.Count > session.Selected.Count),
                 new Command("Deselect", () => session.Select(null), () => Live() && session.Selection is not null) { OtherKey = "Esc" }),
             new CommandMenu("ScreenMenu",
                 new Command("NewPage", () => AddScreen(false), Edit),

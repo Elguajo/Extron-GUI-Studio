@@ -170,7 +170,7 @@ public partial class EditorWindow
     {
         string mode = session.Mode.ToString();
         // The usual set is not written down: it can then grow with a new version
-        if (items.SequenceEqual(ControlBar.Sections(session.Mode))) settings.ControlBar.Remove(mode);
+        if (items.SequenceEqual(ControlBar.Usual(session.Mode))) settings.ControlBar.Remove(mode);
         else settings.ControlBar[mode] = [.. items];
         BarChanged();
     }

@@ -164,6 +164,25 @@ public sealed class EditorSession
         if (keys.Count > 0) SelectMany(keys, Selection is { } main && keys.Contains(main) ? main : keys[^1]);
     }
 
+    // The layers of the screen that look as a selected one does, those among them (05-068), as Illustrator's Select Similar.
+    // Several different ones selected: what looks like any of them.
+    public IReadOnlyList<string> Similar
+    {
+        get
+        {
+            if (!CanEdit || Selection is null) return [];
+            var looks = new List<LayerView>();  // one of each: a hundred equal buttons are compared as one
+            foreach (var layer in SelectedLayers) if (!looks.Exists(one => StudioDocument.LookAlike(one.Data, layer.Data))) looks.Add(layer);
+            return [.. OwnerOf(Selection)!.Layers.Where(layer => IsSelected(layer.Key) || looks.Exists(one => StudioDocument.LookAlike(one.Data, layer.Data))).Select(layer => layer.Key)];
+        }
+    }
+
+    public void SelectSimilar()
+    {
+        var keys = Similar;
+        if (keys.Count > Selected.Count) SelectMany(keys, Selection);
+    }
+
     // The selected layers back to front, and the frame around them all
     public IReadOnlyList<LayerView> SelectedLayers => Selection is null || OwnerOf(Selection) is not { } owner ? []
         : Selected.Count == 1 ? [Layer(Selection)!] : owner.Layers.Where(layer => IsSelected(layer.Key)).ToList();

@@ -10,11 +10,17 @@ public static class ControlBar
     public const string CommandPrefix = "command:";
 
     private static readonly string[] Design =
-        ["kinds", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", "id", "order"];
+        ["kinds", "similar", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", "id", "order"];
     private static readonly string[] Logic = ["behavior", "connect", "ids"];
 
-    // Every section of a mode in its usual order; this is also what the panel holds until the user changes it
+    // The place, the size and the Control ID stand on the right card at all times, so here they are only in the list (05-068)
+    private static readonly string[] UsualDesign = [.. Design.Where(section => section is not ("geometry" or "id"))];
+
+    // Every section of a mode, all that may be put on the panel
     public static IReadOnlyList<string> Sections(EditorMode mode) => mode == EditorMode.Design ? Design : Logic;
+
+    // What the panel holds until the user changes it
+    public static IReadOnlyList<string> Usual(EditorMode mode) => mode == EditorMode.Design ? UsualDesign : Logic;
 
     public static string? CommandOf(string item) => item.StartsWith(CommandPrefix, StringComparison.Ordinal) ? item[CommandPrefix.Length..] : null;
 
@@ -22,7 +28,7 @@ public static class ControlBar
     // section of the other mode) is passed over; what is left of the order stays. Where the screen's background stood
     // before 05-063 the kinds stand now: without it that panel would be empty with nothing selected.
     public static IReadOnlyList<string> Items(IReadOnlyDictionary<string, List<string>> saved, EditorMode mode, Func<string, bool> commandExists) =>
-        saved.GetValueOrDefault(mode.ToString()) is not { } items ? Sections(mode)
+        saved.GetValueOrDefault(mode.ToString()) is not { } items ? Usual(mode)
             : [.. items.Select(item => item == "screen" ? "kinds" : item).Where(item => item is not null && (CommandOf(item) is { } command ? commandExists(command) : Sections(mode).Contains(item))).Distinct()];
 
     // Puts an item before the one that stands at the index now; it moves there if it is on the panel already
@@ -83,6 +89,10 @@ public sealed class ControlBarModel(EditorSession session)
     public IReadOnlyList<(ControlKind Kind, int Count)> Kinds =>
         [.. ControlCatalog.All.Select(kind => (kind, OnScreen.Count(layer => layer.Kind == kind.Key))).Where(kind => kind.Item2 > 0)];
     public int LayerCount => OnScreen.Count;
+    // How many layers would be selected by their look, the selected ones among them; the same number: no others look so
+    public int SimilarCount => similar ??= session.Similar.Count;
+    private int? similar;
+    public bool MoreSimilar => SimilarCount > layers.Count;
     private IReadOnlyList<LayerView> OnScreen => session.Screen(session.ActiveScreen).Layers;
 
     public string? SharedKind => layers is [var first, ..] && layers.All(layer => layer.Kind == first.Kind) ? first.Kind : null;
@@ -96,7 +106,7 @@ public sealed class ControlBarModel(EditorSession session)
         "font" => Has("font.size"),
         "radius" => Has("native.radius"),
         "range" => Has("min") && Has("max"),
-        "toscreen" or "geometry" or "order" => layers.Count > 0,
+        "similar" or "toscreen" or "geometry" or "order" => layers.Count > 0,
         "align" or "gap" or "same" => Many,
         "id" => One && Text("controlId") is not null,
         "behavior" => layers.Count == 0 || (One && Kind is { RunsLinks: true }),
@@ -106,13 +116,14 @@ public sealed class ControlBarModel(EditorSession session)
     };
 
     // How much a section is needed when there is no room for all. Several layers are arranged, so those tools come first
-    // (05-057). X, Y, W and H stand on the right card too; with that card folded there is room for them here again.
+    // (05-057). X, Y, W and H stand on the right card too, so they give way early when the user has put them here.
     public int Need(string item) => item switch
     {
         "fill" or "behavior" => 8,
         "kinds" or "connect" => 7,
         "align" => 11,
         "gap" => 10,
+        "similar" => 9,
         "toscreen" => Many ? 10 : 7,
         "geometry" => One ? 5 : 4,
         "font" => One ? 6 : 7,

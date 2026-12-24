@@ -1,6 +1,5 @@
 ---
 import Site from '../layouts/Site.astro';
-import CheckBadge from '../components/CheckBadge.astro';
 import DesignVisual from '../components/visuals/DesignVisual.astro';
 import LogicVisual from '../components/visuals/LogicVisual.astro';
 import TryVisual from '../components/visuals/TryVisual.astro';
@@ -89,56 +88,6 @@ const benefits = [
   },
 ];
 
-const statusPlans = [
-  {
-    icon: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
-    name: 'Works today',
-    tagline: 'Edit, save and export',
-    metric: '0.3.8',
-    period: 'development preview',
-    description: 'Multi-page projects with popups and links. Undo covers every edit, and Studio offers unsaved work back after a crash.',
-    features: [
-      'Multi-page projects with popups and links',
-      'Several projects open in tabs',
-      'A canvas for a touch panel or of any size',
-      'Alignment and gap tools as in GUI Designer',
-      'Controls selected by type and resized together',
-      'Projects saved as .sgdl, older files still open',
-      'Light and dark themes',
-      'A toolbar, Control Panel and inspector you fill yourself',
-      'Side panels that dock, float or share a place as tabs',
-      'Every command in one menu, with search',
-      'Undo covers every edit',
-      'Crash recovery for unsaved work',
-      'One-page layouts for the TLP Pro 1025M',
-      'Starts from the Home sample without GUI Designer',
-      'Five layouts verified in GUI Designer 1.28.0.7',
-    ],
-    cta: { label: 'Download & build', href: url('download/') },
-    highlighted: true,
-    badge: 'Available now',
-    available: true,
-  },
-  {
-    icon: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
-    name: 'Not yet',
-    tagline: 'Still on the roadmap',
-    metric: '—',
-    period: 'on the roadmap',
-    description: 'Export of new or multi-page projects, images and other panel models. No file has been tested on a physical panel.',
-    features: [
-      'Export of new projects',
-      'Export of multi-page projects',
-      'Images and other panel models',
-      'Testing on a physical panel',
-    ],
-    cta: { label: 'View roadmap', href: url('roadmap/') },
-    highlighted: false,
-    badge: null,
-    available: false,
-  },
-];
-
 const faqs = [
   {
     q: 'What is Extron GUI Studio?',
@@ -158,7 +107,7 @@ const faqs = [
   },
   {
     q: 'What is not supported yet?',
-    a: 'Export of new or multi-page projects, images and other panel models is not ready. Studio explains why and writes no file when it cannot carry something over.',
+    a: 'Export of new or multi-page projects, links, images and other panel models is not ready. Studio explains why and writes no file when it cannot carry something over.',
   },
   {
     q: 'Is this an official Extron product?',
@@ -308,78 +257,6 @@ const faqs = [
           );
         })}
       </ul>
-    </div>
-  </section>
-
-  <section id="status" aria-labelledby="status-heading" class="section">
-    <div class="container-page">
-      <div class="reveal flex flex-col items-center text-center">
-        <h2
-          id="status-heading"
-          class="text-h2 text-gradient-heading max-w-[16ch] text-balance"
-        >
-          What works today.
-        </h2>
-        <p class="text-lead mx-auto mt-[var(--space-heading-copy)] max-w-[44ch]">
-          Edit and save multi-page projects, export one-page layouts to GDL, and see what is still on the roadmap.
-        </p>
-      </div>
-      <ul class="mx-auto mt-[var(--space-intro-content)] grid max-w-[880px] gap-6 md:grid-cols-2">
-        {statusPlans.map((plan, index) => (
-          <li class="reveal relative" style={`--delay: ${index * 120}ms`}>
-            <article
-              data-highlighted={plan.highlighted ? 'true' : undefined}
-              class="plan-card group relative flex h-full flex-col rounded-[var(--radius-plan)] p-7 sm:p-9"
-              aria-label={plan.name}
-            >
-              {plan.badge && (
-                <span class="plan-badge absolute -top-3 right-6 z-10 rounded-[12px] bg-accent px-4 py-1.5 text-[15px] font-medium text-white shadow-[0_8px_20px_-4px_rgb(var(--color-accent)/0.55)] sm:right-8">
-                  {plan.badge}
-                </span>
-              )}
-              <div class="relative flex flex-col">
-                <span class="plan-icon grid h-12 w-12 place-items-center rounded-[12px] text-white">
-                  <svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={plan.icon} />
-                </span>
-                <h3 class="text-h3 mt-5 text-ink">{plan.name}</h3>
-                <p class="text-body mt-1.5 text-ink/75">{plan.tagline}</p>
-                <p class="mt-6 flex items-baseline gap-3">
-                  <span class="text-[48px] font-medium leading-none tracking-[-0.045em] text-ink sm:text-[52px]">
-                    {plan.metric}
-                  </span>
-                  <span class="text-body text-muted">/ {plan.period}</span>
-                </p>
-                <p class="text-body mt-4 text-muted">{plan.description}</p>
-                <a
-                  class="btn-surface btn-primary rounded-btn mt-7 inline-flex h-[54px] w-full items-center justify-center gap-2 whitespace-nowrap text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  href={plan.cta.href}
-                  aria-label={`${plan.cta.label} — ${plan.name}`}
-                >
-                  <span class="btn-roll">
-                    <span class="btn-roll-track">
-                      <span>{plan.cta.label}</span>
-                      <span aria-hidden="true">{plan.cta.label}</span>
-                    </span>
-                  </span>
-                </a>
-                <ul class="mt-7 flex flex-col gap-4" aria-label={`${plan.name} details`}>
-                  {plan.features.map((feature) => (
-                    <li class={`plan-feature text-body flex items-center gap-3 ${plan.available ? 'text-ink/90' : 'text-muted'}`}>
-                      <CheckBadge planned={!plan.available} class={plan.highlighted ? 'text-accent' : 'text-muted'} />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          </li>
-        ))}
-      </ul>
-      <p class="mt-10 text-center text-[var(--text-small)] text-muted">
-        <a class="underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink" href={url('compatibility/')}>Compatibility matrix ↗</a>
-        {' · '}
-        <a class="underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink" href={url('roadmap/')}>Roadmap ↗</a>
-      </p>
     </div>
   </section>
 
@@ -583,15 +460,6 @@ const faqs = [
       const isOpen = item.getAttribute('data-open') === 'true';
       document.querySelectorAll<HTMLElement>('.faq-card').forEach((card) => setFaqOpen(card, false));
       if (!isOpen) setFaqOpen(item, true);
-    });
-  });
-
-  // Plan-card spotlight follows the pointer.
-  document.querySelectorAll<HTMLElement>('.plan-card').forEach((card) => {
-    card.addEventListener('pointermove', (event) => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-      card.style.setProperty('--my', `${event.clientY - rect.top}px`);
     });
   });
 </script>

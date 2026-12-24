@@ -6,6 +6,8 @@
 
 Nothing here is in a release yet.
 
+- **Select similar.** Select a button and click the first tool on the Control Panel: every layer on the screen with the same look is selected, and the number beside it says how many. In the Restaurant sample, select **Radio** on **Hall audio** to get 8 buttons. Text, size, place and IDs may differ. [Details and tests](docs/history/05-068-control-panel-fields.md)
+- **Less repetition.** X, Y, W, H and Control ID no longer stand on the Control Panel: they are in the inspector on the right. To bring them back, click **☰** and add **Position and size** or **Control ID**. [Details and tests](docs/history/05-068-control-panel-fields.md)
 - **Panels on a second monitor.** A side panel floats inside the Studio window and cannot leave it yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
 
 ## 0.3.8 · Panel tabs, group resize and select by type · 2026-12-24

@@ -66,17 +66,17 @@ internal static partial class Program
             Kinds() == "Select All 4 Buttons 1 Labels 1 Shapes 1 Sliders 1", "control panel: nothing selected, the layers of the screen by type: " + Kinds());
         Check(Math.Abs(window.BarContent("kinds").TranslatePoint(new Point(), strip).X - 11) < 0.5, "control panel: with no name the first section stands at the left edge");
         w.Select("mute");
-        Check(!Part<StackPanel>("ControlWho").IsVisible && Math.Abs(window.BarContent("font").TranslatePoint(new Point(), strip).X - 11) < 0.5 && Shown() == "font toscreen geometry id order" && Field("geometry", "X").Text == "112" && Field("id", "controlId").Text == "8101" &&
-            Field("font", "font.size").Text == "24", "control panel: a button, its font size, place and ID; its states are on the right card");
+        Check(!Part<StackPanel>("ControlWho").IsVisible && Math.Abs(window.BarContent("similar").TranslatePoint(new Point(), strip).X - 11) < 0.5 && Shown() == "similar font toscreen order" &&
+            Field("font", "font.size").Text == "24", "control panel: a button, its font size; its place, size, ID and states are on the right card");
         w.Select("volume");
-        Check(Field("fill", "native.trackColor").Text == "455872" && Field("range", "max").Text == "100" && Shown() == "fill radius range toscreen geometry id order", "control panel: a slider's colours and range");
+        Check(Field("fill", "native.trackColor").Text == "455872" && Field("range", "max").Text == "100" && Shown() == "similar fill radius range toscreen order", "control panel: a slider's colours and range");
         w.Select("card");
         Check(Field("fill", "fillColor").Text == "1D2D45" && string.Join(" ", Inside<TextBox>(window.BarContent("fill")).Where(box => box.IsVisible).Select(box => box.Tag)) ==
             "fillColor native.strokeColor native.thickness", "control panel: a shape after a slider shows only its own colours, the stroke with its width");
         Type(Field("fill", "native.thickness"), "3");
         Check(w.Layer("card")!.Data["native"]!["thickness"]!.GetValue<int>() == 3 && w.Undo() && !w.CanUndo, "control panel: a stroke gets its width");
         w.SelectMany(["mute", "volume"]);
-        Check(Field("geometry", "X").Text == "—" && Shown() == "align toscreen gap same geometry order", "control panel: several layers of different types");
+        Check(Shown() == "similar align toscreen gap same order", "control panel: several layers of different types");
 
         // 05-063: a click selects all of a type; the words leave a narrow panel, the numbers stay
         w.Select(null);
@@ -84,7 +84,7 @@ internal static partial class Program
         Button buttons = Named("kinds", "Select by type: Buttons");
         Check((string)buttons.ToolTip == "Select by type: Buttons · 1 · Home", "control panel: the type says its screen");
         Click(buttons);
-        Check(w.Selected.SequenceEqual(["mute"]) && Shown().StartsWith("font ", StringComparison.Ordinal), "control panel: a click on a type selects it, the panel shows what it has");
+        Check(w.Selected.SequenceEqual(["mute"]) && Shown().StartsWith("similar font ", StringComparison.Ordinal), "control panel: a click on a type selects it, the panel shows what it has");
         w.Select(null);
         Click(Named("kinds", "Select by type: All"));
         Check(w.Selected.Count == 4, "control panel: all layers of the screen");
@@ -100,6 +100,26 @@ internal static partial class Program
         w.Select(null);
         Settle();
         Check(Kinds() == "Select Labels 1", "control panel: a single type is not repeated as All: " + Kinds());
+        while (w.Undo()) { }
+
+        // 05-068: one button, then all that look like it
+        w.ShowScreen("home");
+        w.Select("mute");
+        Settle();
+        Button Similar() => Inside<Button>(window.BarContent("similar")).Single();
+        string Words() => string.Join(" ", Inside<TextBlock>(window.BarContent("similar")).Where(word => word.IsVisible).Select(word => word.Text));
+        Check(!Similar().IsEnabled && Words() == "" && (string)Similar().ToolTip == "Select similar layers · nothing else on this screen looks the same" && !window.CommandOf("SelectSimilar").Can, "control panel: the only button of its look, the tool is dimmed and says why: " + Similar().ToolTip);
+        w.DuplicateSelection();
+        string pal = w.Selection!;
+        w.Select("mute");
+        Settle();
+        Check(Similar().IsEnabled && Words() == "2" && (string)Similar().ToolTip == "Select similar layers · 2 · Home", "control panel: how many look alike: " + Similar().ToolTip);
+        Click(Similar());
+        Check(w.Selected.Count == 2 && w.IsSelected(pal) && w.Selection == "mute" && !Similar().IsEnabled && Words() == "" && Shown().StartsWith("similar font align", StringComparison.Ordinal), "control panel: a click selects them, the panel arranges them");
+        w.EditProperty(pal, "states.normal.fill", "#112233");
+        w.Select("mute");
+        Settle();
+        Check(!Similar().IsEnabled, "control panel: painted otherwise it is not alike any more");
         while (w.Undo()) { }
 
         // The project's colours for the screen's background are on the right card, and for a layer too
@@ -148,6 +168,16 @@ internal static partial class Program
         while (w.Undo()) { }
         w.SelectMany(["mute", "title"]);
         Check(window.InspectorSections.All(section => section.Key != "States") && w.Document.Serialize() == untouched, "right panel: a button and a label have no states in common");
+
+        // 05-068: the place, the size and the ID are not here at first; the user may put them back from the list
+        w.Select("mute");
+        window.PlaceOnBar("geometry", 11);
+        window.PlaceOnBar("id", 12);
+        Settle();
+        Check(Shown() == "similar font toscreen geometry id order" && saved.ControlBar["Design"].SequenceEqual(ControlBar.Sections(EditorMode.Design)) && Field("geometry", "X").Text == "112" && Field("id", "controlId").Text == "8101",
+            "control panel: the place, the size and the ID put there by the user");
+        w.SelectMany(["mute", "volume"]);
+        Check(Field("geometry", "X").Text == "—", "control panel: a dash where several layers differ");
 
         // It edits as the right card does
         w.Select("mute");
@@ -202,7 +232,6 @@ internal static partial class Program
         w.Select("mute");
         Click(Named("toscreen", "To the vertical center"));
         Check(w.RectOf("mute").Y == 367 && w.Undo(), "control panel: one layer goes by the screen");
-        Check(saved.ControlBar.Count == 0 && w.Document.Serialize() == untouched, "control panel: the usual set is not written to the settings");
 
         // Narrow: the least needed stand behind "…", all of them are there
         w.Select("mute");
@@ -226,18 +255,23 @@ internal static partial class Program
         w.Select("mute");
         Width(1600);
         Check(window.BarHeld.Count == wide && Shown() == all && Part<Button>("ControlMore").IsVisible == wide > 0, "control panel: with the room back they return to the row");
+        window.TakeOffBar("geometry");
+        window.TakeOffBar("id");
+        Settle();
+        Check(Shown() == "similar font toscreen order", "control panel: taken off again");
+        Check(saved.ControlBar.Count == 0 && w.Document.Serialize() == untouched, "control panel: the usual set is not written to the settings");
 
         // Arranging it
-        Check(window.CommandOf("CustomizeBar").Run() && window.Customizing && chips.Children.Count == 13 && !Part<StackPanel>("ControlItems").IsVisible, "customize: every section of the mode, suiting the selection or not");
+        Check(window.CommandOf("CustomizeBar").Run() && window.Customizing && chips.Children.Count == 12 && !Part<StackPanel>("ControlItems").IsVisible, "customize: every section that stands there, suiting the selection or not");
         Settle();
         Point Middle(int chip, double part) => ((Button)chips.Children[chip]).TranslatePoint(new Point(((Button)chips.Children[chip]).ActualWidth * part, 14), chips);
-        Check(window.BarIndexAt(Middle(0, 0.2)) == 0 && window.BarIndexAt(Middle(0, 0.8)) == 1 && window.BarIndexAt(Middle(12, 0.8)) == 13 && window.BarIndexAt(Middle(5, 0.3)) == 5, "customize: an item lands before the chip whose left half it is over");
+        Check(window.BarIndexAt(Middle(0, 0.2)) == 0 && window.BarIndexAt(Middle(0, 0.8)) == 1 && window.BarIndexAt(Middle(11, 0.8)) == 12 && window.BarIndexAt(Middle(5, 0.3)) == 5, "customize: an item lands before the chip whose left half it is over");
         window.PlaceOnBar("geometry", 0);
         window.TakeOffBar("order");
         window.PlaceOnBar("command:Undo", 1);
         window.PlaceOnBar("command:ExportCommand", 2);
         string Chips() => string.Join(" ", chips.Children.OfType<Button>().Select(chip => (string)chip.DataContext));
-        Check(Chips() == "geometry command:Undo command:ExportCommand kinds fill text font radius range align toscreen gap same id" &&
+        Check(Chips() == "geometry command:Undo command:ExportCommand kinds similar fill text font radius range align toscreen gap same" &&
             AppSettings.Load(AppSettings.DefaultPath).ControlBar["Design"].SequenceEqual(Chips().Split(' ')), "customize: placed, taken off, a command added, saved at once");
         var search = Part<TextBox>("CustomizeSearch");
         int full = list.Children.OfType<Button>().Count();
@@ -255,7 +289,7 @@ internal static partial class Program
         bool off = Focused() == "font" && !Chips().Contains("font", StringComparison.Ordinal);
         Click(Line("font"));
         Check(off && Focused() == "font" && Chips().EndsWith("command:DottedGrid font", StringComparison.Ordinal), "customize: a line switched off and on keeps the keyboard");
-        window.PlaceOnBar("font", 7);
+        window.PlaceOnBar("font", 8);
         search.Focus();
         var stops = new List<string>();
         for (int i = 0; i < 3; i++)
@@ -266,7 +300,7 @@ internal static partial class Program
         Check(string.Join(" ", stops) == "list CustomizeReset CustomizeDone", "customize: Tab goes from the search to the list, the reset and Done: " + string.Join(" ", stops));
         Click((Button)chips.Children[^1]);
         Check(!Chips().Contains("DottedGrid", StringComparison.Ordinal), "customize: a click on an item takes it off");
-        Check(window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing && w.Selection == "mute" && Shown() == "geometry command:Undo command:ExportCommand font toscreen id", "customize: Esc closes it, the panel has the new order");
+        Check(window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing && w.Selection == "mute" && Shown() == "geometry command:Undo command:ExportCommand similar font toscreen", "customize: Esc closes it, the panel has the new order");
         Check(!((Button)window.BarContent("command:Undo").Children()[0]).IsEnabled, "control panel: a command that cannot run is dimmed");
         w.Nudge(1, 0);
         Click((Button)window.BarContent("command:Undo").Children()[0]);
@@ -331,6 +365,7 @@ internal static partial class Program
         Loc.Instance.Language = "en";
         window.Customize(true);
         Click(Part<Button>("CustomizeReset"));
+        Check(Chips() == string.Join(" ", ControlBar.Usual(EditorMode.Design)) && !saved.ControlBar.ContainsKey("Design"), "customize: a reset brings the usual set, without the place, the size and the ID");
         window.Customize(false);
         saved.ControlBar.Clear();
         window.Close();

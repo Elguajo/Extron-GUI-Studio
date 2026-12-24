@@ -132,11 +132,13 @@ internal static partial class Program
         Check(fresh.Layer("volume")!.Data["max"]!.GetValue<int>() == 50 && fresh.Layer("volume")!.Data["native"]!["trackColor"]!.GetValue<string>() == "#455872", "look: a slider's colours, not its range");
 
         // What suits the selection, in the panel's own order
-        string Shown(EditorSession s) { var bar = new ControlBarModel(s); return string.Join(" ", ControlBar.Sections(s.Mode).Where(bar.Shows)); }
-        Check(Shown(Picked()) == "kinds" && Shown(Picked("mute")) == "font toscreen geometry id order" &&
-            Shown(Picked("title")) == "fill text font toscreen geometry order" && Shown(Picked("card")) == "fill radius toscreen geometry order" &&
-            Shown(Picked("volume")) == "fill radius range toscreen geometry id order", "sections: each kind has its own");
-        Check(Shown(Picked("mute", "volume")) == "align toscreen gap same geometry order" && Shown(Picked("mute", "title")) == "font align toscreen gap same geometry order", "sections: different kinds share what both have");
+        string Shown(EditorSession s) { var bar = new ControlBarModel(s); return string.Join(" ", ControlBar.Usual(s.Mode).Where(bar.Shows)); }
+        Check(Shown(Picked()) == "kinds" && Shown(Picked("mute")) == "similar font toscreen order" &&
+            Shown(Picked("title")) == "similar fill text font toscreen order" && Shown(Picked("card")) == "similar fill radius toscreen order" &&
+            Shown(Picked("volume")) == "similar fill radius range toscreen order", "sections: each kind has its own");
+        Check(ControlBar.Sections(EditorMode.Design).Except(ControlBar.Usual(EditorMode.Design)).SequenceEqual(["geometry", "id"]) && new ControlBarModel(Picked("mute")) is var own && own.Shows("geometry") && own.Shows("id"),
+            "sections: the place, the size and the Control ID stand on the right card, here only when the user puts them");
+        Check(Shown(Picked("mute", "volume")) == "similar align toscreen gap same order" && Shown(Picked("mute", "title")) == "similar font align toscreen gap same order", "sections: different kinds share what both have");
         var logic = Picked("mute");
         logic.SetMode(EditorMode.Logic);
         Check(Shown(logic) == "behavior connect ids", "sections: a button in Logic");
@@ -150,7 +152,7 @@ internal static partial class Program
         string second = byKind.AddLayer("button", new PixelRect(600, 500, 100, 40));
         byKind.Select(null);
         byKind.SelectAll("button");
-        Check(Kinds(byKind).StartsWith("5: button 2 ", StringComparison.Ordinal) && byKind.Selected.SequenceEqual(["mute", second]) && Shown(byKind).StartsWith("font ", StringComparison.Ordinal), "kinds: all buttons and nothing else");
+        Check(Kinds(byKind).StartsWith("5: button 2 ", StringComparison.Ordinal) && byKind.Selected.SequenceEqual(["mute", second]) && Shown(byKind).StartsWith("similar font ", StringComparison.Ordinal), "kinds: all buttons and nothing else");
         byKind.EditSelection("states.normal.fill", "#112233");
         Check(byKind.SelectedLayers.All(layer => layer.Data["states"]!["normal"]!["fill"]!.GetValue<string>() == "#112233") && byKind.Undo() && byKind.Undo() && byKind.Document.Serialize() == untouched, "kinds: one colour for all buttons, one undo step");
         byKind.Select("title");
@@ -160,6 +162,48 @@ internal static partial class Program
         Check(Kinds(byKind) == "0: " && Shown(byKind) == "kinds", "kinds: an empty screen has none");
         byKind.SelectAll("button");
         Check(byKind.Selected.Count == 0, "kinds: only of the active screen");
+
+        // 05-068: from one layer to all of its screen that look like it; words, place, size, IDs and range may differ
+        var alike = Picked("mute");
+        Check(alike.Similar.SequenceEqual(["mute"]) && !new ControlBarModel(alike).MoreSimilar, "similar: the only button has none");
+        alike.SelectSimilar();
+        Check(alike.Selected.SequenceEqual(["mute"]) && Picked().Similar.Count == 0, "similar: none, the selection stays; nothing selected, nothing to look like");
+        alike.DuplicateSelection();
+        string near = alike.Selection!;
+        alike.EditSelection("states.normal.text", "Another");
+        alike.EditSelection("X", "700");
+        alike.EditSelection("W", "90");
+        alike.Select("mute");
+        alike.DuplicateSelection();
+        string far = alike.Selection!;
+        alike.EditSelection("states.pressed.fill", "#112233");
+        alike.Select("mute");
+        Check(alike.Similar.SequenceEqual(["mute", near]) && new ControlBarModel(alike) is { SimilarCount: 2, MoreSimilar: true }, "similar: another text, place, size and ID is the same look, another colour of one state is not");
+        string beforeSimilar = alike.Document.Serialize();
+        alike.SelectSimilar();
+        Check(alike.Selected.Count == 2 && alike.Selection == "mute" && alike.IsSelected(near) && !new ControlBarModel(alike).MoreSimilar && alike.Document.Serialize() == beforeSimilar, "similar: selected together, the layer it began with stays main, the document is as it was");
+        alike.EditSelection("font.size", "17");
+        Check(alike.Layer("mute")!.Data["font"]!["size"]!.GetValue<int>() == 17 && alike.Layer(near)!.Data["font"]!["size"]!.GetValue<int>() == 17 && alike.Layer(far)!.Data["font"]!["size"]!.GetValue<int>() == 24, "similar: edited together, the other button is left alone");
+        alike.Undo();
+        alike.SelectMany(["mute", far]);
+        alike.SelectSimilar();
+        Check(alike.Selected.Count == 3 && alike.Selection == far, "similar: two looks selected, what is like either joins");
+        alike.Select("volume");
+        alike.DuplicateSelection();
+        alike.EditSelection("max", "50");
+        Check(alike.Similar.Count == 2, "similar: a slider with another range looks the same");
+        alike.SetMode(EditorMode.Logic);
+        Check(alike.Similar.Count == 0, "similar: a tool of Design");
+        var small = alike.Layer("title")!.Data.DeepClone().AsObject();
+        small["textColor"] = small["textColor"]!.GetValue<string>().ToLowerInvariant();
+        Check(StudioDocument.LookAlike(alike.Layer("title")!.Data, small) && !StudioDocument.LookAlike(alike.Layer("title")!.Data, alike.Layer("mute")!.Data), "similar: a colour in small letters is the same, another kind is not");
+        small.Remove("textAlign");
+        Check(!StudioDocument.LookAlike(alike.Layer("title")!.Data, small) && !StudioDocument.LookAlike(small, alike.Layer("title")!.Data), "similar: a property only one of them has is a difference, asked either way");
+        alike = Picked("title");
+        alike.AddScreen(false);
+        string elsewhere = alike.ActiveScreen;
+        alike.Select("mute");
+        Check(alike.ActiveScreen != elsewhere && alike.Similar.SequenceEqual(["mute"]), "similar: of the layer's own screen");
 
         // Shared values and the project's colours
         var several = new ControlBarModel(Picked("mute", "volume"));
@@ -173,7 +217,7 @@ internal static partial class Program
         // The user's own set
         var saved = new Dictionary<string, List<string>>();
         IReadOnlyList<string> Items(EditorMode mode = EditorMode.Design) => ControlBar.Items(saved, mode, id => id is "Undo" or "ExportCommand");
-        Check(Items().SequenceEqual(ControlBar.Sections(EditorMode.Design)) && Items(EditorMode.Logic).SequenceEqual(ControlBar.Sections(EditorMode.Logic)), "set: the usual one until it is changed");
+        Check(Items().SequenceEqual(ControlBar.Usual(EditorMode.Design)) && Items(EditorMode.Logic).SequenceEqual(ControlBar.Usual(EditorMode.Logic)), "set: the usual one until it is changed");
         saved["Design"] = ["align", "command:Undo", "gone", "command:Gone", "behavior", "align", "geometry"];
         Check(string.Join(" ", Items()) == "align command:Undo geometry" && Items(EditorMode.Logic).Count == 3, "set: unknown and repeated items are passed over, Logic keeps its own");
         saved["Design"] = ["command:Undo", "screen", "align"];

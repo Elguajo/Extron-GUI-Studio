@@ -8,7 +8,7 @@ import NewIn from '../components/NewIn.astro';
 import { repo, studioVersion, url } from '../lib/content.mjs';
 
 const more = [
-  { id: 'arrange', title: 'Align and space', text: 'Line up a group or place it on the screen, set the gaps, and tidy controls into a row, column or grid. Copy the look of one control to others.' },
+  { id: 'arrange', title: 'Align, space and resize', text: 'Line up a group or place it on the screen, resize it by its frame, set the gaps, and tidy controls into a row, column or grid. Copy the look of one control to others.' },
   { id: 'menu', title: 'Find any command', text: 'Press Ctrl+K, type its name and press Enter. The main menu shows every shortcut.' },
   { id: 'files', title: 'One .sgdl file', text: 'Screens, links and Extron IDs are saved together. Projects in .studio.json still open.' },
   { id: 'recovery', title: 'Recovery after a crash', text: 'Studio keeps a draft two seconds after a change and offers it back at the next start.' },
@@ -77,10 +77,10 @@ const more = [
       <figure class="content-max reveal reveal-on-load" style="--delay: 320ms">
         <div class="hero-shot-frame">
           <img
-            src={url('media/studio-align-light.png')}
+            src={url('media/studio-group-light.png')}
             width="1920"
             height="1085"
-            alt="The Studio window in Design with four sound sources selected on the Hall audio screen. The tools that align and space them stand above the canvas."
+            alt="The Studio window in Design with four sound sources selected on the Hall audio screen and a point on each corner of the frame around them. The tools that align and space them stand above the canvas."
           />
         </div>
         <figcaption class="figure-caption">Restaurant sample in Design</figcaption>
@@ -240,6 +240,23 @@ const more = [
       </figure>
     </section>
 
+    <section id="panel-tabs" class="feature content-max" aria-labelledby="panel-tabs-heading">
+      <div class="feature-copy reveal">
+        <NewIn version="0.3.8" />
+        <h2 id="panel-tabs-heading"><span>Panels in tabs.</span> More room for the canvas.</h2>
+        <p>Drop one side panel on the other and they share one place. Drag a tab to take its panel out, or drag the inner edge to change the width.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-panel-tabs-light.png"
+          size={[1715, 993]}
+          area={[970, 48, 745, 540]}
+          phone={[1255, 48, 460, 380]}
+          alt="Pages and layers and the inspector share one panel at the right edge, each behind its tab. The inspector is in front and shows the selected Mute button."
+        />
+      </figure>
+    </section>
+
     <section id="panels" class="feature is-wide content-max" aria-labelledby="panels-heading">
       <div class="feature-copy reveal">
         <h2 id="panels-heading"><span>Set up the editor.</span> Keep only what you use.</h2>
@@ -254,9 +271,9 @@ const more = [
         />
       </figure>
       <ul class="feature-points reveal">
-        <li id="control-panel"><strong>Control Panel</strong> Colors, text and alignment of the selection in one row, in your order.</li>
+        <li id="control-panel"><strong>Control Panel</strong> Colors, text and alignment of the selection in one row, in your order. With nothing selected, pick all buttons or labels of the screen at once.</li>
         <li id="fill"><strong>Toolbar and inspector</strong> Choose which tools and sections they show.</li>
-        <li><strong>Side panels</strong> Float them over the canvas, dock them at either edge or collapse them.</li>
+        <li><strong>Side panels</strong> Dock them at either edge, float them over the canvas or collapse them.</li>
       </ul>
     </section>
 

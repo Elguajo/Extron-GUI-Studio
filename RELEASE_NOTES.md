@@ -2,12 +2,72 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.3.8 · Panel tabs · Unreleased
+## 0.3.9 · Separate panel windows · Unreleased
 
 Nothing here is in a release yet.
 
-- **Resize several controls together.** Drag a corner or a side of the frame around the selected controls. Their places and sizes change together, and equal buttons stay equal. Hold **Shift** to keep the proportions and **Alt** to resize from the center. Font sizes stay. [Details and tests](docs/history/05-061-group-resize.md)
-- **Panel tabs.** Docked panels cannot share a place, change width or move to a second monitor yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+- **Panels on a second monitor.** A side panel floats inside the Studio window and cannot leave it yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+
+## 0.3.8 · Panel tabs, group resize and select by type · 2026-12-24
+
+**Dev v0.3.8-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.8-preview) · [Build from source](README.md#run-from-source)
+
+Several selected controls now resize together, one click selects all buttons or labels of a screen, and the two side panels can share one place as tabs. Projects keep their format, so files from 0.3.7 open as before.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### Resize several controls together
+
+Drag a corner or a side of the frame around the selected controls. Their places and sizes change together, and equal buttons stay equal.
+
+![Four sound sources selected on the Hall audio screen, with a point on each corner of the frame around them](docs/screenshots/studio-group-light.png)
+
+- **Shift** keeps the proportions, **Alt** resizes from the center and **Esc** cancels.
+- **Font sizes, corners and lines stay** as they are, as with a single control.
+- **Whole pixels.** GDL stores whole numbers, so after a resize two gaps may differ by 1 pixel. The equal gaps button on the Control Panel evens them out.
+- **What changed.** A press right on the corner or the edge of a group now resizes it. Drag from the middle to move it.
+
+AI agents can do the same through the [MCP server](desktop/Mcp/README.ru.md). [Details and tests](docs/history/05-061-group-resize.md)
+
+### Select all controls of one type
+
+With nothing selected, the Control Panel shows what is on the screen: how many buttons, labels, shapes and sliders. Click one to select them all, then give them a color or a size together.
+
+![Home with nothing selected; the Control Panel lists 26 controls, 3 buttons, 6 labels and 17 shapes](docs/screenshots/studio-select-by-type-light.png)
+
+- **The screen background moved.** It used to stand here too. It is in the inspector on the right.
+- **The states of a button moved.** Normal, Feedback and Pressed are only in the inspector now, all three at once. With several buttons selected you can change the colors of a state for all of them. If the inspector is collapsed or behind a tab, open it first.
+- **Colors of the project.** Click any color swatch in the inspector to choose from them.
+
+[Details and tests](docs/history/05-063-select-by-kind.md)
+
+### Side panels in tabs
+
+Drag **Pages and layers** onto the middle of the inspector, or the other way round. Both take one place, each behind its tab, and the canvas gets the free side.
+
+![Pages and layers and the inspector in one panel on the right, each behind its tab; the inspector shows the selected Mute button](docs/screenshots/studio-panel-tabs-light.png)
+
+- **Click a tab** to show its panel. **Drag a tab** to take that panel out again. The dots beside the tabs move both.
+- **Change the width.** Drag the edge of a panel beside the canvas. Double-click the edge for the usual width.
+- **From the menu.** **Window → Panels in tabs** does the same, and so does a right click on the top of a panel.
+- **Ctrl+Alt+0** puts both panels back at their own edges. If you change nothing, they stay where they were.
+
+[Details and tests](docs/history/05-062-panel-tabs.md)
+
+### Checked for this release
+
+The editor passed 1,688 checks, and both reference GDL files matched their expected hashes. Group resize and panel tabs were tried with a real mouse at 135% scaling. The pictures come from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-064-dev-release-0-3-8.md)
+
+Still open: select by type and the states of several buttons with a real mouse, Shift, Alt and Esc with a real mouse while a group is resized, 150% scaling and a second monitor, a comparison with GUI Designer itself, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
+
+### Every change since 0.3.7
+
+| Change | Commit |
+| --- | --- |
+| Resize several controls together | [a2e93e4](https://github.com/Elguajo/Extron-GUI-Studio/commit/a2e93e4) |
+| Select by type, button states in the inspector | [87d3c17](https://github.com/Elguajo/Extron-GUI-Studio/commit/87d3c17) |
+| Side panels in tabs, with a width you set | [0ac0f99](https://github.com/Elguajo/Extron-GUI-Studio/commit/0ac0f99) |
+| Where the time goes on a large project; nothing in the editor changed | [d2907ad](https://github.com/Elguajo/Extron-GUI-Studio/commit/d2907ad) |
 
 ## 0.3.7 · Alignment and new toolbar tools · 2026-12-24
 

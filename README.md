@@ -44,18 +44,18 @@ Draw buttons, labels, shapes and sliders, then edit position, text, colors and t
 
 Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Hold **Alt** to move freely.
 
-The Control Panel under the menu shows the colors, text and font size of what you selected. The states of a button are in the inspector on the right. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
+The Control Panel under the menu shows the colors, text and font size of what you selected. The states of a button are in the inspector on the right. With nothing selected, it lists the controls of the screen by type, and a click selects all of one type. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. Drag a corner or a side of the frame to resize them together. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
 
 <div align="center">
-<img src="docs/screenshots/studio-align-light.png" alt="Four sound sources selected on the Restaurant panel; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels" width="80%" />
+<img src="docs/screenshots/studio-group-light.png" alt="Four sound sources selected on the Restaurant panel, with a point on each corner of the frame around them; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels" width="80%" />
 </div>
 
-The toolbar on the left gives the selected controls the same size, tidies them up into a row, a column or a grid, copies the appearance of one control to others and changes the layer order. Click **…** under its tools to choose which of them stand there. The inspector has the same **…** for its sections. The toolbar and the side panels dock at either edge or float, dragged by the dots at the top.
+The toolbar on the left gives the selected controls the same size, tidies them up into a row, a column or a grid, copies the appearance of one control to others and changes the layer order. Click **…** under its tools to choose which of them stand there. The inspector has the same **…** for its sections. The toolbar and the side panels dock at either edge or float, dragged by the dots at the top. Drop one side panel on the other and they share one place as tabs. Drag the inner edge of a side panel to change its width.
 
 Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, and **Ctrl+\\** to leave only the canvas. The window is dark or light: **Settings → General → Theme**.
 
 <div align="center">
-<img src="docs/screenshots/studio-toolbar-tools-light.png" alt="The list of tools open beside the toolbar: Size, Tidy up, Layer order, Copy appearance and Paste appearance are chosen" width="80%" />
+<img src="docs/screenshots/studio-toolbar-list-light.png" alt="The list of tools open beside the toolbar: Size, Tidy up, Layer order, Copy appearance and Paste appearance are chosen" width="80%" />
 </div>
 
 <div align="center">
@@ -102,7 +102,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.3.7-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.7-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.3.8-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.8-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |

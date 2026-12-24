@@ -14,6 +14,7 @@ export const media = [
   'docs/screenshots/studio-search.png',
   'docs/screenshots/studio-boardroom-logic.png',
   'docs/screenshots/studio-home-design-light.png',
+  'docs/screenshots/studio-align-light.png',
   'docs/screenshots/studio-snapping-light.png',
   'docs/screenshots/studio-arrange-light.png',
   'docs/screenshots/studio-control-panel-light.png',

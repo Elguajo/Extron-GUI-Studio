@@ -95,7 +95,8 @@ internal static partial class Program
                         var seen = Enumerable.Range(0, picture.PixelWidth).Where(Through).ToList();
                         var field = seen.Where(Field).ToList();
                         var seams = seen.Except(field).ToList();
-                        if (field.Count < 100 || field[^1] - field[0] != field.Count - 1 || seams.Count > 0)
+                        // On GitHub's 1024-pixel screen only 33 pixels of the canvas are left between the panels at 175 %
+                        if (field.Count < 10 || field[^1] - field[0] != field.Count - 1 || seams.Count > 0)
                             wrong.Add($"{theme}, {(together ? "all" : "Toolbar")} at the {side}, {scale:0%}: pixels {string.Join(' ', seams.Take(6))}");
                     }
             Check(wrong.Count == 0, $"seams: the canvas does not show between the docked panels at any scale, in both themes {string.Join("; ", wrong)}");

@@ -29,7 +29,7 @@ internal static partial class Program
         int told = 0;
         session.Changed += () => told++;
         Check(session.Blank && !session.CanEdit && !session.CanUndo && !session.CanRedo && !session.Edited && new ScreenList(session).Rows().Count == 0 &&
-            new LayerList(session).Rows().Count == 0 && !new InspectorModel(session).Shown && !new ControlBarModel(session).Shows("screen"), "blank: nothing to show or edit");
+            new LayerList(session).Rows().Count == 0 && !new InspectorModel(session).Shown && !new ControlBarModel(session).Shows("kinds"), "blank: nothing to show or edit");
         session.SetMode(EditorMode.Logic);
         session.StartTry();
         Check(session.Mode == EditorMode.Design && !session.Trying && !session.Undo() && !session.Redo() && told == 0, "blank: no Logic, no Try, no history");

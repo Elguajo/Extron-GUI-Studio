@@ -10,7 +10,7 @@ public static class ControlBar
     public const string CommandPrefix = "command:";
 
     private static readonly string[] Design =
-        ["screen", "state", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", "id", "order"];
+        ["kinds", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", "id", "order"];
     private static readonly string[] Logic = ["behavior", "connect", "ids"];
 
     // Every section of a mode in its usual order; this is also what the panel holds until the user changes it
@@ -19,10 +19,11 @@ public static class ControlBar
     public static string? CommandOf(string item) => item.StartsWith(CommandPrefix, StringComparison.Ordinal) ? item[CommandPrefix.Length..] : null;
 
     // The user's items, or the usual ones. A name this version does not know (a settings file of another version, a
-    // section of the other mode) is passed over; what is left of the order stays.
+    // section of the other mode) is passed over; what is left of the order stays. Where the screen's background stood
+    // before 05-063 the kinds stand now: without it that panel would be empty with nothing selected.
     public static IReadOnlyList<string> Items(IReadOnlyDictionary<string, List<string>> saved, EditorMode mode, Func<string, bool> commandExists) =>
         saved.GetValueOrDefault(mode.ToString()) is not { } items ? Sections(mode)
-            : [.. items.Where(item => item is not null && (CommandOf(item) is { } command ? commandExists(command) : Sections(mode).Contains(item))).Distinct()];
+            : [.. items.Select(item => item == "screen" ? "kinds" : item).Where(item => item is not null && (CommandOf(item) is { } command ? commandExists(command) : Sections(mode).Contains(item))).Distinct()];
 
     // Puts an item before the one that stands at the index now; it moves there if it is on the panel already
     public static IReadOnlyList<string> Place(IReadOnlyList<string> items, string item, int index)
@@ -72,24 +73,26 @@ public sealed record BarColor(string Path, string Word);
 // The values are the document's own, the same the right card shows.
 public sealed class ControlBarModel(EditorSession session)
 {
-    // The states a button has, the usual one first
-    public static IReadOnlyList<string> States => StudioRules.Roles;
-
     private readonly IReadOnlyList<LayerView> layers = session.SelectedLayers;
     public bool One => layers.Count == 1;
     public bool Many => layers.Count > 1;
 
     // The kind all selected layers share; null for none or for different ones
     public ControlKind? Kind => SharedKind is { } key ? ControlCatalog.Find(key) : null;
+    // What stands on the active screen: its layers by kind, in the order of the catalog, and how many there are in all
+    public IReadOnlyList<(ControlKind Kind, int Count)> Kinds =>
+        [.. ControlCatalog.All.Select(kind => (kind, OnScreen.Count(layer => layer.Kind == kind.Key))).Where(kind => kind.Item2 > 0)];
+    public int LayerCount => OnScreen.Count;
+    private IReadOnlyList<LayerView> OnScreen => session.Screen(session.ActiveScreen).Layers;
+
     public string? SharedKind => layers is [var first, ..] && layers.All(layer => layer.Kind == first.Kind) ? first.Kind : null;
 
     // Whether a section has anything to say now
     public bool Shows(string section) => !session.Blank && section switch
     {
-        "screen" => layers.Count == 0,
-        "state" => Kind is { HasStates: true },
+        "kinds" => layers.Count == 0,
         "fill" => Kind is { HasStates: false } && Colors().Count > 0,
-        "text" => One && (Kind is { HasStates: true } || Has("text")),
+        "text" => One && Has("text"),  // a button has one for each state: on the right card
         "font" => Has("font.size"),
         "radius" => Has("native.radius"),
         "range" => Has("min") && Has("max"),
@@ -106,8 +109,8 @@ public sealed class ControlBarModel(EditorSession session)
     // (05-057). X, Y, W and H stand on the right card too; with that card folded there is room for them here again.
     public int Need(string item) => item switch
     {
-        "state" or "fill" or "behavior" => 8,
-        "screen" or "connect" => 7,
+        "fill" or "behavior" => 8,
+        "kinds" or "connect" => 7,
         "align" => 11,
         "gap" => 10,
         "toscreen" => Many ? 10 : 7,

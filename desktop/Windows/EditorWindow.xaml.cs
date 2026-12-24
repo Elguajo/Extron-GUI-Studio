@@ -217,11 +217,11 @@ public partial class EditorWindow : Window
         switch (state)
         {
             case { Subject: InspectorSubject.Layers }:
-                // How many and the frame around them. Their shared properties come with "mixed" values later.
+                // How many, the frame around them and, for buttons, their states
                 PropsIcon.Data = Glyph("IconGroup");
                 PropsTitle.Text = Loc.Format("SelectedLayers", state.Count);
                 PropsKind.Text = state.Screen.Name;
-                ShowProperties(Inspector.Group(state.Bounds!.Value, session.SelectionGap(LayerAxis.Horizontal), session.SelectionGap(LayerAxis.Vertical)));
+                ShowProperties(Inspector.Group(state.Bounds!.Value, session.SelectionGap(LayerAxis.Horizontal), session.SelectionGap(LayerAxis.Vertical), new(session)));
                 ShowCode([], []);
                 break;
             case { Layer: { } layer }:

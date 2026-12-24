@@ -44,7 +44,7 @@ Draw buttons, labels, shapes and sliders, then edit position, text, colors and t
 
 Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Hold **Alt** to move freely.
 
-The Control Panel under the menu shows the state, colors and text of what you selected. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
+The Control Panel under the menu shows the colors, text and font size of what you selected. The states of a button are in the inspector on the right. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
 
 <div align="center">
 <img src="docs/screenshots/studio-align-light.png" alt="Four sound sources selected on the Restaurant panel; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels" width="80%" />

@@ -157,10 +157,11 @@ public sealed class EditorSession
         else SelectMany([.. Selected, key], key);
     }
 
-    public void SelectAll()
+    // Every layer of the active screen, or every one of a kind (05-063). The main layer stays main while it is among them.
+    public void SelectAll(string? kind = null)
     {
-        var keys = Screen(ActiveScreen).Layers.Select(layer => layer.Key).ToList();
-        if (keys.Count > 0) SelectMany(keys, Selection ?? keys[^1]);
+        var keys = Screen(ActiveScreen).Layers.Where(layer => kind is null || layer.Kind == kind).Select(layer => layer.Key).ToList();
+        if (keys.Count > 0) SelectMany(keys, Selection is { } main && keys.Contains(main) ? main : keys[^1]);
     }
 
     // The selected layers back to front, and the frame around them all

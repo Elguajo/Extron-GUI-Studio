@@ -35,7 +35,6 @@ public partial class EditorWindow
     private List<BarItem> barShown = [];
     private IReadOnlyList<bool> barStays = [];
     private ControlBarModel bar = null!;
-    private string barState = ControlBarModel.States[0];
     private bool updatingBar;
 
     // The project's colours under the swatch that opened them; public for the tests
@@ -136,6 +135,7 @@ public partial class EditorWindow
         var items = session.Trying ? [] : BarItems.Where(id => ControlBar.CommandOf(id) is not null || bar.Shows(id)).Select(ItemOf).ToList();
         ControlEmpty.Visibility = !session.Trying && BarItems.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         foreach (var item in items) item.Show();
+        ShowKindWords(true);
         bool changed = !items.SequenceEqual(barShown);
         if (changed)
         {
@@ -156,6 +156,12 @@ public partial class EditorWindow
         foreach (var item in items) item.Content.Measure(free);
         double room = ControlStrip.ActualWidth - ControlStrip.Padding.Left - ControlStrip.Padding.Right
             - (CustomizeButton.Visibility == Visibility.Visible ? 2 * MoreWidth : 0);
+        if (items.Find(item => item.Id == "kinds") is { } byKind && items.Sum(item => item.Width) > room)
+        {
+            ShowKindWords(false);
+            ControlStrip.UpdateLayout();
+            byKind.Content.Measure(free);
+        }
         var stays = ControlBar.Fit([.. items.Select(item => item.Width)], [.. items.Select(item => bar.Need(item.Id))], room, MoreWidth);
         // Nothing stands before the first one that fits, so nothing is there to part it from (05-057)
         if (items.Where((_, i) => stays[i]).FirstOrDefault() is { } first) first.Line.Visibility = Visibility.Collapsed;
@@ -223,8 +229,7 @@ public partial class EditorWindow
 
     private Action SectionContent(string id, StackPanel to) => id switch
     {
-        "screen" => ScreenContent(to),
-        "state" => StateContent(to),
+        "kinds" => KindsContent(to),
         "fill" => FillContent(to),
         "text" => TextContent(to),
         "font" => ValueField(to, "IconFontSize", Loc.T("Bar.font"), 34, () => "font.size"),
@@ -256,7 +261,7 @@ public partial class EditorWindow
     private static readonly Dictionary<string, string> IconNames = new()
     {
         ["DuplicateAction"] = "Copy", ["DottedGrid"] = "Dots", ["OfflinePage"] = "Offline", ["MakeStartPage"] = "Home", ["StartScreen"] = "Home", ["CustomizeBar"] = "Customize", ["CustomizeTools"] = "Customize", ["CustomizeSections"] = "Customize",
-        ["screen"] = "Page", ["state"] = "StateNormal", ["fill"] = "Colors", ["text"] = "Label", ["font"] = "FontSize", ["radius"] = "Radius", ["range"] = "Range",
+        ["kinds"] = "SelectAll", ["fill"] = "Colors", ["text"] = "Label", ["font"] = "FontSize", ["radius"] = "Radius", ["range"] = "Range",
         ["align"] = "AlignLeft", ["toscreen"] = "ScreenHorizontalCenter", ["gap"] = "GapX", ["same"] = "SameWidth", ["geometry"] = "Geometry", ["id"] = "Ids", ["order"] = "BringToFront",
         ["behavior"] = "Logic", ["connect"] = "Link", ["ids"] = "Ids"
     };
@@ -302,7 +307,7 @@ public partial class EditorWindow
         return show;
     }
 
-    // A field like the right card's; its path may change with the state chosen. "—": the layers differ.
+    // A field like the right card's; "—": the layers differ.
     private Action ValueField(StackPanel to, string key, string tip, double width, Func<string> path, Func<string?>? read = null) =>
         ValueField(to, key, () => tip, width, path, read, out _);
 
@@ -331,7 +336,7 @@ public partial class EditorWindow
     }
 
     // A colour: the swatch opens the project's colours, beside it the hex to type
-    private Action ColorField(StackPanel to, Func<string> tip, Func<string> path, Func<string?>? read = null)
+    private Action ColorField(StackPanel to, Func<string> tip, Func<string> path)
     {
         var swatch = new Border { Style = (Style)FindResource("SwatchBox"), Margin = new Thickness(0) };
         var button = new Button
@@ -340,7 +345,7 @@ public partial class EditorWindow
         };
         button.Click += (_, _) => { if (openField is not null) Surface.Focus(); OpenColors(button, path()); };
         to.Children.Add(button);
-        Swatch? Now() => Inspector.Color(read is null ? bar.Text(path()) : read());
+        Swatch? Now() => Inspector.Color(bar.Text(path()));
         var show = ValueField(to, "", tip, 62, path, () => Now()?.EditValue, out _);
         return () =>
         {
@@ -360,10 +365,18 @@ public partial class EditorWindow
         UpdateControlBar();
     }
 
+    // The same colours under a swatch of the right panel (05-063)
+    private void SwatchClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: Swatch { Property: { } field } } swatch || !session.CanEdit) return;
+        if (openField is not null) Surface.Focus();
+        OpenColors(swatch, field);
+    }
+
     private void OpenColors(Button anchor, string field)
     {
         var colors = new WrapPanel { Width = 8 * 26 };
-        foreach (string hex in bar.ProjectColors())
+        foreach (string hex in new ControlBarModel(session).ProjectColors())
         {
             if (Inspector.Color(hex) is not { } color) continue;
             var swatch = new Border { Style = (Style)FindResource("SwatchBox"), Width = 20, Height = 20, Margin = new Thickness(0), Background = color.Brush };
@@ -372,30 +385,63 @@ public partial class EditorWindow
             button.Click += (_, _) => { BarColors.IsOpen = false; SetOnBar(field, hex); };
             colors.Children.Add(button);
         }
-        BarColors.Child = new Border { Style = (Style)FindResource("MenuCard"), Padding = new Thickness(6), Child = colors };
+        var card = new Border { Style = (Style)FindResource("MenuCard"), Padding = new Thickness(6), Child = colors };
+        BarColors.Child = card;
+        // Under a swatch near the window's right edge the list ends at that edge, not outside
+        card.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        BarColors.HorizontalOffset = Math.Min(0, TopRoot.ActualWidth - 8 - anchor.TranslatePoint(new Point(), TopRoot).X - card.DesiredSize.Width);
         BarColors.OpenUnder(anchor);
     }
 
     // ---------- The sections ----------
 
-    // The start page and Offline Page are set in the menu and at the panel's name on the right (05-039)
-    private Action ScreenContent(StackPanel to) =>
-        ColorField(to, () => Loc.T("BackgroundHead"), () => "background", () => session.Screen(session.ActiveScreen).Background ?? "#FFFFFF");
-
-    private Action StateContent(StackPanel to)
+    // Nothing selected (05-063): what stands on the screen, by kind. A click selects all of a kind, and the panel then
+    // changes them together. The screen's own properties are on the right card.
+    private Action KindsContent(StackPanel to)
     {
-        var buttons = ControlBarModel.States.Select(role => (Role: role, Button: BarButton(to, BarIcon("IconState" + char.ToUpperInvariant(role[0]) + role[1..]), () => barState = role))).ToList();
-        string Name(string role) => bar.Text($"states.{role}.name") ?? char.ToUpperInvariant(role[0]) + role[1..];
-        Action show = () =>
+        kindWords.Clear();
+        TextBlock Word(Panel at, string colour, double left = 0)
         {
-            foreach (var (role, button) in buttons)
+            var word = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(left, 0, 0, 0) }.Themed(TextBlock.ForegroundProperty, colour);
+            at.Children.Add(word);
+            return word;
+        }
+        var lead = Word(to, "Dim");
+        lead.Margin = new Thickness(0, 0, 6, 0);
+        kindWords.Add(lead);
+        Action<int> Pick(string icon, string word, string? kind)
+        {
+            var picture = BarIcon(icon);
+            picture.VerticalAlignment = VerticalAlignment.Center;
+            var content = new StackPanel { Orientation = Orientation.Horizontal, Children = { picture } };
+            var button = BarButton(to, content, () => session.SelectAll(kind));
+            var (name, count) = (Word(content, "Text", 6), Word(content, "Dim", 6));
+            name.Text = Loc.T(word);
+            kindWords.Add(name);
+            return many =>
             {
-                button.Tag = role == barState ? "on" : null;
-                Tell(button, $"{Loc.T("Bar.state")}: {Name(role)}");
-            }
+                button.Visibility = many > 0 ? Visibility.Visible : Visibility.Collapsed;
+                count.Text = Number(many);
+                Tell(button, $"{Loc.T("Bar.kinds")}: {name.Text} · {many} · {session.Screen(session.ActiveScreen).Name}");
+            };
+        }
+        var all = Pick("IconSelectAll", "KindsAll", null);
+        var kinds = ControlCatalog.All.Select(kind => (kind.Key, Show: Pick("Icon" + kind.Title, "Kinds." + kind.Key, kind.Key))).ToList();
+        return () =>
+        {
+            var there = bar.Kinds;
+            lead.Text = Loc.T(bar.LayerCount == 0 ? "KindsNone" : "KindsLead");
+            all(there is [var only] && only.Count == bar.LayerCount ? 0 : bar.LayerCount);  // one kind is all there is: said once
+            foreach (var (key, show) in kinds) show(there.FirstOrDefault(kind => kind.Kind.Key == key).Count);
         };
-        return show + ColorField(to, () => Loc.Format("StateFillTip", Name(barState)), () => $"states.{barState}.fill")
-            + ColorField(to, () => Loc.Format("StateTextTip", Name(barState)), () => $"states.{barState}.textColor");
+    }
+
+    // The words of the kinds. They leave a narrow panel first: a picture and a number still say what a click selects.
+    private readonly List<TextBlock> kindWords = [];
+
+    private void ShowKindWords(bool shown)
+    {
+        foreach (var word in kindWords) word.Visibility = shown || bar.LayerCount == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // The kinds have different colours: their fields are made when a kind first comes
@@ -423,7 +469,7 @@ public partial class EditorWindow
     }
 
     private Action TextContent(StackPanel to) =>
-        ValueField(to, "IconLabel", () => Loc.T("Bar.text"), 130, () => bar.Kind is { HasStates: true } ? $"states.{barState}.text" : "text", null, out _);
+        ValueField(to, "IconLabel", () => Loc.T("Bar.text"), 130, () => "text", null, out _);
 
     // As GUI Designer's toolbar (05-057): equal, more, less, none; beside them the gap itself, which it does not show
     private Action GapContent(StackPanel to)

@@ -124,14 +124,29 @@ public static class Inspector
     private static readonly string[] Roles = ["normal", "feedback", "pressed"];
 
     // Several layers: the frame around them, read-only, and the gaps between them. The first rows match a layer's, so a
-    // drag updates them the same way. A dash: the gaps differ or the layers overlap on that axis.
-    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, int? gapX, int? gapY) =>
+    // drag updates them the same way. A dash: the gaps differ or the layers overlap on that axis. Buttons have their
+    // states here too (05-063).
+    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, int? gapX, int? gapY, ControlBarModel shared) =>
     [
         new("Position", [new FieldPair("X", Num(bounds.X), "Y", Num(bounds.Y))]),
         new("Layout", [new FieldPair("W", Num(bounds.Width), "H", Num(bounds.Height))]),
         new("Spacing", [new FieldPair(Loc.T("GapXKey"), GapText(gapX), Loc.T("GapYKey"), GapText(gapY),
             LeftProperty: InspectorModel.GapX, RightProperty: InspectorModel.GapY)]),
+        .. shared.Kind is { HasStates: true } kind ? [new InspectorSection("States", SharedStates(kind, shared))] : Array.Empty<InspectorSection>(),
     ];
+
+    // The colours of each state as the selected buttons share them, a dash where they differ; one typed goes to all of
+    // them. Each button keeps its own text, so there is no field for it.
+    private static List<object> SharedStates(ControlKind kind, ControlBarModel shared)
+    {
+        return [.. kind.Card.Where(section => section.Title == "States").SelectMany(section => section.Rows)
+            .Where(row => row.First.Rule == PropertyRule.Color && shared.Has(row.First.Path))
+            .Select(row => new ColorRow(Name(row.First), Ink(row.First), row.Second is { } second && shared.Has(second.Path) ? Ink(second) : null))];
+
+        string Name(PropertyField field) => (field.LabelFrom is { } from ? shared.Text(from) : null) ?? char.ToUpperInvariant(field.Label![0]) + field.Label[1..];
+        Swatch Ink(PropertyField field) => (Color(shared.Text(field.Path)) ?? new Swatch("—", "", Brushes.Transparent, "")) with
+            { Tip = Loc.Format(field.Tip + "Tip", Name(field)), Property = field.Path };
+    }
 
     public static string GapText(int? gap) => gap is { } pixels ? Num(pixels) : "—";
 

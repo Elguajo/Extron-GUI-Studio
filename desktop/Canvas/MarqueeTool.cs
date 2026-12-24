@@ -69,13 +69,12 @@ public sealed class MarqueeTool : ICanvasTool
     {
         if (!HidesFrames) return;
         var placed = SceneLayout.Place(session);
-        foreach (var key in Keys) CanvasRenderer.Frame(canvas, session, camera, placed, key, Palette.Accent, 1, false);
+        foreach (var key in Keys) CanvasRenderer.Frame(canvas, session, camera, placed, key, CanvasRenderer.ThinLine, false);
         var a = camera.ToView(Math.Min(fromX, toX), Math.Min(fromY, toY));
         var b = camera.ToView(Math.Max(fromX, toX), Math.Max(fromY, toY));
         var rect = new SKRect(a.X, a.Y, b.X, b.Y);
-        using var fill = new SKPaint { Color = Palette.Accent.WithAlpha(26) };
+        using var fill = new SKPaint { Color = Palette.Frame.WithAlpha(26) };
         canvas.DrawRect(rect, fill);
-        using var line = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1, IsAntialias = true };
-        canvas.DrawRect(rect, line);
+        CanvasRenderer.Outline(canvas, rect, CanvasRenderer.ThinLine);
     }
 }

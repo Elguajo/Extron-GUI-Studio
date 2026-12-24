@@ -4,7 +4,7 @@ using SkiaSharp;
 namespace Extron.Studio.Canvas;
 
 // The editor's colours on the canvas. Dots: the field's grid. PageLine: round a page, where the field is nearly as light.
-// Halo: under the accent's lines, where a dark page would swallow the accent. A transparent one is not drawn.
+// Halo: under the links, where a dark page would swallow the accent. A transparent one is not drawn.
 public sealed record CanvasColors(SKColor Field, SKColor Dots, SKColor Ring, SKColor Accent, SKColor NameActive, SKColor NameOther,
     SKColor PageLine = default, SKColor Halo = default)
 {
@@ -29,6 +29,10 @@ public static class Palette
     public static SKColor NameOther => now.NameOther;
     public static SKColor PageLine => now.PageLine;
     public static SKColor Halo => now.Halo;
+
+    // The frames of hover, selection and the marquee, in both themes (05-066): the light theme's accent sinks into a dark
+    // button at 1.6:1, this one reads at 3:1 there and on a white page, so the line needs nothing under it.
+    public static readonly SKColor Frame = SKColor.Parse("#4C8DFF");
 
     // What a layer without its own colour is drawn with. These belong to the project's picture, not to the theme.
     public static readonly SKColor Level = SKColor.Parse("#4C8DFF");
@@ -143,7 +147,7 @@ public static class FramePoints
     internal static void Draw(SKCanvas canvas, SKRect r, double scale, SKPoint? pointer)
     {
         using var white = new SKPaint { Color = SKColors.White, IsAntialias = true };
-        using var edge = new SKPaint { Color = Palette.Accent, IsAntialias = true };
+        using var edge = new SKPaint { Color = Palette.Frame, IsAntialias = true };
         foreach (var corner in Corners(r))
         {
             float size = (float)Size(scale, Math.Min(r.Width, r.Height), pointer is { } at ? SKPoint.Distance(corner, at) : Reach);
@@ -218,9 +222,9 @@ public static class CanvasRenderer
             drag.Guides.Draw(canvas, camera, target);
         }
         if (!frames) return;
-        if (hover is not null && !session.IsSelected(hover)) Frame(canvas, session, camera, placed, hover, Palette.Accent.WithAlpha(178), 1, false);
+        if (hover is not null && !session.IsSelected(hover)) Frame(canvas, session, camera, placed, hover, ThinLine, false);
         if (session.Selected.Count > 1) GroupFrame(canvas, session, camera, placed, drag, pointer);
-        else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, Palette.Accent, 1.5f, !logic, drag, pointer);
+        else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, FrameLine, !logic, drag, pointer);
     }
 
     public const float DotStep = 18;
@@ -412,10 +416,8 @@ public static class CanvasRenderer
     {
         var layers = session.SelectedLayers;
         if (PageOfSelection(session, placed, drag) is not { } p || SelectionRect(session, camera, placed, drag) is not { } frame) return;
-        using var thin = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1, IsAntialias = true };
-        foreach (var layer in layers) Outline(canvas, ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), thin);
-        using var line = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1.5f, IsAntialias = true };
-        Outline(canvas, frame, line);
+        foreach (var layer in layers) Outline(canvas, ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), ThinLine);
+        Outline(canvas, frame, FrameLine);
         FramePoints.Draw(canvas, frame, camera.Scale, pointer);
     }
 
@@ -429,20 +431,28 @@ public static class CanvasRenderer
     internal static SKRect? SelectionRect(EditorSession session, Camera camera, IReadOnlyList<Placed> placed, DragPreview? drag = null) =>
         PageOfSelection(session, placed, drag) is { } p && session.SelectionBounds is { } bounds ? ToView(camera, p, drag?.Rect ?? bounds) : null;
 
-    // The selected layer: a 1.5 px accent frame and, in Design, white corners; hover: a thin frame (stage.js frame).
+    // The selected layer: a frame and, in Design, white corners; hover: a thin frame, as in Figma.
     internal static void Frame(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed,
-        string key, SKColor color, float width, bool corners, DragPreview? drag = null, SKPoint? pointer = null)
+        string key, float width, bool corners, DragPreview? drag = null, SKPoint? pointer = null)
     {
         if (LayerRect(session, camera, placed, key, drag) is not { } r) return;
-        using var line = new SKPaint { Color = color, IsStroke = true, StrokeWidth = width, IsAntialias = true };
-        Outline(canvas, r, line);
+        Outline(canvas, r, width);
         if (corners) FramePoints.Draw(canvas, r, camera.Scale, pointer);
     }
 
-    private static void Outline(SKCanvas canvas, SKRect rect, SKPaint line)
+    // The lines of the frames in view pixels. The thin one stays a single pixel of the screen up to 150 %.
+    public const float FrameLine = 1.5f, ThinLine = .9f;
+
+    // One line that covers whole pixels of the screen: between them it would blur into two pale ones
+    public static void Outline(SKCanvas canvas, SKRect rect, float width)
     {
-        if (HaloUnder(line) is { } halo) using (halo) canvas.DrawRect(rect, halo);
-        canvas.DrawRect(rect, line);
+        var matrix = canvas.TotalMatrix;
+        float scale = matrix.ScaleX, pixels = Math.Max(1, MathF.Round(width * scale, MidpointRounding.AwayFromZero));
+        float half = pixels % 2 / 2;
+        float X(float x) => (MathF.Round(x * scale + matrix.TransX - half) + half - matrix.TransX) / scale;
+        float Y(float y) => (MathF.Round(y * scale + matrix.TransY - half) + half - matrix.TransY) / scale;
+        using var line = new SKPaint { Color = Palette.Frame, IsStroke = true, StrokeWidth = pixels / scale, IsAntialias = true };
+        canvas.DrawRect(new SKRect(X(rect.Left), Y(rect.Top), X(rect.Right), Y(rect.Bottom)), line);
     }
 
     // One pixel wider than the line on each side

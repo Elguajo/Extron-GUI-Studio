@@ -77,6 +77,8 @@ internal static partial class Program
             Check(strip.IsVisible && status.IsVisible, "seams: the Control Panel and the status line are shown");
             var wrong = new List<string>();
             var lines = new List<string>();
+            var ends = new List<string>();
+            FrameworkElement pages = (FrameworkElement)window.FindName("LeftPanel"), inspector = (FrameworkElement)window.FindName("RightPanel");
             foreach (string theme in new[] { "dark", "light" })
                 foreach (var (side, together) in new[] { (DockSide.Left, false), (DockSide.Right, false), (DockSide.Left, true), (DockSide.Right, true) })
                     foreach (int dpi in new[] { 96, 101, 120, 130, 144, 168 })  // 101 and 130: scales set by hand
@@ -113,9 +115,21 @@ internal static partial class Program
                         var rows = Enumerable.Range(0, (int)(root.ActualHeight * scale)).Where(y => (y < Math.Floor(top + 0.01) || y >= Math.Ceiling(end - 0.01))
                             && Enumerable.Range(0, picture.PixelWidth).Count(x => Tinted(x, y)) > 20).ToList();
                         if (rows.Count > 0) lines.Add($"{theme}, {side}, {scale:0%}: rows {string.Join(' ', rows.Take(6))}");
+
+                        // Both panels' lines go on up beside the project tabs, to the top of the window
+                        if (together) continue;
+                        int Color(int x) => BitConverter.ToInt32(all, ((int)(4 * scale) * picture.PixelWidth + x) * 4);
+                        int thick = (int)Math.Round(scale);
+                        int left = (int)Math.Round(pages.TranslatePoint(new Point(pages.ActualWidth, 0), root).X * scale) - thick;
+                        int right = (int)Math.Round(inspector.TranslatePoint(new Point(), root).X * scale);
+                        // A pixel of each side's neighbours with the line between them
+                        bool Lined(int x) => Enumerable.Range(x, thick).All(at => Color(at) == Color(left)) && Color(x - 1) != Color(left) && Color(x + thick) != Color(left);
+                        string Row(int x) => string.Join(' ', Enumerable.Range(x - 1, thick + 2).Select(at => $"{Color(at):X8}"));
+                        if (!Lined(left) || !Lined(right)) ends.Add($"{theme}, {scale:0%}: left {Row(left)}, right {Row(right)}");
                     }
             Check(wrong.Count == 0, $"seams: the canvas does not show between the docked panels at any scale, in both themes {string.Join("; ", wrong)}");
             Check(lines.Count == 0, $"seams: nothing shows through the lines of the top bar, the Control Panel and the status line {string.Join("; ", lines)}");
+            Check(ends.Count == 0, $"seams: the row of tabs ends with the same line at both side panels {string.Join("; ", ends)}");
         }
         finally
         {

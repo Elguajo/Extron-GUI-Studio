@@ -58,8 +58,7 @@ public sealed class CreateControlTool : ICanvasTool
         var page = Page();
         var first = camera.ToView(page.X + Rect.X, page.Y + Rect.Y);
         var last = camera.ToView(page.X + Rect.Right, page.Y + Rect.Bottom);
-        using var pen = new SKPaint { Color = Palette.Accent, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1.5f };
-        canvas.DrawRect(new SKRect(first.X, first.Y, last.X, last.Y), pen);
+        CanvasRenderer.Outline(canvas, new SKRect(first.X, first.Y, last.X, last.Y), CanvasRenderer.FrameLine);
     }
 
     public void Dispose() { }

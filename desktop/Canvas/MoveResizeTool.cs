@@ -2,7 +2,7 @@ using Extron.Studio.Core;
 
 namespace Extron.Studio.Canvas;
 
-// One pointer gesture: moves the selection, resizes a single layer, or settles a selection click on release.
+// One pointer gesture: moves the selection, stretches it by its frame, or settles a selection click on release.
 public sealed class MoveResizeTool : ICanvasTool
 {
     public const double Threshold = 3;
@@ -29,9 +29,9 @@ public sealed class MoveResizeTool : ICanvasTool
         this.pressAction = pressAction;
         fromX = LastX = x;
         fromY = LastY = y;
-        // The held layer takes the rest of the selection along; a grip belongs to one layer.
+        // The held layer takes the rest of the selection along, moved or stretched.
         selection = session.Selected;
-        moving = grip == Grip.None && session.IsSelected(key) ? [.. selection] : [key];
+        moving = session.IsSelected(key) ? [.. selection] : [key];
         Start = moving.Count > 1 ? session.SelectionBounds!.Value : session.RectOf(key);
         screens = session.Screens;
     }
@@ -103,6 +103,7 @@ public sealed class MoveResizeTool : ICanvasTool
         try
         {
             if (ChangesPage) session.TransferLayers(preview.Rects(), preview.Target.Key);
+            else if (moving.Count > 1 && grip != Grip.None) session.ScaleSelection(preview.Rect);
             else session.SetRects(preview.Rects());
         }
         finally { Dispose(); }

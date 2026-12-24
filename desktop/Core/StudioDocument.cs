@@ -459,6 +459,15 @@ public sealed partial class StudioDocument
             ?? throw new InvalidOperationException("The layers do not fit the screen that way."));
     }
 
+    // The layers stretched together into a new common frame (05-061)
+    public StudioDocument ScaleLayers(IReadOnlyCollection<string> layerKeys, PixelRect frame)
+    {
+        var rects = GroupRects(layerKeys);
+        if (rects.Count < 2) throw new InvalidOperationException("Stretching together needs at least 2 layers.");
+        if (frame.Width < 1 || frame.Height < 1) throw new InvalidOperationException($"The frame needs a size of at least 1 × 1, not {frame.Width} × {frame.Height}.");
+        return Placed(rects, LayerGeometry.Scale([.. rects.Values], frame));
+    }
+
     // The width, the height or both (no axis) of one of the layers for all of them (05-037, GUI Designer's Layout →
     // Sizing); their top left corners stay
     public StudioDocument MatchLayers(IReadOnlyCollection<string> layerKeys, string like, LayerAxis? axis)

@@ -213,6 +213,12 @@ internal static partial class Program
                 $$"""[{"op":"matchLayers","layers":{{pair}},"like":"{{copied}}","axis":"horizontal"}]""", """[{"op":"matchLayers","layers":["open-audio"],"like":"open-audio","axis":"horizontal"}]"""]);
         Same("group same size", EditorMode.Design, s => { s.SelectMany([label, "open-audio"]); s.MatchSelection(null); },
             $$"""[{"op":"matchLayers","layers":{{pair}},"like":"{{label}}","axis":"both"}]""", [$$"""[{"op":"matchLayers","layers":{{pair}},"like":"{{label}}","axis":"size"}]"""]);
+        // 05-061: a corner of the common frame
+        Same("group stretched", EditorMode.Design, s => Group(s).ScaleSelection(new(100, 120, 900, 333)),
+            $$"""[{"op":"scaleLayers","layers":{{pair}},"x":100,"y":120,"width":900,"height":333}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"scaleLayers","layers":{{keys}},"x":100,"y":120,"width":900,"height":333}]"""),
+                $$"""[{"op":"scaleLayers","layers":{{pair}},"x":100,"y":120,"width":0,"height":333}]""", $$"""[{"op":"scaleLayers","layers":{{pair}},"x":100,"y":120,"width":900}]""",
+                """[{"op":"scaleLayers","layers":["open-audio"],"x":100,"y":120,"width":900,"height":333}]"""]);
         foreach (var shape in Enum.GetValues<TidyShape>())
             Same($"group tidy {shape}", EditorMode.Design, s => Trio(s).TidySelection(shape),
                 $$"""[{"op":"tidyLayers","layers":{{trio}},"shape":"{{shape.ToString().ToLowerInvariant()}}"}]""",

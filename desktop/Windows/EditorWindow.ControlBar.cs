@@ -183,21 +183,22 @@ public partial class EditorWindow
         if (!more) ControlRest.IsOpen = false;
     }
 
-    // While layers are dragged. The field says one layer's place; for several it says what they share, and that moves
-    // along with their frame.
+    // While layers are dragged. The field says one layer's place; for several it says what they share now.
     private void ShowBarGeometry(PixelRect rect)
     {
         if (!barShown.Any(item => item.Id == "geometry")) return;
         if (session.Selected.Count > 1)
         {
-            var from = session.SelectionBounds!.Value;
-            Shift("X", rect.X - from.X);
-            Shift("Y", rect.Y - from.Y);
+            var rects = SelectedRects();
+            Share("X", one => one.X);
+            Share("Y", one => one.Y);
+            Share("W", one => one.Width);
+            Share("H", one => one.Height);
             return;
+
+            void Share(string field, Func<PixelRect, int> side) => barFields[field].Text = rects.Select(side).Distinct().ToList() is [var shared] ? Number(shared) : "—";
         }
         foreach (var (field, value) in new[] { ("X", rect.X), ("Y", rect.Y), ("W", rect.Width), ("H", rect.Height) }) barFields[field].Text = Number(value);
-
-        void Shift(string field, int by) { if (int.TryParse(bar.Text(field), out int at)) barFields[field].Text = Number(at + by); }
     }
 
     // ---------- What an item is made of ----------

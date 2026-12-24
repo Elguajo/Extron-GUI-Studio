@@ -6,6 +6,7 @@
 
 Nothing here is in a release yet.
 
+- **Resize several controls together.** Drag a corner or a side of the frame around the selected controls. Their places and sizes change together, and equal buttons stay equal. Hold **Shift** to keep the proportions and **Alt** to resize from the center. Font sizes stay. [Details and tests](docs/history/05-061-group-resize.md)
 - **Panel tabs.** Docked panels cannot share a place, change width or move to a second monitor yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
 
 ## 0.3.7 · Alignment and new toolbar tools · 2026-12-24

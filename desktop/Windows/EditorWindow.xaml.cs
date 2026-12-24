@@ -165,8 +165,6 @@ public partial class EditorWindow : Window
         {
             committingGeometry = false;
             UpdateGeometryInspector(moved.Key, session.SelectionBounds!.Value);
-            if (session.Selected.Count > 1 && PairOf("Spacing") is { } gaps)
-                gaps.UpdateValues(Inspector.GapText(session.SelectionGap(LayerAxis.Horizontal)), Inspector.GapText(session.SelectionGap(LayerAxis.Vertical)));
             if (session.Selected.Count == 1) ShowCode(Inspector.Code(moved), Inspector.Json(moved.Data));
             UpdateStatus();
             Surface.Invalidate();
@@ -837,7 +835,13 @@ public partial class EditorWindow : Window
         if (session.Selection != key) return;
         PairOf("Position")?.UpdateValues(rect.X.ToString(CultureInfo.InvariantCulture), rect.Y.ToString(CultureInfo.InvariantCulture));
         PairOf("Layout")?.UpdateValues(rect.Width.ToString(CultureInfo.InvariantCulture), rect.Height.ToString(CultureInfo.InvariantCulture));
+        if (session.Selected.Count < 2 || PairOf("Spacing") is not { } gaps) return;
+        var rects = SelectedRects();
+        gaps.UpdateValues(Inspector.GapText(LayerGeometry.Gap(rects, LayerAxis.Horizontal)), Inspector.GapText(LayerGeometry.Gap(rects, LayerAxis.Vertical)));
     }
+
+    // Where the selected layers stand now, in a gesture too
+    private IReadOnlyList<PixelRect> SelectedRects() => [.. drag?.Preview?.Rects().Values ?? session.SelectedLayers.Select(layer => layer.Rect)];
 
     // The two fields a section starts with; null when the user took the section off
     private FieldPair? PairOf(string section) => InspectorSections.FirstOrDefault(one => one.Key == section)?.Rows[0] as FieldPair;

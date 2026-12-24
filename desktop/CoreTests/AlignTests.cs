@@ -21,6 +21,28 @@ internal static partial class Program
             LayerGeometry.Align(new(0, 0, 3, 1), new(-10, 0, 10, 1), LayerAlign.HorizontalCenter).X == -7,
             "alignment arithmetic: whole pixels, size kept, half a pixel rounds away from zero");
 
+        // 05-061: several layers stretched with their frame. Four buttons in two rows, 100 wide with gaps of 10
+        PixelRect[] four = [new(50, 20, 100, 40), new(160, 20, 100, 40), new(50, 70, 100, 40), new(160, 70, 100, 40)];
+        Check(LayerGeometry.Scale(four, new(50, 20, 420, 180)).SequenceEqual(
+            [new(50, 20, 200, 80), new(270, 20, 200, 80), new(50, 120, 200, 80), new(270, 120, 200, 80)]), "a group at twice the size: places, sizes and gaps double");
+        Check(LayerGeometry.Scale(four, LayerGeometry.Bounds(four)!.Value).SequenceEqual(four) &&
+            LayerGeometry.Scale([four[1]], new(3, 4, 7, 9)).SequenceEqual([new(3, 4, 7, 9)]), "the same frame changes nothing, one layer takes the frame itself");
+        PixelRect[] touching = [new(-7, 0, 33, 10), new(26, 0, 33, 10), new(59, 0, 33, 10)];
+        bool even = true, framed = true, closed = true;
+        for (int width = 4; width < 700; width++)
+        {
+            var to = new PixelRect(-31, 5, width, width);
+            var scaled = LayerGeometry.Scale(four, to);
+            even &= scaled.All(one => one.Width == scaled[0].Width && one.Height == scaled[0].Height) && scaled[0].X == scaled[2].X && scaled[1].X == scaled[3].X;
+            framed &= LayerGeometry.Bounds(scaled) == to;
+            var row = LayerGeometry.Scale(touching, to);
+            closed &= row[0].Right == row[1].X && row[1].Right == row[2].X && LayerGeometry.Bounds(row) == to;
+        }
+        Check(even, "equal buttons stay equal and in line at every size");
+        Check(framed, "the group fills the frame to the pixel at every size");
+        Check(closed, "layers that touch keep touching at every size");
+        Check(LayerGeometry.Scale(four, new(0, 0, 1, 1)).All(one => one.Width == 1 && one.Height == 1), "no layer gets smaller than a pixel");
+
         // Each direction on Mute (112, 218, 172 × 66) and Volume (330, 230, 440 × 40) of Home
         var mute = new PixelRect(112, 218, 172, 66);
         var volume = new PixelRect(330, 230, 440, 40);

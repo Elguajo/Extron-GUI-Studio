@@ -312,6 +312,14 @@ public sealed class EditorSession
         }));
     }
 
+    // Everything selected stretched together, as by a corner of the common frame (05-061)
+    public void ScaleSelection(PixelRect frame)
+    {
+        RequireEdit();
+        var scaled = Document.ScaleLayers(Selected, frame);
+        if (!ReferenceEquals(scaled, Document)) Commit(history.Apply(_ => scaled));
+    }
+
     // A row, a column or a grid of what is selected (05-058)
     public void TidySelection(TidyShape shape)
     {

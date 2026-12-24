@@ -78,17 +78,17 @@ public static class SceneLayout
         return new Camera(scale, x, y);
     }
 
-    // The part of the selected layer's frame under a view point (05-003): a corner within 8 px of it or anywhere on its
+    // The part of the selection's frame under a view point (05-003): a corner within 8 px of it or anywhere on its
     // point (05-060), or a side within 4 px of its line, as Figma's frame. Inside a small
     // control the sides reach in by a quarter of its size at most, so the middle still moves it.
     public static Grip GripAt(EditorSession session, Camera camera, double vx, double vy)
     {
-        // A group has no grips: it is moved, not scaled
-        if (!session.CanEdit || session.Selected.Count != 1 || session.Selection is not { } key || session.Layer(key) is not { } layer) return Grip.None;
+        // Several layers are held by their common frame (05-061)
+        if (!session.CanEdit || session.Selection is not { } key || session.SelectionBounds is not { } frame) return Grip.None;
         var screen = Place(session).FirstOrDefault(p => p.Screen.Key == session.OwnerOf(key)?.Key);
         if (screen is null) return Grip.None;
-        var a = camera.ToView(screen.X + layer.X, screen.Y + layer.Y);
-        var b = camera.ToView(screen.X + layer.X + layer.Width, screen.Y + layer.Y + layer.Height);
+        var a = camera.ToView(screen.X + frame.X, screen.Y + frame.Y);
+        var b = camera.ToView(screen.X + frame.Right, screen.Y + frame.Bottom);
         const double Side = 4;
         double w = b.X - a.X, h = b.Y - a.Y;
         double Corner = Math.Max(8, FramePoints.Size(camera.Scale, Math.Min(w, h), 0) / 2);
@@ -119,7 +119,7 @@ public static class SceneLayout
     }
 }
 
-// The points on the corners of the selected layer (05-060). They grow with the zoom and as the mouse comes near.
+// The points on the corners of the selection (05-060). They grow with the zoom and as the mouse comes near.
 public static class FramePoints
 {
     public const double Reach = 24;  // from here on the point feels the mouse, in view pixels
@@ -135,8 +135,7 @@ public static class FramePoints
 
     // Whether the mouse makes a point of the selection larger, so that its next move needs a repaint
     public static bool Near(EditorSession session, Camera camera, double x, double y) =>
-        session.CanEdit && session.Selected.Count == 1 &&
-        CanvasRenderer.LayerRect(session, camera, SceneLayout.Place(session), session.Selection!) is { } r &&
+        session.CanEdit && CanvasRenderer.SelectionRect(session, camera, SceneLayout.Place(session)) is { } r &&
         Corners(r).Any(corner => SKPoint.Distance(corner, new((float)x, (float)y)) < Reach);
 
     internal static SKPoint[] Corners(SKRect r) => [new(r.Left, r.Top), new(r.Right, r.Top), new(r.Right, r.Bottom), new(r.Left, r.Bottom)];
@@ -220,7 +219,7 @@ public static class CanvasRenderer
         }
         if (!frames) return;
         if (hover is not null && !session.IsSelected(hover)) Frame(canvas, session, camera, placed, hover, Palette.Accent.WithAlpha(178), 1, false);
-        if (session.Selected.Count > 1) GroupFrame(canvas, session, camera, placed, drag);
+        if (session.Selected.Count > 1) GroupFrame(canvas, session, camera, placed, drag, pointer);
         else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, Palette.Accent, 1.5f, !logic, drag, pointer);
     }
 
@@ -279,32 +278,40 @@ public static class CanvasRenderer
     }
 
     // During a drag the document is unchanged. Record the runs of still and of moving layers once, preserving the
-    // stacking order. A frame replays them: a group's runs are shifted, a single layer is drawn with its new geometry.
+    // stacking order. A frame replays them: a moved group's runs are shifted, a layer whose size may change is drawn anew.
     public sealed class DragPreview : IDisposable
     {
         private readonly Dictionary<string, LayerView> moving;
-        private readonly LayerView? single;
-        private readonly List<(bool Moving, SKPicture Picture)> runs = [];
+        private readonly List<(bool Moving, SKPicture Picture, List<LayerView> Layers)> runs = [];
+        private Dictionary<string, PixelRect> places = [];
+        private PixelRect rect;
         public ScreenView Screen { get; }
         public ScreenView Target { get; set; }
         public SnapGuides Guides { get; set; }
         public bool InGap { get; set; }
         // The frame around everything that moves: the layer's own rect when it is alone
         public PixelRect Start { get; }
-        public PixelRect Rect { get; set; }
+        public PixelRect Rect
+        {
+            get => rect;
+            set
+            {
+                rect = value;
+                places = moving.Keys.Zip(LayerGeometry.Scale([.. moving.Values.Select(layer => layer.Rect)], value)).ToDictionary(pair => pair.First, pair => pair.Second, StringComparer.Ordinal);
+            }
+        }
 
         public DragPreview(EditorSession session, params IReadOnlyCollection<string> keys)
         {
             Target = Screen = session.OwnerOf(keys.First()) ?? throw new InvalidOperationException($"Unknown layer '{keys.First()}'.");
             var wanted = keys.ToHashSet(StringComparer.Ordinal);
             moving = Screen.Layers.Where(layer => wanted.Contains(layer.Key)).ToDictionary(layer => layer.Key, StringComparer.Ordinal);
-            single = moving.Count == 1 ? moving.Values.First() : null;
             Rect = Start = LayerGeometry.Bounds(moving.Values.Select(layer => layer.Rect))!.Value;
             for (int i = 0; i < Screen.Layers.Count;)
             {
                 bool held = moving.ContainsKey(Screen.Layers[i].Key);
                 var run = Screen.Layers.Skip(i).TakeWhile(layer => moving.ContainsKey(layer.Key) == held).ToList();
-                runs.Add((held, RecordLayers(session, run, held ? Everywhere : null)));
+                runs.Add((held, RecordLayers(session, run, held ? Everywhere : null), run));
                 i += run.Count;
             }
         }
@@ -314,22 +321,21 @@ public static class CanvasRenderer
 
         public bool Moves(string key) => moving.ContainsKey(key);
 
-        public PixelRect RectOf(LayerView layer) => single is not null ? Rect
-            : layer.Rect with { X = layer.X + Rect.X - Start.X, Y = layer.Y + Rect.Y - Start.Y };
+        public PixelRect RectOf(LayerView layer) => places[layer.Key];
 
         // Where every moving layer lands, by key
-        public Dictionary<string, PixelRect> Rects() => moving.ToDictionary(pair => pair.Key, pair => RectOf(pair.Value), StringComparer.Ordinal);
+        public IReadOnlyDictionary<string, PixelRect> Rects() => places;
 
         internal void DrawMoving(SKCanvas canvas, EditorSession session)
         {
             foreach (var run in runs)
-                if (run.Moving) DrawRun(canvas, session, run.Picture);
+                if (run.Moving) DrawRun(canvas, session, run.Picture, run.Layers);
         }
 
-        private void DrawRun(SKCanvas canvas, EditorSession session, SKPicture picture)
+        private void DrawRun(SKCanvas canvas, EditorSession session, SKPicture picture, List<LayerView> layers)
         {
-            if (single is not null) LayerPainters.Draw(canvas, session, single, Rect);
-            else canvas.DrawPicture(picture, Rect.X - Start.X, Rect.Y - Start.Y);
+            if (moving.Count > 1 && (Rect.Width, Rect.Height) == (Start.Width, Start.Height)) canvas.DrawPicture(picture, Rect.X - Start.X, Rect.Y - Start.Y);
+            else foreach (var layer in layers) LayerPainters.Draw(canvas, session, layer, RectOf(layer));
         }
 
         internal void Draw(SKCanvas canvas, EditorSession session)
@@ -338,7 +344,7 @@ public static class CanvasRenderer
             foreach (var run in runs)
             {
                 if (!run.Moving) canvas.DrawPicture(run.Picture);
-                else if (here) DrawRun(canvas, session, run.Picture);
+                else if (here) DrawRun(canvas, session, run.Picture, run.Layers);
             }
         }
 
@@ -401,17 +407,27 @@ public static class CanvasRenderer
         return new SKRect(a.X, a.Y, b.X, b.Y);
     }
 
-    // Several selected layers: a thin frame on each and one around them all, as Figma. No corners: a group is not scaled.
-    private static void GroupFrame(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed, DragPreview? drag)
+    // Several selected layers: a thin frame on each and one around them all, as Figma. Its corners stretch them together.
+    private static void GroupFrame(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed, DragPreview? drag, SKPoint? pointer)
     {
         var layers = session.SelectedLayers;
-        string? page = drag?.Target.Key ?? session.OwnerOf(session.Selection!)?.Key;
-        if (layers.Count == 0 || placed.FirstOrDefault(item => item.Screen.Key == page) is not { } p) return;
+        if (PageOfSelection(session, placed, drag) is not { } p || SelectionRect(session, camera, placed, drag) is not { } frame) return;
         using var thin = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1, IsAntialias = true };
         foreach (var layer in layers) Outline(canvas, ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), thin);
         using var line = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1.5f, IsAntialias = true };
-        Outline(canvas, ToView(camera, p, drag?.Rect ?? session.SelectionBounds!.Value), line);
+        Outline(canvas, frame, line);
+        FramePoints.Draw(canvas, frame, camera.Scale, pointer);
     }
+
+    private static Placed? PageOfSelection(EditorSession session, IReadOnlyList<Placed> placed, DragPreview? drag)
+    {
+        string? page = session.Selection is { } key ? drag?.Target.Key ?? session.OwnerOf(key)?.Key : null;
+        return placed.FirstOrDefault(item => item.Screen.Key == page);
+    }
+
+    // The common frame of what is selected, in view pixels
+    internal static SKRect? SelectionRect(EditorSession session, Camera camera, IReadOnlyList<Placed> placed, DragPreview? drag = null) =>
+        PageOfSelection(session, placed, drag) is { } p && session.SelectionBounds is { } bounds ? ToView(camera, p, drag?.Rect ?? bounds) : null;
 
     // The selected layer: a 1.5 px accent frame and, in Design, white corners; hover: a thin frame (stage.js frame).
     internal static void Frame(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed,

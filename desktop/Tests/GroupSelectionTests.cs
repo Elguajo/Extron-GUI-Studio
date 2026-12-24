@@ -88,7 +88,8 @@ internal static partial class Program
         var window = new EditorWindow();
         var w = window.Session;
         window.View = new Camera(1, 0, 0);
-        Point At(string key) { var r = w.RectOf(key); return new(r.X + 5, r.Y + 5); }
+        // Past the points on the corners of the group's frame
+        Point At(string key) { var r = w.RectOf(key); return new(r.X + 14, r.Y + 14); }
         void Click(Point at, ModifierKeys keys = ModifierKeys.None) { window.Press(at, keys); window.Release(); window.Release(); }
         Click(At("mute"));
         Click(At("volume"), ModifierKeys.Shift);
@@ -96,7 +97,7 @@ internal static partial class Program
         Check(w.Selected.SequenceEqual(["mute", "volume"]) && rows.Count(r => r.Selected) == 2, "Shift+click selects both, the layer list too");
         Check(window.InspectorLine!.Contains('2') && ((FieldPair)window.InspectorSections[0].Rows[0]).LeftValue == w.SelectionBounds!.Value.X.ToString() &&
             window.InspectorSections.SelectMany(x => x.Rows).OfType<FieldPair>().All(f => f.LeftProperty is null or InspectorModel.GapX) && SceneLayout.GripAt(w, window.View,
-                w.RectOf("volume").Right, w.RectOf("volume").Bottom) == Grip.None, "the card shows the count and the common frame; a group has no grips");
+                w.SelectionBounds!.Value.Right, w.SelectionBounds!.Value.Bottom) == (Grip.Right | Grip.Bottom), "the card shows the count and the common frame; the frame's corner takes the group");
         var before = w.Document.Serialize();
         var from = At("mute");
         window.Press(from, ModifierKeys.None);
@@ -231,6 +232,8 @@ internal static partial class Program
         }
         window.Close();
 
+        CheckGroupResize(home);
+
         // Across pages: the group keeps its arrangement, identity and links; one undo brings it home
         window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
         w = window.Session;
@@ -267,4 +270,73 @@ internal static partial class Program
     static StudioDocument ReadSample(string name) => StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", name)));
 
     static bool SameOrder(this StudioDocument a, StudioDocument b) => a.Serialize() == b.Serialize();
+
+    // 05-061: a corner or a side of the common frame stretches the group
+    static void CheckGroupResize(StudioDocument home)
+    {
+        var window = new EditorWindow();
+        var w = window.Session;
+        window.View = new Camera(1, 0, 0);
+        w.SelectMany(["mute", "volume"]);
+        string before = w.Document.Serialize();
+        var (mute, volume, frame) = (w.RectOf("mute"), w.RectOf("volume"), w.SelectionBounds!.Value);
+        string?[] Fields() => [.. window.InspectorSections.Take(2).SelectMany(section => section.Rows).OfType<FieldPair>().SelectMany(pair => new string?[] { pair.LeftValue, pair.RightValue }).Take(4)];
+        void Drag(Point from, Vector by, ModifierKeys keys) { window.Press(from, keys); window.DragTo(from + by, keys); }
+        Point corner = new(frame.Right, frame.Bottom);
+
+        window.Press(corner, ModifierKeys.None);
+        window.Release();
+        Check(!w.CanUndo && w.Selected.Count == 2, "a click on the corner of a group keeps the group and the document");
+        Drag(corner, new(60, 34), ModifierKeys.None);
+        Check(!w.CanUndo && window.Guides == default && Fields().SequenceEqual([$"{frame.X}", $"{frame.Y}", $"{frame.Width + 60}", $"{frame.Height + 34}"]),
+            $"the card follows the frame while a corner is dragged: {string.Join(" ", Fields())}");
+        window.Release();
+        var larger = frame with { Width = frame.Width + 60, Height = frame.Height + 34 };
+        var expected = LayerGeometry.Scale([mute, volume], larger);
+        Check(w.SelectionBounds == larger && w.RectOf("mute") == expected[0] && w.RectOf("volume") == expected[1] && w.Selected.Count == 2 &&
+            w.RectOf("mute").Width > mute.Width && w.RectOf("volume").X > volume.X, "a corner stretches places and sizes together");
+        window.EditKey(Key.Z, ModifierKeys.Control);
+        Check(!w.CanUndo && w.Document.Serialize() == before && w.Selected.Count == 2, "one undo returns the whole group");
+
+        Drag(new(frame.Right, frame.Y + frame.Height / 2.0), new(-100, 20), ModifierKeys.Alt);
+        window.Release();
+        Check(w.SelectionBounds == new PixelRect(frame.X + 100, frame.Y, frame.Width - 200, frame.Height) && w.RectOf("mute").Height == mute.Height && w.Undo(),
+            "a side changes one direction, with Alt from the centre");
+        Drag(corner, new(-frame.Width / 4.0, 0), ModifierKeys.Shift | ModifierKeys.Alt);
+        window.Release();
+        var half = w.SelectionBounds!.Value;
+        Check(Math.Abs((double)half.Width / half.Height - (double)frame.Width / frame.Height) < .2 && half.Width == frame.Width / 2 && w.Undo(), "Shift keeps the proportions of the group");
+        Drag(corner, new(80, 80), ModifierKeys.None);
+        window.EditKey(Key.Escape, ModifierKeys.None);
+        Check(!window.Dragging && !w.CanUndo && w.Document.Serialize() == before, "Esc cancels the stretching");
+
+        // The gap on the card while the corner is held and after it: Mute ends at 284, Volume starts at 330
+        string? Gap() => ((FieldPair)window.InspectorSections.First(section => section.Key == "Spacing").Rows[0]).LeftValue;
+        string? started = Gap();
+        Drag(corner, new(frame.Width, 0), ModifierKeys.None);
+        string? held = Gap();
+        window.Release();
+        Check(started == "46" && held == Gap() && held == $"{w.RectOf("volume").X - w.RectOf("mute").Right}" && held != started && w.Undo(),
+            $"the gap on the card changes while a corner is dragged: {started}, {held}");
+
+        // Preview and committed canvas agree, also where a still layer lies between and one starts outside the panel
+        w.SetRect("card", w.RectOf("card") with { X = -60 });
+        w.SelectMany(["card", "mute"]);
+        using (var preview = new CanvasRenderer.DragPreview(w, w.Selected))
+        {
+            preview.Rect = preview.Start with { Width = preview.Start.Width - 77, Height = preview.Start.Height + 41 };
+            var committed = new EditorSession(w.Document);
+            committed.SelectMany(w.Selected);
+            committed.ScaleSelection(preview.Rect);
+            Check(Painted(w, preview).SequenceEqual(Painted(committed, null)), "the stretched preview matches the committed canvas, stacking, frames and points included");
+        }
+        byte[] Painted(EditorSession session, CanvasRenderer.DragPreview? preview)
+        {
+            using var bitmap = new SKBitmap(1280, 800);
+            using var canvas = new SKCanvas(bitmap);
+            CanvasRenderer.Draw(canvas, session, new Camera(1, 0, 0), null, drag: preview);
+            return bitmap.Bytes;
+        }
+        window.Close();
+    }
 }

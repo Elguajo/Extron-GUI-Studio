@@ -222,4 +222,32 @@ public static class LayerGeometry
         else y = top ? start.Bottom - h : start.Y;
         return new PixelRect(x, y, w, h);
     }
+
+    // Several layers stretched with their common frame (05-061), places and sizes alike. In whole pixels equal sizes stay
+    // equal, layers that touch keep touching and the outer ones stay on the frame; a gap may differ by a pixel. No layer
+    // gets smaller than 1 px.
+    public static IReadOnlyList<PixelRect> Scale(IReadOnlyList<PixelRect> rects, PixelRect to)
+    {
+        if (Bounds(rects) is not { } from || from == to) return rects;
+        if (rects.Count == 1) return [to];
+        var across = Stretch([.. rects.Select(rect => (rect.X, rect.Width))], from.X, from.Width, to.X, to.Width);
+        var down = Stretch([.. rects.Select(rect => (rect.Y, rect.Height))], from.Y, from.Height, to.Y, to.Height);
+        return [.. across.Zip(down, (x, y) => new PixelRect(x.At, y.At, x.Length, y.Length))];
+    }
+
+    private static List<(int At, int Length)> Stretch(List<(int At, int Length)> spans, int from, int length, int to, int newLength)
+    {
+        double scale = (double)newLength / Math.Max(1, length);
+        var starts = spans.Select(span => span.At).ToHashSet();
+        var ends = spans.Select(span => span.At + span.Length).ToHashSet();
+        int Place(int at) => Round(to + (at - from) * scale);
+        return spans.ConvertAll(span =>
+        {
+            int end = span.At + span.Length;
+            // Beside a neighbour both sides are rounded as places, or a line of the background would open between the two
+            bool touches = starts.Contains(end) || ends.Contains(span.At);
+            int size = Math.Max(1, touches ? Place(end) - Place(span.At) : Round(span.Length * scale));
+            return (Math.Min(Place(span.At), to + newLength - size), size);
+        });
+    }
 }

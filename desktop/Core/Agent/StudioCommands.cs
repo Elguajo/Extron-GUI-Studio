@@ -72,6 +72,8 @@ public static class StudioCommands
             Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
         new("matchLayers", "Gives layers of one screen the width, the height or both of one of them; their top left corners stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("like", "string", "The key of the layer whose size the others take."), ("axis", "string", "horizontal: the width; vertical: the height; both."))),
+        new("scaleLayers", "Stretches two or more layers of one screen together into a new common frame: places and sizes change in proportion, font sizes, IDs and links stay.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("x", "integer", "Left side of the new frame."), ("y", "integer", "Its top."), ("width", "integer", "Its width, 1 or more."), ("height", "integer", "Its height, 1 or more."))),
         new("tidyLayers", "Puts two or more scattered layers of one screen into a row, a column or a grid with even gaps, read line by line; sizes, IDs, links and the group's top left corner stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("shape", "string", "row, column or grid."))),
         new("copyLook", "Gives layers of one screen the look of a layer: font, colours of every state, text alignment, corners and lines. Texts, places, IDs and ranges stay. A layer of another kind takes the font alone.", CommandEffect.Edit,
@@ -195,6 +197,8 @@ public static class StudioCommands
                 return (document.AlignLayers(Texts(op, "layers"), Align(op), toScreen: true), Done());
             case "matchLayers":
                 return (document.MatchLayers(Texts(op, "layers"), Text(op, "like"), Text(op, "axis") == "both" ? null : Axis(op)), Done());
+            case "scaleLayers":
+                return (document.ScaleLayers(Texts(op, "layers"), new(Number(op, "x"), Number(op, "y"), Number(op, "width"), Number(op, "height"))), Done());
             case "tidyLayers":
                 return (document.TidyLayers(Texts(op, "layers"), Text(op, "shape") switch
                 {

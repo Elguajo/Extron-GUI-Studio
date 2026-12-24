@@ -1,815 +1,360 @@
 ---
+// Six features in the order of work, each with one readable part of the editor, then a short list of the rest.
+// What changed in a version belongs in RELEASE_NOTES.md.
 import Site from '../layouts/Site.astro';
+import Crop from '../components/Crop.astro';
 import NewIn from '../components/NewIn.astro';
+import PageHero from '../components/PageHero.astro';
 import { repo, studioVersion, url } from '../lib/content.mjs';
 
-const metrics = [
-  ['Frame rate', '30 fps', '60 fps'],
-  ['Median frame', '33.4 ms', '16.7 ms'],
+const more = [
+  { id: 'arrange', title: 'Align and space', text: 'Line up a group, share the space equally or type an exact gap. Bring a layer to the front or send it back.' },
+  { id: 'menu', title: 'Find any command', text: 'Press Ctrl+K, type its name and press Enter. The main menu shows every shortcut.' },
+  { id: 'files', title: 'One .sgdl file', text: 'Screens, links and Extron IDs are saved together. Projects in .studio.json still open.' },
+  { id: 'recovery', title: 'Recovery after a crash', text: 'Studio keeps a draft two seconds after a change and offers it back at the next start.' },
+  { id: 'themes', title: 'Light and dark themes', text: 'The editor changes at once. Your project stays exactly as it is.' },
+  { id: 'canvas', title: 'A smooth canvas', text: 'Panning the Audio sample runs at 60 frames per second on a 60 Hz display.', href: url('blog/canvas/'), action: 'How it was measured →' },
 ];
 ---
 
 <Site
   title="Features"
   active="features/"
-  description="Draw a touchpanel, link its screens and press its buttons on one canvas. Features of the Extron GUI Studio 0.3.6 preview."
+  description="Draw a touchpanel, link its screens and press its buttons on one canvas. What Extron GUI Studio can do today and what it cannot do yet."
 >
-  <section class="features-hero relative overflow-x-clip">
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgb(13_13_18/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(13_13_18/0.04)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:radial-gradient(70%_55%_at_50%_0%,#000_30%,transparent_100%)]"
-    ></div>
-    <div class="container-page flex flex-col items-center text-center">
-      <div class="reveal reveal-on-load">
-        <span class="tag">
-          <span class="tag-chip">
-            <span class="tag-dot" aria-hidden="true"></span>
-            Features
-          </span>
-          <span class="tag-text">Studio {studioVersion} · Dev preview</span>
-        </span>
-      </div>
-      <h1
-        class="text-hero text-gradient-heading reveal reveal-on-load mt-[var(--space-eyebrow-heading)] max-w-[14ch] text-balance"
-        style="--delay: 80ms"
-      >
-        The Visual Editor
-      </h1>
-      <p
-        class="text-lead reveal reveal-on-load mt-[var(--space-heading-copy)] max-w-[46ch] text-balance sm:max-w-[56ch]"
-        style="--delay: 160ms"
-      >
-        Draw a touchpanel, link its screens and press its buttons on one canvas.
-      </p>
-      <div
-        class="reveal reveal-on-load mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center"
-        style="--delay: 240ms"
-      >
-        <a
-          class="btn-surface btn-primary rounded-btn group inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          href={url('download/')}
-        >
-          <span class="btn-roll">
-            <span class="btn-roll-track">
-              <span>Download &amp; build <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></span>
-              <span aria-hidden="true">Download &amp; build <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"></path></svg></span>
-            </span>
-          </span>
-        </a>
-        <a
-          class="btn-surface btn-secondary rounded-btn inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          href="#design"
-        >
-          Explore the changes <span aria-hidden="true">↓</span>
-        </a>
-      </div>
-    </div>
+  <PageHero chip="Features" text={`Studio ${studioVersion} · Dev preview`} title={"Draw\u00a0it. Link\u00a0it. Press\u00a0it."}>
+    <Fragment slot="lead">Build a touchpanel interface and try it on your computer, without the hardware.</Fragment>
+    <Fragment slot="actions">
+      <a class="button" href={url('download/')}>Download <span aria-hidden="true">→</span></a>
+    </Fragment>
+  </PageHero>
 
-    <div class="container-page mt-12 sm:mt-14">
-      <figure class="content-max reveal reveal-on-load" style="--delay: 320ms">
-        <div class="hero-shot-frame">
-          <img
-            src={url('media/studio-home-design-light.png')}
-            width="1920"
-            height="1085"
-            alt="The Studio window in Design, with Mute selected on the Hall audio screen of the Restaurant sample."
+  <div class="container-page features">
+    <section id="design" class="feature content-max" aria-labelledby="design-heading">
+      <div class="feature-copy reveal">
+        <h2 id="design-heading"><span>Draw the screen.</span> Snap it into line.</h2>
+        <p>Press <kbd>B</kbd>, <kbd>T</kbd>, <kbd>R</kbd> or <kbd>S</kbd> and drag to draw a button, label, shape or slider. Guides show shared edges and equal gaps.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-snapping-light.png"
+          size={[1715, 993]}
+          area={[666, 333, 612, 446]}
+          phone={[684, 392, 440, 250]}
+          alt="The Stage mics button snaps into line with the buttons beside it. Two guides cross at its corner and two equal gaps of 12 pixels are marked."
+        />
+      </figure>
+    </section>
+
+    <section id="inspector" class="feature is-flipped content-max" aria-labelledby="inspector-heading">
+      <div class="feature-copy reveal" data-inspector data-mode="design">
+        <h2 id="inspector-heading"><span>One button.</span> Its look and its IDs.</h2>
+        <p class="mode-copy" data-copy="design">In Design you set the size, text and colors. Normal, Feedback and Pressed each have their own.</p>
+        <p class="mode-copy" data-copy="logic">In Logic the same button shows its action, Object ID, Control ID and project record.</p>
+        <fieldset class="mode-switch">
+          <legend class="sr-only">Compare the inspector of the Mute button</legend>
+          <label><input type="radio" name="mode" value="design" checked /><span>Design</span></label>
+          <label><input type="radio" name="mode" value="logic" /><span>Logic</span></label>
+        </fieldset>
+      </div>
+      <figure class="feature-shot is-padded reveal" style="--delay: 100ms" data-inspector-panel data-mode="design">
+        <div class="mode-image" data-image="design">
+          <Crop
+            src="studio-inspector-design-light.png"
+            size={[358, 960]}
+            area={[0, 0, 358, 606]}
+            alt="The inspector of Mute in Design: position, size, and colors and text for the Normal, Feedback and Pressed states."
           />
         </div>
-        <figcaption class="figure-caption">Studio 0.3.6 · Restaurant sample in Design</figcaption>
+        <div class="mode-image" data-image="logic">
+          <Crop
+            src="studio-inspector-logic-light.png"
+            size={[358, 960]}
+            area={[0, 0, 358, 606]}
+            alt="The inspector of Mute in Logic: behavior, Object ID 103, Control ID 8101, bounds and colors."
+          />
+        </div>
       </figure>
+    </section>
+
+    <section id="logic" class="feature is-wide content-max" aria-labelledby="logic-heading">
+      <div class="feature-copy reveal">
+        <h2 id="logic-heading"><span>Link the screens.</span> Drag from a button.</h2>
+        <p>Logic lays the screens side by side and shows which button opens which. Press <kbd>L</kbd> and drag from a button to a screen to add a link. Move the end of an arrow to change it.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-boardroom-logic-light.png"
+          size={[1920, 880]}
+          area={[165, 325, 1310, 330]}
+          phone={[180, 355, 640, 260]}
+          alt="Four screens of the Boardroom sample in Logic: Home, Audio, Lighting and the End meeting popup. Arrows run from buttons to the screens they open."
+        />
+      </figure>
+    </section>
+
+    <section id="try" class="feature content-max" aria-labelledby="try-heading">
+      <div class="feature-copy reveal">
+        <h2 id="try-heading"><span>Press the buttons.</span> No panel needed.</h2>
+        <p>Start Try and use the panel with the mouse. Pages open, popups close and sliders move. <kbd>Esc</kbd> takes you back to editing.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-try.gif"
+          still="studio-try-still.png"
+          size={[1080, 766]}
+          area={[60, 78, 960, 600]}
+          alt="The Boardroom panel in Try: Audio opens its page, the Program level goes up, Home returns, and End meeting opens a popup that Cancel closes."
+        />
+      </figure>
+    </section>
+
+    <section id="tabs" class="feature is-flipped content-max" aria-labelledby="tabs-heading">
+      <div class="feature-copy reveal">
+        <NewIn version="0.3.6" />
+        <h2 id="tabs-heading"><span>Projects in tabs.</span> With separate undo.</h2>
+        <p>The plus opens an empty canvas. Pick a touch panel, or draw any size and pick the panel later.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-new-canvas-light.png"
+          size={[1715, 993]}
+          area={[617, 0, 1098, 640]}
+          phone={[617, 0, 590, 250]}
+          alt="Boardroom and Untitled open in tabs. Untitled has an empty canvas, with two touch panels to choose from on the right."
+        />
+      </figure>
+    </section>
+
+    <section id="panels" class="feature is-wide content-max" aria-labelledby="panels-heading">
+      <div class="feature-copy reveal">
+        <h2 id="panels-heading"><span>Set up the editor.</span> Keep only what you use.</h2>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-control-panel-light.png"
+          size={[1715, 993]}
+          area={[347, 48, 994, 540]}
+          phone={[880, 208, 446, 420]}
+          alt="The Control Panel being arranged: its sections stand as chips above the canvas, with the list of sections and a search on the right."
+        />
+      </figure>
+      <ul class="feature-points reveal">
+        <li id="control-panel"><strong>Control Panel</strong> Colors, text and size of the selection in one row, in your order.</li>
+        <li id="fill"><strong>Toolbar and inspector</strong> Choose which tools and sections they show.</li>
+        <li><strong>Side panels</strong> Float them over the canvas, dock them at either edge or collapse them.</li>
+      </ul>
+    </section>
+
+    <section id="more" class="content-max more" aria-labelledby="more-heading">
+      <h2 id="more-heading" class="reveal">Also in the editor</h2>
+      <ul class="more-grid">
+        {more.map(({ id, title, text, href, action }) => (
+          <li id={id} class="reveal">
+            <h3>{title}</h3>
+            <p>{text}{href && <> <a class="inline-link" href={href}>{action}</a></>}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="limits" class="content-max limits reveal" aria-labelledby="limits-heading">
+      <h2 id="limits-heading">Not yet</h2>
+      <div>
+        <p>New projects, several pages, links and images cannot be exported to GDL yet. Studio explains why and writes no file. Export covers a one-page TLP Pro 1025M layout based on the Home sample. It has not been tested on a physical panel.</p>
+        <p><a class="inline-link" href={url('compatibility/')}>What has been checked →</a> <a class="inline-link" href={url('roadmap/')}>What comes next →</a></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="credits container-page" aria-labelledby="credits-heading">
+    <div class="reveal">
+      <h2 id="credits-heading" class="text-h2 text-gradient-heading text-balance">Try the preview</h2>
+      <p class="text-lead">
+        <a class="inline-link" href="https://github.com/Elguajo" target="_blank" rel="noreferrer">Elguajo</a> develops Extron GUI Studio. The editor builds on the work of{' '}
+        <a class="inline-link" href={repo + '/blob/main/docs/UPSTREAM_ATTRIBUTION.md'} target="_blank" rel="noreferrer">PopaSpinka and the PopkaStudio contributors</a>.
+      </p>
     </div>
-  </section>
-
-  <section id="design" class="section pt-0" aria-labelledby="design-heading">
-    <div class="container-page">
-      <div class="content-max feature-split">
-        <div class="reveal">
-          <h2 id="design-heading" class="text-h2 text-gradient-heading text-balance">
-            Draw the screen
-          </h2>
-          <p class="text-body mt-6 text-muted">
-            Press <kbd>B</kbd>, <kbd>T</kbd>, <kbd>R</kbd> or <kbd>S</kbd> and drag to draw a button, label, shape or slider. Edit its position, text, colors and states in the inspector. Use <kbd>Shift</kbd> or a marquee to select several layers and change them together.
-          </p>
-          <p class="text-body mt-4 text-muted">
-            Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. <kbd>Alt</kbd> turns snapping off while you drag. Each gesture is one undo step.
-          </p>
-        </div>
-        <figure class="reveal" style="--delay: 100ms">
-          <div class="shot-card">
-            <img
-              src={url('media/studio-snapping-light.png')}
-              width="1715"
-              height="993"
-              loading="lazy"
-              alt="Stage mics snaps into line with the buttons beside it, with two equal gaps of 12 pixels."
-            />
-          </div>
-          <figcaption class="figure-caption">Snapping with equal-gap guides · 12 px</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section id="tabs" class="section pt-0" aria-labelledby="tabs-heading">
-    <div class="container-page">
-      <div class="content-max">
-        <div class="reveal narrow-copy text-center">
-          <NewIn version="0.3.6" />
-          <h2 id="tabs-heading" class="text-h2 text-gradient-heading text-balance">
-            Several projects in tabs
-          </h2>
-          <p class="text-lead mt-[var(--space-heading-copy)]">
-            Every project has its own tab, undo history and view. The plus opens an empty canvas. Pick a touch panel, or draw any size and pick the panel later.
-          </p>
-        </div>
-        <figure class="reveal mt-10" style="--delay: 100ms">
-          <div class="shot-card">
-            <img
-              src={url('media/studio-new-canvas-light.png')}
-              width="1715"
-              height="993"
-              loading="lazy"
-              alt="Three projects in tabs. A canvas of 480 × 300 pixels is being drawn on the empty field, and the touch panels are listed on the right."
-            />
-          </div>
-          <figcaption class="figure-caption">Studio 0.3.6 · Drawing a new canvas</figcaption>
-        </figure>
-        <p class="mt-8 text-center">
-          <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.6/')}>See everything new in 0.3.6 ↗</a>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="files" class="section pt-0" aria-labelledby="files-heading">
-    <div class="container-page">
-      <div class="content-max">
-        <div class="reveal narrow-copy text-center">
-          <NewIn version="0.3.6" />
-          <h2 id="files-heading" class="text-h2 text-gradient-heading text-balance">
-            One project, one .sgdl file
-          </h2>
-          <p class="text-lead mt-[var(--space-heading-copy)]">
-            Studio saves the screens, the links and the Extron IDs together. Projects in .studio.json still open. For GUI Designer you export a separate .gdl file.
-          </p>
-          <p class="mt-8 text-center">
-            <a class="inline-link text-[15px] font-medium" href={repo + '/blob/main/docs/format/SGDL_SPEC.ru.md'} target="_blank" rel="noreferrer">Read the draft of the next .sgdl structure (RU) ↗</a>
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="themes" class="section pt-0" aria-labelledby="themes-heading">
-    <div class="container-page">
-      <div class="content-max">
-        <div class="reveal narrow-copy text-center">
-          <NewIn version="0.3.6" />
-          <h2 id="themes-heading" class="text-h2 text-gradient-heading text-balance">
-            Light or dark theme
-          </h2>
-          <p class="text-lead mt-[var(--space-heading-copy)]">
-            Switch the theme in Settings. The editor changes at once, and your project stays exactly as it is.
-          </p>
-        </div>
-        <figure class="reveal mt-10" style="--delay: 100ms">
-          <div class="shot-card">
-            <img
-              src={url('media/studio-dark.png')}
-              width="1715"
-              height="993"
-              loading="lazy"
-              alt="The Restaurant sample in the dark theme, with the same project tabs, panels and canvas."
-            />
-          </div>
-          <figcaption class="figure-caption">Studio 0.3.6 · The same project in the dark theme</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section id="fill" class="section pt-0" aria-labelledby="fill-heading">
-    <div class="container-page">
-      <div class="content-max">
-        <div class="reveal narrow-copy text-center">
-          <NewIn version="0.3.5" />
-          <h2 id="fill-heading" class="text-h2 text-gradient-heading text-balance">
-            A toolbar and inspector with only what you use
-          </h2>
-          <p class="text-lead mt-[var(--space-heading-copy)]">
-            Choose which align, gap and layer order tools stand on the toolbar. Do the same with the sections of the inspector, in the order you like. The project does not change.
-          </p>
-        </div>
-        <figure class="reveal mt-10" style="--delay: 100ms">
-          <div class="shot-card">
-            <img
-              src={url('media/studio-toolbar-light.png')}
-              width="1715"
-              height="993"
-              loading="lazy"
-              alt="The list of tools open beside the toolbar, with Align left, Equal vertical gaps and Send to back added to it."
-            />
-          </div>
-          <figcaption class="figure-caption">Studio 0.3.6 · Filling the toolbar</figcaption>
-        </figure>
-        <figure class="reveal mt-10" style="--delay: 100ms">
-          <div class="shot-card">
-            <img
-              src={url('media/studio-inspector-light.png')}
-              width="1715"
-              height="993"
-              loading="lazy"
-              alt="The inspector being arranged: its sections as a list on the right and the same sections with check marks beside it."
-            />
-          </div>
-          <figcaption class="figure-caption">Studio 0.3.6 · Choosing the sections of the inspector</figcaption>
-        </figure>
-        <p class="mt-8 text-center">
-          <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.5/')}>See everything new in 0.3.5 ↗</a>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="control-panel" class="section pt-0" aria-labelledby="control-panel-heading">
-    <div class="container-page">
-      <div class="content-max">
-        <div class="reveal narrow-copy text-center">
-          <NewIn version="0.3.4" />
-          <h2 id="control-panel-heading" class="text-h2 text-gradient-heading text-balance">
-            A Control Panel in your order
-          </h2>
-          <p class="text-lead mt-[var(--space-heading-copy)]">
-            The row under the menu shows the state, colors, text, position and size of what you selected. Select several controls and one value goes to all of them. Drag sections and commands to choose what stands there. Design and Logic keep separate sets.
-          </p>
-        </div>
-        <figure class="reveal mt-10" style="--delay: 100ms">
-          <div class="shot-card">
-            <img
-              src={url('media/studio-control-panel-light.png')}
-              width="1715"
-              height="993"
-              loading="lazy"
-              alt="The Control Panel being arranged: its sections as chips under the menu, and the list of sections with a search on the right."
-            />
-          </div>
-          <figcaption class="figure-caption">Studio 0.3.6 · Arranging the Control Panel</figcaption>
-        </figure>
-        <p class="mt-8 text-center">
-          <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.4/')}>See everything new in 0.3.4 ↗</a>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="panels" class="section pt-0" aria-labelledby="panels-heading">
-    <div class="container-page">
-      <div class="content-max">
-        <div class="reveal narrow-copy text-center">
-          <NewIn version="0.3.4" />
-          <h2 id="panels-heading" class="text-h2 text-gradient-heading text-balance">
-            Side panels where you need them
-          </h2>
-          <p class="text-lead mt-[var(--space-heading-copy)]">
-            Drag pages and layers, the inspector or the toolbar by the dots at the top. A panel floats over the canvas or docks at either edge, also beside the other one. Double-click the dots of a side panel to collapse it.
-          </p>
-        </div>
-        <figure class="reveal mt-10" style="--delay: 100ms">
-          <div class="shot-card">
-            <img
-              src={url('media/studio-panels-light.png')}
-              width="1715"
-              height="993"
-              loading="lazy"
-              alt="The inspector floating over the Restaurant panel while screens and layers stay docked on the left."
-            />
-          </div>
-          <figcaption class="figure-caption">Studio 0.3.6 · The inspector floats, pages and layers are docked</figcaption>
-        </figure>
-        <p class="mt-8 text-center">
-          <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.4/')}>See everything new in 0.3.4 ↗</a>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="menu" class="section pt-0" aria-labelledby="menu-heading">
-    <div class="container-page">
-      <div class="content-max">
-        <div class="reveal narrow-copy text-center">
-          <NewIn version="0.3.3" />
-          <h2 id="menu-heading" class="text-h2 text-gradient-heading text-balance">
-            Find any command in one menu
-          </h2>
-          <p class="text-lead mt-[var(--space-heading-copy)]">
-            Every command is behind the Studio icon, with its shortcut beside it. Press Ctrl+K to find a command by name and Enter to run it. Hide the panels when you need the whole canvas.
-          </p>
-        </div>
-        <figure class="reveal mt-10" style="--delay: 100ms">
-          <div class="shot-card">
-            <img
-              src={url('media/studio-menu-light.png')}
-              width="1715"
-              height="993"
-              loading="lazy"
-              alt="The main menu open at Layer, then Align, with six alignment commands and their shortcuts."
-            />
-          </div>
-          <figcaption class="figure-caption">Studio 0.3.6 · Layer → Align in the main menu</figcaption>
-        </figure>
-        <p class="mt-8 text-center">
-          <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.3/')}>See everything new in 0.3.3 ↗</a>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="arrange" class="section pt-0" aria-labelledby="arrange-heading">
-    <div class="container-page">
-      <div class="content-max">
-        <div class="reveal narrow-copy text-center">
-          <NewIn version="0.3.1" />
-          <h2 id="arrange-heading" class="text-h2 text-gradient-heading text-balance">
-            Line up a group in one step
-          </h2>
-          <p class="text-lead mt-[var(--space-heading-copy)]">
-            Select several controls and align them, share the space between them equally or type an exact gap. Bring a layer to the front or send it to the back. Hold a button on the toolbar to see every command in its group.
-          </p>
-        </div>
-        <figure class="reveal mt-10" style="--delay: 100ms">
-          <div class="shot-card">
-            <img
-              src={url('media/studio-arrange-light.png')}
-              width="1715"
-              height="993"
-              loading="lazy"
-              alt="Three source buttons selected on the Restaurant panel, with their shared values in the Control Panel and a gap of 12 pixels in the inspector."
-            />
-          </div>
-          <figcaption class="figure-caption">Studio 0.3.6 · Three buttons with equal gaps of 12 px</figcaption>
-        </figure>
-        <p class="mt-8 text-center">
-          <a class="inline-link text-[15px] font-medium" href={url('download/release-notes/0.3.1/')}>See everything new in 0.3.1 ↗</a>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="canvas" class="section pt-0" aria-labelledby="canvas-heading">
-    <div class="container-page">
-      <div class="content-max">
-        <div class="reveal narrow-copy text-center">
-          <h2 id="canvas-heading" class="text-h2 text-gradient-heading text-balance">
-            A faster canvas
-          </h2>
-          <p class="text-lead mt-[var(--space-heading-copy)]">
-            During a pan, the grid and panel shadows used to be redrawn every frame. Caching them brought the Audio sample up to the display’s refresh rate. GPU rendering then cut the time spent drawing on the UI thread from 2.0 to 0.3 ms.
-          </p>
-        </div>
-
-        <figure class="reveal mx-auto mt-10 max-w-[880px]" style="--delay: 100ms">
-          <div class="table-card">
-            <table class="metrics-table">
-              <caption>Audio · Radeon 780M · 135% scaling · 60 Hz</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Metric</th>
-                  <th scope="col">Before</th>
-                  <th scope="col">After</th>
-                </tr>
-              </thead>
-              <tbody>
-                {metrics.map(([metric, before, after]) => (
-                  <tr>
-                    <th scope="row">{metric}</th>
-                    <td>{before}</td>
-                    <td class="after">{after}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </figure>
-
-        <figure class="reveal mt-8" style="--delay: 160ms">
-          <div class="rate-card">
-            <div class="rate-labels" aria-hidden="true">
-              <span>30 fps</span>
-              <span>60 fps</span>
-            </div>
-            <video
-              controls
-              muted
-              loop
-              playsinline
-              preload="metadata"
-              aria-label="Home panning at 30 frames per second on the left and 60 on the right"
-              src={url('media/pan.mp4')}
-            ></video>
-          </div>
-          <figcaption class="figure-caption">
-            Illustration · The current renderer pans across Home at two frame rates. The table reports separate live measurements on Audio.{' '}
-            <a href={url('blog/canvas/')}>Read the benchmark ↗</a>
-          </figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section id="logic" class="section pt-0" aria-labelledby="logic-heading">
-    <div class="container-page">
-      <div class="content-max">
-        <div class="reveal narrow-copy text-center">
-          <h2 id="logic-heading" class="text-h2 text-gradient-heading text-balance">
-            Follow the signal in Logic
-          </h2>
-          <p class="text-lead mt-[var(--space-heading-copy)]">
-            Open <a class="inline-link" href={repo + '/blob/main/desktop/Samples/Restaurant.studio.json'} target="_blank" rel="noreferrer">Restaurant</a> and select Audio on Home. Logic shows where each action goes. Try runs those links without a physical panel. To add a link, press <kbd>L</kbd> and drag from a button to a screen. The tool stays on for the next link. To redirect a link, drag the end of its arrow to another screen. Click the behavior row in the inspector to change the event or remove the link.
-          </p>
-        </div>
-
-        <figure class="reveal mt-10" style="--delay: 100ms">
-          <div class="shot-card">
-            <img
-              src={url('media/studio-restaurant-logic-light.png')}
-              width="1920"
-              height="880"
-              loading="lazy"
-              alt="Logic with Home, Hall audio, Terrace audio and Video wall. Arrows show which button opens which screen."
-            />
-          </div>
-          <figcaption class="figure-caption">Studio 0.3.6 · Links of the Restaurant sample in Logic</figcaption>
-        </figure>
-
-        <p class="mt-8 text-center">
-          <a class="inline-link text-[15px] font-medium" href={url('blog/modes/')}>Try a walkthrough on the Audio sample ↗</a>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="inspector" class="section pt-0" aria-labelledby="inspector-heading">
-    <div class="container-page">
-      <div class="content-max inspector-split">
-        <div class="reveal" data-inspector data-mode="design">
-          <h2 id="inspector-heading" class="text-h2 text-gradient-heading text-balance">
-            One button.<br />Two views.
-          </h2>
-          <p class="text-lead mt-[var(--space-heading-copy)]">
-            Switch the inspector between Design and Logic. Mute stays selected in both views.
-          </p>
-
-          <fieldset class="mode-switch mt-7">
-            <legend class="sr-only">Compare the Mute inspector</legend>
-            <label>
-              <input type="radio" name="mode" value="design" checked />
-              <span>Design</span>
-            </label>
-            <label>
-              <input type="radio" name="mode" value="logic" />
-              <span>Logic</span>
-            </label>
-          </fieldset>
-
-          <p class="text-body mode-copy mt-6 text-muted" data-copy="design">
-            Compare the Normal, Feedback and Pressed colors. Mute has its own fill and text color for each state.
-          </p>
-          <p class="text-body mode-copy mt-6 text-muted" data-copy="logic">
-            Check Object ID 103, Control ID 8101 and the project record. This Home sample has no action assigned to Mute.
-          </p>
-        </div>
-
-        <div class="reveal" style="--delay: 100ms" data-inspector-panel data-mode="design">
-          <div class="shot-card shot-card-padded">
-            <img
-              class="mode-image"
-              data-image="design"
-              src={url('media/studio-inspector-design-light.png')}
-              width="358"
-              height="960"
-              alt="Design inspector for Mute showing position, layout, states and typography"
-            />
-            <img
-              class="mode-image"
-              data-image="logic"
-              src={url('media/studio-inspector-logic-light.png')}
-              width="358"
-              height="960"
-              alt="Logic inspector for Mute showing behavior, IDs, bounds, colors and the start of its JSON record"
-            />
-          </div>
-          <p class="figure-caption">Mute selected · Inspector in Design and Logic</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="more" class="section pt-0" aria-labelledby="more-heading">
-    <div class="container-page">
-      <div class="reveal narrow-copy text-center">
-        <h2 id="more-heading" class="text-h2 text-gradient-heading text-balance">
-          Also in this preview
-        </h2>
-      </div>
-
-      <div class="reveal mx-auto mt-[var(--space-intro-content)] flex max-w-[880px] flex-col gap-3" style="--delay: 80ms">
-        <details class="more-card" open>
-          <summary>
-            <span class="more-title">Navigation and keyboard shortcuts</span>
-            <span class="faq-toggle" aria-hidden="true">
-              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"></path></svg>
-            </span>
-          </summary>
-          <div class="more-body">
-            <p><kbd>V</kbd> selects. <kbd>H</kbd> pans. Hold <kbd>Space</kbd> for a temporary hand. Press <kbd>Esc</kbd> in Try to return to your previous mode. Open settings with <kbd>Ctrl</kbd> + <kbd>,</kbd> to change language or grid visibility.</p>
-          </div>
-        </details>
-        <details class="more-card">
-          <summary>
-            <span class="more-title">Saving and recovery</span>
-            <span class="faq-toggle" aria-hidden="true">
-              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"></path></svg>
-            </span>
-          </summary>
-          <div class="more-body">
-            <p>Create, open and save projects from the main menu or the start screen. New ones are .sgdl files. Studio keeps a draft two seconds after a change and offers it back after a crash. If another program changed the file, Studio keeps both versions.</p>
-          </div>
-        </details>
-        <details class="more-card">
-          <summary>
-            <span class="more-title">Interface fixes</span>
-            <span class="faq-toggle" aria-hidden="true">
-              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"></path></svg>
-            </span>
-          </summary>
-          <div class="more-body">
-            <p>Switching to Logic by keyboard or screen reader now updates the canvas. Layer rows announce their names. The window fits the available desktop so its title bar stays within reach at higher scaling.</p>
-          </div>
-        </details>
-        <details class="more-card">
-          <summary>
-            <span class="more-title">Compatibility and known limitations</span>
-            <span class="faq-toggle" aria-hidden="true">
-              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"></path></svg>
-            </span>
-          </summary>
-          <div class="more-body">
-            <p>Studio runs on Windows x64. The Dev installer includes the .NET 10 Desktop Runtime. The package built from main needs it installed. Export writes a GDL from a one-page TLP Pro 1025M layout based on Home, without GUI Designer. Five test layouts passed Verify and Save and Build in <a href={repo + '/blob/main/docs/history/05-001-native-export-button.md'} target="_blank" rel="noreferrer">GUI Designer 1.28.0.7</a>.</p>
-            <p>Projects made with File → New and projects with several pages or links cannot be exported yet. Studio explains why and writes no file. Images and other panel models are on the <a href={url('roadmap/')}>roadmap</a>. Nothing has been tested on a physical panel. See the <a href={url('compatibility/')}>compatibility matrix</a>.</p>
-          </div>
-        </details>
-        <details class="more-card">
-          <summary>
-            <span class="more-title">For developers</span>
-            <span class="faq-toggle" aria-hidden="true">
-              <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"></path></svg>
-            </span>
-          </summary>
-          <div class="more-body">
-            <p>Explore the <a href={url('blog/agents/')}>MCP command server</a>, <a href={url('blog/gdl/')}>native export checks</a> and <a href={url('community/#build-and-test')}>test suite</a>.</p>
-          </div>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <section class="credits-section" aria-labelledby="credits-heading">
-    <div
-      aria-hidden="true"
-      class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(rgb(13_13_18/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(13_13_18/0.04)_1px,transparent_1px)] bg-[size:56px_56px] bg-center [mask-image:radial-gradient(60%_65%_at_50%_50%,#000_20%,transparent_100%)]"
-    ></div>
-    <div class="container-page flex flex-col items-center">
-      <div class="reveal">
-        <h2 id="credits-heading" class="text-h2 text-gradient-heading mx-auto max-w-[16ch] text-balance">
-          Contributors
-        </h2>
-        <p class="text-lead mx-auto mt-[var(--space-heading-copy)] max-w-[58ch]">
-          <a class="inline-link" href="https://github.com/Elguajo" target="_blank" rel="noreferrer">Elguajo</a> develops Extron GUI Studio. The editor builds on the work of{' '}
-          <a class="inline-link" href={repo + '/blob/main/docs/UPSTREAM_ATTRIBUTION.md'} target="_blank" rel="noreferrer">PopaSpinka and the PopkaStudio contributors</a>.
-        </p>
-      </div>
-      <div class="reveal mt-8 flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row sm:items-center" style="--delay: 80ms">
-        <a
-          class="btn-surface btn-primary rounded-btn group inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          href={url('community/#first-contributions')}
-        >
-          Help test the preview <span aria-hidden="true">↗</span>
-        </a>
-        <a
-          class="btn-surface btn-secondary rounded-btn inline-flex h-[52px] items-center justify-center gap-2 whitespace-nowrap px-7 text-[16px] font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          href={url('download/release-notes/')}
-        >
-          Full release notes <span aria-hidden="true">↗</span>
-        </a>
-      </div>
+    <div class="credits-actions reveal" style="--delay: 80ms">
+      <a class="button" href={url('download/')}>Download <span aria-hidden="true">→</span></a>
+      <a class="secondary" href={url('community/#first-contributions')}>Help test the preview <span aria-hidden="true">→</span></a>
     </div>
   </section>
 </Site>
 
 <style>
-  .features-hero {
-    padding-top: calc(var(--header-h) + 3rem);
-    padding-bottom: calc(var(--section-y) * 0.55);
+  .features {
+    display: grid;
+    gap: clamp(5rem, 3.5rem + 5vw, 8rem);
+    padding-block: clamp(1rem, 3vw, 2.5rem) var(--section-y);
   }
 
-  @media (min-width: 640px) {
-    .features-hero {
-      padding-top: calc(var(--header-h) + 3.5rem);
-    }
-  }
-
-  .narrow-copy {
+  .features > * {
     width: 100%;
-    max-width: 720px;
-    margin-inline: auto;
+    scroll-margin-top: calc(var(--header-h) + 2rem);
   }
 
-  .feature-split,
-  .inspector-split {
+  .feature {
     display: grid;
     gap: 2rem;
     align-items: center;
   }
 
-  @media (min-width: 768px) {
-    .feature-split {
-      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-      gap: 3rem;
-    }
-
-    .inspector-split {
-      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-      gap: 3rem;
-    }
+  .feature-copy h2,
+  .more h2,
+  .limits h2 {
+    font-size: clamp(1.9rem, 1.4rem + 1.9vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    color: rgb(var(--color-ink));
+    text-wrap: balance;
   }
 
-  .credits-section {
-    position: relative;
+  /* Two tones: what it does, then what you gain. */
+  .feature-copy h2 {
+    color: rgb(var(--color-ink) / 0.52);
+  }
+
+  .feature-copy h2 span {
+    display: block;
+    color: rgb(var(--color-ink));
+  }
+
+  .feature-copy > p:not(.new-in) {
+    max-width: 46ch;
+    margin-top: 1.25rem;
+    color: rgb(var(--color-muted));
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .feature-shot {
+    min-width: 0;
     overflow: hidden;
-    padding-top: 1rem;
+    border: 1px solid rgb(var(--color-line) / 0.08);
+    border-radius: 20px;
+    background: rgb(var(--color-surface));
+    box-shadow: var(--shadow-dash-frame);
+  }
+
+  .feature-shot.is-padded {
+    padding: clamp(1.25rem, 4vw, 2.5rem) 1rem 0;
+    background: linear-gradient(180deg, #f1f1f5 0%, #e6e6ec 100%);
+  }
+
+  .mode-image {
+    display: none;
+    width: min(100%, 358px);
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: 14px 14px 0 0;
+    box-shadow: var(--shadow-card);
+  }
+
+  .feature-points {
+    display: grid;
+    gap: 1.25rem;
+    color: rgb(var(--color-muted));
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+
+  .feature-points strong {
+    display: block;
+    color: rgb(var(--color-ink));
+    font-weight: 500;
+  }
+
+  .feature-points li,
+  .more-grid li {
+    scroll-margin-top: calc(var(--header-h) + 2rem);
+  }
+
+  .more-grid {
+    display: grid;
+    gap: 0 2rem;
+    margin-top: 2rem;
+  }
+
+  .more-grid li {
+    padding-block: 1.25rem;
+    border-top: 1px solid rgb(var(--color-line) / 0.1);
+  }
+
+  .more-grid h3 {
+    color: rgb(var(--color-ink));
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .more-grid p,
+  .limits p {
+    margin-top: 0.35rem;
+    color: rgb(var(--color-muted));
+    font-size: 15.5px;
+    line-height: 1.55;
+  }
+
+  .limits {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: 24px;
+    background: rgb(var(--color-plan-surface));
+    box-shadow: var(--shadow-plan);
+  }
+
+  .limits p {
+    margin-top: 0;
+    max-width: 68ch;
+  }
+
+  .limits p + p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1rem;
+  }
+
+  .credits {
+    display: grid;
+    justify-items: center;
+    gap: 2rem;
     padding-bottom: calc(var(--section-y) * 0.8);
     text-align: center;
   }
 
-  .hero-shot-frame {
-    overflow: hidden;
-    border-radius: 20px;
-    background: rgb(var(--color-surface));
-    box-shadow: var(--shadow-dash-frame);
+  .credits .text-lead {
+    max-width: 52ch;
+    margin: var(--space-heading-copy) auto 0;
   }
 
-  .hero-shot-frame img {
-    display: block;
+  .credits-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
     width: 100%;
-    height: auto;
   }
 
-  .figure-caption {
-    margin-top: 0.9rem;
-    text-align: center;
-    font-size: 13px;
-    line-height: 1.5;
-    color: rgb(var(--color-muted));
-  }
-
-  .figure-caption a {
-    color: rgb(var(--color-ink));
+  .inline-link {
+    color: rgb(var(--color-accent));
     text-decoration: underline;
-    text-decoration-color: rgb(var(--color-ink) / 0.25);
+    text-decoration-color: rgb(var(--color-accent) / 0.35);
     text-underline-offset: 4px;
     transition: text-decoration-color 0.2s;
   }
 
-  .figure-caption a:hover {
-    text-decoration-color: rgb(var(--color-ink));
-  }
-
-  .shot-card {
-    overflow: hidden;
-    border: 1px solid rgb(var(--color-line) / 0.08);
-    border-radius: 20px;
-    background: rgb(var(--color-surface));
-    box-shadow: var(--shadow-dash-frame);
-  }
-
-  .shot-card-padded {
-    display: grid;
-    place-items: center;
-    padding: 1rem;
-    background: linear-gradient(180deg, #f4f4f6 0%, #ededf0 100%);
-  }
-
-  .shot-card img {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .shot-card .mode-image {
-    display: none;
-  }
-
-  .shot-card-padded img {
-    width: auto;
-    height: 600px;
-    max-width: 100%;
-    object-fit: contain;
-    border-radius: 14px;
-    box-shadow: var(--shadow-card);
-  }
-
-  .table-card {
-    overflow-x: auto;
-    border-radius: 24px;
-    background: rgb(var(--color-plan-surface));
-    box-shadow: var(--shadow-plan);
-    padding: 0.5rem;
-  }
-
-  .metrics-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: 0.96rem;
-  }
-
-  .metrics-table caption {
-    padding: 1rem 1.25rem 0.75rem;
-    color: rgb(var(--color-muted));
-    font-size: 13px;
-    text-align: left;
-  }
-
-  .metrics-table th,
-  .metrics-table td {
-    padding: 0.9rem 1.25rem;
-    border-top: 1px solid rgb(var(--color-line) / 0.08);
-  }
-
-  .metrics-table thead th {
-    border-top: 0;
-    color: rgb(var(--color-muted));
-    font-size: 13px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-
-  .metrics-table tbody th {
-    font-weight: 600;
-    color: rgb(var(--color-ink));
-  }
-
-  .metrics-table td {
-    color: rgb(var(--color-copy));
-    font-variant-numeric: tabular-nums;
-  }
-
-  .metrics-table td.after {
-    color: rgb(var(--color-accent));
-    font-weight: 600;
-  }
-
-  .rate-card {
-    overflow: hidden;
-    border: 1px solid rgb(var(--color-line) / 0.08);
-    border-radius: 22px;
-    background: rgb(var(--color-surface));
-    box-shadow: var(--shadow-card);
-  }
-
-  .rate-labels {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border-bottom: 1px solid rgb(var(--color-line) / 0.08);
-    background: rgb(var(--color-subtle) / 0.7);
-  }
-
-  .rate-labels span {
-    padding: 0.6rem 1rem;
-    text-align: center;
-    color: rgb(var(--color-muted));
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-  }
-
-  .rate-labels span + span {
-    border-left: 1px solid rgb(var(--color-line) / 0.08);
-  }
-
-  .rate-card video {
-    display: block;
-    width: 100%;
-    height: auto;
-    background: #101217;
+  .inline-link:hover {
+    text-decoration-color: currentColor;
   }
 
   .mode-switch {
     display: inline-flex;
     gap: 4px;
     min-inline-size: 0;
-    margin-bottom: 0;
+    margin: 1.75rem 0 0;
     padding: 4px;
     border: 0;
     border-radius: 14px;
@@ -833,7 +378,7 @@ const metrics = [
     align-items: center;
     justify-content: center;
     min-width: 108px;
-    padding: 0.55rem 1rem;
+    padding: 0.7rem 1rem;
     border-radius: 10px;
     color: rgb(var(--color-muted));
     font-size: 14px;
@@ -855,122 +400,69 @@ const metrics = [
     outline-offset: 2px;
   }
 
-  .more-card {
-    border: 1.5px solid transparent;
-    border-radius: 24px;
-    background:
-      linear-gradient(rgb(var(--color-plan-surface)), rgb(var(--color-plan-surface))) padding-box,
-      linear-gradient(rgb(var(--color-plan-surface)), rgb(var(--color-plan-surface))) border-box;
-    box-shadow: var(--shadow-plan);
-    transition:
-      box-shadow 0.4s var(--ease-out),
-      background 0.4s var(--ease-out);
-  }
-
-  .more-card[open] {
-    background:
-      linear-gradient(#fff, #fff) padding-box,
-      linear-gradient(rgb(13 13 18 / 0.07), rgb(13 13 18 / 0.07)) border-box;
-    box-shadow: 0 2px 4px rgb(13 13 18 / 0.04), 0 16px 36px -16px rgb(13 13 18 / 0.16);
-  }
-
-  .more-card summary {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1.1rem 1.15rem 1.1rem 1.5rem;
-    list-style: none;
-    cursor: pointer;
-    border-radius: inherit;
-  }
-
-  .more-card summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .more-title {
-    min-width: 0;
-    flex: 1;
-    color: rgb(var(--color-ink));
-    font-size: 17px;
-    font-weight: 500;
-    letter-spacing: -0.015em;
-  }
-
-  .more-card summary .faq-toggle {
-    width: 36px;
-    height: 36px;
-  }
-
-  .more-card[open] summary .faq-toggle {
-    background: var(--gradient-btn-secondary);
-    box-shadow: var(--shadow-btn-secondary);
-    color: rgb(var(--color-ink));
-  }
-
-  .more-card[open] summary .faq-toggle svg {
-    transform: rotate(45deg);
-  }
-
-  .more-body {
-    padding: 0 1.5rem 1.4rem;
-  }
-
-  .more-body p {
-    max-width: 62ch;
-    color: rgb(var(--color-muted));
-    font-size: 15.5px;
-    line-height: 1.6;
-  }
-
-  .more-body p + p {
-    margin-top: 0.85rem;
-  }
-
-  .more-body a {
-    color: rgb(var(--color-accent));
-    text-decoration: underline;
-    text-decoration-color: rgb(var(--color-accent) / 0.35);
-    text-underline-offset: 4px;
-  }
-
-  .more-body a:hover {
-    text-decoration-color: currentColor;
-  }
-
-  .inline-link {
-    color: rgb(var(--color-accent));
-    text-decoration: underline;
-    text-decoration-color: rgb(var(--color-accent) / 0.35);
-    text-underline-offset: 4px;
-    transition: text-decoration-color 0.2s;
-  }
-
-  .inline-link:hover {
-    text-decoration-color: currentColor;
-  }
-
-  [data-inspector-panel][data-mode="design"] .shot-card .mode-image[data-image="design"],
-  [data-inspector-panel][data-mode="logic"] .shot-card .mode-image[data-image="logic"] {
+  [data-inspector-panel][data-mode='design'] [data-image='design'],
+  [data-inspector-panel][data-mode='logic'] [data-image='logic'] {
     display: block;
   }
 
-  [data-inspector][data-mode="design"] [data-copy="logic"],
-  [data-inspector][data-mode="logic"] [data-copy="design"] {
+  [data-inspector][data-mode='design'] [data-copy='logic'],
+  [data-inspector][data-mode='logic'] [data-copy='design'] {
     display: none;
   }
 
   .mode-copy {
-    min-height: 4.8em;
+    min-height: 4.7em;
   }
 
-  @media (max-width: 760px) {
-    .more-card summary {
-      padding: 1rem;
+  @media (min-width: 640px) {
+    .credits-actions {
+      flex-direction: row;
+      width: auto;
     }
 
-    .more-body {
-      padding: 0 1rem 1.2rem;
+    .more-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .feature-points {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .feature:not(.is-wide) {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      gap: clamp(2rem, 5vw, 4rem);
+    }
+
+    .feature.is-flipped {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    }
+
+    .feature.is-flipped .feature-copy {
+      order: 2;
+    }
+
+    .feature.is-wide .feature-copy:has(p) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2rem;
+      align-items: end;
+    }
+
+    .feature.is-wide .feature-copy > p {
+      margin-top: 0;
+    }
+
+    .limits {
+      grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .more-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

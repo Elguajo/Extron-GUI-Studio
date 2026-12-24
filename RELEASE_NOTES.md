@@ -415,7 +415,7 @@ Still open: Windows scaling at 150%, monitors with different scaling, a clean Wi
 
 ## 0.3 · Visual editor · 2026-12-20
 
-[Features with screenshots](https://elguajo.github.io/Extron-GUI-Studio/features/) · Play the frame-rate comparison and switch between the Design and Logic inspectors. [Source HTML](docs/releases/0.3/index.html).
+[Features of the current version](https://elguajo.github.io/Extron-GUI-Studio/features/) · [Play the frame-rate comparison](docs/releases/0.3/pan.mp4).
 
 **Dev v0.3.0-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.0-preview) · [Build from source](README.md#run-from-source)
 

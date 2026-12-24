@@ -8,11 +8,11 @@ Nothing here is in a release yet.
 
 - **Panel tabs.** Docked panels cannot share a place, change width or move to a second monitor yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
 
-## 0.3.6 · Project tabs and a light theme · 2026-12-24
+## 0.3.6 · Project tabs, SGDL files and a light theme · 2026-12-24
 
 **Dev v0.3.6-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.6-preview) · [Build from source](README.md#run-from-source)
 
-Several projects stay open in one window. A new project starts as an empty canvas, for a touch panel or in any size you draw. The editor also has a light theme.
+Several projects stay open in one window. A new project starts as an empty canvas, for a touch panel or in any size you draw. Studio saves it in its own file type, **.sgdl**. The editor also has a light theme.
 
 The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
 
@@ -39,6 +39,18 @@ The plus beside the tabs, or **Ctrl+N**, opens an empty canvas. Choose a touch p
 
 [Tabs and canvas: details and tests](docs/history/05-054-project-tabs.md)
 
+### Projects in .sgdl
+
+New projects and **Save as** now write `.sgdl`, the extension of Studio's own project files. A project in it keeps the screens, the links and the Extron IDs together. It is separate from `.gdl`, the layout file you export for GUI Designer.
+
+- **Your older projects.** Files ending in `.studio.json` open as before, and **Ctrl+S** saves them in place. **Save as** makes an `.sgdl` copy and leaves the old file alone.
+- **Opening it in 0.3.5.** Choose **Studio 0.3.5 and earlier (*.studio.json)** in the save window. A canvas of its own size still needs 0.3.6.
+- **What is inside.** In 0.3.6 the content is the same readable JSON as before. The next structure, a package with pictures and shared components, is a [draft for discussion (RU)](docs/format/SGDL_SPEC.ru.md). The editor does not write it yet. If you get such a file later, 0.3.6 says that it needs a newer Studio.
+- **AI agents** can create, read and edit `.sgdl` projects through the [MCP server](desktop/Mcp/README.ru.md).
+- **Not yet.** Double-clicking an `.sgdl` file in Windows does not open Studio. Use **Ctrl+O**. Studio cannot open `.gdl` files either.
+
+[Details and tests](docs/history/06-007-sgdl-files.md)
+
 ### Light theme
 
 **Settings → General → Theme** switches the editor between dark and light at once. Dark stays the default. The theme colors the editor only, so your project and its GDL do not change. The export window looks the same in both themes. [Details and tests](docs/history/05-049-light-theme.md)
@@ -63,7 +75,7 @@ After the computer slept, the canvas could stay black until you restarted Studio
 
 ### Checked for this release
 
-The editor passed 1,407 checks, and both reference GDL files matched their expected hashes. The pictures come from this build. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-055-dev-release-0-3-6.md)
+The editor passed 1,418 checks, and both reference GDL files matched their expected hashes. The pictures come from this build. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-055-dev-release-0-3-6.md)
 
 Still open: drawing a canvas and dragging a tab with a real mouse, a real sleep, 150% scaling and a second monitor, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
 
@@ -75,6 +87,7 @@ Still open: drawing a canvas and dragging a tab with a real mouse, a real sleep,
 | No focus line around the canvas | [6c50492](https://github.com/Elguajo/Extron-GUI-Studio/commit/6c50492) |
 | No canvas between docked panels | [ac6dc5c](https://github.com/Elguajo/Extron-GUI-Studio/commit/ac6dc5c) |
 | Project tabs and a canvas of any size | [07d52fa](https://github.com/Elguajo/Extron-GUI-Studio/commit/07d52fa) |
+| Projects in `.sgdl` | [ea47aa8](https://github.com/Elguajo/Extron-GUI-Studio/commit/ea47aa8) |
 | The canvas comes back after sleep | [688adce](https://github.com/Elguajo/Extron-GUI-Studio/commit/688adce) |
 | Only tools on the toolbar, a button that closes the Control Panel | [2b1f17e](https://github.com/Elguajo/Extron-GUI-Studio/commit/2b1f17e) |
 

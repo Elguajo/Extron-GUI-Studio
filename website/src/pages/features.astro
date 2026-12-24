@@ -153,6 +153,31 @@ const metrics = [
     </div>
   </section>
 
+  <section id="files" class="section pt-0" aria-labelledby="files-heading">
+    <div class="container-page">
+      <div class="content-max">
+        <div class="reveal narrow-copy text-center">
+          <span class="tag">
+            <span class="tag-chip">
+              <span class="tag-dot" aria-hidden="true"></span>
+              New in 0.3.6
+            </span>
+            <span class="tag-text">Project files</span>
+          </span>
+          <h2 id="files-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+            One project, one .sgdl file
+          </h2>
+          <p class="text-lead mt-[var(--space-heading-copy)]">
+            Studio saves the screens, the links and the Extron IDs together. Projects in .studio.json still open. For GUI Designer you export a separate .gdl file.
+          </p>
+          <p class="mt-8 text-center">
+            <a class="inline-link text-[15px] font-medium" href={repo + '/blob/main/docs/format/SGDL_SPEC.ru.md'} target="_blank" rel="noreferrer">Read the draft of the next .sgdl structure (RU) ↗</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="themes" class="section pt-0" aria-labelledby="themes-heading">
     <div class="container-page">
       <div class="content-max">
@@ -589,7 +614,7 @@ const metrics = [
             </span>
           </summary>
           <div class="more-body">
-            <p>Create, open and save projects from the main menu or the start screen. Studio keeps a draft two seconds after a change and offers it back after a crash. If another program changed the file, Studio keeps both versions.</p>
+            <p>Create, open and save projects from the main menu or the start screen. New ones are .sgdl files. Studio keeps a draft two seconds after a change and offers it back after a crash. If another program changed the file, Studio keeps both versions.</p>
           </div>
         </details>
         <details class="more-card">

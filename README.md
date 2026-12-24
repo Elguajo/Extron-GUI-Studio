@@ -81,6 +81,7 @@ Press the buttons as you would on the panel. Pages switch, popups open and close
 ## Files, export and agents
 
 - **Your work is safe.** Undo and redo cover every edit. Studio saves a draft two seconds after a change, offers it back after a crash and [never overwrites a file changed elsewhere](docs/history/05-006-project-files.md).
+- **Its own project file.** Studio saves projects as `.sgdl`: screens, links and Extron IDs in one file. Older `.studio.json` projects still open. The next structure of the file is a [draft (RU)](docs/format/SGDL_SPEC.ru.md).
 - **Export without GUI Designer.** Open Home, change it and Studio writes a GDL from its shapes, labels, buttons and sliders. New and multi-page projects cannot be exported yet. Five exported test layouts passed Verify with 0 errors and 0 warnings, then Save and Build, in [GUI Designer 1.28.0.7](docs/history/05-001-native-export-button.md). If something cannot be carried over yet, Studio says why and writes no file.
 - **Open to AI agents.** An [MCP server](desktop/Mcp/README.ru.md) lets agents read and edit projects over stdio with the same core operations as the editor.
 

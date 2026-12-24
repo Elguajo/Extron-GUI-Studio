@@ -14,6 +14,8 @@ Studio makes no compatibility claim until a check is recorded. Each cell names t
 
 A project can also have a canvas of its own size, without a panel profile. It can be edited and tried, but GDL export is refused until you choose a panel ([05-054](docs/history/05-054-project-tabs.md)).
 
+Studio 0.3.6 saves projects as `.sgdl` and still opens and saves `.studio.json`. Versions up to 0.3.5 open only `.studio.json` ([06-007](docs/history/06-007-sgdl-files.md)).
+
 Other TouchLink Pro models are not supported. Their files may open in Studio only if they use one of the profiles above, which Studio does not check.
 
 ## Software

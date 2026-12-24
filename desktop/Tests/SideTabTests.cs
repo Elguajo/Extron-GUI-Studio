@@ -145,7 +145,8 @@ internal static partial class Program
         Check(!right.Flat && right.IsVisible && left.Flat && left.IsVisible && saved.SideTab is null, "side tabs: a detach command takes out the panel it names");
         window.ResetBars();
 
-        // The width
+        // The width. A small screen, as GitHub's, makes the window narrower than asked: then two wide panels are narrower too
+        double most = Math.Min(SideDock.Widest, Math.Round((wide - SideDock.Between) / 2));
         Thumb Edge(Card card) => Named<Thumb>(space, card.Name + "Edge");
         Check(At(Edge(left)) is { X: 254, Width: 6 } && At(Edge(right)) is var inner && inner.X == wide - 276 - 4 && inner.Height == tall, "side width: an edge on the canvas's side of each panel");
         window.WidenSide("LeftPanel", 330);
@@ -157,7 +158,7 @@ internal static partial class Program
         window.WidenSide("LeftPanel", 20);
         double least = At(left).Width;
         window.WidenSide("LeftPanel", 5000);
-        Check(least == 200 && At(left).Width == 480, "side width: not less than 200, not more than 480");
+        Check(least == 200 && At(left).Width == most, $"side width: not less than 200, not more than {most:0} in {wide:0}");
         window.WidenSide("LeftPanel", 330);
         window.CommandOf("SideTabs").Run();
         Check(At(left).Width == 352, "side width: tabs are as wide as the wider panel");
@@ -172,9 +173,10 @@ internal static partial class Program
         window.UsualSide("RightPanel");
         Check(At(right).Width == 276, "side width: a double click gives the usual one back");
         window.DetachSide("RightPanel", true);
-        window.WidenSide("RightPanel", At(right).X + 400);
+        double pulled = Math.Min(400, most);
+        window.WidenSide("RightPanel", At(right).X + pulled);
         window.EndWiden();
-        Check(At(right).Width == 400 && At(Edge(right)).X == At(right).Right - 2, "side width: a floating panel is pulled by its right edge");
+        Check(At(right).Width == pulled && At(Edge(right)).X == At(right).Right - 2, "side width: a floating panel is pulled by its right edge");
         window.DetachSide("RightPanel", false, DockSide.Right);
         window.SplitSides();
         window.WidenSide("LeftPanel", 480);
@@ -185,11 +187,11 @@ internal static partial class Program
         double narrow = space.ActualWidth;
         Check(At(left).Width == Math.Round(Math.Max(256, (narrow - 320) / 2)) && At(strip).Width >= 320, $"side width: in a narrow window both give way to the canvas ({At(strip).Width:0} of {narrow:0})");
         window.Width = 1440;
-        Check(At(left).Width == 480, "side width: and are back in a wide one");
+        Check(At(left).Width == most, "side width: and are back in a wide one");
 
         // Both themes and languages, the least width
         window.CommandOf("SideTabs").Run();
-        window.WidenSide("LeftPanel", wide);
+        window.WidenSide("LeftPanel", space.ActualWidth);
         foreach (string language in Loc.Languages)
         {
             Loc.Instance.Language = language;

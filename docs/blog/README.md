@@ -4,7 +4,7 @@
 
 ## Inside the visual editor · December 2026
 
-![Mute on the Home canvas with its inspector open](../screenshots/studio-design.png)
+![The Restaurant sample in Design, with Mute selected and its three states in the inspector](../screenshots/studio-home-design-light.png)
 
 | Article | Question |
 | --- | --- |
@@ -14,4 +14,4 @@
 | [Understanding Native GDL Projects](gdl.md) | What can two matching exports prove about editability? |
 | [Building an AI-Ready GUI Editor](agents.md) | How can an agent link a page before it knows the new ID? |
 
-These articles describe the stage 04 development snapshot. Each links to a sample, source or test. [Share a result](../../CONTRIBUTING.md#first-contributions) if your setup behaves differently.
+These articles describe the stage 04 development snapshot. The pictures show Studio 0.3.6. Each links to a sample, source or test. [Share a result](../../CONTRIBUTING.md#first-contributions) if your setup behaves differently.

@@ -5,9 +5,13 @@ import { url, repo } from '../lib/content.mjs';
 
 const {
   title,
-  description = 'An independent Windows editor for Extron TouchLink Pro interfaces. Draw the screens, link them and press the buttons without hardware.',
+  description,
   active = '',
+  indexed = true,
 } = Astro.props;
+const fullTitle = title + ' | Extron GUI Studio';
+const address = new URL(Astro.url.pathname, Astro.site).href;
+const card = new URL(url('media/studio-social-card.png'), Astro.site).href;
 
 const navigation = [
   ['Features', 'features/'],
@@ -32,7 +36,18 @@ const footerLinks = [
     <meta name="description" content={description} />
     <meta name="theme-color" content="#f7f7f9" />
     <link rel="icon" type="image/png" href={url('media/studio-logo.png')} />
-    <title>{title} | Extron GUI Studio</title>
+    <title>{fullTitle}</title>
+    {indexed ? <link rel="canonical" href={address} /> : <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Extron GUI Studio" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {indexed && <meta property="og:url" content={address} />}
+    <meta property="og:image" content={card} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Design a panel. Press its buttons. The Studio editor with the Restaurant sample." />
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body id="top">
@@ -143,7 +158,7 @@ const footerLinks = [
           </div>
         </div>
         <div class="footer-wordmark" aria-hidden="true" id="footer-wordmark">
-          {"Extron".split("").map((letter, index) => (
+          {"Studio".split("").map((letter, index) => (
             <span data-letter="" class="footer-letter">{letter}</span>
           ))}
         </div>

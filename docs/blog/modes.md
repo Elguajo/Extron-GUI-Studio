@@ -6,7 +6,9 @@ Select Mute on Home. In Design the inspector shows three visual states. Switch t
 
 The Home sample tests layout and export. For behavior, open [Audio.studio.json](../../desktop/Samples/Audio.studio.json) in the [editor](../../README.md#run-from-source). The button labels are Russian even with the English interface. They belong to the project.
 
-![The Home button in Logic targets Audio, which opens the Volume popup](../screenshots/studio-logic.png)
+![Logic shows the Boardroom sample: Home, Audio, Lighting and the End meeting popup joined by arrows](../screenshots/studio-boardroom-logic-light.png)
+
+*Logic in Studio 0.3.6 with the Boardroom sample. Audio shows its links the same way.*
 
 ## A small experiment with a mouse
 

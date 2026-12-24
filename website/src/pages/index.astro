@@ -362,7 +362,7 @@ const faqs = [
                 <ul class="mt-7 flex flex-col gap-4" aria-label={`${plan.name} details`}>
                   {plan.features.map((feature) => (
                     <li class={`plan-feature text-body flex items-center gap-3 ${plan.available ? 'text-ink/90' : 'text-muted'}`}>
-                      <CheckBadge class={plan.highlighted ? 'text-accent' : 'text-muted opacity-50'} />
+                      <CheckBadge planned={!plan.available} class={plan.highlighted ? 'text-accent' : 'text-muted'} />
                       {feature}
                     </li>
                   ))}

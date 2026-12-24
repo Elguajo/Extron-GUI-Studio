@@ -1,6 +1,7 @@
 // Repository images and video the site serves from /media/. Add a file here to publish it.
 export const media = [
   'docs/screenshots/studio-logo.png',
+  'docs/screenshots/studio-social-card.png',
   'docs/screenshots/studio-home-design.png',
   'docs/screenshots/studio-snapping.png',
   'docs/screenshots/studio-arrange.png',

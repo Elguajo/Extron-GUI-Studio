@@ -58,6 +58,28 @@ const heroes = {
   'CONTRIBUTORS.md': { chip: 'Community', text: 'Built in the open' },
 };
 
+// What search results and link previews say about each document. Every page of its own needs one.
+const descriptions = {
+  'ROADMAP.md': 'What works in Extron GUI Studio today, what comes next and which open issues need help.',
+  'COMPATIBILITY.md': 'Which Extron TouchLink Pro panels and GUI Designer versions have been checked with Studio, with evidence for each result.',
+  'GOVERNANCE.md': 'How Extron GUI Studio is developed: modules, reviews, decisions and Dev and Stable releases.',
+  'CODE_OF_CONDUCT.md': 'How people work together in the issues, reviews and discussions of Extron GUI Studio.',
+  'CONTRIBUTORS.md': 'People who help Extron GUI Studio, what their checks changed and how contributions are credited.',
+  'docs/development/GETTING_STARTED.md': 'Build Extron GUI Studio on Windows, try one sample and send your first report.',
+  'docs/development/ARCHITECTURE.md': 'Follow one edit through Extron GUI Studio, from the mouse gesture to the saved file.',
+  'docs/development/PROJECT_STRUCTURE.md': 'Find the right folder of the Extron GUI Studio repository for the task you picked.',
+  'docs/development/ADDING_A_CONTROL.md': 'What a new control type needs in Extron GUI Studio: native properties, drawing, the inspector and export.',
+  'docs/development/ADDING_A_TOOL.md': 'Add a canvas tool to Extron GUI Studio: the life of a gesture, cancelling it and the tests to write.',
+  'docs/development/TESTING.md': 'Which Extron GUI Studio tests to run for your change, and how to read the result.',
+  'docs/development/DEBUGGING.md': 'Solve common problems when you build and first run Extron GUI Studio.',
+  'docs/development/CODING_STANDARDS.md': 'How to prepare a focused Extron GUI Studio patch that another person can review.',
+  'docs/blog/origins.md': 'What Extron GUI Studio kept from PopkaStudio, an editor for ESP32 screens, and what it left behind.',
+  'docs/blog/canvas.md': 'Why a faster drawing path still left the Studio canvas at 30 fps, and what brought it to 60.',
+  'docs/blog/modes.md': 'What happens to the selection and the project when a preview in Try ends.',
+  'docs/blog/gdl.md': 'What two matching exports can and cannot prove about an editable GDL project.',
+  'docs/blog/agents.md': 'How an AI agent edits a Studio project and links a page before it knows the new ID.',
+};
+
 export const read = (path) => readFileSync(resolve(root, path), 'utf8');
 
 const localMedia = new Set(media);
@@ -128,7 +150,7 @@ export function document(source) {
   const text = hero.text ?? (status || byline.slice(byline.indexOf(' · ') + 3));
   const opening = rest.match(/^<p>([\s\S]*?)<\/p>/)?.[1] ?? '';
   const short = opening && opening.replace(/<[^>]+>/g, '').length <= 300;
-  return { title, chip: hero.chip, text: plain(text), links, lead: hero.lead ?? (short ? take(/^<p>([\s\S]*?)<\/p>/) : ''), html: rest };
+  return { title, description: descriptions[source], chip: hero.chip, text: plain(text), links, lead: hero.lead ?? (short ? take(/^<p>([\s\S]*?)<\/p>/) : ''), html: rest };
 }
 
 // The blog index: the table of docs/blog/README.md as a list, with the text before and after it.

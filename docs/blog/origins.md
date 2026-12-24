@@ -10,7 +10,9 @@ In the original PopkaStudio, choosing a board was part of starting a project. Th
 
 The original editor already had a useful answer to a different question. How do you move between arranging a screen, inspecting connections and trying the result without losing your place? Its Edit, Map and Try interactions gave us a starting point. We kept the full-window canvas, floating panels and layer tree. In Studio, Design and Logic share the selection. Try runs from either.
 
-![Home in the WPF editor with Mute selected](../screenshots/studio-design.png)
+![The Restaurant sample in the WPF editor, with Mute selected](../screenshots/studio-home-design-light.png)
+
+*Studio 0.3.6 with the Restaurant sample.*
 
 The implementation changed. [StudioDocument](../../desktop/Core/StudioDocument.cs) owns the project. [EditorSession](../../desktop/Core/EditorSession.cs) holds the current selection and preview. [CanvasRenderer](../../desktop/Canvas/CanvasRenderer.cs) draws the screen. Opening Home requires a profile, a page and its layers. The [sample](../../studio/extron/home.json) describes all three.
 

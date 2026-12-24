@@ -7,7 +7,7 @@ import { url, repo, releases, devVersion } from '../lib/content.mjs';
 const runs = repo + '/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess';
 const latest = releases().find(({ released }) => released) ?? releases()[0];
 ---
-<Site title="Download" active="download/">
+<Site title="Download" active="download/" description="Download the Extron GUI Studio Dev installer for Windows x64, or build the editor yourself from the source.">
   <PageHero chip="Windows x64" text={`Dev v${devVersion}`} title="Download">
     <Fragment slot="lead">The unsigned installer includes the .NET 10 Desktop Runtime. This is a Dev version. Stable is still in development.</Fragment>
     <Fragment slot="actions">

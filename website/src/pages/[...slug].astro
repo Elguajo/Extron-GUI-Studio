@@ -13,10 +13,11 @@ export function getStaticPaths() {
   }));
 }
 const { source, path } = Astro.props;
-const { title, chip, text, lead, links, html } = load(source);
+const { title, description, chip, text, lead, links, html } = load(source);
+if (!description) throw new Error(source + ': add a description to src/lib/content.mjs');
 const roadmap = source === 'ROADMAP.md';
 ---
-<Site title={title} active={path.startsWith('blog/') ? 'blog/' : path}>
+<Site title={title} description={description} active={path.startsWith('blog/') ? 'blog/' : path}>
   <PageHero chip={chip} text={text} title={title}>
     {lead && <Fragment slot="lead" set:html={lead} />}
     {links && <Fragment slot="note" set:html={links} />}

@@ -19,7 +19,7 @@
 
 <br />
 
-<img src="docs/screenshots/studio-home-design-light.png" alt="Экран Hall audio из примера Restaurant в Design: на холсте источники звука, громкость и зоны, слева экраны и слои, справа положение и состояния выбранной кнопки Mute" width="100%" />
+<img src="docs/screenshots/studio-editor-light.png" alt="Экран Hall audio из примера Restaurant в Design: на холсте источники звука, громкость и зоны, слева экраны и слои, справа положение и состояния выбранной кнопки Mute" width="100%" />
 
 </div>
 
@@ -44,18 +44,18 @@ Extron GUI Designer задаёт формат проекта TouchLink Pro: ко
 
 Края и центры притягиваются к экрану и соседним контролам, у равных промежутков виден размер. Удерживайте **Alt**, чтобы двигать свободно.
 
-Control Panel под меню показывает состояние, цвета, надпись, положение и размер выбранного. Если выбрано несколько контролов, одно значение получают все. Кнопка **☰** настраивает состав и порядок, соседняя закрывает панель.
+Control Panel под меню показывает состояние, цвета и надпись выбранного. Если выбрано несколько контролов, одно значение получают все, а на панели стоят инструменты выравнивания из GUI Designer: по выбранному, по экрану и промежутки — равные, больше, меньше или без них. Кнопка **☰** настраивает состав и порядок, соседняя закрывает панель.
 
 <div align="center">
-<img src="docs/screenshots/studio-toolbar-light.png" alt="Список инструментов рядом с панелью, на неё добавлены Align left, Equal vertical gaps и Send to back. Control Panel сверху показывает значения выбранной кнопки Mute" width="80%" />
+<img src="docs/screenshots/studio-align-light.png" alt="На панели Restaurant выбраны четыре источника звука: на Control Panel кнопки выравнивания и промежутков, в инспекторе промежуток 12 пикселей" width="80%" />
 </div>
 
-Панель инструментов слева выравнивает выбранные контролы, делает промежутки равными и меняет порядок слоёв. Кнопка **…** под инструментами выбирает, какие из них стоят на панели. Такая же **…** в инспекторе настраивает его разделы. Панель инструментов и боковые панели прикрепляются к любому краю или плавают: тяните их за точки вверху.
+Панель инструментов слева делает выбранные контролы одного размера, выстраивает их в ряд, столбец или сетку, переносит оформление одного контрола на другие и меняет порядок слоёв. Кнопка **…** под инструментами выбирает, какие из них стоят на панели. Такая же **…** в инспекторе настраивает его разделы. Панель инструментов и боковые панели прикрепляются к любому краю или плавают: тяните их за точки вверху.
 
 Все команды собраны в одном меню за иконкой Studio. **Ctrl+K** находит команду по названию, **Ctrl+\\** оставляет только холст. Окно бывает тёмным и светлым: **Настройки → Общие → Тема**.
 
 <div align="center">
-<img src="docs/screenshots/studio-arrange-light.png" alt="На панели Restaurant выбраны Radio, Stage mics и TV sound: Control Panel показывает их общие значения, инспектор — промежуток 12 пикселей" width="80%" />
+<img src="docs/screenshots/studio-toolbar-tools-light.png" alt="Список инструментов рядом с панелью: выбраны Size, Tidy up, Layer order, Copy appearance и Paste appearance" width="80%" />
 </div>
 
 <div align="center">
@@ -102,7 +102,7 @@ Studio работает в Windows x64. Стабильного выпуска п
 
 | Вариант | Что нужно | Как |
 | :-- | :-- | :-- |
-| **Dev v0.3.6-preview** | Windows x64 | Скачайте [установщик](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.6-preview). В него входит .NET Desktop Runtime. |
+| **Dev v0.3.7-preview** | Windows x64 | Скачайте [установщик](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.7-preview). В него входит .NET Desktop Runtime. |
 | **Тестовая сборка** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) и аккаунт GitHub | Откройте последнюю успешную [сборку `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), скачайте артефакт (хранится семь дней), распакуйте и запустите `Extron.Studio.exe`. |
 | **Из исходников** | Git и [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Выполните команды ниже. |
 | **Свой установщик** | .NET 10 SDK, PowerShell 7 и NSIS 3.13 | По [инструкции установщика](desktop/Installer/README.ru.md). |

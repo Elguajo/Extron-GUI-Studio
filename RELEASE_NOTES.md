@@ -2,14 +2,72 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.3.7 · Panel tabs · Unreleased
+## 0.3.8 · Panel tabs · Unreleased
 
 Nothing here is in a release yet.
 
 - **Panel tabs.** Docked panels cannot share a place, change width or move to a second monitor yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
-- **Alignment tools.** The Control Panel has GUI Designer's set: align by the selection, align to the screen, and make gaps equal, larger, smaller or none. Aligning to the screen now moves several layers as one group. The "To selection / To screen" switch is gone, and the Alt keys always go by the selection. [Details](docs/history/05-057-align-tools.md)
-- **Toolbar.** With alignment on the Control Panel, the toolbar on the left now holds other tools: same width, height or size, tidy up into a row, a column or a grid, copy and paste appearance (Ctrl+Shift+C and V), and layer order. Alignment is still in its "…" list, and a toolbar you arranged yourself stays as it is. [Details](docs/history/05-058-toolbar-tools.md)
-- **Fixed.** The lines under the top bar, project tabs and Control Panel and above the status line no longer let the background show through.
+
+## 0.3.7 · Alignment and new toolbar tools · 2026-12-24
+
+**Dev v0.3.7-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.7-preview) · [Build from source](README.md#run-from-source)
+
+GUI Designer's alignment tools now stand on the Control Panel, one click away. The toolbar on the left got new tools in their place: same size, tidy up, and copying the appearance of a control. Projects keep their format, so files from 0.3.6 open as before.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### Align and space from the Control Panel
+
+Select several controls and the Control Panel shows three groups of buttons, in the order GUI Designer has them.
+
+![Four sound sources selected on the Hall audio screen; the Control Panel shows the buttons that align them, place them on the screen and change the gaps between them](docs/screenshots/studio-align-light.png)
+
+- **Align to each other.** Left, center, right, top, middle and bottom. The **Alt** keys do the same and now always go by the selection.
+- **Align to the screen.** The selected controls move together, as one group. Before, each one went to the edge by itself. The switch between selection and screen is gone. For a single control only this group is shown.
+- **Gaps.** Make them equal, larger, smaller or none, across and down. A click changes a gap by 1 pixel, and with **Shift** by 10. You can still type an exact number.
+- **What moved behind "…".** With several controls selected, colors and font size may not fit in the row. They are behind **…** and in the inspector.
+
+[Details and tests](docs/history/05-057-align-tools.md)
+
+### New tools on the toolbar
+
+![The toolbar with its list open: Size, Tidy up, Copy appearance, Paste appearance and Layer order are chosen, the align and gap tools are below](docs/screenshots/studio-toolbar-tools-light.png)
+
+- **Size.** Give the selected controls the width, the height or the whole size of the one you selected first.
+- **Tidy up.** Put controls into a row, a column or a grid with even gaps. Their sizes stay as they are.
+- **Copy and paste appearance.** Copy the font, colors of every state, corners and lines to other controls with **Ctrl+Shift+C** and **Ctrl+Shift+V**, also in another project tab. Labels, positions, Object ID and Control ID stay.
+- **Layer order** stays on the toolbar. The align and gap tools are still in the list behind **…**.
+- **A tool you cannot use yet** says what it needs, such as a second selected control.
+
+AI agents can do the same through the [MCP server](desktop/Mcp/README.ru.md). [Details and tests](docs/history/05-058-toolbar-tools.md)
+
+### Larger points on the selection
+
+The points on the corners of a selected control were hard to see. They are almost twice as large now and grow with the zoom. The point beside the mouse grows by half, and you can take it anywhere you see it. Several controls selected together have no points: Studio moves a group but does not resize it by dragging. [Details and tests](docs/history/05-060-selection-points.md)
+
+### If you arranged the panels yourself
+
+Studio keeps your own set of tools, so the new ones do not appear by themselves. Add them from **☰** on the Control Panel and **…** on the toolbar, or press **Reset** there.
+
+### Smaller fix
+
+The lines under the top bar, project tabs and Control Panel and above the status line no longer let the background show through. [Details](docs/history/05-053-panel-seam.md)
+
+### Checked for this release
+
+The editor passed 1,595 checks, and both reference GDL files matched their expected hashes. The pictures come from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-059-dev-release-0-3-7.md)
+
+Still open: the new tools with a real mouse, a comparison with GUI Designer itself, 150% scaling and a second monitor, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
+
+### Every change since 0.3.6
+
+| Change | Commit |
+| --- | --- |
+| Solid lines around the bars | [937bcde](https://github.com/Elguajo/Extron-GUI-Studio/commit/937bcde) |
+| Alignment tools on the Control Panel | [b4921ba](https://github.com/Elguajo/Extron-GUI-Studio/commit/b4921ba) |
+| Size, tidy up and appearance on the toolbar | [c58feaa](https://github.com/Elguajo/Extron-GUI-Studio/commit/c58feaa) |
+| Larger points on the selection | [fff9f08](https://github.com/Elguajo/Extron-GUI-Studio/commit/fff9f08) |
+| Core reads and writes the draft `.sgdl` package; the editor does not use it yet | [565378c](https://github.com/Elguajo/Extron-GUI-Studio/commit/565378c), [06a7106](https://github.com/Elguajo/Extron-GUI-Studio/commit/06a7106) |
 
 ## 0.3.6 · Project tabs, SGDL files and a light theme · 2026-12-24
 

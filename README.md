@@ -19,7 +19,7 @@
 
 <br />
 
-<img src="docs/screenshots/studio-home-design-light.png" alt="Hall audio screen of the Restaurant sample in Design: sound sources, volume and zones on the canvas, screens and layers on the left, position and states of the selected Mute button on the right" width="100%" />
+<img src="docs/screenshots/studio-editor-light.png" alt="Hall audio screen of the Restaurant sample in Design: sound sources, volume and zones on the canvas, screens and layers on the left, position and states of the selected Mute button on the right" width="100%" />
 
 </div>
 
@@ -44,18 +44,18 @@ Draw buttons, labels, shapes and sliders, then edit position, text, colors and t
 
 Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Hold **Alt** to move freely.
 
-The Control Panel under the menu shows the state, colors, text, position and size of what you selected. With several controls selected, one value goes to all of them. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
+The Control Panel under the menu shows the state, colors and text of what you selected. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
 
 <div align="center">
-<img src="docs/screenshots/studio-toolbar-light.png" alt="The list of tools open beside the toolbar, with Align left, Equal vertical gaps and Send to back added to it; the Control Panel above shows the values of the selected Mute button" width="80%" />
+<img src="docs/screenshots/studio-align-light.png" alt="Four sound sources selected on the Restaurant panel; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels" width="80%" />
 </div>
 
-The toolbar on the left aligns the selected controls, sets equal gaps and changes their order. Click **…** under its tools to choose which of them stand there. The inspector has the same **…** for its sections. The toolbar and the side panels dock at either edge or float, dragged by the dots at the top.
+The toolbar on the left gives the selected controls the same size, tidies them up into a row, a column or a grid, copies the appearance of one control to others and changes the layer order. Click **…** under its tools to choose which of them stand there. The inspector has the same **…** for its sections. The toolbar and the side panels dock at either edge or float, dragged by the dots at the top.
 
 Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, and **Ctrl+\\** to leave only the canvas. The window is dark or light: **Settings → General → Theme**.
 
 <div align="center">
-<img src="docs/screenshots/studio-arrange-light.png" alt="Radio, Stage mics and TV sound selected on the Restaurant panel; the Control Panel shows what they share, and the inspector shows a gap of 12 pixels" width="80%" />
+<img src="docs/screenshots/studio-toolbar-tools-light.png" alt="The list of tools open beside the toolbar: Size, Tidy up, Layer order, Copy appearance and Paste appearance are chosen" width="80%" />
 </div>
 
 <div align="center">
@@ -102,7 +102,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.3.6-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.6-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.3.7-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.3.7-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |

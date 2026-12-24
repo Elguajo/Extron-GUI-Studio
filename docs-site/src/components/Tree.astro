@@ -1,0 +1,12 @@
+---
+// The pages of one tab, in the sidebar and in the phone menu
+const { tab, current } = Astro.props;
+---
+{tab.groups.map((group, index) => (
+  <section class="docs-side-group" data-first={index === 0 ? '' : undefined}>
+    <h2 class={tab.groups.length === 1 ? 'sr-only' : 'docs-side-title'}>{group.title}</h2>
+    <ul class="docs-side-list">
+      {group.pages.map(({ name, href }) => <li><a class="docs-side-link" href={href} aria-current={href === current ? 'page' : undefined}><span class="docs-side-label">{name}</span></a></li>)}
+    </ul>
+  </section>
+))}

@@ -1,0 +1,15 @@
+{
+  "name": "extron-gui-studio-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/media.mjs && astro dev",
+    "build": "node scripts/media.mjs && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "7.5.2",
+    "marked": "18.4.2",
+    "shiki": "4.6.1"
+  }
+}

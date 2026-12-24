@@ -1,0 +1,84 @@
+{
+  "tabs": [
+    {
+      "id": "docs",
+      "title": "Docs",
+      "groups": [
+        {
+          "title": "Getting started",
+          "pages": [
+            "docs/manual/README.md",
+            "docs/manual/installation.md",
+            "docs/manual/first-project.md",
+            "docs/manual/gui-designer.md"
+          ]
+        },
+        {
+          "title": "Using Studio",
+          "pages": [
+            "docs/manual/window.md",
+            "docs/manual/design.md",
+            "docs/manual/logic-and-try.md",
+            "docs/manual/popups.md",
+            "docs/manual/projects.md",
+            "docs/manual/export.md"
+          ]
+        },
+        {
+          "title": "Help",
+          "pages": [
+            "docs/manual/troubleshooting.md",
+            "docs/manual/faq.md"
+          ]
+        },
+        {
+          "title": "Reference",
+          "pages": [
+            "docs/manual/properties.md",
+            "docs/manual/shortcuts.md"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "guides",
+      "title": "Developers",
+      "groups": [
+        {
+          "title": "Developers",
+          "pages": [
+            "docs/development/README.md",
+            "docs/development/GETTING_STARTED.md",
+            "docs/development/PROJECT_STRUCTURE.md",
+            "docs/development/ARCHITECTURE.md",
+            "docs/development/TESTING.md",
+            "docs/development/DEBUGGING.md",
+            "docs/development/CODING_STANDARDS.md",
+            "docs/development/ADDING_A_TOOL.md",
+            "docs/development/ADDING_A_CONTROL.md"
+          ]
+        }
+      ]
+    }
+  ],
+  "names": {
+    "docs/manual/README.md": "Introduction",
+    "docs/development/README.md": "Overview",
+    "docs/development/GETTING_STARTED.md": "Getting started",
+    "docs/development/PROJECT_STRUCTURE.md": "Project structure",
+    "docs/development/ARCHITECTURE.md": "Architecture",
+    "docs/development/TESTING.md": "Testing",
+    "docs/development/DEBUGGING.md": "Debugging",
+    "docs/development/CODING_STANDARDS.md": "Coding standards"
+  },
+  "leads": {
+    "docs/development/GETTING_STARTED.md": "Build Studio on Windows, try one sample and send your first report.",
+    "docs/development/ARCHITECTURE.md": "Follow one edit from the mouse gesture to the saved file.",
+    "docs/development/PROJECT_STRUCTURE.md": "Find the right folder for the task you picked.",
+    "docs/development/ADDING_A_CONTROL.md": "What a new control type needs: native properties, drawing, the inspector and export.",
+    "docs/development/ADDING_A_TOOL.md": "The life of a canvas gesture, cancelling it and the tests to write.",
+    "docs/development/TESTING.md": "Which tests to run for your change, and how to read the result.",
+    "docs/development/DEBUGGING.md": "Solve common problems when you build and first run Studio.",
+    "docs/development/CODING_STANDARDS.md": "How to prepare a focused patch that another person can review."
+  }
+}

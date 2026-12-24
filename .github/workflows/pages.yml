@@ -5,6 +5,27 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'docs-site/**'
+      - 'docs/manual/**'
+      - 'docs/blog/**'
+      - 'docs/development/**'
+      - 'CONTRIBUTORS.md'
+      - 'docs/releases/**'
+      - 'docs/screenshots/studio-*'
+      - 'ROADMAP.md'
+      - 'RELEASE_NOTES.md'
+      - 'COMMUNITY.md'
+      - 'COMPATIBILITY.md'
+      - 'CONTRIBUTING.md'
+      - 'GOVERNANCE.md'
+      - 'CODE_OF_CONDUCT.md'
+      - '.github/workflows/pages.yml'
+  # A pull request builds both sites and checks their links, without publishing
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'docs-site/**'
+      - 'docs/manual/**'
       - 'docs/blog/**'
       - 'docs/development/**'
       - 'CONTRIBUTORS.md'
@@ -22,11 +43,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: github-pages
+  group: github-pages${{ github.event_name == 'pull_request' && format('-{0}', github.ref) || '' }}
   cancel-in-progress: true
 
 jobs:
@@ -34,21 +53,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The date under a page is its last commit
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: website/package-lock.json
+          cache-dependency-path: |
+            website/package-lock.json
+            docs-site/package-lock.json
       - run: npm ci
         working-directory: website
       - run: npm run build
         working-directory: website
+      - run: npm ci
+        working-directory: docs-site
+      - run: npm run build
+        working-directory: docs-site
+      - name: Put the documentation under docs/
+        run: cp -r docs-site/dist website/dist/docs
+      - name: Check links
+        run: node docs-site/scripts/check-links.mjs website/dist /Extron-GUI-Studio/
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
           path: website/dist
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

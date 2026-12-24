@@ -10,7 +10,7 @@ public sealed record CanvasToolInfo(string Name, string Title, char Shortcut)
 {
     // The mode whose bar has it, null for both
     public EditorMode? Mode { get; init; }
-    // The gesture a press begins; null for Move and Hand, whose presses CanvasInput reads itself
+    // The gesture a press begins; null for Move, Hand and Canvas, whose presses CanvasInput reads itself
     public BeginGesture? Begin { get; init; }
 
     public bool In(EditorMode mode) => Mode is null || Mode == mode;
@@ -24,6 +24,8 @@ public static class ToolCatalog
     [
         new(ToolChoice.Move, "Move", 'V'),
         new(ToolChoice.Hand, "Hand", 'H'),
+        // Figma's Frame: the panel is chosen in the right card, a press adds a page of it
+        new(ToolChoice.Canvas, "Canvas", 'F') { Mode = EditorMode.Design },
         .. ControlCatalog.All.Select(kind => new CanvasToolInfo(kind.Key, kind.Title, kind.Shortcut)
         {
             Mode = EditorMode.Design, Begin = (session, camera, x, y) => CreateControlTool.Begin(session, camera, kind.Key, x, y)

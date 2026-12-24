@@ -11,8 +11,8 @@ internal static partial class Program
         var expected = new (string File, string Ids)[]
         {
             ("home-no-envelope.json", HomeIds), ("home-studio-1.json", HomeIds),
-            ("audio-studio-2.json", "home=100/- open-audio=101/8101 audio=200/- open-volume=201/8201 volume=300/- close-volume=301/8301 offline=65535/- " +
-                "to-audio:open-audio:Press:Navigate:audio show-volume:open-volume:Press:ShowPopup:volume hide-volume:close-volume:Release:HidePopup:volume")
+            ("audio-studio-2.json", AudioIds),
+            ("canvas-studio-3.json", AudioIds)
         };
         string samples = Path.Combine(AppContext.BaseDirectory, "Versions");
         Check(Directory.GetFiles(samples, "*.json").Select(Path.GetFileName).Order().SequenceEqual(expected.Select(e => e.File).Order()),
@@ -32,14 +32,26 @@ internal static partial class Program
                 $"{file} opens; its copy keeps IDs and links, the original is untouched");
         }
 
+        // Version 3 is version 2 with a size in place of the touch panel; with one the project is version 2 again
+        var sized = StudioDocument.Read(File.ReadAllText(Path.Combine(samples, "canvas-studio-3.json")));
+        var paneled = sized.WithPanel("tlp-pro-1025m");
+        Check(sized.Profile is null && sized.Size == new PanelSize(1366, 768) && File.ReadAllText(Path.Combine(dir, "copy-canvas-studio-3.json")) == File.ReadAllText(Path.Combine(samples, "canvas-studio-3.json")).ReplaceLineEndings("\n") &&
+            paneled.Serialize() == StudioDocument.Read(File.ReadAllText(Path.Combine(samples, "audio-studio-2.json"))).Serialize(), "a canvas of its own size is version 3, with a touch panel the same project is version 2");
+        string text = sized.Serialize();
+        foreach (var (from, to) in new[] { ("1366", "0"), ("1366", "10001"), ("1366", "12.5"), ("\"width\":1366,", ""), ("studio/3", "studio/2"), ("\"canvas\":{", "\"profile\":\"tlp-pro-1025m\",\"canvas\":{") })
+            Reject(() => StudioDocument.Read(text.Replace(from, to)), $"version 3 with {(to.Length == 0 ? "no width" : to)}");
+
         // A file from a later Studio: said plainly, and left alone
         string newer = Path.Combine(dir, "newer.studio.json");
-        File.WriteAllText(newer, """{"schema":"extron-studio/3","document":{}}""");
+        File.WriteAllText(newer, """{"schema":"extron-studio/4","document":{}}""");
         string? said = null;
         try { ProjectFile.Open(newer).Dispose(); }
         catch (InvalidDataException ex) { said = ex.Message; }
-        Check(said?.Contains("newer version of Studio") == true && File.ReadAllText(newer).Contains("studio/3"), $"a newer format is refused with the reason ({said})");
+        Check(said?.Contains("newer version of Studio") == true && File.ReadAllText(newer).Contains("studio/4"), $"a newer format is refused with the reason ({said})");
     }
+
+    const string AudioIds = "home=100/- open-audio=101/8101 audio=200/- open-volume=201/8201 volume=300/- close-volume=301/8301 offline=65535/- " +
+        "to-audio:open-audio:Press:Navigate:audio show-volume:open-volume:Press:ShowPopup:volume hide-volume:close-volume:Release:HidePopup:volume";
 
     const string HomeIds = "home=100/- card=101/- title=102/- mute=103/8101 volume=104/8102";
 

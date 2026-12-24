@@ -25,6 +25,7 @@ public partial class EditorWindow
         const ModifierKeys ctrl = ModifierKeys.Control, alt = ModifierKeys.Alt, shift = ModifierKeys.Shift;
         bool Always() => true;
         bool Open() => !WelcomeOpen;
+        bool Chosen() => Open() && !session.Blank;  // the project has its panel
         bool Live() => Open() && !session.Trying;
         bool Edit() => Open() && session.CanEdit;
         bool Picked() => Edit() && session.Selection is not null;
@@ -38,18 +39,23 @@ public partial class EditorWindow
             new Command("FindCommand", () => ShowPalette(true), Always, new Shortcut(Key.K, ctrl)) { WhileTyping = true },
             null,
             // What the work is for: seen as soon as the menu opens, not inside File (05-045)
-            new Command("ExportCommand", Export, Open, new Shortcut(Key.E, ctrl | alt)),
+            new Command("ExportCommand", Export, Chosen, new Shortcut(Key.E, ctrl | alt)),
             null,
             new CommandMenu("FileMenu",
-                new Command("NewCommand", ShowWelcome, Open, new Shortcut(Key.N, ctrl)) { WhileTyping = true },
+                new Command("NewCommand", NewCanvas, Always, new Shortcut(Key.N, ctrl)) { WhileTyping = true },
+                new Command("StartScreen", ShowWelcome, Open),
                 new Command("Open", OpenProject, Always, new Shortcut(Key.O, ctrl)) { WhileTyping = true },
                 new CommandMenu("RecentMenu", () => [.. settings.RecentProjects.Where(file => !string.IsNullOrWhiteSpace(file)).Select(file => File("Recent:" + file, file))]),
                 new CommandMenu("Samples",
                     new Command("SampleHome", () => TryOpen(Path.Combine(Samples, "Home.json")), Always) { Name = () => "Home" },
                     new Command("SampleAudio", () => TryOpen(Path.Combine(Samples, "Audio.studio.json")), Always) { Name = () => "Audio" }),
                 null,
-                new Command("SaveProject", () => SaveInteractive(), Open, new Shortcut(Key.S, ctrl)) { WhileTyping = true },
-                new Command("SaveAs", () => SaveInteractive(true), Open, new Shortcut(Key.S, ctrl | shift)) { WhileTyping = true },
+                new Command("SaveProject", () => SaveInteractive(), Chosen, new Shortcut(Key.S, ctrl)) { WhileTyping = true },
+                new Command("SaveAs", () => SaveInteractive(true), Chosen, new Shortcut(Key.S, ctrl | shift)) { WhileTyping = true },
+                null,
+                new Command("CloseTab", CloseShownTab, () => canResume, new Shortcut(Key.W, ctrl)) { WhileTyping = true },
+                new Command("NextTab", () => StepTab(1), () => row.Count > 1, new Shortcut(Key.Tab, ctrl)) { WhileTyping = true },
+                new Command("PreviousTab", () => StepTab(-1), () => row.Count > 1, new Shortcut(Key.Tab, ctrl | shift)) { WhileTyping = true },
                 null,
                 new Command("ExitCommand", Close, Always) { OtherKey = "Alt+F4" }),
             new CommandMenu("EditMenu",
@@ -70,7 +76,7 @@ public partial class EditorWindow
                 new Command("OfflinePage", () => session.ToggleOfflinePage(), Edit) { Name = () => "Offline Page", On = () => screenList.OfflineOn }),
             new CommandMenu("LayerMenu",
                 new CommandMenu("AddMenu", [.. ToolCatalog.All.Where(tool => tool.Mode == EditorMode.Design).Select(tool =>
-                    new Command("Add" + tool.Title, () => ChooseTool(tool.Name), Edit) { Name = () => Loc.T("Kind." + tool.Name), OtherKey = tool.Shortcut.ToString() })]),
+                    new Command("Add" + tool.Title, () => TakeTool(tool.Name), () => Open() && CanTake(tool)) { Name = () => Loc.T("Kind." + tool.Name), OtherKey = tool.Shortcut.ToString() })]),
                 null,
                 new CommandMenu("AlignMenu",
                     Aligned(LayerAlign.Left, Key.A), Aligned(LayerAlign.HorizontalCenter, Key.H), Aligned(LayerAlign.Right, Key.D), null,
@@ -84,9 +90,9 @@ public partial class EditorWindow
                 null,
                 new Command("RenameLayer", Rename, () => Edit() && layerList.CanRename) { Name = () => Loc.T("RenameAction") }),
             new CommandMenu("ViewMenu",
-                new Command("DesignCommand", () => SetMode(EditorMode.Design), Open, new Shortcut(Key.D1)) { Name = () => "Design", On = () => !session.Trying && session.Mode == EditorMode.Design },
-                new Command("LogicCommand", () => SetMode(EditorMode.Logic), Open, new Shortcut(Key.D2)) { Name = () => "Logic", On = () => !session.Trying && session.Mode == EditorMode.Logic },
-                new Command("TryCommand", ToggleTry, Open, new Shortcut(Key.D3)) { Name = () => "Try", On = () => session.Trying },
+                new Command("DesignCommand", () => SetMode(EditorMode.Design), Chosen, new Shortcut(Key.D1)) { Name = () => "Design", On = () => !session.Trying && session.Mode == EditorMode.Design },
+                new Command("LogicCommand", () => SetMode(EditorMode.Logic), Chosen, new Shortcut(Key.D2)) { Name = () => "Logic", On = () => !session.Trying && session.Mode == EditorMode.Logic },
+                new Command("TryCommand", ToggleTry, Chosen, new Shortcut(Key.D3)) { Name = () => "Try", On = () => session.Trying },
                 null,
                 new Command("ZoomIn", () => ZoomAt(1.25, Middle), Open, new Shortcut(Key.OemPlus, ctrl)) { WhileTyping = true },
                 new Command("ZoomOut", () => ZoomAt(0.8, Middle), Open, new Shortcut(Key.OemMinus, ctrl)) { WhileTyping = true },
@@ -159,11 +165,17 @@ public partial class EditorWindow
     // The name is typed over in the right panel's head, so the panel has to be there
     private void Rename()
     {
-        ShowCanvasOnly(false);
-        if (Folded(RightPanel)) Fold(RightPanel, false);
+        ChooseTool(ToolChoice.Move);  // the canvas tool has its touch panels there
+        ShowInspectorPanel();
         UpdateLayout();
         PropsTitle.Focus();
         PropsTitle.SelectAll();
+    }
+
+    private void ShowInspectorPanel()
+    {
+        ShowCanvasOnly(false);
+        if (Folded(RightPanel)) Fold(RightPanel, false);
     }
 
     private void Fold(Card card, bool folded)

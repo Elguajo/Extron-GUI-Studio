@@ -18,7 +18,8 @@ public sealed record FoundCommand(Command Command, string Path)
 }
 
 // The top bar (05-034) in place of Windows' caption: Studio's icon with the whole menu behind it, as in Figma. Beside it
-// saving, undo and redo, the panels and settings; the file in the middle; the command search and the window's buttons.
+// saving, undo and redo, the panels and settings; the project tabs (EditorWindow.Tabs.cs); the command search and the
+// window's buttons.
 public partial class EditorWindow
 {
     private const int Found = 8;
@@ -40,10 +41,10 @@ public partial class EditorWindow
         MinimizeButton.Click += (_, _) => WindowState = WindowState.Minimized;
         MaximizeButton.Click += (_, _) => ToggleMaximized();
         CloseButton.Click += (_, _) => Close();
-        SizeChanged += (_, _) => FindText.Visibility = SaveText.Visibility = ActualWidth < 760 ? Visibility.Collapsed : Visibility.Visible;
-        TopBar.SizeChanged += (_, _) => FitTitle();
-        TopTools.SizeChanged += (_, _) => FitTitle();
-        FindButton.SizeChanged += (_, _) => FitTitle();
+        SizeChanged += (_, _) => FindText.Visibility = ActualWidth < 760 ? Visibility.Collapsed : Visibility.Visible;
+        TopBar.SizeChanged += (_, _) => FitTabs();
+        TopTools.SizeChanged += (_, _) => FitTabs();
+        FindButton.SizeChanged += (_, _) => FitTabs();
         StateChanged += (_, _) => ShowWindowState();
         SourceInitialized += (_, _) =>
         {
@@ -65,6 +66,7 @@ public partial class EditorWindow
         UndoButton.ToolTip = commands["Undo"].Label;
         RedoButton.ToolTip = commands["Redo"].Label;
         FindButton.ToolTip = $"{Loc.T("FindButton")} ({commands["FindCommand"].Keys})";
+        NewTabButton.ToolTip = $"{Loc.T("NewTab")} ({commands["NewCommand"].Keys})";
         FindKeys.Text = commands["FindCommand"].Keys;
         ShowWindowState();
     }
@@ -77,16 +79,8 @@ public partial class EditorWindow
         PanelsButton.IsEnabled = commands["LayersBar"].Can;
         SaveButton.IsEnabled = commands["SaveProject"].Can;
         SaveButton.Style = (Style)FindResource(Modified && !WelcomeOpen ? "Strong" : "Flat");
-        FileTitle.Text = WelcomeOpen ? "Extron GUI Studio" : (Modified ? "● " : "") + System.IO.Path.GetFileName(path);
-        FileTitle.ToolTip = WelcomeOpen ? null : path;
+        ShowTabs();
         UpdateControlBar();
-    }
-
-    // The middle is the window's, so the wider side leaves the same room on both
-    private void FitTitle()
-    {
-        double left = TopTools.TranslatePoint(new Point(TopTools.ActualWidth, 0), TopBar).X, right = TopBar.ActualWidth - FindButton.TranslatePoint(new Point(), TopBar).X;
-        FileTitle.MaxWidth = Math.Max(0, TopBar.ActualWidth - 2 * Math.Max(left, right) - 24);
     }
 
     // ---------- The menu ----------

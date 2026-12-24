@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json.Nodes;
 using Extron.Studio.Core;
+using Extron.Studio.Core.Agent;
 using Extron.Studio.Core.Panels;
 
 // 05-008, step 7: the editor's panels without a window. After every action, undo and reopen a panel says what the
@@ -16,6 +17,78 @@ internal static partial class Program
         CheckLayerList(project, sample);
         CheckScreenList(project, sample);
         CheckInspector(project, sample);
+        CheckTabRow();
+        CheckBlank();
+        CheckOwnSize();
+    }
+
+    // 05-054: a new project before its touch panel is chosen
+    static void CheckBlank()
+    {
+        var session = EditorSession.Empty();
+        int told = 0;
+        session.Changed += () => told++;
+        Check(session.Blank && !session.CanEdit && !session.CanUndo && !session.CanRedo && !session.Edited && new ScreenList(session).Rows().Count == 0 &&
+            new LayerList(session).Rows().Count == 0 && !new InspectorModel(session).Shown && !new ControlBarModel(session).Shows("screen"), "blank: nothing to show or edit");
+        session.SetMode(EditorMode.Logic);
+        session.StartTry();
+        Check(session.Mode == EditorMode.Design && !session.Trying && !session.Undo() && !session.Redo() && told == 0, "blank: no Logic, no Try, no history");
+        Reject(() => session.AddScreen(false), "blank: a page needs a panel");
+        Reject(() => session.Settle("Room"), "blank: there is nothing to save");
+        Reject(() => session.ChoosePanel("tlp-pro-999", "Room"), "blank: an unknown panel");
+        Check(session.Blank, "blank: a refused panel changes nothing");
+        session.ChoosePanel("tlp-pro-300m-portrait", "New");
+        Check(!session.Blank && session.CanEdit && session.CanUndo && !session.Edited && session.Size == new PanelSize(320, 480) && told == 1, "blank: the panel makes it a project");
+        Reject(() => session.ChoosePanel("tlp-pro-1025m", "New"), "blank: the panel is chosen once");
+        session.AddScreen(false);
+        session.SetMode(EditorMode.Logic);
+        Check(session.Edited && session.Undo() && !session.Edited && !session.Blank && session.Undo() && session.Blank && session.Mode == EditorMode.Design && !session.Undo(), "blank: undo goes back to the empty canvas, in Design");
+        Check(session.Redo() && !session.Blank && session.Screens.Count == 1 && session.Redo() && session.Screens.Count == 2 && !session.Redo(), "blank: redo brings the panel, then the page");
+        session.Undo();
+        session.Settle("Room");
+        Check(session.Document.Name == "Room" && !session.Edited && !session.CanUndo && session.Redo() && session.Document.Name == "Room" && session.Undo() && session.Document.Name == "Room" && !session.Undo() && !session.Blank, "blank: a saved project has its name in every step and no way back");
+    }
+
+    // 05-054: a canvas drawn at any size, its touch panel later
+    static void CheckOwnSize()
+    {
+        var session = EditorSession.Empty();
+        Reject(() => session.ChooseCanvas(new(0, 100), "Room"), "own size: an empty canvas");
+        Check(session.Blank, "own size: a refused one changes nothing");
+        session.ChooseCanvas(new(900, 500), "Room");
+        Check(!session.Blank && session.Size == new PanelSize(900, 500) && session.Document.Profile is null && !session.Edited && session.CanUndo, "own size: the project has it");
+        string key = session.AddLayer("button", new PixelRect(700, 400, 120, 42));
+        Check(new StatusModel(session).Read().Problems.Count == 0, "own size: the edge is the canvas's");
+        session.Select(null);
+        var card = new InspectorModel(session);
+        card.Apply(card.Begin(EditorSession.CanvasWidth, "900")!, "760");
+        Check(session.Size == new PanelSize(760, 500) && new StatusModel(session).Read() is { Warnings: 1 } && session.Undo() && session.Size.Width == 900, "own size: the width is a field, one step back; what no longer fits is a warning");
+        Reject(() => card.Apply(card.Begin(EditorSession.CanvasHeight, "500")!, "tall"), "own size: a height in words");
+        Reject(() => card.Apply(card.Begin(EditorSession.CanvasHeight, "500")!, "10001"), "own size: a height too large");
+        session.SetPanel("tlp-pro-1025m");
+        Check(session.Document.Profile == "tlp-pro-1025m" && session.Size.Width == 1280 && session.RectOf(key) == new PixelRect(700, 400, 120, 42), "own size: a touch panel takes it over, the controls stay");
+        Reject(() => session.SetPanel("tlp-pro-300m-portrait"), "own size: a touch panel is not changed");
+        Reject(() => session.EditProperty(session.ActiveScreen, EditorSession.CanvasWidth, "500", true), "own size: a touch panel's size is its own");
+        Check(session.Undo() && session.Document.Profile is null && session.Undo() && session.Undo() && session.Blank && session.Redo() && session.Size == new PanelSize(900, 500), "own size: undo leads back to the empty canvas");
+
+        // The agent's operations
+        var drawn = StudioDocument.Create(new PanelSize(900, 500), "Room");
+        var (document, _) = StudioCommands.ApplyAll(drawn, new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 }));
+        var overview = StudioCommands.Overview(document);
+        Check(document.Size == new PanelSize(400, 300) && overview["profile"] is null && overview["schema"]!.GetValue<string>() == "extron-studio/3" &&
+            StudioCommands.ApplyAll(document, new JsonArray(new JsonObject { ["op"] = "setPanel", ["profile"] = "tlp-pro-300m-portrait" })).Document.Profile == "tlp-pro-300m-portrait", "own size: the agent sees and changes it");
+        Reject(() => StudioCommands.ApplyAll(StudioDocument.Create("tlp-pro-1025m", "Room"), new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 })), "own size: the agent keeps a touch panel's size");
+    }
+
+    // 05-054: the project tabs
+    static void CheckTabRow()
+    {
+        Check(TabRow.Widths(1, 800) == (200, 200) && TabRow.Widths(5, 800) == (160, 160), "tab row: the same width for all, less once the room is short");
+        Check(TabRow.Widths(9, 400) == (35, 120) && TabRow.Widths(3, 100) == (0, 100) && TabRow.Widths(1, -5) == (0, 0), "tab row: the shown one keeps its name, the row never leaves its room");
+        Check(TabRow.After(0, 2) == 0 && TabRow.After(2, 2) == 1 && TabRow.After(0, 0) == -1, "tab row: the next tab is shown after a closed one, at the end the one before");
+        double[] widths = [100, 100, 100];
+        Check(TabRow.Place(widths, 0, 149) == 0 && TabRow.Place(widths, 0, 151) == 1 && TabRow.Place(widths, 0, 900) == 2 && TabRow.Place(widths, 2, 151) == 2 &&
+            TabRow.Place(widths, 2, 149) == 1 && TabRow.Place(widths, 2, -9) == 0, "tab row: a dragged tab changes places past its neighbour's middle");
     }
 
     static EditorSession Reopened(ProjectFile project, EditorSession session)

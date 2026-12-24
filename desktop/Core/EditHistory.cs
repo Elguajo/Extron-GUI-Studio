@@ -82,6 +82,17 @@ public sealed class EditHistory
         return true;
     }
 
+    // The project's name follows its file and is no edit: every step gets it, so no undo brings the old one back.
+    public void Rename(string name)
+    {
+        if (gestureStart is not null) EndGesture();
+        Current = Current.WithName(name);
+        for (int i = 0; i < undo.Count; i++) undo[i] = Pack(Unpack(undo[i]).WithName(name));
+        var steps = redo.Reverse().Select(step => Pack(Unpack(step).WithName(name))).ToList();
+        redo.Clear();
+        foreach (var step in steps) redo.Push(step);
+    }
+
     private void Push(StudioDocument document)
     {
         undo.Add(Pack(document));

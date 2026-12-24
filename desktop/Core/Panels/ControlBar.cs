@@ -84,7 +84,7 @@ public sealed class ControlBarModel(EditorSession session)
     public string? SharedKind => layers is [var first, ..] && layers.All(layer => layer.Kind == first.Kind) ? first.Kind : null;
 
     // Whether a section has anything to say now
-    public bool Shows(string section) => section switch
+    public bool Shows(string section) => !session.Blank && section switch
     {
         "screen" => layers.Count == 0,
         "state" => Kind is { HasStates: true },

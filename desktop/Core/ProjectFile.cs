@@ -139,6 +139,19 @@ public sealed class ProjectFile : IDisposable
 
     public void Dispose() => owner.Dispose();
 
+    // The file itself goes too: the safety copy of a project that never got a file of its own (05-054)
+    public void Delete()
+    {
+        Dispose();
+        DiscardDraft();
+        System.IO.File.Delete(Path);
+    }
+
+    // The projects of a folder that no window holds: what an ended Studio left behind
+    public static IReadOnlyList<string> Abandoned(string folder) => !Directory.Exists(folder) ? [] :
+        [.. Directory.GetFiles(folder, "*.studio.json").Where(file => System.IO.Path.GetFileName(file) is var name && name[0] != '.' &&
+            !Directory.GetFiles(folder, $".{name}.*.owner").Any(Alive)).Order(StringComparer.OrdinalIgnoreCase)];
+
     private string Side(string window, string kind) =>
         System.IO.Path.Combine(draftDirectory, $".{System.IO.Path.GetFileName(Path)}.{window}.{kind}");
 

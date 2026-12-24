@@ -108,6 +108,8 @@
   <GeometryGroup x:Key="IconChevron"><PathGeometry Figures="M4,6 L8,10 L12,6"/></GeometryGroup>
   <!-- The bottom bar's tools (Figma's Move and Hand, FigJam's connector), drawn as PopkaStudio's icons -->
   <GeometryGroup x:Key="IconMove"><PathGeometry Figures="M4,2.5 L4,13 L6.9,10.3 L8.9,14 L10.6,13.1 L8.7,9.5 L12.5,9.5 Z"/></GeometryGroup>
+  <!-- Figma's Frame -->
+  <GeometryGroup x:Key="IconCanvas"><PathGeometry Figures="M4.5,2 V14 M11.5,2 V14 M2,4.5 H14 M2,11.5 H14"/></GeometryGroup>
   <GeometryGroup x:Key="IconHand"><PathGeometry Figures="M5.5,8.5 V4.2 A1,1 0 0 1 7.5,4.2 V7.5 M7.5,7.5 V3 A1,1 0 0 1 9.5,3 V7.5 M9.5,7.5 V4.2 A1,1 0 0 1 11.5,4.2 V8 M11.5,8 V6.6 A1,1 0 0 1 13.5,6.6 V9.8 A4.2,4.2 0 0 1 9.3,14 H8.6 A4.2,4.2 0 0 1 5,12 L3,8.9 A1,1 0 0 1 4.7,7.9 L5.5,9"/></GeometryGroup>
   <GeometryGroup x:Key="IconLink"><EllipseGeometry Center="3.5,12.5" RadiusX="1.5" RadiusY="1.5"/><PathGeometry Figures="M5,12.5 C9,12.5 7,4 11.5,4 M9.8,2.3 L11.5,4 L9.8,5.7"/></GeometryGroup>
   <!-- The arrange panel (05-014): a line and two layers, two lines and a layer between them, layers in a stack.
@@ -219,6 +221,33 @@
    </Setter>
   </Style>
   <!-- h2 of the left card (studio.css h2): 11 px, 600, capitals, dim -->
+  <Style x:Key="PresetRow" TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+   <Setter Property="Margin" Value="-8,0,-8,2"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="B" Height="34" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="8,0">
+       <DockPanel>
+        <Grid Width="20" Height="20"><Border Width="{Binding IconWidth}" Height="{Binding IconHeight}" BorderBrush="{DynamicResource Dim}" BorderThickness="1.3" CornerRadius="2"/></Grid>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center"/>
+        <TextBlock Text="{Binding Name}" Margin="10,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+       </DockPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+       <DataTrigger Binding="{Binding Current}" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentSoft}"/>
+        <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentLine}"/>
+       </DataTrigger>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Panel2}"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.45"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <Style x:Key="H2" TargetType="TextBlock">
    <Setter Property="FontSize" Value="11"/>
    <Setter Property="FontWeight" Value="SemiBold"/>
@@ -881,6 +910,66 @@
    </Setter>
   </Style>
   <!-- The window's own buttons: 46 wide, as Windows' -->
+  <GeometryGroup x:Key="IconCloseTab"><PathGeometry Figures="M4,4 L12,12 M12,4 L4,12"/></GeometryGroup>
+  <GeometryGroup x:Key="IconNextTab"><PathGeometry Figures="M3,8 H12.5 M8.5,4 L12.5,8 L8.5,12"/></GeometryGroup>
+  <GeometryGroup x:Key="IconPreviousTab"><PathGeometry Figures="M13,8 H3.5 M7.5,4 L3.5,8 L7.5,12"/></GeometryGroup>
+  <!-- A panel on a wall -->
+  <GeometryGroup x:Key="IconProject"><RectangleGeometry Rect="2,3,12,10" RadiusX="1.5" RadiusY="1.5"/><PathGeometry Figures="M5,10 H7 M9,10 H11"/></GeometryGroup>
+  <!-- A project tab: the panel, blue for the one shown, the name, the cross. The cross comes with the mouse on the others;
+       a dot stands in its place while the project is not saved -->
+  <Style x:Key="ProjectTab" TargetType="RadioButton">
+   <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="RadioButton">
+      <Border x:Name="B" Background="Transparent" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="10,0,6,0" ClipToBounds="True">
+       <DockPanel>
+        <Path x:Name="Panel" DockPanel.Dock="Left" Style="{StaticResource Icon}" Data="{StaticResource IconProject}" Stroke="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+        <Grid x:Name="End" DockPanel.Dock="Right" Width="20" Height="20" Margin="4,0,0,0">
+         <Ellipse x:Name="Dot" Width="7" Height="7" Fill="{DynamicResource Text}" Visibility="Collapsed"/>
+         <Button x:Name="Cross" Style="{StaticResource Flat}" Padding="0" Focusable="False" Visibility="Hidden" Click="TabCloseClick" ToolTip="{local:T CloseTab}" AutomationProperties.Name="{local:T CloseTab}">
+          <Path Style="{StaticResource Icon}" StrokeThickness="1.4" Data="M4.5,4.5 L11.5,11.5 M11.5,4.5 L4.5,11.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+         </Button>
+        </Grid>
+        <TextBlock Text="{Binding Name}" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+       </DockPanel>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{DynamicResource Panel2}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
+       </Trigger>
+       <Trigger Property="IsChecked" Value="True">
+        <!-- One with the Control Panel under it: the same tone and no line between them -->
+        <Setter TargetName="B" Property="Background" Value="{DynamicResource Panel}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+        <Setter TargetName="Cross" Property="Visibility" Value="Visible"/>
+       </Trigger>
+       <DataTrigger Binding="{Binding Modified}" Value="True">
+        <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Cross" Property="Visibility" Value="Hidden"/>
+       </DataTrigger>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Cross" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Dot" Property="Visibility" Value="Collapsed"/>
+       </Trigger>
+       <!-- Too narrow for a cross: a click there would close what it was to show -->
+       <MultiDataTrigger>
+        <MultiDataTrigger.Conditions><Condition Binding="{Binding Roomy}" Value="False"/><Condition Binding="{Binding Modified}" Value="False"/></MultiDataTrigger.Conditions>
+        <Setter TargetName="End" Property="Visibility" Value="Collapsed"/>
+       </MultiDataTrigger>
+       <MultiDataTrigger>
+        <MultiDataTrigger.Conditions><Condition Binding="{Binding Roomy}" Value="False"/><Condition Binding="{Binding Modified}" Value="True"/></MultiDataTrigger.Conditions>
+        <Setter TargetName="Cross" Property="Visibility" Value="Hidden"/>
+        <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+       </MultiDataTrigger>
+       <DataTrigger Binding="{Binding Closes}" Value="False"><Setter TargetName="Cross" Property="Visibility" Value="Hidden"/></DataTrigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <Style x:Key="WindowButton" TargetType="Button">
    <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
    <Setter Property="Width" Value="46"/>
@@ -952,8 +1041,6 @@
   <!-- The top bar (05-034), Windows' caption and the menu in one: Studio's icon hides the menu, as Figma's -->
   <Border x:Name="TopBar" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
    <Grid>
-   <!-- In the middle of the window, as wide as the tools beside it leave room for. It moves the window, as the free place does -->
-   <TextBlock x:Name="FileTitle" Foreground="{DynamicResource Dim}" HorizontalAlignment="Center" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
    <DockPanel LastChildFill="False">
     <Menu x:Name="TopMenu" DockPanel.Dock="Left" IsMainMenu="False" FontFamily="Segoe UI" FontSize="13" Background="Transparent" VerticalAlignment="Center" Margin="6,0,4,0" WindowChrome.IsHitTestVisibleInChrome="True">
      <MenuItem x:Name="MainMenuItem" Style="{StaticResource MenuIcon}" ToolTip="{local:T MainMenu}" AutomationProperties.Name="{local:T MainMenu}"/>
@@ -963,13 +1050,10 @@
      <Button x:Name="MaximizeButton" Style="{StaticResource WindowButton}"/>
      <Button x:Name="CloseButton" Style="{StaticResource WindowButton}" Tag="close" ToolTip="{local:T CloseWindow}" AutomationProperties.Name="{local:T CloseWindow}">&#xE8BB;</Button>
     </StackPanel>
-    <!-- Beside the icon, as Orchestrator's at its free end: one named button, light while there is something to save, then the icons -->
+    <!-- Beside the icon, as Orchestrator's at its free end: saving, light while there is something to save, then the icons -->
     <StackPanel x:Name="TopTools" DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,8,0" WindowChrome.IsHitTestVisibleInChrome="True">
-     <Button x:Name="SaveButton" Style="{StaticResource Flat}" Height="26" Padding="8,0" FontWeight="SemiBold" Focusable="False" AutomationProperties.Name="{local:T SaveProject}">
-      <StackPanel Orientation="Horizontal">
-       <Path Style="{StaticResource Icon}" Data="M3,3 H10.5 L13,5.5 V13 H3 Z M5.5,3 V6 H9.5 V3 M5.5,13 V9 H10.5 V13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-       <TextBlock x:Name="SaveText" Text="{local:T SaveProject}" Margin="6,0,2,0" VerticalAlignment="Center"/>
-      </StackPanel>
+     <Button x:Name="SaveButton" Style="{StaticResource Flat}" Width="32" Height="26" Padding="8,0" Focusable="False" AutomationProperties.Name="{local:T SaveProject}">
+      <Path Style="{StaticResource Icon}" Data="M3,3 H10.5 L13,5.5 V13 H3 Z M5.5,3 V6 H9.5 V3 M5.5,13 V9 H10.5 V13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
      </Button>
      <Border Width="1" Height="16" Background="{DynamicResource Line2}" Margin="10,0"/>
      <Button x:Name="UndoButton" Style="{StaticResource Flat}" Width="30" Height="28" Padding="0" Focusable="False" AutomationProperties.Name="{local:T Undo}">
@@ -992,12 +1076,32 @@
      <StackPanel Orientation="Horizontal">
       <Path Style="{StaticResource Icon}" Data="{StaticResource IconFind}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
       <StackPanel x:Name="FindText" Orientation="Horizontal">
-       <TextBlock Text="{local:T FindButton}" Margin="8,0,20,0" VerticalAlignment="Center"/>
+       <TextBlock Text="{local:T Find}" Margin="6,0,10,0" VerticalAlignment="Center"/>
        <TextBlock x:Name="FindKeys" FontSize="12" VerticalAlignment="Center"/>
       </StackPanel>
      </StackPanel>
     </Button>
    </DockPanel>
+   <!-- The project tabs (05-054) between the side panels. The place they leave moves the window -->
+   <!-- Darker than the bar, so that the shown tab stands out of the row; the tabs reach over the line at its bottom -->
+   <Border x:Name="TopTabs" HorizontalAlignment="Left" Margin="0,0,0,-1" UseLayoutRounding="True" Background="{DynamicResource Backdrop}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+   <DockPanel LastChildFill="False" Margin="0,0,0,-1">
+    <!-- Over the side panel's own line, so that both are one -->
+    <Border DockPanel.Dock="Left" Width="1" Margin="-1,0,0,0" Background="{DynamicResource Line}"/>
+    <ItemsControl x:Name="ProjectTabs" DockPanel.Dock="Left" Focusable="False" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="{local:T Tabs}">
+     <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+     <ItemsControl.ItemTemplate>
+      <DataTemplate>
+       <RadioButton Style="{StaticResource ProjectTab}" Width="{Binding Width}" IsChecked="{Binding Current, Mode=OneWay}" Checked="TabChecked"
+                    ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Spoken}"/>
+      </DataTemplate>
+     </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Button x:Name="NewTabButton" DockPanel.Dock="Left" Style="{StaticResource Flat}" Width="28" Height="26" Padding="0" Margin="3,0" Focusable="False" AutomationProperties.Name="{local:T NewTab}" WindowChrome.IsHitTestVisibleInChrome="True">
+     <Path Style="{StaticResource Icon}" Data="M8,3.5 V12.5 M3.5,8 H12.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+    </Button>
+   </DockPanel>
+   </Border>
    </Grid>
   </Border>
   <Grid Grid.Row="1">
@@ -1123,6 +1227,7 @@
     <DockPanel x:Name="LayersPanel" Grid.Row="2" Margin="10,12,10,10">
      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
       <TextBlock Style="{StaticResource H2}" Text="{local:T LayersHead}"/>
+      <TextBlock x:Name="LayersDot" Style="{StaticResource H2}" Text=" · "/>
       <TextBlock x:Name="LayersTitle" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
      </StackPanel>
      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -1144,6 +1249,23 @@
     <!-- .props. What it shows follows the mode, as Figma's Design panel and Dev Mode are two modes:
          Design — the properties (Figma's Design panel), then the behaviour line;
          Logic — the behaviour first, then what a program needs (Dev Mode): IDs, rect, colours, the record -->
+    <!-- The canvas tool's touch panels (05-054), as the frame sizes in Figma's right panel (EditorWindow.Presets.cs) -->
+    <StackPanel x:Name="PresetPanel" DockPanel.Dock="Top" Margin="14,12,14,4" Visibility="Collapsed">
+     <TextBlock Text="{local:T CanvasHead}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+     <Border Style="{StaticResource Group}">
+      <StackPanel>
+       <TextBlock Style="{StaticResource H3}" Text="{local:T TouchPanels}"/>
+       <ItemsControl x:Name="PresetRows" Focusable="False">
+        <ItemsControl.ItemTemplate>
+         <DataTemplate>
+          <Button Style="{StaticResource PresetRow}" Click="PresetClick" IsEnabled="{Binding Can}" ToolTip="{Binding Tip}" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="{Binding Name}"/>
+         </DataTemplate>
+        </ItemsControl.ItemTemplate>
+       </ItemsControl>
+       <TextBlock x:Name="PresetNote" Foreground="{DynamicResource Dim}" FontSize="11.5" TextWrapping="Wrap" Margin="0,8,0,0"/>
+      </StackPanel>
+     </Border>
+    </StackPanel>
     <Border x:Name="Props" Visibility="Collapsed">
      <DockPanel>
       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

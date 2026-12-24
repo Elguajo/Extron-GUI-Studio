@@ -5,9 +5,9 @@ public sealed class LayerList(EditorSession session)
 {
     private IReadOnlyList<PanelRow> rows = [];
 
-    public string Title => session.Screen(session.ActiveScreen).Name;
+    public string Title => session.Blank ? "" : session.Screen(session.ActiveScreen).Name;
 
-    public IReadOnlyList<PanelRow> Rows() => rows = PanelRow.Keep(rows, session.Screen(session.ActiveScreen).Layers.Reverse()
+    public IReadOnlyList<PanelRow> Rows() => rows = PanelRow.Keep(rows, session.Blank ? [] : session.Screen(session.ActiveScreen).Layers.Reverse()
         .Select(layer => new PanelRow(layer.Key, layer.Name, layer.Kind, 0, session.IsSelected(layer.Key))).ToList());
 
     // A click as in Figma's layers: toggle (Ctrl) adds or takes out a layer, range (Shift) selects the rows from the

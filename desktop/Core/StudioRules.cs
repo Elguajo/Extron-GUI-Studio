@@ -36,6 +36,16 @@ internal static partial class StudioRules
             ? size
             : throw new InvalidDataException($"Unknown panel profile '{profile}'.");
 
+    // A canvas of its own size, for a project that has no touch panel (yet)
+    public const int LargestCanvas = 10000;
+
+    public static PanelSize Canvas(JsonNode? canvas) =>
+        canvas is JsonObject { Count: 2 } size && Pixels(size["width"]) is { } width && Pixels(size["height"]) is { } height
+            ? new(width, height)
+            : throw new InvalidDataException($"The canvas needs a width and a height from 1 to {LargestCanvas} pixels.");
+
+    private static int? Pixels(JsonNode? node) => node is JsonValue value && value.TryGetValue(out int pixels) && pixels is >= 1 and <= LargestCanvas ? pixels : null;
+
     public static void Validate(JsonObject document)
     {
         if (document["pages"] is not JsonArray || document["popups"] is not JsonArray)

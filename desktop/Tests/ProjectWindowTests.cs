@@ -31,6 +31,7 @@ internal static partial class Program
             "saving preserves history and the current layout");
         window.ShowWelcome();
         Check(((ItemsControl)window.FindName("RecentList")).Items.Count > 0, "start screen lists saved projects");
+        window.CloseTab(window.Project!);
         window.Open(file);
         Check(window.Session.Document.Serialize() == saved && !window.Session.CanUndo, "reopen restores the saved document in a fresh session");
         Reject(() => window.Open(file + ".missing"), "missing project does not open");

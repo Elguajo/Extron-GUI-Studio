@@ -57,6 +57,8 @@ public static class NativeHomeExport
     /// <summary>The generator input for <paramref name="document"/>; refuses anything it cannot carry over.</summary>
     public static HomeSpec ToHomeSpec(StudioDocument document)
     {
+        if (document.Profile is null)
+            throw Refused("NoPanel", "The canvas has a size of its own. Choose a touch panel first: a GDL is written for one.");
         if (document.Behavior is not null)
             throw Refused("Interactive", "Studio/2 projects (pages, popups, links) cannot be exported independently yet; the links would be lost.");
         var data = document.Snapshot();

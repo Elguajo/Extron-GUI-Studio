@@ -22,7 +22,7 @@ public sealed class InspectorModel(EditorSession session)
     // The fields of several layers: the gap between them on each axis
     public const string GapX = "gapX", GapY = "gapY";
 
-    public bool Shown => !session.Trying;
+    public bool Shown => !session.Trying && !session.Blank;
     public bool ShowsProperties => session.Mode == EditorMode.Design;
     public bool ShowsCode => session.Mode == EditorMode.Logic && session.Selected.Count <= 1;
 

@@ -47,6 +47,7 @@ internal static partial class Program
             "main scenario: an arrow from it links to the first screen");
         window.SaveProject();
         string saved = window.Session.Document.Serialize();
+        window.CloseTab(window.Project!);
         window.Open(file);
         var session = window.Session;
         Check(session.Document.Serialize() == saved && !window.Modified && session.RectOf("open-audio") == moved &&

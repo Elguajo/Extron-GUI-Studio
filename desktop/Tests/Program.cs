@@ -74,6 +74,8 @@ internal static partial class Program
         {
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
             CheckTopBar(dir);
+            CheckTabs(dir);
+            CheckNewCanvas(dir);
             return;
         }
         if (args is ["--control"] or ["--shots", _])
@@ -112,6 +114,8 @@ internal static partial class Program
         CheckToolChoice();
         CheckStatusLine(dir);
         CheckTopBar(dir);
+        CheckTabs(dir);
+        CheckNewCanvas(dir);
         CheckControlBar(dir);
         CheckDialogs(dir);
         CheckThemes(dir);

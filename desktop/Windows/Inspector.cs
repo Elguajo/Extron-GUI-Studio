@@ -205,6 +205,7 @@ public static class Inspector
     // Nothing selected: the screen and the project, as Figma's right panel shows the page with nothing selected
     public static IReadOnlyList<InspectorSection> ScreenDesign(EditorSession session, ScreenView screen, string panel)
     {
+        bool own = session.Document.Profile is null;  // a canvas drawn, not a touch panel's
         // An empty page is white, as a new page of GUI Designer
         var background = Color(screen.Background ?? "#FFFFFF")!;
         if (screen.Background is null) background = background with { Tip = Loc.T("DefaultBackgroundTip") };
@@ -216,7 +217,8 @@ public static class Inspector
             new("Background", [new ColorRow(null, background with { Property = "background" })]),
             new("Panel", [
                 new FieldPair(Loc.T("ModelKey"), panel, Wide: true),
-                new FieldPair("W", Num(session.Size.Width), "H", Num(session.Size.Height))]),
+                own ? new FieldPair("W", Num(session.Size.Width), "H", Num(session.Size.Height), LeftProperty: EditorSession.CanvasWidth, RightProperty: EditorSession.CanvasHeight)
+                    : new FieldPair("W", Num(session.Size.Width), "H", Num(session.Size.Height))]),
             new("Project", [
                 new FieldPair(Loc.T("StartKey"), start, Wide: true),
                 new FieldPair(Loc.T("PagesKey"), Num(pages), Loc.T("PopupsKey"), Num(popups)),
@@ -232,7 +234,7 @@ public static class Inspector
             new("Ids", [new ValueRow("Object ID", Str(screen.Page["objectId"]) ?? "—"), new ValueRow("key", screen.Key)]),
         };
         var project = new List<object>();
-        project.Add(new ValueRow("profile", session.Document.Profile));
+        project.Add(session.Document.Profile is { } profile ? new ValueRow("profile", profile) : new ValueRow("canvas", $"{session.Size.Width} × {session.Size.Height}"));
         if (session.StartPage is { } start) project.Add(new ValueRow("startPage", start));
         if (project.Count > 0) sections.Add(new("Project", project));
         if (Color(screen.Background) is { } background)

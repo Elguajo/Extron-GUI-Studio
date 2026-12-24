@@ -15,18 +15,24 @@ public sealed partial class StudioDocument
     private const string Family = "extron-studio/";
     private const string Legacy = "extron-studio/1";
     private const string Interactive = "extron-studio/2";
+    // Since 24.12.2026 (05-054): canvas { width, height } stands where version 2 has the profile, the rest is the same.
+    // A project with a touch panel is still written as version 2, so the Studios before this one open it.
+    private const string Sized = "extron-studio/3";
     private readonly JsonObject data;
     public BehaviorGraph? Behavior { get; }
     public PanelSize Size { get; }
     public string Name => data["name"]!.GetValue<string>();
-    public string Profile => data["profile"]!.GetValue<string>();
+    // The touch panel; null while the canvas has a size of its own
+    public string? Profile => data["profile"]?.GetValue<string>();
+    internal string Schema => Behavior is null ? Legacy : Profile is null ? Sized : Interactive;
     public static IReadOnlyDictionary<string, PanelSize> Profiles => StudioRules.Profiles;
+    public const int LargestCanvas = StudioRules.LargestCanvas;
 
     // Every edit builds a new document through here, so a document that breaks the rules never exists.
     private StudioDocument(JsonObject data, bool interactive)
     {
         this.data = data;
-        Size = StudioRules.Profile(data["profile"]?.GetValue<string>());
+        Size = data["canvas"] is { } canvas ? StudioRules.Canvas(canvas) : StudioRules.Profile(data["profile"]?.GetValue<string>());
         if (!interactive) return;
         StudioRules.Validate(data);
         Behavior = new BehaviorGraph(data);
@@ -41,29 +47,41 @@ public sealed partial class StudioDocument
             new JsonArray(Screen("page-1", "Page 1", 1)), new JsonArray(), new JsonArray(), new JsonArray()), true);
     }
 
+    // The same on a canvas of any size, as a frame drawn in Figma: the touch panel is chosen later or never
+    public static StudioDocument Create(PanelSize size, string name)
+    {
+        var data = Create(StudioRules.Profiles.Keys.First(), name).Snapshot();
+        data.Remove("profile");
+        data.Insert(0, "canvas", Canvas(size));
+        return new StudioDocument(data, true);
+    }
+
+    private static JsonObject Canvas(PanelSize size) => new() { ["width"] = size.Width, ["height"] = size.Height };
+
     public static StudioDocument Read(string json)
     {
         var root = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false })
             as JsonObject ?? throw new InvalidDataException("Expected a JSON object.");
-        bool interactive = false;
+        bool interactive = false, sized = false;
         if (root.ContainsKey("schema"))
         {
             string? schema = root["schema"]?.GetValue<string>();
             if (schema is not null && schema.StartsWith(Family, StringComparison.Ordinal) &&
-                int.TryParse(schema.AsSpan(Family.Length), System.Globalization.NumberStyles.None, null, out int version) && version > 2)
+                int.TryParse(schema.AsSpan(Family.Length), System.Globalization.NumberStyles.None, null, out int version) && version > 3)
                 throw new InvalidDataException($"This project was saved by a newer version of Studio ({schema}). Update Studio to open it; the file was not changed.");
-            if (schema is not (Legacy or Interactive) || root.Count != 2)
+            if (schema is not (Legacy or Interactive or Sized) || root.Count != 2)
                 throw new InvalidDataException("Unsupported Studio document version or envelope.");
-            interactive = schema == Interactive;
+            sized = schema == Sized;
+            interactive = sized || schema == Interactive;
             root = root["document"] as JsonObject ?? throw new InvalidDataException("Missing document.");
         }
         string[] fields = interactive
-            ? ["profile", "name", "startPage", "offline", "pages", "popups", "resources", "links"]
+            ? [sized ? "canvas" : "profile", "name", "startPage", "offline", "pages", "popups", "resources", "links"]
             : ["profile", "name", "page", "layers"];
         if (root.Count != fields.Length || !fields.All(root.ContainsKey) ||
             (!interactive && (root["page"] is not JsonObject || root["layers"] is not JsonArray)) ||
             string.IsNullOrWhiteSpace(root["name"]?.GetValue<string>()) ||
-            string.IsNullOrWhiteSpace(root["profile"]?.GetValue<string>()))
+            (!sized && string.IsNullOrWhiteSpace(root["profile"]?.GetValue<string>())))
             throw new InvalidDataException("Invalid Studio document fields.");
         return new StudioDocument(root, interactive);
     }
@@ -120,6 +138,33 @@ public sealed partial class StudioDocument
             throw new InvalidOperationException($"'{key}' is not a page.");
         updated["startPage"] = key;
         return new StudioDocument(updated, true);
+    }
+
+    // A canvas of its own size becomes a touch panel's. Rects stay: what no longer fits is the check's to say.
+    public StudioDocument WithPanel(string profile)
+    {
+        var updated = EditableCopy(nameof(WithPanel));
+        if (!StudioRules.Profiles.ContainsKey(profile)) throw new InvalidOperationException($"Unknown panel profile '{profile}'.");
+        if (Profile is not null) throw new InvalidOperationException("The project has its touch panel already.");
+        updated.Remove("canvas");
+        updated.Insert(0, "profile", profile);
+        return new StudioDocument(updated, true);
+    }
+
+    public StudioDocument WithCanvasSize(PanelSize size)
+    {
+        var updated = EditableCopy(nameof(WithCanvasSize));
+        if (Profile is not null) throw new InvalidOperationException("The touch panel sets the size of this canvas.");
+        updated["canvas"] = Canvas(size);
+        return new StudioDocument(updated, true);
+    }
+
+    public StudioDocument WithName(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A project needs a name.");
+        var updated = Snapshot();
+        updated["name"] = name;
+        return new StudioDocument(updated, Behavior is not null);
     }
 
     // GDL enableOfflineField: the panel shows the Offline Page when it loses the controller.
@@ -470,7 +515,7 @@ public sealed partial class StudioDocument
     {
         using var writer = new Utf8JsonWriter(stream);
         writer.WriteStartObject();
-        writer.WriteString("schema", Behavior is null ? Legacy : Interactive);
+        writer.WriteString("schema", Schema);
         writer.WritePropertyName("document");
         data.WriteTo(writer);
         writer.WriteEndObject();
@@ -478,7 +523,7 @@ public sealed partial class StudioDocument
 
     public string Serialize() => new JsonObject
     {
-        ["schema"] = Behavior is null ? Legacy : Interactive,
+        ["schema"] = Schema,
         ["document"] = Snapshot()
     }.ToJsonString();
 }

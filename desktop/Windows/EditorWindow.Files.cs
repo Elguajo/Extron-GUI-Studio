@@ -12,11 +12,14 @@ namespace Extron.Studio.Windows;
 
 public partial class EditorWindow
 {
-    private ProjectFile? project;
-    private StudioDocument? observed;
-    private bool copyOnly, staleDraft, draftWarning, canResume;
+    private ProjectFile? project => tab?.File;
+    private string path => project?.Path ?? "";
+    private bool copyOnly => tab is { CopyOnly: true } or { File: null };
+    private bool canResume => tab is not null;
     private readonly DispatcherTimer draftTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private static readonly string Samples = Path.Combine(AppContext.BaseDirectory, "Samples");
+    // New projects not saved to a file yet
+    private static string SpareFolder => Path.Combine(Path.GetDirectoryName(AppSettings.DefaultPath)!, "Untitled");
     private static bool Sample(string file)
     {
         string full = Path.GetFullPath(file);
@@ -25,12 +28,11 @@ public partial class EditorWindow
     }
     public bool WelcomeOpen => WelcomeLayer.Visibility == Visibility.Visible;
     public IReadOnlyList<RecoveredDraft> Recovered => project?.Recovered ?? [];
-    public bool Modified { get; private set; }
+    public bool Modified => tab?.Modified == true;
 
     public void ShowWelcome()
     {
         if (openField is not null) Surface.Focus();
-        canResume = project is not null;
         ResumeButton.Visibility = canResume ? Visibility.Visible : Visibility.Collapsed;
         var recent = settings.RecentProjects.Where(f => !string.IsNullOrWhiteSpace(f))
             .Select(f => new { Name = Path.GetFileName(f), Path = f }).ToArray();
@@ -43,7 +45,9 @@ public partial class EditorWindow
         ShowTopBar();
     }
 
-    private void ResumeClick(object sender, RoutedEventArgs e)
+    private void ResumeClick(object sender, RoutedEventArgs e) => CloseWelcome();
+
+    private void CloseWelcome()
     {
         WelcomeLayer.Visibility = Visibility.Collapsed;
         Workspace.Visibility = Visibility.Visible;
@@ -87,10 +91,13 @@ public partial class EditorWindow
 
     public void CreateProject(string target, string profile)
     {
-        if (!MayLeave()) return;
-        var name = Path.GetFileNameWithoutExtension(target);
-        if (name.EndsWith(".studio", StringComparison.OrdinalIgnoreCase)) name = name[..^7];
-        Attach(ProjectFile.Create(target, StudioDocument.Create(profile, name)));
+        Attach(ProjectFile.Create(target, StudioDocument.Create(profile, NameFrom(target))));
+    }
+
+    private static string NameFrom(string file)
+    {
+        var name = Path.GetFileNameWithoutExtension(file);
+        return name.EndsWith(".studio", StringComparison.OrdinalIgnoreCase) ? name[..^7] : name;
     }
 
     // The app's start. The window is shown first: Loaded comes before that since the top bar became the caption (05-034),
@@ -98,7 +105,22 @@ public partial class EditorWindow
     public void Start(string? file)
     {
         Show();
+        RestoreUntitled();
         if (file is not null) TryOpen(file);
+    }
+
+    // New projects an ended Studio left unsaved come back as they were, unsaved still
+    public void RestoreUntitled()
+    {
+        foreach (string file in ProjectFile.Abandoned(SpareFolder))
+        {
+            try
+            {
+                var spare = ProjectFile.Open(file);
+                Attach(new ProjectTab(new EditorSession(spare.Saved), FreeNumber(), spare));
+            }
+            catch (Exception ex) when (FileError(ex)) { }  // it stays on disk for a person to look at
+        }
     }
 
     private void TryOpen(string file)
@@ -113,9 +135,13 @@ public partial class EditorWindow
 
     private void Warn(string text) => Dialog.Ask(this, "Extron GUI Studio", text, Loc.T("Ok"));
 
+    // A project already open is shown as it is, not read again
     public void Open(string file)
     {
-        if (MayLeave()) LoadProject(file);
+        string full = Path.GetFullPath(file);
+        if (Projects.FirstOrDefault(one => string.Equals(one.File?.Path, full, StringComparison.OrdinalIgnoreCase)) is not { } open) { LoadProject(file); return; }
+        ShowTab(open);
+        if (IsLoaded && !Modified) OfferRecovery();
     }
 
     private void LoadProject(string file)
@@ -127,22 +153,14 @@ public partial class EditorWindow
         if (IsLoaded) OfferRecovery();
     }
 
-    private void Attach(ProjectFile next)
+    private void Attach(ProjectFile next) => Attach(new ProjectTab(next, new EditorSession(next.Saved), Sample(next.Path)));
+
+    private void Attach(ProjectTab fresh)
     {
-        var fresh = new EditorSession(next.Saved);
-        EndTool(commit: false);
-        choice.HoldHand(false);
-        ChooseTool(ToolChoice.Move);
-        hover = hoverLink = null;
-        fitted = true;
-        SetSession(fresh);
-        UseFile(next);
-        WelcomeLayer.Visibility = Visibility.Collapsed;
-        Workspace.Visibility = Visibility.Visible;
-        UpdateCaption();
-        Fit();
-        Refresh();
-        if (IsLoaded) { PrepareInspectorLayouts(); Surface.Focus(); }
+        Leave();
+        row.Remove(startTab);
+        row.Add(fresh);
+        Enter(fresh);
     }
 
     private void SetSession(EditorSession fresh)
@@ -156,41 +174,59 @@ public partial class EditorWindow
         session.Changed += SessionChanged;
     }
 
+    // The project under its new name after "Save as": the old file and its draft are let go
     private void UseFile(ProjectFile next)
     {
         draftTimer.Stop();
-        if (project is not null)
-        {
-            try { if (Modified) project.DiscardDraft(); }
-            catch (Exception ex) when (FileError(ex)) { Warn(ex.Message); }
-            project.Dispose();
-        }
-        project = next;
-        path = next.Path;
-        copyOnly = Sample(path);
-        observed = session.Document;
-        Modified = staleDraft = draftWarning = false;
-        if (!copyOnly)
-        {
-            settings.LastProject = path;
-            settings.RecentProjects = settings.RecentProjects.Prepend(path).Distinct(StringComparer.OrdinalIgnoreCase).Take(6).ToList();
-            settings.Save();
-        }
+        LetGo(tab!);
+        tab!.Use(next);
+        tab.Observed = session.Document;
+        tab.Modified = tab.CopyOnly = tab.StaleDraft = tab.DraftWarning = false;
+        Remember();
         UpdateCaption();
+    }
+
+    // Nothing of this window stays beside the file
+    private void LetGo(ProjectTab closed)
+    {
+        try
+        {
+            if (closed.Modified) closed.File?.DiscardDraft();
+            DropSpare(closed);
+        }
+        catch (Exception ex) when (FileError(ex)) { Warn(ex.Message); }
+        closed.File?.Dispose();
+    }
+
+    private static void DropSpare(ProjectTab of)
+    {
+        var spare = of.Spare;
+        of.Spare = null;
+        spare?.Delete();
+    }
+
+    // The project shown last is the one reopened at the next start
+    private void Remember()
+    {
+        if (path.Length == 0 || Sample(path)) return;
+        var recent = settings.RecentProjects.Prepend(path).Distinct(StringComparer.OrdinalIgnoreCase).Take(6).ToList();
+        if (settings.LastProject == path && recent.SequenceEqual(settings.RecentProjects)) return;
+        (settings.LastProject, settings.RecentProjects) = (path, recent);
+        settings.Save();
     }
 
     private void UpdateCaption()
     {
-        if (!WelcomeOpen) Title = $"{(Modified ? "* " : "")}{Path.GetFileName(path)} — Extron GUI Studio";
+        if (!WelcomeOpen) Title = $"{(Modified ? "* " : "")}{tab?.FileName} — Extron GUI Studio";
         ShowTopBar();
         ShowSaved();
     }
 
     private void TrackDocument()
     {
-        if (project is null || ReferenceEquals(observed, session.Document)) return;
-        observed = session.Document;
-        Modified = project.IsModified(observed);
+        if (tab is null || ReferenceEquals(tab.Observed, session.Document)) return;
+        tab.Observed = session.Document;
+        tab.Modified = tab.Changed;
         UpdateCaption();
         // Bound the time to the next draft even during continuous edits.
         if (Modified) draftTimer.Start();
@@ -200,17 +236,27 @@ public partial class EditorWindow
     public void FlushDraft()
     {
         draftTimer.Stop();
-        if (project is null) return;
+        if (tab is null) return;
         try
         {
-            if (Modified) project.KeepDraft(session.Document, stale: staleDraft);
-            else project.DiscardDraft();
-            draftWarning = false;
+            if (tab.File is { } file)
+            {
+                if (Modified) file.KeepDraft(session.Document, stale: tab.StaleDraft);
+                else file.DiscardDraft();
+            }
+            else if (!Modified) DropSpare(tab);
+            else if (tab.Spare is { } spare) spare.Save(session.Document);
+            else
+            {
+                Directory.CreateDirectory(SpareFolder);
+                tab.Spare = ProjectFile.Create(Path.Combine(SpareFolder, $"{Guid.NewGuid():N}.studio.json"), session.Document);
+            }
+            tab.DraftWarning = false;
         }
         catch (Exception ex) when (FileError(ex))
         {
-            if (!draftWarning) Warn(Loc.Format("DraftError", ex.Message));
-            draftWarning = true;
+            if (!tab.DraftWarning) Warn(Loc.Format("DraftError", ex.Message));
+            tab.DraftWarning = true;
         }
     }
 
@@ -238,27 +284,33 @@ public partial class EditorWindow
 
     public void RestoreDraft(RecoveredDraft draft)
     {
-        if (Modified || project is null || !project.Recovered.Contains(draft)) throw new InvalidOperationException();
+        if (Modified || tab?.File is not { } file || !file.Recovered.Contains(draft)) throw new InvalidOperationException();
         var fresh = new EditorSession(draft.Document);
-        project.KeepDraft(draft.Document, draft.Stale);
+        file.KeepDraft(draft.Document, draft.Stale);
+        tab.Session = fresh;
         SetSession(fresh);
-        staleDraft = draft.Stale;
-        copyOnly |= staleDraft;
+        tab.StaleDraft = draft.Stale;
+        tab.CopyOnly |= draft.Stale;
         TrackDocument();
         Fit();
         Refresh();
-        project.DiscardRecovered(draft);
+        file.DiscardRecovered(draft);
     }
 
     public void SaveProject(string? target = null)
     {
-        if (project is null || (target is null && copyOnly)) throw new InvalidOperationException(Loc.T("SaveAs"));
-        if (target is not null) UseFile(ProjectFile.Create(target, session.Document));
+        if (tab is null || (target is null && copyOnly)) throw new InvalidOperationException(Loc.T("SaveAs"));
+        if (target is not null)
+        {
+            var file = tab.File is null ? ProjectFile.Create(target, session.Document.WithName(NameFrom(target))) : ProjectFile.Create(target, session.Document);
+            if (tab.File is null) session.Settle(NameFrom(target));
+            UseFile(file);
+        }
         else
         {
-            project.Save(session.Document);
+            tab.File!.Save(session.Document);
             draftTimer.Stop();
-            Modified = false;
+            tab.Modified = false;
             UpdateCaption();
         }
         UpdateStatus();
@@ -267,6 +319,7 @@ public partial class EditorWindow
     private bool SaveInteractive(bool saveAs = false)
     {
         if (openField is not null) Surface.Focus();
+        if (session.Blank) return false;
         try
         {
             if (saveAs || copyOnly)
@@ -285,11 +338,13 @@ public partial class EditorWindow
         catch (Exception ex) when (FileError(ex)) { Warn(ex.Message); return false; }
     }
 
-    private bool MayLeave()
+    // Unsaved work is asked about with its project in sight
+    private bool MayClose(ProjectTab closing)
     {
         if (openField is not null) Surface.Focus();
-        if (!Modified) return true;
-        return Dialog.Ask(this, Loc.T("UnsavedTitle"), Loc.Format("SavePrompt", Path.GetFileName(path)),
+        if (!closing.Modified) return true;
+        ShowTab(closing);
+        return Dialog.Ask(this, Loc.T("UnsavedTitle"), Loc.Format("SavePrompt", closing.FileName),
             Loc.T("SaveNow"), Loc.T("DontSave"), Loc.T("Cancel")) switch
         {
             DialogChoice.Primary => SaveInteractive(),
@@ -298,13 +353,14 @@ public partial class EditorWindow
         };
     }
 
+    // One "Cancel" keeps the window and every project in it, those already answered "Don't save" too
     private void ConfirmClose(object? sender, CancelEventArgs e)
     {
-        if (IsLoaded && !MayLeave()) { e.Cancel = true; return; }
-        if (Modified && project is not null)
+        if (IsLoaded && !Projects.All(MayClose)) { e.Cancel = true; return; }
+        foreach (var open in Projects.Where(one => one.Modified))
         {
-            try { project.DiscardDraft(); }
-            catch (Exception ex) when (FileError(ex)) { Warn(ex.Message); e.Cancel = true; }
+            try { open.File?.DiscardDraft(); DropSpare(open); }
+            catch (Exception ex) when (FileError(ex)) { Warn(ex.Message); e.Cancel = true; return; }
         }
     }
 }

@@ -58,6 +58,7 @@ public static class SceneLayout
     public static IReadOnlyList<Placed> Place(EditorSession session)
     {
         if (session.Trying) return [new Placed(session.Screen(session.TryPage!), 0, 0)];
+        if (session.Blank) return [];
         int step = session.Size.Width + Gap;
         return session.Screens.Select((screen, i) => new Placed(screen, i * step, 0)).ToList();
     }
@@ -65,6 +66,7 @@ public static class SceneLayout
     public static Camera Fit(EditorSession session, double width, double height, Insets insets)
     {
         var placed = Place(session);
+        if (placed.Count == 0) return new Camera(1, 0, 0);
         double w = placed.Max(p => p.X) + session.Size.Width, h = session.Size.Height;
         double margin = placed.Count > 1 ? 48 : 24;
         double top = placed.Count > 1 ? 40 : 0;  // the screens' names

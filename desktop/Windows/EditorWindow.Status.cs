@@ -18,7 +18,9 @@ public partial class EditorWindow
     private Point? pointer;  // the mouse over the canvas
     private readonly DispatcherTimer messageTimer = new() { Interval = TimeSpan.FromSeconds(1.6) };
 
-    private string PanelModel => "TLP Pro " + session.Document.Profile switch
+    private string PanelModel => session.Document.Profile is { } profile ? PanelName(profile) : Loc.T("CustomSize");
+
+    private static string PanelName(string profile) => "TLP Pro " + profile switch
     {
         "tlp-pro-1025m" => "1025M",
         "tlp-pro-300m-portrait" => "300M",
@@ -28,7 +30,7 @@ public partial class EditorWindow
     private void UpdateStatus()
     {
         var state = status.Read();
-        StatusPanel.Text = $"{PanelModel} · {session.Size.Width} × {session.Size.Height}";
+        StatusPanel.Text = session.Blank ? Loc.T("NoPanel") : $"{PanelModel} · {session.Size.Width} × {session.Size.Height}";
 
         ErrorCount.Text = Number(state.Errors);
         WarningCount.Text = Number(state.Warnings);
@@ -53,8 +55,10 @@ public partial class EditorWindow
 
     private void ShowSaved()
     {
-        StatusSave.Content = Loc.T(Modified ? "NotSaved" : copyOnly ? "Example" : "Saved");
-        StatusSave.ToolTip = Loc.Format(copyOnly ? "ExampleTip" : "SavedTip", path) + "\n" + Loc.Format("ProjectTip", session.Document.Name);
+        StatusSave.Visibility = session.Blank ? Visibility.Collapsed : Visibility.Visible;
+        bool untitled = tab is { File: null };
+        StatusSave.Content = Loc.T(Modified || untitled ? "NotSaved" : copyOnly ? "Example" : "Saved");
+        StatusSave.ToolTip = (untitled ? Loc.Format("SavedTip", tab!.Tip) : Loc.Format(copyOnly ? "ExampleTip" : "SavedTip", path)) + "\n" + Loc.Format("ProjectTip", session.Document.Name);
         StatusSave.Themed(ForegroundProperty, Modified ? "Text" : "Dim");
     }
 

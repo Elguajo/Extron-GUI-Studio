@@ -8,7 +8,7 @@ using Extron.Studio.Core;
 
 namespace Extron.Studio.Windows;
 
-// The bottom bar's tools (04-006), built from ToolCatalog: this file knows none of them by name but Move and Hand
+// The bottom bar's tools (04-006), built from ToolCatalog: this file knows none of them by name but Move, Hand and Canvas
 public partial class EditorWindow
 {
     private readonly ToolChoice choice = new();
@@ -25,11 +25,21 @@ public partial class EditorWindow
             toolButtons[tool.Name] = button;
             (tool.Mode switch { null => CommonTools, EditorMode.Design => DesignTools, _ => LogicTools }).Children.Add(button);
             button.IsChecked = tool.Name == choice.Chosen;
-            button.Checked += (_, _) => { choice.Choose(tool.Name); ShowTool(); };
+            button.Checked += (_, _) => { choice.Choose(tool.Name); ShowTool(); ShowPresets(); };
         }
     }
 
     private void ChooseTool(string name) => toolButtons[name].IsChecked = true;
+
+    // An empty canvas has nothing to draw on until it has its panel
+    private bool CanTake(CanvasToolInfo tool) => tool.In(session.Mode) && !session.Trying && (!session.Blank || tool.Mode is null || tool.Name == ToolChoice.Canvas);
+
+    // From a key or a menu: the canvas tool needs the right panel, where its touch panels stand
+    private void TakeTool(string name)
+    {
+        if (name == ToolChoice.Canvas) ShowInspectorPanel();
+        ChooseTool(name);
+    }
 
     // V and H choose Move and Hand; Space holds Hand while it is down, then Move (or Hand) is back, as in Figma.
     // Not in a text field and not in Try (Try's mouse is a finger). Public for the tests, which have no keyboard.
@@ -46,8 +56,8 @@ public partial class EditorWindow
                 choice.HoldHand(down);
                 ShowTool();
                 return true;
-            case >= Key.A and <= Key.Z when down && ToolCatalog.ForKey((char)('A' + (key - Key.A)), session.Mode) is { } tool:
-                ChooseTool(tool.Name);
+            case >= Key.A and <= Key.Z when down && ToolCatalog.ForKey((char)('A' + (key - Key.A)), session.Mode) is { } tool && CanTake(tool):
+                TakeTool(tool.Name);
                 return true;
             default: return false;
         }

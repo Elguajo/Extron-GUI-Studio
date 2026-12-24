@@ -197,5 +197,6 @@ public partial class EditorWindow
         }
         ControlStrip.Margin = new(Docked(DockSide.Left), 0, Docked(DockSide.Right), 0);
         PlaceArrange();
+        FitTabs();
     }
 }

@@ -60,21 +60,16 @@ internal static partial class Program
         Check(switched && Loc.Instance.Language == "en" && saved.Language == "en", "settings: a click on a language switches the window and is saved");
         window.ShowSettings(false);
 
-        // The tools stand beside the icon, the file in the middle of the window, the search on the right
+        // The tools stand beside the icon, the project tabs in the middle, the search on the right
         double Left(string name) => Part<FrameworkElement>(name).TranslatePoint(new Point(), Part<FrameworkElement>("TopBar")).X;
         double Right(string name) => Left(name) + Part<FrameworkElement>(name).ActualWidth;
         bool Row(params string[] names) => names.Zip(names.Skip(1)).All(pair => Right(pair.First) <= Left(pair.Second) + 0.5);
-        bool Middle() => Math.Abs(Left("FileTitle") + Right("FileTitle") - Part<FrameworkElement>("TopBar").ActualWidth) < 2;
-        string[] row = ["TopMenu", "SaveButton", "UndoButton", "RedoButton", "PanelsButton", "SettingsButton", "FileTitle", "FindButton", "MinimizeButton"];
-        Check(Row(row) && Middle(), "top bar: the tools on the left, the file in the middle, the search on the right");
+        string[] row = ["TopMenu", "SaveButton", "UndoButton", "RedoButton", "PanelsButton", "SettingsButton", "TopTabs", "FindButton", "MinimizeButton"];
+        Check(Row(row), "top bar: the tools on the left, the tabs in the middle, the search on the right");
         double wide = window.Width;
         window.Width = window.MinWidth;
-        var name = Part<TextBlock>("FileTitle");
-        string shown = name.Text;
-        name.Text = new string('W', 200);
         Settle();
-        Check(Row(row) && Middle() && name.ActualWidth > 100, $"top bar: a long name is cut in the middle of a narrow window ({name.ActualWidth:0})");
-        name.Text = shown;
+        Check(Row(row) && Part<FrameworkElement>("TopTabs").ActualWidth > 300, "top bar: nothing overlaps in the narrowest window");
         window.Width = wide;
         Settle();
         var save = Part<Button>("SaveButton");
@@ -188,20 +183,20 @@ internal static partial class Program
         window.CommandOf("SettingsCommand").Run();
         Check(window.SettingsOpen && !Part<Menu>("TopMenu").IsEnabled && !Part<StackPanel>("TopTools").IsEnabled && !Part<Button>("FindButton").IsEnabled && Part<Button>("CloseButton").IsEnabled, "settings: the menu waits, the window's buttons do not");
         window.ShowSettings(false);
-        window.CommandOf("NewCommand").Run();
+        window.CommandOf("StartScreen").Run();
         Check(!save.IsEnabled && Part<Button>("SettingsButton").IsEnabled, "start screen: settings open from the bar, there is nothing to save");
-        Check(window.WelcomeOpen && Part<TextBlock>("FileTitle").Text == "Extron GUI Studio" && !window.CommandOf("SaveProject").Can && !window.EditKey(Key.D1, ModifierKeys.None) && window.CommandOf("Open").Can,
+        Check(window.WelcomeOpen && window.TabsShown[^1] is { Current: true, Name: "Start screen" } && !window.CommandOf("SaveProject").Can && !window.EditKey(Key.D1, ModifierKeys.None) && window.CommandOf("Open").Can,
             "start screen: only opening and settings can run");
         window.Open(file);
-        Check(!window.WelcomeOpen && Part<TextBlock>("FileTitle").Text == "Top.studio.json", "top bar: the file's name");
+        Check(!window.WelcomeOpen && window.Project is { Name: "Top", Current: true } top1 && top1.Tip == file, "top bar: the file's name");
         window.Session.Select("open-audio");
         window.Session.Nudge(1, 0);
-        Check(Part<TextBlock>("FileTitle").Text == "● Top.studio.json" && window.Session.Undo() && Part<TextBlock>("FileTitle").Text == "Top.studio.json", "top bar: a dot while it is not saved");
+        Check(window.Project!.Modified && window.Session.Undo() && !window.Project.Modified, "top bar: a dot while it is not saved");
         // Its own file: the example opened before asks where to put the copy
         window.Session.Nudge(3, 0);
         string before = File.ReadAllText(file);
         Click(save);
-        Check(!window.Modified && save.Style != light && File.ReadAllText(file) != before && Part<TextBlock>("FileTitle").Text == "Top.studio.json", "top bar: a click on Save writes the file");
+        Check(!window.Modified && save.Style != light && File.ReadAllText(file) != before && !window.Project!.Modified, "top bar: a click on Save writes the file");
 
         // The caption: what Windows is told is under the mouse
         window.UpdateLayout();
@@ -213,8 +208,8 @@ internal static partial class Program
         }
         const int client = 1, caption = 2, maximize = 9;
         var bar = Part<FrameworkElement>("TopBar");
-        var title = Part<FrameworkElement>("FileTitle");
-        Check(Math.Abs(bar.ActualHeight - 36) < 0.5 && Under(title, -40) == caption && Under(menu, 12) == client && Under(Part<Button>("FindButton"), 20) == client &&
+        var tabs = Part<FrameworkElement>("TopTabs");
+        Check(Math.Abs(bar.ActualHeight - 36) < 0.5 && Under(tabs, -40) == caption && Under(tabs, 40) == client && Under(menu, 12) == client && Under(Part<Button>("FindButton"), 20) == client &&
             Under(Part<Button>("CloseButton"), 20) == client && Under(Part<Button>("MaximizeButton"), 20) == maximize, "caption: the free place moves the window, Windows knows the maximize button");
         window.WindowState = WindowState.Maximized;
         Settle();

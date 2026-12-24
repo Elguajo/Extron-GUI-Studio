@@ -11,6 +11,7 @@ public sealed class ScreenList(EditorSession session, bool popupsOpen = true)
 
     public IReadOnlyList<PanelRow> Rows()
     {
+        if (session.Blank) return rows = PanelRow.Keep(rows, []);
         PanelRow Row(ScreenView screen, string kind, int level = 0) => new(screen.Key, screen.Name, kind, level, screen.Key == session.ActiveScreen);
         IEnumerable<ScreenView> Of(ScreenKind kind) => session.Screens.Where(screen => screen.Kind == kind);
 

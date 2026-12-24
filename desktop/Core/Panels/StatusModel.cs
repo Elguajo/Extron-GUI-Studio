@@ -23,7 +23,7 @@ public sealed class StatusModel(EditorSession session)
     private StudioDocument? checkedDocument;
     private IReadOnlyList<Problem> problems = [];
 
-    public StatusState Read() => new(session.Screen(session.ActiveScreen).Name, session.Selected.Count, Problems());
+    public StatusState Read() => new(session.Blank ? "" : session.Screen(session.ActiveScreen).Name, session.Selected.Count, Problems());
 
     // A line of the list was clicked: its layer becomes the selection, on whatever screen it stands.
     public void Show(Problem problem)

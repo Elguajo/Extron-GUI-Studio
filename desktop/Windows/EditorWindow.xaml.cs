@@ -33,7 +33,6 @@ public partial class EditorWindow : Window
     private ScreenList screenList = null!;
     private InspectorModel inspector = null!;
     private readonly AppSettings settings = AppSettings.Current;
-    private string path = "";
     private Camera camera = new(1, 0, 0);
     private bool fitted = true;          // the view follows the window until the user zooms or pans
     private string? hover;
@@ -69,6 +68,7 @@ public partial class EditorWindow : Window
         PropertyChangedEventHandler languageChanged = (_, _) =>
         {
             foreach (var bar in bars) LabelBar(bar);
+            foreach (var one in row) one.Rename();
             LabelTopBar();
             LabelControlBar();
             if (session is not null) Refresh();
@@ -78,11 +78,12 @@ public partial class EditorWindow : Window
         ScreenFit.Attach(this);
         SetupBars();
         SetupTopBar();
+        SetupTabs();
         SetupControlBar();
         SourceInitialized += (_, _) => TintFrame();
         if (file is null)
         {
-            SetSession(new EditorSession(StudioDocument.Create("tlp-pro-1025m", "Studio")));
+            SetSession(EmptySession());
             ShowWelcome();
         }
         else LoadProject(file);
@@ -108,7 +109,7 @@ public partial class EditorWindow : Window
             Theme.Changed -= ThemeChanged;
             session.Changed -= SessionChanged;
             draftTimer.Stop();
-            project?.Dispose();
+            foreach (var open in Projects) { open.File?.Dispose(); open.Spare?.Dispose(); }
             messageTimer.Stop();
             EndTool(commit: false);
         };
@@ -181,12 +182,16 @@ public partial class EditorWindow : Window
         TryButton.Content = Loc.T(session.Trying ? "Stop" : "Try");
         if (sidesTrying != session.Trying) PlaceSides();
 
-        PanelButton.ToolTip = Loc.Format("PanelButtonTip", PanelModel, session.Size.Width, session.Size.Height);
+        PanelButton.ToolTip = session.Blank ? Loc.T("NoPanel") : Loc.Format("PanelButtonTip", PanelModel, session.Size.Width, session.Size.Height);
         ShowRows(ScreenRows, screenList.Rows(), ScreenIcon);
         LayersTitle.Text = layerList.Title;
+        LayersDot.Visibility = LayersTitle.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShowRows(LayerRows, layerList.Rows(), KindIcon);
 
         ShowInspector();
+        ShowPresets();
+        DesignMode.IsEnabled = LogicMode.IsEnabled = TryButton.IsEnabled = !session.Blank;
+        foreach (var one in ToolCatalog.All) toolButtons[one.Name].IsEnabled = !session.Blank || CanTake(one);
         NewScreenButton.IsEnabled = PanelButton.IsEnabled = session.CanEdit;
         bool logic = session.Mode == EditorMode.Logic;
         UpdateStatus();
@@ -209,7 +214,7 @@ public partial class EditorWindow : Window
     private void ShowInspector()
     {
         var state = inspector.Read();
-        Props.Visibility = Show(inspector.Shown);
+        Props.Visibility = Show(inspector.Shown && !PresetsShown);
         switch (state)
         {
             case { Subject: InspectorSubject.Layers }:
@@ -426,7 +431,7 @@ public partial class EditorWindow : Window
         if (show == SettingsOpen) return;
         SettingsLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         EditorArea.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
-        EditorArea.IsHitTestVisible = TopMenu.IsEnabled = TopTools.IsEnabled = FindButton.IsEnabled = !show;
+        EditorArea.IsHitTestVisible = TopMenu.IsEnabled = TopTools.IsEnabled = TopTabs.IsEnabled = FindButton.IsEnabled = !show;
         if (!show) { SettingsButton.Focus(); return; }
         var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
         var grow = new System.Windows.Media.Animation.DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(250)) { EasingFunction = ease };
@@ -520,7 +525,7 @@ public partial class EditorWindow : Window
 
     private void FocusScreen()
     {
-        if (session.Trying || Surface.ActualWidth <= 0) return;
+        if (session.Trying || session.Blank || Surface.ActualWidth <= 0) return;
         var page = SceneLayout.Place(session).First(p => p.Screen.Key == session.ActiveScreen);
         var inset = Covered();
         double cx = (Surface.ActualWidth + inset.Left - inset.Right) / 2;
@@ -617,7 +622,7 @@ public partial class EditorWindow : Window
         }
         if (EditKey(key, modifiers)) { e.Handled = true; return; }
         if (key == Key.F10 && modifiers == ModifierKeys.None) { OpenMenu(); e.Handled = true; return; }
-        if (WelcomeOpen) { if (key == Key.Escape && canResume) { ResumeClick(this, e); e.Handled = true; } return; }
+        if (WelcomeOpen) { if (key == Key.Escape && canResume) { CloseWelcome(); e.Handled = true; } return; }
         if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase || modifiers != ModifierKeys.None) return;
         if (ToolKey(e.Key, down: true, e.IsRepeat)) { e.Handled = true; return; }
         if (e.Key != Key.Escape) return;
@@ -667,6 +672,7 @@ public partial class EditorWindow : Window
     public void Press(Point at, ModifierKeys modifiers, bool twice = false)
     {
         var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift));
+        if (press.Canvas) { PressCanvas(at); return; }
         BeginTool(press.Tool);
         if (press.Pan) StartPan(at);
         if (press.FocusScreen) FocusScreen();
@@ -771,7 +777,9 @@ public partial class EditorWindow : Window
     private void FinishTool(bool commit)
     {
         bool returnToMove = tool?.ReturnToMoveOnFinish == true;
+        var canvas = tool as DrawCanvasTool;
         EndTool(commit, released: commit);
+        if (canvas is not null && commit) CanvasDrawn(canvas.Made);
         if (returnToMove) ChooseTool(ToolChoice.Move);
     }
 
@@ -965,5 +973,5 @@ public partial class EditorWindow : Window
 
     // The session's document, not the file: once the editor gets edit commands, their result is what is exported.
     private void Export() =>
-        new ExportWindow(session.Document, path) { Owner = this, Icon = Icon }.ShowDialog();
+        new ExportWindow(session.Document, tab?.File is null ? tab?.Name + ".studio.json" : path) { Owner = this, Icon = Icon }.ShowDialog();
 }

@@ -32,7 +32,10 @@ public sealed record ScreenView(string Key, string Name, ScreenKind Kind, string
 public sealed class EditorSession
 {
     private TryRun? run;
-    private readonly EditHistory history;
+    private readonly TimeProvider? clock;
+    private EditHistory history;
+    private StudioDocument first;   // what the history began with
+    private bool fromBlank;         // the panel was chosen here, so the step before the first one is the empty canvas
     private IReadOnlyList<string> selected = [];
     private HashSet<string> selectedSet = [];
 
@@ -53,13 +56,56 @@ public sealed class EditorSession
     public string? Selection => Selected.Count == 0 ? null : Selected[^1];
     public string ActiveScreen { get; private set; }
     public bool Trying => run is not null;
+    // An empty canvas (05-054): a new project whose touch panel is not chosen yet, as a new Figma file before its first
+    // frame. A document always has a panel, so the one held here only stands in, and nothing shows it.
+    public bool Blank { get; private set; }
+    // Something was done after the start, for a project with no file to compare with
+    public bool Edited => !Blank && !Document.SameAs(first);
     public event Action? Changed;
 
     public EditorSession(StudioDocument document, TimeProvider? clock = null)
     {
+        this.clock = clock;
+        first = document;
         history = new EditHistory(document, clock);
         Screens = Read(document.Snapshot());
         ActiveScreen = document.Behavior?.StartPage ?? Screens[0].Key;
+    }
+
+    public static EditorSession Empty(TimeProvider? clock = null) =>
+        new(StudioDocument.Create(StudioDocument.Profiles.Keys.First(), "Studio"), clock) { Blank = true };
+
+    // The canvas gets its panel and first page. Undo takes both away again, as Figma's undo a frame.
+    public void ChoosePanel(string profile, string name) => Begin(() => StudioDocument.Create(profile, name));
+
+    // Or a size of its own, drawn on the empty canvas
+    public void ChooseCanvas(PanelSize size, string name) => Begin(() => StudioDocument.Create(size, name));
+
+    // A drawn canvas gets its touch panel later
+    public void SetPanel(string profile)
+    {
+        RequireEdit();
+        Commit(history.Apply(d => d.WithPanel(profile)));
+    }
+
+    private void Begin(Func<StudioDocument> create)
+    {
+        if (!Blank) throw new InvalidOperationException("The project has its canvas already.");
+        first = create();
+        history = new EditHistory(first, clock);
+        (Blank, fromBlank) = (false, true);
+        ActiveScreen = first.Behavior!.StartPage;
+        Commit(first);
+    }
+
+    // The project got its file: the name is the file's in every step, and there is no way back to the empty canvas.
+    public void Settle(string name)
+    {
+        if (Blank) throw new InvalidOperationException("A project without a panel has nothing to keep.");
+        fromBlank = false;
+        first = first.WithName(name);
+        history.Rename(name);
+        Commit(history.Current);
     }
 
     public PanelSize Size => Document.Size;
@@ -134,6 +180,7 @@ public sealed class EditorSession
     // Changing the mode keeps the selected layer (user decision of 18.12.2026); it also ends Try.
     public void SetMode(EditorMode mode)
     {
+        if (Blank) return;
         run = null;
         Mode = mode;
         Notify();
@@ -162,9 +209,9 @@ public sealed class EditorSession
 
     // Layers are moved and resized in Design only: Logic moves screens and links (PopkaStudio's Map), Try is a run
     // that leaves the document as it was.
-    public bool CanEdit => Mode == EditorMode.Design && !Trying;
-    public bool CanUndo => history.CanUndo;
-    public bool CanRedo => history.CanRedo;
+    public bool CanEdit => Mode == EditorMode.Design && !Trying && !Blank;
+    public bool CanUndo => !Blank && (history.CanUndo || fromBlank);
+    public bool CanRedo => Blank ? fromBlank : history.CanRedo;
 
     public PixelRect RectOf(string key) => Layer(key) is { } layer
         ? layer.Rect
@@ -237,8 +284,17 @@ public sealed class EditorSession
             SetRect(key, field switch { "X" => rect with { X = pixels }, "Y" => rect with { Y = pixels }, "W" => rect with { Width = pixels }, _ => rect with { Height = pixels } });
             return;
         }
+        if (screen && field is CanvasWidth or CanvasHeight)
+        {
+            if (!int.TryParse(value, out int pixels)) throw new InvalidOperationException("Enter a whole number of pixels.");
+            Commit(history.Apply(d => d.WithCanvasSize(field == CanvasWidth ? d.Size with { Width = pixels } : d.Size with { Height = pixels })));
+            return;
+        }
         Commit(history.Apply(d => d.WithProperty(key, field, value, screen)));
     }
+
+    // The canvas's own size in the right card, a field of the project rather than of the page shown
+    public const string CanvasWidth = "canvas.width", CanvasHeight = "canvas.height";
 
     // One value for every selected layer (05-037), one undo step. X, Y, W and H are each layer's own, as Figma sets them
     // for a mixed selection.
@@ -375,14 +431,19 @@ public sealed class EditorSession
 
     public bool Undo()
     {
-        if (Trying || !history.Undo()) return false;
-        Commit(history.Current);
+        if (Trying || !CanUndo) return false;
+        if (history.Undo()) { Commit(history.Current); return true; }
+        if (!fromBlank) return false;
+        (Blank, Mode, Selected) = (true, EditorMode.Design, []);
+        Notify();
         return true;
     }
 
     public bool Redo()
     {
-        if (Trying || !history.Redo()) return false;
+        if (Trying || !CanRedo) return false;
+        if (Blank) Blank = false;
+        else history.Redo();
         Commit(history.Current);
         return true;
     }
@@ -420,6 +481,7 @@ public sealed class EditorSession
     // that Edit has in place. The run has its own state (TryRun); here it only starts, ends and is told of the finger.
     public void StartTry()
     {
+        if (Blank) return;
         run = new TryRun(Screens, Document.Behavior, Screen(ActiveScreen).Kind == ScreenKind.Page ? ActiveScreen : StartPage ?? Screens[0].Key);
         Notify();
     }

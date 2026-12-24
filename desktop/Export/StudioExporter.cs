@@ -59,6 +59,7 @@ public static class StudioExporter
 
     private static void WritePackage(StudioDocument document, string path)
     {
+        if (document.Profile is null) throw new InvalidDataException("Choose a touch panel first: the canvas has a size of its own.");
         if (document.Behavior is not null)
             throw new InvalidDataException("Studio/2 projects cannot be exported yet. Keep pages and links in the Studio format.");
         var data = document.Snapshot();

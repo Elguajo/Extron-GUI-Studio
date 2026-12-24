@@ -3,7 +3,7 @@ using Extron.Studio.Core;
 namespace Extron.Studio.Canvas;
 
 // What a press asks of the window: a gesture to hold, or a change of the view, which belongs to the window.
-public readonly record struct PressResult(ICanvasTool? Tool = null, bool Pan = false, bool FocusScreen = false);
+public readonly record struct PressResult(ICanvasTool? Tool = null, bool Pan = false, bool FocusScreen = false, bool Canvas = false);
 
 // What lies under the mouse while no button is down: a link's end, else a layer, and the selected layer's grip.
 public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip);
@@ -16,6 +16,7 @@ public static class CanvasInput
     public static PressResult Press(EditorSession session, Camera camera, string tool, double x, double y, bool twice, bool shift)
     {
         if (tool == ToolChoice.Hand) return new(Pan: true);
+        if (tool == ToolChoice.Canvas) return new(Canvas: true);
         if (ToolCatalog.Get(tool) is { Begin: { } begin } info && info.In(session.Mode) && !session.Trying) return new(begin(session, camera, x, y));
         // Logic: a link's arrow is taken by its end, wherever it stands
         if (RetargetLinkTool.Begin(session, camera, x, y) is { } end) return new(end);

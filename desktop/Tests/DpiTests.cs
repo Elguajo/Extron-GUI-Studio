@@ -71,7 +71,12 @@ internal static partial class Program
             var space = (Grid)window.FindName("Workspace");
             ((UIElement)window.FindName("Surface")).Visibility = Visibility.Hidden;
             space.Background = Brushes.Magenta;
+            // What lies under the strips above and below the field: the top bar, the Control Panel, the status line
+            ((Grid)window.FindName("TopRoot")).Background = Brushes.Magenta;
+            FrameworkElement strip = (FrameworkElement)window.FindName("ControlStrip"), status = (FrameworkElement)window.FindName("StatusLine");
+            Check(strip.IsVisible && status.IsVisible, "seams: the Control Panel and the status line are shown");
             var wrong = new List<string>();
+            var lines = new List<string>();
             foreach (string theme in new[] { "dark", "light" })
                 foreach (var (side, together) in new[] { (DockSide.Left, false), (DockSide.Right, false), (DockSide.Left, true), (DockSide.Right, true) })
                     foreach (int dpi in new[] { 96, 101, 120, 130, 144, 168 })  // 101 and 130: scales set by hand
@@ -98,8 +103,19 @@ internal static partial class Program
                         // On GitHub's 1024-pixel screen only 33 pixels of the canvas are left between the panels at 175 %
                         if (field.Count < 10 || field[^1] - field[0] != field.Count - 1 || seams.Count > 0)
                             wrong.Add($"{theme}, {(together ? "all" : "Toolbar")} at the {side}, {scale:0%}: pixels {string.Join(' ', seams.Take(6))}");
+
+                        // Every row outside the field, the whole width of the window
+                        double top = strip.TranslatePoint(new Point(0, strip.ActualHeight), root).Y * scale, end = status.TranslatePoint(new Point(), root).Y * scale;
+                        var all = new byte[picture.PixelWidth * picture.PixelHeight * 4];
+                        picture.CopyPixels(all, picture.PixelWidth * 4, 0);
+                        bool Tinted(int x, int y) => (y * picture.PixelWidth + x) * 4 is var at && all[at + 2] - all[at + 1] > 6 && all[at] - all[at + 1] > 6;
+                        // The last row may be cut by the picture's own edge
+                        var rows = Enumerable.Range(0, (int)(root.ActualHeight * scale)).Where(y => (y < Math.Floor(top + 0.01) || y >= Math.Ceiling(end - 0.01))
+                            && Enumerable.Range(0, picture.PixelWidth).Count(x => Tinted(x, y)) > 20).ToList();
+                        if (rows.Count > 0) lines.Add($"{theme}, {side}, {scale:0%}: rows {string.Join(' ', rows.Take(6))}");
                     }
             Check(wrong.Count == 0, $"seams: the canvas does not show between the docked panels at any scale, in both themes {string.Join("; ", wrong)}");
+            Check(lines.Count == 0, $"seams: nothing shows through the lines of the top bar, the Control Panel and the status line {string.Join("; ", lines)}");
         }
         finally
         {

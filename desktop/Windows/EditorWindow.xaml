@@ -1036,10 +1036,12 @@
   </Style>
  </Window.Resources>
 
- <Grid x:Name="TopRoot">
+ <!-- Rounded to the screen's pixels: at 135 % the canvas showed between the docked panels, the window's background under
+      the top bar. The strips with a line are flat cards, which fill the place under it (05-053). -->
+ <Grid x:Name="TopRoot" UseLayoutRounding="True">
   <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
   <!-- The top bar (05-034), Windows' caption and the menu in one: Studio's icon hides the menu, as Figma's -->
-  <Border x:Name="TopBar" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+  <local:Card x:Name="TopBar" Flat="True" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
    <Grid>
    <DockPanel LastChildFill="False">
     <Menu x:Name="TopMenu" DockPanel.Dock="Left" IsMainMenu="False" FontFamily="Segoe UI" FontSize="13" Background="Transparent" VerticalAlignment="Center" Margin="6,0,4,0" WindowChrome.IsHitTestVisibleInChrome="True">
@@ -1088,7 +1090,7 @@
    </DockPanel>
    <!-- The project tabs (05-054) between the side panels. The place they leave moves the window -->
    <!-- Darker than the bar, so that the shown tab stands out of the row; the tabs reach over the line at its bottom -->
-   <Border x:Name="TopTabs" HorizontalAlignment="Left" Margin="0,0,0,-1" UseLayoutRounding="True" Background="{DynamicResource Backdrop}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+   <local:Card x:Name="TopTabs" Flat="True" HorizontalAlignment="Left" Margin="0,0,0,-1" Background="{DynamicResource Backdrop}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
    <DockPanel LastChildFill="False" Margin="0,0,0,-1">
     <!-- Over the side panel's own line, so that both are one -->
     <Border DockPanel.Dock="Left" Width="1" Margin="-1,0,0,0" Background="{DynamicResource Line}"/>
@@ -1105,16 +1107,15 @@
      <Path Style="{StaticResource Icon}" Data="M8,3.5 V12.5 M3.5,8 H12.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
     </Button>
    </DockPanel>
-   </Border>
+   </local:Card>
    </Grid>
-  </Border>
+  </local:Card>
   <Grid Grid.Row="1">
-  <!-- Rounded to the screen's pixels: at 135 % the canvas showed between the docked panels (05-053) -->
-  <Grid x:Name="EditorArea" UseLayoutRounding="True">
+  <Grid x:Name="EditorArea">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <!-- Under the top bar, between the docked side panels (05-037, 05-042): what is asked for most often of the selection, as Illustrator's Control panel. The user
        chooses what stands here and in what order (EditorWindow.ControlBar.cs). -->
-  <Border x:Name="ControlStrip" WindowChrome.IsHitTestVisibleInChrome="True" MinHeight="44" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="11,0,8,0"
+  <local:Card x:Name="ControlStrip" Flat="True" WindowChrome.IsHitTestVisibleInChrome="True" MinHeight="44" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="11,0,8,0"
           Visibility="Collapsed" AutomationProperties.Name="{local:T ControlBar}">
    <DockPanel>
     <!-- Closes it (05-051); while it is away the same button stands in the top bar -->
@@ -1138,7 +1139,7 @@
      <Border x:Name="ControlMark" Style="{StaticResource DropMark}"/>
     </Grid>
    </DockPanel>
-  </Border>
+  </local:Card>
   <local:ButtonPopup x:Name="ControlRest" Placement="Custom" StaysOpen="False" AllowsTransparency="True">
    <Border Style="{StaticResource MenuCard}" Padding="10,6"><StackPanel x:Name="ControlRestItems"/></Border>
   </local:ButtonPopup>
@@ -1458,7 +1459,7 @@
   <!-- The status bar (05-016), as VS Code's: the project on the left, the view on the right. PopkaStudio has only a
        passing message there; the check, the saving and the pointer's place need a place that stays.
        It lies under the canvas, not over it, and goes with the workspace when the start screen opens. -->
-  <Border x:Name="StatusLine" Grid.Row="2" Height="28" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
+  <local:Card x:Name="StatusLine" Flat="True" Grid.Row="2" Height="28" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"
           Visibility="{Binding Visibility, ElementName=Workspace}" AutomationProperties.Name="{local:T StatusName}">
    <Grid Margin="6,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -1492,7 +1493,7 @@
      </StackPanel>
     </StackPanel>
    </Grid>
-  </Border>
+  </local:Card>
   </Grid>
 
   <ScrollViewer x:Name="WelcomeLayer" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Background="{DynamicResource Backdrop}">

@@ -7,6 +7,7 @@
 Nothing here is in a release yet.
 
 - **Panel tabs.** Docked panels cannot share a place, change width or move to a second monitor yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+- **Fixed.** The lines under the top bar, project tabs and Control Panel and above the status line no longer let the background show through.
 
 ## 0.3.6 · Project tabs, SGDL files and a light theme · 2026-12-24
 

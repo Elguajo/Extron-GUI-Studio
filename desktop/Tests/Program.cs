@@ -56,6 +56,7 @@ internal static partial class Program
         {
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
             CheckDpi();
+            CheckCanvasLoss();
             return;
         }
         if (args is ["--theme"])
@@ -120,6 +121,7 @@ internal static partial class Program
         CheckDialogs(dir);
         CheckThemes(dir);
         CheckDpi();
+        CheckCanvasLoss();
     }
 
     static void CheckEditorParts(StudioDocument doc, string dir)

@@ -5,7 +5,7 @@ namespace Extron.Studio.Canvas;
 public delegate ICanvasTool? BeginGesture(EditorSession session, Camera camera, double x, double y);
 
 // A tool of the bottom bar (05-028). Name is what ToolChoice keeps, a control's kind for the tools that make one. Title
-// names the button for a screen reader; the window finds its icon (Icon<Title>) and tooltip (<Title>ToolTip) by it.
+// names the button for a screen reader; Shortcut is its usual letter, the user may choose another (Windows/Keymap). The window finds its icon (Icon<Title>) and tooltip (<Title>ToolTip) by it.
 public sealed record CanvasToolInfo(string Name, string Title, char Shortcut)
 {
     // The mode whose bar has it, null for both
@@ -35,6 +35,4 @@ public static class ToolCatalog
 
     public static CanvasToolInfo Get(string name) => All.FirstOrDefault(tool => tool.Name == name) ??
         throw new InvalidOperationException($"Unknown tool '{name}'.");
-
-    public static CanvasToolInfo? ForKey(char letter, EditorMode mode) => All.FirstOrDefault(tool => tool.Shortcut == letter && tool.In(mode));
 }

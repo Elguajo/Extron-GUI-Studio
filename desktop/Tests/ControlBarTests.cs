@@ -380,6 +380,16 @@ internal static partial class Program
             ((UIElement)window.FindName("SettingsLayer")).BeginAnimation(UIElement.OpacityProperty, null);  // not halfway in
             Shot("9-settings");
             window.ShowSettings(false);
+            window.CommandOf("KeysCommand").Run();
+            ((UIElement)window.FindName("SettingsLayer")).BeginAnimation(UIElement.OpacityProperty, null);
+            window.RecordFor(window.KeyRows[1]);
+            window.RecordKey(Key.G, ModifierKeys.None);
+            window.RecordFor(window.KeyRows[2]);
+            Shot("9-keys");
+            window.RecordKey(Key.G, ModifierKeys.None);
+            Shot("9-keys-taken");
+            window.ResetKeys();
+            window.ShowSettings(false);
             window.Close();
             window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false, Width = 1500, Height = 860 };
             window.Show();

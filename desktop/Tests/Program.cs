@@ -67,6 +67,12 @@ internal static partial class Program
             CheckThemes(dir);
             return;
         }
+        if (args is ["--keys"])
+        {
+            Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
+            CheckKeys(dir);
+            return;
+        }
         if (args is ["--status"])
         {
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
@@ -87,7 +93,7 @@ internal static partial class Program
             if (args is [_, var shots]) ShootControlBar(dir, shots); else CheckControlBar(dir);
             return;
         }
-        // --window without what --canvas, --sides, --status, --top, --control, --theme and --dpi check: run them all at once
+        // --window without what --canvas, --sides, --status, --top, --control, --keys, --theme and --dpi check: run them all at once
         if (args is ["--editor"])
         {
             CheckEditorParts(doc, dir);
@@ -122,6 +128,7 @@ internal static partial class Program
         CheckTabs(dir);
         CheckNewCanvas(dir);
         CheckControlBar(dir);
+        CheckKeys(dir);
         CheckDialogs(dir);
         CheckThemes(dir);
         CheckDpi();

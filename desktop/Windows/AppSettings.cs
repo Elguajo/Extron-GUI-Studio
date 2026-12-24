@@ -22,6 +22,7 @@ public sealed class AppSettings
     public List<string> SectionsHidden { get; set; } = [];
     public Dictionary<string, List<string>> ControlBar { get; set; } = [];  // the Control Panel's items by mode, once changed
     public bool ControlBarHidden { get; set; }
+    public Dictionary<string, List<string>> Keys { get; set; } = [];  // the user's own keys by command, only what was chosen (Keymap)
     public string Language { get; set; } = "en";
     public string Theme { get; set; } = Windows.Theme.Default;  // of the editor, not of the project
     public bool DottedGrid { get; set; } = true;        // PopkaStudio's field: dots 18 px apart
@@ -51,6 +52,7 @@ public sealed class AppSettings
             settings.SectionOrder ??= [];
             settings.SectionsHidden ??= [];
             settings.ControlBar ??= [];
+            settings.Keys ??= [];
             if (!Loc.Languages.Contains(settings.Language)) settings.Language = "en";
             if (!Windows.Theme.Names.Contains(settings.Theme)) settings.Theme = Windows.Theme.Default;
             if (!AppIcons.IsSupported(settings.AppIcon)) settings.AppIcon = AppIcons.Default;

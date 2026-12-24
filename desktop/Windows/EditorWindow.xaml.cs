@@ -60,25 +60,20 @@ public partial class EditorWindow : Window
         InitializeComponent();
         SetupTools();
         SetupCommands();
+        SetupKeys();
         IconStyleOptions.ItemsSource = AppIcons.Options;
         Icon = AppIcons.Find(settings.AppIcon).Image;
         IconStyleOptions.SelectedItem = AppIcons.Find(settings.AppIcon);
         // Export needs no ExporterKit since 05-001: Studio writes the GDL itself; the kit path stays in the
         // export window for comparison until stage 09.
         Loc.Instance.Language = settings.Language;
-        PropertyChangedEventHandler languageChanged = (_, _) =>
-        {
-            foreach (var bar in bars) LabelBar(bar);
-            foreach (var one in row) one.Rename();
-            LabelTopBar();
-            LabelControlBar();
-            if (session is not null) Refresh();
-        };
+        PropertyChangedEventHandler languageChanged = (_, _) => { LabelWindow(); ShowKeys(); };
         Loc.Instance.PropertyChanged += languageChanged;
         Theme.Changed += ThemeChanged;
         ScreenFit.Attach(this);
         SetupBars();
         SetupTopBar();
+        LabelTools();
         SetupTabs();
         SetupControlBar();
         SourceInitialized += (_, _) => TintFrame();
@@ -114,6 +109,17 @@ public partial class EditorWindow : Window
             messageTimer.Stop();
             EndTool(commit: false);
         };
+    }
+
+    // The language or the keys changed
+    private void LabelWindow()
+    {
+        foreach (var bar in bars) LabelBar(bar);
+        foreach (var one in row) one.Rename();
+        LabelTopBar();
+        LabelTools();
+        LabelControlBar();
+        if (session is not null) Refresh();
     }
 
     public EditorSession Session => session;
@@ -437,13 +443,14 @@ public partial class EditorWindow : Window
         SettingsLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         EditorArea.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
         EditorArea.IsHitTestVisible = TopMenu.IsEnabled = TopTools.IsEnabled = TopTabs.IsEnabled = FindButton.IsEnabled = !show;
+        ShowKeys();
         if (!show) { SettingsButton.Focus(); return; }
         var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
         var grow = new System.Windows.Media.Animation.DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(250)) { EasingFunction = ease };
         SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, grow);
         SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, grow);
         SettingsLayer.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
-        (GeneralTab.IsChecked == true ? GeneralTab : CanvasTab.IsChecked == true ? CanvasTab : AppIconTab).Focus();
+        (GeneralTab.IsChecked == true ? GeneralTab : CanvasTab.IsChecked == true ? CanvasTab : KeysTab.IsChecked == true ? KeysTab : AppIconTab).Focus();
     }
 
     private void SettingsCloseClick(object sender, RoutedEventArgs e) => ShowSettings(false);
@@ -454,7 +461,9 @@ public partial class EditorWindow : Window
         if (AppIconPane is null) return;  // (while the window is being built)
         GeneralPane.Visibility = sender == GeneralTab ? Visibility.Visible : Visibility.Collapsed;
         CanvasPane.Visibility = sender == CanvasTab ? Visibility.Visible : Visibility.Collapsed;
+        KeysPane.Visibility = sender == KeysTab ? Visibility.Visible : Visibility.Collapsed;
         AppIconPane.Visibility = sender == AppIconTab ? Visibility.Visible : Visibility.Collapsed;
+        ShowKeys();
     }
 
     private void IconStyleChanged(object sender, SelectionChangedEventArgs e)
@@ -619,10 +628,12 @@ public partial class EditorWindow : Window
             if (key == Key.F10 && modifiers == ModifierKeys.None) { CloseMenu(); e.Handled = true; }
             return;
         }
-        // Settings: Ctrl+, opens and closes it; while open, Esc closes it and the editor's keys wait (the selection stays)
+        // Settings: its key opens and closes it; while open, Esc closes it and the editor's keys wait (the selection stays)
         if (SettingsOpen)
         {
-            if (key == Key.Escape || (modifiers == ModifierKeys.Control && key == Key.OemComma)) { ShowSettings(false); e.Handled = true; }
+            // The key that pressed the button is still down: not an answer yet
+            if (recording is not null && e.IsRepeat || RecordKey(key, modifiers)) e.Handled = true;
+            else if (key == Key.Escape || commands["SettingsCommand"].Has(key, modifiers)) { ShowSettings(false); e.Handled = true; }
             return;
         }
         if (EditKey(key, modifiers)) { e.Handled = true; return; }

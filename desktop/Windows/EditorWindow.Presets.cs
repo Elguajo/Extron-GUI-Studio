@@ -47,7 +47,7 @@ public partial class EditorWindow
             double scale = 18.0 / Math.Max(panel.Value.Width, panel.Value.Height);
             bool current = !session.Blank && panel.Key == session.Document.Profile, can = session.Blank || own || current;
             return new PanelPreset(panel.Key, PanelName(panel.Key), $"{panel.Value.Width} × {panel.Value.Height}",
-                panel.Value.Width * scale, panel.Value.Height * scale, current, can, Loc.T(session.Blank ? "PresetTip" : own ? "PresetOwnTip" : can ? "PresetPageTip" : "PresetOtherTip"));
+                panel.Value.Width * scale, panel.Value.Height * scale, current, can, Loc.T(session.Blank ? "PresetTip" : own ? "PresetOwnTip" : can ? "PresetPageTip" : "PresetOtherTip") + (can ? "" : commands["NewCommand"].Hint));
         })];
         if (!rows.SequenceEqual(Presets)) PresetRows.ItemsSource = rows;
     }

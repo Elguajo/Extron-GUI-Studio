@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Input;
 using Extron.Studio.Canvas;
 using Extron.Studio.Core;
@@ -19,7 +18,6 @@ public partial class EditorWindow
         foreach (var tool in ToolCatalog.All)
         {
             var button = new RadioButton { Name = tool.Title + "Tool", Style = (Style)FindResource("Tool"), Tag = Glyph("Icon" + tool.Title) };
-            button.SetBinding(ToolTipProperty, new Binding($"[{tool.Title}ToolTip]") { Source = Loc.Instance, Mode = BindingMode.OneWay });
             AutomationProperties.SetName(button, tool.Title);
             RegisterName(button.Name, button);
             toolButtons[tool.Name] = button;
@@ -27,6 +25,12 @@ public partial class EditorWindow
             button.IsChecked = tool.Name == choice.Chosen;
             button.Checked += (_, _) => { choice.Choose(tool.Name); ShowTool(); ShowPresets(); };
         }
+    }
+
+    // The language or the keys changed
+    private void LabelTools()
+    {
+        foreach (var tool in ToolCatalog.All) toolButtons[tool.Name].ToolTip = Loc.Format(tool.Title + "ToolTip", ToolLetter(tool) is { } letter ? $" ({letter})" : "");
     }
 
     private void ChooseTool(string name) => toolButtons[name].IsChecked = true;
@@ -41,7 +45,7 @@ public partial class EditorWindow
         ChooseTool(name);
     }
 
-    // V and H choose Move and Hand; Space holds Hand while it is down, then Move (or Hand) is back, as in Figma.
+    // A letter chooses its tool (Keymap; V and H are Move and Hand at first); Space holds Hand while it is down, then Move (or Hand) is back, as in Figma.
     // Not in a text field and not in Try (Try's mouse is a finger). Public for the tests, which have no keyboard.
     public bool ToolKey(Key key, bool down, bool repeat = false)
     {
@@ -56,7 +60,7 @@ public partial class EditorWindow
                 choice.HoldHand(down);
                 ShowTool();
                 return true;
-            case >= Key.A and <= Key.Z when down && ToolCatalog.ForKey((char)('A' + (key - Key.A)), session.Mode) is { } tool && CanTake(tool):
+            case >= Key.A and <= Key.Z when down && ToolFor(key) is { } tool && CanTake(tool):
                 TakeTool(tool.Name);
                 return true;
             default: return false;

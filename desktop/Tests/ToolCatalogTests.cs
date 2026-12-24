@@ -31,7 +31,7 @@ internal static partial class Program
         var window = new EditorWindow();
         IEnumerable<RadioButton> Bar(string name) => ((StackPanel)window.FindName(name)).Children.Cast<RadioButton>();
         bool Follows(string name, EditorMode? mode) => Bar(name).Select(AutomationProperties.GetName).SequenceEqual(tools.Where(tool => tool.Mode == mode).Select(tool => tool.Title)) &&
-            Bar(name).All(button => ReferenceEquals(button, window.FindName(button.Name)) && button.Tag is not null && (string)button.ToolTip == Loc.T(AutomationProperties.GetName(button) + "ToolTip"));
+            Bar(name).All(button => ReferenceEquals(button, window.FindName(button.Name)) && button.Tag is not null && (string)button.ToolTip == Loc.Format(AutomationProperties.GetName(button) + "ToolTip", $" ({tools.Single(tool => tool.Title == AutomationProperties.GetName(button)).Shortcut})"));
         Check(Follows("CommonTools", null) && Follows("DesignTools", EditorMode.Design) && Follows("LogicTools", EditorMode.Logic), "the bar has the described tools in their order");
         var missed = new List<string>();
         foreach (var mode in new[] { EditorMode.Design, EditorMode.Logic })

@@ -59,14 +59,16 @@ public partial class EditorWindow
         ShowWindowState();
     }
 
-    // The language changed
+    // The language or the keys changed
     private void LabelTopBar()
     {
         SaveButton.ToolTip = commands["SaveProject"].Label;
         UndoButton.ToolTip = commands["Undo"].Label;
         RedoButton.ToolTip = commands["Redo"].Label;
-        FindButton.ToolTip = $"{Loc.T("FindButton")} ({commands["FindCommand"].Keys})";
-        NewTabButton.ToolTip = $"{Loc.T("NewTab")} ({commands["NewCommand"].Keys})";
+        FindButton.ToolTip = Loc.T("FindButton") + commands["FindCommand"].Hint;
+        NewTabButton.ToolTip = Loc.T("NewTab") + commands["NewCommand"].Hint;
+        SettingsButton.ToolTip = Loc.T("SettingsTitle") + commands["SettingsCommand"].Hint;
+        OpenButton.ToolTip = Loc.T("OpenTip") + commands["Open"].Hint;
         FindKeys.Text = commands["FindCommand"].Keys;
         ShowWindowState();
     }
@@ -180,7 +182,7 @@ public partial class EditorWindow
     // Public for the tests, which have no keyboard. False: the key goes to the text.
     public bool PaletteKey(Key key, ModifierKeys modifiers)
     {
-        if (key == Key.Escape || commands["FindCommand"].Shortcuts[0].Matches(key, modifiers)) { ShowPalette(false); return true; }
+        if (key == Key.Escape || commands["FindCommand"].Has(key, modifiers)) { ShowPalette(false); return true; }
         if (modifiers != ModifierKeys.None) return false;
         switch (key)
         {

@@ -88,7 +88,7 @@ public partial class EditorWindow
                 new Command("OfflinePage", () => session.ToggleOfflinePage(), Edit) { Name = () => "Offline Page", On = () => screenList.OfflineOn }),
             new CommandMenu("LayerMenu",
                 new CommandMenu("AddMenu", [.. ToolCatalog.All.Where(tool => tool.Mode == EditorMode.Design).Select(tool =>
-                    new Command("Add" + tool.Title, () => TakeTool(tool.Name), () => Open() && CanTake(tool)) { Name = () => Loc.T("Kind." + tool.Name), OtherKey = tool.Shortcut.ToString() })]),
+                    new Command("Add" + tool.Title, () => TakeTool(tool.Name), () => Open() && CanTake(tool)) { Name = () => Loc.T("Kind." + tool.Name) })]),
                 null,
                 new CommandMenu("AlignMenu",
                     Aligned(LayerAlign.Left, Key.A), Aligned(LayerAlign.HorizontalCenter, Key.H), Aligned(LayerAlign.Right, Key.D), null,
@@ -139,6 +139,7 @@ public partial class EditorWindow
             null,
             new Command("SettingsCommand", OpenSettings, Always, new Shortcut(Key.OemComma, ctrl)) { WhileTyping = true },
             new CommandMenu("HelpMenu",
+                new Command("KeysCommand", OpenKeys, Always),
                 new Command("Website", () => Browse(Site), Always),
                 new Command("ReportProblem", () => Browse(Problem), Always),
                 null,
@@ -158,7 +159,7 @@ public partial class EditorWindow
     {
         bool typing = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
         if (tool is not null && !typing) { if (key == Key.Escape) FinishTool(commit: false); return true; }
-        if (commands.Values.FirstOrDefault(command => command.Shortcuts.Any(shortcut => shortcut.Matches(key, modifiers))) is { } command)
+        if (commands.Values.FirstOrDefault(command => command.Has(key, modifiers)) is { } command)
             return (!typing || command.WhileTyping) && command.Run();
         if (typing || WelcomeOpen || modifiers is not (ModifierKeys.None or ModifierKeys.Shift) || !session.CanEdit || session.Selection is null) return false;
         int step = modifiers == ModifierKeys.Shift ? 10 : 1;

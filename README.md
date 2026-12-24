@@ -155,6 +155,8 @@ The restaurant is made up. [Boardroom](desktop/Samples/Boardroom.studio.json) is
 | **Ctrl+Alt+E** | Export GDL |
 | **Ctrl+,** | Settings, including the theme and English or Russian interface |
 
+These are the usual keys. Choose your own in **Settings → Keys**.
+
 </details>
 
 ## Documentation

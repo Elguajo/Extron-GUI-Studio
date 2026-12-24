@@ -10,7 +10,9 @@ export default defineConfig({
   output: 'static',
   // Addresses published before Features, the per-version release notes and the shared Community page,
   // and the guides before the documentation became a site of its own.
+  // The release notes also by the short address a person would type.
   redirects: {
+    '/release-notes': base + '/download/release-notes/',
     '/releases': base + '/download/release-notes/',
     '/releases/notes': base + '/download/release-notes/0.3/',
     '/releases/0.3': base + '/features/',

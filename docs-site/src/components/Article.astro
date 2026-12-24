@@ -1,0 +1,25 @@
+---
+// One page
+import Docs from '../layouts/Docs.astro';
+import PageActions from './PageActions.astro';
+import { docsPage, icons } from '../lib/docs.mjs';
+const page = docsPage(Astro.props.source);
+---
+<Docs page={page}>
+  <header class="docs-article-header">
+    <p class="docs-eyebrow">{page.eyebrow}</p>
+    <div class="docs-title-row"><h1 class="docs-title">{page.title}</h1><PageActions page={page} /></div>
+    <p class="docs-lead">{page.lead}</p>
+  </header>
+  <div class="docs-prose" set:html={page.html} />
+  <footer class="docs-article-footer">
+    <div class="docs-footer-meta">
+      <span>{page.updated && `Last updated ${page.updated}`}</span>
+      <a class="docs-quiet-action" href={page.edit}>Edit this page <Fragment set:html={icons.out} /></a>
+    </div>
+    <nav class="docs-pager" aria-label="Previous and next page">
+      {page.previous && <a class="docs-pager-card" href={page.previous.href}><span class="docs-pager-label"><Fragment set:html={icons.left} />Previous</span><span class="docs-pager-title">{page.previous.name}</span></a>}
+      {page.next && <a class="docs-pager-card" data-next href={page.next.href}><span class="docs-pager-label">Next<Fragment set:html={icons.right} /></span><span class="docs-pager-title">{page.next.name}</span></a>}
+    </nav>
+  </footer>
+</Docs>

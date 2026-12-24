@@ -12,6 +12,7 @@
 | Control properties | [Document editing](../../desktop/Core/StudioDocument.Editing.cs) · [control guide](ADDING_A_CONTROL.md) | [NativeExportTests](../../desktop/Tests/NativeExportTests.cs) |
 | Native output | [Export](../../desktop/Export) · [GDL library](../../lib/ExtronStudio.GDL) | Library tests and manual [A/B acceptance](https://github.com/Elguajo/Extron-GUI-Studio/issues/9) |
 | Agent commands | [Core operations](../../desktop/Core/Agent) · [MCP](../../desktop/Mcp) | [AgentTests](../../desktop/CoreTests/AgentTests.cs) |
+| Documentation site | [Setup and writing a page](../../docs-site/README.md) | `node docs-site/scripts/check-links.mjs` after a build |
 | Public site | [Website setup](../../website/README.md) | [Mobile check](https://github.com/Elguajo/Extron-GUI-Studio/issues/5) |
 
 Use [Architecture](ARCHITECTURE.md) to trace an interaction across folders. Generated files in build, bin and obj are local outputs.

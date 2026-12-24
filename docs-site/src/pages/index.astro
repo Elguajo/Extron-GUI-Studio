@@ -1,0 +1,55 @@
+---
+// The first page. Its title, lead and text are docs/manual/README.md, the cards take the words of their pages.
+import Docs from '../layouts/Docs.astro';
+import PageActions from '../components/PageActions.astro';
+import { url, version, website } from '../lib/site.mjs';
+import { card, docsPage, icons, summary } from '../lib/docs.mjs';
+const page = docsPage('docs/manual/README.md');
+const [ways, rest] = page.html.split(/(?=<h2 id="panels-and-canvases")/);
+if (!rest) throw new Error('docs/manual/README.md: expected the section "Panels and canvases"');
+const stage = [
+  ['Design', 'studio-editor-light.png', 1085, 'The Hall audio screen in Design, with Mute selected and its states in the inspector'],
+  ['Logic', 'studio-restaurant-logic-light.png', 880, 'All screens of the Restaurant sample in Logic, with arrows from buttons to the screens they open'],
+];
+const start = [
+  ['download', 'installation'], ['play', 'first-project'], ['window', 'window'], ['keyboard', 'shortcuts'],
+];
+const features = [
+  ['design', 'studio-align-light.png', 'Design'], ['logic-and-try', 'studio-restaurant-logic-light.png', 'Logic and Try'], ['export', 'studio-menu-light.png', 'Export to GDL'],
+];
+const loop = ['Choose a panel', 'Draw controls', 'Link screens', 'Try it', 'Save the project'];
+---
+<Docs page={page} full>
+  <div class="docs-full-actions"><PageActions page={page} /></div>
+  <div class="docs-prose">
+  <div class="docs-home-hero not-prose">
+    <div class="docs-works-with"><span>Runs on</span><Fragment set:html={icons.windows} /><span>Windows x64</span><a class="docs-works-with-more" href={`${website}download/release-notes/${version}/`}>New in {version}</a></div>
+    <h1 class="docs-home-title">{page.title}</h1>
+    <div class="docs-home-lead"><p>{page.lead}</p></div>
+    </div>
+    <div class="docs-hero-actions not-prose">
+      <a class="docs-pill" data-variant="primary" href={url('first-project/')}>Get started</a>
+      <a class="docs-pill" href={url('installation/')}>Install</a>
+      <a class="docs-pill" data-variant="text" href={website + 'features/'}>See the features <Fragment set:html={icons.out} /></a>
+    </div>
+  <div class="docs-stage not-prose">
+    <div class="docs-stage-tabs" role="tablist" aria-label="Mode">
+      {stage.map(([name], i) => <button type="button" class="docs-stage-tab" role="tab" id={'stage-tab-' + i} aria-controls={'stage-' + i} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{name}</button>)}
+    </div>
+    {stage.map(([, file, height, alt], i) => <div class="docs-stage-panel" role="tabpanel" id={'stage-' + i} aria-labelledby={'stage-tab-' + i} hidden={i > 0}><img class="docs-screenshot" src={url('media/' + file)} alt={alt} width="1920" height={height} /></div>)}
+  </div>
+    <div class="docs-card-grid not-prose" set:html={start.map(([icon, name]) => { const { href, title, text } = summary('docs/manual/' + name + '.md'); return card(href, title, text, icons[icon]); }).join('')} />
+    <div class="docs-section-header not-prose"><div><h2 class="docs-section-title" id="what-you-do">From an empty canvas to a working preview</h2><p class="docs-section-subtitle">One project, two modes and a preview</p></div></div>
+    <div class="docs-feature-grid not-prose">
+      {features.map(([name, picture, title]) => { const { href, text } = summary('docs/manual/' + name + '.md'); return (
+        <a class="docs-feature-card" href={href}>
+          <div class="docs-feature-art"><img class="docs-feature-image" src={url('media/' + picture)} alt="" loading="lazy" /></div>
+          <div class="docs-feature-text"><p class="docs-feature-title">{title}</p><p class="docs-feature-description">{text}</p></div>
+        </a>
+      ); })}
+    </div>
+    <Fragment set:html={ways} />
+    <ol class="docs-flow-steps not-prose">{loop.map((step, i) => <li><span class="docs-flow-step">{step}</span>{i < loop.length - 1 && <Fragment set:html={icons.arrow.replace('<svg', '<svg class="docs-flow-arrow"')} />}</li>)}</ol>
+    <Fragment set:html={rest} />
+  </div>
+</Docs>

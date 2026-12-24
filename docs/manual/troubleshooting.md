@@ -1,0 +1,63 @@
+# Troubleshooting
+
+What to check when something does not work, and how to report it.
+
+## Try does not start
+
+A link is broken: it has lost its button or the screen it opened. The status line counts such problems. Click the number to see which control is meant, then draw the link again in Logic.
+
+## The export is refused
+
+Studio can export one-page TLP Pro 1025M layouts based on Home. The dialog names the control and the reason. [If the export stops](export.md#if-the-export-stops) explains the common ones.
+
+## I cannot delete a page
+
+Studio cannot delete pages and popups yet. **Ctrl+Z** takes back one you have just added. Later, rename it and use it for something else.
+
+## I cannot copy a control
+
+**Ctrl+C** and **Ctrl+V** do nothing on the canvas. Press **Ctrl+D** for a copy and drag it to where you need it, also to another screen.
+
+## A field cannot be edited
+
+Studio shows the font, its weight, the alignment of text, the form of a shape and the direction of a slider, but cannot change them yet. [Control properties](properties.md) says which fields you can set.
+
+## The status line counts problems
+
+Click the numbers to see the list. A click on a line selects the control.
+
+| Problem | What it means |
+| --- | --- |
+| **A link is broken** | An error. Try does not start until you draw the link again |
+| **Outside the panel** | A warning. A part of the control is beyond the edge, and the export refuses it |
+
+## The screens are out of view
+
+Press **Ctrl+0** to see them all.
+
+## A panel is gone
+
+Press **Ctrl+Alt+0** to put every panel back. If only the canvas is left, press **Ctrl+\\**.
+
+## A tool is dimmed
+
+It needs another selection. Point at it, and it says what is missing, for example a second selected control.
+
+## The file changed outside Studio
+
+Another program saved the same file. Studio does not write over it. Save your version as a new file, then compare the two.
+
+## The canvas is empty or drawn wrong
+
+Studio draws with the graphics card and can use the processor instead. Start it like this from PowerShell to compare:
+
+```powershell
+$env:EXTRON_STUDIO_CANVAS = 'cpu'
+& "$env:LOCALAPPDATA\Programs\Extron GUI Studio\Extron.Studio.exe"
+```
+
+If that helps, please report the model of your graphics card.
+
+## Report a problem
+
+Choose **Help**, then **Report a problem…** in the main menu. Say which version you use, what you did, what you expected and what you saw. Leave out serial numbers, customer names and project files you are not allowed to share.

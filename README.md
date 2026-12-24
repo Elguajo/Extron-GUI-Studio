@@ -161,6 +161,8 @@ The restaurant is made up. [Boardroom](desktop/Samples/Boardroom.studio.json) is
 
 | Read | To find |
 | :-- | :-- |
+| [User manual](docs/manual/README.md) | How to install and use Studio |
+| [Developer guides](docs/development/README.md) | How to build it and prepare a change |
 | [Roadmap](ROADMAP.md) | Milestones and where help matters now |
 | [Release notes](RELEASE_NOTES.md) | What changed in the editor |
 | [Compatibility](COMPATIBILITY.md) | Panels and GUI Designer versions checked so far |

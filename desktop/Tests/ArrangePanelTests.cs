@@ -202,7 +202,7 @@ internal static partial class Program
         string On() => string.Join(" ", tools.Children.Cast<FrameworkElement>().Select(part => part is Button tool ? Short(tool.DataContext) : "|"));
         Button Line(string item) => list.Children.OfType<Button>().First(line => Equals(line.DataContext, item));
         Point Middle(string item, double down) { var at = At(window.ToolOf(item)!); return new(at.X + at.Width / 2, at.Y + at.Height / 2 + down); }
-        const string dots = "command:DottedGrid", copy = "command:DuplicateAction", usual = "AlignX AlignY | Space | Order";
+        const string down = "command:SpaceVertical", back = "command:SendToBack", usual = "AlignX AlignY | Space | Order";
 
         // … opens the list of all tools beside it
         w.Select("mute");
@@ -210,62 +210,60 @@ internal static partial class Program
         Click(more);
         Check(window.Customizing && At(card).X == At(bar).Right + 12 && Part<TextBlock>("CustomizeTitle").Text == "Toolbar" && Part<StackPanel>("ControlItems").IsVisible &&
             window.CommandOf("CustomizeTools").On!() && !window.CommandOf("CustomizeBar").On!(), "toolbar: … opens the list beside it, the Control Panel stays as it is");
-        Check(list.Children.OfType<Button>().Count() > 60 && Equals(Line("GroupSpace").Tag, "on") && Line(copy).Tag is null && window.ToolOf("GroupSpace")!.IsEnabled, "toolbar: the list has every tool and marks those that stand there");
-        Click(Line(copy));
-        Click(Line(dots));
-        Check(On() == usual + " | DuplicateAction | DottedGrid" && Equals(Line(dots).Tag, "on") && AppSettings.Load(AppSettings.DefaultPath).Toolbar!.Count == 6, "toolbar: a click in the list adds a tool, saved at once");
+        Check(Equals(Line("GroupSpace").Tag, "on") && Line(back).Tag is null && window.ToolOf("GroupSpace")!.IsEnabled, "toolbar: the list marks the tools that stand there");
+        string listed = string.Join(" ", list.Children.OfType<Button>().Select(line => Short(line.DataContext)));
+        Check(listed == "AlignX AlignY Space Order AlignLeft AlignHorizontalCenter AlignRight AlignTop AlignVerticalCenter AlignBottom SpaceHorizontal SpaceVertical BringToFront BringForward SendBackward SendToBack",
+            $"toolbar: the list has the tools alone, no files, edits, windows or help ({listed})");
+        Click(Line(back));
+        Click(Line(down));
+        Check(On() == usual + " SendToBack | SpaceVertical" && Equals(Line(down).Tag, "on") && AppSettings.Load(AppSettings.DefaultPath).Toolbar!.Count == 6, "toolbar: a click in the list adds a tool, saved at once");
         Click(window.ToolOf("GroupSpace")!);
-        Check(On() == "AlignX AlignY | Order | DuplicateAction | DottedGrid" && Line("GroupSpace").Tag is null && !w.CanUndo && window.ToolOf("GroupSpace") is null, "toolbar: a click on a tool takes it off and runs nothing");
+        Check(On() == "AlignX AlignY | Order SendToBack | SpaceVertical" && Line("GroupSpace").Tag is null && !w.CanUndo && window.ToolOf("GroupSpace") is null, "toolbar: a click on a tool takes it off and runs nothing");
 
         // Where a dragged tool lands
         Check(window.DropAt(Middle("GroupAlignY", -6)) == 1 && window.DropAt(Middle("GroupAlignY", 6)) == 2 && window.DropAt(new(At(bar).X + 20, space.ActualHeight - 20)) == 5 &&
             window.DropAt(new(space.ActualWidth / 2, 300)) is null, "toolbar: a tool lands before the one whose upper half it is over, past the last at the end, over the canvas nowhere");
         window.PlaceTool("GroupOrder", 0);
-        Check(On() == "Order | AlignX AlignY | DuplicateAction | DottedGrid", "toolbar: a tool moves along it");
+        Check(On() == "Order | AlignX AlignY | SendToBack | SpaceVertical", "toolbar: a tool moves along it");
 
         // The keyboard does the same
         window.ToolOf("GroupOrder")!.Focus();
         bool moved = window.CustomizeKey(Key.Down, ModifierKeys.Control) && On().StartsWith("AlignX | Order | AlignY", StringComparison.Ordinal);
         Check(moved && (FocusManager.GetFocusedElement(window) as Button)?.DataContext is "GroupOrder", "toolbar: Ctrl+Down moves a tool, the keyboard stays on it");
         int layers = w.Screen("home").Layers.Count;
-        Check(window.CustomizeKey(Key.Delete, ModifierKeys.None) && On() == "AlignX AlignY | DuplicateAction | DottedGrid" && w.Selection == "mute" && w.Screen("home").Layers.Count == layers, "toolbar: Delete takes the tool off, not the layer");
+        Check(window.CustomizeKey(Key.Delete, ModifierKeys.None) && On() == "AlignX AlignY | SendToBack | SpaceVertical" && w.Selection == "mute" && w.Screen("home").Layers.Count == layers, "toolbar: Delete takes the tool off, not the layer");
         void Turn() { window.StartArrange(At(bar).TopLeft + new Vector(20, 12)); window.EndArrange(); }
         Turn();
         var pair = At(window.ToolOf("GroupAlignY")!);
-        Check(On() == "AlignX AlignY DuplicateAction DottedGrid" && pair.Y == At(window.ToolOf("GroupAlignX")!).Y && window.DropAt(new(pair.X + 6, pair.Y + 16)) == 1 && window.DropAt(new(pair.X + 26, pair.Y + 16)) == 2 &&
+        Check(On() == "AlignX AlignY SendToBack SpaceVertical" && pair.Y == At(window.ToolOf("GroupAlignX")!).Y && window.DropAt(new(pair.X + 6, pair.Y + 16)) == 1 && window.DropAt(new(pair.X + 26, pair.Y + 16)) == 2 &&
             At(card).X == At(bar).Right + 12, "toolbar: in two columns the halves are left and right, no lines, the list makes room");
         Turn();
-        Check(window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing && w.Selection == "mute" && On() == "AlignX AlignY | DuplicateAction | DottedGrid", "toolbar: Esc closes the list and keeps the selection");
+        Check(window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing && w.Selection == "mute" && On() == "AlignX AlignY | SendToBack | SpaceVertical", "toolbar: Esc closes the list and keeps the selection");
 
         // A command that stands alone: its keys in the tip, no corner, a click runs it
-        var one = window.ToolOf(copy)!;
+        var one = window.ToolOf(back)!;
         window.UpdateLayout();
         FrameworkElement Corner(Button tool) => (FrameworkElement)tool.Template.FindName("Corner", tool);
-        Check((string)one.ToolTip == "Duplicate (Ctrl+D)" && !Corner(one).IsVisible && Corner(window.ToolOf("GroupAlignX")!).IsVisible, "toolbar: a command has its keys in the tip and no corner, a group has one");
+        Check((string)one.ToolTip == "Send to back (Ctrl+Shift+[)" && !Corner(one).IsVisible && Corner(window.ToolOf("GroupAlignX")!).IsVisible, "toolbar: a command has its keys in the tip and no corner, a group has one");
         Click(one);
-        Check(w.Screen("home").Layers.Count == layers + 1 && w.Undo() && !w.CanUndo, "toolbar: a click runs the command, one undo step");
+        Check(w.Screen("home").Layers[0].Key == "mute" && w.Undo() && !w.CanUndo, "toolbar: a click runs the command, one undo step");
         w.Select(null);
         Check(!one.IsEnabled, "toolbar: a command that cannot run is dimmed");
-        bool dotted = saved.DottedGrid;
-        var grid = window.ToolOf(dots)!;
-        bool Lit() => grid.ReadLocalValue(Control.BackgroundProperty) != DependencyProperty.UnsetValue;
-        bool before = Lit();
-        window.CommandOf("DottedGrid").Run();
-        bool after = Lit();
-        Click(grid);
-        Check(before == dotted && after != dotted && saved.DottedGrid == dotted && Lit() == dotted, "toolbar: a switch is lit while it is on, wherever it was turned");
 
         // Everything off, more than fits, the reset
+        double high = window.Height;
         window.CommandOf("CustomizeTools").Run();
         foreach (var tool in tools.Children.OfType<Button>().ToList()) Click(tool);
         Check(On() == "" && bar.IsVisible && more.IsVisible && window.DropAt(new(At(bar).X + 20, 200)) == 0, "toolbar: empty it keeps its … and takes a tool");
         foreach (string item in list.Children.OfType<Button>().Select(line => (string)line.DataContext).ToList()) window.PlaceTool(item, 0);
+        window.Height = 480;
         Check(At(tools).Height > space.ActualHeight && At(more).Bottom <= space.ActualHeight, "toolbar: with more tools than fit … is still in the window");
+        window.Height = high;
         Click(Part<Button>("CustomizeReset"));
         Check(On() == usual && AppSettings.Load(AppSettings.DefaultPath).Toolbar is null && !Part<Button>("CustomizeReset").IsEnabled, "toolbar: the reset returns the usual tools");
-        window.PlaceTool(dots, 0);
+        window.PlaceTool(down, 0);
         window.ResetBars();
-        Check(On().StartsWith("DottedGrid", StringComparison.Ordinal), "toolbar: Reset panels returns the places, not the tools");
+        Check(On().StartsWith("SpaceVertical", StringComparison.Ordinal), "toolbar: Reset panels returns the places, not the tools");
 
         // Free, at the right, hidden, another mode
         window.DetachArrange(true);
@@ -285,7 +283,11 @@ internal static partial class Program
 
         // Another start; what 0.3.4 kept as groups taken off
         (window, _) = FillingWindow(keep: true);
-        Check(window.ToolOf(dots) is not null, "toolbar: the next start has the same tools");
+        Check(window.ToolOf(down) is not null, "toolbar: the next start has the same tools");
+        window.Close();
+        saved.Toolbar = ["GroupOrder", "command:SaveProject", down, "command:AddButton"];
+        (window, _) = FillingWindow(keep: true);
+        Check(window.ToolOf("GroupOrder") is not null && window.ToolOf(down) is not null && window.ToolOf("command:SaveProject") is null && window.ToolOf("command:AddButton") is null, "toolbar: menu commands put there in 0.3.5 are gone, the tools stay");
         window.Close();
         string old = Path.Combine(Path.GetTempPath(), $"studio-old-{Guid.NewGuid():N}.json");
         File.WriteAllText(old, """{ "HiddenTools": ["GroupSpace"] }""");

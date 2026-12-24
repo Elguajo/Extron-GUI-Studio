@@ -35,21 +35,14 @@ public partial class EditorWindow
     private ArrangeDrag? arrangeDrag;
     private string? toolsMade;  // what its buttons were made for
 
-    private IReadOnlyList<string> ToolItems => Toolbar.Items(settings.Toolbar, id => commands.ContainsKey(id));
+    private IReadOnlyList<string> ToolItems => Toolbar.Items(settings.Toolbar);
 
     // Public for the tests: a tool's button, null when it is not there
     public Button? ToolOf(string item) => ArrangeTools.Children.OfType<Button>().FirstOrDefault(button => ItemAt(button) == item);
 
     private void SetupArrange()
     {
-        ArrangeGroup Group(string name, params string[] ids) => new(name, [.. ids.Select(CommandOf)]);
-        arrangeGroups = new[]
-        {
-            Group("GroupAlignX", "AlignLeft", "AlignHorizontalCenter", "AlignRight"),
-            Group("GroupAlignY", "AlignTop", "AlignVerticalCenter", "AlignBottom"),
-            Group("GroupSpace", "SpaceHorizontal", "SpaceVertical"),
-            Group("GroupOrder", "BringToFront", "BringForward", "SendBackward", "SendToBack")
-        }.ToDictionary(group => group.Name);
+        arrangeGroups = Toolbar.Tools.ToDictionary(tool => tool.Group, tool => new ArrangeGroup(tool.Group, [.. tool.Commands.Select(CommandOf)]));
         // The list takes the mouse from the button, so letting go over the button runs nothing and letting go over a
         // command runs it: press, slide, release, as in Illustrator.
         arrangeHold.Tick += (_, _) =>
@@ -138,13 +131,11 @@ public partial class EditorWindow
         if (ArrangingTools)
         {
             button.IsEnabled = true;
-            button.ClearValue(BackgroundProperty);
             Tell(button, LabelOf(item));
             button.ToolTip = Loc.Format("BarTakeOff", LabelOf(item));
             return;
         }
         button.IsEnabled = group is null ? command.Can : group.Commands.Any(one => one.Can);
-        if (command.On?.Invoke() == true) button.Themed(BackgroundProperty, "Panel3"); else button.ClearValue(BackgroundProperty);
         bool said = group is null || button.IsEnabled || (item == "GroupOrder" && session.Selection is not null);
         button.ToolTip = said ? command.Label : command.Text + " · " + Loc.T(item == "GroupSpace" ? "NeedsThree" : "NeedsLayer");
         AutomationProperties.SetName(button, command.Text);

@@ -48,6 +48,8 @@ public partial class EditorWindow
     {
         SetupCustomize();
         CustomizeButton.Click += (_, _) => Customize(!ArrangingBar);
+        ControlClose.Click += (_, _) => RunFromMenu(commands["ControlBar"]);
+        ControlBack.Click += (_, _) => RunFromMenu(commands["ControlBar"]);
         CustomizeDone.Click += (_, _) => Customize(false);
         CustomizeReset.Click += (_, _) => filling?.Reset();
         CustomizeSearch.TextChanged += (_, _) => ShowBarList();
@@ -97,6 +99,7 @@ public partial class EditorWindow
     {
         if (session is null || updatingBar) return;
         bool shown = !settings.ControlBarHidden && !canvasOnly && !WelcomeOpen;
+        ControlBack.Visibility = settings.ControlBarHidden && !session.Trying && !WelcomeOpen ? Visibility.Visible : Visibility.Collapsed;
         if (shown != (ControlStrip.Visibility == Visibility.Visible))
         {
             ControlStrip.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
@@ -109,7 +112,7 @@ public partial class EditorWindow
         try
         {
             bar = new(session);
-            CustomizeButton.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
+            ControlClose.Visibility = CustomizeButton.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
             CustomizeButton.Tag = ArrangingBar ? "on" : null;
             ShowWho();
             if (ArrangingBar) ShowFilling(barFilling);
@@ -152,7 +155,7 @@ public partial class EditorWindow
         var free = new Size(double.PositiveInfinity, double.PositiveInfinity);
         foreach (var item in items) item.Content.Measure(free);
         double room = ControlStrip.ActualWidth - ControlStrip.Padding.Left - ControlStrip.Padding.Right
-            - (CustomizeButton.Visibility == Visibility.Visible ? MoreWidth : 0);
+            - (CustomizeButton.Visibility == Visibility.Visible ? 2 * MoreWidth : 0);
         var stays = ControlBar.Fit([.. items.Select(item => item.Width)], [.. items.Select(item => bar.Need(item.Id))], room, MoreWidth);
         if (!changed && stays.SequenceEqual(barStays)) return;
         barStays = stays;

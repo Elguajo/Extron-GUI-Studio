@@ -1071,6 +1071,10 @@
      <Button x:Name="SettingsButton" Style="{StaticResource Flat}" Width="30" Height="28" Padding="0" Click="SettingsClick" ToolTip="{local:T SettingsTip}" AutomationProperties.Name="{local:T SettingsTitle}">
       <Path Style="{StaticResource Icon}" Data="{StaticResource IconSettings}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
      </Button>
+     <!-- The closed Control Panel comes back from here (05-051). Last, so that nothing moves when it shows up -->
+     <Button x:Name="ControlBack" Style="{StaticResource Flat}" Width="30" Height="28" Padding="0" Focusable="False" Visibility="Collapsed" ToolTip="{local:T ShowBar}" AutomationProperties.Name="{local:T ShowBar}">
+      <Path Style="{StaticResource Icon}" Data="{StaticResource IconControlBar}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+     </Button>
     </StackPanel>
     <Button x:Name="FindButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Background="{DynamicResource Panel2}" Height="26" Padding="8,0" Margin="0,0,8,0" Focusable="False" AutomationProperties.Name="{local:T FindButton}" WindowChrome.IsHitTestVisibleInChrome="True">
      <StackPanel Orientation="Horizontal">
@@ -1113,6 +1117,10 @@
   <Border x:Name="ControlStrip" WindowChrome.IsHitTestVisibleInChrome="True" MinHeight="44" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="11,0,8,0"
           Visibility="Collapsed" AutomationProperties.Name="{local:T ControlBar}">
    <DockPanel>
+    <!-- Closes it (05-051); while it is away the same button stands in the top bar -->
+    <Button x:Name="ControlClose" DockPanel.Dock="Right" Style="{StaticResource BarButton}" ToolTip="{local:T CloseBar}" AutomationProperties.Name="{local:T CloseBar}">
+     <Path Style="{StaticResource Icon}" Data="{StaticResource IconControlBar}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+    </Button>
     <Button x:Name="CustomizeButton" DockPanel.Dock="Right" Style="{StaticResource BarButton}" ToolTip="{local:T CustomizeBar}" AutomationProperties.Name="{local:T CustomizeBar}">
      <Path Style="{StaticResource Icon}" Data="{StaticResource IconCustomize}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
     </Button>

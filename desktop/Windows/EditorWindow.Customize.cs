@@ -72,7 +72,7 @@ public partial class EditorWindow
         {
             Title = () => Loc.T("ArrangeBar"), Hint = "ToolsHint", Search = "ToolsSearch", ResetTip = "ToolsResetTip",
             Area = ArrangeBar, Host = ArrangeTools, Mark = ToolMark, Column = () => !LayoutOf(ArrangeBar).Wide,
-            Items = () => ToolItems, Save = SaveTools, All = () => Toolbar.Groups.Select(id => (id, Loc.T("ToolGroups"))).Concat(Commands()),
+            Items = () => ToolItems, Save = SaveTools, All = () => Toolbar.Groups.Select(id => (id, Loc.T("ToolGroups"))).Concat(Commands().Where(item => Toolbar.All.Contains(item.Item1))),
             Changed = () => settings.Toolbar is not null, Reset = () => SaveTools(null),
             Open = () => { if (LayoutOf(ArrangeBar).Hidden) SetArrange(LayoutOf(ArrangeBar) with { Hidden = false }); },
             Make = MakeTools, Show = ShowArrange

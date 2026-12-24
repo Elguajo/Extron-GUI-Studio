@@ -157,7 +157,6 @@ public partial class EditorWindow
         Surface.Focus();
         command.Run();
         UpdateControlBar();  // a switch there may show what was just turned
-        ShowArrange();
     }
 
     private Point Middle => new(Surface.ActualWidth / 2, Surface.ActualHeight / 2);
@@ -213,7 +212,6 @@ public partial class EditorWindow
     {
         settings.DottedGrid = shown;
         settings.Save();
-        ShowArrange();  // its switch may stand on the toolbar
         UpdateStatus();
         Surface.Invalidate();
     }

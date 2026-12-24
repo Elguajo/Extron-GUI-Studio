@@ -93,9 +93,10 @@ internal static partial class Program
     // 05-046: the set of the vertical toolbar and the sections of the properties panel
     static void CheckPanelSets()
     {
-        static string Tools(params string[]? saved) => string.Join(" ", Toolbar.Items(saved, id => id is "Undo"));
+        static string Tools(params string[]? saved) => string.Join(" ", Toolbar.Items(saved));
         Check(Tools(null) == "GroupAlignX GroupAlignY GroupSpace GroupOrder" && Tools() == "", "toolbar set: the usual one, or empty when the user emptied it");
-        Check(Tools("GroupOrder", "command:FromTheFuture", "command:Undo", "GroupOrder", "fill", null!) == "GroupOrder command:Undo", "toolbar set: unknown and repeated names are passed over");
+        Check(Tools("GroupOrder", "command:FromTheFuture", "command:AlignLeft", "GroupOrder", "fill", null!) == "GroupOrder command:AlignLeft", "toolbar set: unknown and repeated names are passed over");
+        Check(Tools("command:SaveProject", "command:Undo", "command:AddButton", "command:ZoomIn") == "", "toolbar set: a menu command that is not a tool does not stand there");
 
         static string Said(IEnumerable<string> sections) => string.Join(" ", sections);
         string usual = Said(PanelSections.All);

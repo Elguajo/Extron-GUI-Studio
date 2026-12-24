@@ -213,12 +213,34 @@ internal static partial class Program
         Check(!strip.IsVisible && space.ActualHeight > room + 40 && AppSettings.Load(AppSettings.DefaultPath).ControlBarHidden, "control panel: hidden, the canvas takes its place");
         window.CommandOf("CustomizeBar").Run();
         Check(strip.IsVisible && window.Customizing && !saved.ControlBarHidden, "customize: brings a hidden panel back");
+
+        // 05-051: closed and brought back with the mouse alone
+        Button close = Part<Button>("ControlClose"), back = Part<Button>("ControlBack");
+        Check(close.IsVisible && !back.IsVisible, "control panel: open it has a button to close it, the top bar has none");
+        Click(close);
+        Check(!strip.IsVisible && !window.Customizing && back.IsVisible && space.ActualHeight > room + 40 && AppSettings.Load(AppSettings.DefaultPath).ControlBarHidden, "control panel: closed, also while it is arranged, the button to bring it back is in the top bar");
+        window.EditKey(Key.OemPipe, ModifierKeys.Control);
+        Settle();
+        Check(back.IsVisible && !strip.IsVisible, "control panel: closed, the way back stays with the canvas alone");
+        Click(back);
+        Check(strip.IsVisible && !back.IsVisible && Part<Card>("LeftPanel").IsVisible && !AppSettings.Load(AppSettings.DefaultPath).ControlBarHidden, "control panel: back, and the other panels with it");
+        Click(close);
+        window.CommandOf("TryCommand").Run();
+        Settle();
+        Check(!back.IsVisible && !strip.IsVisible, "control panel: closed, Try does not offer it");
+        window.CommandOf("TryCommand").Run();
+        Settle();
+        Check(back.IsVisible, "control panel: after Try the way back is there again");
+        window.ResetBars();
+        Settle();
+        Check(strip.IsVisible && !back.IsVisible, "control panel: Reset panels brings it back too");
+        window.Customize(true);
         window.EditKey(Key.OemPipe, ModifierKeys.Control);
         Check(!strip.IsVisible && !window.Customizing, "control panel: away with the canvas alone");
         window.EditKey(Key.OemPipe, ModifierKeys.Control);
         window.CommandOf("TryCommand").Run();
         Settle();
-        Check(strip.IsVisible && Shown() == "" && Part<StackPanel>("ControlWho").IsVisible && Who() == "Home | Page" && !Part<Button>("CustomizeButton").IsVisible && !window.CommandOf("CustomizeBar").Can, "control panel: in Try only the screen's name");
+        Check(strip.IsVisible && Shown() == "" && Part<StackPanel>("ControlWho").IsVisible && Who() == "Home | Page" && !Part<Button>("CustomizeButton").IsVisible && !close.IsVisible && !window.CommandOf("CustomizeBar").Can, "control panel: in Try only the screen's name");
         window.CommandOf("TryCommand").Run();
 
         // The words

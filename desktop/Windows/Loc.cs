@@ -137,6 +137,8 @@ public sealed class Loc : INotifyPropertyChanged
         // The Control Panel (05-037), named so by the owner in both languages, as Illustrator's
         ["ControlBar"] = ("Control Panel", "Control Panel"),
         ["CustomizeBar"] = ("Customize Control Panel…", "Настроить Control Panel…"),
+        ["CloseBar"] = ("Close Control Panel · the same button in the top bar brings it back", "Закрыть Control Panel · вернёт такая же кнопка в верхней строке"),
+        ["ShowBar"] = ("Show Control Panel", "Показать Control Panel"),
         ["BarMore"] = ("More of what does not fit", "Что не поместилось"),
         ["BarEmpty"] = ("Drag items here", "Перетащите сюда нужное"),
         ["BarDone"] = ("Done", "Готово"),

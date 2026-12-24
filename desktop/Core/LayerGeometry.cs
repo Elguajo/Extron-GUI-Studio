@@ -18,6 +18,9 @@ public enum LayerAlign { Left, HorizontalCenter, Right, Top, VerticalCenter, Bot
 // Which way a row of layers runs: gaps are between left and right sides, or between tops and bottoms (05-010).
 public enum LayerAxis { Horizontal, Vertical }
 
+// What scattered layers are put into (05-058)
+public enum TidyShape { Row, Column, Grid }
+
 // The canvas's move and resize as pure arithmetic over the rect the gesture started from, so a drag at any zoom
 // lands on the same pixels as the same movement made in panel pixels. dx and dy are in panel pixels, not rounded.
 public static class LayerGeometry
@@ -99,6 +102,70 @@ public static class LayerGeometry
 
     private static int Between(IReadOnlyList<PixelRect> rects, List<int> row, int i, LayerAxis axis) =>
         From(rects[row[i]], axis) - From(rects[row[i - 1]], axis) - Length(rects[row[i - 1]], axis);
+
+    // Scattered layers put into a row, a column or a grid (05-058), as Figma's Tidy up but with the shape named instead of
+    // guessed. They are read as a text, line by line; sizes and the group's top left corner stay. The gaps are the ones
+    // the group has on that axis, on average; without any, those of the other axis; without those 16. What would leave the
+    // room gets smaller gaps and moves back into it; null: it does not fit even without gaps.
+    public static IReadOnlyList<PixelRect>? Tidy(IReadOnlyList<PixelRect> rects, TidyShape shape, int width, int height)
+    {
+        if (rects.Count < 2) return null;
+        var lines = Lines(rects);
+        int most = lines.Max(line => line.Count);
+        int columns = shape switch
+        {
+            TidyShape.Row => rects.Count,
+            TidyShape.Column => 1,
+            _ => lines.Count > 1 && most > 1 ? most : (int)Math.Ceiling(Math.Sqrt(rects.Count))
+        };
+        int[] order = [.. lines.SelectMany(line => line)];
+        int[] wide = [.. Enumerable.Range(0, columns).Select(c => order.Where((_, i) => i % columns == c).Max(i => rects[i].Width))];
+        int[] tall = [.. order.Chunk(columns).Select(line => line.Max(i => rects[i].Height))];
+        int? across = GapAcross(rects, lines), down = GapDown(rects, lines);
+        int gapX = across ?? down ?? 16, gapY = down ?? across ?? 16;
+        if (wide.Length > 1) gapX = Math.Min(gapX, (width - wide.Sum()) / (wide.Length - 1));
+        if (tall.Length > 1) gapY = Math.Min(gapY, (height - tall.Sum()) / (tall.Length - 1));
+        if (wide.Sum() > width || tall.Sum() > height) return null;
+        int left = Math.Clamp(rects.Min(rect => rect.X), 0, width - wide.Sum() - gapX * (wide.Length - 1));
+        int top = Math.Clamp(rects.Min(rect => rect.Y), 0, height - tall.Sum() - gapY * (tall.Length - 1));
+        var tidy = rects.ToArray();
+        for (int i = 0; i < order.Length; i++)
+        {
+            int column = i % columns, line = i / columns;
+            tidy[order[i]] = rects[order[i]] with { X = left + wide.Take(column).Sum() + gapX * column, Y = top + tall.Take(line).Sum() + gapY * line };
+        }
+        return tidy;
+    }
+
+    // Layers that stand beside each other are one line: they share at least half of the lower one's height
+    private static List<List<int>> Lines(IReadOnlyList<PixelRect> rects)
+    {
+        var lines = new List<List<int>>();
+        foreach (int i in Row(rects, LayerAxis.Vertical))
+        {
+            var rect = rects[i];
+            var beside = lines.Find(line => rects[line[0]] is var first &&
+                2 * (Math.Min(first.Bottom, rect.Bottom) - Math.Max(first.Y, rect.Y)) >= Math.Min(first.Height, rect.Height));
+            if (beside is null) lines.Add([i]);
+            else beside.Add(i);
+        }
+        return [.. lines.Select(line => line.OrderBy(i => rects[i].X).ToList())];
+    }
+
+    // Between the columns where the layers already stand in some, else between neighbours of a line: a tidy grid of
+    // different widths keeps its gap
+    private static int? GapAcross(IReadOnlyList<PixelRect> rects, List<List<int>> lines)
+    {
+        int columns = lines.Max(line => line.Count);
+        var between = Enumerable.Range(1, columns - 1).Select(c =>
+            lines.Where(line => line.Count > c).Min(line => rects[line[c]].X) - lines.Where(line => line.Count >= c).Max(line => rects[line[c - 1]].Right));
+        return Average(between) ?? Average(lines.SelectMany(line => line.Skip(1).Zip(line, (next, one) => rects[next].X - rects[one].Right)));
+    }
+
+    private static int? GapDown(IReadOnlyList<PixelRect> rects, List<List<int>> lines) =>
+        Average(lines.Skip(1).Zip(lines, (next, line) => next.Min(i => rects[i].Y) - line.Max(i => rects[i].Bottom)));
+
+    private static int? Average(IEnumerable<int> gaps) => gaps.Where(gap => gap >= 0).ToList() is { Count: > 0 } real ? Round(real.Average()) : null;
 
     // Layers that start at the same pixel keep the order they were given in
     private static List<int> Row(IReadOnlyList<PixelRect> rects, LayerAxis axis) =>

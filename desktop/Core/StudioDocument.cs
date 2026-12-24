@@ -450,14 +450,26 @@ public sealed partial class StudioDocument
         return Placed(rects, LayerGeometry.StepGaps([.. rects.Values], axis, by));
     }
 
-    // The width or the height of one of the layers for all of them (05-037, GUI Designer's Layout → Sizing); their top
-    // left corners stay
-    public StudioDocument MatchLayers(IReadOnlyCollection<string> layerKeys, string like, LayerAxis axis)
+    // A row, a column or a grid of scattered layers (05-058)
+    public StudioDocument TidyLayers(IReadOnlyCollection<string> layerKeys, TidyShape shape)
+    {
+        var rects = GroupRects(layerKeys);
+        if (rects.Count < 2) throw new InvalidOperationException("There is nothing to tidy in fewer than 2 layers.");
+        return Placed(rects, LayerGeometry.Tidy([.. rects.Values], shape, Size.Width, Size.Height)
+            ?? throw new InvalidOperationException("The layers do not fit the screen that way."));
+    }
+
+    // The width, the height or both (no axis) of one of the layers for all of them (05-037, GUI Designer's Layout →
+    // Sizing); their top left corners stay
+    public StudioDocument MatchLayers(IReadOnlyCollection<string> layerKeys, string like, LayerAxis? axis)
     {
         var rects = GroupRects(layerKeys);
         if (rects.Count < 2) throw new InvalidOperationException("The same size needs at least 2 layers.");
         if (!rects.TryGetValue(like, out var model)) throw new InvalidOperationException($"Layer '{like}' is not one of the layers given.");
-        return Placed(rects, rects.Values.Select(rect => axis == LayerAxis.Horizontal ? rect with { Width = model.Width } : rect with { Height = model.Height }));
+        return Placed(rects, rects.Values.Select(rect => rect with
+        {
+            Width = axis == LayerAxis.Vertical ? rect.Width : model.Width, Height = axis == LayerAxis.Horizontal ? rect.Height : model.Height
+        }));
     }
 
     // The group's rects in document order

@@ -44,7 +44,7 @@ public sealed class AppSettings
             var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new AppSettings();
             settings.RecentProjects ??= [];
             settings.Panels ??= [];
-            if (settings.HiddenTools is { Count: > 0 } hidden) settings.Toolbar ??= [.. Core.Panels.Toolbar.Groups.Except(hidden)];
+            if (settings.HiddenTools is { Count: > 0 } hidden) settings.Toolbar ??= [.. new[] { "GroupAlignX", "GroupAlignY", "GroupSpace", "GroupOrder" }.Except(hidden)];
             settings.HiddenTools = [];
             settings.SectionOrder ??= [];
             settings.SectionsHidden ??= [];

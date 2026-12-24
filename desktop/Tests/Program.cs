@@ -39,6 +39,7 @@ internal static partial class Program
             CheckAlignKeys();
             CheckArrangePanel();
             CheckToolbar();
+            CheckUsualTools();
             CheckPanelSections();
             CheckCanvasTools(doc);
             CheckCanvasInput(doc);
@@ -108,6 +109,7 @@ internal static partial class Program
         CheckAlignKeys();
         CheckArrangePanel();
         CheckToolbar();
+        CheckUsualTools();
         CheckPanelSections();
         CheckSidePanels();
         CheckCanvasTools(doc);

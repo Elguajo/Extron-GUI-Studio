@@ -171,7 +171,7 @@ internal static partial class Program
             AppSettings.Load(AppSettings.DefaultPath).ControlBar["Design"].SequenceEqual(Chips().Split(' ')), "customize: placed, taken off, a command added, saved at once");
         var search = Part<TextBox>("CustomizeSearch");
         int full = list.Children.OfType<Button>().Count();
-        search.Text = "grid";
+        search.Text = "dotted";
         var grid = list.Children.OfType<Button>().Single();
         Click(grid);
         Check(full > 60 && Chips().EndsWith("command:DottedGrid", StringComparison.Ordinal) && Equals(list.Children.OfType<Button>().Single().Tag, "on"), "customize: a command found by its word, a click adds it");

@@ -769,6 +769,13 @@
   <GeometryGroup x:Key="IconStatePressed"><RectangleGeometry Rect="2,9.5,12,4.5" RadiusX="2" RadiusY="2"/><PathGeometry Figures="M8,1.5 V7 M5.7,4.8 L8,7 L10.3,4.8"/></GeometryGroup>
   <GeometryGroup x:Key="IconSameWidth"><RectangleGeometry Rect="2,2,12,3" RadiusX="0.8" RadiusY="0.8"/><RectangleGeometry Rect="2,11,12,3" RadiusX="0.8" RadiusY="0.8"/><PathGeometry Figures="M3,8 H13 M4.7,6.5 L3,8 L4.7,9.5 M11.3,6.5 L13,8 L11.3,9.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconSameHeight"><RectangleGeometry Rect="2,2,3,12" RadiusX="0.8" RadiusY="0.8"/><RectangleGeometry Rect="11,2,3,12" RadiusX="0.8" RadiusY="0.8"/><PathGeometry Figures="M8,3 V13 M6.5,4.7 L8,3 L9.5,4.7 M6.5,11.3 L8,13 L9.5,11.3"/></GeometryGroup>
+  <GeometryGroup x:Key="IconSameSize"><RectangleGeometry Rect="2,2,12,12" RadiusX="1.5" RadiusY="1.5"/><PathGeometry Figures="M5,11 L11,5 M7.8,5 H11 V8.2 M5,7.8 V11 H8.2"/></GeometryGroup>
+  <GeometryGroup x:Key="IconTidyRow"><RectangleGeometry Rect="1.5,5.5,3.4,5" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="6.3,5.5,3.4,5" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="11.1,5.5,3.4,5" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconTidyColumn"><RectangleGeometry Rect="5.5,1.5,5,3.4" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="5.5,6.3,5,3.4" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="5.5,11.1,5,3.4" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconTidyGrid"><RectangleGeometry Rect="2,2,4.7,4.7" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.3,2,4.7,4.7" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="2,9.3,4.7,4.7" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.3,9.3,4.7,4.7" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <!-- A pipette takes the look, a roller gives it -->
+  <GeometryGroup x:Key="IconCopyLook"><PathGeometry Figures="M9.2,5 L3.4,10.8 L2.5,13.5 L5.2,12.6 L11,6.8 M7.8,3.6 L12.4,8.2 M10.1,5.9 L12,4 C12.9,3.1 12.9,3.1 13.3,2.7"/></GeometryGroup>
+  <GeometryGroup x:Key="IconPasteLook"><RectangleGeometry Rect="2,2,9.5,4" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M11.5,4 H13.8 V8 H7 V10"/><RectangleGeometry Rect="5.7,10,2.6,4" RadiusX="1" RadiusY="1"/></GeometryGroup>
   <GeometryGroup x:Key="IconColors"><PathGeometry Figures="M8,2.5 C5,6 4,8 4,9.7 A4,4 0 0 0 12,9.7 C12,8 11,6 8,2.5 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconFontSize"><PathGeometry Figures="M1.5,12.5 L4,6.5 L6.5,12.5 M2.4,10.5 H5.6 M7.5,12.5 L11,3 L14.5,12.5 M8.8,9.3 H13.2"/></GeometryGroup>
   <GeometryGroup x:Key="IconRadius"><PathGeometry Figures="M3,13 V8 A5,5 0 0 1 8,3 H13"/></GeometryGroup>

@@ -64,7 +64,7 @@ public partial class EditorWindow
         void SaveTools(IReadOnlyList<string>? items)
         {
             // The usual set is not written down: it can then grow with a new version
-            settings.Toolbar = items is null || items.SequenceEqual(Toolbar.Groups) ? null : [.. items];
+            settings.Toolbar = items is null || items.SequenceEqual(Toolbar.Usual) ? null : [.. items];
             settings.Save();
             ShowArrange();
         }

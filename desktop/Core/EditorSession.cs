@@ -312,8 +312,34 @@ public sealed class EditorSession
         }));
     }
 
-    // The width or the height of the layer chosen first, for all selected (05-037)
-    public void MatchSelection(LayerAxis axis)
+    // A row, a column or a grid of what is selected (05-058)
+    public void TidySelection(TidyShape shape)
+    {
+        RequireEdit();
+        if (!CanTidy(shape)) return;
+        var tidy = Document.TidyLayers(Selected, shape);
+        if (!ReferenceEquals(tidy, Document)) Commit(history.Apply(_ => tidy));
+    }
+
+    // False when the screen is too small for them that way
+    public bool CanTidy(TidyShape shape) => CanEdit && Selected.Count > 1 &&
+        LayerGeometry.Tidy([.. SelectedLayers.Select(layer => layer.Rect)], shape, Document.Size.Width, Document.Size.Height) is not null;
+
+    // The look of the one selected layer, to give to others, in another project too (05-058)
+    public LayerLook? SelectionLook => CanEdit && Selected.Count == 1 ? Document.LookOf(Selected[0]) : null;
+
+    public void GiveLook(LayerLook look)
+    {
+        RequireEdit();
+        if (!CanTake(look)) return;
+        var dressed = Document.WithLook(Selected, look);
+        if (!ReferenceEquals(dressed, Document)) Commit(history.Apply(_ => dressed));
+    }
+
+    public bool CanTake(LayerLook? look) => look is not null && CanEdit && SelectedLayers.Any(layer => look.Fits(layer.Kind, layer.Data["font"] is not null));
+
+    // The width, the height or both of the layer chosen first, for all selected (05-037)
+    public void MatchSelection(LayerAxis? axis)
     {
         RequireEdit();
         if (!CanMatch) return;

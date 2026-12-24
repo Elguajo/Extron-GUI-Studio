@@ -70,8 +70,12 @@ public static class StudioCommands
             Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
         new("alignLayersToScreen", "Moves the layers as one group to an edge or the centre of their screen; their places to each other, sizes, IDs and links stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
-        new("matchLayers", "Gives layers of one screen the width or the height of one of them; their top left corners stay.", CommandEffect.Edit,
-            Schema(("layers", "array", LayersField), ("like", "string", "The key of the layer whose size the others take."), ("axis", "string", "horizontal: the width; vertical: the height."))),
+        new("matchLayers", "Gives layers of one screen the width, the height or both of one of them; their top left corners stay.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("like", "string", "The key of the layer whose size the others take."), ("axis", "string", "horizontal: the width; vertical: the height; both."))),
+        new("tidyLayers", "Puts two or more scattered layers of one screen into a row, a column or a grid with even gaps, read line by line; sizes, IDs, links and the group's top left corner stay.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("shape", "string", "row, column or grid."))),
+        new("copyLook", "Gives layers of one screen the look of a layer: font, colours of every state, text alignment, corners and lines. Texts, places, IDs and ranges stay. A layer of another kind takes the font alone.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("from", "string", "The key of the layer to take the look from, on any screen."))),
         new("setProperties", "Changes one field of several layers of one screen to the same value: every layer takes it or none does. IDs cannot be changed.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("field", "string", "A path every one of the layers has, as in setProperty."), ("value", "string", Value))),
         new("distributeLayers", "Gives three or more layers of one screen equal gaps along one axis; their common frame, sizes, order, IDs and links stay.", CommandEffect.Edit,
@@ -190,7 +194,17 @@ public static class StudioCommands
             case "alignLayersToScreen":
                 return (document.AlignLayers(Texts(op, "layers"), Align(op), toScreen: true), Done());
             case "matchLayers":
-                return (document.MatchLayers(Texts(op, "layers"), Text(op, "like"), Axis(op)), Done());
+                return (document.MatchLayers(Texts(op, "layers"), Text(op, "like"), Text(op, "axis") == "both" ? null : Axis(op)), Done());
+            case "tidyLayers":
+                return (document.TidyLayers(Texts(op, "layers"), Text(op, "shape") switch
+                {
+                    "row" => TidyShape.Row,
+                    "column" => TidyShape.Column,
+                    "grid" => TidyShape.Grid,
+                    var other => throw new InvalidOperationException($"Unknown shape '{other}': row, column or grid.")
+                }), Done());
+            case "copyLook":
+                return (document.WithLook(Texts(op, "layers"), document.LookOf(Text(op, "from"))), Done());
             case "setProperties":
                 if (Text(op, "field") is "controlId" or "objectId") throw new InvalidOperationException("Object and Control IDs are given by Studio.");
                 return (document.WithProperties(Texts(op, "layers"), Text(op, "field"), Text(op, "value")), Done());

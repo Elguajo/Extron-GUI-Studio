@@ -136,9 +136,23 @@ public partial class EditorWindow
             return;
         }
         button.IsEnabled = group is null ? command.Can : group.Commands.Any(one => one.Can);
-        bool said = group is null || button.IsEnabled || (item == "GroupOrder" && session.Selection is not null);
-        button.ToolTip = said ? command.Label : command.Text + " · " + Loc.T(item == "GroupSpace" ? "NeedsThree" : "NeedsLayer");
+        button.ToolTip = button.IsEnabled || NeedOf(item) is not { } need ? command.Label : $"{command.Text} · {Loc.T(need)}";
         AutomationProperties.SetName(button, command.Text);
+    }
+
+    // What a dimmed tool waits for; null: the selection is right, there is just nothing to do
+    private string? NeedOf(string item)
+    {
+        int chosen = session.Selected.Count;
+        return (ControlBar.CommandOf(item) ?? item) switch
+        {
+            "GroupSpace" => chosen < 3 ? "NeedsThree" : null,
+            "GroupSize" or "GroupTidy" => chosen < 2 ? "NeedsTwo" : null,
+            "GroupOrder" => chosen < 1 ? "NeedsLayer" : null,
+            "CopyLook" => chosen != 1 ? "NeedsOne" : null,
+            "PasteLook" => copiedLook is null ? "NeedsLook" : chosen < 1 ? "NeedsLayer" : "NeedsFit",
+            _ => chosen < 1 ? "NeedsLayer" : null
+        };
     }
 
     // What a click on a group's button does; public with the group's name for the tests, which have no Alt key.

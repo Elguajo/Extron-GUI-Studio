@@ -15,6 +15,7 @@ public partial class EditorWindow
 {
     private CommandMenu mainMenu = null!;
     private Dictionary<string, Command> commands = [];
+    private LayerLook? copiedLook;  // kept while the window is open, for every project in it (05-058)
     private bool canvasOnly;  // Ctrl+\: the side panels and the toolbar are away for this run
 
     private const string Site = "https://elguajo.github.io/Extron-GUI-Studio/";
@@ -36,6 +37,9 @@ public partial class EditorWindow
         Command Wider(LayerAxis axis) => new("GapMore" + axis, () => StepGaps(axis, 1), () => Open() && session.CanStepGaps(axis, 1));
         Command Closer(LayerAxis axis) => new("GapLess" + axis, () => StepGaps(axis, -1), () => Open() && session.CanStepGaps(axis, -1));
         Command Touching(LayerAxis axis) => new("GapNone" + axis, () => CommitGeometry(() => session.RemoveSelectionGaps(axis)), () => Open() && session.CanStepGaps(axis, -1));
+        // 05-058: the tools of the vertical toolbar
+        Command Same(string id, LayerAxis? axis) => new(id, () => CommitGeometry(() => session.MatchSelection(axis)), () => Open() && session.CanMatch);
+        Command Tidied(TidyShape shape) => new("Tidy" + shape, () => CommitGeometry(() => session.TidySelection(shape)), () => Open() && session.CanTidy(shape));
         Command Ordered(string id, bool up, Action run, Key key, ModifierKeys modifiers) => new(id, run, () => Edit() && session.CanReorder(up), new Shortcut(key, modifiers));
         Command Panel(string id, Func<bool> shown, Action<bool> show) => new(id, () => ShowPanel(shown, show), Live) { On = () => !canvasOnly && shown() };
         Command File(string id, string file) => new(id, () => TryOpen(file), Always) { Name = () => Path.GetFileName(file) };
@@ -70,6 +74,9 @@ public partial class EditorWindow
                 new Command("DuplicateAction", () => session.DuplicateSelection(), Picked, new Shortcut(Key.D, ctrl)),
                 new Command("DeleteAction", () => session.DeleteSelection(), Picked, new Shortcut(Key.Delete)),
                 null,
+                new Command("CopyLook", () => { copiedLook = session.SelectionLook; ShowArrange(); }, () => Edit() && session.Selected.Count == 1, new Shortcut(Key.C, ctrl | shift)),
+                new Command("PasteLook", () => session.GiveLook(copiedLook!), () => Open() && session.CanTake(copiedLook), new Shortcut(Key.V, ctrl | shift)),
+                null,
                 new Command("SelectAll", () => session.SelectAll(), Edit, new Shortcut(Key.A, ctrl)),
                 new Command("Deselect", () => session.Select(null), () => Live() && session.Selection is not null) { OtherKey = "Esc" }),
             new CommandMenu("ScreenMenu",
@@ -92,6 +99,8 @@ public partial class EditorWindow
                 new CommandMenu("GapMenu",
                     Spaced(LayerAxis.Horizontal, Key.H), Wider(LayerAxis.Horizontal), Closer(LayerAxis.Horizontal), Touching(LayerAxis.Horizontal), null,
                     Spaced(LayerAxis.Vertical, Key.V), Wider(LayerAxis.Vertical), Closer(LayerAxis.Vertical), Touching(LayerAxis.Vertical)),
+                new CommandMenu("GroupSize", Same("SameWidth", LayerAxis.Horizontal), Same("SameHeight", LayerAxis.Vertical), Same("SameSize", null)),
+                new CommandMenu("GroupTidy", Tidied(TidyShape.Row), Tidied(TidyShape.Column), Tidied(TidyShape.Grid)),
                 new CommandMenu("GroupOrder",
                     Ordered("BringToFront", true, () => session.StackSelection(true), Key.OemCloseBrackets, ctrl | shift),
                     Ordered("BringForward", true, () => session.ReorderSelection(true), Key.OemCloseBrackets, ctrl),

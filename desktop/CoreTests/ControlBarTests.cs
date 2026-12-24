@@ -74,6 +74,63 @@ internal static partial class Program
         Check(LayerGeometry.StepGaps([At(60), At(0), At(15)], LayerAxis.Horizontal, 3).SequenceEqual([At(66), At(0), At(18)]) &&
             LayerGeometry.StepGaps([At(60), At(0), At(15)], LayerAxis.Horizontal, -8).SequenceEqual([At(47), At(0), At(10)]), "gaps: unequal ones change by the same number, a small one stops at 0");
 
+        // 05-058: the tools of the vertical toolbar. The whole size of the first one chosen
+        same = Picked("mute", "volume");
+        same.MatchSelection(null);
+        Check(same.RectOf("volume") == new PixelRect(330, 230, 172, 66) && same.RectOf("mute") == new PixelRect(112, 218, 172, 66) && OneStep(same), "same size: width and height of the layer chosen first");
+
+        // A row, a column and a grid
+        var tidy = Picked("mute", "volume");
+        tidy.TidySelection(TidyShape.Row);
+        Check(tidy.RectOf("mute") == new PixelRect(112, 218, 172, 66) && tidy.RectOf("volume") == new PixelRect(330, 218, 440, 40) && OneStep(tidy), "tidy: a row keeps its gap and stands by the tops");
+        tidy = Picked("mute", "volume");
+        tidy.TidySelection(TidyShape.Column);
+        Check(tidy.RectOf("mute") == new PixelRect(112, 218, 172, 66) && tidy.RectOf("volume") == new PixelRect(112, 330, 440, 40) && OneStep(tidy), "tidy: a row turned into a column takes its gap along");
+        Check(!Picked("mute").CanTidy(TidyShape.Row) && !Picked().CanTidy(TidyShape.Grid) && !Picked("card", "volume", "title").CanTidy(TidyShape.Row), "tidy: one layer has no order, 1630 px of layers do not make a row on a screen of 1280");
+        string Tidied(TidyShape shape, params (int X, int Y, int W, int H)[] at) => LayerGeometry.Tidy([.. at.Select(r => new PixelRect(r.X, r.Y, r.W, r.H))], shape, 1280, 800) is { } put
+            ? string.Join(" ", put.Select(r => $"{r.X},{r.Y}")) : "no room";
+        Check(Tidied(TidyShape.Grid, (100, 100, 80, 40), (205, 96, 80, 40), (310, 103, 80, 40), (98, 170, 80, 40), (214, 166, 80, 40)) == "98,96 199,96 300,96 98,159 199,159", "tidy: two crooked lines of 3 and 2 become an even grid");
+        Check(Tidied(TidyShape.Grid, (0, 0, 50, 50), (60, 0, 50, 50), (120, 0, 50, 50), (180, 0, 50, 50)) == "0,0 60,0 0,60 60,60", "tidy: a row of four becomes two by two");
+        Check(Tidied(TidyShape.Row, (400, 300, 50, 50), (0, 0, 50, 50), (200, 100, 50, 50)) == "300,0 0,0 150,0", "tidy: scattered ones are read line by line, with no gap across they take the one down");
+        Check(Tidied(TidyShape.Row, (0, 0, 50, 50), (10, 10, 50, 50)) == "0,0 66,0", "tidy: a pile has no gap to keep, 16 px");
+        Check(Tidied(TidyShape.Row, (1000, 0, 100, 50), (1150, 0, 100, 50), (1100, 90, 100, 50)) == "880,0 1030,0 1180,0", "tidy: what would leave the screen moves back into it");
+        Check(Tidied(TidyShape.Row, (0, 0, 400, 50), (500, 0, 400, 50), (0, 100, 400, 50)) == "0,0 440,0 880,0" && Tidied(TidyShape.Row, (0, 0, 700, 50), (0, 90, 700, 50)) == "no room", "tidy: with little room the gaps give way, the sizes do not");
+        var uneven = new[] { (0, 0, 50, 20), (80, 0, 90, 40), (0, 70, 70, 30), (100, 70, 40, 30), (0, 130, 60, 60) };
+        foreach (var shape in Enum.GetValues<TidyShape>())
+        {
+            var once = LayerGeometry.Tidy([.. uneven.Select(r => new PixelRect(r.Item1, r.Item2, r.Item3, r.Item4))], shape, 1280, 800)!;
+            Check(LayerGeometry.Tidy(once, shape, 1280, 800)!.SequenceEqual(once), $"tidy: a second time changes nothing, {shape}");
+        }
+
+        // The look goes to others, the words, the place and the IDs stay
+        var painted = Picked("mute");
+        painted.EditSelection("states.normal.fill", "#112233");
+        painted.EditSelection("font.size", "31");
+        string twin = painted.Document.DuplicateLayer("mute").Key;
+        var look = painted.SelectionLook!;
+        Check(look.Kind == "button" && !look.Fields.ToJsonString().Contains("Mute", StringComparison.Ordinal), "look: taken without the words");
+        var fresh = Picked("mute");
+        Check(fresh.CanTake(look), "look: goes to another project");
+        fresh.GiveLook(look);
+        var got = fresh.Layer("mute")!.Data;
+        Check(got["states"]!["normal"]!["fill"]!.GetValue<string>() == "#112233" && got["font"]!["size"]!.GetValue<int>() == 31 && got["states"]!["normal"]!["text"]!.GetValue<string>() == "Mute" &&
+            got["controlId"]!.GetValue<int>() == 8101 && fresh.RectOf("mute") == new PixelRect(112, 218, 172, 66) && OneStep(fresh), "look: colours and font arrive, text, ID and place stay, one undo step");
+        fresh = Picked("title", "card", "volume");
+        string slider = fresh.Layer("volume")!.Data.ToJsonString(), shapeOf = fresh.Layer("card")!.Data.ToJsonString();
+        fresh.GiveLook(look);
+        Check(fresh.Layer("title")!.Data["font"]!["size"]!.GetValue<int>() == 31 && fresh.Layer("title")!.Data["textColor"]!.GetValue<string>() == new EditorSession(home).Layer("title")!.Data["textColor"]!.GetValue<string>() &&
+            fresh.Layer("volume")!.Data.ToJsonString() == slider && fresh.Layer("card")!.Data.ToJsonString() == shapeOf && OneStep(fresh), "look: a label takes a button's font alone, a shape and a slider nothing");
+        Check(!Picked("card", "volume").CanTake(look) && !Picked().CanTake(look) && !Picked("mute").CanTake(null) && Picked("mute", "volume").SelectionLook is null, "look: needs one layer to take from and one that fits to give to");
+        fresh = Picked("mute");
+        fresh.GiveLook(fresh.SelectionLook!);
+        Check(!fresh.CanUndo && twin != "mute", "look: its own changes nothing");
+        look = Picked("volume").SelectionLook!;
+        fresh = Picked("volume");
+        fresh.EditSelection("max", "50");
+        fresh.EditSelection("native.trackColor", "#000000");
+        fresh.GiveLook(look);
+        Check(fresh.Layer("volume")!.Data["max"]!.GetValue<int>() == 50 && fresh.Layer("volume")!.Data["native"]!["trackColor"]!.GetValue<string>() == "#455872", "look: a slider's colours, not its range");
+
         // What suits the selection, in the panel's own order
         string Shown(EditorSession s) { var bar = new ControlBarModel(s); return string.Join(" ", ControlBar.Sections(s.Mode).Where(bar.Shows)); }
         Check(Shown(Picked()) == "screen" && Shown(Picked("mute")) == "state text font toscreen geometry id order" &&
@@ -120,7 +177,8 @@ internal static partial class Program
     static void CheckPanelSets()
     {
         static string Tools(params string[]? saved) => string.Join(" ", Toolbar.Items(saved));
-        Check(Tools(null) == "GroupAlignX GroupAlignY GroupSpace GroupOrder" && Tools() == "", "toolbar set: the usual one, or empty when the user emptied it");
+        Check(Tools(null) == "GroupSize GroupTidy command:CopyLook command:PasteLook GroupOrder" && Tools() == "", "toolbar set: the usual one, or empty when the user emptied it");
+        Check(Toolbar.Usual.All(Toolbar.All.Contains) && Tools("GroupAlignX", "GroupSpace") == "GroupAlignX GroupSpace", "toolbar set: aligning left the usual set, not the list");
         Check(Tools("GroupOrder", "command:FromTheFuture", "command:AlignLeft", "GroupOrder", "fill", null!) == "GroupOrder command:AlignLeft", "toolbar set: unknown and repeated names are passed over");
         Check(Tools("command:SaveProject", "command:Undo", "command:AddButton", "command:ZoomIn") == "", "toolbar set: a menu command that is not a tool does not stand there");
 

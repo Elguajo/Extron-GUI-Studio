@@ -8,6 +8,7 @@ Nothing here is in a release yet.
 
 - **Panel tabs.** Docked panels cannot share a place, change width or move to a second monitor yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
 - **Alignment tools.** The Control Panel has GUI Designer's set: align by the selection, align to the screen, and make gaps equal, larger, smaller or none. Aligning to the screen now moves several layers as one group. The "To selection / To screen" switch is gone, and the Alt keys always go by the selection. [Details](docs/history/05-057-align-tools.md)
+- **Toolbar.** With alignment on the Control Panel, the toolbar on the left now holds other tools: same width, height or size, tidy up into a row, a column or a grid, copy and paste appearance (Ctrl+Shift+C and V), and layer order. Alignment is still in its "…" list, and a toolbar you arranged yourself stays as it is. [Details](docs/history/05-058-toolbar-tools.md)
 - **Fixed.** The lines under the top bar, project tabs and Control Panel and above the status line no longer let the background show through.
 
 ## 0.3.6 · Project tabs, SGDL files and a light theme · 2026-12-24

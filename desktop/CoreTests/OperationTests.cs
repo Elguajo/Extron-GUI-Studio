@@ -211,6 +211,24 @@ internal static partial class Program
             $$"""[{"op":"matchLayers","layers":{{pair}},"like":"{{label}}","axis":"horizontal"}]""",
             [.. strangers.Select(keys => $$"""[{"op":"matchLayers","layers":{{keys}},"like":"open-audio","axis":"horizontal"}]"""),
                 $$"""[{"op":"matchLayers","layers":{{pair}},"like":"{{copied}}","axis":"horizontal"}]""", """[{"op":"matchLayers","layers":["open-audio"],"like":"open-audio","axis":"horizontal"}]"""]);
+        Same("group same size", EditorMode.Design, s => { s.SelectMany([label, "open-audio"]); s.MatchSelection(null); },
+            $$"""[{"op":"matchLayers","layers":{{pair}},"like":"{{label}}","axis":"both"}]""", [$$"""[{"op":"matchLayers","layers":{{pair}},"like":"{{label}}","axis":"size"}]"""]);
+        foreach (var shape in Enum.GetValues<TidyShape>())
+            Same($"group tidy {shape}", EditorMode.Design, s => Trio(s).TidySelection(shape),
+                $$"""[{"op":"tidyLayers","layers":{{trio}},"shape":"{{shape.ToString().ToLowerInvariant()}}"}]""",
+                [.. strangers.Select(keys => $$"""[{"op":"tidyLayers","layers":{{keys}},"shape":"row"}]"""), $$"""[{"op":"tidyLayers","layers":{{trio}},"shape":"pile"}]""",
+                    """[{"op":"tidyLayers","layers":["open-audio"],"shape":"row"}]"""]);
+        // Its layers look alike, so one of them is painted first
+        var painted = audio.WithProperty("open-audio", "states.normal.fill", "#112233");
+        var dressing = new EditorSession(painted);
+        dressing.Select("open-audio");
+        var look = dressing.SelectionLook!;
+        dressing.SelectMany([copied, label]);
+        dressing.GiveLook(look);
+        var (dressed, _) = StudioCommands.ApplyAll(painted, JsonNode.Parse($$"""[{"op":"copyLook","layers":["{{copied}}","{{label}}"],"from":"open-audio"}]""")!.AsArray());
+        Check(dressed.Serialize() == dressing.Document.Serialize() && dressed.Serialize() != painted.Serialize() && dressing.Undo() && !dressing.CanUndo, "group look: the editor and an agent get the same document, one undo step");
+        foreach (string op in strangers.Select(keys => $$"""[{"op":"copyLook","layers":{{keys}},"from":"open-audio"}]""").Append($$"""[{"op":"copyLook","layers":{{pair}},"from":"nobody"}]"""))
+            Reject(() => StudioCommands.ApplyAll(audio, JsonNode.Parse(op)!.AsArray()), "group look, refused");
         Same("group one value", EditorMode.Design, s => Group(s).EditSelection("name", "Sound"),
             $$"""[{"op":"setProperties","layers":{{pair}},"field":"name","value":"Sound"}]""",
             [.. strangers.Select(keys => $$"""[{"op":"setProperties","layers":{{keys}},"field":"name","value":"Sound"}]"""),

@@ -15,7 +15,7 @@ internal static partial class Program
     {
         var saved = AppSettings.Current;
         saved.Panels.Clear();
-        saved.Toolbar = null;
+        saved.Toolbar = [.. AligningTools];  // the set up to 0.3.6: its groups are still in the list
         saved.Language = "en";
         var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false };
         window.Show();
@@ -182,12 +182,58 @@ internal static partial class Program
         Check(bar.IsVisible && w.Document.Serialize() == untouched, "after Try it is back, the document never changed");
         saved.Language = "en";
         window.Close();
+        saved.Toolbar = null;
+    }
+
+    private static readonly string[] AligningTools = ["GroupAlignX", "GroupAlignY", "GroupSpace", "GroupOrder"];
+
+    // 05-058: what stands there now that aligning is on the Control Panel
+    static void CheckUsualTools()
+    {
+        var (window, _) = FillingWindow();
+        var w = window.Session;
+        string untouched = w.Document.Serialize();
+        void Click(string item) { window.ToolOf(item)!.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); window.UpdateLayout(); }
+        string Tip(string item) => (string)window.ToolOf(item)!.ToolTip;
+        bool On(string item) => window.ToolOf(item)!.IsEnabled;
+        const string take = "command:CopyLook", give = "command:PasteLook";
+        Check(Toolbar.Usual.All(item => window.ToolOf(item) is not null) && window.ToolOf("GroupAlignX") is null && window.ToolOf("GroupSpace") is null, "toolbar: size, order in place, look and layer order; aligning is on the Control Panel");
+        w.Select(null);
+        Check(Toolbar.Usual.All(item => !On(item)) && Tip("GroupSize") == "Same size · select two layers" && Tip("GroupTidy") == "Tidy into a row · select two layers" &&
+            Tip(take) == "Copy appearance · select one layer" && Tip(give) == "Paste appearance · copy an appearance first" && Tip("GroupOrder") == "Bring to front · select a layer", "toolbar: every dimmed tool says what it waits for");
+
+        w.SelectMany(["mute", "volume"]);
+        Click("GroupSize");
+        Check(w.RectOf("volume") == new PixelRect(330, 230, 172, 66) && w.Undo() && !w.CanUndo, "toolbar: the same size by a click, one undo step");
+        Click("GroupTidy");
+        Check(w.RectOf("volume") == new PixelRect(330, 218, 440, 40) && w.Undo() && !w.CanUndo, "toolbar: a row by a click");
+        window.PressArrange("GroupTidy", ModifierKeys.Alt);
+        Click("GroupTidy");
+        Check(w.RectOf("volume") == new PixelRect(112, 330, 440, 40) && w.Undo(), "toolbar: a column after Alt+click");
+
+        // The look: from a button to a label, then into another project
+        w.Select("mute");
+        w.EditSelection("font.size", "31");
+        Click(take);
+        Check(!On(give) || w.CanUndo, "toolbar: taking a look changes nothing");
+        w.Select("card");
+        Check(!On(give) && Tip(give) == "Paste appearance · select a layer of the same kind", "toolbar: a shape cannot take a button's look");
+        w.Select("title");
+        Check(On(give) && Tip(give) == "Paste appearance (Ctrl+Shift+V)", "toolbar: a label can take its font");
+        Click(give);
+        Check(w.Layer("title")!.Data["font"]!["size"]!.GetValue<int>() == 31 && w.Undo(), "toolbar: the look is given by a click");
+        window.EditKey(Key.V, ModifierKeys.Control | ModifierKeys.Shift);
+        Check(w.Layer("title")!.Data["font"]!["size"]!.GetValue<int>() == 31, "Ctrl+Shift+V gives it too");
+        while (w.Undo()) { }
+        window.EditKey(Key.C, ModifierKeys.Control | ModifierKeys.Shift);
+        Check(!w.CanUndo && w.Document.Serialize() == untouched, "Ctrl+Shift+C takes a look and the project stays as it was");
+        window.Close();
     }
 
     // 05-046: the user fills the vertical toolbar, as Illustrator's
     static void CheckToolbar()
     {
-        var (window, saved) = FillingWindow();
+        var (window, saved) = FillingWindow(tools: AligningTools);
         var w = window.Session;
         string untouched = w.Document.Serialize();
         T Part<T>(string name) => (T)window.FindName(name);
@@ -212,7 +258,7 @@ internal static partial class Program
             window.CommandOf("CustomizeTools").On!() && !window.CommandOf("CustomizeBar").On!(), "toolbar: … opens the list beside it, the Control Panel stays as it is");
         Check(Equals(Line("GroupSpace").Tag, "on") && Line(back).Tag is null && window.ToolOf("GroupSpace")!.IsEnabled, "toolbar: the list marks the tools that stand there");
         string listed = string.Join(" ", list.Children.OfType<Button>().Select(line => Short(line.DataContext)));
-        Check(listed == "AlignX AlignY Space Order AlignLeft AlignHorizontalCenter AlignRight AlignTop AlignVerticalCenter AlignBottom SpaceHorizontal SpaceVertical BringToFront BringForward SendBackward SendToBack",
+        Check(listed == "Size Tidy Look Order AlignX AlignY Space CopyLook PasteLook AlignLeft AlignHorizontalCenter AlignRight AlignTop AlignVerticalCenter AlignBottom SpaceHorizontal SpaceVertical SameWidth SameHeight SameSize TidyRow TidyColumn TidyGrid BringToFront BringForward SendBackward SendToBack",
             $"toolbar: the list has the tools alone, no files, edits, windows or help ({listed})");
         Click(Line(back));
         Click(Line(down));
@@ -260,7 +306,7 @@ internal static partial class Program
         Check(At(tools).Height > space.ActualHeight && At(more).Bottom <= space.ActualHeight, "toolbar: with more tools than fit … is still in the window");
         window.Height = high;
         Click(Part<Button>("CustomizeReset"));
-        Check(On() == usual && AppSettings.Load(AppSettings.DefaultPath).Toolbar is null && !Part<Button>("CustomizeReset").IsEnabled, "toolbar: the reset returns the usual tools");
+        Check(On() == "Size | Tidy | CopyLook PasteLook | Order" && AppSettings.Load(AppSettings.DefaultPath).Toolbar is null && !Part<Button>("CustomizeReset").IsEnabled, "toolbar: the reset returns the usual tools");
         window.PlaceTool(down, 0);
         window.ResetBars();
         Check(On().StartsWith("SpaceVertical", StringComparison.Ordinal), "toolbar: Reset panels returns the places, not the tools");
@@ -391,13 +437,13 @@ internal static partial class Program
         window.Close();
     }
 
-    private static (EditorWindow, AppSettings) FillingWindow(bool keep = false)
+    private static (EditorWindow, AppSettings) FillingWindow(bool keep = false, IReadOnlyList<string>? tools = null)
     {
         var saved = AppSettings.Current;
         if (!keep)
         {
             saved.Panels.Clear();
-            (saved.Toolbar, saved.SectionOrder, saved.SectionsHidden) = (null, [], []);
+            (saved.Toolbar, saved.SectionOrder, saved.SectionsHidden) = (tools is null ? null : [.. tools], [], []);
         }
         saved.ControlBarHidden = false;
         saved.Language = "en";

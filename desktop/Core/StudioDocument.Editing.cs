@@ -106,6 +106,55 @@ public sealed partial class StudioDocument
         return new StudioDocument(updated, Behavior is not null);
     }
 
+    // How a layer looks (05-058): font, colours, alignment of the text, corners and lines. Not its words, place, IDs or
+    // range. Taken as it is now: a later change of the layer does not reach it, and it fits another project too.
+    public LayerLook LookOf(string layerKey)
+    {
+        var (layers, index) = FindLayer(Screens(data), layerKey);
+        var layer = layers[index]!.AsObject();
+        var look = new JsonObject();
+        foreach (string field in LookFields)
+            if (layer[field] is { } value) look[field] = value.DeepClone();
+        var states = new JsonObject();
+        foreach (var (role, state) in layer["states"] as JsonObject ?? [])
+            states[role] = new JsonObject(state!.AsObject().Where(field => field.Key is not ("name" or "text")).Select(field => KeyValuePair.Create(field.Key, field.Value?.DeepClone())));
+        look["states"] = states;
+        return new(layer["kind"]!.GetValue<string>(), look);
+    }
+
+    private static readonly string[] LookFields = ["font", "textColor", "textAlign", "fillColor", "native"];
+
+    // A layer of the same kind takes the whole look, another one with a text only the font: the same field means
+    // another thing there, a shape's fill is a slider's level. What takes nothing stays as it is.
+    public StudioDocument WithLook(IReadOnlyCollection<string> layerKeys, LayerLook look)
+    {
+        var updated = Snapshot();
+        var (owner, indexes) = FindGroup(Screens(updated), layerKeys);
+        bool changed = false;
+        foreach (int index in indexes)
+        {
+            var layer = owner[index]!.AsObject();
+            var before = layer.DeepClone();
+            if (!look.Fits(layer["kind"]?.GetValue<string>(), layer.ContainsKey("font"))) continue;
+            if (layer["kind"]!.GetValue<string>() != look.Kind) { layer["font"] = look.Fields["font"]!.DeepClone(); changed |= !JsonNode.DeepEquals(before, layer); continue; }
+            foreach (string field in LookFields) Put(layer, look.Fields, field);
+            foreach (var (role, state) in layer["states"] as JsonObject ?? [])
+            {
+                if (look.Fields["states"]![role] is not JsonObject from) continue;
+                var into = state!.AsObject();
+                foreach (string field in from.Select(one => one.Key).Union(into.Select(one => one.Key)).Where(field => field is not ("name" or "text")).ToList()) Put(into, from, field);
+            }
+            changed |= !JsonNode.DeepEquals(before, layer);
+        }
+        return changed ? new StudioDocument(updated, Behavior is not null) : this;
+
+        static void Put(JsonObject into, JsonObject from, string field)
+        {
+            if (from[field] is { } value) into[field] = value.DeepClone();
+            else into.Remove(field);
+        }
+    }
+
     private static void SetProperty(List<JsonObject> screens, string key, string field, string value, bool screen)
     {
         var node = screen ? (screens.FirstOrDefault(s => s["page"]?["key"]?.GetValue<string>() == key)
@@ -162,4 +211,11 @@ public sealed partial class StudioDocument
         };
         return fits ? JsonValue.Create(number) : throw new InvalidOperationException($"Invalid value for {field}.");
     }
+}
+
+// The look of a layer taken from it, to give to others (05-058)
+public sealed record LayerLook(string Kind, JsonObject Fields)
+{
+    // Whether a layer of this kind can take something of it
+    public bool Fits(string? kind, bool hasFont) => kind == Kind || (hasFont && Fields.ContainsKey("font"));
 }

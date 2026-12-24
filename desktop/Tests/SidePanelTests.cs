@@ -148,7 +148,7 @@ internal static partial class Program
 
         // The menu of the head
         var menu = window.SideMenu("LeftPanel");
-        Check(string.Join(" | ", menu.Items.Cast<MenuItem>().Select(item => $"{item.Header}{(item.IsEnabled ? "" : " -")}")) == "Detach - | Dock left | Dock right | Collapse", "side panels: the head's menu");
+        Check(string.Join(" | ", menu.Items.Cast<MenuItem>().Select(item => $"{item.Header}{(item.IsEnabled ? "" : " -")}")) == "Detach - | Dock left | Dock right | Combine into tabs | Collapse", "side panels: the head's menu");
 
         // Try, the canvas alone, another start
         window.CommandOf("DetachInspector").Run();

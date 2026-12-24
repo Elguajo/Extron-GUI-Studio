@@ -52,7 +52,7 @@
 
 **Рабочие среды.** Готовые наборы под задачу и свои, через меню Window. Программа сама помнит последнюю расстановку, а Reset возвращает сохранённый вид (в Premiere Alt+Shift+0). Photoshop по выбору сохраняет в среде ещё клавиши и меню, After Effects — расположение по мониторам. Источники: [Photoshop](https://helpx.adobe.com/photoshop/desktop/get-started/learn-the-basics/save-custom-workspaces.html), [Premiere](https://helpx.adobe.com/premiere/desktop/get-started/tour-the-workspace/change-create-reset-workspaces.html), [Illustrator](https://helpx.adobe.com/illustrator/desktop/get-started/learn-the-basics/manage-workspaces.html), [After Effects](https://helpx.adobe.com/after-effects/desktop/get-started/get-familiar-with-the-interface/workspaces-panels-viewers.html), [восстановление в Photoshop](https://helpx.adobe.com/photoshop/desktop/get-started/learn-the-basics/restore-workspaces.html).
 
-**Боковые панели Studio** с 23.12.2026 прикрепляются и открепляются по этой модели: [05-015](../history/05-015-panel-layout.md). Разделы ниже описывают состояние до этого.
+**Боковые панели Studio** с 23.12.2026 прикрепляются и открепляются по этой модели: [05-015](../history/05-015-panel-layout.md), а с 24.12.2026 складываются во вкладки и меняют ширину: [05-062](../history/05-062-panel-tabs.md). Разделы ниже описывают состояние до этого.
 
 ## Что есть у нас
 

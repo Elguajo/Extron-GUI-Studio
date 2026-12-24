@@ -56,6 +56,40 @@
     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Dots" Property="Fill" Value="{DynamicResource Text}"/></Trigger>
    </ControlTemplate.Triggers>
   </ControlTemplate>
+  <!-- The side panels in one place (05-062): the chosen one on a plate, as the Design | Logic switch -->
+  <Style x:Key="SideTab" TargetType="RadioButton">
+   <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
+   <Setter Property="FontSize" Value="11.5"/>
+   <Setter Property="Height" Value="24"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="RadioButton">
+      <Border x:Name="B" Background="Transparent" CornerRadius="6" Padding="9,0">
+       <ContentPresenter VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Soft}"/></Trigger>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{DynamicResource Panel3}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <!-- The edge of a side panel that its width is pulled by: nothing until the mouse is over it, as the line between the lists -->
+  <ControlTemplate x:Key="SideEdge" TargetType="Thumb">
+   <Border Background="Transparent">
+    <Border x:Name="Line" Width="2" HorizontalAlignment="Center" Background="{DynamicResource Accent}" Visibility="Hidden"/>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Line" Property="Visibility" Value="Visible"/></Trigger>
+    <Trigger Property="IsDragging" Value="True"><Setter TargetName="Line" Property="Visibility" Value="Visible"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>
   <Style x:Key="Card" TargetType="local:Card">
    <Setter Property="Background" Value="{DynamicResource CardFill}"/>
    <Setter Property="BorderBrush" Value="{DynamicResource CardLine}"/>
@@ -773,6 +807,7 @@
   <GeometryGroup x:Key="IconDetachLayers"><PathGeometry Figures="M7,3 H14 V13 H7 M2,5 H6 V11 H2 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconDetachArrange"><PathGeometry Figures="M8,3 H14 V13 H8 M3,2 H5.5 V14 H3 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconDetachInspector"><PathGeometry Figures="M9,3 H2 V13 H9 M10,5 H14 V11 H10 Z"/></GeometryGroup>
+  <GeometryGroup x:Key="IconSideTabs"><PathGeometry Figures="M2,6 H14 V13 H2 Z M2,6 V3 H7.5 V6 M7.5,3 H13 V6"/></GeometryGroup>
   <GeometryGroup x:Key="IconControlBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M2,6.5 H14"/></GeometryGroup>
   <GeometryGroup x:Key="IconArrangeBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M5,5.5 V10.5 H7.5 V5.5 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconCanvasOnly"><PathGeometry Figures="M9.5,6.5 L13.5,2.5 M10,2.5 H13.5 V6 M6.5,9.5 L2.5,13.5 M2.5,10 V13.5 H6"/></GeometryGroup>

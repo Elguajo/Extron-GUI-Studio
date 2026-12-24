@@ -51,6 +51,7 @@ internal static partial class Program
         {
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
             CheckSidePanels();
+            CheckSideTabs();
             return;
         }
         if (args is ["--dpi"])
@@ -112,6 +113,7 @@ internal static partial class Program
         CheckUsualTools();
         CheckPanelSections();
         CheckSidePanels();
+        CheckSideTabs();
         CheckCanvasTools(doc);
         CheckCanvasInput(doc);
         CheckToolChoice();

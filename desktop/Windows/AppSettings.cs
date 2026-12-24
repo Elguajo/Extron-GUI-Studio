@@ -6,15 +6,16 @@ namespace Extron.Studio.Windows;
 // The application's own settings, not the project's: kept per user in %LOCALAPPDATA%\Extron GUI Studio\settings.json
 // (EXTRON_STUDIO_SETTINGS points elsewhere, for tests). A missing or broken file gives the defaults; a save goes
 // through a temporary file, so a crash never leaves half a file.
-// X null: the panel is at its own edge. Wide: the toolbar's two columns. Hidden: the toolbar alone, too.
+// X null: the panel is at its own edge. Width null: a side panel's usual one. Wide: the toolbar's two columns. Hidden: the toolbar alone, too.
 public sealed record PanelLayout(bool Folded = false, double? X = null, double? Y = null, bool Wide = false, bool Hidden = false,
-    bool Floating = false, Core.DockSide? Side = null);
+    bool Floating = false, Core.DockSide? Side = null, double? Width = null);
 
 public sealed class AppSettings
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
     public Dictionary<string, PanelLayout> Panels { get; set; } = [];
+    public string? SideTab { get; set; }  // the side panels share one place as tabs: the one in front. null: each has its own
     public List<string>? Toolbar { get; set; }  // the vertical toolbar's tools, once changed
     public List<string> HiddenTools { get; set; } = [];  // up to 0.3.4: groups taken off it; read into Toolbar
     public List<string> SectionOrder { get; set; } = [];  // the properties panel's sections, once moved
@@ -44,6 +45,7 @@ public sealed class AppSettings
             var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new AppSettings();
             settings.RecentProjects ??= [];
             settings.Panels ??= [];
+            if (settings.SideTab is not ("LeftPanel" or "RightPanel")) settings.SideTab = null;
             if (settings.HiddenTools is { Count: > 0 } hidden) settings.Toolbar ??= [.. new[] { "GroupAlignX", "GroupAlignY", "GroupSpace", "GroupOrder" }.Except(hidden)];
             settings.HiddenTools = [];
             settings.SectionOrder ??= [];

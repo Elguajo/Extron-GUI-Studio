@@ -89,7 +89,7 @@ public partial class EditorWindow
             Area = RightPanel, Host = SectionChips, Mark = SectionMark,
             Items = () => SectionItems, Save = SaveSections, All = () => PanelSections.All.Select(id => (id, Loc.T("BarSections"))),
             Changed = () => settings.SectionOrder.Count + settings.SectionsHidden.Count > 0, Reset = () => SaveSections(PanelSections.All),
-            Open = () => { if (Folded(RightPanel)) Fold(RightPanel, false); },
+            Open = () => SeeSide(RightPanel, true),
             Make = items => MakeChips(SectionChips, items), Show = ShowInspector
         };
     }

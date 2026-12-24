@@ -121,14 +121,15 @@ public partial class EditorWindow
                 new Command("DottedGrid", () => ShowGrid(!settings.DottedGrid), Open, new Shortcut(Key.OemQuotes, ctrl)) { WhileTyping = true, On = () => settings.DottedGrid },
                 new Command("HoverOutline", ToggleHoverOutline, Open) { On = () => settings.HoverOutline }),
             new CommandMenu("WindowMenu",
-                Panel("LayersBar", () => !Folded(LeftPanel), show => Fold(LeftPanel, !show)),
+                Panel("LayersBar", () => SideSeen(LeftPanel), show => SeeSide(LeftPanel, show)),
                 Panel("ControlBar", () => !settings.ControlBarHidden, ShowControlBar),
                 Panel("ArrangeBar", () => !LayoutOf(ArrangeBar).Hidden, show => SetArrange(LayoutOf(ArrangeBar) with { Hidden = !show })),
-                Panel("InspectorBar", () => !Folded(RightPanel), show => Fold(RightPanel, !show)),
+                Panel("InspectorBar", () => SideSeen(RightPanel), show => SeeSide(RightPanel, show)),
                 null,
                 new Command("DetachLayers", () => ToggleSide(LeftPanel), Live) { On = () => Floating(LeftPanel) },
                 new Command("DetachArrange", () => DetachArrange(!ArrangeFree), Edit) { On = () => ArrangeFree },
                 new Command("DetachInspector", () => ToggleSide(RightPanel), Live) { On = () => Floating(RightPanel) },
+                new Command("SideTabs", ToggleSideTabs, Live) { On = () => Tabbed },
                 null,
                 new Command("CanvasOnly", () => ShowCanvasOnly(!canvasOnly), Live, new Shortcut(Key.OemPipe, ctrl)) { WhileTyping = true, On = () => canvasOnly },
                 new Command("CustomizeBar", () => Customize(!ArrangingBar), Live) { On = () => ArrangingBar },
@@ -193,12 +194,12 @@ public partial class EditorWindow
     private void ShowInspectorPanel()
     {
         ShowCanvasOnly(false);
-        if (Folded(RightPanel)) Fold(RightPanel, false);
+        SeeSide(RightPanel, true);
     }
 
     private void Fold(Card card, bool folded)
     {
-        if (folded && card == RightPanel && ArrangingSections) Customize(false);
+        if (folded && (card == RightPanel || Tabbed) && ArrangingSections) Customize(false);
         SetBar(bars.First(bar => bar.Card == card), LayoutOf(card) with { Folded = folded });
     }
 
@@ -214,7 +215,9 @@ public partial class EditorWindow
     private void ToggleSide(Card card)
     {
         ShowCanvasOnly(false);
-        DetachSide(card.Name, !Floating(card));
+        bool detach = !Floating(card);
+        if (detach) PartSide(card);  // the panel named, not the one it shares the place with
+        DetachSide(card.Name, detach);
     }
 
     private void ShowCanvasOnly(bool only)

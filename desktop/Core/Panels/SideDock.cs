@@ -6,7 +6,7 @@ public enum DockSide { Left, Right }
 // Illustrator's: near an edge the panel docks, farther it floats.
 public static class SideDock
 {
-    public const double Reach = 24, Gap = 8, Least = 120;
+    public const double Reach = 24, Gap = 8, Least = 120, Widest = 480, Between = 320;
 
     // The side a panel let go at x docks to; null: it floats. left and right are what the other panel takes there:
     // over it the panel docks beside it.
@@ -14,6 +14,16 @@ public static class SideDock
         x <= left + Reach ? DockSide.Left
         : x >= room - right - Reach ? DockSide.Right
         : null;
+
+    // Over the other panel, past the strips at its edges where one docks beside it: the two share its place as tabs
+    // (05-062). A panel folded to a column has no middle.
+    public static bool Over(double x, double y, double left, double top, double width, double height) =>
+        x > left + Reach && x < left + width - Reach && y >= top && y <= top + height;
+
+    // The width a panel gets when its edge is pulled to it (05-062): never too narrow for its fields, and two wide panels
+    // still leave a part of the canvas between them. usual: the width it has by itself, allowed in any window
+    public static double Width(double wanted, double least, double usual, double room) =>
+        Math.Round(Math.Clamp(wanted, least, Math.Max(usual, Math.Min(Widest, (room - Between) / 2))));
 
     // The corner of a floating panel, so that its head and a part of its body stay in the workspace
     public static (double X, double Y) Keep(double x, double y, double width, double roomX, double roomY) =>

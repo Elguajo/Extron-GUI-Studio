@@ -141,7 +141,7 @@ internal static partial class Program
         FrameworkElement leftPanel = Part<Card>("LeftPanel"), rightPanel = Part<Card>("RightPanel");
         var list = window.PanelsMenu();
         Check(string.Join(" ", list.Items.Cast<object>().Select(item => item is MenuItem entry ? $"{entry.Header}{(entry.IsChecked ? "+" : "")}" : "-")) ==
-            "Pages and layers+ Control Panel+ Toolbar+ Inspector+ - Detach pages and layers Detach toolbar Detach inspector - Canvas only Customize Control Panel… Customize toolbar… Customize inspector… Reset panels", "panels: the list says which are shown");
+            "Pages and layers+ Control Panel+ Toolbar+ Inspector+ - Detach pages and layers Detach toolbar Detach inspector Panels in tabs - Canvas only Customize Control Panel… Customize toolbar… Customize inspector… Reset panels", "panels: the list says which are shown");
         window.CommandOf("ArrangeBar").Run();
         Check(!arrange.IsVisible && saved.Panels["ArrangeBar"].Hidden && AppSettings.Load(AppSettings.DefaultPath).Panels["ArrangeBar"].Hidden, "panels: the arrange panel is hidden and stays so after a restart");
         window.CommandOf("ArrangeBar").Run();

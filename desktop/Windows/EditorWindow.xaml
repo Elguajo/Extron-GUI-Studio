@@ -1159,8 +1159,9 @@
    <!-- Darker than the bar, so that the shown tab stands out of the row; the tabs reach over the line at its bottom -->
    <local:Card x:Name="TopTabs" Flat="True" HorizontalAlignment="Left" Margin="0,0,0,-1" Background="{DynamicResource Backdrop}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
    <DockPanel LastChildFill="False" Margin="0,0,0,-1">
-    <!-- Over the side panel's own line, so that both are one -->
+    <!-- Over the side panels' own lines, so that each goes on up to the top of the window -->
     <Border DockPanel.Dock="Left" Width="1" Margin="-1,0,0,0" Background="{DynamicResource Line}"/>
+    <Border DockPanel.Dock="Right" Width="1" Margin="0,0,-1,0" Background="{DynamicResource Line}"/>
     <ItemsControl x:Name="ProjectTabs" DockPanel.Dock="Left" Focusable="False" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="{local:T Tabs}">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
      <ItemsControl.ItemTemplate>

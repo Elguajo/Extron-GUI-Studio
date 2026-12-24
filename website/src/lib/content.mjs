@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { posix, resolve } from 'node:path';
 import { marked } from 'marked';
 import { media } from './media.mjs';
@@ -17,14 +17,6 @@ export const pages = {
   'COMMUNITY.md': 'community/',
   'CONTRIBUTING.md': 'community/',
   'CONTRIBUTORS.md': 'contributors/',
-  'docs/development/GETTING_STARTED.md': 'guides/getting-started/',
-  'docs/development/ARCHITECTURE.md': 'guides/architecture/',
-  'docs/development/PROJECT_STRUCTURE.md': 'guides/project-structure/',
-  'docs/development/ADDING_A_CONTROL.md': 'guides/adding-a-control/',
-  'docs/development/ADDING_A_TOOL.md': 'guides/adding-a-tool/',
-  'docs/development/TESTING.md': 'guides/testing/',
-  'docs/development/DEBUGGING.md': 'guides/debugging/',
-  'docs/development/CODING_STANDARDS.md': 'guides/coding-standards/',
   'GOVERNANCE.md': 'governance/',
   'CODE_OF_CONDUCT.md': 'conduct/',
   'COMPATIBILITY.md': 'compatibility/',
@@ -36,7 +28,14 @@ export const pages = {
   'docs/blog/agents.md': 'blog/agents/',
 };
 
-// The guides in the order Community lists them. The description also marks the page of the guide.
+// The user manual and the developer guides are a site of their own, docs-site, published under docs/.
+export const docsPath = (path) => {
+  const [, folder, name] = path.match(/^docs\/(manual|development)\/([\w-]+)\.md$/) ?? [];
+  if (!name) return '';
+  return 'docs/' + (folder === 'development' ? 'guides/' : '') + (name === 'README' ? '' : name.toLowerCase().replaceAll('_', '-') + '/');
+};
+
+// The guides in the order Community lists them
 export const guides = [
   { title: 'Getting started', description: 'First build and report', slug: 'getting-started' },
   { title: 'Project structure', description: 'Find files by task', slug: 'project-structure' },
@@ -65,14 +64,6 @@ const descriptions = {
   'GOVERNANCE.md': 'How Extron GUI Studio is developed: modules, reviews, decisions and Dev and Stable releases.',
   'CODE_OF_CONDUCT.md': 'How people work together in the issues, reviews and discussions of Extron GUI Studio.',
   'CONTRIBUTORS.md': 'People who help Extron GUI Studio, what their checks changed and how contributions are credited.',
-  'docs/development/GETTING_STARTED.md': 'Build Extron GUI Studio on Windows, try one sample and send your first report.',
-  'docs/development/ARCHITECTURE.md': 'Follow one edit through Extron GUI Studio, from the mouse gesture to the saved file.',
-  'docs/development/PROJECT_STRUCTURE.md': 'Find the right folder of the Extron GUI Studio repository for the task you picked.',
-  'docs/development/ADDING_A_CONTROL.md': 'What a new control type needs in Extron GUI Studio: native properties, drawing, the inspector and export.',
-  'docs/development/ADDING_A_TOOL.md': 'Add a canvas tool to Extron GUI Studio: the life of a gesture, cancelling it and the tests to write.',
-  'docs/development/TESTING.md': 'Which Extron GUI Studio tests to run for your change, and how to read the result.',
-  'docs/development/DEBUGGING.md': 'Solve common problems when you build and first run Extron GUI Studio.',
-  'docs/development/CODING_STANDARDS.md': 'How to prepare a focused Extron GUI Studio patch that another person can review.',
   'docs/blog/origins.md': 'What Extron GUI Studio kept from PopkaStudio, an editor for ESP32 screens, and what it left behind.',
   'docs/blog/canvas.md': 'Why a faster drawing path still left the Studio canvas at 30 fps, and what brought it to 60.',
   'docs/blog/modes.md': 'What happens to the selection and the project when a preview in Try ends.',
@@ -96,7 +87,9 @@ export function link(target, source) {
   if (path === 'README.md') return url(fragment === 'run-from-source' || fragment === 'run-the-editor' ? 'download/' : '');
   if (path === 'docs/releases/0.3/index.html') return url('features/') + anchor;
   if (path === 'RELEASE_NOTES.md' && fragment) return releaseLink(fragment);
+  if (!existsSync(resolve(root, path))) throw new Error(source + ' links to a file that does not exist: ' + target);
   if (pages[path]) return url(pages[path]) + anchor;
+  if (docsPath(path)) return url(docsPath(path)) + anchor;
   if (localMedia.has(path)) return url('media/' + posix.basename(path));
   if (path === '.github/workflows/community.yml') return repo + '/actions/workflows/community.yml';
   return repo + (file.endsWith('/') ? '/tree/main/' : '/blob/main/') + path + anchor;
@@ -140,10 +133,8 @@ export function document(source) {
     if (match) rest = rest.slice(match[0].length).trim();
     return match?.[1] ?? '';
   };
-  const guide = guides.find(({ slug }) => pages[source] === 'guides/' + slug + '/');
-  const hero = guide ? { chip: 'Developer guide', text: guide.description } : heroes[source] ?? { chip: 'Developer blog' };
+  const hero = heroes[source] ?? { chip: 'Developer blog' };
   let links = take(/^<p>((?:<a [^>]*>[^<]*<\/a>(?: · )?)+)<\/p>/);
-  if (guide) links = ['<a href="' + url('community/#developer-guides') + '">← All developer guides</a>', links].filter(Boolean).join(' · ');
   const byline = take(/^<p>(<a [^>]*>[^<]*<\/a> · [^<]+)<\/p>/);
   if (byline) links = byline.slice(0, byline.indexOf(' · ')).replace('>', '>← ');
   const status = take(/^<p><strong>([^<]+)<\/strong><\/p>/);

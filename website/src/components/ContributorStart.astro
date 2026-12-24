@@ -5,7 +5,7 @@ import { guides, repo, url } from '../lib/content.mjs';
 const paths = [
   { time: '5–15 min', title: 'Try the editor', text: 'Open Home or check a translated panel. Share what worked and what you could not try.', href: repo + '/issues/3', action: 'Check a first launch ↗' },
   { time: '15–30 min', title: 'Help without equipment', text: 'Review the site on a phone, check display scaling, or reproduce a reported problem.', href: repo + '/labels/no%20hardware', action: 'Browse no-hardware tasks ↗' },
-  { time: '1 hour or more', title: 'Make a code contribution', text: 'Pick one module, run a test and propose a focused patch. The guides show where to start.', href: url('guides/getting-started/'), action: 'Set up a development copy →' },
+  { time: '1 hour or more', title: 'Make a code contribution', text: 'Pick one module, run a test and propose a focused patch. The guides show where to start.', href: url('docs/guides/getting-started/'), action: 'Set up a development copy →' },
 ];
 ---
 <section class="section pt-0" aria-labelledby="choose-by-time">
@@ -25,7 +25,7 @@ const paths = [
     <ul class="link-list content-max mt-[var(--space-intro-content)] grid gap-5 md:grid-cols-2 md:gap-6">
       {guides.map(({ title, description, slug }, index) => (
         <li class="reveal" style={`--delay: ${(index % 2) * 90}ms`}>
-          <a class="link-card" href={url('guides/' + slug + '/')}>
+          <a class="link-card" href={url('docs/guides/' + slug + '/')}>
             <span><strong>{title}</strong><span>{description}</span></span>
             <span class="link-arrow" aria-hidden="true">→</span>
           </a>

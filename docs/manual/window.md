@@ -1,0 +1,41 @@
+# The editor window
+
+What stands where in Studio, and how to arrange it your way.
+
+![The Studio window with the Restaurant sample: screens and layers on the left, the Hall audio screen on the canvas and the inspector on the right](../screenshots/studio-editor-light.png)
+
+<!-- pins: 7.2,2.4 52,2.4 9.8,9.4 9.8,46.2 66.6,7.2 19.5,18.1 58.4,13.9 60.5,92.6 94.5,10.8 25,97.6 -->
+
+1. **Main menu and Save.** Every command is behind the Studio icon. Beside it are Save, Undo, Redo and the switches for the panels.
+2. **Project tabs.** Each open project has its own tab, undo history and view. The plus opens a new canvas.
+3. **Screens.** Pages and popups of the project. **+ New** adds one.
+4. **Layers.** The controls of the current screen, from front to back.
+5. **Control Panel.** Quick settings for what you selected: colors, font size, alignment and size. With nothing selected it counts the controls of each type and selects them.
+6. **Toolbar.** Same size, tidy up, copy appearance and layer order.
+7. **Modes.** **Design** for one screen, **Logic** for all screens and links, **Try** to press the buttons.
+8. **Canvas tools.** Move, Hand, Canvas, and the controls you can draw.
+9. **Inspector.** Everything about the selection: position, size, states, text and IDs.
+10. **Status line.** The panel, problems, whether the file is saved, the selection and the zoom.
+
+## Find a command
+
+Press **Ctrl+K** and type a part of its name. The list also shows the keys of each command, so you learn them as you go. [Keyboard shortcuts](shortcuts.md) has them all.
+
+## Move around the canvas
+
+| To | Do this |
+| --- | --- |
+| Move the view | Hold **Space** and drag, or press **H** |
+| Zoom | **Ctrl+=** and **Ctrl+-** |
+| See everything | **Ctrl+0** |
+| See real pixels | **Ctrl+1** |
+| Show or hide the dot grid | **Ctrl+'** |
+
+## Arrange the panels
+
+- **Move a panel.** Drag it by the dots at its top. It docks at the left or right edge, or floats where you leave it.
+- **Two panels in one place.** Drag **Pages and layers** onto the middle of the inspector. Each gets a tab, and the canvas gets the free side.
+- **Change the width.** Drag the edge of a panel beside the canvas. Double-click it for the usual width.
+- **Choose what stands on it.** Click **☰** on the Control Panel, or **…** on the toolbar and in the inspector. Drag items on, off or along the panel.
+- **Leave only the canvas.** Press **Ctrl+\\**. Press it again to bring the panels back.
+- **Start over.** **Ctrl+Alt+0** puts every panel back in its usual place.

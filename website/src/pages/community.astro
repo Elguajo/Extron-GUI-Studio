@@ -1,8 +1,8 @@
 ---
-// The ways to start and the live tasks, then CONTRIBUTING.md and COMMUNITY.md on one page.
+// The ways to start, then CONTRIBUTING.md and COMMUNITY.md on one page.
+// The live list of open issues stands on the roadmap page only.
 import Site from '../layouts/Site.astro';
 import ContributorStart from '../components/ContributorStart.astro';
-import OpenTasks from '../components/OpenTasks.astro';
 import PageHero from '../components/PageHero.astro';
 import WithTopics from '../components/WithTopics.astro';
 import { part, url } from '../lib/content.mjs';
@@ -17,12 +17,11 @@ const topics = [
   <PageHero chip="Community" text="Open development" title="Community & contributing">
     <Fragment slot="lead">One useful observation is a contribution. You can help by testing, translating, documenting or writing code. Reports in English and Russian are welcome.</Fragment>
     <Fragment slot="actions">
-      <a class="button" href="#open-tasks">Find an open task <span aria-hidden="true">↓</span></a>
+      <a class="button" href={url('roadmap/#open-tasks')}>Find an open task <span aria-hidden="true">→</span></a>
       <a class="secondary" href={url('guides/getting-started/')}>Read the first-run guide <span aria-hidden="true">→</span></a>
     </Fragment>
   </PageHero>
   <ContributorStart />
-  <OpenTasks />
   <WithTopics topics={topics}>
     <h2 id="contributing">Contributing</h2>
     <Fragment set:html={contributing.html} />

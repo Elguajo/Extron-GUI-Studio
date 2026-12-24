@@ -209,7 +209,8 @@ internal static partial class Program
         const int client = 1, caption = 2, maximize = 9;
         var bar = Part<FrameworkElement>("TopBar");
         var tabs = Part<FrameworkElement>("TopTabs");
-        Check(Math.Abs(bar.ActualHeight - 36) < 0.5 && Under(tabs, -40) == caption && Under(tabs, 40) == client && Under(menu, 12) == client && Under(Part<Button>("FindButton"), 20) == client &&
+        // On GitHub's 1024-pixel screen two tabs leave about 10 pixels beside the plus
+        Check(Math.Abs(bar.ActualHeight - 36) < 0.5 && Under(tabs, -5) == caption && Under(tabs, 40) == client && Under(menu, 12) == client && Under(Part<Button>("FindButton"), 20) == client &&
             Under(Part<Button>("CloseButton"), 20) == client && Under(Part<Button>("MaximizeButton"), 20) == maximize, "caption: the free place moves the window, Windows knows the maximize button");
         window.WindowState = WindowState.Maximized;
         Settle();

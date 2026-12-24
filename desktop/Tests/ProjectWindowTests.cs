@@ -108,7 +108,10 @@ internal static partial class Program
             Loc.T("Filter").Split('|') is { Length: 2 } open && open[1] == "*.sgdl;*.json"; }), "sgdl: both kinds are offered to open and to save");
         Loc.Instance.Language = AppSettings.Current.Language;
         var package = new ExportWindow(StudioDocument.Read(File.ReadAllText(own)), own);
-        Check(((TextBox)package.FindName("SourcePath")).Text == own && ((Button)package.FindName("SavePackage")).IsEnabled, "sgdl: the export window takes it as a source");
+        // The button's own value: without ExporterKit its whole section is off, as on GitHub
+        var source = (TextBox)package.FindName("SourcePath");
+        bool Takes(string file) { source.Text = file; return Equals(((Button)package.FindName("SavePackage")).ReadLocalValue(UIElement.IsEnabledProperty), true); }
+        Check(source.Text == own && !Takes("Older.gdl") && Takes(own), "sgdl: the export window takes it as a source");
         package.Close();
 
         var sample = new EditorWindow();

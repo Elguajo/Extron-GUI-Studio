@@ -128,8 +128,24 @@ video {
 }
 
 .header-github {
-  color: rgb(var(--color-ink) / 0.9) !important;
-  font-weight: 600 !important;
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: var(--radius-inner);
+  color: rgb(var(--color-ink) / 0.85);
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.header-github:hover {
+  background: rgb(var(--color-subtle));
+  color: rgb(var(--color-ink));
+}
+
+.header-github:focus-visible {
+  outline: 2px solid rgb(var(--color-accent));
+  outline-offset: 2px;
 }
 
 .header-cta {
@@ -387,6 +403,14 @@ kbd {
 .text-link:hover,
 .info-body a:hover {
   text-decoration-color: rgb(var(--color-ink));
+}
+
+.new-in {
+  margin-bottom: 12px;
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgb(var(--color-accent));
 }
 
 .section-intro {

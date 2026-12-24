@@ -10,6 +10,8 @@
     <Content Include="../../studio/extron/home.json" Link="Samples/Home.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../Samples/Audio.studio.json" Link="Samples/Audio.studio.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../Samples/Restaurant.studio.json" Link="Samples/Restaurant.studio.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../docs/format/SGDL_SPEC.ru.md" Link="Sgdl/SGDL_SPEC.ru.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Sgdl/*.sgdl" LinkBase="Sgdl" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Versions/*.json" LinkBase="Versions" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -11,6 +11,8 @@
     <!-- The core's checks live in CoreTests, which runs them without WPF; the full run repeats them here -->
     <Compile Include="../CoreTests/*.cs" Exclude="../CoreTests/Program.cs" LinkBase="Core" />
     <Content Include="../Samples/Restaurant.studio.json" Link="Samples/Restaurant.studio.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../docs/format/SGDL_SPEC.ru.md" Link="Sgdl/SGDL_SPEC.ru.md" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../CoreTests/Sgdl/*.sgdl" LinkBase="Sgdl" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../CoreTests/Versions/*.json" LinkBase="Versions" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

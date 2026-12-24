@@ -985,6 +985,21 @@ public partial class EditorWindow : Window
         if ((sender as FrameworkElement)?.DataContext is SideRow { Key: { } key }) PickLayer(key, Keyboard.Modifiers);
     }
 
+    // A row under the mouse frames its layer on the canvas, as in Figma (05-066)
+    private void LayerRowEnter(object sender, MouseEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not SideRow { Key: { } key }) return;
+        (hover, hoverLink) = (key, null);
+        Surface.Invalidate();
+    }
+
+    private void LayerRowLeave(object sender, MouseEventArgs e)
+    {
+        if (hover is null) return;
+        hover = null;
+        Surface.Invalidate();
+    }
+
     public void PickLayer(string key, ModifierKeys modifiers) =>
         layerList.Pick(key, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Control));
 

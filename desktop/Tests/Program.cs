@@ -71,6 +71,7 @@ internal static partial class Program
         {
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
             CheckStatusLine(dir);
+            CheckRowHover(dir);
             return;
         }
         if (args is ["--top"])
@@ -118,6 +119,7 @@ internal static partial class Program
         CheckCanvasInput(doc);
         CheckToolChoice();
         CheckStatusLine(dir);
+        CheckRowHover(dir);
         CheckTopBar(dir);
         CheckTabs(dir);
         CheckNewCanvas(dir);

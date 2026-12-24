@@ -1310,7 +1310,7 @@
      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <ItemsControl x:Name="LayerRows">
        <ItemsControl.ItemTemplate>
-        <DataTemplate><Button Style="{StaticResource SideRow}" Click="LayerRowClick" MouseRightButtonUp="LayerMenu" AutomationProperties.Name="{Binding Name}"/></DataTemplate>
+        <DataTemplate><Button Style="{StaticResource SideRow}" Click="LayerRowClick" MouseEnter="LayerRowEnter" MouseLeave="LayerRowLeave" MouseRightButtonUp="LayerMenu" AutomationProperties.Name="{Binding Name}"/></DataTemplate>
        </ItemsControl.ItemTemplate>
       </ItemsControl>
      </ScrollViewer>

@@ -357,7 +357,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["DottedGrid"] = ("Dotted grid", "Точечная сетка"),
         ["DottedGridTip"] = ("Dots on the field around the screens", "Точки на поле вокруг экранов"),
         ["HoverOutline"] = ("Outline on hover", "Рамка при наведении"),
-        ["HoverOutlineTip"] = ("A thin frame round the layer under the mouse", "Тонкая рамка вокруг слоя под мышью"),
+        ["HoverOutlineTip"] = ("A thin frame round the layer under the mouse, on the canvas or in the list", "Тонкая рамка вокруг слоя под мышью, на холсте или в списке"),
         ["ReopenLast"] = ("Open the last project", "Открывать последний проект"),
         ["ReopenLastTip"] = ("At startup, skip the start screen", "При запуске пропускать стартовый экран"),
         // The export window

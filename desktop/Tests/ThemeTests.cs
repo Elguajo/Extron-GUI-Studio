@@ -14,6 +14,60 @@ using Palette = Extron.Studio.Canvas.Palette;
 // 05-049: the light theme beside the dark one. It changes the editor's colours and nothing else.
 internal static partial class Program
 {
+    // 05-066: a frame on the light canvas is one line that reads on a dark button and on a white page, without a white edge
+    static void CheckLightFrames(Func<Color, Color, double> contrast)
+    {
+        var session = new EditorSession(StudioDocument.Read(ReadHome()));
+        var mute = session.Screens[0].Layers.Single(layer => layer.Key == "mute").Rect;
+        // Half a pixel aside, so that the line covers one column of pixels whole
+        var camera = new Camera(1, 0.5, 0);
+        // Across the left side of Mute, away from the points on its corners
+        SKColor[] Across(string? hover = null, ICanvasTool? tool = null)
+        {
+            using var bitmap = new SKBitmap(1280, 800);
+            using (var canvas = new SKCanvas(bitmap)) CanvasRenderer.Draw(canvas, session, camera, tool, hover, false, null);
+            return [.. Enumerable.Range(mute.X - 6, 13).Select(x => bitmap.GetPixel(x, mute.Y + mute.Height / 2))];
+        }
+        static Color Wpf(SKColor c) => Color.FromRgb(c.Red, c.Green, c.Blue);
+        Palette.Use(CanvasColors.Light);
+        try
+        {
+            var plain = Across();
+            var hover = Across("mute");
+            var (left, top) = (mute.X - 5, mute.Y - 5);
+            using var marquee = new MarqueeTool(session, camera, left, top, false);
+            marquee.Update(camera, mute.Right + 5, mute.Bottom + 5);
+            Check(marquee.Keys.SequenceEqual(["mute"]), "theme: the marquee takes Mute");
+            var caught = Across(tool: marquee);
+            session.Select("mute");
+            var one = Across();
+            session.SelectMany(["mute", "volume"]);
+            var group = Across();
+            foreach (var (name, row) in new[] { ("hover", hover), ("marquee", caught), ("selection", one), ("group", group) })
+            {
+                Check(!row.SequenceEqual(plain), $"theme: the light {name} frame is drawn");
+                Check(row.All(pixel => pixel.Red < 0x60), $"theme: the light {name} frame has no white edge: {string.Join(" ", row)}");
+            }
+            // At each scale of Windows the line covers whole pixels in its own colour; hover stays thinner than the selection
+            foreach (float scale in new[] { 1, 1.25f, 1.35f, 1.5f, 2 })
+            {
+                int Solid(float width)
+                {
+                    using var bitmap = new SKBitmap(100, 100);
+                    using (var canvas = new SKCanvas(bitmap)) { canvas.Scale(scale); CanvasRenderer.Outline(canvas, new SKRect(10.3f, 10.3f, 80, 80), width); }
+                    var row = Enumerable.Range(0, 30).Select(x => bitmap.GetPixel(x, 50)).Where(pixel => pixel.Alpha > 0).ToList();
+                    return row.All(pixel => Near(pixel, "#4C8DFF") && pixel.Alpha > 250) ? row.Count : 0;
+                }
+                int thin = Solid(CanvasRenderer.ThinLine), thick = Solid(CanvasRenderer.FrameLine);
+                Check(thin > 0 && thick > thin, $"theme: at {scale:0.##} the frames are sharp, hover {thin} px, selection {thick} px");
+            }
+            var line = Wpf(one[6]);
+            double button = contrast(line, Color.FromRgb(0x28, 0x42, 0x66)), page = contrast(line, Colors.White);
+            Check(button >= 3 && page >= 3, $"theme: the light frame reads at 3:1 on a dark button and a white page: {button:0.00}, {page:0.00}");
+        }
+        finally { Palette.Use(CanvasColors.Dark); }
+    }
+
     static void CheckThemes(string dir)
     {
         // The setting
@@ -49,6 +103,7 @@ internal static partial class Program
             .Concat(from ink in new[] { "Accent", "Problem", "Caution", "SwitchOff" } where Contrast(Light(ink), Light("Panel")) < 3 select ink)
             .Concat(Contrast(Light("OnAccent"), Light("Accent")) < 4.5 ? ["OnAccent"] : []).ToList();
         Check(weak.Count == 0, $"theme: light text reads at 4.5:1, signs at 3:1 ({string.Join(", ", weak)})");
+        CheckLightFrames(Contrast);
 
         var saved = AppSettings.Current;
         saved.Panels.Clear();

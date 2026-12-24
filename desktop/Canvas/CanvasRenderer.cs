@@ -78,8 +78,8 @@ public static class SceneLayout
         return new Camera(scale, x, y);
     }
 
-    // The part of the selected layer's frame under a view point (05-003): a corner within 8 px of its square, as
-    // stage.js handleAt ((HANDLE + 3) / zoom), or a side within 4 px of its line, as Figma's frame. Inside a small
+    // The part of the selected layer's frame under a view point (05-003): a corner within 8 px of it or anywhere on its
+    // point (05-060), or a side within 4 px of its line, as Figma's frame. Inside a small
     // control the sides reach in by a quarter of its size at most, so the middle still moves it.
     public static Grip GripAt(EditorSession session, Camera camera, double vx, double vy)
     {
@@ -89,8 +89,9 @@ public static class SceneLayout
         if (screen is null) return Grip.None;
         var a = camera.ToView(screen.X + layer.X, screen.Y + layer.Y);
         var b = camera.ToView(screen.X + layer.X + layer.Width, screen.Y + layer.Y + layer.Height);
-        const double Corner = 8, Side = 4;
+        const double Side = 4;
         double w = b.X - a.X, h = b.Y - a.Y;
+        double Corner = Math.Max(8, FramePoints.Size(camera.Scale, Math.Min(w, h), 0) / 2);
         double inX = Math.Min(Side, w / 4), inY = Math.Min(Side, h / 4);
         double cornerX = Math.Min(Corner, w / 4), cornerY = Math.Min(Corner, h / 4);
         bool nearLeft = vx >= a.X - Corner && vx <= a.X + cornerX, nearRight = vx <= b.X + Corner && vx >= b.X - cornerX;
@@ -118,22 +119,58 @@ public static class SceneLayout
     }
 }
 
+// The points on the corners of the selected layer (05-060). They grow with the zoom and as the mouse comes near.
+public static class FramePoints
+{
+    public const double Reach = 24;  // from here on the point feels the mouse, in view pixels
+    private const double Held = 6, Growth = .5, Least = 5;
+
+    // side: the shorter side of the layer's frame. distance: from the mouse to the corner. All in view pixels.
+    // A small layer keeps smaller points, so that they do not cover it.
+    public static double Size(double scale, double side, double distance)
+    {
+        double size = Math.Min(Math.Clamp(11 * Math.Sqrt(scale), 9, 13), Math.Max(Least, side / 3));
+        return size * (1 + Growth * Math.Clamp((Reach - distance) / (Reach - Held), 0, 1));
+    }
+
+    // Whether the mouse makes a point of the selection larger, so that its next move needs a repaint
+    public static bool Near(EditorSession session, Camera camera, double x, double y) =>
+        session.CanEdit && session.Selected.Count == 1 &&
+        CanvasRenderer.LayerRect(session, camera, SceneLayout.Place(session), session.Selection!) is { } r &&
+        Corners(r).Any(corner => SKPoint.Distance(corner, new((float)x, (float)y)) < Reach);
+
+    internal static SKPoint[] Corners(SKRect r) => [new(r.Left, r.Top), new(r.Right, r.Top), new(r.Right, r.Bottom), new(r.Left, r.Bottom)];
+
+    internal static void Draw(SKCanvas canvas, SKRect r, double scale, SKPoint? pointer)
+    {
+        using var white = new SKPaint { Color = SKColors.White, IsAntialias = true };
+        using var edge = new SKPaint { Color = Palette.Accent, IsAntialias = true };
+        foreach (var corner in Corners(r))
+        {
+            float size = (float)Size(scale, Math.Min(r.Width, r.Height), pointer is { } at ? SKPoint.Distance(corner, at) : Reach);
+            var point = SKRect.Create(corner.X - size / 2, corner.Y - size / 2, size, size);
+            canvas.DrawRoundRect(point, 2, 2, edge);
+            canvas.DrawRoundRect(CanvasRenderer.Inflate(point, -1.5f), 1, 1, white);
+        }
+    }
+}
+
 public static class CanvasRenderer
 {
-    private const float Handle = 5;  // stage.js HANDLE
 
     // The canvas with the gesture under way, whichever tool it is: the tool says what it changes and draws the rest over.
-    public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, ICanvasTool? tool, string? hover, bool dots, string? linkEnd)
+    public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, ICanvasTool? tool, string? hover, bool dots, string? linkEnd,
+        SKPoint? pointer = null)
     {
-        Draw(canvas, session, camera, hover, dots, tool?.Preview, linkEnd, tool?.PulledLink, frames: tool?.HidesFrames != true);
+        Draw(canvas, session, camera, hover, dots, tool?.Preview, linkEnd, tool?.PulledLink, frames: tool?.HidesFrames != true, pointer);
         tool?.DrawOver(canvas, camera);
     }
 
     // linkEnd: the link whose end is under the mouse. pulledLink: its end is being dragged, so its tool draws it.
-    // frames: the hover and selection frames.
+    // frames: the hover and selection frames. pointer: the mouse when it can take a corner of the selection.
     // dots: PopkaStudio's field (studio.css .viewport): a 1 px dot every 18 px, white at 5.5 %, fixed to the window.
     public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, string? hover, bool dots = false,
-        DragPreview? drag = null, string? linkEnd = null, string? pulledLink = null, bool frames = true)
+        DragPreview? drag = null, string? linkEnd = null, string? pulledLink = null, bool frames = true, SKPoint? pointer = null)
     {
         DrawField(canvas, dots);
         var placed = SceneLayout.Place(session);
@@ -184,7 +221,7 @@ public static class CanvasRenderer
         if (!frames) return;
         if (hover is not null && !session.IsSelected(hover)) Frame(canvas, session, camera, placed, hover, Palette.Accent.WithAlpha(178), 1, false);
         if (session.Selected.Count > 1) GroupFrame(canvas, session, camera, placed, drag);
-        else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, Palette.Accent, 1.5f, !logic, drag);
+        else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, Palette.Accent, 1.5f, !logic, drag, pointer);
     }
 
     public const float DotStep = 18;
@@ -378,20 +415,12 @@ public static class CanvasRenderer
 
     // The selected layer: a 1.5 px accent frame and, in Design, white corners; hover: a thin frame (stage.js frame).
     internal static void Frame(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed,
-        string key, SKColor color, float width, bool corners, DragPreview? drag = null)
+        string key, SKColor color, float width, bool corners, DragPreview? drag = null, SKPoint? pointer = null)
     {
         if (LayerRect(session, camera, placed, key, drag) is not { } r) return;
         using var line = new SKPaint { Color = color, IsStroke = true, StrokeWidth = width, IsAntialias = true };
         Outline(canvas, r, line);
-        if (!corners) return;
-        using var white = new SKPaint { Color = SKColors.White };
-        using var edge = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 1 };
-        foreach (var (x, y) in new[] { (r.Left, r.Top), (r.Right, r.Top), (r.Right, r.Bottom), (r.Left, r.Bottom) })
-        {
-            var h = SKRect.Create(x - Handle / 2, y - Handle / 2, Handle, Handle);
-            canvas.DrawRect(h, white);
-            canvas.DrawRect(h, edge);
-        }
+        if (corners) FramePoints.Draw(canvas, r, camera.Scale, pointer);
     }
 
     private static void Outline(SKCanvas canvas, SKRect rect, SKPaint line)

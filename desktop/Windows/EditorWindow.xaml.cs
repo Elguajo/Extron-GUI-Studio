@@ -37,6 +37,7 @@ public partial class EditorWindow : Window
     private bool fitted = true;          // the view follows the window until the user zooms or pans
     private string? hover;
     private string? hoverLink;  // Logic: the link whose end is under the mouse
+    private bool pointsNear;  // a corner of the selection was painted larger, for the mouse beside it
     private Point? panFrom;
     private Point? panTarget;
     private TimeSpan? lastPanFrame;
@@ -402,8 +403,14 @@ public partial class EditorWindow : Window
     }
 
     // Public for the tests, which paint into a bitmap
-    public void Paint(SkiaSharp.SKCanvas canvas) =>
-        CanvasRenderer.Draw(canvas, session, camera, tool, settings.HoverOutline ? hover : null, settings.DottedGrid, hoverLink);
+    public void Paint(SkiaSharp.SKCanvas canvas)
+    {
+        // The corners of the selection grow toward the mouse while it can take them
+        var near = ActiveTool == ToolChoice.Move && (tool is null or MoveResizeTool) && panFrom is null ? pointer : null;
+        pointsNear = near is { } at && FramePoints.Near(session, camera, at.X, at.Y);
+        CanvasRenderer.Draw(canvas, session, camera, tool, settings.HoverOutline ? hover : null, settings.DottedGrid, hoverLink,
+            near is { } mouse ? new((float)mouse.X, (float)mouse.Y) : null);
+    }
 
     // ---------- Settings ----------
 
@@ -684,9 +691,11 @@ public partial class EditorWindow : Window
         if (press.FocusScreen) FocusScreen();
     }
 
-    private void SurfaceMove(object sender, MouseEventArgs e)
+    private void SurfaceMove(object sender, MouseEventArgs e) => PointAt(e.GetPosition(Surface));
+
+    // Public for the tests, which have no mouse
+    public void PointAt(Point at)
     {
-        var at = e.GetPosition(Surface);
         pointer = at;
         if (panFrom is not null) { DragTo(at, Keyboard.Modifiers); return; }
         MoveTo(at);
@@ -708,7 +717,7 @@ public partial class EditorWindow : Window
         if (ActiveTool != ToolChoice.Move) return;
         var under = CanvasInput.Hover(session, camera, at.X, at.Y);
         Surface.Cursor = under.Link is not null ? Cursors.Hand : GripCursor(under.Grip);
-        if (under.Layer != hover || under.Link != hoverLink)
+        if (under.Layer != hover || under.Link != hoverLink || pointsNear || FramePoints.Near(session, camera, at.X, at.Y))
         {
             (hover, hoverLink) = (under.Layer, under.Link);
             Surface.Invalidate();
@@ -740,7 +749,7 @@ public partial class EditorWindow : Window
     {
         pointer = null;
         ShowPointer();
-        if ((hover ?? hoverLink) is null) return;
+        if ((hover ?? hoverLink) is null && !pointsNear) return;
         hover = hoverLink = null;
         Surface.Invalidate();
     }

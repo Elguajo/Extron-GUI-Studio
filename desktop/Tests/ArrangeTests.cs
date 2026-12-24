@@ -146,6 +146,7 @@ internal static partial class Program
         var middle = SceneLayout.GripAt(w, window.View, mute.X + mute.Width / 2.0, mute.Y + mute.Height / 2.0);
         Check(side == Grip.Right && corner == (Grip.Left | Grip.Bottom) && middle == Grip.None,
             $"the frame's grips: right side {side}, bottom-left corner {corner}, middle {middle}");
+        CheckFramePoints(window, mute);
         window.StartDrag("mute", side, new System.Windows.Point(mute.Right, mute.Y + 10));
         window.DragTo(new System.Windows.Point(mute.Right + 24, mute.Y + 40), System.Windows.Input.ModifierKeys.None);
         window.EndDrag();
@@ -171,6 +172,39 @@ internal static partial class Program
         Check(!window.EditKey(System.Windows.Input.Key.Right, System.Windows.Input.ModifierKeys.None) && w.RectOf("mute") == here &&
             SceneLayout.GripAt(w, window.View, here.Right + 2, here.Y + 5) == Grip.None, "Logic: no arrows, no grips");
         window.Close();
+    }
+
+    // The points on the selection's corners (05-060): larger with the zoom and beside the mouse, and taken where they are seen
+    static void CheckFramePoints(EditorWindow window, PixelRect mute)
+    {
+        double[] zooms = [.2, .46, 1, 1.5, 4];
+        var far = zooms.Select(zoom => FramePoints.Size(zoom, 200, FramePoints.Reach)).ToArray();
+        Check(far.SequenceEqual([9, 9, 11, 13, 13]), $"points by zoom, from 9 to 13: {string.Join(", ", far)}");
+        var closer = new double[] { 40, 24, 15, 6, 0 }.Select(distance => FramePoints.Size(1, 200, distance)).ToArray();
+        Check(closer.SequenceEqual([11, 11, 13.75, 16.5, 16.5]), $"a point grows by half as the mouse comes near: {string.Join(", ", closer)}");
+        Check(FramePoints.Size(1, 18, 40) == 6 && FramePoints.Size(1, 3, 40) == 5, "a small layer keeps smaller points");
+        Check(zooms.All(zoom =>
+        {
+            // The layer's corner stands at 200, 200 on the canvas; the mouse is on the outer corner of its point
+            var view = new Camera(zoom, 200 - mute.X * zoom, 200 - mute.Y * zoom);
+            double half = FramePoints.Size(zoom, Math.Min(mute.Width, mute.Height) * zoom, 0) / 2 - .01;
+            return SceneLayout.GripAt(window.Session, view, 200 - half, 200 - half) == (Grip.Left | Grip.Top);
+        }), "a point is taken by any part of it at every zoom");
+
+        int White(System.Windows.Point at)
+        {
+            window.PointAt(at);
+            using var bitmap = new SkiaSharp.SKBitmap(1280, 800);
+            using (var canvas = new SkiaSharp.SKCanvas(bitmap)) window.Paint(canvas);
+            int white = 0;
+            for (int y = mute.Y - 9; y <= mute.Y; y++)
+                for (int x = mute.X - 9; x <= mute.X; x++)
+                    if (bitmap.GetPixel(x, y) == SkiaSharp.SKColors.White) white++;
+            return white;
+        }
+        int away = White(new(mute.X + mute.Width / 2.0, mute.Y + mute.Height / 2.0)), beside = White(new(mute.X - 4, mute.Y - 4));
+        int back = White(new(mute.X + mute.Width / 2.0, mute.Y + mute.Height / 2.0));
+        Check(beside > away && away > 0 && back == away, $"the point grows beside the mouse and goes back: {away}, {beside}, {back} white pixels");
     }
 
     // How many undos the session has left (it counts them by undoing, then redoes all back)

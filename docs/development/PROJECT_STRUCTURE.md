@@ -5,6 +5,7 @@
 | Task | Start in | Confirm with |
 | --- | --- | --- |
 | Undo, identity or document edits | [Core](../../desktop/Core) · [EditHistory](../../desktop/Core/EditHistory.cs) | [HistoryTests](../../desktop/CoreTests/HistoryTests.cs) · [#7](https://github.com/Elguajo/Extron-GUI-Studio/issues/7) |
+| The .sgdl container (draft) | [SgdlPackage](../../desktop/Core/SgdlPackage.cs) · [SgdlProject](../../desktop/Core/SgdlProject.cs) · [specification (RU)](../format/SGDL_SPEC.ru.md) | [SgdlTests](../../desktop/CoreTests/SgdlTests.cs) |
 | Pointer gesture | [Canvas](../../desktop/Canvas) · [tool guide](ADDING_A_TOOL.md) | [CanvasToolTests](../../desktop/Tests/CanvasToolTests.cs) and live input |
 | Captions or panels | [Loc](../../desktop/Windows/Loc.cs) · [WPF layout](../../desktop/Windows/EditorWindow.xaml) | [#12](https://github.com/Elguajo/Extron-GUI-Studio/issues/12) at 150% |
 | Try and links | [EditorSession](../../desktop/Core/EditorSession.cs) · [Audio](../../desktop/Samples/Audio.studio.json) | [EditorTests](../../desktop/Tests/EditorTests.cs) |

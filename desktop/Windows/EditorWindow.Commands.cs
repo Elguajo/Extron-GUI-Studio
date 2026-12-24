@@ -31,6 +31,11 @@ public partial class EditorWindow
         bool Picked() => Edit() && session.Selection is not null;
         Command Aligned(LayerAlign align, Key key) => new("Align" + align, () => Align(align), () => Open() && session.CanAlign, new Shortcut(key, alt));
         Command Spaced(LayerAxis axis, Key key) => new("Space" + axis, () => Space(axis), () => Open() && session.CanSpace, new Shortcut(key, ctrl | alt));
+        // GUI Designer's Align Page and Horizontal, Vertical Spacing (05-057)
+        Command ToScreen(LayerAlign align) => new("Screen" + align, () => AlignToScreen(align), () => Open() && session.CanAlign);
+        Command Wider(LayerAxis axis) => new("GapMore" + axis, () => StepGaps(axis, 1), () => Open() && session.CanStepGaps(axis, 1));
+        Command Closer(LayerAxis axis) => new("GapLess" + axis, () => StepGaps(axis, -1), () => Open() && session.CanStepGaps(axis, -1));
+        Command Touching(LayerAxis axis) => new("GapNone" + axis, () => CommitGeometry(() => session.RemoveSelectionGaps(axis)), () => Open() && session.CanStepGaps(axis, -1));
         Command Ordered(string id, bool up, Action run, Key key, ModifierKeys modifiers) => new(id, run, () => Edit() && session.CanReorder(up), new Shortcut(key, modifiers));
         Command Panel(string id, Func<bool> shown, Action<bool> show) => new(id, () => ShowPanel(shown, show), Live) { On = () => !canvasOnly && shown() };
         Command File(string id, string file) => new(id, () => TryOpen(file), Always) { Name = () => Path.GetFileName(file) };
@@ -81,7 +86,12 @@ public partial class EditorWindow
                 new CommandMenu("AlignMenu",
                     Aligned(LayerAlign.Left, Key.A), Aligned(LayerAlign.HorizontalCenter, Key.H), Aligned(LayerAlign.Right, Key.D), null,
                     Aligned(LayerAlign.Top, Key.W), Aligned(LayerAlign.VerticalCenter, Key.V), Aligned(LayerAlign.Bottom, Key.S)),
-                new CommandMenu("GroupSpace", Spaced(LayerAxis.Horizontal, Key.H), Spaced(LayerAxis.Vertical, Key.V)),
+                new CommandMenu("ScreenAlignMenu",
+                    ToScreen(LayerAlign.Left), ToScreen(LayerAlign.HorizontalCenter), ToScreen(LayerAlign.Right), null,
+                    ToScreen(LayerAlign.Top), ToScreen(LayerAlign.VerticalCenter), ToScreen(LayerAlign.Bottom)),
+                new CommandMenu("GapMenu",
+                    Spaced(LayerAxis.Horizontal, Key.H), Wider(LayerAxis.Horizontal), Closer(LayerAxis.Horizontal), Touching(LayerAxis.Horizontal), null,
+                    Spaced(LayerAxis.Vertical, Key.V), Wider(LayerAxis.Vertical), Closer(LayerAxis.Vertical), Touching(LayerAxis.Vertical)),
                 new CommandMenu("GroupOrder",
                     Ordered("BringToFront", true, () => session.StackSelection(true), Key.OemCloseBrackets, ctrl | shift),
                     Ordered("BringForward", true, () => session.ReorderSelection(true), Key.OemCloseBrackets, ctrl),

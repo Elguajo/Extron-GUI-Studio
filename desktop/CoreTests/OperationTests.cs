@@ -198,6 +198,11 @@ internal static partial class Program
             [.. strangers.Select(keys => $$"""[{"op":"spaceLayers","layers":{{keys}},"axis":"vertical","gap":16}]"""),
                 $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":-1}]""", $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":801}]""",
                 $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":1.5}]""", $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical"}]"""]);
+        Same("group gaps larger", EditorMode.Design, s => Trio(s).StepSelectionGaps(LayerAxis.Horizontal, 7),
+            $$"""[{"op":"stepGaps","layers":{{trio}},"axis":"horizontal","by":7}]""",
+            [.. strangers.Select(keys => $$"""[{"op":"stepGaps","layers":{{keys}},"axis":"horizontal","by":7}]"""),
+                $$"""[{"op":"stepGaps","layers":{{trio}},"axis":"diagonal","by":7}]""", $$"""[{"op":"stepGaps","layers":{{trio}},"axis":"horizontal","by":1281}]""",
+                $$"""[{"op":"stepGaps","layers":{{trio}},"axis":"horizontal"}]""", """[{"op":"stepGaps","layers":["open-audio"],"axis":"horizontal","by":7}]"""]);
         // 05-037: what the Control Panel does to several layers
         Same("group align to the screen", EditorMode.Design, s => Group(s).AlignSelection(LayerAlign.Right, toScreen: true),
             $$"""[{"op":"alignLayersToScreen","layers":{{pair}},"align":"right"}]""",

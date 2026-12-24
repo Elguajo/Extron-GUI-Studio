@@ -417,12 +417,16 @@ public sealed partial class StudioDocument
     // a single layer lines up with its screen, as Figma aligns one layer to its parent frame. No key object yet (its
     // gesture is open, docs/reference/DESIGN_TOOLS.ru.md). Size, keys, IDs and links stay. A group already in line
     // comes back as this document, so the editor adds no undo step.
-    // toScreen: each of several layers by the screen as well, as Illustrator's Align to Artboard (05-037)
+    // toScreen: the layers go to the screen's edge or centre as one group and keep their places to each other, as GUI
+    // Designer's Align Page and Figma's Shift+click (05-057; until then each layer went there by itself)
     public StudioDocument AlignLayers(IReadOnlyCollection<string> layerKeys, LayerAlign align, bool toScreen = false)
     {
         var rects = GroupRects(layerKeys);
         var frame = toScreen || rects.Count == 1 ? new PixelRect(0, 0, Size.Width, Size.Height) : LayerGeometry.Bounds(rects.Values)!.Value;
-        return Placed(rects, rects.Values.Select(rect => LayerGeometry.Align(rect, frame, align)));
+        if (!toScreen) return Placed(rects, rects.Values.Select(rect => LayerGeometry.Align(rect, frame, align)));
+        var group = LayerGeometry.Bounds(rects.Values)!.Value;
+        var there = LayerGeometry.Align(group, frame, align);
+        return Placed(rects, rects.Values.Select(rect => rect with { X = rect.X + there.X - group.X, Y = rect.Y + there.Y - group.Y }));
     }
 
     // Equal gaps along one axis (05-010). Without a gap the outer layers hold the common frame and the ones between
@@ -434,6 +438,16 @@ public sealed partial class StudioDocument
         if (rects.Count < least) throw new InvalidOperationException($"Equal spacing needs at least {least} layers.");
         if (gap < 0 || gap > most) throw new InvalidOperationException($"The gap must be a whole number of pixels from 0 to {most}.");
         return Placed(rects, LayerGeometry.Space([.. rects.Values], axis, gap));
+    }
+
+    // GUI Designer's Increase and Decrease (05-057): every gap by so many pixels, the first layer stays
+    public StudioDocument StepGaps(IReadOnlyCollection<string> layerKeys, LayerAxis axis, int by)
+    {
+        var rects = GroupRects(layerKeys);
+        int most = axis == LayerAxis.Horizontal ? Size.Width : Size.Height;
+        if (rects.Count < 2) throw new InvalidOperationException("A gap needs at least 2 layers.");
+        if (by < -most || by > most) throw new InvalidOperationException($"The step must be a whole number of pixels from -{most} to {most}.");
+        return Placed(rects, LayerGeometry.StepGaps([.. rects.Values], axis, by));
     }
 
     // The width or the height of one of the layers for all of them (05-037, GUI Designer's Layout → Sizing); their top

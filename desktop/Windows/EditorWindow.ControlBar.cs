@@ -36,7 +36,7 @@ public partial class EditorWindow
     private IReadOnlyList<bool> barStays = [];
     private ControlBarModel bar = null!;
     private string barState = ControlBarModel.States[0];
-    private bool alignToScreen, updatingBar;
+    private bool updatingBar;
 
     // The project's colours under the swatch that opened them; public for the tests
     public ButtonPopup BarColors { get; } = new() { Placement = PlacementMode.Bottom, StaysOpen = false, AllowsTransparency = true, VerticalOffset = 4 };
@@ -157,6 +157,8 @@ public partial class EditorWindow
         double room = ControlStrip.ActualWidth - ControlStrip.Padding.Left - ControlStrip.Padding.Right
             - (CustomizeButton.Visibility == Visibility.Visible ? 2 * MoreWidth : 0);
         var stays = ControlBar.Fit([.. items.Select(item => item.Width)], [.. items.Select(item => bar.Need(item.Id))], room, MoreWidth);
+        // Nothing stands before the first one that fits, so nothing is there to part it from (05-057)
+        if (items.Where((_, i) => stays[i]).FirstOrDefault() is { } first) first.Line.Visibility = Visibility.Collapsed;
         if (!changed && stays.SequenceEqual(barStays)) return;
         barStays = stays;
         PlaceItems();
@@ -227,7 +229,9 @@ public partial class EditorWindow
         "font" => ValueField(to, "IconFontSize", Loc.T("Bar.font"), 34, () => "font.size"),
         "radius" => ValueField(to, "IconRadius", Loc.T("Bar.radius"), 34, () => "native.radius"),
         "range" => ValueField(to, "IconMin", Loc.T("MinKey"), 44, () => "min") + ValueField(to, "IconMax", Loc.T("MaxKey"), 44, () => "max"),
-        "align" => AlignContent(to),
+        // By the selection, then by the page or popup, side by side as in GUI Designer (05-057)
+        "align" => IconCommands(to, "AlignLeft", "AlignHorizontalCenter", "AlignRight", "AlignTop", "AlignVerticalCenter", "AlignBottom"),
+        "toscreen" => IconCommands(to, "ScreenLeft", "ScreenHorizontalCenter", "ScreenRight", "ScreenTop", "ScreenVerticalCenter", "ScreenBottom"),
         "gap" => GapContent(to),
         "same" => SameContent(to),
         "geometry" => GeometryContent(to),
@@ -252,7 +256,7 @@ public partial class EditorWindow
     {
         ["DuplicateAction"] = "Copy", ["DottedGrid"] = "Dots", ["OfflinePage"] = "Offline", ["MakeStartPage"] = "Home", ["StartScreen"] = "Home", ["CustomizeBar"] = "Customize", ["CustomizeTools"] = "Customize", ["CustomizeSections"] = "Customize",
         ["screen"] = "Page", ["state"] = "StateNormal", ["fill"] = "Colors", ["text"] = "Label", ["font"] = "FontSize", ["radius"] = "Radius", ["range"] = "Range",
-        ["align"] = "AlignLeft", ["gap"] = "GapX", ["same"] = "SameWidth", ["geometry"] = "Geometry", ["id"] = "Ids", ["order"] = "BringToFront",
+        ["align"] = "AlignLeft", ["toscreen"] = "ScreenHorizontalCenter", ["gap"] = "GapX", ["same"] = "SameWidth", ["geometry"] = "Geometry", ["id"] = "Ids", ["order"] = "BringToFront",
         ["behavior"] = "Logic", ["connect"] = "Link", ["ids"] = "Ids"
     };
 
@@ -420,42 +424,18 @@ public partial class EditorWindow
     private Action TextContent(StackPanel to) =>
         ValueField(to, "IconLabel", () => Loc.T("Bar.text"), 130, () => bar.Kind is { HasStates: true } ? $"states.{barState}.text" : "text", null, out _);
 
-    // What Align goes by, for the menu and the keys too. Only while the panel says so: a setting nobody sees would
-    // send layers across the screen for no visible reason.
-    private bool AlignsToScreen => alignToScreen && session.Selected.Count > 1 && barShown.Any(item => item.Id == "align");
-
-    private Action AlignContent(StackPanel to)
-    {
-        var icons = IconCommands(to, "AlignLeft", "AlignHorizontalCenter", "AlignRight", "AlignTop", "AlignVerticalCenter", "AlignBottom");
-        Button by = null!;
-        var (selection, screenIcon) = (BarIcon("IconSelectAll"), BarIcon("IconToScreen"));
-        var choice = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Children = { selection, screenIcon, new TextBlock { Text = "▾", FontSize = 10, Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center } }
-        };
-        by = BarButton(to, choice, () =>
-        {
-            var menu = BarMenu = Menu(by);
-            foreach (bool screen in new[] { false, true })
-                Item(menu, Loc.T(screen ? "AlignToScreen" : "AlignToSelection") + (alignToScreen == screen ? "  ✓" : ""), () => { alignToScreen = screen; UpdateControlBar(); });
-            menu.IsOpen = true;
-        });
-        return icons + (() =>
-        {
-            by.Visibility = bar.Many ? Visibility.Visible : Visibility.Collapsed;
-            selection.Visibility = alignToScreen ? Visibility.Collapsed : Visibility.Visible;
-            screenIcon.Visibility = alignToScreen ? Visibility.Visible : Visibility.Collapsed;
-            Tell(by, $"{Loc.T("AlignToTip")} · {Loc.T(alignToScreen ? "AlignToScreen" : "AlignToSelection")}");
-        });
-    }
-
+    // As GUI Designer's toolbar (05-057): equal, more, less, none; beside them the gap itself, which it does not show
     private Action GapContent(StackPanel to)
     {
-        Action Gap(string arrow, string tip, string field, LayerAxis axis) =>
-            ValueField(to, arrow, $"{Loc.T("SpacingHead")}: {Loc.T(tip)}", 34, () => field, () => Inspector.GapText(session.SelectionGap(axis)));
-        return IconCommands(to, "SpaceHorizontal", "SpaceVertical") + Gap("IconGapX", "GapXKey", InspectorModel.GapX, LayerAxis.Horizontal)
-            + Gap("IconGapY", "GapYKey", InspectorModel.GapY, LayerAxis.Vertical);
+        Action Axis(LayerAxis axis, string icon, string field, string tip)
+        {
+            string[] steps = ["GapMore" + axis, "GapLess" + axis];
+            var show = IconCommands(to, ["Space" + axis, .. steps, "GapNone" + axis]);
+            var buttons = to.Children.OfType<Button>().ToList()[^3..^1];
+            show += () => { foreach (var (button, id) in buttons.Zip(steps)) Tell(button, $"{commands[id].Label} · {Loc.T("GapStepTip")}"); };
+            return show + ValueField(to, icon, $"{Loc.T("SpacingHead")}: {Loc.T(tip)}", 34, () => field, () => Inspector.GapText(session.SelectionGap(axis)));
+        }
+        return Axis(LayerAxis.Horizontal, "IconGapX", InspectorModel.GapX, "GapXKey") + Axis(LayerAxis.Vertical, "IconGapY", InspectorModel.GapY, "GapYKey");
     }
 
     private Action SameContent(StackPanel to)

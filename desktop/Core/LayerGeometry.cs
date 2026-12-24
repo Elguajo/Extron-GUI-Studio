@@ -76,10 +76,29 @@ public static class LayerGeometry
     {
         if (rects.Count < 2) return null;
         var row = Row(rects, axis);
-        int Between(int i) => From(rects[row[i]], axis) - From(rects[row[i - 1]], axis) - Length(rects[row[i - 1]], axis);
-        int gap = Between(1);
-        return gap >= 0 && Enumerable.Range(2, row.Count - 2).All(i => Between(i) == gap) ? gap : null;
+        int gap = Between(rects, row, 1, axis);
+        return gap >= 0 && Enumerable.Range(2, row.Count - 2).All(i => Between(rects, row, i, axis) == gap) ? gap : null;
     }
+
+    // Every gap of the row grows or shrinks by the same number of pixels, the first layer stays (05-057). Unlike Space
+    // the gaps may differ and still do after it. Shrinking stops at 0: layers that touch or overlap come no closer.
+    public static IReadOnlyList<PixelRect> StepGaps(IReadOnlyList<PixelRect> rects, LayerAxis axis, int by)
+    {
+        var stepped = rects.ToArray();
+        var row = Row(rects, axis);
+        int shift = 0;
+        for (int i = 1; i < row.Count; i++)
+        {
+            int gap = Between(rects, row, i, axis);
+            shift += by >= 0 ? by : Math.Max(by, Math.Min(0, -gap));
+            var rect = rects[row[i]];
+            stepped[row[i]] = axis == LayerAxis.Horizontal ? rect with { X = rect.X + shift } : rect with { Y = rect.Y + shift };
+        }
+        return stepped;
+    }
+
+    private static int Between(IReadOnlyList<PixelRect> rects, List<int> row, int i, LayerAxis axis) =>
+        From(rects[row[i]], axis) - From(rects[row[i - 1]], axis) - Length(rects[row[i - 1]], axis);
 
     // Layers that start at the same pixel keep the order they were given in
     private static List<int> Row(IReadOnlyList<PixelRect> rects, LayerAxis axis) =>

@@ -120,8 +120,21 @@
   <GeometryGroup x:Key="IconAlignTop"><PathGeometry Figures="M2,2.5 H14"/><RectangleGeometry Rect="3.5,5.5,3,8" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.5,5.5,3,4.5" RadiusX="1" RadiusY="1"/></GeometryGroup>
   <GeometryGroup x:Key="IconAlignVerticalCenter"><PathGeometry Figures="M1.5,8 H3.5 M6.5,8 H9.5 M12.5,8 H14.5"/><RectangleGeometry Rect="3.5,3,3,10" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.5,5,3,6" RadiusX="1" RadiusY="1"/></GeometryGroup>
   <GeometryGroup x:Key="IconAlignBottom"><PathGeometry Figures="M2,13.5 H14"/><RectangleGeometry Rect="3.5,2.5,3,8" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.5,6,3,4.5" RadiusX="1" RadiusY="1"/></GeometryGroup>
-  <GeometryGroup x:Key="IconSpaceHorizontal"><PathGeometry Figures="M2.5,2.5 V13.5 M13.5,2.5 V13.5"/><RectangleGeometry Rect="6,4.5,4,7" RadiusX="1" RadiusY="1"/></GeometryGroup>
-  <GeometryGroup x:Key="IconSpaceVertical"><PathGeometry Figures="M2.5,2.5 H13.5 M2.5,13.5 H13.5"/><RectangleGeometry Rect="4.5,6,7,4" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <!-- GUI Designer's signs (05-057): two controls with = + − ×, and a control in the page's frame -->
+  <GeometryGroup x:Key="IconSpaceHorizontal"><RectangleGeometry Rect="1.5,8.5,4.5,6" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="10,8.5,4.5,6" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M6,2.2 H10 M6,4.8 H10"/></GeometryGroup>
+  <GeometryGroup x:Key="IconSpaceVertical"><RectangleGeometry Rect="1.5,1.5,6,4.5" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="1.5,10,6,4.5" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M10.5,6.7 H14.5 M10.5,9.3 H14.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconGapMoreHorizontal"><RectangleGeometry Rect="1.5,8.5,4.5,6" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="10,8.5,4.5,6" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M5.5,3.5 H10.5 M8,1 V6"/></GeometryGroup>
+  <GeometryGroup x:Key="IconGapMoreVertical"><RectangleGeometry Rect="1.5,1.5,6,4.5" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="1.5,10,6,4.5" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M10,8 H15 M12.5,5.5 V10.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconGapLessHorizontal"><RectangleGeometry Rect="1.5,8.5,4.5,6" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="10,8.5,4.5,6" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M5.5,3.5 H10.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconGapLessVertical"><RectangleGeometry Rect="1.5,1.5,6,4.5" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="1.5,10,6,4.5" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M10,8 H15"/></GeometryGroup>
+  <GeometryGroup x:Key="IconGapNoneHorizontal"><RectangleGeometry Rect="1.5,8.5,4.5,6" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="10,8.5,4.5,6" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M6.2,1.7 L9.8,5.3 M9.8,1.7 L6.2,5.3"/></GeometryGroup>
+  <GeometryGroup x:Key="IconGapNoneVertical"><RectangleGeometry Rect="1.5,1.5,6,4.5" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="1.5,10,6,4.5" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M10.7,6.2 L14.3,9.8 M14.3,6.2 L10.7,9.8"/></GeometryGroup>
+  <GeometryGroup x:Key="IconScreenLeft"><RectangleGeometry Rect="1.5,1.5,13,13" RadiusX="1.5" RadiusY="1.5"/><RectangleGeometry Rect="1.5,5,5,6" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconScreenHorizontalCenter"><RectangleGeometry Rect="1.5,1.5,13,13" RadiusX="1.5" RadiusY="1.5"/><RectangleGeometry Rect="6,5,4,6" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M1.5,8 H6 M10,8 H14.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconScreenRight"><RectangleGeometry Rect="1.5,1.5,13,13" RadiusX="1.5" RadiusY="1.5"/><RectangleGeometry Rect="9.5,5,5,6" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconScreenTop"><RectangleGeometry Rect="1.5,1.5,13,13" RadiusX="1.5" RadiusY="1.5"/><RectangleGeometry Rect="5,1.5,6,5" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconScreenVerticalCenter"><RectangleGeometry Rect="1.5,1.5,13,13" RadiusX="1.5" RadiusY="1.5"/><RectangleGeometry Rect="5,6,6,4" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M8,1.5 V6 M8,10 V14.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconScreenBottom"><RectangleGeometry Rect="1.5,1.5,13,13" RadiusX="1.5" RadiusY="1.5"/><RectangleGeometry Rect="5,9.5,6,5" RadiusX="1" RadiusY="1"/></GeometryGroup>
   <GeometryGroup x:Key="IconBringToFront"><RectangleGeometry Rect="2.5,2.5,8,8" RadiusX="1.5" RadiusY="1.5"/><RectangleGeometry Rect="4,4,5,5"/><RectangleGeometry Rect="5.5,5.5,2,2"/><PathGeometry Figures="M13.5,6.5 V12 A1.5,1.5 0 0 1 12,13.5 H6.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconBringForward"><PathGeometry Figures="M8,10 V2.5 M5,5.5 L8,2.5 L11,5.5 M3,13.5 H13"/></GeometryGroup>
   <GeometryGroup x:Key="IconSendBackward"><PathGeometry Figures="M8,6 V13.5 M5,10.5 L8,13.5 L11,10.5 M3,2.5 H13"/></GeometryGroup>
@@ -756,7 +769,6 @@
   <GeometryGroup x:Key="IconStatePressed"><RectangleGeometry Rect="2,9.5,12,4.5" RadiusX="2" RadiusY="2"/><PathGeometry Figures="M8,1.5 V7 M5.7,4.8 L8,7 L10.3,4.8"/></GeometryGroup>
   <GeometryGroup x:Key="IconSameWidth"><RectangleGeometry Rect="2,2,12,3" RadiusX="0.8" RadiusY="0.8"/><RectangleGeometry Rect="2,11,12,3" RadiusX="0.8" RadiusY="0.8"/><PathGeometry Figures="M3,8 H13 M4.7,6.5 L3,8 L4.7,9.5 M11.3,6.5 L13,8 L11.3,9.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconSameHeight"><RectangleGeometry Rect="2,2,3,12" RadiusX="0.8" RadiusY="0.8"/><RectangleGeometry Rect="11,2,3,12" RadiusX="0.8" RadiusY="0.8"/><PathGeometry Figures="M8,3 V13 M6.5,4.7 L8,3 L9.5,4.7 M6.5,11.3 L8,13 L9.5,11.3"/></GeometryGroup>
-  <GeometryGroup x:Key="IconToScreen"><PathGeometry Figures="M2,3 H14 V11 H2 Z M5.5,13.5 H10.5 M8,11 V13.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconColors"><PathGeometry Figures="M8,2.5 C5,6 4,8 4,9.7 A4,4 0 0 0 12,9.7 C12,8 11,6 8,2.5 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconFontSize"><PathGeometry Figures="M1.5,12.5 L4,6.5 L6.5,12.5 M2.4,10.5 H5.6 M7.5,12.5 L11,3 L14.5,12.5 M8.8,9.3 H13.2"/></GeometryGroup>
   <GeometryGroup x:Key="IconRadius"><PathGeometry Figures="M3,13 V8 A5,5 0 0 1 8,3 H13"/></GeometryGroup>

@@ -46,14 +46,40 @@ internal static partial class Program
         Reject(() => home.MatchLayers(["mute", "title"], "volume", LayerAxis.Vertical), "same size as a layer that is not chosen");
         var screen = Picked("mute", "volume");
         screen.AlignSelection(LayerAlign.Right, toScreen: true);
-        Check(screen.RectOf("mute") == new PixelRect(1108, 218, 172, 66) && screen.RectOf("volume") == new PixelRect(840, 230, 440, 40) && OneStep(screen), "to the screen: each layer reaches the edge");
+        Check(screen.RectOf("mute") == new PixelRect(622, 218, 172, 66) && screen.RectOf("volume") == new PixelRect(840, 230, 440, 40) && OneStep(screen), "to the screen: the group reaches the edge and keeps its places");
+        screen = Picked("mute", "volume");
+        screen.AlignSelection(LayerAlign.VerticalCenter, toScreen: true);
+        Check(screen.RectOf("mute") == new PixelRect(112, 367, 172, 66) && screen.RectOf("volume") == new PixelRect(330, 379, 440, 40) && OneStep(screen), "to the screen: the group's centre, not each layer's");
+        screen = Picked("mute");
+        screen.AlignSelection(LayerAlign.Bottom, toScreen: true);
+        Check(screen.RectOf("mute") == new PixelRect(112, 734, 172, 66) && OneStep(screen), "to the screen: one layer");
+
+        // 05-057: every gap larger or smaller, 46 px between Mute and Volume at first
+        var gaps = Picked("volume", "mute");
+        gaps.StepSelectionGaps(LayerAxis.Horizontal, 10);
+        gaps.StepSelectionGaps(LayerAxis.Horizontal, 1);
+        Check(gaps.RectOf("mute").X == 112 && gaps.RectOf("volume") == new PixelRect(341, 230, 440, 40) && gaps.SelectionGap(LayerAxis.Horizontal) == 57 && OneStep(gaps), "gaps: larger, the first layer stays, clicks in a row are one undo step");
+        gaps = Picked("mute", "volume");
+        gaps.StepSelectionGaps(LayerAxis.Horizontal, -100);
+        Check(gaps.RectOf("volume").X == 284 && !gaps.CanStepGaps(LayerAxis.Horizontal, -1) && gaps.CanStepGaps(LayerAxis.Horizontal, 1) && OneStep(gaps), "gaps: smaller stops where the layers touch");
+        gaps = Picked("mute", "volume");
+        gaps.StepSelectionGaps(LayerAxis.Vertical, -1);
+        Check(!gaps.CanUndo && !gaps.CanStepGaps(LayerAxis.Vertical, -1) && !Picked("mute").CanStepGaps(LayerAxis.Horizontal, 1), "gaps: overlapping layers come no closer, one layer has no gap");
+        gaps = Picked("mute", "volume");
+        gaps.RemoveSelectionGaps(LayerAxis.Vertical);
+        Check(!gaps.CanUndo, "gaps: nothing to remove between layers of one row, they do not go apart");
+        gaps.RemoveSelectionGaps(LayerAxis.Horizontal);
+        Check(gaps.RectOf("volume").X == 284 && OneStep(gaps), "gaps: removed, the first layer stays");
+        PixelRect At(int x) => new(x, 0, 10, 10);
+        Check(LayerGeometry.StepGaps([At(60), At(0), At(15)], LayerAxis.Horizontal, 3).SequenceEqual([At(66), At(0), At(18)]) &&
+            LayerGeometry.StepGaps([At(60), At(0), At(15)], LayerAxis.Horizontal, -8).SequenceEqual([At(47), At(0), At(10)]), "gaps: unequal ones change by the same number, a small one stops at 0");
 
         // What suits the selection, in the panel's own order
         string Shown(EditorSession s) { var bar = new ControlBarModel(s); return string.Join(" ", ControlBar.Sections(s.Mode).Where(bar.Shows)); }
-        Check(Shown(Picked()) == "screen" && Shown(Picked("mute")) == "state text font align geometry id order" &&
-            Shown(Picked("title")) == "fill text font align geometry order" && Shown(Picked("card")) == "fill radius align geometry order" &&
-            Shown(Picked("volume")) == "fill radius range align geometry id order", "sections: each kind has its own");
-        Check(Shown(Picked("mute", "volume")) == "align gap same geometry order" && Shown(Picked("mute", "title")) == "font align gap same geometry order", "sections: different kinds share what both have");
+        Check(Shown(Picked()) == "screen" && Shown(Picked("mute")) == "state text font toscreen geometry id order" &&
+            Shown(Picked("title")) == "fill text font toscreen geometry order" && Shown(Picked("card")) == "fill radius toscreen geometry order" &&
+            Shown(Picked("volume")) == "fill radius range toscreen geometry id order", "sections: each kind has its own");
+        Check(Shown(Picked("mute", "volume")) == "align toscreen gap same geometry order" && Shown(Picked("mute", "title")) == "font align toscreen gap same geometry order", "sections: different kinds share what both have");
         var logic = Picked("mute");
         logic.SetMode(EditorMode.Logic);
         Check(Shown(logic) == "behavior connect ids", "sections: a button in Logic");

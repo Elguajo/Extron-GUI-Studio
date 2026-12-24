@@ -383,6 +383,32 @@ public sealed class EditorSession
     // Two layers have one gap, so there is something to share out from three on
     public bool CanSpace => CanEdit && Selected.Count > 2;
 
+    // Every gap of the selection by so many pixels (05-057); clicks in a row are one undo step, as the arrow keys'
+    public void StepSelectionGaps(LayerAxis axis, int by)
+    {
+        RequireEdit();
+        if (!CanStepGaps(axis, by)) return;
+        var stepped = Document.StepGaps(Selected, axis, by);
+        if (!ReferenceEquals(stepped, Document)) Commit(history.Apply(_ => stepped, string.Join('\n', SelectedLayers.Select(layer => layer.Key)) + "gaps" + axis));
+    }
+
+    // Closes the gaps there are. Layers that overlap stay as they are: a gap of 0 typed in the field would push them apart.
+    public void RemoveSelectionGaps(LayerAxis axis)
+    {
+        RequireEdit();
+        if (!CanStepGaps(axis, -1)) return;
+        var closed = Document.StepGaps(Selected, axis, axis == LayerAxis.Horizontal ? -Document.Size.Width : -Document.Size.Height);
+        Commit(history.Apply(_ => closed));
+    }
+
+    // Layers that touch or overlap on the axis cannot come closer
+    public bool CanStepGaps(LayerAxis axis, int by)
+    {
+        if (!CanEdit || Selected.Count < 2) return false;
+        PixelRect[] rects = [.. SelectedLayers.Select(layer => layer.Rect)];
+        return !LayerGeometry.StepGaps(rects, axis, by).SequenceEqual(rects);
+    }
+
     public int? SelectionGap(LayerAxis axis) => LayerGeometry.Gap([.. SelectedLayers.Select(layer => layer.Rect)], axis);
 
     public void SetStartPage()

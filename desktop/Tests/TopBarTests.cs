@@ -160,7 +160,7 @@ internal static partial class Program
         window.ShowPalette(true);
         window.SearchCommand("align left");
         var found = window.FoundCommands;
-        Check(window.PaletteOpen && found.Count == 1 && found[0] is { Text: "Align left", Path: "Layer › Align", Keys: "Alt+A" }, "search: by words, with the place in the menu");
+        Check(window.PaletteOpen && found.Count == 2 && found[0] is { Text: "Align left", Path: "Layer › Align", Keys: "Alt+A" } && found[1] is { Text: "To the left of the screen", Path: "Layer › Align to screen" }, "search: by words, with the place in the menu");
         window.PaletteKey(Key.Enter, ModifierKeys.None);
         Check(!window.PaletteOpen && w.RectOf("mute").X == 112 && w.Undo(), "search: Enter runs it");
         w.Select(null);
@@ -173,7 +173,7 @@ internal static partial class Program
         Loc.Instance.Language = "ru";
         window.ShowPalette(true);
         window.SearchCommand("левому");
-        Check(window.FoundCommands.Single() is { Text: "По левому краю", Path: "Слой › Выровнять" } && (string)Part<Button>("UndoButton").ToolTip == "Отменить (Ctrl+Z)", "search and buttons: Russian without a restart");
+        Check(window.FoundCommands[0] is { Text: "По левому краю", Path: "Слой › Выровнять" } && (string)Part<Button>("UndoButton").ToolTip == "Отменить (Ctrl+Z)", "search and buttons: Russian without a restart");
         window.ShowPalette(false);
         Loc.Instance.Language = "en";
 

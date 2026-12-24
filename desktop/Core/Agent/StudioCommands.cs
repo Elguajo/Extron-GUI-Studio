@@ -68,7 +68,7 @@ public static class StudioCommands
             Schema(("layers", "array", LayersField), ("front", "boolean", "true: in front of every other layer; false: behind them."))),
         new("alignLayers", "Lines up layers of one screen by their common frame, or a single layer by its screen; sizes, IDs and links stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
-        new("alignLayersToScreen", "Lines up each of the layers by their screen; sizes, IDs and links stay.", CommandEffect.Edit,
+        new("alignLayersToScreen", "Moves the layers as one group to an edge or the centre of their screen; their places to each other, sizes, IDs and links stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
         new("matchLayers", "Gives layers of one screen the width or the height of one of them; their top left corners stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("like", "string", "The key of the layer whose size the others take."), ("axis", "string", "horizontal: the width; vertical: the height."))),
@@ -78,6 +78,8 @@ public static class StudioCommands
             Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."))),
         new("spaceLayers", "Sets the gap between neighbouring layers of one screen along one axis; the first layer stays, the others follow it.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("gap", "integer", "Pixels between neighbours, 0 up to the panel's size."))),
+        new("stepGaps", "Makes every gap between neighbouring layers of one screen larger or smaller by the same number of pixels; the first layer stays, layers that touch come no closer.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("by", "integer", "Pixels: more than 0 larger, less than 0 smaller."))),
         new("moveLayersToScreen", "Moves several layers of one screen to the front of another, keeping keys, IDs and links.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("screen", "string", "The target page or popup key."))),
         new("duplicateLayers", "Copies several layers of one screen as duplicateLayer does. Result: keys, in the order of layers.", CommandEffect.Edit,
@@ -196,6 +198,8 @@ public static class StudioCommands
                 return (document.SpaceLayers(Texts(op, "layers"), Axis(op)), Done());
             case "spaceLayers":
                 return (document.SpaceLayers(Texts(op, "layers"), Axis(op), Number(op, "gap")), Done());
+            case "stepGaps":
+                return (document.StepGaps(Texts(op, "layers"), Axis(op), Number(op, "by")), Done());
             case "moveLayersToScreen":
                 return (document.MoveLayersToScreen(Texts(op, "layers"), Text(op, "screen")), Done());
             case "duplicateLayers":

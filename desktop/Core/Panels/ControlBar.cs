@@ -10,7 +10,7 @@ public static class ControlBar
     public const string CommandPrefix = "command:";
 
     private static readonly string[] Design =
-        ["screen", "state", "fill", "text", "font", "radius", "range", "align", "gap", "same", "geometry", "id", "order"];
+        ["screen", "state", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", "id", "order"];
     private static readonly string[] Logic = ["behavior", "connect", "ids"];
 
     // Every section of a mode in its usual order; this is also what the panel holds until the user changes it
@@ -93,8 +93,8 @@ public sealed class ControlBarModel(EditorSession session)
         "font" => Has("font.size"),
         "radius" => Has("native.radius"),
         "range" => Has("min") && Has("max"),
-        "align" or "geometry" or "order" => layers.Count > 0,
-        "gap" or "same" => Many,
+        "toscreen" or "geometry" or "order" => layers.Count > 0,
+        "align" or "gap" or "same" => Many,
         "id" => One && Text("controlId") is not null,
         "behavior" => layers.Count == 0 || (One && Kind is { RunsLinks: true }),
         "connect" => One && Kind is { RunsLinks: true },
@@ -102,14 +102,16 @@ public sealed class ControlBarModel(EditorSession session)
         _ => false
     };
 
-    // How much a section is needed when there is no room for all; one layer is placed by numbers, several are arranged
+    // How much a section is needed when there is no room for all. Several layers are arranged, so those tools come first
+    // (05-057). X, Y, W and H stand on the right card too; with that card folded there is room for them here again.
     public int Need(string item) => item switch
     {
         "state" or "fill" or "behavior" => 8,
         "screen" or "connect" => 7,
-        "align" => Many ? 8 : 2,
-        "gap" => 7,
-        "geometry" => One ? 7 : 4,
+        "align" => 11,
+        "gap" => 10,
+        "toscreen" => Many ? 10 : 7,
+        "geometry" => One ? 5 : 4,
         "font" => One ? 6 : 7,
         "range" or "same" or "id" or "ids" => 5,
         "text" => 4,

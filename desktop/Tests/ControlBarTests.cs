@@ -64,17 +64,17 @@ internal static partial class Program
             Inside<Button>(window.BarContent("screen")).Count() == 1 && Field("screen", "background").IsVisible, "control panel: nothing selected, only the screen's background, no name and no page buttons");
         Check(Math.Abs(window.BarContent("screen").TranslatePoint(new Point(), strip).X - 11) < 0.5, "control panel: with no name the first section stands at the left edge");
         w.Select("mute");
-        Check(!Part<StackPanel>("ControlWho").IsVisible && Math.Abs(window.BarContent("state").TranslatePoint(new Point(), strip).X - 11) < 0.5 && Shown() == "state text font align geometry id order" && Field("geometry", "X").Text == "112" && Field("id", "controlId").Text == "8101" &&
+        Check(!Part<StackPanel>("ControlWho").IsVisible && Math.Abs(window.BarContent("state").TranslatePoint(new Point(), strip).X - 11) < 0.5 && Shown() == "state text font toscreen geometry id order" && Field("geometry", "X").Text == "112" && Field("id", "controlId").Text == "8101" &&
             Field("state", "states.normal.fill").Text == "284266" && Field("text", "states.normal.text").Text == "Mute", "control panel: a button, its state, text, place and ID");
         w.Select("volume");
-        Check(Field("fill", "native.trackColor").Text == "455872" && Field("range", "max").Text == "100" && Shown() == "fill radius range align geometry id order", "control panel: a slider's colours and range");
+        Check(Field("fill", "native.trackColor").Text == "455872" && Field("range", "max").Text == "100" && Shown() == "fill radius range toscreen geometry id order", "control panel: a slider's colours and range");
         w.Select("card");
         Check(Field("fill", "fillColor").Text == "1D2D45" && string.Join(" ", Inside<TextBox>(window.BarContent("fill")).Where(box => box.IsVisible).Select(box => box.Tag)) ==
             "fillColor native.strokeColor native.thickness", "control panel: a shape after a slider shows only its own colours, the stroke with its width");
         Type(Field("fill", "native.thickness"), "3");
         Check(w.Layer("card")!.Data["native"]!["thickness"]!.GetValue<int>() == 3 && w.Undo() && !w.CanUndo, "control panel: a stroke gets its width");
         w.SelectMany(["mute", "volume"]);
-        Check(Field("geometry", "X").Text == "—" && Shown() == "align gap same geometry order", "control panel: several layers of different types");
+        Check(Field("geometry", "X").Text == "—" && Shown() == "align toscreen gap same geometry order", "control panel: several layers of different types");
 
         // It edits as the right card does
         w.Select("mute");
@@ -112,27 +112,26 @@ internal static partial class Program
         Type(Field("gap", "gapX"), "10");
         Check(w.SelectionGap(LayerAxis.Horizontal) == 10 && w.Undo(), "control panel: the gap in pixels");
 
-        // Align by the selection, then by the screen: the keys go by the same, a hidden switch does nothing
+        // 05-057: GUI Designer's buttons side by side. By the selection, by the screen as one group, the gaps
+        Check(string.Join(" ", new[] { "align", "toscreen", "gap" }.Select(item => Inside<Button>(window.BarContent(item)).Count())) == "6 6 8", "control panel: six buttons by the selection, six by the screen, four for the gaps each way");
         w.SelectMany(["mute", "volume"]);
         Click(Named("align", "Align left"));
         Check(w.RectOf("volume").X == 112 && w.Undo(), "control panel: align by the selection");
-        void AlignTo(string text)
-        {
-            var by = Named("align", "What the layers");
-            Click(by);
-            var menu = window.BarMenu!;
-            menu.Items.Cast<MenuItem>().First(item => ((string)item.Header).StartsWith(text, StringComparison.Ordinal)).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            menu.IsOpen = false;
-            Settle();
-        }
-        AlignTo("To screen");
+        Click(Named("toscreen", "To the right"));
+        Check(w.RectOf("mute").X == 622 && w.RectOf("volume").X == 840 && w.Undo() && !w.CanUndo, "control panel: to the screen, the group keeps its places");
         window.EditKey(Key.A, ModifierKeys.Alt);
-        Check(w.RectOf("volume").X == 0 && w.RectOf("mute").X == 0 && w.Undo() && !w.CanUndo, "control panel: to the screen, by the keys too");
-        window.TakeOffBar("align");
-        window.EditKey(Key.A, ModifierKeys.Alt);
-        Check(w.RectOf("volume").X == 112 && w.Undo(), "control panel: with the section taken off the keys go by the selection");
-        window.PlaceOnBar("align", 7);
-        AlignTo("To selection");
+        Check(w.RectOf("volume").X == 112 && w.Undo(), "control panel: the keys go by the selection");
+        Check(!Named("gap", "Equal horizontal").IsEnabled && !Named("gap", "Decrease vertical").IsEnabled && !Named("gap", "Remove vertical").IsEnabled, "control panel: two layers have nothing to share out, overlapping ones come no closer");
+        Click(Named("gap", "Increase horizontal"));
+        Click(Named("gap", "Increase horizontal"));
+        Check(w.RectOf("volume").X == 332 && w.RectOf("mute").X == 112 && Field("gap", "gapX").Text == "48" && w.Undo() && !w.CanUndo, "control panel: + makes the gap larger, the field beside it follows");
+        Click(Named("gap", "Decrease horizontal"));
+        Check(w.RectOf("volume").X == 329 && w.Undo(), "control panel: − makes the gap smaller");
+        Click(Named("gap", "Remove horizontal"));
+        Check(w.RectOf("volume").X == 284 && !Named("gap", "Remove horizontal").IsEnabled && !Named("gap", "Decrease horizontal").IsEnabled && w.Undo() && !w.CanUndo, "control panel: × leaves no gap and has nothing more to do");
+        w.Select("mute");
+        Click(Named("toscreen", "To the vertical center"));
+        Check(w.RectOf("mute").Y == 367 && w.Undo(), "control panel: one layer goes by the screen");
         Check(saved.ControlBar.Count == 0 && w.Document.Serialize() == untouched, "control panel: the usual set is not written to the settings");
 
         // Narrow: the least needed stand behind "…", all of them are there
@@ -144,20 +143,31 @@ internal static partial class Program
             Part<StackPanel>("ControlItems").DesiredSize.Width <= Part<Grid>("ControlRoom").ActualWidth + 0.5, "control panel: in a narrow window the least needed goes behind …");
         Open(Part<Button>("ControlMore"));
         Check(Part<Popup>("ControlRest").IsOpen && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !Part<Popup>("ControlRest").IsOpen && w.Selection == "mute", "control panel: … opens, Esc closes it and keeps the selection");
+        // A 1920-pixel screen at 135 %, both side panels docked
+        Width(1418);
+        Check(window.BarShown.Contains("toscreen"), "control panel: one layer, aligning it to the screen stays on the row: " + string.Join(" ", window.BarShown));
+        w.SelectMany(["mute", "volume"]);
+        Settle();
+        Check(new[] { "align", "toscreen", "gap" }.All(window.BarShown.Contains), "control panel: several layers, all of the arranging stays on the row: " + string.Join(" ", window.BarShown));
+        w.SelectMany(["mute", "title"]);
+        Settle();
+        Check(window.BarHeld.Contains("font") && window.BarShown[0] == "align" && !((FrameworkElement)window.BarContent("align").Parent).Children().OfType<Border>().First().IsVisible,
+            "control panel: no line before the first section when the one before it is behind …");
+        w.Select("mute");
         Width(1600);
         Check(window.BarHeld.Count == wide && Shown() == all && Part<Button>("ControlMore").IsVisible == wide > 0, "control panel: with the room back they return to the row");
 
         // Arranging it
-        Check(window.CommandOf("CustomizeBar").Run() && window.Customizing && chips.Children.Count == 13 && !Part<StackPanel>("ControlItems").IsVisible, "customize: every section of the mode, suiting the selection or not");
+        Check(window.CommandOf("CustomizeBar").Run() && window.Customizing && chips.Children.Count == 14 && !Part<StackPanel>("ControlItems").IsVisible, "customize: every section of the mode, suiting the selection or not");
         Settle();
         Point Middle(int chip, double part) => ((Button)chips.Children[chip]).TranslatePoint(new Point(((Button)chips.Children[chip]).ActualWidth * part, 14), chips);
-        Check(window.BarIndexAt(Middle(0, 0.2)) == 0 && window.BarIndexAt(Middle(0, 0.8)) == 1 && window.BarIndexAt(Middle(12, 0.8)) == 13 && window.BarIndexAt(Middle(5, 0.3)) == 5, "customize: an item lands before the chip whose left half it is over");
+        Check(window.BarIndexAt(Middle(0, 0.2)) == 0 && window.BarIndexAt(Middle(0, 0.8)) == 1 && window.BarIndexAt(Middle(13, 0.8)) == 14 && window.BarIndexAt(Middle(5, 0.3)) == 5, "customize: an item lands before the chip whose left half it is over");
         window.PlaceOnBar("geometry", 0);
         window.TakeOffBar("order");
         window.PlaceOnBar("command:Undo", 1);
         window.PlaceOnBar("command:ExportCommand", 2);
         string Chips() => string.Join(" ", chips.Children.OfType<Button>().Select(chip => (string)chip.DataContext));
-        Check(Chips() == "geometry command:Undo command:ExportCommand screen state fill text font radius range align gap same id" &&
+        Check(Chips() == "geometry command:Undo command:ExportCommand screen state fill text font radius range align toscreen gap same id" &&
             AppSettings.Load(AppSettings.DefaultPath).ControlBar["Design"].SequenceEqual(Chips().Split(' ')), "customize: placed, taken off, a command added, saved at once");
         var search = Part<TextBox>("CustomizeSearch");
         int full = list.Children.OfType<Button>().Count();
@@ -186,7 +196,7 @@ internal static partial class Program
         Check(string.Join(" ", stops) == "list CustomizeReset CustomizeDone", "customize: Tab goes from the search to the list, the reset and Done: " + string.Join(" ", stops));
         Click((Button)chips.Children[^1]);
         Check(!Chips().Contains("DottedGrid", StringComparison.Ordinal), "customize: a click on an item takes it off");
-        Check(window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing && w.Selection == "mute" && Shown() == "geometry command:Undo command:ExportCommand state text font align id", "customize: Esc closes it, the panel has the new order");
+        Check(window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing && w.Selection == "mute" && Shown() == "geometry command:Undo command:ExportCommand state text font toscreen id", "customize: Esc closes it, the panel has the new order");
         Check(!((Button)window.BarContent("command:Undo").Children()[0]).IsEnabled, "control panel: a command that cannot run is dimmed");
         w.Nudge(1, 0);
         Click((Button)window.BarContent("command:Undo").Children()[0]);

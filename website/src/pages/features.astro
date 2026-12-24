@@ -1,6 +1,7 @@
 ---
 import Site from '../layouts/Site.astro';
-import { repo, url } from '../lib/content.mjs';
+import NewIn from '../components/NewIn.astro';
+import { repo, studioVersion, url } from '../lib/content.mjs';
 
 const metrics = [
   ['Frame rate', '30 fps', '60 fps'],
@@ -25,7 +26,7 @@ const metrics = [
             <span class="tag-dot" aria-hidden="true"></span>
             Features
           </span>
-          <span class="tag-text">Studio 0.3.6 · Dev preview</span>
+          <span class="tag-text">Studio {studioVersion} · Dev preview</span>
         </span>
       </div>
       <h1
@@ -83,14 +84,7 @@ const metrics = [
     <div class="container-page">
       <div class="content-max feature-split">
         <div class="reveal">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              Design tools
-            </span>
-            <span class="tag-text">Canvas &amp; inspector</span>
-          </span>
-          <h2 id="design-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+          <h2 id="design-heading" class="text-h2 text-gradient-heading text-balance">
             Draw the screen
           </h2>
           <p class="text-body mt-6 text-muted">
@@ -120,15 +114,9 @@ const metrics = [
     <div class="container-page">
       <div class="content-max">
         <div class="reveal narrow-copy text-center">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              New in 0.3.6
-            </span>
-            <span class="tag-text">Project tabs</span>
-          </span>
-          <h2 id="tabs-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
-            Several projects, one window
+          <NewIn version="0.3.6" />
+          <h2 id="tabs-heading" class="text-h2 text-gradient-heading text-balance">
+            Several projects in tabs
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
             Every project has its own tab, undo history and view. The plus opens an empty canvas. Pick a touch panel, or draw any size and pick the panel later.
@@ -157,14 +145,8 @@ const metrics = [
     <div class="container-page">
       <div class="content-max">
         <div class="reveal narrow-copy text-center">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              New in 0.3.6
-            </span>
-            <span class="tag-text">Project files</span>
-          </span>
-          <h2 id="files-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+          <NewIn version="0.3.6" />
+          <h2 id="files-heading" class="text-h2 text-gradient-heading text-balance">
             One project, one .sgdl file
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
@@ -182,15 +164,9 @@ const metrics = [
     <div class="container-page">
       <div class="content-max">
         <div class="reveal narrow-copy text-center">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              New in 0.3.6
-            </span>
-            <span class="tag-text">Themes</span>
-          </span>
-          <h2 id="themes-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
-            Light or dark
+          <NewIn version="0.3.6" />
+          <h2 id="themes-heading" class="text-h2 text-gradient-heading text-balance">
+            Light or dark theme
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
             Switch the theme in Settings. The editor changes at once, and your project stays exactly as it is.
@@ -216,15 +192,9 @@ const metrics = [
     <div class="container-page">
       <div class="content-max">
         <div class="reveal narrow-copy text-center">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              New in 0.3.5
-            </span>
-            <span class="tag-text">Toolbar &amp; inspector</span>
-          </span>
-          <h2 id="fill-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
-            Keep only what you use
+          <NewIn version="0.3.5" />
+          <h2 id="fill-heading" class="text-h2 text-gradient-heading text-balance">
+            A toolbar and inspector with only what you use
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
             Choose which align, gap and layer order tools stand on the toolbar. Do the same with the sections of the inspector, in the order you like. The project does not change.
@@ -265,15 +235,9 @@ const metrics = [
     <div class="container-page">
       <div class="content-max">
         <div class="reveal narrow-copy text-center">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              New in 0.3.4
-            </span>
-            <span class="tag-text">Control Panel</span>
-          </span>
-          <h2 id="control-panel-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
-            Your tools, in your order
+          <NewIn version="0.3.4" />
+          <h2 id="control-panel-heading" class="text-h2 text-gradient-heading text-balance">
+            A Control Panel in your order
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
             The row under the menu shows the state, colors, text, position and size of what you selected. Select several controls and one value goes to all of them. Drag sections and commands to choose what stands there. Design and Logic keep separate sets.
@@ -302,15 +266,9 @@ const metrics = [
     <div class="container-page">
       <div class="content-max">
         <div class="reveal narrow-copy text-center">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              New in 0.3.4
-            </span>
-            <span class="tag-text">Side panels</span>
-          </span>
-          <h2 id="panels-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
-            Panels where you need them
+          <NewIn version="0.3.4" />
+          <h2 id="panels-heading" class="text-h2 text-gradient-heading text-balance">
+            Side panels where you need them
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
             Drag pages and layers, the inspector or the toolbar by the dots at the top. A panel floats over the canvas or docks at either edge, also beside the other one. Double-click the dots of a side panel to collapse it.
@@ -339,18 +297,12 @@ const metrics = [
     <div class="container-page">
       <div class="content-max">
         <div class="reveal narrow-copy text-center">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              New in 0.3.3
-            </span>
-            <span class="tag-text">Main menu</span>
-          </span>
-          <h2 id="menu-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
-            Find any command
+          <NewIn version="0.3.3" />
+          <h2 id="menu-heading" class="text-h2 text-gradient-heading text-balance">
+            Find any command in one menu
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
-            Every command is in one menu behind the Studio icon, with its shortcut beside it. Press Ctrl+K to find a command by name and Enter to run it. Hide the panels when you need the whole canvas.
+            Every command is behind the Studio icon, with its shortcut beside it. Press Ctrl+K to find a command by name and Enter to run it. Hide the panels when you need the whole canvas.
           </p>
         </div>
         <figure class="reveal mt-10" style="--delay: 100ms">
@@ -376,14 +328,8 @@ const metrics = [
     <div class="container-page">
       <div class="content-max">
         <div class="reveal narrow-copy text-center">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              New in 0.3.1
-            </span>
-            <span class="tag-text">Toolbar</span>
-          </span>
-          <h2 id="arrange-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+          <NewIn version="0.3.1" />
+          <h2 id="arrange-heading" class="text-h2 text-gradient-heading text-balance">
             Line up a group in one step
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
@@ -413,14 +359,7 @@ const metrics = [
     <div class="container-page">
       <div class="content-max">
         <div class="reveal narrow-copy text-center">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              Rendering
-            </span>
-            <span class="tag-text">Measured on Audio</span>
-          </span>
-          <h2 id="canvas-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+          <h2 id="canvas-heading" class="text-h2 text-gradient-heading text-balance">
             A faster canvas
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
@@ -481,15 +420,8 @@ const metrics = [
     <div class="container-page">
       <div class="content-max">
         <div class="reveal narrow-copy text-center">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              Logic + Try
-            </span>
-            <span class="tag-text">Follow the signal</span>
-          </span>
-          <h2 id="logic-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
-            Follow the signal
+          <h2 id="logic-heading" class="text-h2 text-gradient-heading text-balance">
+            Follow the signal in Logic
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
             Open <a class="inline-link" href={repo + '/blob/main/desktop/Samples/Restaurant.studio.json'} target="_blank" rel="noreferrer">Restaurant</a> and select Audio on Home. Logic shows where each action goes. Try runs those links without a physical panel. To add a link, press <kbd>L</kbd> and drag from a button to a screen. The tool stays on for the next link. To redirect a link, drag the end of its arrow to another screen. Click the behavior row in the inspector to change the event or remove the link.
@@ -520,18 +452,11 @@ const metrics = [
     <div class="container-page">
       <div class="content-max inspector-split">
         <div class="reveal" data-inspector data-mode="design">
-          <span class="tag">
-            <span class="tag-chip">
-              <span class="tag-dot" aria-hidden="true"></span>
-              Redesigned inspector
-            </span>
-            <span class="tag-text">One button, two views</span>
-          </span>
-          <h2 id="inspector-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+          <h2 id="inspector-heading" class="text-h2 text-gradient-heading text-balance">
             One button.<br />Two views.
           </h2>
           <p class="text-lead mt-[var(--space-heading-copy)]">
-            Switch between Design and Logic. Mute stays selected in both views.
+            Switch the inspector between Design and Logic. Mute stays selected in both views.
           </p>
 
           <fieldset class="mode-switch mt-7">
@@ -582,14 +507,7 @@ const metrics = [
   <section id="more" class="section pt-0" aria-labelledby="more-heading">
     <div class="container-page">
       <div class="reveal narrow-copy text-center">
-        <span class="tag">
-          <span class="tag-chip">
-            <span class="tag-dot" aria-hidden="true"></span>
-            Also in this preview
-          </span>
-          <span class="tag-text">Details &amp; limits</span>
-        </span>
-        <h2 id="more-heading" class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">
+        <h2 id="more-heading" class="text-h2 text-gradient-heading text-balance">
           Also in this preview
         </h2>
       </div>
@@ -662,14 +580,7 @@ const metrics = [
     ></div>
     <div class="container-page flex flex-col items-center">
       <div class="reveal">
-        <span class="tag">
-          <span class="tag-chip">
-            <span class="tag-dot" aria-hidden="true"></span>
-            Credits so far
-          </span>
-          <span class="tag-text">Built in the open</span>
-        </span>
-        <h2 id="credits-heading" class="text-h2 text-gradient-heading mx-auto mt-[var(--space-eyebrow-heading)] max-w-[16ch] text-balance">
+        <h2 id="credits-heading" class="text-h2 text-gradient-heading mx-auto max-w-[16ch] text-balance">
           Contributors
         </h2>
         <p class="text-lead mx-auto mt-[var(--space-heading-copy)] max-w-[58ch]">

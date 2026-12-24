@@ -389,6 +389,14 @@ kbd {
   text-decoration-color: rgb(var(--color-ink));
 }
 
+.new-in {
+  margin-bottom: 12px;
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgb(var(--color-accent));
+}
+
 .section-intro {
   display: flex;
   flex-direction: column;

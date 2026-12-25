@@ -14,7 +14,7 @@ What stands where in Studio, and how to arrange it your way.
 6. **Toolbar.** Same size, tidy up, copy appearance and layer order.
 7. **Modes.** **Design** for one screen, **Logic** for all screens and links, **Try** to press the buttons.
 8. **Canvas tools.** Move, Hand, Canvas, and the controls you can draw.
-9. **Inspector.** Everything about the selection: position, size, states, text and IDs.
+9. **Inspector.** Everything about the selection: position, size, states, text and ID.
 10. **Status line.** The panel, problems, whether the file is saved, the selection, the [keyboard shortcuts](shortcuts.md), the dot grid and the zoom. Click **Not saved** to save.
 
 ## Find a command

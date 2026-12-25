@@ -14,7 +14,7 @@ Studio does not replace GUI Designer yet. It gives you a faster way to draw, lin
 
 | In GUI Designer | In Studio |
 | --- | --- |
-| The field **ID** is the Control ID | **Object** and **Control** stand side by side under **IDs** |
+| The field **ID** is the Control ID | The field is called **Control ID**. The Object ID is an internal number, you find it in Logic |
 | A wizard asks for the panel and a theme | **Ctrl+N**, then choose the panel on the right. There are no themes |
 | A new button has two states | A button always has three: Normal, Feedback and Pressed |
 | Cut and paste moves a control between a page and a popup | The same with **Ctrl+X** and **Ctrl+Shift+V**, or drag it to the other screen. It keeps its name, IDs and links |

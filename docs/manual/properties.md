@@ -15,8 +15,8 @@ Some properties are shown but cannot be changed in Studio yet: the font, its wei
 | **Name** | Click it at the top of the inspector. It helps you find the control and is not shown on the panel |
 | **X**, **Y** | The top left corner, in pixels of the panel |
 | **W**, **H** | Width and height in pixels |
-| **Object** | The Object ID. Studio gives it, and it cannot be changed |
-| **Control** | The Control ID of a button or slider, an unused number from 1 to 65535. The control system uses it to address the control. Labels and shapes have none |
+| **Control ID** | For a button or slider: an unused number from 1 to 65535. The control system uses it to address the control. In GUI Designer this is the field **ID**. Labels and shapes have none |
+| **Object ID** | The internal number in GDL. Studio gives it, and it cannot be changed. It stands in Logic. To see it in Design too, click **…** in the inspector and add **Object ID** |
 
 A color is `RRGGBB`, or `AARRGGBB` to make it see-through: `00000000` is invisible, `80000000` is half-transparent black. Click a swatch to choose from the colors of the project.
 

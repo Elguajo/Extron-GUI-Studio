@@ -42,7 +42,7 @@ To choose the start page, open **Screen** in the main menu and click **Make star
 
 ## Object ID and Control ID
 
-The inspector shows both under **IDs**. The Control ID is the number by which the control system addresses a button or slider. You can type another free number from 1 to 65535. Copies get new IDs, so two controls never share one.
+The Control ID is the number by which the control system addresses a button or slider. In Design you can type another free number from 1 to 65535 under **ID**. The Object ID is an internal number in GDL that Studio gives. In Logic the inspector shows both, and a click copies one. Copies get new IDs, so two controls never share one.
 
 ## Try it
 

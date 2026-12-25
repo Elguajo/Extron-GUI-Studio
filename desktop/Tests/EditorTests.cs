@@ -186,7 +186,7 @@ internal static partial class Program
         window.Session.StartTry();
         bool bareInTry = window.InspectorLine is null;
         window.Session.StopTry();
-        Check(screenLine == "Home | Page · start page" && screenTitles.SequenceEqual(["Background", "Panel", "Project", "IDs"]) &&
+        Check(screenLine == "Home | Page · start page" && screenTitles.SequenceEqual(["Background", "Panel", "Project"]) &&
             line == $"Mute | Button · {window.Session.Screen(window.Session.ActiveScreen).Name}" && bareInTry,
             $"right card: the screen with nothing selected ({string.Join(", ", screenTitles)}), name and kind for a layer, the head alone in Try");
 
@@ -194,13 +194,17 @@ internal static partial class Program
         window.Session.Select("mute");
         var titles = window.InspectorSections.Select(s => s.Title).ToList();
         var states = window.InspectorSections.FirstOrDefault(s => s.Title == "States")?.Rows.OfType<ColorRow>().ToList() ?? [];
-        Check(titles.SequenceEqual(["Position", "Layout", "States", "Text", "IDs"]) && states.Count == 3 &&
+        Check(titles.SequenceEqual(["Position", "Layout", "States", "Text", "ID"]) && states.Count == 3 &&
             states[0].Label == "Normal" && states[1].First.Hex == "9E223D" && states[0].Second?.Hex == "F7FAFF",
             $"properties of Mute: {string.Join(", ", titles)}; three states with fill and text colour");
         window.Session.Select("card");
         var shapeTitles = window.InspectorSections.Select(s => s.Title).ToList();
-        Check(shapeTitles.SequenceEqual(["Position", "Layout", "Appearance", "Fill", "IDs"]),
+        Check(shapeTitles.SequenceEqual(["Position", "Layout", "Appearance", "Fill"]),
             $"properties of a shape without a stroke: {string.Join(", ", shapeTitles)}");
+        // 05-079: one number in Design, the one a program works with, and it says what it is
+        window.Session.Select("mute");
+        Check(window.InspectorSections.Single(s => s.Key == "Ids").Rows is [FieldPair { LeftKey: "Control ID", LeftValue: "8101", LeftProperty: "controlId", RightKey: null, Wide: true } only] && only.LeftTip!.Contains("GUI Designer") &&
+            !window.InspectorSections.SelectMany(s => s.Rows).OfType<FieldPair>().Any(pair => pair.LeftValue == "103" || pair.RightValue == "103"), "Design shows the Control ID alone, the Object ID is not there");
         // Logic shows Code as Dev Mode: the IDs a program needs, the colours and the record itself; Design the properties
         window.Session.Select("mute");
         bool propertiesInDesign = !window.CodeShown;
@@ -247,9 +251,9 @@ internal static partial class Program
 
         window.Session.SetMode(EditorMode.Logic);
         var values = window.CodeValues.SelectMany(s => s.Rows).OfType<ValueRow>().ToList();
-        Check(propertiesInDesign && window.CodeShown && window.Session.Selection == "mute" && values.Any(v => v.Key == "Control ID" && v.Value == "8101") && values.Any(v => v.Value == "#9E223D") &&
+        Check(propertiesInDesign && window.CodeShown && window.Session.Selection == "mute" && values is [{ Key: "Control ID", Value: "8101" }, { Key: "Object ID", Value: "103", Tip.Length: > 0 }, { Key: "key" }, ..] && values.Any(v => v.Value == "#9E223D") &&
             window.InspectorCode.Contains("\"controlId\": 8101") && window.InspectorCode.Contains("[112, 218, 172, 66]"),
-            "Logic shows code: Control ID 8101, the feedback fill and the record with its rect on one line; Design shows properties");
+            "Logic shows code: Control ID 8101 first, then Object ID 103, the feedback fill and the record with its rect on one line; Design shows properties");
         LayoutInspector();
         var codeView = (CodePreview)window.FindName("CodeText");
         var codeHost = (System.Windows.Controls.StackPanel)window.FindName("CodeSections");

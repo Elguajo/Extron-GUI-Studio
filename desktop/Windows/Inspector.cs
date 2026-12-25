@@ -64,6 +64,10 @@ internal sealed class InspectorRowSlot(object value) : INotifyPropertyChanged
 public sealed record FieldPair(string LeftKey, string LeftValue, string? RightKey = null, string? RightValue = null, bool Wide = false,
     string? LeftProperty = null, string? RightProperty = null) : INotifyPropertyChanged
 {
+    // What the left field is, said on hover and by a screen reader; its name when the section's title is its only label
+    public string? LeftTip { get; init; }
+    public string LeftName { get; init; } = LeftKey;
+
     public string LeftValue { get; private set; } = LeftValue;
     public string? RightValue { get; private set; } = RightValue;
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -132,7 +136,7 @@ public sealed record ColorRow(string? Label, Swatch First, Swatch? Second = null
 }
 
 // Dev Mode: a name and the value a click copies
-public sealed record ValueRow(string Key, string Value, Brush? Swatch = null)
+public sealed record ValueRow(string Key, string Value, Brush? Swatch = null, string? Tip = null)
 {
     public System.Windows.Visibility SwatchVisibility => Swatch is null ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
 }
@@ -173,6 +177,12 @@ public static class Inspector
 
     public static string GapText(int? gap) => gap is { } pixels ? Num(pixels) : "—";
 
+    // The number a program works with; the internal one is a section the user may add (05-079)
+    private static InspectorSection ObjectId(JsonNode? id) => new(PanelSections.ObjectId,
+        [new FieldPair("", Str(id) ?? "—", Wide: true) { LeftName = "Object ID", LeftTip = Loc.T("ObjectIdTip") }]);
+
+    private static ValueRow ObjectIdRow(JsonNode? id) => new("Object ID", Str(id) ?? "—", Tip: Loc.T("ObjectIdTip"));
+
     // Where the layer is, then what ControlCatalog says of its kind, then its IDs
     public static IReadOnlyList<InspectorSection> Design(LayerView layer)
     {
@@ -183,7 +193,10 @@ public static class Inspector
             new("Position", [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: Free("X"), RightProperty: Free("Y"))]),
             new("Layout", [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height), LeftProperty: Free("W"), RightProperty: Free("H"))]),
             .. Sections(ControlCatalog.Find(layer.Kind)?.Card ?? [], data),
-            new("Ids", [new FieldPair("Object", Str(data["objectId"]) ?? "—", "Control", Str(data["controlId"]) ?? "—", RightProperty: data["controlId"] is null ? null : "controlId")])
+            .. Str(data["controlId"]) is { } control
+                ? [new InspectorSection("Ids", [new FieldPair("Control ID", control, Wide: true, LeftProperty: "controlId") { LeftTip = Loc.T("ControlIdTip") }])]
+                : Array.Empty<InspectorSection>(),
+            ObjectId(data["objectId"])
         ];
     }
 
@@ -262,7 +275,7 @@ public static class Inspector
                 new FieldPair(Loc.T("StartKey"), start, Wide: true),
                 new FieldPair(Loc.T("PagesKey"), Num(pages), Loc.T("PopupsKey"), Num(popups)),
                 new FieldPair("Offline Page", Loc.T(offline ? "On" : "Off"), Wide: true)]),
-            new("Ids", [new FieldPair("Object", Str(screen.Page["objectId"]) ?? "—", Wide: true)]),
+            ObjectId(screen.Page["objectId"]),
         ];
     }
 
@@ -270,7 +283,7 @@ public static class Inspector
     {
         var sections = new List<InspectorSection>
         {
-            new("Ids", [new ValueRow("Object ID", Str(screen.Page["objectId"]) ?? "—"), new ValueRow("key", screen.Key)]),
+            new("Ids", [ObjectIdRow(screen.Page["objectId"]), new ValueRow("key", screen.Key)]),
         };
         var project = new List<object>();
         project.Add(session.Document.Profile is { } profile ? new ValueRow("profile", profile) : new ValueRow("canvas", $"{session.Size.Width} × {session.Size.Height}"));
@@ -285,8 +298,9 @@ public static class Inspector
     public static IReadOnlyList<InspectorSection> Code(LayerView layer)
     {
         var data = layer.Data;
-        var ids = new List<object> { new ValueRow("Object ID", Str(data["objectId"]) ?? "—") };
-        if (Str(data["controlId"]) is { } control) ids.Add(new ValueRow("Control ID", control));
+        var ids = new List<object>();
+        if (Str(data["controlId"]) is { } control) ids.Add(new ValueRow("Control ID", control, Tip: Loc.T("ControlIdTip")));
+        ids.Add(ObjectIdRow(data["objectId"]));
         ids.Add(new ValueRow("key", layer.Key));
         var sections = new List<InspectorSection>
         {

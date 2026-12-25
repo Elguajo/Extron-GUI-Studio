@@ -39,7 +39,7 @@ Studio writes no file rather than one with something missing. The dialog names t
 | Another panel than TLP Pro 1025M | Not supported yet |
 | A shape has an outline | Set its weight to 0 and its color to `00000000` on the Control Panel |
 | Bold text or another font than Arial | Studio cannot change these yet. Delete the control and draw a new one |
-| Two controls share an ID | Give one of them another number under **IDs** |
+| Two controls share an ID | Give one of them another number under **ID** |
 | A control goes beyond the page | Move it back inside 1280 × 800 |
 
 ## What has been checked

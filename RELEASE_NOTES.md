@@ -7,6 +7,7 @@
 Nothing here is in a release yet.
 
 - **Every state of a button on the canvas.** Click Normal, Feedback or Pressed in the inspector to see the selected buttons in that state. A field of a state shows it too. The project does not change. [Manual](docs/manual/design.md#set-the-states-of-a-button)
+- **One ID in Design.** The inspector shows the Control ID, the number that GUI Designer calls ID. The Object ID stands in Logic, and you can add it to Design in the inspector's settings. [Manual](docs/manual/logic-and-try.md#object-id-and-control-id)
 - **Panels on a second monitor.** A side panel floats inside the Studio window and cannot leave it yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
 
 ## 0.4.0 · Home page, clipboard, groups and your own keys · 2026-12-25

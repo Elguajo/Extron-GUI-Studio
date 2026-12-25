@@ -247,16 +247,22 @@ internal static partial class Program
         Check(Tools("command:SaveProject", "command:Undo", "command:AddButton", "command:ZoomIn") == "", "toolbar set: a menu command that is not a tool does not stand there");
 
         static string Said(IEnumerable<string> sections) => string.Join(" ", sections);
-        string usual = Said(PanelSections.All);
-        Check(Said(PanelSections.Shown([], [])) == usual && PanelSections.Saved(PanelSections.All) is { Order.Count: 0, Hidden.Count: 0 }, "panel sections: untouched they are the usual ones and nothing is written down");
-        var (order, hidden) = PanelSections.Saved(ControlBar.Without(PanelSections.All, "Text"));
+        string usual = Said(PanelSections.Usual);
+        Check(Said(PanelSections.Shown([], [])) == usual && PanelSections.Saved(PanelSections.Usual) is { Order.Count: 0, Hidden.Count: 0 }, "panel sections: untouched they are the usual ones and nothing is written down");
+        var (order, hidden) = PanelSections.Saved(ControlBar.Without(PanelSections.Usual, "Text"));
         Check(order.Count == 0 && Said(hidden) == "Text" && !Said(PanelSections.Shown(order, hidden)).Contains("Text"), "panel sections: one taken off is written down by name");
-        (order, hidden) = PanelSections.Saved(ControlBar.Place(ControlBar.Without(PanelSections.All, "Text"), "Ids", 0));
+        (order, hidden) = PanelSections.Saved(ControlBar.Place(ControlBar.Without(PanelSections.Usual, "Text"), "Ids", 0));
         Check(Said(PanelSections.Shown(order, hidden)) == "Ids Position Layout Spacing Background Panel Project Appearance States Fill Stroke Behavior", "panel sections: moved and taken off");
         order.Remove("Stroke");  // as if this version had just brought it
         Check(Said(PanelSections.Shown(order, hidden)).EndsWith("Fill Stroke Behavior", StringComparison.Ordinal), "panel sections: a new one shows up beside the one it usually follows");
-        Check(Said(PanelSections.Shown(["Behavior", "Gone", "Ids", "Ids"], [])).StartsWith("Ids ", StringComparison.Ordinal) == false && PanelSections.Shown(["Behavior", "Gone", "Ids"], []) is [.., "Behavior"] all && all.Count == PanelSections.All.Count,
+        Check(Said(PanelSections.Shown(["Behavior", "Gone", "Ids", "Ids"], [])).StartsWith("Ids ", StringComparison.Ordinal) == false && PanelSections.Shown(["Behavior", "Gone", "Ids"], []) is [.., "Behavior"] all && all.Count == PanelSections.Usual.Count,
             "panel sections: unknown names are passed over, the behaviour stays last");
+        // 05-079: the Object ID is there only for those who asked for it
+        Check(!usual.Contains("ObjectId", StringComparison.Ordinal) && !Said(PanelSections.Shown(order, hidden)).Contains("ObjectId", StringComparison.Ordinal), "panel sections: the Object ID is not among the usual ones, nor in an order written down before it came");
+        (order, hidden) = PanelSections.Saved(PanelSections.All);
+        Check(Said(PanelSections.Shown(order, hidden)) == Said(PanelSections.All) && hidden.Count == 0, "panel sections: put there, the Object ID stays");
+        (order, hidden) = PanelSections.Saved(ControlBar.Without(PanelSections.Shown(order, hidden), "ObjectId"));
+        Check(order.Count == 0 && hidden.Count == 0, "panel sections: taken off again, nothing is written down");
         (order, hidden) = PanelSections.Saved([]);
         Check(PanelSections.Shown(order, hidden).Count == 0, "panel sections: all may go");
         Check(Said(PanelSections.Arrange(["Position", "Text", "Ids", "New"], ["Ids", "Position"], section => section)) == "Ids Position New", "panel sections: a selection's stand in that order, one without a place is not lost");

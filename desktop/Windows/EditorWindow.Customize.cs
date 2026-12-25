@@ -88,7 +88,7 @@ public partial class EditorWindow
             Title = () => Loc.T("InspectorBar"), Hint = "SectionsHint", Search = "SectionsSearch", ResetTip = "SectionsResetTip",
             Area = RightPanel, Host = SectionChips, Mark = SectionMark,
             Items = () => SectionItems, Save = SaveSections, All = () => PanelSections.All.Select(id => (id, Loc.T("BarSections"))),
-            Changed = () => settings.SectionOrder.Count + settings.SectionsHidden.Count > 0, Reset = () => SaveSections(PanelSections.All),
+            Changed = () => settings.SectionOrder.Count + settings.SectionsHidden.Count > 0, Reset = () => SaveSections(PanelSections.Usual),
             Open = () => SeeSide(RightPanel, true),
             Make = items => MakeChips(SectionChips, items), Show = ShowInspector
         };

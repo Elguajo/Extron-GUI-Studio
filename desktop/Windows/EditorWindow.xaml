@@ -1485,8 +1485,8 @@
            <DataTemplate DataType="{x:Type local:FieldPair}">
             <Grid Margin="0,0,0,6">
              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-             <Border Style="{StaticResource Field}" Grid.ColumnSpan="{Binding LeftSpan}" Margin="{Binding LeftMargin}">
-              <DockPanel><TextBlock Style="{StaticResource FieldKey}" Text="{Binding LeftKey}"/><TextBox Style="{StaticResource EditValue}" Text="{Binding LeftValue, Mode=OneWay}" Tag="{Binding LeftProperty}" AutomationProperties.Name="{Binding LeftKey}"/></DockPanel>
+             <Border Style="{StaticResource Field}" Grid.ColumnSpan="{Binding LeftSpan}" Margin="{Binding LeftMargin}" ToolTip="{Binding LeftTip}">
+              <DockPanel><TextBlock Style="{StaticResource FieldKey}" Text="{Binding LeftKey}"/><TextBox Style="{StaticResource EditValue}" Text="{Binding LeftValue, Mode=OneWay}" Tag="{Binding LeftProperty}" AutomationProperties.Name="{Binding LeftName}" AutomationProperties.HelpText="{Binding LeftTip}"/></DockPanel>
              </Border>
              <Border Style="{StaticResource Field}" Grid.Column="1" Margin="4,0,0,0" Visibility="{Binding RightVisibility}">
               <DockPanel><TextBlock Style="{StaticResource FieldKey}" Text="{Binding RightKey}"/><TextBox Style="{StaticResource EditValue}" Text="{Binding RightValue, Mode=OneWay}" Tag="{Binding RightProperty}" AutomationProperties.Name="{Binding RightKey}"/></DockPanel>
@@ -1575,9 +1575,9 @@
               <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
                <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                 <Button DataContext="{Binding Value}" Style="{StaticResource CopyRow}" Click="CopyValueClick" AutomationProperties.Name="{Binding Key}">
+                 <Button DataContext="{Binding Value}" Style="{StaticResource CopyRow}" Click="CopyValueClick" AutomationProperties.Name="{Binding Key}" AutomationProperties.HelpText="{Binding Tip}">
                   <DockPanel>
-                   <TextBlock DockPanel.Dock="Left" Text="{Binding Key}" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                   <TextBlock DockPanel.Dock="Left" Text="{Binding Key}" ToolTip="{Binding Tip}" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Border Style="{StaticResource SwatchBox}" Background="{Binding Swatch}" Visibility="{Binding SwatchVisibility}"/>
                     <TextBlock Text="{Binding Value}" FontFamily="Cascadia Mono, Consolas" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>

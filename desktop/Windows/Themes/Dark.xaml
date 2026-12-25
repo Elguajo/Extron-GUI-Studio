@@ -8,6 +8,8 @@
  <SolidColorBrush x:Key="Panel2" Color="#26272B"/>
  <!-- The chosen segment -->
  <SolidColorBrush x:Key="Panel3" Color="#2E2F34"/>
+ <!-- Under the segments of a switch: sunk into the card -->
+ <SolidColorBrush x:Key="Well" Color="#4D000000"/>
  <!-- A floating card and its line -->
  <SolidColorBrush x:Key="CardFill" Color="#EB1E1F22"/>
  <SolidColorBrush x:Key="CardLine" Color="#303136"/>

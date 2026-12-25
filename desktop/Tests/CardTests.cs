@@ -107,7 +107,7 @@ internal static partial class Program
 
         // What is seen now, in sizes the design system does not have. The window's buttons are glyphs, not text
         var odd = new SortedSet<string>();
-        double[] sizes = [12, 13, 15, 18], corners = [6, 7, 8, 11, 12, 18];
+        double[] sizes = [12, 13, 15, 18], corners = [6, 7, 8, 10, 11, 12, 18];
         void Measure(string where, DependencyObject at)
         {
             Settle();
@@ -155,6 +155,19 @@ internal static partial class Program
         var options = new[] { "DesignMode", "LogicMode", "LangEn", "LangRu", "ThemeDark", "ThemeLight", "HomeAsGrid", "HomeAsList" }.Select(name => Part<RadioButton>(name)).ToList();
         Check(options.All(option => option.Style == window.FindResource("Option") && Above<Border>(VisualTreeHelper.GetParent(option)).Style == window.FindResource("Options")) &&
             ((Style)window.FindResource("SideTab")).BasedOn == window.FindResource("Option"), "one look: a switch of two is the same everywhere");
+        // The well is 32 with 24 for an option, to a pixel of the screen. A lower bar or row would cut it, as Home's did
+        var wells = new SortedSet<string>();
+        void Well(params string[] names)
+        {
+            Settle();
+            foreach (var option in names.Select(name => Part<RadioButton>(name)))
+            {
+                var well = Above<Border>(VisualTreeHelper.GetParent(option));
+                wells.Add($"{(Math.Abs(well.ActualHeight - 32) < 1.1 ? 32 : well.ActualHeight):0.##} {well.CornerRadius.TopLeft} {well.Background == window.FindResource("Well")} {well.BorderBrush == window.FindResource("Line")} {option.ActualHeight:0} {option.FontSize} {LayoutInformation.GetLayoutClip(well) is null}");
+            }
+        }
+        Well("DesignMode", "LogicMode");
+        window.ShowSettings(true); Well("LangEn", "LangRu", "ThemeDark", "ThemeLight"); window.ShowSettings(false);
 
         // The name begins where its kind does; the titles of sections are one size
         var w = window.Session;
@@ -193,6 +206,8 @@ internal static partial class Program
         window.ShowWelcome();
         Search(Part<TextBox>("HomeSearch"), Part<TextBlock>("HomeHint"));
         Measure("home", window);
+        Well("HomeAsGrid", "HomeAsList");
+        Check(wells.SequenceEqual(["32 10 True True 24 12 True"]), $"one look: the switch stands whole in the bar, in Settings and on Home ({string.Join(" | ", wells)})");
         Check(boxes.Count == 5 && boxes.Distinct().Count() == 1 && boxes[0].Split(' ') is ["32", "6", "13", "13", "1", var starts, var hinted] && starts == hinted,
             $"one look: the five searches are one field ({string.Join(" | ", boxes)})");
         Check(odd.Count == 0, $"one look: only the sizes and corners of the design system {string.Join("; ", odd.Take(8))}");

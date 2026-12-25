@@ -5,6 +5,7 @@
  <SolidColorBrush x:Key="Panel" Color="#FFFFFF"/>
  <SolidColorBrush x:Key="Panel2" Color="#F1F1F5"/>
  <SolidColorBrush x:Key="Panel3" Color="#E8E8FF"/>
+ <SolidColorBrush x:Key="Well" Color="#F1F1F5"/>
  <SolidColorBrush x:Key="CardFill" Color="#FFFFFF"/>
  <SolidColorBrush x:Key="CardLine" Color="#260D0D12"/>
  <SolidColorBrush x:Key="CodeFill" Color="#F7F7F9"/>

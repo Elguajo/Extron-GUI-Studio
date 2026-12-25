@@ -101,15 +101,19 @@ public sealed class ProjectFile : IDisposable
         if (title.Length == 0) return NameProblem.Empty;
         if (name.Any(letter => letter < ' ' || "<>:\"/\\|?*".Contains(letter)) || Reserved.Contains(title.Split('.')[0].TrimEnd().ToUpperInvariant())) return NameProblem.Characters;
         bool same = string.Equals(target, path, StringComparison.OrdinalIgnoreCase);
-        return (copy || !same) && System.IO.File.Exists(target) ? NameProblem.Taken : NameProblem.None;
+        return (copy || !same) && Taken(target) ? NameProblem.Taken : NameProblem.None;
     }
+
+    // "hall" and "Hall" are one name to Windows. Other systems keep both files, so there the folder is read (05-077).
+    private static bool Taken(string target) => System.IO.File.Exists(target) || !OperatingSystem.IsWindows()
+        && Directory.GetFiles(System.IO.Path.GetDirectoryName(target)!).Any(file => string.Equals(System.IO.Path.GetFileName(file), System.IO.Path.GetFileName(target), StringComparison.OrdinalIgnoreCase));
 
     private static readonly HashSet<string> Reserved =
         ["CON", "PRN", "AUX", "NUL", .. Enumerable.Range(1, 9).SelectMany(i => new[] { $"COM{i}", $"LPT{i}" })];
 
     // The first of "Hall copy", "Hall copy 2"… that no file has
     public static string FreeName(string path, string name) => Enumerable.Range(1, int.MaxValue).Select(i => i == 1 ? name : $"{name} {i}")
-        .First(one => !System.IO.File.Exists(Beside(path, one)));
+        .First(one => !Taken(Beside(path, one)));
 
     // A copy byte for byte, or of the project as a window has it now. Never over a file.
     public static void Copy(string path, string target, StudioDocument? current = null) =>

@@ -100,9 +100,32 @@ public sealed record Swatch(string Hex, string Opacity, Brush Brush, string Tip,
 }
 
 // A row of colours: one (a fill) or two (a state's fill and its text); with a label on the left when there are several
-public sealed record ColorRow(string? Label, Swatch First, Swatch? Second = null)
+public sealed record ColorRow(string? Label, Swatch First, Swatch? Second = null) : INotifyPropertyChanged
 {
-    public System.Windows.Visibility LabelVisibility => Label is null ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+    // The button's state these colours are of: its name on the left shows it on the canvas (05-079)
+    public string? State { get; } = ControlCatalog.RoleOf(First.Property);
+    public string? StateTip => State is null ? null : $"{Label} · {Loc.T("State." + State)}";
+    public System.Windows.Visibility StateVisibility => State is null ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
+
+    // The canvas shows this state now
+    public bool Shown
+    {
+        get => shown;
+        set
+        {
+            if (shown == value) return;
+            shown = value;
+            PropertyChanged?.Invoke(this, new(nameof(Shown)));
+        }
+    }
+    private bool shown;
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    // It changes, so it is itself, as a FieldPair is
+    public bool Equals(ColorRow? other) => ReferenceEquals(this, other);
+    public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+
+    public System.Windows.Visibility LabelVisibility => Label is null || State is not null ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
     public System.Windows.Visibility SecondVisibility => Second is null ? System.Windows.Visibility.Collapsed : System.Windows.Visibility.Visible;
     public int FirstSpan => Second is null ? 2 : 1;
     public System.Windows.Thickness FirstMargin => new(0, 0, Second is null ? 0 : 3, 0);

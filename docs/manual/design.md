@@ -92,6 +92,10 @@ A button has three states. Each has its own text, fill and text color under **St
 | **Feedback** | What the button controls is on |
 | **Pressed** | A finger is on the button |
 
+Click **Normal**, **Feedback** or **Pressed** in the inspector to see the button in that state on the canvas. The name of the state shown is highlighted. A click in a field of a state shows it too, so you see the color or text you are changing. With several buttons selected, all of them show it.
+
+This only changes the view, not the project. The button returns to Normal when you select something else, open Logic or start Try.
+
 ## Copy the look of a control
 
 **Ctrl+Shift+C** copies the font, colors of every state, corners and lines. **Ctrl+Shift+B** gives them to other controls, also in another project tab. Text, positions and IDs stay.

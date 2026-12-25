@@ -30,7 +30,7 @@ A color is `RRGGBB`, or `AARRGGBB` to make it see-through: `00000000` is invisib
 
 A new button has square corners. Buttons in some sample projects also show **Radius**; it can be changed there, but the export refuses such a button.
 
-Change the text in all three states, or the button shows another text when it is pressed. **Try** shows Normal and Pressed. Feedback comes from the control system, so Try does not show it.
+Change the text in all three states, or the button shows another text when it is pressed. Click the name of a state to [see it on the canvas](design.md#set-the-states-of-a-button). **Try** shows Normal and Pressed. Feedback comes from the control system, so Try does not show it.
 
 A button can also have [links](logic-and-try.md). They run on one of two events:
 

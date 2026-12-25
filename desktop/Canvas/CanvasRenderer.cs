@@ -372,7 +372,7 @@ public static class CanvasRenderer
 
     // A screen's layers are recorded once into a picture and replayed every frame: panning, zooming and hover redraw
     // the canvas without reading the layers' JSON or shaping text again. A ScreenView is immutable, so the picture
-    // belongs to it; what Try changes in it (the pressed button, slider values) is part of the key.
+    // belongs to it; what changes in it without an edit (the pressed button and slider values in Try, the state shown in Design) is part of the key.
     private sealed record Recorded(string State, SKPicture Picture);
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ScreenView, Recorded> Pictures = new();

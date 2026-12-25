@@ -106,6 +106,7 @@ public partial class EditorWindow : Window
             Loc.Instance.PropertyChanged -= languageChanged;
             Theme.Changed -= ThemeChanged;
             session.Changed -= SessionChanged;
+            session.StateShown -= StateShown;
             draftTimer.Stop();
             foreach (var open in Projects) { open.File?.Dispose(); open.Spare?.Dispose(); }
             messageTimer.Stop();
@@ -310,8 +311,29 @@ public partial class EditorWindow : Window
     {
         sections = Arranged(sections);
         InspectorSections = sections;
+        MarkShownState();
         if (inspector.Shown && inspector.ShowsProperties)
             ShowLayout(PropSections, propertyLayouts, sections, "PropertySection");
+    }
+
+    // The state of a button on the canvas (05-079): its name on the right card stands out. The panels are not renewed, so
+    // the field being typed into keeps its text and caret.
+    private void MarkShownState()
+    {
+        foreach (var row in InspectorSections.SelectMany(section => section.Rows).OfType<ColorRow>()) row.Shown = row.State == session.ShownState;
+    }
+
+    private void StateShown()
+    {
+        MarkShownState();
+        Surface.Invalidate();
+    }
+
+    private void StateClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ColorRow { State: { } role } }) return;
+        if (openField is not null) Surface.Focus();  // what is typed is kept first
+        session.ShowState(role);
     }
 
     private static string LayoutKey(IReadOnlyList<InspectorSection> sections) =>

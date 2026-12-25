@@ -54,5 +54,6 @@ internal static partial class Program
         CheckStatus(dir);
         CheckCatalog();
         CheckTry();
+        CheckShownState();
     }
 }

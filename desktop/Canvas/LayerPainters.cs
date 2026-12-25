@@ -8,12 +8,12 @@ namespace Extron.Studio.Canvas;
 // is drawn as a dashed frame: the document keeps it, Studio cannot show it.
 public static class LayerPainters
 {
-    // Live: what Try changes in the look, as text. A screen's recorded picture is drawn again when it differs.
+    // Live: what Try or the state shown in Design changes in the look, as text. A screen's recorded picture is drawn again when it differs.
     private sealed record Painter(Action<SKCanvas, EditorSession, LayerView, SKRect> Draw, Func<EditorSession, LayerView, string>? Live = null);
 
     private static readonly Dictionary<string, Painter> Kinds = new(StringComparer.Ordinal)
     {
-        ["button"] = new(Button, (session, layer) => Held(session, layer) ? $"{layer.Key}!;" : ""),
+        ["button"] = new(Button, (session, layer) => session.StateOf(layer.Key) is var role && role != "normal" ? $"{layer.Key}!{role};" : ""),
         ["label"] = new(Label),
         ["shape"] = new(Shape),
         ["slider"] = new(Slider, (session, layer) => $"{layer.Key}={session.SliderValue(layer.Key):R};")
@@ -39,13 +39,10 @@ public static class LayerPainters
         return state;
     }
 
-    private static bool Held(EditorSession session, LayerView layer) => session.Trying && session.Pressed == layer.Key;
-
     private static void Button(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
     {
         var data = layer.Data;
-        string role = Held(session, layer) ? "pressed" : "normal";
-        var state = data["states"]?[role] ?? data["states"]?["normal"];
+        var state = data["states"]?[session.StateOf(layer.Key)] ?? data["states"]?["normal"];
         float radius = Number((data["native"] as JsonObject)?["radius"]);
         using var paint = new SKPaint { Color = Color(state?["fill"]) ?? SKColors.Gray, IsAntialias = true };
         canvas.DrawRoundRect(rect, radius, radius, paint);

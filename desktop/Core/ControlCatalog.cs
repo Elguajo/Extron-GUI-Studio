@@ -77,6 +77,10 @@ public static class ControlCatalog
 
     public static bool RunsLinks(string? key) => Find(key) is { RunsLinks: true };
 
+    // The button's state a colour or a text belongs to ("states.feedback.fill"), null for any other field
+    public static string? RoleOf(string? field) =>
+        field?.Split('.') is ["states", var role, "fill" or "textColor" or "text"] && StudioRules.Roles.Contains(role) ? role : null;
+
     private static ControlKind Button() => new("button", 172, 66,
     [
         new("Appearance", new PropertyRow(new("native.radius", "Radius", PropertyRule.NotNegative) { Optional = true })),

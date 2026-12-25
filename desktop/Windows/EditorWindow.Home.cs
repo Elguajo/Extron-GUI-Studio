@@ -156,7 +156,7 @@ public partial class EditorWindow
         // Said outright: a list asked for before the window's loop runs would come back on the reader's thread
         await Dispatcher.InvokeAsync(() =>
         {
-            file.Show(look, TabOf(file.Path)?.Session,
+            file.Show(look, TabOf(file.Path)?.Session.Document,
                 document => document.Profile is { } profile ? PanelName(profile) : Measure(document.Size));
             ArrangeFiles();
         });

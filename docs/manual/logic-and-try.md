@@ -52,7 +52,7 @@ Press **3** in either mode. Try starts with the page you are on. Pages switch, p
 
 *Recorded in Studio. The circle marks each touch.*
 
-**Esc** returns you to the mode you came from. Nothing you press in Try changes the project. A button shows its Normal and Pressed states. Feedback comes from the control system, so Try does not show it.
+**Esc** returns you to the mode you came from. Nothing you press in Try changes the project. A button shows its Normal and Pressed states. Feedback comes from the control system, so Try does not show it; to see how it looks, [click its name in Design](design.md#set-the-states-of-a-button).
 
 > [!NOTE]
 > **Try does not start**

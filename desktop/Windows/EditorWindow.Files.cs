@@ -167,13 +167,14 @@ public partial class EditorWindow
 
     private void SetSession(EditorSession fresh)
     {
-        if (session is not null) session.Changed -= SessionChanged;
+        if (session is not null) { session.Changed -= SessionChanged; session.StateShown -= StateShown; }
         session = fresh;
         layerList = new(session);
         inspector = new(session);
         screenList = new(session, screenList?.PopupsOpen ?? true);
         status = new(session);
         session.Changed += SessionChanged;
+        session.StateShown += StateShown;
     }
 
     // The project under its new name after "Save as": the old file and its draft are let go

@@ -70,6 +70,7 @@ public partial class EditorWindow
         if (sender is not TextBox { Tag: string field } box || inspector.Begin(field, box.Text) is not { } edit) return;
         openField = new(box, inspector, edit);
         box.SelectAll();
+        if (ControlCatalog.RoleOf(field) is { } role) session.ShowState(role);
     }
 
     private void FieldLostFocus(object sender, KeyboardFocusChangedEventArgs e)

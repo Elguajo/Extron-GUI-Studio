@@ -166,6 +166,40 @@ internal static partial class Program
         Click(Seen<Button>(window.BarColors.Child).First());
         Check(w.SelectedLayers.All(layer => string.Equals(layer.Data["states"]!["pressed"]!["fill"]!.GetValue<string>(), hex, StringComparison.OrdinalIgnoreCase)), "right panel: a colour of the project for a state of every button");
         while (w.Undo()) { }
+
+        // 05-079: the name of a state shows the buttons in it on the canvas, and so does a field or a swatch of the state
+        w.Select("mute");
+        Settle();
+        string Marked() => string.Join(" ", OwnStates().Where(row => row.Shown).Select(row => row.State));
+        ColorRow[] OwnStates() => [.. window.InspectorSections.Single(section => section.Key == "States").Rows.OfType<ColorRow>()];
+        Button StateName(string role) => Seen<Button>(Part<Card>("RightPanel")).First(button => button.IsVisible && button.DataContext is ColorRow row && row.State == role && button.Content is string);
+        Check(Marked() == "normal" && new[] { "normal", "feedback", "pressed" }.All(role => ((string)StateName(role).ToolTip).StartsWith($"{StateName(role).Content} · ", StringComparison.Ordinal)) &&
+            Tips().Distinct().Count() == 3, "right panel: the states of a button are named, each with its own tip, Normal is shown");
+        IEnumerable<string> Tips() => OwnStates().Select(row => row.StateTip!);
+        Click(StateName("feedback"));
+        Check(w.ShownState == "feedback" && Marked() == "feedback" && !w.CanUndo && w.Document.Serialize() == untouched, "right panel: a click on Feedback shows it and edits nothing");
+        // Entering a field must not touch what is typed there: the panel is not renewed
+        var ink = StateField("states.pressed.textColor");
+        ink.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, null, ink) { RoutedEvent = Keyboard.GotKeyboardFocusEvent });
+        ink.Text = "12";
+        Settle();
+        Check(Marked() == "pressed" && ink.Text == "12" && ReferenceEquals(StateField("states.pressed.textColor"), ink), "right panel: a field shows its state, the typing goes on");
+        ink.Text = "F7FAFF";
+        ink.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, ink, null) { RoutedEvent = Keyboard.LostKeyboardFocusEvent });
+        Type(StateField("states.feedback.text"), "Quiet");
+        Check(Marked() == "feedback" && w.Layer("mute")!.Data["states"]!["feedback"]!["text"]!.GetValue<string>() == "Quiet" && w.Undo() && Marked() == "feedback", "right panel: the text of Feedback is edited while it is shown, undo keeps it");
+        Open(OnRight("states.pressed.fill"));
+        bool opened = window.BarColors.IsOpen;
+        window.BarColors.IsOpen = false;
+        Check(opened && Marked() == "pressed", "right panel: the colours of Pressed open with Pressed shown");
+        Click(StateName("normal"));
+        Check(Marked() == "normal", "right panel: Normal brings the usual look back");
+        Click(StateName("feedback"));
+        w.Select("volume");
+        w.Select("mute");
+        Settle();
+        Check(Marked() == "normal" && !w.CanUndo && w.Document.Serialize() == untouched, "right panel: another selection brings Normal back");
+
         w.SelectMany(["mute", "title"]);
         Check(window.InspectorSections.All(section => section.Key != "States") && w.Document.Serialize() == untouched, "right panel: a button and a label have no states in common");
 

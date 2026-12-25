@@ -65,9 +65,11 @@ public sealed partial class EditorSession
         get => selected;
         private set
         {
+            var shownFor = selectedSet;
             selected = value;
             selectedSet = value.ToHashSet(StringComparer.Ordinal);
             if (lastCopy is { } last && !selectedSet.SetEquals(last.Copies)) lastCopy = null;
+            if (!selectedSet.SetEquals(shownFor)) ShownState = StudioRules.Roles[0];
         }
     }
     public string? Selection => Selected.Count == 0 ? null : Selected[^1];
@@ -79,6 +81,24 @@ public sealed partial class EditorSession
     // Something was done after the start, for a project with no file to compare with
     public bool Edited => !Blank && !Document.SameAs(first);
     public event Action? Changed;
+
+    // The state the selected buttons are drawn in (05-079). A way to look, not an edit: it is not in the document, the
+    // history or a file. Another selection, Logic and Try bring Normal back. Told apart from Changed, so that a field
+    // that shows its state as it is entered does not renew the panels under the typing.
+    public string ShownState { get; private set; } = StudioRules.Roles[0];
+    public event Action? StateShown;
+
+    public void ShowState(string role)
+    {
+        if (!StudioRules.Roles.Contains(role)) throw new InvalidOperationException($"Unknown state '{role}'.");
+        if (ShownState == role || !CanEdit || !SelectedLayers.Any(layer => ControlCatalog.Find(layer.Kind) is { HasStates: true })) return;
+        ShownState = role;
+        StateShown?.Invoke();
+    }
+
+    // The state a button is drawn in: the finger's in Try, the shown one in Design
+    public string StateOf(string key) => Trying ? Pressed == key ? "pressed" : StudioRules.Roles[0]
+        : IsSelected(key) ? ShownState : StudioRules.Roles[0];
 
     public EditorSession(StudioDocument document, TimeProvider? clock = null)
     {
@@ -223,6 +243,7 @@ public sealed partial class EditorSession
     {
         if (Blank) return;
         run = null;
+        ShownState = StudioRules.Roles[0];
         Mode = mode;
         Notify();
     }
@@ -631,6 +652,7 @@ public sealed partial class EditorSession
     public void StartTry()
     {
         if (Blank) return;
+        ShownState = StudioRules.Roles[0];
         run = new TryRun(Screens, Document.Behavior, Screen(ActiveScreen).Kind == ScreenKind.Page ? ActiveScreen : StartPage ?? Screens[0].Key);
         Notify();
     }

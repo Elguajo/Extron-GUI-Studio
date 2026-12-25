@@ -105,6 +105,24 @@ internal static partial class Program
         Check(Directory.GetFiles(place).Length == 5, "copy: Cancel makes nothing");
         Check(!window.FileMenu(Of(gone), window).Items.Cast<MenuItem>().Where(item => item.Header is "Make a copy…" or "Rename…").Any(item => item.IsEnabled), "home files: a missing file is neither copied nor renamed");
 
+        // 05-079: a state looked at in the editor is not the project: its picture here stays Normal
+        byte[] Pixels()
+        {
+            window.ShowWelcome();
+            Settle();
+            var picture = (System.Windows.Media.Imaging.BitmapSource)Of(big).Picture!;
+            var pixels = new byte[picture.PixelWidth * picture.PixelHeight * 4];
+            picture.CopyPixels(pixels, picture.PixelWidth * 4, 0);
+            return pixels;
+        }
+        window.Open(big);
+        var usual = Pixels();
+        window.Open(big);
+        window.Session.Select(window.Session.Screen(window.Session.StartPage!).Layers.First(layer => layer.Kind == "button").Key);
+        window.Session.ShowState("feedback");
+        var looked = Pixels();
+        Check(window.Session.ShownState == "feedback" && looked.SequenceEqual(usual), "home files: a button looked at in Feedback is Normal in the project's picture");
+
         // An open project with unsaved work: the copy has it, the new name keeps it
         window.Open(big);
         window.Session.Select(window.Session.Screens[0].Layers[0].Key);

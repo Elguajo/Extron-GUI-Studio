@@ -64,13 +64,14 @@ public sealed class HomeFile(string path, string name, bool sample) : INotifyPro
         catch (Exception ex) when (EditorWindow.FileError(ex)) { return new(null, null); }
     }
 
-    // shown: the project as it is in its tab, newer than the file
-    internal void Show(Look look, EditorSession? shown, Func<StudioDocument, string> panel)
+    // open: the project as it is in its tab, newer than the file. The document alone: what the editor shows meanwhile, as a
+    // button in Feedback (05-079), is not the project's look
+    internal void Show(Look look, StudioDocument? open, Func<StudioDocument, string> panel)
     {
         (Written, Gone, Known) = (look.Written, look.Written is null, true);
         try
         {
-            var session = shown ?? (look.Document is { } document ? new EditorSession(document) : null);
+            var session = (open ?? look.Document) is { } document ? new EditorSession(document) : null;
             Picture = session is null ? null : Draw(session);
             Panel = session is null ? "" : panel(session.Document);
             Kind = session is null ? null : session.Document.Profile ?? "";

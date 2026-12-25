@@ -371,6 +371,7 @@ public partial class EditorWindow
     {
         if (sender is not Button { DataContext: Swatch { Property: { } field } } swatch || !session.CanEdit) return;
         if (openField is not null) Surface.Focus();
+        if (ControlCatalog.RoleOf(field) is { } role) session.ShowState(role);
         OpenColors(swatch, field);
     }
 

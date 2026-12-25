@@ -12,31 +12,10 @@
  <!-- PopkaStudio's look (studio.css): the field is the whole window, small dark groups and cards float over it
       12 px from the edges; panels #1E1F22 with radius 8, buttons radius 6, accent #4C8DFF. -->
  <Window.Resources>
+  <ResourceDictionary>
+  <!-- What the other windows use too -->
+  <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Controls.xaml"/></ResourceDictionary.MergedDictionaries>
   <!-- studio.css .card, .bar: rgba(30,31,34,0.92), radius 12, shadow 0 14px 40px rgba(0,0,0,0.45) -->
-  <Style x:Key="Flat" TargetType="Button">
-   <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
-   <Setter Property="Background" Value="Transparent"/>
-   <Setter Property="Padding" Value="10,4"/>
-   <Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="Button">
-      <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-       <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True">
-        <Setter TargetName="B" Property="Background" Value="{DynamicResource Panel2}"/>
-        <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
-       </Trigger>
-       <Trigger Property="IsEnabled" Value="False">
-        <Setter Property="Foreground" Value="{DynamicResource Off}"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
   <ControlTemplate x:Key="PanelGrip" TargetType="Thumb">
    <Border Background="Transparent">
     <Path x:Name="Dots" Fill="{DynamicResource Grip}" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -56,30 +35,6 @@
     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Dots" Property="Fill" Value="{DynamicResource Text}"/></Trigger>
    </ControlTemplate.Triggers>
   </ControlTemplate>
-  <!-- The side panels in one place (05-062): the chosen one on a plate, as the Design | Logic switch -->
-  <Style x:Key="SideTab" TargetType="RadioButton">
-   <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
-   <Setter Property="FontSize" Value="11.5"/>
-   <Setter Property="Height" Value="24"/>
-   <Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Focusable" Value="False"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="RadioButton">
-      <Border x:Name="B" Background="Transparent" CornerRadius="6" Padding="9,0">
-       <ContentPresenter VerticalAlignment="Center"/>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Soft}"/></Trigger>
-       <Trigger Property="IsChecked" Value="True">
-        <Setter TargetName="B" Property="Background" Value="{DynamicResource Panel3}"/>
-        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
   <!-- The edge of a side panel that its width is pulled by: nothing until the mouse is over it, as the line between the lists -->
   <ControlTemplate x:Key="SideEdge" TargetType="Thumb">
    <Border Background="Transparent">
@@ -99,32 +54,6 @@
    <Setter Property="TextOptions.TextRenderingMode" Value="Grayscale"/>
   </Style>
 
-  <!-- studio.css: a thin scrollbar, its thumb the line-2 colour on nothing -->
-  <Style TargetType="ScrollBar">
-   <Setter Property="Width" Value="6"/>
-   <Setter Property="MinWidth" Value="6"/>
-   <Setter Property="Background" Value="Transparent"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="ScrollBar">
-      <Track x:Name="PART_Track" IsDirectionReversed="True">
-       <Track.Thumb>
-        <Thumb>
-         <Thumb.Template>
-          <ControlTemplate TargetType="Thumb">
-           <Border x:Name="T" Background="{DynamicResource Line2}" CornerRadius="3"/>
-           <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="T" Property="Background" Value="{DynamicResource Faint}"/></Trigger>
-           </ControlTemplate.Triggers>
-          </ControlTemplate>
-         </Thumb.Template>
-        </Thumb>
-       </Track.Thumb>
-      </Track>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
 
   <!-- PopkaStudio's icons (panels.js ICON, viewBox 16, stroke 1.6, round caps); Extron kinds drawn the same way -->
   <GeometryGroup x:Key="IconHome"><PathGeometry Figures="M2.5,7.5 L8,3 L13.5,7.5 M4,6.5 V13 H12 V6.5"/></GeometryGroup>
@@ -182,6 +111,7 @@
   <GeometryGroup x:Key="IconSettings"><PathGeometry Figures="M3,4.5 H8 M11,4.5 H13 M3,11.5 H5 M8,11.5 H13"/><EllipseGeometry Center="9.5,4.5" RadiusX="1.5" RadiusY="1.5"/><EllipseGeometry Center="6.5,11.5" RadiusX="1.5" RadiusY="1.5"/></GeometryGroup>
   <!-- studio.css .switch: a pill 28 × 16 with a 12 px knob, accent when on -->
   <Style x:Key="Switch" TargetType="ToggleButton">
+   <Setter Property="FocusVisualStyle" Value="{StaticResource FocusPill}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Focusable" Value="True"/>
    <Setter Property="Template">
@@ -201,39 +131,7 @@
     </Setter.Value>
    </Setter>
   </Style>
-  <!-- studio.css .lang-sw: EN · RU on a dark plate, the chosen one raised -->
-  <Style x:Key="Lang" TargetType="RadioButton">
-   <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
-   <Setter Property="FontSize" Value="12"/>
-   <Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="RadioButton">
-      <Border x:Name="B" Height="24" Padding="9,0" CornerRadius="7" Background="Transparent">
-       <ContentPresenter VerticalAlignment="Center"/>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/></Trigger>
-       <Trigger Property="IsChecked" Value="True">
-        <Setter TargetName="B" Property="Background" Value="{DynamicResource Panel3}"/>
-        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
   <GeometryGroup x:Key="IconUnknown"><EllipseGeometry Center="8,8" RadiusX="5.8" RadiusY="5.8"/></GeometryGroup>
-  <Style x:Key="Icon" TargetType="Path">
-   <Setter Property="Width" Value="16"/>
-   <Setter Property="Height" Value="16"/>
-   <Setter Property="Stretch" Value="None"/>
-   <Setter Property="StrokeThickness" Value="1.6"/>
-   <Setter Property="StrokeStartLineCap" Value="Round"/>
-   <Setter Property="StrokeEndLineCap" Value="Round"/>
-   <Setter Property="StrokeLineJoin" Value="Round"/>
-   <Setter Property="SnapsToDevicePixels" Value="False"/>
-  </Style>
 
   <!-- A row of Screens and Layers (studio.css .layer): 34 px, icon 22 px, gap 8, radius 7; hover — panel 2;
        picked — accent-soft with a 1 px accent line -->
@@ -320,8 +218,8 @@
     </Setter.Value>
    </Setter>
   </Style>
-  <!-- h2 of the left card (studio.css h2): 11 px, 600, capitals, dim -->
   <Style x:Key="PresetRow" TargetType="Button">
+   <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRow}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
    <Setter Property="Margin" Value="-8,0,-8,2"/>
@@ -348,24 +246,22 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <!-- The title of a section, the same in every panel: 13 px, 600, sentence case, the text colour -->
   <Style x:Key="H2" TargetType="TextBlock">
-   <Setter Property="FontSize" Value="11"/>
+   <Setter Property="FontSize" Value="13"/>
    <Setter Property="FontWeight" Value="SemiBold"/>
-   <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
+   <Setter Property="Foreground" Value="{DynamicResource Text}"/>
    <Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
   <PathGeometry x:Key="IconExport" Figures="M8,2 V10 M4.5,6.5 L8,10 L11.5,6.5 M2.5,11 V13.5 H13.5 V11"/>
-  <!-- A section of the right card, as Figma's Design panel: a line on top, 12 px above and below; its title in
-       sentence case, 12 px, 600, the text colour -->
+  <!-- A section of the right card, as Figma's Design panel: a line on top, 12 px above and below -->
   <Style x:Key="Group" TargetType="Border">
    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
    <Setter Property="BorderThickness" Value="0,1,0,0"/>
    <Setter Property="Padding" Value="0,12"/>
   </Style>
   <Style x:Key="H3" TargetType="TextBlock" BasedOn="{StaticResource H2}">
-   <Setter Property="FontSize" Value="12"/>
-   <Setter Property="Foreground" Value="{DynamicResource Text}"/>
-   <Setter Property="Margin" Value="0,0,0,8"/>
+   <Setter Property="Margin" Value="0,0,0,4"/>
   </Style>
   <!-- Figma's field: 28 px, filled, no line until the mouse is over it; its key faint inside on the left -->
   <Style x:Key="Field" TargetType="Border">
@@ -374,7 +270,7 @@
    <Setter Property="Background" Value="{DynamicResource Panel2}"/>
    <Setter Property="BorderBrush" Value="Transparent"/>
    <Setter Property="BorderThickness" Value="1"/>
-   <Setter Property="CornerRadius" Value="5"/>
+   <Setter Property="CornerRadius" Value="6"/>
    <Style.Triggers>
     <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Line2}"/></Trigger>
    </Style.Triggers>
@@ -409,6 +305,7 @@
   <!-- Dev Mode's value row: the name dim on the left, the value on the right; under the mouse the row lights up
        and a copy mark shows; a click copies the value -->
   <Style x:Key="CopyRow" TargetType="Button">
+   <Setter Property="FocusVisualStyle" Value="{StaticResource FocusLine}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -416,7 +313,7 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="Button">
-      <Border x:Name="B" Height="28" Padding="8,0" CornerRadius="5" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+      <Border x:Name="B" Height="28" Padding="8,0" CornerRadius="6" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
        <DockPanel>
         <Path x:Name="Mark" DockPanel.Dock="Right" Style="{StaticResource Icon}" Data="{StaticResource IconCopy}" Stroke="{DynamicResource Dim}"
               Width="14" Height="14" StrokeThickness="1.3" Margin="6,0,0,0" Visibility="Hidden"/>
@@ -429,7 +326,6 @@
         <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
        </Trigger>
        <Trigger Property="IsKeyboardFocused" Value="True">
-        <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Line2}"/>
         <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
        </Trigger>
       </ControlTemplate.Triggers>
@@ -439,7 +335,7 @@
   </Style>
   <Style x:Key="FieldKey" TargetType="TextBlock">
    <Setter Property="DockPanel.Dock" Value="Left"/>
-   <Setter Property="FontSize" Value="11.5"/>
+   <Setter Property="FontSize" Value="12"/>
    <Setter Property="Foreground" Value="{DynamicResource Faint}"/>
    <Setter Property="MinWidth" Value="12"/>
    <Setter Property="Margin" Value="0,0,6,0"/>
@@ -475,7 +371,7 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="MenuItem">
-      <Border x:Name="Item" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
+      <Border x:Name="Item" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
        <DockPanel>
         <Path x:Name="Mark" DockPanel.Dock="Right" Visibility="Collapsed" Style="{StaticResource Icon}" Data="M3.5,8.5 L6.5,11.5 L12.5,5" Stroke="{DynamicResource AccentText}" Margin="18,0,0,0"/>
         <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
@@ -510,6 +406,7 @@
   </Style>
   <!-- A field one clicks: the line turns accent under the mouse -->
   <Style x:Key="FieldButton" TargetType="Button">
+   <Setter Property="FocusVisualStyle" Value="{StaticResource FocusLine}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
    <Setter Property="Template">
@@ -526,47 +423,9 @@
     </Setter.Value>
    </Setter>
   </Style>
-  <!-- studio.css .grp #flash (Load): the head's one strong button -->
-  <Style x:Key="Primary" TargetType="Button">
-   <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
-   <Setter Property="FontWeight" Value="SemiBold"/>
-   <Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="Button">
-      <Border x:Name="B" Background="{DynamicResource AccentSoft}" CornerRadius="7" Padding="12,0">
-       <ContentPresenter VerticalAlignment="Center"/>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True">
-        <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentHover}"/>
-        <Setter Property="Foreground" Value="{DynamicResource AccentTextHover}"/>
-       </Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
-  <!-- The light button: it answers a question -->
-  <Style x:Key="Strong" TargetType="Button">
-   <Setter Property="Foreground" Value="{DynamicResource Panel}"/>
-   <Setter Property="Background" Value="{DynamicResource StrongFill}"/>
-   <Setter Property="Cursor" Value="Hand"/>
-   <Setter Property="Template">
-    <Setter.Value>
-     <ControlTemplate TargetType="Button">
-      <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="6" Padding="8,0">
-       <ContentPresenter VerticalAlignment="Center"/>
-      </Border>
-      <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource StrongHover}"/></Trigger>
-      </ControlTemplate.Triggers>
-     </ControlTemplate>
-    </Setter.Value>
-   </Setter>
-  </Style>
   <!-- A section of Settings: a left-column row as the layers' (studio.css .layer), the chosen one accent-soft -->
   <Style x:Key="NavItem" TargetType="RadioButton">
+   <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRow}"/>
    <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Margin" Value="0,0,0,2"/>
@@ -581,7 +440,6 @@
       </Border>
       <ControlTemplate.Triggers>
        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Panel2}"/></Trigger>
-       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Line2}"/></Trigger>
        <Trigger Property="IsChecked" Value="True">
         <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentSoft}"/>
         <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentLine}"/>
@@ -598,6 +456,7 @@
   </Style>
   <!-- A key in Settings: click and press another. While it waits the plate has the accent line -->
   <Style x:Key="KeyPlate" TargetType="Button">
+   <Setter Property="FocusVisualStyle" Value="{StaticResource FocusLine}"/>
    <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="FontSize" Value="12"/>
@@ -622,32 +481,28 @@
    </Setter>
   </Style>
   <Style x:Key="SettingHint" TargetType="TextBlock">
-   <Setter Property="FontSize" Value="11.5"/>
+   <Setter Property="FontSize" Value="12"/>
    <Setter Property="Foreground" Value="{DynamicResource Faint}"/>
    <Setter Property="TextWrapping" Value="Wrap"/>
    <Setter Property="Margin" Value="0,2,16,0"/>
   </Style>
   <!-- button.ghost.small: + New -->
   <Style x:Key="Ghost" TargetType="Button" BasedOn="{StaticResource Flat}">
-   <Setter Property="FontSize" Value="11"/>
+   <Setter Property="FontSize" Value="12"/>
    <Setter Property="Padding" Value="8,2"/>
    <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
   </Style>
-  <Style x:Key="Head" TargetType="TextBlock">
-   <Setter Property="FontSize" Value="11"/>
-   <Setter Property="FontWeight" Value="SemiBold"/>
-   <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
-   <Setter Property="Margin" Value="14,12,14,8"/>
-  </Style>
-  <!-- One option of the Design | Logic switch: the chosen one on a plate (studio.css .slide-thumb) -->
+  <!-- One option of a switch: Design | Logic, the language, the theme, the side panels, the grid or the list (studio.css .slide-thumb) -->
   <Style x:Key="Option" TargetType="RadioButton">
    <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
    <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Padding" Value="12,4"/>
    <Setter Property="Focusable" Value="False"/>
+   <Setter Property="FocusVisualStyle" Value="{StaticResource FocusLine}"/>
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="RadioButton">
-      <Border x:Name="B" Background="Transparent" CornerRadius="6" Padding="12,4">
+      <Border x:Name="B" Background="Transparent" CornerRadius="6" Padding="{TemplateBinding Padding}">
        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
       <ControlTemplate.Triggers>
@@ -663,12 +518,24 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <!-- The plate the options of a switch stand on -->
+  <Style x:Key="Options" TargetType="Border">
+   <Setter Property="Background" Value="{DynamicResource Panel2}"/>
+   <Setter Property="CornerRadius" Value="6"/>
+   <Setter Property="Padding" Value="2"/>
+  </Style>
+  <!-- The side panels in one place (05-062): the same switch in the 24 px head of a panel -->
+  <Style x:Key="SideTab" TargetType="RadioButton" BasedOn="{StaticResource Option}">
+   <Setter Property="FontSize" Value="12"/>
+   <Setter Property="Height" Value="24"/>
+   <Setter Property="Padding" Value="9,0"/>
+  </Style>
   <Style x:Key="Separator" TargetType="Border">
    <Setter Property="Width" Value="1"/>
    <Setter Property="Margin" Value="4,8"/>
    <Setter Property="Background" Value="{DynamicResource Line}"/>
   </Style>
-  <!-- A tool of the bottom bar (Figma's toolbar): 32 px, radius 7; the chosen one filled with the accent, as Figma's;
+  <!-- A tool of the bottom bar (Figma's toolbar): 32 px, radius 6; the chosen one filled with the accent, as Figma's;
        a tool of a later stage dimmed, its tooltip says which stage -->
   <Style x:Key="Tool" TargetType="RadioButton">
    <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
@@ -679,7 +546,7 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="RadioButton">
-      <Border x:Name="B" Width="32" Height="32" Margin="1,0" Background="Transparent" CornerRadius="7">
+      <Border x:Name="B" Width="32" Height="32" Margin="1,0" Background="Transparent" CornerRadius="6">
        <Path Style="{StaticResource Icon}" Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Border>
       <ControlTemplate.Triggers>
@@ -795,7 +662,7 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="MenuItem">
-      <Border x:Name="Item" Background="Transparent" CornerRadius="5" Height="32" Padding="8,0">
+      <Border x:Name="Item" Background="Transparent" CornerRadius="6" Height="32" Padding="8,0">
        <DockPanel>
         <ContentPresenter ContentSource="Icon" Width="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
         <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="24,0,0,0"/>
@@ -838,6 +705,7 @@
    <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
   </Style>
   <Style x:Key="StatusToggle" TargetType="ToggleButton">
+   <Setter Property="FocusVisualStyle" Value="{StaticResource FocusLine}"/>
    <Setter Property="Foreground" Value="{DynamicResource Faint}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="Template">
@@ -857,7 +725,6 @@
   <!-- The top bar (05-034). A menu's card, a line and an entry: its mark or icon, its name, its keys or an arrow -->
   <GeometryGroup x:Key="IconUndo"><PathGeometry Figures="M6,9.5 L2.5,6 L6,2.5 M2.5,6 H9.5 A3.8,3.8 0 0 1 9.5,13.6 H7.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconRedo"><PathGeometry Figures="M10,9.5 L13.5,6 L10,2.5 M13.5,6 H6.5 A3.8,3.8 0 0 0 6.5,13.6 H8.5"/></GeometryGroup>
-  <GeometryGroup x:Key="IconFind"><EllipseGeometry Center="7,7" RadiusX="4.5" RadiusY="4.5"/><PathGeometry Figures="M10.4,10.4 L13.5,13.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconPanels"><RectangleGeometry Rect="2.5,3,11,10" RadiusX="1.5" RadiusY="1.5"/><PathGeometry Figures="M6.5,3 V13"/></GeometryGroup>
   <!-- The Control Panel (05-037) and its settings -->
   <GeometryGroup x:Key="IconCustomize"><PathGeometry Figures="M3,4.5 H13 M3,8 H13 M3,11.5 H13"/></GeometryGroup>
@@ -970,7 +837,7 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="Button">
-      <Border x:Name="B" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="5" Padding="7,0">
+      <Border x:Name="B" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6" Padding="7,0">
        <DockPanel>
         <Path x:Name="Mark" DockPanel.Dock="Left" Style="{StaticResource Icon}" Data="M3,8.5 L6.5,12 L13,4.5" Stroke="{DynamicResource Accent}" Margin="0,0,8,0" Visibility="Hidden"/>
         <ContentPresenter VerticalAlignment="Center"/>
@@ -1003,7 +870,7 @@
     <Setter.Value>
      <ControlTemplate TargetType="MenuItem">
       <Grid>
-       <Border x:Name="Item" Background="Transparent" CornerRadius="5" Height="30" Padding="8,0" MinWidth="216">
+       <Border x:Name="Item" Background="Transparent" CornerRadius="6" Height="30" Padding="8,0" MinWidth="216">
         <DockPanel>
          <Grid Width="16" Margin="0,0,8,0">
           <Path x:Name="Mark" Style="{StaticResource Icon}" Data="M3,8.5 L6.5,12 L13,4.5" Stroke="{DynamicResource Accent}" Visibility="Hidden"/>
@@ -1142,10 +1009,11 @@
    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
    <Setter Property="Cursor" Value="Hand"/>
    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="Border.CornerRadius" Value="6"/>
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="Button">
-      <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+      <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{TemplateBinding Border.CornerRadius}" Padding="{TemplateBinding Padding}">
        <ContentPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
       </Border>
       <ControlTemplate.Triggers>
@@ -1156,6 +1024,8 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <Style x:Key="HomeCardStyle" TargetType="Button" BasedOn="{StaticResource HomeButtonStyle}"><Setter Property="Border.CornerRadius" Value="12"/></Style>
+  <Style x:Key="HomeRowStyle" TargetType="Button" BasedOn="{StaticResource HomeButtonStyle}"><Setter Property="Border.CornerRadius" Value="7"/></Style>
   <!-- The star of a file: filled once it is starred, else only with the mouse or the keyboard on the file -->
   <Style x:Key="StarButton" TargetType="Button">
    <Setter Property="Width" Value="28"/>
@@ -1198,9 +1068,9 @@
   </Style>
   <DataTemplate x:Key="HomeCard">
    <Grid Margin="0,0,16,16" ContextMenuOpening="HomeFileMenu">
-    <Button Style="{StaticResource HomeButtonStyle}" Click="HomeFileClick" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Note}">
+    <Button Style="{StaticResource HomeCardStyle}" Click="HomeFileClick" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Note}">
      <StackPanel>
-      <Border Height="150" Margin="0" CornerRadius="7,7,0,0" Background="{DynamicResource Backdrop}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+      <Border Height="150" Margin="0" CornerRadius="11,11,0,0" Background="{DynamicResource Backdrop}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
        <Grid>
         <Path Style="{StaticResource NoPicture}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         <Border Style="{StaticResource PageEdge}" Margin="16" HorizontalAlignment="Center" VerticalAlignment="Center"><Image Source="{Binding Picture}" Stretch="Uniform" StretchDirection="DownOnly" RenderOptions.BitmapScalingMode="HighQuality"/></Border>
@@ -1217,7 +1087,7 @@
   </DataTemplate>
   <DataTemplate x:Key="HomeLine">
    <Grid Margin="0,0,16,4" ContextMenuOpening="HomeFileMenu">
-    <Button Style="{StaticResource HomeButtonStyle}" Height="52" Padding="10,0,48,0" Click="HomeFileClick" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Note}">
+    <Button Style="{StaticResource HomeRowStyle}" Height="52" Padding="10,0,48,0" Click="HomeFileClick" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Note}">
      <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="58"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="110"/><ColumnDefinition Width="150"/></Grid.ColumnDefinitions>
       <Path Style="{StaticResource NoPicture}" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -1312,6 +1182,7 @@
     <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="TextDecorations" Value="Underline"/></Trigger>
    </Style.Triggers>
   </Style>
+  </ResourceDictionary>
  </Window.Resources>
 
  <!-- Rounded to the screen's pixels: at 135 % the canvas showed between the docked panels, the window's background under
@@ -1434,15 +1305,18 @@
    <!-- Tab goes as the eye does: the search, the list as one stop (the arrows walk in it), the reset, Done -->
    <DockPanel KeyboardNavigation.TabNavigation="Local">
     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-     <Button x:Name="CustomizeDone" TabIndex="4" DockPanel.Dock="Right" Style="{StaticResource Primary}" Height="26" Content="{local:T BarDone}"/>
+     <Button x:Name="CustomizeDone" TabIndex="4" DockPanel.Dock="Right" Style="{StaticResource MainChoice}" Margin="0,-3,-3,-3" Content="{local:T BarDone}"/>
      <TextBlock x:Name="CustomizeTitle" FontWeight="SemiBold" VerticalAlignment="Center"/>
     </DockPanel>
     <TextBlock x:Name="CustomizeText" DockPanel.Dock="Top" Foreground="{DynamicResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
-    <Border DockPanel.Dock="Top" Style="{StaticResource Field}" Margin="0,0,0,8">
-     <Grid>
-      <TextBlock x:Name="CustomizeHint" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" IsHitTestVisible="False"/>
-      <TextBox x:Name="CustomizeSearch" TabIndex="1" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}" Padding="0" Margin="-2,0,0,0" VerticalContentAlignment="Center"/>
-     </Grid>
+    <Border DockPanel.Dock="Top" Style="{StaticResource SearchBox}" Margin="0,0,0,8">
+     <DockPanel>
+      <Path Style="{StaticResource SearchIcon}"/>
+      <Grid>
+       <TextBlock x:Name="CustomizeHint" Style="{StaticResource SearchHint}"/>
+       <TextBox x:Name="CustomizeSearch" TabIndex="1" Style="{StaticResource SearchText}"/>
+      </Grid>
+     </DockPanel>
     </Border>
     <Button x:Name="CustomizeReset" TabIndex="3" DockPanel.Dock="Bottom" Style="{StaticResource Flat}" Height="28" Margin="0,8,0,0" HorizontalAlignment="Left" Content="{local:T BarReset}"/>
     <ScrollViewer MaxHeight="420" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="CustomizeList" KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.TabIndex="2"/></ScrollViewer>
@@ -1457,7 +1331,7 @@
   <!-- In the middle at the top: the mode and Try (PopkaStudio's bar) -->
   <local:Card x:Name="Bar" Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,12,0,0" Padding="3" Height="38">
    <StackPanel Orientation="Horizontal">
-    <Border Background="{DynamicResource Panel2}" CornerRadius="6" Padding="2" Margin="2,0">
+    <Border Style="{StaticResource Options}" Margin="2,0">
      <StackPanel Orientation="Horizontal">
       <RadioButton x:Name="DesignMode" Style="{StaticResource Option}" GroupName="Mode" Checked="ModeChecked" ToolTip="{local:T DesignTip}">Design</RadioButton>
       <RadioButton x:Name="LogicMode" Style="{StaticResource Option}" GroupName="Mode" Checked="ModeChecked" ToolTip="{local:T LogicTip}">Logic</RadioButton>
@@ -1522,8 +1396,8 @@
     <DockPanel x:Name="LayersPanel" Grid.Row="2" Margin="10,12,10,10">
      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
       <TextBlock Style="{StaticResource H2}" Text="{local:T LayersHead}"/>
-      <TextBlock x:Name="LayersDot" Style="{StaticResource H2}" Text=" · "/>
-      <TextBlock x:Name="LayersTitle" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      <TextBlock x:Name="LayersDot" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Text=" · "/>
+      <TextBlock x:Name="LayersTitle" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
      </StackPanel>
      <ScrollViewer x:Name="LayerScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <Grid>
@@ -1562,7 +1436,7 @@
          </DataTemplate>
         </ItemsControl.ItemTemplate>
        </ItemsControl>
-       <TextBlock x:Name="PresetNote" Foreground="{DynamicResource Dim}" FontSize="11.5" TextWrapping="Wrap" Margin="0,8,0,0"/>
+       <TextBlock x:Name="PresetNote" Foreground="{DynamicResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"/>
       </StackPanel>
      </Border>
     </StackPanel>
@@ -1572,12 +1446,12 @@
        <StackPanel Margin="14,8,14,4">
         <!-- .props-head: a 30 px icon, the name 15/600 and what it is -->
         <DockPanel Margin="0,0,0,12">
-         <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Panel2}" Margin="0,0,10,0">
+         <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="6" Background="{DynamicResource Panel2}" Margin="0,0,10,0">
           <Path x:Name="PropsIcon" Style="{StaticResource Icon}" Stroke="{DynamicResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
          </Border>
          <StackPanel VerticalAlignment="Center">
-          <TextBox x:Name="PropsTitle" Style="{StaticResource EditValue}" FontSize="15" FontWeight="SemiBold"/>
-          <TextBlock x:Name="PropsKind" FontSize="11.5" Foreground="{DynamicResource Dim}" TextTrimming="CharacterEllipsis"/>
+          <TextBox x:Name="PropsTitle" Style="{StaticResource EditValue}" Margin="-2,0,0,0" FontSize="15" FontWeight="SemiBold"/>
+          <TextBlock x:Name="PropsKind" FontSize="12" Foreground="{DynamicResource Dim}" TextTrimming="CharacterEllipsis"/>
          </StackPanel>
         </DockPanel>
 
@@ -1606,7 +1480,7 @@
            </DataTemplate>
            <DataTemplate DataType="{x:Type local:ColorRow}">
             <DockPanel Margin="0,0,0,6">
-             <TextBlock DockPanel.Dock="Left" Width="64" Text="{Binding Label}" Foreground="{DynamicResource Dim}" FontSize="11.5"
+             <TextBlock DockPanel.Dock="Left" Width="64" Text="{Binding Label}" Foreground="{DynamicResource Dim}" FontSize="12"
                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="{Binding LabelVisibility}"/>
              <!-- A ContentPresenter takes its content as DataContext: the row's own values come through the Grid -->
              <Grid x:Name="Colors">
@@ -1652,7 +1526,7 @@
             </DataTemplate>
            </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock x:Name="BehaviorNote" FontSize="11.5" Foreground="{DynamicResource Faint}" TextWrapping="Wrap"/>
+          <TextBlock x:Name="BehaviorNote" FontSize="12" Foreground="{DynamicResource Faint}" TextWrapping="Wrap"/>
          </StackPanel>
         </Border>
 
@@ -1694,7 +1568,7 @@
           </StackPanel.Resources>
          </StackPanel>
          <Border Style="{StaticResource Group}" Padding="0,12">
-          <Border Background="{DynamicResource CodeFill}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8">
+          <Border Background="{DynamicResource CodeFill}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6">
            <DockPanel>
             <DockPanel DockPanel.Dock="Top" Height="32" Margin="10,0,4,0">
              <Button DockPanel.Dock="Right" Style="{StaticResource Flat}" Padding="6,0" Height="26" Click="CopyCodeClick"
@@ -1702,7 +1576,7 @@
               <Path Style="{StaticResource Icon}" Data="{StaticResource IconCopy}" Width="14" Height="14" StrokeThickness="1.3"
                     Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
              </Button>
-             <TextBlock Text="{local:T CodeHead}" Foreground="{DynamicResource Dim}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+             <TextBlock Text="{local:T CodeHead}" Foreground="{DynamicResource Dim}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </DockPanel>
             <local:CodePreview x:Name="CodeText" Margin="10,0,10,10"/>
            </DockPanel>
@@ -1795,13 +1669,12 @@
    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
    <local:Card x:Name="HomeSide" Flat="True" Width="256" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="12" AutomationProperties.Name="{local:T StartScreen}">
     <DockPanel>
-     <Border DockPanel.Dock="Top" Height="32" CornerRadius="7" Background="{DynamicResource Panel2}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Margin="0,0,0,12">
+     <Border DockPanel.Dock="Top" Style="{StaticResource SearchBox}" Margin="0,0,0,12">
       <DockPanel>
-       <Path DockPanel.Dock="Left" Style="{StaticResource Icon}" Data="{StaticResource IconFind}" Stroke="{DynamicResource Dim}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+       <Path Style="{StaticResource SearchIcon}"/>
        <Grid>
-        <TextBlock x:Name="HomeHint" Text="{local:T HomeSearch}" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="9,0" IsHitTestVisible="False"/>
-        <TextBox x:Name="HomeSearch" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}" SelectionBrush="{DynamicResource Accent}"
-                 VerticalContentAlignment="Center" Padding="5,0" AutomationProperties.Name="{local:T HomeSearch}"/>
+        <TextBlock x:Name="HomeHint" Style="{StaticResource SearchHint}" Text="{local:T HomeSearch}"/>
+        <TextBox x:Name="HomeSearch" Style="{StaticResource SearchText}" AutomationProperties.Name="{local:T HomeSearch}"/>
        </Grid>
       </DockPanel>
      </Border>
@@ -1814,7 +1687,7 @@
        <ItemsControl x:Name="StarredRows" Focusable="False">
         <ItemsControl.ItemTemplate>
          <DataTemplate>
-          <Button Style="{StaticResource HomeButtonStyle}" Background="Transparent" BorderBrush="Transparent" Height="34" Padding="7,0" Margin="0,0,0,2" Click="HomeFileClick" ContextMenuOpening="HomeFileMenu"
+          <Button Style="{StaticResource HomeRowStyle}" Background="Transparent" BorderBrush="Transparent" Height="34" Padding="7,0" Margin="0,0,0,2" Click="HomeFileClick" ContextMenuOpening="HomeFileMenu"
                   ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Name}">
            <DockPanel>
             <Path DockPanel.Dock="Left" Style="{StaticResource Icon}" Data="{StaticResource IconProject}" Stroke="{DynamicResource Dim}" Margin="0,0,10,0"/>
@@ -1869,14 +1742,14 @@
        </StackPanel>
       </Button>
      </StackPanel>
-     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+     <Border DockPanel.Dock="Right" Style="{StaticResource Options}"><StackPanel Orientation="Horizontal">
       <RadioButton x:Name="HomeAsGrid" Style="{StaticResource Option}" GroupName="HomeView" Focusable="True" ToolTip="{local:T HomeGrid}" AutomationProperties.Name="{local:T HomeGrid}">
        <Path Style="{StaticResource Icon}" Data="{StaticResource IconGrid}" Margin="-4,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
       </RadioButton>
       <RadioButton x:Name="HomeAsList" Style="{StaticResource Option}" GroupName="HomeView" Focusable="True" ToolTip="{local:T HomeList}" AutomationProperties.Name="{local:T HomeList}">
        <Path Style="{StaticResource Icon}" Data="{StaticResource IconList}" Margin="-4,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
       </RadioButton>
-     </StackPanel>
+     </StackPanel></Border>
     </DockPanel>
     <ScrollViewer x:Name="HomeScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="True" FocusVisualStyle="{x:Null}">
      <StackPanel Margin="0,0,8,8">
@@ -1893,8 +1766,8 @@
 
   <Grid x:Name="SettingsLayer" Visibility="Collapsed">
    <Border Background="{DynamicResource Shade}" MouseDown="SettingsBackdropDown"/>
-   <Border x:Name="SettingsWindow" Effect="{DynamicResource WindowShadow}" Width="640" Height="400" Margin="16" CornerRadius="18" Background="{DynamicResource WindowFill}"
-           BorderBrush="{DynamicResource Line}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+   <Border x:Name="SettingsWindow" Effect="{DynamicResource DialogShadow}" Width="640" Height="400" Margin="16" CornerRadius="18" Background="{DynamicResource Panel}"
+           BorderBrush="{DynamicResource Line2}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center"
            KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle"
            AutomationProperties.Name="{local:T SettingsTitle}" RenderTransformOrigin="0.5,0.5">
     <Border.RenderTransform><ScaleTransform x:Name="SettingsScale"/></Border.RenderTransform>
@@ -1922,19 +1795,19 @@
       <StackPanel x:Name="GeneralPane" Margin="0,0,10,0">
        <TextBlock Text="{local:T GeneralTab}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,18"/>
        <DockPanel Style="{StaticResource SettingRow}">
-        <Border DockPanel.Dock="Right" Padding="3" CornerRadius="10" Background="{DynamicResource Well}" BorderBrush="{DynamicResource Line}" BorderThickness="1" VerticalAlignment="Center">
+        <Border DockPanel.Dock="Right" Style="{StaticResource Options}" VerticalAlignment="Center">
          <StackPanel Orientation="Horizontal">
-          <RadioButton x:Name="LangEn" Style="{StaticResource Lang}" GroupName="Lang" Checked="LanguageChecked" AutomationProperties.Name="English">English</RadioButton>
-          <RadioButton x:Name="LangRu" Style="{StaticResource Lang}" GroupName="Lang" Checked="LanguageChecked" AutomationProperties.Name="Русский">Русский</RadioButton>
+          <RadioButton x:Name="LangEn" Style="{StaticResource Option}" Focusable="True" GroupName="Lang" Checked="LanguageChecked" AutomationProperties.Name="English">English</RadioButton>
+          <RadioButton x:Name="LangRu" Style="{StaticResource Option}" Focusable="True" GroupName="Lang" Checked="LanguageChecked" AutomationProperties.Name="Русский">Русский</RadioButton>
          </StackPanel>
         </Border>
         <StackPanel><TextBlock Text="{local:T Language}"/><TextBlock Style="{StaticResource SettingHint}" Text="{local:T LanguageTip}"/></StackPanel>
        </DockPanel>
        <DockPanel Style="{StaticResource SettingRow}">
-        <Border DockPanel.Dock="Right" Padding="3" CornerRadius="10" Background="{DynamicResource Well}" BorderBrush="{DynamicResource Line}" BorderThickness="1" VerticalAlignment="Center">
+        <Border DockPanel.Dock="Right" Style="{StaticResource Options}" VerticalAlignment="Center">
          <StackPanel Orientation="Horizontal">
-          <RadioButton x:Name="ThemeDark" Style="{StaticResource Lang}" GroupName="Theme" Checked="ThemeChecked" Content="{local:T ThemeDark}" AutomationProperties.Name="{local:T ThemeDark}"/>
-          <RadioButton x:Name="ThemeLight" Style="{StaticResource Lang}" GroupName="Theme" Checked="ThemeChecked" Content="{local:T ThemeLight}" AutomationProperties.Name="{local:T ThemeLight}"/>
+          <RadioButton x:Name="ThemeDark" Style="{StaticResource Option}" Focusable="True" GroupName="Theme" Checked="ThemeChecked" Content="{local:T ThemeDark}" AutomationProperties.Name="{local:T ThemeDark}"/>
+          <RadioButton x:Name="ThemeLight" Style="{StaticResource Option}" Focusable="True" GroupName="Theme" Checked="ThemeChecked" Content="{local:T ThemeLight}" AutomationProperties.Name="{local:T ThemeLight}"/>
          </StackPanel>
         </Border>
         <StackPanel><TextBlock Text="{local:T Theme}"/><TextBlock Style="{StaticResource SettingHint}" Text="{local:T ThemeTip}"/></StackPanel>
@@ -1957,17 +1830,19 @@
       </StackPanel>
       <DockPanel x:Name="KeysPane" Margin="0,0,10,0" Visibility="Collapsed">
        <TextBlock DockPanel.Dock="Top" Text="{local:T KeysTab}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
-       <Border DockPanel.Dock="Top" Height="30" CornerRadius="7" Background="{DynamicResource Panel2}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Margin="0,0,0,8">
-        <Grid>
-         <TextBlock x:Name="KeysHint" Text="{local:T KeysFind}" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="10,0" IsHitTestVisible="False"/>
-         <TextBox x:Name="KeysSearch" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}" SelectionBrush="{DynamicResource Accent}"
-                  VerticalContentAlignment="Center" Padding="6,0" AutomationProperties.Name="{local:T KeysFind}"/>
-        </Grid>
+       <Border DockPanel.Dock="Top" Style="{StaticResource SearchBox}" Margin="0,0,0,8">
+        <DockPanel>
+         <Path Style="{StaticResource SearchIcon}"/>
+         <Grid>
+          <TextBlock x:Name="KeysHint" Style="{StaticResource SearchHint}" Text="{local:T KeysFind}"/>
+          <TextBox x:Name="KeysSearch" Style="{StaticResource SearchText}" AutomationProperties.Name="{local:T KeysFind}"/>
+         </Grid>
+        </DockPanel>
        </Border>
        <Grid DockPanel.Dock="Bottom" Height="36" Margin="0,8,0,-6">
         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <TextBlock x:Name="KeysNote" FontSize="11.5" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.LiveSetting="Polite"/>
-        <Button x:Name="KeysReplace" Grid.Column="1" Style="{StaticResource Strong}" Height="28" Margin="0,0,4,0" Content="{local:T KeysReplace}" Visibility="Collapsed" VerticalAlignment="Center"/>
+        <TextBlock x:Name="KeysNote" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0" AutomationProperties.LiveSetting="Polite"/>
+        <Button x:Name="KeysReplace" Grid.Column="1" Style="{StaticResource MainChoice}" Margin="0,-3,1,-3" Content="{local:T KeysReplace}" Visibility="Collapsed" VerticalAlignment="Center"/>
         <Button x:Name="KeysReset" Grid.Column="2" Style="{StaticResource Flat}" Height="28" Content="{local:T KeysReset}" VerticalAlignment="Center"/>
        </Grid>
        <Grid>
@@ -1984,7 +1859,7 @@
               <Path Style="{StaticResource Icon}" Data="{StaticResource IconReset}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
              </Button>
              <TextBlock DockPanel.Dock="Left" Text="{Binding Name}" VerticalAlignment="Center" MaxWidth="190" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
-             <TextBlock Text="{Binding Path}" Foreground="{DynamicResource Dim}" FontSize="11.5" VerticalAlignment="Center" Margin="8,1,0,0" TextTrimming="CharacterEllipsis"/>
+             <TextBlock Text="{Binding Path}" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="8,1,0,0" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
             <DataTemplate.Triggers><DataTrigger Binding="{Binding Changed}" Value="True"><Setter TargetName="Back" Property="Visibility" Value="Visible"/></DataTrigger></DataTemplate.Triggers>
            </DataTemplate>
@@ -2006,11 +1881,12 @@
           <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
           <Setter Property="AutomationProperties.Name" Value="{Binding Name}"/>
           <Setter Property="Cursor" Value="Hand"/>
+          <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
           <Setter Property="Margin" Value="0,0,6,6"/>
           <Setter Property="Template">
            <Setter.Value>
             <ControlTemplate TargetType="ListBoxItem">
-             <Border x:Name="Tile" CornerRadius="10" BorderThickness="1" BorderBrush="Transparent"
+             <Border x:Name="Tile" CornerRadius="12" BorderThickness="1" BorderBrush="Transparent"
                      Background="{DynamicResource Panel2}" Padding="6,8">
               <ContentPresenter HorizontalAlignment="Center"/>
              </Border>
@@ -2044,8 +1920,8 @@
 
   <Grid x:Name="AboutLayer" Visibility="Collapsed">
    <Border Background="{DynamicResource Shade}" MouseDown="AboutBackdropDown"/>
-   <Border x:Name="AboutCard" Effect="{DynamicResource WindowShadow}" Width="376" Margin="16" Padding="28,30,28,26" CornerRadius="18" Background="{DynamicResource Panel}"
-           BorderBrush="{DynamicResource Line}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+   <Border x:Name="AboutCard" Effect="{DynamicResource DialogShadow}" Width="376" Margin="16" Padding="28,30,28,26" CornerRadius="18" Background="{DynamicResource Panel}"
+           BorderBrush="{DynamicResource Line2}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center"
            Focusable="True" FocusVisualStyle="{x:Null}" KeyboardNavigation.IsTabStop="False" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle"
            AutomationProperties.Name="{local:T About}" RenderTransformOrigin="0.5,0.5">
     <Border.RenderTransform><ScaleTransform x:Name="AboutScale"/></Border.RenderTransform>
@@ -2077,15 +1953,18 @@
   <!-- The command search (Ctrl+K), as Figma's Actions: the menu's commands by name -->
   <Grid x:Name="Palette" Visibility="Collapsed">
    <Border Background="Transparent" MouseDown="PaletteBackdropDown"/>
-   <local:Card Style="{StaticResource Card}" Background="{DynamicResource Panel2}" Width="480" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,56,0,0" Padding="8"
+   <local:Card Style="{StaticResource Card}" Background="{DynamicResource Panel2}" BorderBrush="{DynamicResource Line2}" Width="480" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,56,0,0" Padding="8"
                AutomationProperties.Name="{local:T FindButton}">
     <StackPanel>
-     <Border Height="36" CornerRadius="7" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Accent}" BorderThickness="1" Margin="0,0,0,6">
-      <Grid>
-       <TextBlock x:Name="PaletteHint" Text="{local:T FindButton}" Foreground="{DynamicResource Dim}" FontSize="14" VerticalAlignment="Center" Margin="12,0" IsHitTestVisible="False"/>
-       <TextBox x:Name="PaletteText" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}" SelectionBrush="{DynamicResource Accent}"
-                FontSize="14" VerticalContentAlignment="Center" Padding="8,0" AutomationProperties.Name="{local:T FindButton}"/>
-      </Grid>
+     <!-- The card is of the menus' colour, so the field on it is of the panels' -->
+     <Border Style="{StaticResource SearchBox}" Background="{DynamicResource Panel}" Margin="0,0,0,6">
+      <DockPanel>
+       <Path Style="{StaticResource SearchIcon}"/>
+       <Grid>
+        <TextBlock x:Name="PaletteHint" Style="{StaticResource SearchHint}" Text="{local:T FindButton}"/>
+        <TextBox x:Name="PaletteText" Style="{StaticResource SearchText}" AutomationProperties.Name="{local:T FindButton}"/>
+       </Grid>
+      </DockPanel>
      </Border>
      <ListBox x:Name="PaletteList" Background="Transparent" BorderThickness="0" Padding="0" Focusable="False" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
       <ListBox.ItemContainerStyle>
@@ -2124,7 +2003,7 @@
   </Grid>
   <!-- Projects from the Explorer over the window (05-074) -->
   <Border x:Name="DropFrame" Grid.RowSpan="2" Visibility="Collapsed" IsHitTestVisible="False" BorderBrush="{DynamicResource Accent}" BorderThickness="2">
-   <Border HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="16,10" Background="{DynamicResource Accent}">
+   <Border HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="6" Padding="16,10" Background="{DynamicResource Accent}">
     <TextBlock Text="{local:T DropFiles}" Foreground="{DynamicResource OnAccent}" FontWeight="SemiBold"/>
    </Border>
   </Border>

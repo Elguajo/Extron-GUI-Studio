@@ -65,6 +65,7 @@ internal static partial class Program
         {
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
             CheckThemes(dir);
+            CheckCards();
             return;
         }
         if (args is ["--keys"])
@@ -148,6 +149,7 @@ internal static partial class Program
         CheckShortcuts(dir);
         CheckDialogs(dir);
         CheckThemes(dir);
+        CheckCards();
         CheckDpi();
         CheckCanvasLoss();
     }

@@ -79,12 +79,18 @@ public partial class Dialog : Window
     {
         if (FieldPart.IsVisible) { Field.Focus(); Field.SelectAll(); }
         else PrimaryButton.Focus();
+        Grow(this, CardScale);
+    }
+
+    // How every card window comes
+    public static void Grow(Window window, ScaleTransform card)
+    {
         if (!SystemParameters.ClientAreaAnimation) return;
         var time = TimeSpan.FromMilliseconds(180);
         var grow = new DoubleAnimation(0.97, 1, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
-        CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
-        CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
-        BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, time));
+        card.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+        card.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
+        window.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, time));
     }
 
     private void KeyPressed(object sender, KeyEventArgs e)

@@ -14,6 +14,7 @@
    <Style x:Key="OwnFilter" TargetType="ToggleButton">
     <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
     <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocusLine}"/>
     <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
     <Setter Property="Template">
      <Setter.Value>
@@ -37,10 +38,6 @@
      </Setter.Value>
     </Setter>
    </Style>
-   <Style x:Key="SearchBox" TargetType="Border">
-    <Setter Property="BorderBrush" Value="{DynamicResource Line2}"/>
-    <Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger></Style.Triggers>
-   </Style>
   </Border.Resources>
   <DockPanel>
    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
@@ -51,18 +48,17 @@
     </Button>
     <TextBlock Text="{local:T ShortcutsTitle}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
    </DockPanel>
-   <Border DockPanel.Dock="Top" Style="{StaticResource SearchBox}" Height="32" CornerRadius="7" Background="{DynamicResource Panel2}" BorderThickness="1" Margin="0,0,0,12">
+   <Border DockPanel.Dock="Top" Style="{StaticResource SearchBox}" Margin="0,0,0,12">
     <DockPanel>
-     <Path DockPanel.Dock="Left" Style="{StaticResource Icon}" Data="{StaticResource IconFind}" Stroke="{DynamicResource Dim}" Margin="9,0,2,0" VerticalAlignment="Center"/>
+     <Path Style="{StaticResource SearchIcon}"/>
      <Button x:Name="Clear" DockPanel.Dock="Right" Style="{StaticResource Flat}" Width="26" Height="26" Padding="0" Margin="0,0,2,0" VerticalAlignment="Center"
              ToolTip="{local:T ShortcutsClear}" AutomationProperties.Name="{local:T ShortcutsClear}">
       <Path Style="{StaticResource Icon}" Data="M4.5,4.5 L11.5,11.5 M11.5,4.5 L4.5,11.5" HorizontalAlignment="Center"
             Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
      </Button>
      <Grid>
-      <TextBlock x:Name="Hint" Text="{local:T ShortcutsFind}" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="8,0" IsHitTestVisible="False"/>
-      <TextBox x:Name="Search" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}" SelectionBrush="{DynamicResource Accent}"
-               VerticalContentAlignment="Center" Padding="4,0" AutomationProperties.Name="{local:T ShortcutsFind}"/>
+      <TextBlock x:Name="Hint" Style="{StaticResource SearchHint}" Text="{local:T ShortcutsFind}"/>
+      <TextBox x:Name="Search" Style="{StaticResource SearchText}" AutomationProperties.Name="{local:T ShortcutsFind}"/>
      </Grid>
     </DockPanel>
    </Border>

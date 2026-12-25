@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using Extron.Studio.Core;
 using Extron.Studio.Export;
 using Microsoft.Win32;
@@ -9,6 +10,7 @@ namespace Extron.Studio.Windows;
 
 public partial class ExportWindow : Window
 {
+    private const double Shadow = 40;  // the card's margin in XAML
     private bool busy;
     private readonly StudioDocument? document;
     private readonly string fileName;
@@ -20,7 +22,15 @@ public partial class ExportWindow : Window
     public ExportWindow(StudioDocument? document, string? source)
     {
         InitializeComponent();
-        ScreenFit.Attach(this);
+        CloseButton.Click += (_, _) => Close();
+        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { e.Handled = true; Close(); } };
+        // The owner is known by then. The editor may be as low as 600 px
+        SourceInitialized += (_, _) => { if (Owner is { ActualHeight: > 0 } owner) MaxHeight = owner.ActualHeight - 24 + 2 * Shadow; };
+        Loaded += (_, _) =>
+        {
+            if (NativeGdl.IsEnabled) NativeGdl.Focus(); else CloseButton.Focus();
+            Dialog.Grow(this, CardScale);
+        };
         this.document = document;
         SourcePath.Text = source ?? Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json");
         fileName = BaseName(SourcePath.Text);
@@ -177,6 +187,12 @@ public partial class ExportWindow : Window
             ? StudioExporter.ConvertExui(source, output, registry)
             : StudioExporter.ExportGdl(StudioDocument.Read(File.ReadAllText(source)), output, registry);
         return Loc.Format("GdlSaved", result.Profile, result.Checks, result.Path);
+    }
+
+    // As the app's other cards, it can be moved aside to see the project
+    private void CardDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
     }
 
     protected override void OnClosing(CancelEventArgs e)

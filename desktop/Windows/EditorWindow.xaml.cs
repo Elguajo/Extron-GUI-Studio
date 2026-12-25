@@ -1035,5 +1035,5 @@ public partial class EditorWindow : Window
 
     // The session's document, not the file: once the editor gets edit commands, their result is what is exported.
     private void Export() =>
-        new ExportWindow(session.Document, tab?.File is null ? tab?.Name + ".studio.json" : path) { Owner = this, Icon = Icon }.ShowDialog();
+        Dialog.ShowOver(this, new ExportWindow(session.Document, tab?.File is null ? tab?.Name + ".studio.json" : path) { Owner = this, Icon = Icon });
 }

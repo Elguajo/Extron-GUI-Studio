@@ -2,8 +2,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Animation;
 
 namespace Extron.Studio.Windows;
 
@@ -120,12 +118,7 @@ public partial class ShortcutsWindow : Window
     private void Appear()
     {
         Search.Focus();
-        if (!SystemParameters.ClientAreaAnimation) return;
-        var time = TimeSpan.FromMilliseconds(180);
-        var grow = new DoubleAnimation(0.97, 1, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
-        CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
-        CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
-        BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, time));
+        Dialog.Grow(this, CardScale);
     }
 
     private void CardDown(object sender, MouseButtonEventArgs e)

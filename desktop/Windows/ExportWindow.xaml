@@ -2,58 +2,72 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:local="clr-namespace:Extron.Studio.Windows"
- Title="{local:T ExportTitle}" Width="760" Height="640"
- MinWidth="620" MinHeight="560" WindowStartupLocation="CenterScreen"
- Background="#F3F6FA" Foreground="#162941" FontFamily="Segoe UI" FontSize="14">
+ Title="{local:T ExportTitle}" Width="720" SizeToContent="Height"
+ WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize" ShowInTaskbar="False"
+ WindowStartupLocation="CenterOwner" Foreground="{DynamicResource Text}" FontFamily="Segoe UI" FontSize="13"
+ TextOptions.TextFormattingMode="Display">
  <Window.Resources>
-  <Style TargetType="Button">
-   <Setter Property="Padding" Value="16,7"/>
-   <Setter Property="Margin" Value="10,0,0,0"/>
-   <Setter Property="Background" Value="White"/>
-   <Setter Property="BorderBrush" Value="#B8C8D8"/>
-  </Style>
-  <Style TargetType="TextBox">
-   <Setter Property="VerticalContentAlignment" Value="Center"/>
-   <Setter Property="Padding" Value="8,5"/>
-   <Setter Property="BorderBrush" Value="#B8C8D8"/>
-  </Style>
+  <ResourceDictionary Source="Controls.xaml"/>
  </Window.Resources>
  <!-- 05-001: the main action writes GDL from the open document in Studio itself. ExporterKit stays below for
-      comparison and regressions until stage 09, and works only where the kit is found. -->
- <DockPanel Margin="28,22">
-  <StackPanel DockPanel.Dock="Top">
-   <TextBlock Text="{local:T ExportHead}" FontSize="25" FontWeight="SemiBold"/>
-   <TextBlock Text="{local:T ExportLead}" TextWrapping="Wrap" Margin="0,5,0,14" Foreground="#425D76"/>
-   <DockPanel>
-    <Button x:Name="NativeGdl" DockPanel.Dock="Right" VerticalAlignment="Top" Click="SaveNative"
-            Background="#1359A3" Foreground="White" BorderBrush="#1359A3" FontWeight="SemiBold" Content="{local:T ExportGdl}"/>
-    <TextBlock x:Name="NativeSummary" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#354F69"/>
+      comparison and regressions until stage 09, and works only where the kit is found.
+      05-078: a card over the dimmed editor, as Dialog and the shortcuts. The margin is the shadow's room. -->
+ <Border Effect="{DynamicResource DialogShadow}" Margin="40" CornerRadius="18" Background="{DynamicResource Panel}"
+         BorderBrush="{DynamicResource Line2}" BorderThickness="1" Padding="24,20" RenderTransformOrigin="0.5,0.5"
+         KeyboardNavigation.TabNavigation="Cycle" MouseLeftButtonDown="CardDown">
+  <Border.RenderTransform><ScaleTransform x:Name="CardScale"/></Border.RenderTransform>
+  <DockPanel>
+   <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+    <Button x:Name="CloseButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Width="28" Height="28" Padding="0" Margin="0,0,-6,0" VerticalAlignment="Center"
+            ToolTip="{local:T Close}" AutomationProperties.Name="{local:T Close}">
+     <Path Style="{StaticResource Icon}" Data="M4.5,4.5 L11.5,11.5 M11.5,4.5 L4.5,11.5" HorizontalAlignment="Center"
+           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+    </Button>
+    <TextBlock Text="{local:T ExportHead}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
    </DockPanel>
-   <Border x:Name="KitSection" Margin="0,20,0,0" Padding="16,12" BorderBrush="#D3DEE9" BorderThickness="1" CornerRadius="4">
-    <StackPanel>
-     <TextBlock Text="{local:T KitHead}" FontWeight="SemiBold"/>
-     <TextBlock x:Name="KitNote" TextWrapping="Wrap" Margin="0,3,0,8" Foreground="#5A7088" FontSize="13"/>
-     <StackPanel x:Name="Inputs">
-      <Label Target="{Binding ElementName=SourcePath}" Padding="0,0,0,6" Content="{local:T SourceLabel}"/>
-      <DockPanel>
-       <Button DockPanel.Dock="Right" Click="ChooseSource" Content="{local:T Browse}"/>
-       <TextBox x:Name="SourcePath" TextChanged="SourceChanged"/>
-      </DockPanel>
-      <Label Target="{Binding ElementName=RegistryPath}" Padding="0,10,0,6" Content="{local:T RegistryLabel}"/>
-      <DockPanel>
-       <Button DockPanel.Dock="Right" Click="ChooseRegistry" Content="{local:T Browse}"/>
-       <TextBox x:Name="RegistryPath"/>
-      </DockPanel>
-     </StackPanel>
-     <StackPanel x:Name="Actions" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-      <Button x:Name="SavePackage" Click="SaveExui" Content="{local:T SaveExui}"/>
-      <Button Click="SaveKitGdl" Content="{local:T KitGdl}"/>
-     </StackPanel>
+   <ProgressBar x:Name="Progress" DockPanel.Dock="Bottom" Height="3" Margin="0,9,0,-12" Visibility="Hidden" IsIndeterminate="True"
+                Foreground="{DynamicResource Accent}" Background="{DynamicResource Panel2}" BorderThickness="0"/>
+   <!-- Scrolls only where the editor's window is too low for the whole card -->
+   <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,-15,0" Padding="0,0,12,0">
+    <!-- 3 px are the focus line of the button at the edge -->
+    <StackPanel Margin="0,0,3,0">
+     <TextBlock Text="{local:T ExportLead}" TextWrapping="Wrap" LineHeight="20" Foreground="{DynamicResource Dim}" Margin="0,0,0,12"/>
+     <DockPanel>
+      <Button x:Name="NativeGdl" DockPanel.Dock="Right" Style="{StaticResource MainChoice}" Margin="16,0,-3,0" VerticalAlignment="Top" Click="SaveNative" Content="{local:T ExportGdl}"/>
+      <TextBlock x:Name="NativeSummary" TextWrapping="Wrap" LineHeight="20" VerticalAlignment="Center"/>
+     </DockPanel>
+     <TextBox x:Name="Status" Margin="-2,12,0,0" Padding="0" IsReadOnly="True" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite">
+      <TextBox.Style>
+       <Style TargetType="TextBox" BasedOn="{StaticResource InputText}">
+        <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
+        <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+       </Style>
+      </TextBox.Style>
+     </TextBox>
+     <Border x:Name="KitSection" Margin="0,12,0,0" Padding="16,12" BorderBrush="{DynamicResource Line2}" BorderThickness="1" CornerRadius="12">
+      <StackPanel>
+       <TextBlock Text="{local:T KitHead}" FontWeight="SemiBold"/>
+       <TextBlock x:Name="KitNote" TextWrapping="Wrap" Margin="0,4,0,12" Foreground="{DynamicResource Dim}" FontSize="12"/>
+       <StackPanel x:Name="Inputs">
+        <TextBlock x:Name="SourceName" Text="{local:T SourceLabel}" Foreground="{DynamicResource Dim}" FontSize="12" Margin="0,0,0,4"/>
+        <DockPanel>
+         <Button DockPanel.Dock="Right" Style="{StaticResource Choice}" Margin="5,0,-3,0" Click="ChooseSource" Content="{local:T Browse}"/>
+         <Border Style="{StaticResource InputBox}"><TextBox x:Name="SourcePath" Style="{StaticResource InputText}" TextChanged="SourceChanged" AutomationProperties.LabeledBy="{Binding ElementName=SourceName}"/></Border>
+        </DockPanel>
+        <TextBlock x:Name="RegistryName" Text="{local:T RegistryLabel}" Foreground="{DynamicResource Dim}" FontSize="12" Margin="0,8,0,4"/>
+        <DockPanel>
+         <Button DockPanel.Dock="Right" Style="{StaticResource Choice}" Margin="5,0,-3,0" Click="ChooseRegistry" Content="{local:T Browse}"/>
+         <Border Style="{StaticResource InputBox}"><TextBox x:Name="RegistryPath" Style="{StaticResource InputText}" AutomationProperties.LabeledBy="{Binding ElementName=RegistryName}"/></Border>
+        </DockPanel>
+       </StackPanel>
+       <StackPanel x:Name="Actions" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,-3,0">
+        <Button x:Name="SavePackage" Style="{StaticResource Choice}" Click="SaveExui" Content="{local:T SaveExui}"/>
+        <Button Style="{StaticResource Choice}" Click="SaveKitGdl" Content="{local:T KitGdl}"/>
+       </StackPanel>
+      </StackPanel>
+     </Border>
     </StackPanel>
-   </Border>
-  </StackPanel>
-  <ProgressBar x:Name="Progress" DockPanel.Dock="Bottom" Height="3" Margin="0,8,0,0" Visibility="Hidden" IsIndeterminate="True"/>
-  <TextBox x:Name="Status" Margin="0,15,0,0" IsReadOnly="True" TextWrapping="Wrap" Background="Transparent"
-           VerticalScrollBarVisibility="Auto" BorderThickness="0" Padding="0" Foreground="#354F69"/>
- </DockPanel>
+   </ScrollViewer>
+  </DockPanel>
+ </Border>
 </Window>

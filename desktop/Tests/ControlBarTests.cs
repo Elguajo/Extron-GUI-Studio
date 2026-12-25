@@ -408,6 +408,9 @@ internal static partial class Program
             window.Customize(true); Shot("5-customize"); window.Customize(false);
             w.SetMode(EditorMode.Logic); w.Select(layers.First(layer => layer.Kind == "button").Key); Shot("6-logic");
             w.Select(null); Shot("7-logic-screen");
+            window.ShowPalette(true); Shot("9-find"); window.ShowPalette(false);
+            window.ShowAbout(true); ((UIElement)window.FindName("AboutLayer")).BeginAnimation(UIElement.OpacityProperty, null); Shot("9-about"); window.ShowAbout(false);
+            window.CommandOf("SideTabs").Run(); Shot("8-tabs"); window.CommandOf("SideTabs").Run();
             foreach (string bar in new[] { "LayersBar", "InspectorBar" }) window.CommandOf(bar).Run();
             Shot("8-folded");
             window.ResetBars();
@@ -435,6 +438,19 @@ internal static partial class Program
             Shortcuts("9-shortcuts-own");
             window.ResetKeys();
             Shortcuts("9-shortcuts");
+            void Card(string name, Window card)
+            {
+                card.ShowActivated = false;
+                card.Show();
+                card.BeginAnimation(UIElement.OpacityProperty, null);
+                Shot(name, (FrameworkElement)card.Content);
+                card.Close();
+            }
+            Card("9-dialog", new Dialog(window, Loc.T("UnsavedTitle"), Loc.T("ExportLead"), Loc.T("SaveNow"), Loc.T("DontSave"), Loc.T("Cancel")));
+            Card("9-export", new ExportWindow(window.Session.Document, null) { Owner = window });
+            var done = new ExportWindow(window.Session.Document, null) { Owner = window };
+            ((System.Windows.Controls.TextBox)done.FindName("Status")).Text = Loc.Format("NativeSaved", 4, @"C:\Projects\Home.gdl", "4F2A");
+            Card("9-export-done", done);
             window.ShowSettings(false);
             window.Close();
             window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false, Width = 1500, Height = 860 };

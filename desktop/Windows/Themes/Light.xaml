@@ -7,9 +7,7 @@
  <SolidColorBrush x:Key="Panel3" Color="#E8E8FF"/>
  <SolidColorBrush x:Key="CardFill" Color="#FFFFFF"/>
  <SolidColorBrush x:Key="CardLine" Color="#260D0D12"/>
- <SolidColorBrush x:Key="WindowFill" Color="#FFFFFF"/>
  <SolidColorBrush x:Key="CodeFill" Color="#F7F7F9"/>
- <SolidColorBrush x:Key="Well" Color="#F1F1F5"/>
  <SolidColorBrush x:Key="Shade" Color="#4D0D0D12"/>
  <SolidColorBrush x:Key="Line" Color="#140D0D12"/>
  <SolidColorBrush x:Key="Line2" Color="#B8B9C5"/>
@@ -24,10 +22,6 @@
  <SolidColorBrush x:Key="AccentSoft" Color="#144143F6"/>
  <SolidColorBrush x:Key="AccentLine" Color="#734143F6"/>
  <SolidColorBrush x:Key="AccentText" Color="#4143F6"/>
- <SolidColorBrush x:Key="AccentHover" Color="#264143F6"/>
- <SolidColorBrush x:Key="AccentTextHover" Color="#2E30C9"/>
- <SolidColorBrush x:Key="StrongFill" Color="#0D0D12"/>
- <SolidColorBrush x:Key="StrongHover" Color="#333338"/>
  <SolidColorBrush x:Key="SwitchOff" Color="#8E8F9C"/>
  <SolidColorBrush x:Key="Knob" Color="#FFFFFF"/>
  <SolidColorBrush x:Key="SwatchLine" Color="#260D0D12"/>
@@ -40,7 +34,6 @@
  <SolidColorBrush x:Key="CodeText" Color="#9A4B00"/>
  <SolidColorBrush x:Key="CodeNumber" Color="#14713F"/>
  <SolidColorBrush x:Key="CodeLiteral" Color="#8A2BB5"/>
- <DropShadowEffect x:Key="WindowShadow" BlurRadius="80" ShadowDepth="24" Direction="270" Opacity="0.18" Color="#0D0D12"/>
  <DropShadowEffect x:Key="DialogShadow" BlurRadius="40" ShadowDepth="12" Direction="270" Opacity="0.18" Color="#0D0D12"/>
  <DropShadowEffect x:Key="AccentGlow" BlurRadius="8" ShadowDepth="0" Color="#4143F6" Opacity="0.35"/>
 </ResourceDictionary>

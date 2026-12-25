@@ -31,6 +31,17 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <!-- A link inside the text: the color says it, the line is for the pointer and the keys -->
+  <Style TargetType="Hyperlink">
+   <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+   <Setter Property="TextDecorations" Value="{x:Null}"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter Property="TextDecorations" Value="Underline"/></Trigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="TextDecorations" Value="Underline"/></Trigger>
+   </Style.Triggers>
+  </Style>
  </Window.Resources>
  <!-- The margin is the shadow's room -->
  <Border x:Name="Card" Effect="{DynamicResource DialogShadow}" Width="460" Margin="40" CornerRadius="18" Background="{DynamicResource Panel}"

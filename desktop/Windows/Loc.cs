@@ -89,6 +89,10 @@ public sealed class Loc : INotifyPropertyChanged
         ["ReportProblem"] = ("Report a problem…", "Сообщить о проблеме…"),
         ["About"] = ("About Studio", "О программе"),
         ["Version"] = ("Version {0}", "Версия {0}"),
+        // {0} PopkaStudio, {1} the license, {2} the website, {3} GitHub
+        ["AboutText"] = ("Based on {0} by PopaSpinka and contributors. {1}.\nAn independent project, not affiliated with or endorsed by Extron.\n\n{2} · {3}",
+            "Основано на {0}, авторы PopaSpinka и участники проекта. {1}.\nНезависимый проект, не связан с Extron и не одобрен ею.\n\n{2} · {3}"),
+        ["MitLicense"] = ("MIT license", "Лицензия MIT"),
         ["Minimize"] = ("Minimize", "Свернуть окно"),
         ["Maximize"] = ("Maximize", "Развернуть окно"),
         ["RestoreWindow"] = ("Restore", "Восстановить размер"),

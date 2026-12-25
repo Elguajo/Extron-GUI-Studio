@@ -19,7 +19,10 @@ public partial class EditorWindow
     private bool canvasOnly;  // Ctrl+\: the side panels and the toolbar are away for this run
 
     private const string Site = "https://elguajo.github.io/Extron-GUI-Studio/";
-    private const string Problem = "https://github.com/Elguajo/Extron-GUI-Studio/issues/new/choose";
+    private const string Repository = "https://github.com/Elguajo/Extron-GUI-Studio";
+    private const string Problem = Repository + "/issues/new/choose";
+    private const string License = Repository + "/blob/main/LICENSE";
+    private const string Upstream = "https://github.com/PopaSpinka/PopkaStudio";
 
     private void SetupCommands()
     {
@@ -145,9 +148,9 @@ public partial class EditorWindow
             new CommandMenu("HelpMenu",
                 new Command("KeysCommand", OpenKeys, Always),
                 new Command("Website", () => Browse(Site), Always),
-                new Command("ReportProblem", () => Browse(Problem), Always),
-                null,
-                new Command("About", () => Dialog.Ask(this, "Extron GUI Studio", Loc.Format("Version", AppVersion), Loc.T("Ok")), Always)));
+                new Command("ReportProblem", () => Browse(Problem), Always)),
+            // The version is asked for in every report: seen as soon as the menu opens, not inside Help (05-072)
+            new Command("About", ShowAbout, Always));
         commands = mainMenu.All().Select(item => item.Command).Where(command => !command.Id.StartsWith("Recent:", StringComparison.Ordinal))
             .ToDictionary(command => command.Id);
     }
@@ -252,9 +255,17 @@ public partial class EditorWindow
         Surface.Invalidate();
     }
 
+    // The version first, for a report; Ctrl+C takes the whole text
+    private void ShowAbout() => Dialog.Tell(this, "Extron GUI Studio", Loc.Format("Version", AppVersion) + "\n\n" + Loc.T("AboutText"), Loc.T("Ok"),
+        new("PopkaStudio", () => Browse(Upstream)), new(Loc.T("MitLicense"), () => Browse(License)),
+        new(Loc.T("Website"), () => Browse(Site)), new("GitHub", () => Browse(Repository)));
+
+    // Public for the tests, which must not open a browser
+    public Action<string> OpenAddress { get; set; } = address => Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();
+
     private void Browse(string address)
     {
-        try { Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose(); }
+        try { OpenAddress(address); }
         catch (Win32Exception ex) { Warn($"{address}\n\n{ex.Message}"); }
     }
 

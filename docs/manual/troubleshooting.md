@@ -60,4 +60,4 @@ If that helps, please report the model of your graphics card.
 
 ## Report a problem
 
-Choose **Help**, then **Report a problem…** in the main menu. Say which version you use, what you did, what you expected and what you saw. Leave out serial numbers, customer names and project files you are not allowed to share.
+Choose **Help**, then **Report a problem…** in the main menu. Say which version you use (**About Studio** in the same menu shows it), what you did, what you expected and what you saw. Leave out serial numbers, customer names and project files you are not allowed to share.

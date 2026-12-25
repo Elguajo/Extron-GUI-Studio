@@ -48,6 +48,7 @@ public partial class EditorWindow
         StatusScreen.Text = state.Selected == 0 ? state.ScreenName : Loc.Format("SelectedCount", state.ScreenName, state.Selected);
         StatusScreen.ToolTip = state.ScreenName;
         StatusGrid.IsChecked = settings.DottedGrid;
+        StatusKeys.ToolTip = Loc.T("ShortcutsTitle") + commands["KeysCommand"].Hint;
         ShowSaved();
         ShowPointer();
         ShowTopBar();

@@ -75,10 +75,10 @@ internal static partial class Program
                 "keys: every usual key keeps the limits");
             Check(window.Keymap.Slots.All(slot => Loc.Complete(slot.Id) || slot.Name() is { Length: > 0 } name && name != slot.Id && !name.StartsWith("Kind.")), "keys: every command and tool has its name");
 
-            window.CommandOf("KeysCommand").Run();
+            window.OpenKeys();
             window.UpdateLayout();
             Check(window.SettingsOpen && Part<RadioButton>("KeysTab").IsChecked == true && window.KeyRows.Count == window.Keymap.Slots.Count && !Part<Button>("KeysReset").IsEnabled,
-                "Settings › Keys: Help opens it with every command and tool");
+                "Settings › Keys: it has every command and tool");
             Part<TextBox>("KeysSearch").Text = "layer dupl";
             Check(window.KeyRows.Count == 0, "Settings › Keys: every word has to be there");
             Part<TextBox>("KeysSearch").Text = "ctrl+d";

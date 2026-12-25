@@ -222,7 +222,9 @@ public static class CanvasRenderer
             drag.Guides.Draw(canvas, camera, target);
         }
         if (!frames) return;
-        if (hover is not null && !session.IsSelected(hover)) Frame(canvas, session, camera, placed, hover, ThinLine, false);
+        // What a click would take: a grouped layer with its group
+        if (hover is not null && !session.IsSelected(hover))
+            foreach (string key in session.Reach(hover)) Frame(canvas, session, camera, placed, key, ThinLine, false);
         if (session.Selected.Count > 1) GroupFrame(canvas, session, camera, placed, drag, pointer);
         else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, FrameLine, !logic && !session.SelectionLocked, drag, pointer);
     }

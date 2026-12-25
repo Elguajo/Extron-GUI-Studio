@@ -443,17 +443,24 @@ public partial class EditorWindow : Window
     public void ShowSettings(bool show)
     {
         if (show == SettingsOpen) return;
-        SettingsLayer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-        EditorArea.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
-        EditorArea.IsHitTestVisible = TopMenu.IsEnabled = TopTools.IsEnabled = TopTabs.IsEnabled = FindButton.IsEnabled = !show;
+        ShowLayer(SettingsLayer, SettingsScale, show);
         ShowKeys();
         if (!show) { SettingsButton.Focus(); return; }
+        (GeneralTab.IsChecked == true ? GeneralTab : CanvasTab.IsChecked == true ? CanvasTab : KeysTab.IsChecked == true ? KeysTab : AppIconTab).Focus();
+    }
+
+    // Settings and About: over the editor, which waits
+    private void ShowLayer(Grid layer, System.Windows.Media.ScaleTransform scale, bool show)
+    {
+        layer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        EditorArea.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
+        EditorArea.IsHitTestVisible = TopMenu.IsEnabled = TopTools.IsEnabled = TopTabs.IsEnabled = FindButton.IsEnabled = !show;
+        if (!show) return;
         var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
         var grow = new System.Windows.Media.Animation.DoubleAnimation(0.97, 1, TimeSpan.FromMilliseconds(250)) { EasingFunction = ease };
-        SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, grow);
-        SettingsScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, grow);
-        SettingsLayer.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
-        (GeneralTab.IsChecked == true ? GeneralTab : CanvasTab.IsChecked == true ? CanvasTab : KeysTab.IsChecked == true ? KeysTab : AppIconTab).Focus();
+        scale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, grow);
+        scale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, grow);
+        layer.BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
     }
 
     private void SettingsCloseClick(object sender, RoutedEventArgs e) => ShowSettings(false);
@@ -625,6 +632,8 @@ public partial class EditorWindow : Window
         if (sideDrag is not null) { e.Handled = true; return; }
         if (RowDragging) { e.Handled = EditKey(key, modifiers); return; }
         if (PaletteOpen) { e.Handled = PaletteKey(key, modifiers); return; }
+        // Tab and Enter go to its links
+        if (AboutOpen) { if (key == Key.Escape) { ShowAbout(false); e.Handled = true; } return; }
         if (!SettingsOpen && !Gesture && CustomizeKey(key, modifiers)) { e.Handled = true; return; }
         // An open menu reads its own keys: the arrows would move the layer
         if (MenuOpen || MainMenuItem.IsKeyboardFocusWithin)
@@ -653,7 +662,7 @@ public partial class EditorWindow : Window
     private void KeyReleased(object sender, KeyEventArgs e)
     {
         ChangeModifiers(Keyboard.Modifiers);
-        if ((choice.HandHeld || (!SettingsOpen && !WelcomeOpen)) && ToolKey(e.Key, down: false)) e.Handled = true;
+        if ((choice.HandHeld || (!SettingsOpen && !AboutOpen && !WelcomeOpen)) && ToolKey(e.Key, down: false)) e.Handled = true;
     }
 
     private void Align(LayerAlign align) => CommitGeometry(() => session.AlignSelection(align));
@@ -697,7 +706,7 @@ public partial class EditorWindow : Window
     // no mouse: the handlers call the same three.
     public void Press(Point at, ModifierKeys modifiers, bool twice = false)
     {
-        var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt));
+        var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt), modifiers.HasFlag(ModifierKeys.Control));
         if (press.Canvas) { PressCanvas(at); return; }
         BeginTool(press.Tool);
         if (press.Pan) StartPan(at);

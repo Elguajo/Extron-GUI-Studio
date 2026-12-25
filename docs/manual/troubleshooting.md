@@ -14,9 +14,13 @@ Studio can export one-page TLP Pro 1025M layouts based on Home. The dialog names
 
 Studio cannot delete pages and popups yet. **Ctrl+Z** takes back one you have just added. Later, rename it and use it for something else.
 
-## I cannot copy a control
+## I cannot copy or paste a control
 
-**Ctrl+C** and **Ctrl+V** do nothing on the canvas. Press **Ctrl+D** for a copy and drag it to where you need it, also to another screen.
+Copy and paste work in Design, not in Logic or Try. If the status line says that the clipboard is busy, another program is using it: press the keys again.
+
+## A click selects several controls
+
+They are a [group](design.md#group-controls). Hold **Ctrl** and click to select one of them, or press **Ctrl+Shift+G** to take the group apart.
 
 ## A field cannot be edited
 

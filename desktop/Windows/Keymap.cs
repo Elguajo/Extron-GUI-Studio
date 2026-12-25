@@ -25,10 +25,11 @@ public sealed class Keymap
 {
     private readonly Dictionary<string, List<string>> saved;
     private readonly Dictionary<string, IReadOnlyList<Shortcut>> current = [];
+    private bool own;
 
-    public Keymap(IReadOnlyList<KeySlot> slots, Dictionary<string, List<string>> saved)
+    public Keymap(IReadOnlyList<KeySlot> slots, Dictionary<string, List<string>> saved, bool own = true)
     {
-        (Slots, this.saved) = (slots, saved);
+        (Slots, this.saved, this.own) = (slots, saved, own);
         Resolve();
     }
 
@@ -37,6 +38,14 @@ public sealed class Keymap
     public IReadOnlyList<Shortcut> Of(string id) => current[id];
     public bool Changed(string id) => !current[id].SequenceEqual(Slot(id).Usual);
     public bool AnyChanged => Slots.Any(slot => Changed(slot.Id));
+    // Chosen keys are kept, in use or not
+    public bool HasOwn => Slots.Any(slot => saved.ContainsKey(slot.Id));
+    // Off: the usual keys work and the chosen ones wait (05-073). A key is changed only while it is on.
+    public bool Own
+    {
+        get => own;
+        set { own = value; Resolve(); }
+    }
 
     // The one that has this key already
     public KeySlot? Owner(string id, Shortcut shortcut)
@@ -101,7 +110,7 @@ public sealed class Keymap
         bool Free(KeySlot slot, Shortcut shortcut) => !Slots.Any(other => other.Id != slot.Id && other.Meets(slot) && current.GetValueOrDefault(other.Id)?.Contains(shortcut) == true);
         foreach (var slot in Slots)
         {
-            if (!saved.TryGetValue(slot.Id, out var texts) || texts is null) continue;
+            if (!own || !saved.TryGetValue(slot.Id, out var texts) || texts is null) continue;
             var chosen = texts.Select(Shortcut.Parse).OfType<Shortcut>().Distinct().Where(shortcut => Check(slot, shortcut) == KeyAnswer.Fine && Free(slot, shortcut)).ToList();
             if (chosen.Count > 0 || texts.Count == 0) current[slot.Id] = chosen;
         }

@@ -13,7 +13,7 @@ public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip
 public static class CanvasInput
 {
     // tool: what ToolChoice says is active
-    public static PressResult Press(EditorSession session, Camera camera, string tool, double x, double y, bool twice, bool shift, bool alt = false)
+    public static PressResult Press(EditorSession session, Camera camera, string tool, double x, double y, bool twice, bool shift, bool alt = false, bool ctrl = false)
     {
         if (tool == ToolChoice.Hand) return new(Pan: true);
         if (tool == ToolChoice.Canvas) return new(Canvas: true);
@@ -23,7 +23,7 @@ public static class CanvasInput
         // The selected layer's corners and sides resize it, even where they stand outside the screen
         if (SceneLayout.GripAt(session, camera, x, y) is var grip && grip != Grip.None)
             return new(new MoveResizeTool(session, session.Selection!, grip, x, y));
-        var action = SelectionTool.Press(session, camera, x, y, twice, shift);
+        var action = SelectionTool.Press(session, camera, x, y, twice, shift, ctrl);
         return action switch
         {
             SelectionAction.Move or SelectionAction.MoveOrToggle or SelectionAction.MoveOrSelect =>

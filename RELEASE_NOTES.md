@@ -13,8 +13,12 @@ Nothing here is in a release yet.
 - **Four examples.** Restaurant and Boardroom join Home and Audio.
 - **Save left the top bar.** The house took its place. Press **Ctrl+S**, use the menu or click **Not saved** in the status line. A dot on the tab marks unsaved changes.
 - **New project without a question.** A touch panel on the Home page opens a new project at once. Studio asks for the file at the first save.
+- **Cut, copy and paste.** Controls go to another screen, project tab or Studio window with Illustrator's keys: **Ctrl+X**, **Ctrl+C**, **Ctrl+V**, **Ctrl+Shift+V** for the same place and **Ctrl+Alt+Shift+V** for every page. [Details and tests](docs/history/05-075-clipboard-keys.md)
+- **Groups.** **Ctrl+G** lets you select and move several controls as one, **Ctrl+Shift+G** takes them apart. The GDL file does not change. [Details and tests](docs/history/05-076-groups.md)
+- **Changed keys.** Lock is now **Ctrl+2** and hide **Ctrl+3**, with **Ctrl+Alt+2** and **Ctrl+Alt+3** for everything on the screen. Paste appearance moved from **Ctrl+Shift+V** to **Ctrl+Shift+B**. Keys you chose yourself stay. [Details and tests](docs/history/05-075-clipboard-keys.md)
 - **Select similar.** Select a button and click the first tool on the Control Panel: every layer on the screen with the same look is selected, and the number beside it says how many. In the Restaurant sample, select **Radio** on **Hall audio** to get 8 buttons. Text, size, place and IDs may differ. [Details and tests](docs/history/05-068-control-panel-fields.md)
 - **Less repetition.** X, Y, W, H and Control ID no longer stand on the Control Panel: they are in the inspector on the right. To bring them back, click **☰** and add **Position and size** or **Control ID**. [Details and tests](docs/history/05-068-control-panel-fields.md)
+- **All shortcuts in one window.** Press **Ctrl+/** or click the keyboard at the bottom right, beside the dot grid. Search by name or by key, show one group or only the keys you changed. **Use my own shortcuts** switches between your keys and the usual ones, and yours are kept. **Help → Keyboard shortcuts** opens this window now; to change a key, click **Change…**. [Details and tests](docs/history/05-073-shortcuts-window.md)
 - **Panels on a second monitor.** A side panel floats inside the Studio window and cannot leave it yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
 
 ## 0.3.8 · Panel tabs, group resize and select by type · 2026-12-24

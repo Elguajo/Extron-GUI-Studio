@@ -17,17 +17,17 @@ Studio does not replace GUI Designer yet. It gives you a faster way to draw, lin
 | The field **ID** is the Control ID | **Object** and **Control** stand side by side under **IDs** |
 | A wizard asks for the panel and a theme | **Ctrl+N**, then choose the panel on the right. There are no themes |
 | A new button has two states | A button always has three: Normal, Feedback and Pressed |
-| Cut and paste moves a control between a page and a popup | Drag it to the other screen. It keeps its name, IDs and links |
-| A copy with kept IDs can repeat a Control ID | A copy always gets new IDs, so no number is used twice |
+| Cut and paste moves a control between a page and a popup | The same with **Ctrl+X** and **Ctrl+Shift+V**, or drag it to the other screen. It keeps its name, IDs and links |
+| A copy with kept IDs can repeat a Control ID | A copy gets new IDs wherever the old ones are taken, so no number is used twice |
 | Popups are placed on pages by reference | A button opens a [popup](popups.md) directly. It covers the whole panel for now |
 
 ## Copy a control to another page
 
-Studio has no copy and paste for controls yet. **Ctrl+C** and **Ctrl+V** do nothing on the canvas. Do this instead:
+1. Select the control and press **Ctrl+C**.
+2. Click the other screen.
+3. Press **Ctrl+Shift+V** for the same place, or **Ctrl+V** for the middle of the view.
 
-1. Press **Ctrl+0** to see all screens.
-2. Select the control and press **Ctrl+D**.
-3. Drag the copy to the other screen.
+To put it on every page, press **Ctrl+Alt+Shift+V** instead.
 
 The copy has a new Control ID and no links.
 

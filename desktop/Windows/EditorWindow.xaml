@@ -271,6 +271,8 @@
          <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <Path Style="{StaticResource Icon}" Data="{Binding Icon}" Stroke="{DynamicResource Dim}" HorizontalAlignment="Left"/>
+        <!-- The layer belongs to a group (05-076) -->
+        <Border x:Name="GroupBar" Width="2" CornerRadius="1" Margin="-5,7,0,7" HorizontalAlignment="Left" Background="{DynamicResource Dim}" Visibility="Collapsed"/>
         <TextBlock x:Name="RowName" Grid.Column="1" Margin="8,0,0,0" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
         <StackPanel x:Name="Toggles" Grid.Column="2" Orientation="Horizontal" Visibility="Collapsed">
          <Button x:Name="LockToggle" Style="{StaticResource RowToggle}" Tag="{StaticResource IconUnlocked}" Click="LayerLockClick" ToolTip="{local:T LockLayer}" AutomationProperties.Name="{local:T LockLayer}"/>
@@ -290,6 +292,7 @@
         <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentSoft}"/>
         <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentLine}"/>
        </DataTrigger>
+       <DataTrigger Binding="{Binding Row.Grouped}" Value="True"><Setter TargetName="GroupBar" Property="Visibility" Value="Visible"/></DataTrigger>
        <DataTrigger Binding="{Binding Row.Layer}" Value="True"><Setter TargetName="Toggles" Property="Visibility" Value="Visible"/></DataTrigger>
        <MultiDataTrigger>
         <MultiDataTrigger.Conditions>
@@ -904,8 +907,16 @@
   <GeometryGroup x:Key="IconTidyColumn"><RectangleGeometry Rect="5.5,1.5,5,3.4" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="5.5,6.3,5,3.4" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="5.5,11.1,5,3.4" RadiusX="1" RadiusY="1"/></GeometryGroup>
   <GeometryGroup x:Key="IconTidyGrid"><RectangleGeometry Rect="2,2,4.7,4.7" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.3,2,4.7,4.7" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="2,9.3,4.7,4.7" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.3,9.3,4.7,4.7" RadiusX="1" RadiusY="1"/></GeometryGroup>
   <!-- A pipette takes the look, a roller gives it -->
+  <GeometryGroup x:Key="IconCheck"><PathGeometry Figures="M3,8.5 L6.5,12 L13,4.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconCopyLook"><PathGeometry Figures="M9.2,5 L3.4,10.8 L2.5,13.5 L5.2,12.6 L11,6.8 M7.8,3.6 L12.4,8.2 M10.1,5.9 L12,4 C12.9,3.1 12.9,3.1 13.3,2.7"/></GeometryGroup>
   <GeometryGroup x:Key="IconPasteLook"><RectangleGeometry Rect="2,2,9.5,4" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M11.5,4 H13.8 V8 H7 V10"/><RectangleGeometry Rect="5.7,10,2.6,4" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconCutLayers"><EllipseGeometry Center="4.5,11.5" RadiusX="2" RadiusY="2"/><EllipseGeometry Center="11.5,11.5" RadiusX="2" RadiusY="2"/><PathGeometry Figures="M5.6,9.8 L11,2.5 M10.4,9.8 L5,2.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconCopyLayers"><PathGeometry Figures="M4,2.5 H9.5 L12.5,5.5 V13.5 H4 Z M9.5,2.5 V5.5 H12.5 M6.3,8.3 H10.2 M6.3,10.8 H10.2"/></GeometryGroup>
+  <GeometryGroup x:Key="IconPasteLayers"><PathGeometry Figures="M5.5,3.5 H4 A1,1 0 0 0 3,4.5 V12.5 A1,1 0 0 0 4,13.5 H12 A1,1 0 0 0 13,12.5 V4.5 A1,1 0 0 0 12,3.5 H10.5"/><RectangleGeometry Rect="5.5,2,5,3" RadiusX="0.8" RadiusY="0.8"/></GeometryGroup>
+  <GeometryGroup x:Key="IconPasteInPlace"><PathGeometry Figures="M5.5,3.5 H4 A1,1 0 0 0 3,4.5 V12.5 A1,1 0 0 0 4,13.5 H12 A1,1 0 0 0 13,12.5 V4.5 A1,1 0 0 0 12,3.5 H10.5 M8,7 V11.4 M5.8,9.2 H10.2"/><RectangleGeometry Rect="5.5,2,5,3" RadiusX="0.8" RadiusY="0.8"/></GeometryGroup>
+  <GeometryGroup x:Key="IconPasteOnPages"><PathGeometry Figures="M5.5,3.5 H4 A1,1 0 0 0 3,4.5 V12.5 A1,1 0 0 0 4,13.5 H12 A1,1 0 0 0 13,12.5 V4.5 A1,1 0 0 0 12,3.5 H10.5"/><RectangleGeometry Rect="5.5,2,5,3" RadiusX="0.8" RadiusY="0.8"/><RectangleGeometry Rect="4.9,7.2,2.6,4"/><RectangleGeometry Rect="8.7,7.2,2.6,4"/></GeometryGroup>
+  <GeometryGroup x:Key="IconGroupLayers"><PathGeometry Figures="M2.5,4.5 V2.5 H4.5 M11.5,2.5 H13.5 V4.5 M13.5,11.5 V13.5 H11.5 M4.5,13.5 H2.5 V11.5"/><RectangleGeometry Rect="4.5,4.5,4.5,4.5"/><RectangleGeometry Rect="7,7,4.5,4.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconUngroupLayers"><RectangleGeometry Rect="2.5,2.5,5,5"/><RectangleGeometry Rect="8.5,8.5,5,5"/><PathGeometry Figures="M10.5,3 L13,5.5 M13,3 L10.5,5.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconColors"><PathGeometry Figures="M8,2.5 C5,6 4,8 4,9.7 A4,4 0 0 0 12,9.7 C12,8 11,6 8,2.5 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconFontSize"><PathGeometry Figures="M1.5,12.5 L4,6.5 L6.5,12.5 M2.4,10.5 H5.6 M7.5,12.5 L11,3 L14.5,12.5 M8.8,9.3 H13.2"/></GeometryGroup>
   <GeometryGroup x:Key="IconRadius"><PathGeometry Figures="M3,13 V8 A5,5 0 0 1 8,3 H13"/></GeometryGroup>
@@ -1289,6 +1300,17 @@
    <Setter Property="Margin" Value="0,3"/>
    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
    <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+  </Style>
+  <!-- A link inside a text: the color says it, the line is for the pointer and the keys -->
+  <Style x:Key="TextLink" TargetType="Hyperlink">
+   <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+   <Setter Property="TextDecorations" Value="{x:Null}"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter Property="TextDecorations" Value="Underline"/></Trigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="TextDecorations" Value="Underline"/></Trigger>
+   </Style.Triggers>
   </Style>
  </Window.Resources>
 
@@ -1751,6 +1773,9 @@
     <StackPanel Grid.Column="2" Orientation="Horizontal">
      <TextBlock x:Name="StatusScreen" Style="{StaticResource StatusText}" MaxWidth="260"/>
      <TextBlock x:Name="StatusPointer" Style="{StaticResource StatusText}" Width="112" ToolTip="{local:T PointerTip}"/>
+     <Button x:Name="StatusKeys" Style="{StaticResource StatusButton}" Padding="6,0" Click="StatusKeysClick" AutomationProperties.Name="{local:T ShortcutsTitle}">
+      <Path Style="{StaticResource Icon}" Data="{StaticResource IconKeys}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+     </Button>
      <ToggleButton x:Name="StatusGrid" Style="{StaticResource StatusToggle}" Click="StatusGridClick"
                    ToolTip="{local:T DottedGrid}" AutomationProperties.Name="{local:T DottedGrid}">
       <Path Style="{StaticResource Icon}" Data="{StaticResource IconDots}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
@@ -2014,6 +2039,38 @@
       </StackPanel>
      </Grid>
     </Grid>
+   </Border>
+  </Grid>
+
+  <Grid x:Name="AboutLayer" Visibility="Collapsed">
+   <Border Background="{DynamicResource Shade}" MouseDown="AboutBackdropDown"/>
+   <Border x:Name="AboutCard" Effect="{DynamicResource WindowShadow}" Width="376" Margin="16" Padding="28,30,28,26" CornerRadius="18" Background="{DynamicResource Panel}"
+           BorderBrush="{DynamicResource Line}" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+           Focusable="True" FocusVisualStyle="{x:Null}" KeyboardNavigation.IsTabStop="False" KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle"
+           AutomationProperties.Name="{local:T About}" RenderTransformOrigin="0.5,0.5">
+    <Border.RenderTransform><ScaleTransform x:Name="AboutScale"/></Border.RenderTransform>
+    <StackPanel>
+     <Image x:Name="AboutIcon" Source="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}" Width="80" Height="80" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <TextBlock Text="Extron GUI Studio" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,8"/>
+     <Button x:Name="AboutCopy" Click="AboutCopyClick" HorizontalAlignment="Center" Cursor="Hand" FocusVisualStyle="{x:Null}" Foreground="{DynamicResource Soft}" Background="{DynamicResource Panel2}"
+             ToolTip="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite">
+      <Button.Template>
+       <ControlTemplate TargetType="Button">
+        <Border x:Name="B" Height="28" CornerRadius="6" Padding="10,0" BorderThickness="1" BorderBrush="Transparent" Background="{TemplateBinding Background}"><ContentPresenter VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Panel3}"/></Trigger>
+         <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+        </ControlTemplate.Triggers>
+       </ControlTemplate>
+      </Button.Template>
+      <StackPanel Orientation="Horizontal">
+       <TextBlock x:Name="AboutVersion" FontSize="12" VerticalAlignment="Center" Margin="0,0,7,0"/>
+       <Path x:Name="AboutCopyIcon" Style="{StaticResource Icon}" Stroke="{DynamicResource Dim}"/>
+      </StackPanel>
+     </Button>
+     <TextBlock x:Name="AboutLinks" TextAlignment="Center" TextWrapping="Wrap" LineHeight="20" Margin="0,20,0,0"/>
+     <TextBlock x:Name="AboutCredit" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" LineHeight="18" Foreground="{DynamicResource Dim}" Margin="0,14,0,0"/>
+    </StackPanel>
    </Border>
   </Grid>
 

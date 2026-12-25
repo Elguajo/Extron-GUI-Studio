@@ -48,7 +48,7 @@ public partial class EditorWindow
         // Layer › Add chooses the same tools and shows their letters
         var own = commands.Values.Where(command => ToolOf(command) is null)
             .Select(command => new KeySlot(command.Id, command.Name, command.Shortcuts) { WhileTyping = command.WhileTyping });
-        keymap = new([.. tools, .. own], settings.Keys);
+        keymap = new([.. tools, .. own], settings.Keys, settings.OwnKeys);
         TakeKeys();
         KeysSearch.TextChanged += (_, _) => ShowKeys();
         KeysReplace.Click += (_, _) => ReplaceKey();
@@ -75,7 +75,7 @@ public partial class EditorWindow
     public IReadOnlyList<KeyRow> KeyRows => KeysList.ItemsSource as IReadOnlyList<KeyRow> ?? [];
     public string KeysSaid => KeysNote.Text;
 
-    private void OpenKeys()
+    public void OpenKeys()
     {
         KeysTab.IsChecked = true;
         OpenSettings();
@@ -102,7 +102,7 @@ public partial class EditorWindow
     private void ShowKeyRows()
     {
         foreach (var row in KeyRows) row.Show(KeysOf(row.Id), keymap.Changed(row.Id), row == recording);
-        KeysReset.IsEnabled = keymap.AnyChanged;
+        KeysReset.IsEnabled = keymap.HasOwn;
     }
 
     private void SayKeys(string text, bool replace = false, bool problem = false)
@@ -117,7 +117,7 @@ public partial class EditorWindow
     private void StopKeys()
     {
         (recording, clash) = (null, null);
-        SayKeys(Loc.T("KeysTip"));
+        SayKeys(Loc.T(keymap.Own || !keymap.HasOwn ? "KeysTip" : "KeysOffTip"));
         ShowKeyRows();
     }
 
@@ -129,6 +129,7 @@ public partial class EditorWindow
     public void RecordFor(KeyRow? row)
     {
         StopKeys();
+        if (row is not null) UseOwnKeys(true);  // the new key joins the user's others, and a taken one is seen
         recording = row;
         if (row is not null) SayKeys(Loc.T("KeysRecordTip"));
         ShowKeyRows();
@@ -189,7 +190,11 @@ public partial class EditorWindow
         if (owner is not null) SayKeys(Loc.Format("KeysHeld", string.Join(", ", keymap.Slot(id).Usual), owner.Name()), problem: true);
     }
 
-    public void ResetKeys() => ChangeKeys(keymap.ResetAll);
+    public void ResetKeys()
+    {
+        ChangeKeys(keymap.ResetAll);
+        UseOwnKeys(true);
+    }
 
     private void ChangeKeys(Action change)
     {

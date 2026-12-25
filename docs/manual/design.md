@@ -46,17 +46,33 @@ To take all buttons or labels of a screen, select nothing first. The Control Pan
 - **To another screen.** Drag a control from one screen to the other. It keeps its name, IDs and links.
 - **Delete** removes the selected controls.
 
-> [!NOTE]
-> **No copy and paste yet**
-> **Ctrl+C** and **Ctrl+V** do nothing on the canvas. Press **Ctrl+D** and drag the copy to the other screen instead.
+## Cut, copy and paste
+
+**Ctrl+C** copies the selected controls and **Ctrl+X** cuts them. They can go to another screen, another project tab or another Studio window. Click the screen first, then choose how to paste:
+
+- **Ctrl+V** puts them in the middle of what you see of the screen.
+- **Ctrl+Shift+V** puts them in the same place they came from.
+- **Ctrl+Alt+Shift+V** puts them in the same place on every page. Popups are left out, and so is the page that already has the copied controls there.
+
+A pasted control keeps its Object ID and Control ID while they are free, and gets the next free ones otherwise. So a control you cut and paste keeps its IDs, and a copy beside the original gets new ones. Links return only with controls you cut in the same project. Copies have none.
+
+## Group controls
+
+**Ctrl+G** makes the selected controls a group: a click on one selects and moves them all. **Ctrl+Shift+G** takes the group apart.
+
+- **One control inside.** Hold **Ctrl** and click it, or double-click it. The next click inside the group takes one control too. Click elsewhere to leave the group.
+- **In the list.** A line marks the rows of grouped controls. A click on a row selects that control alone.
+- **Copies** of a group are a new group.
+
+A group cannot contain another group: together they become one. Groups exist only in Studio. They change neither the order of the layers nor the GDL file.
 
 ## Order, lock and hide layers
 
 The **Layers** list shows the controls of the screen from front to back.
 
 - **Order.** Drag a row up or down. A line shows where it will stand. Several selected rows go together. **Esc** cancels.
-- **Lock.** Point at a row and click the lock, or press **Ctrl+Shift+L**. The canvas then passes over the control, so a background stays in place while you work on top of it. You can still select it in the list and change its name, look and order.
-- **Hide.** Click the eye, or press **Ctrl+Shift+H**. A hidden control is not drawn and cannot be pressed in Try.
+- **Lock.** Point at a row and click the lock, or press **Ctrl+2**. **Ctrl+Alt+2** unlocks everything on the screen. The canvas then passes over the control, so a background stays in place while you work on top of it. You can still select it in the list and change its name, look and order.
+- **Hide.** Click the eye, or press **Ctrl+3**. **Ctrl+Alt+3** shows everything on the screen again. A hidden control is not drawn and cannot be pressed in Try.
 
 Both are saved with the project.
 
@@ -76,4 +92,4 @@ A button has three states. Each has its own text, fill and text color under **St
 
 ## Copy the look of a control
 
-**Ctrl+Shift+C** copies the font, colors of every state, corners and lines. **Ctrl+Shift+V** gives them to other controls, also in another project tab. Text, positions and IDs stay.
+**Ctrl+Shift+C** copies the font, colors of every state, corners and lines. **Ctrl+Shift+B** gives them to other controls, also in another project tab. Text, positions and IDs stay.

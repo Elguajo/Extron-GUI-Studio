@@ -1,8 +1,6 @@
-using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -11,17 +9,11 @@ namespace Extron.Studio.Windows;
 
 public enum DialogChoice { Cancel, Primary, Secondary }
 
-// A link in a dialog's text, and what a click on it does; the dialog stays open
-public sealed record DialogLink(string Text, Action Open);
-
 // The app's own message box: the system one draws Windows XP's buttons without a manifest, and never the app's look.
 // Esc, Alt+F4 and Cancel answer Cancel; Enter answers the focused button, at first the primary one.
 public partial class Dialog : Window
 {
     public DialogChoice Choice { get; private set; }
-
-    // TextBlock.Text is empty once there are links in it
-    public string Words => new TextRange(Message.ContentStart, Message.ContentEnd).Text;
 
     public Dialog(Window owner, string title, string message, string primary, string? secondary = null, string? cancel = null)
     {
@@ -40,21 +32,6 @@ public partial class Dialog : Window
 
     public static DialogChoice Ask(Window owner, string title, string message, string primary,
         string? secondary = null, string? cancel = null) => Show(owner, new Dialog(owner, title, message, primary, secondary, cancel));
-
-    // {0} in the message is the first link, {1} the second
-    public static void Tell(Window owner, string title, string message, string ok, params DialogLink[] links)
-    {
-        var dialog = new Dialog(owner, title, "", ok);
-        foreach (string part in Regex.Split(message, @"(\{\d\})"))
-        {
-            if (part is not ['{', var digit, '}']) { dialog.Message.Inlines.Add(new Run(part)); continue; }
-            var link = links[digit - '0'];
-            var text = new Hyperlink(new Run(link.Text));
-            text.Click += (_, _) => link.Open();
-            dialog.Message.Inlines.Add(text);
-        }
-        Show(owner, dialog);
-    }
 
     // One line of text, or null. problem: why it cannot be taken; empty says nothing and still keeps the button off.
     public static string? AskText(Window owner, string title, string label, string text, string primary, string cancel, Func<string, string?> problem)
@@ -76,14 +53,19 @@ public partial class Dialog : Window
 
     private static DialogChoice Show(Window owner, Dialog dialog)
     {
-        // The window behind dims, as under Settings
+        ShowOver(owner, dialog);
+        return dialog.Choice;
+    }
+
+    // The window behind dims, as under Settings
+    public static void ShowOver(Window owner, Window dialog)
+    {
         var root = owner.Content as Grid;
         var shade = new Border().Themed(Border.BackgroundProperty, "Shade");
         Grid.SetRowSpan(shade, Math.Max(1, root?.RowDefinitions.Count ?? 1));
         root?.Children.Add(shade);
         try { dialog.ShowDialog(); }
         finally { root?.Children.Remove(shade); }
-        return dialog.Choice;
     }
 
     private void Setup(Button button, string? text, DialogChoice choice)
@@ -112,7 +94,7 @@ public partial class Dialog : Window
         else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control && !FieldPart.IsVisible)
         {
             e.Handled = true;
-            try { Clipboard.SetText($"{Title}\n\n{Words}"); }
+            try { Clipboard.SetText($"{Title}\n\n{Message.Text}"); }
             catch (System.Runtime.InteropServices.ExternalException) { } // another program holds the clipboard
         }
     }

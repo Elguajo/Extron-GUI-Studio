@@ -201,6 +201,9 @@ internal static partial class Program
                 Check(left == "" && ((SolidColorBrush)menu.Background).Color == Light("Panel2"), $"theme: the menu of {name} is light {left}");
                 menu.IsOpen = false;
             }
+            window.ShowAbout(true);
+            Clean("About");
+            window.ShowAbout(false);
             string dialogLeft = "none";
             window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
             {

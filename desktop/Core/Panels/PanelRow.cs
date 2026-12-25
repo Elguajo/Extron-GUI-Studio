@@ -5,7 +5,7 @@ namespace Extron.Studio.Core.Panels;
 // The editor's panels as data (05-008, step 7): what a card shows and what a click in it does, with no window. The
 // session stays the only source: a panel reads it on every call and keeps nothing but the rows it gave last time.
 // A row: a layer, a screen or the group of popups (Key null). Kind says which icon fits; the window draws it.
-public sealed class PanelRow(string? key, string name, string kind, int level, bool selected, bool? open = null, bool? locked = null, bool hidden = false) : INotifyPropertyChanged
+public sealed class PanelRow(string? key, string name, string kind, int level, bool selected, bool? open = null, bool? locked = null, bool hidden = false, bool grouped = false) : INotifyPropertyChanged
 {
     public string? Key => key;
     public string Name => name;
@@ -16,6 +16,7 @@ public sealed class PanelRow(string? key, string name, string kind, int level, b
     public bool Layer => locked is not null;  // only a layer is locked and hidden (05-071)
     public bool Locked { get; private set; } = locked == true;
     public bool Hidden { get; private set; } = hidden;
+    public bool Grouped { get; private set; } = grouped;  // taken on the canvas together with others (05-076)
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private void Take(PanelRow now)
@@ -23,6 +24,7 @@ public sealed class PanelRow(string? key, string name, string kind, int level, b
         if (Selected != now.Selected) { Selected = now.Selected; Tell(nameof(Selected)); }
         if (Locked != now.Locked) { Locked = now.Locked; Tell(nameof(Locked)); }
         if (Hidden != now.Hidden) { Hidden = now.Hidden; Tell(nameof(Hidden)); }
+        if (Grouped != now.Grouped) { Grouped = now.Grouped; Tell(nameof(Grouped)); }
     }
 
     private void Tell(string property) => PropertyChanged?.Invoke(this, new(property));

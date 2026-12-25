@@ -132,13 +132,14 @@ public sealed partial class StudioDocument
     // decision of 25.12.2026): hiding is for the work on the canvas.
     public StudioDocument ForPanel()
     {
-        static bool Marked(JsonNode? layer) => layer is JsonObject one && (one.ContainsKey(StudioRules.Locked) || one.ContainsKey(StudioRules.Hidden));
+        static bool Marked(JsonNode? layer) => layer is JsonObject one && (one.ContainsKey(StudioRules.Locked) || one.ContainsKey(StudioRules.Hidden) || one.ContainsKey(StudioRules.Group));
         if (!Screens(data).Any(screen => screen["layers"]!.AsArray().Any(Marked))) return this;
         var updated = Snapshot();
         foreach (var layer in Screens(updated).SelectMany(screen => screen["layers"]!.AsArray()).OfType<JsonObject>())
         {
             layer.Remove(StudioRules.Locked);
             layer.Remove(StudioRules.Hidden);
+            layer.Remove(StudioRules.Group);
         }
         return new StudioDocument(updated, Behavior is not null);
     }

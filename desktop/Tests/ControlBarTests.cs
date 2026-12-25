@@ -388,12 +388,12 @@ internal static partial class Program
             var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false, Width = 1500, Height = 860 };
             window.Show();
             var w = window.Session;
-            void Shot(string name)
+            void Shot(string name, FrameworkElement? of = null)
             {
                 window.UpdateLayout();
                 window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-                var root = (FrameworkElement)window.FindName("TopRoot");
-                var image = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+                var root = of ?? (FrameworkElement)window.FindName("TopRoot");
+                var image = new RenderTargetBitmap((int)(root.ActualWidth + 2 * root.Margin.Left), (int)(root.ActualHeight + 2 * root.Margin.Top), 96, 96, PixelFormats.Pbgra32);
                 image.Render(root);
                 var png = new PngBitmapEncoder();
                 png.Frames.Add(BitmapFrame.Create(image));
@@ -415,7 +415,7 @@ internal static partial class Program
             ((UIElement)window.FindName("SettingsLayer")).BeginAnimation(UIElement.OpacityProperty, null);  // not halfway in
             Shot("9-settings");
             window.ShowSettings(false);
-            window.CommandOf("KeysCommand").Run();
+            window.OpenKeys();
             ((UIElement)window.FindName("SettingsLayer")).BeginAnimation(UIElement.OpacityProperty, null);
             window.RecordFor(window.KeyRows[1]);
             window.RecordKey(Key.G, ModifierKeys.None);
@@ -423,7 +423,18 @@ internal static partial class Program
             Shot("9-keys");
             window.RecordKey(Key.G, ModifierKeys.None);
             Shot("9-keys-taken");
+            void Shortcuts(string name)
+            {
+                var list = window.ShortcutsWindow();
+                list.ShowActivated = false;
+                list.Show();
+                list.BeginAnimation(UIElement.OpacityProperty, null);
+                Shot(name, (FrameworkElement)list.Content);
+                list.Close();
+            }
+            Shortcuts("9-shortcuts-own");
             window.ResetKeys();
+            Shortcuts("9-shortcuts");
             window.ShowSettings(false);
             window.Close();
             window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false, Width = 1500, Height = 860 };

@@ -45,12 +45,20 @@ public sealed class MarqueeTool : ICanvasTool
         var found = SceneLayout.Place(session)
             .Where(place => page is null || place.Screen.Key == page)
             .OrderBy(place => Math.Abs(place.X + session.Size.Width / 2.0 - fromX))
-            .Select(place => place.Screen.Layers.Where(layer => layer.Free &&
+            .Select(place => Whole(place.Screen, place.Screen.Layers.Where(layer => layer.Free &&
                 place.X + layer.X >= left && place.X + layer.Rect.Right <= right &&
-                place.Y + layer.Y >= top && place.Y + layer.Rect.Bottom <= bottom).Select(layer => layer.Key).ToList())
+                place.Y + layer.Y >= top && place.Y + layer.Rect.Bottom <= bottom).ToList()))
             .FirstOrDefault(keys => keys.Count > 0) ?? [];
         Keys = [.. kept, .. found.Except(kept)];
         return true;
+    }
+
+    // A grouped layer brings its group (05-076)
+    private static List<string> Whole(ScreenView screen, List<LayerView> found)
+    {
+        var groups = found.Select(layer => layer.Group).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var keys = found.Select(layer => layer.Key).ToHashSet(StringComparer.Ordinal);
+        return [.. screen.Layers.Where(layer => keys.Contains(layer.Key) || layer.Group is { } group && groups.Contains(group)).Select(layer => layer.Key)];
     }
 
     // A click on empty space clears the selection; with Shift it keeps it, so a miss does not lose the group.

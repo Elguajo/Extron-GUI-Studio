@@ -21,7 +21,7 @@ No file has been tested on a physical panel yet. [Compatibility](../../COMPATIBI
 ## What Studio cannot do yet
 
 - Export several pages, popups or links to GDL, or open a GDL file.
-- Delete a page or popup, or copy and paste controls.
+- Delete a page or popup.
 - Change the font, its weight or the alignment of text.
 - Use images.
 

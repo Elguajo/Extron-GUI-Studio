@@ -35,6 +35,7 @@ public partial class EditorWindow
         bool Live() => Open() && !session.Trying;
         bool Edit() => Open() && session.CanEdit;
         bool Picked() => Edit() && session.Selection is not null;
+        bool Pastable() => Edit() && LayerClipboard.HasLayers;
         Command Aligned(LayerAlign align, Key key) => new("Align" + align, () => Align(align), () => Open() && session.CanAlign, new Shortcut(key, alt));
         Command Spaced(LayerAxis axis, Key key) => new("Space" + axis, () => Space(axis), () => Open() && session.CanSpace, new Shortcut(key, ctrl | alt));
         // GUI Designer's Align Page and Horizontal, Vertical Spacing (05-057)
@@ -75,11 +76,18 @@ public partial class EditorWindow
                 new Command("Undo", () => session.Undo(), () => Live() && session.CanUndo, new Shortcut(Key.Z, ctrl)),
                 new Command("Redo", () => session.Redo(), () => Live() && session.CanRedo, new Shortcut(Key.Y, ctrl), new Shortcut(Key.Z, ctrl | shift)),
                 null,
+                // Illustrator's keys (05-075)
+                new Command("CutLayers", CutLayers, Picked, new Shortcut(Key.X, ctrl)),
+                new Command("CopyLayers", CopyLayers, Picked, new Shortcut(Key.C, ctrl)),
+                new Command("PasteLayers", () => PasteLayers(clip => session.Paste(clip, SeenMiddle())), Pastable, new Shortcut(Key.V, ctrl)),
+                new Command("PasteInPlace", () => PasteLayers(session.PasteInPlace), Pastable, new Shortcut(Key.V, ctrl | shift)),
+                new Command("PasteOnPages", () => PasteLayers(clip => { if (!session.PasteOnPages(clip)) Say(Loc.T("PagesHaveIt")); }), Pastable, new Shortcut(Key.V, ctrl | alt | shift)),
+                null,
                 new Command("DuplicateAction", () => session.DuplicateSelection(), Picked, new Shortcut(Key.D, ctrl)),
                 new Command("DeleteAction", () => session.DeleteSelection(), Picked, new Shortcut(Key.Delete)),
                 null,
                 new Command("CopyLook", () => { copiedLook = session.SelectionLook; ShowArrange(); }, () => Edit() && session.Selected.Count == 1, new Shortcut(Key.C, ctrl | shift)),
-                new Command("PasteLook", () => session.GiveLook(copiedLook!), () => Open() && session.CanTake(copiedLook), new Shortcut(Key.V, ctrl | shift)),
+                new Command("PasteLook", () => session.GiveLook(copiedLook!), () => Open() && session.CanTake(copiedLook), new Shortcut(Key.B, ctrl | shift)),
                 null,
                 new Command("SelectAll", () => session.SelectAll(), Edit, new Shortcut(Key.A, ctrl)),
                 new Command("SelectSimilar", () => session.SelectSimilar(), () => Edit() && session.Similar.Count > session.Selected.Count),
@@ -112,8 +120,13 @@ public partial class EditorWindow
                     Ordered("SendBackward", false, () => session.ReorderSelection(false), Key.OemOpenBrackets, ctrl),
                     Ordered("SendToBack", false, () => session.StackSelection(false), Key.OemOpenBrackets, ctrl | shift)),
                 null,
-                new Command("LockLayer", () => session.Lock(session.Selected, !session.SelectionLocked), Picked, new Shortcut(Key.L, ctrl | shift)) { Name = () => Loc.T(session?.SelectionLocked == true ? "UnlockLayer" : "LockLayer") },
-                new Command("HideLayer", () => session.Hide(session.Selected, !session.SelectionHidden), Picked, new Shortcut(Key.H, ctrl | shift)) { Name = () => Loc.T(session?.SelectionHidden == true ? "ShowLayer" : "HideLayer") },
+                new Command("GroupLayers", () => session.GroupSelection(), () => Open() && session.CanGroup, new Shortcut(Key.G, ctrl)),
+                new Command("UngroupLayers", () => session.UngroupSelection(), () => Open() && session.CanUngroup, new Shortcut(Key.G, ctrl | shift)),
+                null,
+                new Command("LockLayer", () => session.Lock(session.Selected, !session.SelectionLocked), Picked, new Shortcut(Key.D2, ctrl)) { Name = () => Loc.T(session?.SelectionLocked == true ? "UnlockLayer" : "LockLayer") },
+                new Command("HideLayer", () => session.Hide(session.Selected, !session.SelectionHidden), Picked, new Shortcut(Key.D3, ctrl)) { Name = () => Loc.T(session?.SelectionHidden == true ? "ShowLayer" : "HideLayer") },
+                new Command("UnlockAll", () => session.UnlockAll(), () => Open() && session.CanUnlockAll, new Shortcut(Key.D2, ctrl | alt)),
+                new Command("ShowAll", () => session.ShowAll(), () => Open() && session.CanShowAll, new Shortcut(Key.D3, ctrl | alt)),
                 null,
                 new Command("RenameLayer", Rename, () => Edit() && layerList.CanRename) { Name = () => Loc.T("RenameAction") }),
             new CommandMenu("ViewMenu",
@@ -147,11 +160,11 @@ public partial class EditorWindow
             null,
             new Command("SettingsCommand", OpenSettings, Always, new Shortcut(Key.OemComma, ctrl)) { WhileTyping = true },
             new CommandMenu("HelpMenu",
-                new Command("KeysCommand", OpenKeys, Always),
+                new Command("KeysCommand", ShowShortcuts, Always, new Shortcut(Key.OemQuestion, ctrl)) { WhileTyping = true },
                 new Command("Website", () => Browse(Site), Always),
                 new Command("ReportProblem", () => Browse(Problem), Always)),
             // The version is asked for in every report: seen as soon as the menu opens, not inside Help (05-072)
-            new Command("About", ShowAbout, Always));
+            new Command("About", () => ShowAbout(true), Always));
         commands = mainMenu.All().Select(item => item.Command).Where(command => !command.Id.StartsWith("Recent:", StringComparison.Ordinal))
             .ToDictionary(command => command.Id);
     }
@@ -255,14 +268,6 @@ public partial class EditorWindow
         settings.Save();
         Surface.Invalidate();
     }
-
-    // The version first, for a report; Ctrl+C takes the whole text
-    private void ShowAbout() => Dialog.Tell(this, "Extron GUI Studio", Loc.Format("Version", AppVersion) + "\n\n" + Loc.T("AboutText"), Loc.T("Ok"),
-        new("PopkaStudio", () => Browse(Upstream)), new(Loc.T("MitLicense"), () => Browse(License)),
-        new(Loc.T("Website"), () => Browse(Site)), new("GitHub", () => Browse(Repository)));
-
-    // Public for the tests, which must not open a browser
-    public Action<string> OpenAddress { get; set; } = address => Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();
 
     private void Browse(string address)
     {

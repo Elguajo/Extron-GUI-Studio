@@ -31,6 +31,8 @@ internal static partial class Program
         CheckLockedOnCanvas(window);
         CheckHiddenPicture(window);
         window.Close();
+        CheckClipboardKeys(file, dir);
+        CheckGroupMouse(file);
     }
 
     static void CheckRowDrag(EditorWindow window)
@@ -98,12 +100,12 @@ internal static partial class Program
         Check(session.Layer("mute")!.Hidden && toggle.Visibility == Visibility.Visible && session.Undo() && !session.CanUndo, "row eye: a click hides its layer, one undo step");
         // The commands: one step for all the selected
         session.SelectMany(["mute", "title"]);
-        window.EditKey(Key.L, ModifierKeys.Control | ModifierKeys.Shift);
+        window.EditKey(Key.D2, ModifierKeys.Control);
         bool both = session.Layer("mute")!.Locked && session.Layer("title")!.Locked && window.CommandOf("LockLayer").Text == Loc.T("UnlockLayer");
-        window.EditKey(Key.L, ModifierKeys.Control | ModifierKeys.Shift);
-        Check(both && !session.Layer("title")!.Locked && session.Undo() && session.Undo() && !session.CanUndo, "Ctrl+Shift+L locks and unlocks the selection");
-        window.EditKey(Key.H, ModifierKeys.Control | ModifierKeys.Shift);
-        Check(session.SelectionHidden && session.Undo() && !session.CanUndo, "Ctrl+Shift+H hides the selection");
+        window.EditKey(Key.D2, ModifierKeys.Control);
+        Check(both && !session.Layer("title")!.Locked && session.Undo() && session.Undo() && !session.CanUndo, "Ctrl+2 locks and unlocks the selection");
+        window.EditKey(Key.D3, ModifierKeys.Control);
+        Check(session.SelectionHidden && session.Undo() && !session.CanUndo, "Ctrl+3 hides the selection");
         session.Select(null);
         Check(!window.CommandOf("LockLayer").Can && !window.CommandOf("HideLayer").Can, "nothing selected: nothing to lock or hide");
     }
@@ -188,7 +190,7 @@ internal static partial class Program
         window.Press(on, ModifierKeys.None);
         window.DragTo(on + new Vector(50, 0), ModifierKeys.None);
         window.Release();
-        Check(session.Document.Serialize() == document && ((TextBlock)window.FindName("Status")).Text == Loc.Format("LockedTip", " (Ctrl+Shift+L)"),
+        Check(session.Document.Serialize() == document && ((TextBlock)window.FindName("Status")).Text == Loc.Format("LockedTip", " (Ctrl+2)"),
             "locked: a drag of a selection with it moves nothing and says why");
         session.Lock(["mute"], false);
         session.Undo();

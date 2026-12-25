@@ -4,7 +4,6 @@ using System.Reflection.PortableExecutable;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Extron.Studio.Core;
@@ -64,36 +63,6 @@ internal static partial class Program
         Answer(() => window.Open(file), dialog => Press(dialog, "SecondaryButton"));
         Check(!window.Modified && window.Recovered.Count == 0 && Directory.GetFiles(dir, ".Dialogs.*.draft").Length == 0,
             "Delete draft removes it");
-
-        // About (05-072): the version, whose work it is and where to go
-        var opened = new List<string>();
-        window.OpenAddress = opened.Add;
-        string text = "", names = "";
-        bool open = false, first = false;
-        Answer(() => window.CommandOf("About").Run(), dialog =>
-        {
-            var message = (TextBlock)dialog.FindName("Message");
-            var links = message.Inlines.OfType<Hyperlink>().ToList();
-            text = dialog.Words;
-            names = string.Join(", ", links.Select(link => ((Run)link.Inlines.FirstInline).Text));
-            first = ((Button)dialog.FindName("PrimaryButton")).IsKeyboardFocused || !dialog.IsActive;
-            foreach (var link in links) link.DoClick();
-            open = dialog.IsVisible;
-            Press(dialog, "PrimaryButton");
-        });
-        Check(text.StartsWith(Loc.Format("Version", EditorWindow.AppVersion)) && text.Contains("PopkaStudio by PopaSpinka") && text.Contains("not affiliated") && !text.Contains('{'),
-            "about: the version first, then whose work it is, all of it for Ctrl+C");
-        Check(names == "PopkaStudio, MIT license, Project website, GitHub" && first && open && string.Join(" ", opened) ==
-            "https://github.com/PopaSpinka/PopkaStudio https://github.com/Elguajo/Extron-GUI-Studio/blob/main/LICENSE https://elguajo.github.io/Extron-GUI-Studio/ https://github.com/Elguajo/Extron-GUI-Studio",
-            "about: each link opens its page and the dialog stays");
-        Loc.Instance.Language = "ru";
-        Answer(() => window.CommandOf("About").Run(), dialog =>
-        {
-            text = dialog.Words;
-            Press(dialog, "PrimaryButton");
-        });
-        Loc.Instance.Language = "en";
-        Check(text.Contains("Основано на PopkaStudio") && text.Contains("Лицензия MIT") && !text.Contains('{'), "about: in Russian too");
         window.Close();
 
         using (var crashed = ProjectFile.Open(file)) crashed.KeepDraft(crashed.Saved.WithOfflinePage(true));

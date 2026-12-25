@@ -248,6 +248,8 @@ public sealed partial class StudioDocument
         ReserveLinkEnds(keys);
 
         var copies = new Dictionary<string, string>(StringComparer.Ordinal);
+        var made = new List<JsonObject>();
+        var groups = GroupKeys(screens);
         int place = indexes[^1] + 1;
         foreach (var original in indexes.Select(index => owner[index]!.AsObject()).ToList())
         {
@@ -273,8 +275,10 @@ public sealed partial class StudioDocument
                 rect[1] = checked(rect[1]!.GetValue<int>() + dy);
             }
             owner.Insert(place++, copy);
+            made.Add(copy);
             copies[key] = copyKey;
         }
+        Regroup(made, groups);
         return new(new StudioDocument(updated, Behavior is not null), layerKeys.Select(key => copies[key]).ToList());
     }
 

@@ -2,7 +2,14 @@
 
 Every key of the editor, by task.
 
-Studio also shows the key beside each command in the main menu and in the search on **Ctrl+K**.
+Studio has the same list: press **Ctrl+/** or click the keyboard at the bottom right, beside the dot grid. Search it by name or by key, such as `ctrl+d`. The main menu and the search on **Ctrl+K** also show the key beside each command.
+
+## Change a shortcut
+
+1. Press **Ctrl+/** and click **Change…**. It opens **Settings → Keys**.
+2. Click a key and press the new one. If another command has it, Studio asks first.
+
+To see only what you changed, click **Show my own** in the list. To go back to the usual keys for a while, turn off **Use my own shortcuts**: yours are kept.
 
 ## Modes and tools
 
@@ -22,12 +29,15 @@ Studio also shows the key beside each command in the main menu and in the search
 | --- | --- |
 | **Ctrl+Z** | Undo |
 | **Ctrl+Y**, **Ctrl+Shift+Z** | Redo |
+| **Ctrl+X**, **Ctrl+C**, **Ctrl+V** | Cut, copy, paste |
+| **Ctrl+Shift+V** | Paste in place |
+| **Ctrl+Alt+Shift+V** | Paste on all pages |
 | **Ctrl+A** | Select everything on the screen |
 | **Alt+drag** | Pull out a copy |
 | **Ctrl+D** | Duplicate, or repeat the last copy |
 | **Delete** | Delete |
 | **Ctrl+Shift+C** | Copy appearance |
-| **Ctrl+Shift+V** | Paste appearance |
+| **Ctrl+Shift+B** | Paste appearance |
 | **Arrow keys** | Move by 1 pixel, with **Shift** by 10 |
 
 ## Arrange
@@ -39,8 +49,10 @@ Studio also shows the key beside each command in the main menu and in the search
 | **Ctrl+Alt+H**, **Ctrl+Alt+V** | Equal horizontal, vertical gaps |
 | **Ctrl+]**, **Ctrl+[** | One step forward, back |
 | **Ctrl+Shift+]**, **Ctrl+Shift+[** | To the front, to the back |
-| **Ctrl+Shift+L** | Lock or unlock |
-| **Ctrl+Shift+H** | Hide or show |
+| **Ctrl+G**, **Ctrl+Shift+G** | Group, ungroup |
+| **Ctrl+click**, or a double click | Select one control inside a group |
+| **Ctrl+2**, **Ctrl+Alt+2** | Lock or unlock, unlock all |
+| **Ctrl+3**, **Ctrl+Alt+3** | Hide or show, show all |
 
 ## Projects
 
@@ -66,4 +78,5 @@ Studio also shows the key beside each command in the main menu and in the search
 | **Ctrl+Alt+0** | Put the panels back |
 | **Ctrl+K** | Find a command |
 | **F10** | Open the main menu |
+| **Ctrl+/** | All keyboard shortcuts |
 | **Ctrl+,** | Settings |

@@ -15,6 +15,8 @@ public sealed record LayerView(string Key, string Kind, string Name, int X, int 
     public bool Locked { get; } = StudioRules.Is(Data, StudioRules.Locked);
     public bool Hidden { get; } = StudioRules.Is(Data, StudioRules.Hidden);
     public bool Free => !Locked && !Hidden;
+    // The layers of a screen with the same one are taken together (05-076)
+    public string? Group { get; } = StudioRules.GroupOf(Data);
 
     public bool Contains(double x, double y) => x >= X && y >= Y && x < X + Width && y < Y + Height;
 
@@ -34,7 +36,7 @@ public sealed record ScreenView(string Key, string Name, ScreenKind Kind, string
 
 // Design and Logic share all screens. ActiveScreen drives the side panels and the entry point to Try.
 // Try runs from either mode without changing the document.
-public sealed class EditorSession
+public sealed partial class EditorSession
 {
     private TryRun? run;
     private readonly TimeProvider? clock;

@@ -33,6 +33,11 @@ internal static partial class StudioRules
     // project that uses neither is written as before.
     public const string Locked = "locked", Hidden = "hidden";
 
+    // The same for layers taken together on the canvas (05-076)
+    public const string Group = "group";
+
+    public static string? GroupOf(JsonNode? layer) => Text(layer, Group);
+
     public static bool Is(JsonNode? layer, string flag) => layer?[flag] is JsonValue value && value.GetValueKind() == JsonValueKind.True;
 
     public static void CheckFlags(JsonObject layer)
@@ -40,6 +45,7 @@ internal static partial class StudioRules
         foreach (string flag in (ReadOnlySpan<string>)[Locked, Hidden])
             if (layer.TryGetPropertyValue(flag, out var value) && value?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
                 throw new InvalidDataException($"'{flag}' of layer '{layer["key"]}' is not true or false.");
+        if (layer.ContainsKey(Group) && !IsKey(GroupOf(layer))) throw new InvalidDataException($"'{Group}' of layer '{layer["key"]}' is not a key.");
     }
 
     public static bool IsKey(string? value) => value is { Length: <= 100 } && KeyPattern().IsMatch(value);

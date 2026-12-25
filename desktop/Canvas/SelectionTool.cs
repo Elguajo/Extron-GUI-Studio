@@ -7,10 +7,11 @@ namespace Extron.Studio.Canvas;
 public enum SelectionAction { None, Move, MoveOrToggle, MoveOrSelect, Marquee, Pan, FocusScreen }
 
 // Resolve a press after the active tool and resize handles have had first refusal.
+// alone: Ctrl is held, so a grouped layer is taken without its group.
 // Only the window controls pointer capture and the available viewport.
 public static class SelectionTool
 {
-    public static SelectionAction Press(EditorSession session, Camera camera, double x, double y, bool doubleClick, bool shift = false)
+    public static SelectionAction Press(EditorSession session, Camera camera, double x, double y, bool doubleClick, bool shift = false, bool alone = false)
     {
         if (session.Trying) return SelectionAction.None;
         var hit = SceneLayout.Hit(session, camera, x, y);
@@ -51,8 +52,14 @@ public static class SelectionTool
         }
         if (!session.IsSelected(key))
         {
-            if (shift) session.ToggleSelection(key);
-            else session.Select(key);
+            if (shift) session.TogglePick(key, alone);
+            else session.Pick(key, alone);
+            return SelectionAction.Move;
+        }
+        // Inside a group: a double click, or Ctrl, takes the layer itself (05-076)
+        if ((doubleClick || alone) && !shift && session.GroupOf(key).Count > 1)
+        {
+            session.Pick(key, alone: true);
             return SelectionAction.Move;
         }
         bool several = session.Selected.Count > 1;

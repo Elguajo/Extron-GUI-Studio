@@ -1,0 +1,127 @@
+namespace Extron.Studio.Core;
+
+public sealed partial class EditorSession
+{
+    // ---------- Cut, copy and paste (05-075) ----------
+
+    private readonly string origin = Guid.NewGuid().ToString("N");
+
+    public LayerClip CopySelection()
+    {
+        RequireEdit();
+        return Document.TakeLayers(Selected, origin);
+    }
+
+    // The clip is taken first and the layers go once it is safe: a clipboard that refuses loses nothing
+    public void CutSelection(Action<LayerClip> keep)
+    {
+        RequireEdit();
+        keep(Document.TakeLayers(Selected, origin, cut: true));
+        DeleteSelection();
+    }
+
+    // Onto the screen shown, round a point of it, as Illustrator pastes into the middle of the view; no point: the middle
+    // of the screen. A layer that lies just there already is not covered: the pasted ones step aside.
+    public void Paste(LayerClip clip, (double X, double Y)? middle = null)
+    {
+        RequireEdit();
+        var frame = clip.Bounds;
+        var (x, y) = middle ?? (Size.Width / 2.0, Size.Height / 2.0);
+        int dx = Within(x, frame.Width, Size.Width) - frame.X, dy = Within(y, frame.Height, Size.Height) - frame.Y;
+        var taken = Screen(ActiveScreen).Layers.Select(layer => layer.Rect).ToHashSet();
+        var first = LayerClip.RectOf(clip.Layers[0]);
+        while (taken.Contains(first with { X = first.X + dx, Y = first.Y + dy })) (dx, dy) = (dx + StudioDocument.CopyShift, dy + StudioDocument.CopyShift);
+        Put(clip, [ActiveScreen], dx, dy);
+
+        static int Within(double middle, int length, int room) => length >= room ? 0 : (int)Math.Clamp(Math.Round(middle - length / 2.0), 0, room - length);
+    }
+
+    public void PasteInPlace(LayerClip clip)
+    {
+        RequireEdit();
+        Put(clip, [ActiveScreen], 0, 0);
+    }
+
+    // Illustrator's Paste on All Artboards: the same place on every page. Not on the popups, which stand over the pages,
+    // and not where the copied layers still lie: the second ones would hide there, each with IDs of its own. The screen
+    // shown comes first, so cut layers keep their IDs on it. False: no page is left.
+    public bool PasteOnPages(LayerClip clip)
+    {
+        RequireEdit();
+        var pages = PagesFor(clip);
+        if (pages.Count == 0) return false;
+        Put(clip, pages, 0, 0);
+        return true;
+    }
+
+    private IReadOnlyList<string> PagesFor(LayerClip clip) => [.. Screens.Where(screen => screen.Kind == ScreenKind.Page && !Holds(screen, clip))
+        .Select(screen => screen.Key).OrderBy(key => key != ActiveScreen)];
+
+    private bool Holds(ScreenView screen, LayerClip clip)
+    {
+        if (clip.Origin != origin) return false;
+        var there = screen.Layers.ToDictionary(layer => layer.Key, layer => layer.Rect);
+        return clip.Layers.All(layer => there.TryGetValue(LayerClip.KeyOf(layer), out var rect) && rect == LayerClip.RectOf(layer));
+    }
+
+    // One undo step. What landed on the screen shown is selected.
+    private void Put(LayerClip clip, IReadOnlyList<string> screens, int dx, int dy)
+    {
+        var pasted = Document.PasteLayers(clip, screens, dx, dy, clip.Origin == origin);
+        if (screens[0] == ActiveScreen) Selected = [.. pasted.Keys.Take(clip.Count)];
+        Commit(history.Apply(_ => pasted.Document));
+    }
+
+    // ---------- Groups (05-076) ----------
+
+    // The layers of its screen grouped with this one, itself among them; alone without a group
+    public IReadOnlyList<string> GroupOf(string key)
+    {
+        if (Layer(key)?.Group is not { } group) return [key];
+        return [.. OwnerOf(key)!.Layers.Where(layer => layer.Group == group).Select(layer => layer.Key)];
+    }
+
+    // What a click on the layer takes: its whole group in Design. A part of the group selected already means the work is
+    // inside it, so the next click there takes one layer too (Illustrator's isolation, Figma's entered group). Logic links
+    // one button whatever it is grouped with.
+    public IReadOnlyList<string> Reach(string key, bool alone = false)
+    {
+        if (alone || !CanEdit || Layer(key)?.Group is null) return [key];
+        var group = GroupOf(key);
+        return Selected.Count > 0 && Selected.Count < group.Count && Selected.All(group.Contains) ? [key] : group;
+    }
+
+    public void Pick(string key, bool alone = false) => SelectMany(Reach(key, alone), key);
+
+    // Shift+click with the group in mind: all of it comes in or goes out
+    public void TogglePick(string key, bool alone = false)
+    {
+        var reach = Reach(key, alone);
+        if (IsSelected(key)) SelectMany(Selected.Where(other => !reach.Contains(other)).ToList());
+        else if (Selection is null || OwnerOf(key)?.Key != OwnerOf(Selection)?.Key) SelectMany(reach, key);
+        else SelectMany([.. Selected, .. reach], key);
+    }
+
+    // False when the selection is one whole group already
+    public bool CanGroup => CanEdit && Selected.Count > 1 && !(Layer(Selection)!.Group is not null && GroupOf(Selection!) is var group && group.Count == Selected.Count && group.All(IsSelected));
+    public bool CanUngroup => CanEdit && Selected.Any(key => GroupOf(key).Count > 1);
+    public void GroupSelection() { if (CanGroup) Set(d => d.GroupLayers(Selected)); }
+    public void UngroupSelection() { if (CanUngroup) Set(d => d.UngroupLayers(Selected)); }
+
+    // ---------- Everything locked or hidden back at once (05-075) ----------
+
+    // On the screen shown, as Select all. They come back selected, as in Illustrator, so the same can be locked again.
+    public bool CanUnlockAll => CanEdit && Screen(ActiveScreen).Layers.Any(layer => layer.Locked);
+    public bool CanShowAll => CanEdit && Screen(ActiveScreen).Layers.Any(layer => layer.Hidden);
+    public void UnlockAll() => Release(layer => layer.Locked, (d, keys) => d.LockLayers(keys, false));
+    public void ShowAll() => Release(layer => layer.Hidden, (d, keys) => d.HideLayers(keys, false));
+
+    private void Release(Func<LayerView, bool> held, Func<StudioDocument, IReadOnlyCollection<string>, StudioDocument> change)
+    {
+        RequireEdit();
+        List<string> keys = [.. Screen(ActiveScreen).Layers.Where(held).Select(layer => layer.Key)];
+        if (keys.Count == 0) return;
+        Selected = keys;
+        Set(d => change(d, keys));
+    }
+}

@@ -13,6 +13,8 @@ internal static partial class Program
         CheckListDrop(home, dir);
         CheckCopyRepeat(home);
         CheckLockAndHide(home, dir);
+        CheckClipboard(home, dir);
+        CheckGroups(home, dir);
     }
 
     static string Stack(EditorSession session) => string.Join(" ", session.Screen(session.ActiveScreen).Layers.Select(layer => layer.Key));

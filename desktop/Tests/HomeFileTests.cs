@@ -1,6 +1,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -181,6 +182,15 @@ internal static partial class Program
         window.CommandOf("SettingsCommand").Run();
         Check(target.Enter(own) == DragDropEffects.None, "drop: not under the settings");
         target.Leave();
+        window.ShowSettings(false);
+        window.ShowWelcome();
+        window.CommandOf("About").Run();
+        Settle();
+        Check(target.Enter(own) == DragDropEffects.None && !frameShown.IsVisible, "drop: nor under About");
+        target.Leave();
+        window.ShowAbout(false);
+        Settle();
+        Check(window.WelcomeOpen && FocusManager.GetFocusedElement(window) == Part<UIElement>("HomeScroll"), "about: closed over the Home page, the keys go back to it");
         window.Close();
         (saved.RecentProjects, saved.StarredProjects, saved.HomeSort) = ([], [], "Opened");
         saved.Save();

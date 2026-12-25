@@ -68,7 +68,7 @@ public partial class EditorWindow
     }
 
     // The projects among the dragged files. A question on the screen is answered first.
-    private string[] Dropped(IDataObject data) => ComponentDispatcher.IsThreadModal || SettingsOpen ? [] :
+    private string[] Dropped(IDataObject data) => ComponentDispatcher.IsThreadModal || SettingsOpen || AboutOpen ? [] :
         [.. (data.GetData(DataFormats.FileDrop) as string[] ?? []).Where(file => ProjectFile.IsProject(file) && File.Exists(file))];
 
     private string? InitialFolder => Path.GetDirectoryName(project is null || Sample(project.Path) ? settings.LastProject : project.Path);

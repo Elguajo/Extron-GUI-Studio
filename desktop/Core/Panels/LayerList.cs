@@ -7,8 +7,14 @@ public sealed class LayerList(EditorSession session)
 
     public string Title => session.Blank ? "" : session.Screen(session.ActiveScreen).Name;
 
-    public IReadOnlyList<PanelRow> Rows() => rows = PanelRow.Keep(rows, session.Blank ? [] : session.Screen(session.ActiveScreen).Layers.Reverse()
-        .Select(layer => new PanelRow(layer.Key, layer.Name, layer.Kind, 0, session.IsSelected(layer.Key), locked: layer.Locked, hidden: layer.Hidden)).ToList());
+    public IReadOnlyList<PanelRow> Rows()
+    {
+        var layers = session.Blank ? [] : session.Screen(session.ActiveScreen).Layers;
+        // A group that lost all but one layer is none
+        var groups = layers.Where(layer => layer.Group is not null).GroupBy(layer => layer.Group).Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
+        return rows = PanelRow.Keep(rows, layers.Reverse()
+            .Select(layer => new PanelRow(layer.Key, layer.Name, layer.Kind, 0, session.IsSelected(layer.Key), locked: layer.Locked, hidden: layer.Hidden, grouped: layer.Group is not null && groups.Contains(layer.Group))).ToList());
+    }
 
     // A click as in Figma's layers: toggle (Ctrl) adds or takes out a layer, range (Shift) selects the rows from the
     // main layer to this one. Logic selects one layer whatever is held.

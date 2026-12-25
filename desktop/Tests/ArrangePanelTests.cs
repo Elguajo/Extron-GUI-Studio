@@ -219,11 +219,11 @@ internal static partial class Program
         w.Select("card");
         Check(!On(give) && Tip(give) == "Paste appearance · select a layer of the same kind", "toolbar: a shape cannot take a button's look");
         w.Select("title");
-        Check(On(give) && Tip(give) == "Paste appearance (Ctrl+Shift+V)", "toolbar: a label can take its font");
+        Check(On(give) && Tip(give) == "Paste appearance (Ctrl+Shift+B)", "toolbar: a label can take its font");
         Click(give);
         Check(w.Layer("title")!.Data["font"]!["size"]!.GetValue<int>() == 31 && w.Undo(), "toolbar: the look is given by a click");
-        window.EditKey(Key.V, ModifierKeys.Control | ModifierKeys.Shift);
-        Check(w.Layer("title")!.Data["font"]!["size"]!.GetValue<int>() == 31, "Ctrl+Shift+V gives it too");
+        window.EditKey(Key.B, ModifierKeys.Control | ModifierKeys.Shift);
+        Check(w.Layer("title")!.Data["font"]!["size"]!.GetValue<int>() == 31, "Ctrl+Shift+B gives it too");
         while (w.Undo()) { }
         window.EditKey(Key.C, ModifierKeys.Control | ModifierKeys.Shift);
         Check(!w.CanUndo && w.Document.Serialize() == untouched, "Ctrl+Shift+C takes a look and the project stays as it was");

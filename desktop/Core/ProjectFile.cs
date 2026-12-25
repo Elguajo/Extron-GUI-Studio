@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -31,10 +30,14 @@ public enum NameProblem { None, Empty, Characters, Taken }
 public sealed class ProjectFile : IDisposable
 {
     private static readonly TimeSpan LockWait = TimeSpan.FromSeconds(2);
-    private static readonly JsonSerializerOptions Text = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private readonly string id = Guid.NewGuid().ToString("N")[..12];
     private readonly string draftDirectory;
     private FileStream owner;
+    // A draft may be on its way to the disk on another thread (05-019). Whatever is done to the files holds the gate, and
+    // a new save, draft or discard takes the next turn, so that an older write still waiting drops out.
+    private readonly Lock gate = new();
+    private int turn;
+    private Task writing = Task.CompletedTask;
     private readonly List<RecoveredDraft> recovered;
 
     // A project's own extension (06-007). The text inside is the same as in .studio.json, which stays readable and writable.
@@ -126,8 +129,9 @@ public sealed class ProjectFile : IDisposable
     public void Rename(string target)
     {
         target = System.IO.Path.GetFullPath(target);
-        string before = Path, holder = Side(target, id, "owner");
+        using var one = gate.EnterScope();
         // Held under both names on the way. "hall" for "Hall" is the same file to Windows, and is held already.
+        string before = Path, holder = Side(target, id, "owner");
         var next = System.IO.File.Exists(holder) ? null : new FileStream(holder, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
         try { Move(before, target, Side(id, "owner")); }
         catch { next?.Dispose(); throw; }
@@ -173,6 +177,21 @@ public sealed class ProjectFile : IDisposable
 
     public void Save(StudioDocument current)
     {
+        Interlocked.Increment(ref turn);
+        lock (gate) SaveNow(current);
+    }
+
+    // The same without waiting for the disk. A newer save, draft or discard makes this one void.
+    public Task SaveLater(StudioDocument current) => Later(() => SaveNow(current));
+
+    private Task Later(Action write)
+    {
+        int mine = Interlocked.Increment(ref turn);
+        return writing = Task.Run(() => { lock (gate) if (mine == Volatile.Read(ref turn)) write(); });
+    }
+
+    private void SaveNow(StudioDocument current)
+    {
         if (current.SameAs(Saved)) return;
         byte[] bytes = Encode(current);
         try
@@ -189,12 +208,12 @@ public sealed class ProjectFile : IDisposable
         }
         catch
         {
-            KeepDraft(current);
+            WriteDraft(current, stale: false);
             throw;
         }
         Saved = current;
         Revision = Hash(bytes);
-        DiscardDraft();
+        DropDraft();
     }
 
     // The local version after a conflict: a new file, never over an existing one.
@@ -207,12 +226,26 @@ public sealed class ProjectFile : IDisposable
 
     public void KeepDraft(StudioDocument current, bool stale = false)
     {
-        // A second crash must not rebase a recovered, stale draft onto the newer file.
-        var draft = new JsonObject { ["base"] = stale ? "" : Revision, ["project"] = JsonNode.Parse(current.Serialize()) };
-        Replace(Side(id, "draft"), Encoding.UTF8.GetBytes(Format(draft)), overwrite: true);
+        Interlocked.Increment(ref turn);
+        lock (gate) WriteDraft(current, stale);
     }
 
-    public void DiscardDraft() => System.IO.File.Delete(Side(id, "draft"));
+    public Task KeepDraftLater(StudioDocument current, bool stale = false) => Later(() => WriteDraft(current, stale));
+
+    private void WriteDraft(StudioDocument current, bool stale)
+    {
+        // A second crash must not rebase a recovered, stale draft onto the newer file.
+        var draft = new JsonObject { ["base"] = stale ? "" : Revision, ["project"] = current.Envelope() };
+        Replace(Side(id, "draft"), ProjectText.Format(draft), overwrite: true);
+    }
+
+    public void DiscardDraft()
+    {
+        Interlocked.Increment(ref turn);
+        lock (gate) DropDraft();
+    }
+
+    private void DropDraft() => System.IO.File.Delete(Side(id, "draft"));
 
     public void DiscardRecovered(RecoveredDraft draft)
     {
@@ -227,7 +260,13 @@ public sealed class ProjectFile : IDisposable
         recovered.Clear();
     }
 
-    public void Dispose() => owner.Dispose();
+    public void Dispose()
+    {
+        // A draft under way belongs to unsaved work: it lands before the file is let go. Its failure was the window's to tell.
+        try { writing.Wait(); }
+        catch (AggregateException) { }
+        owner.Dispose();
+    }
 
     // The file itself goes too: the safety copy of a project that never got a file of its own (05-054)
     public void Delete()
@@ -330,55 +369,10 @@ public sealed class ProjectFile : IDisposable
 
     internal static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
-    private static byte[] Encode(StudioDocument document) =>
-        Encoding.UTF8.GetBytes(Format(JsonNode.Parse(document.Serialize())!));
+    private static byte[] Encode(StudioDocument document) => ProjectText.Format(document.Envelope());
 
     // The next .sgdl is planned as a ZIP (docs/format/SGDL_SPEC.ru.md). This Studio tells it from a damaged file and leaves it alone.
     private static StudioDocument Decode(byte[] bytes) => bytes.AsSpan().StartsWith("PK"u8)
         ? throw new InvalidDataException("This project was saved by a newer Studio. Update Studio to open it.")
         : StudioDocument.Read(Encoding.UTF8.GetString(bytes).TrimStart('﻿'));
-
-    // Stable text for Git: two-space indent, LF, an array of numbers or strings on one line. Moving Mute changes
-    // only its "rect" line.
-    internal static string Format(JsonNode node)
-    {
-        var text = new StringBuilder();
-        Write(text, node, 0);
-        return text.Append('\n').ToString();
-    }
-
-    private static void Write(StringBuilder text, JsonNode? node, int depth)
-    {
-        string indent = new(' ', 2 * depth + 2);
-        switch (node)
-        {
-            case JsonObject { Count: > 0 } obj:
-                text.Append("{\n");
-                int field = 0;
-                foreach (var (name, value) in obj)
-                {
-                    text.Append(indent).Append(JsonSerializer.Serialize(name, Text)).Append(": ");
-                    Write(text, value, depth + 1);
-                    text.Append(++field < obj.Count ? ",\n" : "\n");
-                }
-                text.Append(' ', 2 * depth).Append('}');
-                break;
-            case JsonArray array when array.Any(item => item is JsonObject { Count: > 0 } or JsonArray { Count: > 0 }):
-                text.Append("[\n");
-                for (int i = 0; i < array.Count; i++)
-                {
-                    text.Append(indent);
-                    Write(text, array[i], depth + 1);
-                    text.Append(i + 1 < array.Count ? ",\n" : "\n");
-                }
-                text.Append(' ', 2 * depth).Append(']');
-                break;
-            case JsonArray array:
-                text.Append('[').AppendJoin(", ", array.Select(item => item?.ToJsonString(Text) ?? "null")).Append(']');
-                break;
-            default:
-                text.Append(node?.ToJsonString(Text) ?? "null");
-                break;
-        }
-    }
 }

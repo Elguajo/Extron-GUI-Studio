@@ -24,7 +24,7 @@ internal static partial class Program
         try
         {
             int[] sizes = args.Length > 0 ? [.. args.Select(int.Parse)] : [100, 500, 1000, 3000];
-            Console.WriteLine($"{Environment.ProcessorCount} threads, .NET {Environment.Version}, {Steps} steps after {Warm}, median / p95 in ms");
+            Console.WriteLine($"{Environment.ProcessorCount} threads, .NET {Environment.Version}, {Steps} steps after {Warm}, median / p95 in ms; MB allocated by a step");
             var results = sizes.Select(size => Measure(size, dir.FullName)).ToList();
             Console.WriteLine($"| Layers | {string.Join(" | ", sizes)} |");
             Console.WriteLine($"|---|{string.Concat(sizes.Select(_ => "---|"))}");
@@ -37,17 +37,21 @@ internal static partial class Program
     static List<(string Name, string Value)> Measure(int size, string dir)
     {
         var rows = new List<(string, string)>();
-        void Time(string name, Action<int> action, int steps = Steps)
+        void Time(string name, Action<int> action, int steps = Steps, Action<int>? before = null)
         {
             var times = new List<double>();
+            long bytes = 0;
             for (int i = 0; i < Warm + steps; i++)
             {
+                if (i == Warm) bytes = GC.GetTotalAllocatedBytes();
+                before?.Invoke(i);
                 long from = Stopwatch.GetTimestamp();
                 action(i);
                 if (i >= Warm) times.Add(Stopwatch.GetElapsedTime(from).TotalMilliseconds);
             }
+            double each = (GC.GetTotalAllocatedBytes() - bytes) / 1048576.0 / steps;
             times.Sort();
-            rows.Add((name, FormattableString.Invariant($"{times[times.Count / 2]:F1} / {times[(int)(times.Count * .95)]:F1}")));
+            rows.Add((name, FormattableString.Invariant($"{times[times.Count / 2]:F1} / {times[(int)(times.Count * .95)]:F1}; {each:F1}")));
         }
 
         string file = Path.Combine(dir, $"Bench-{size}.studio.json");
@@ -84,6 +88,10 @@ internal static partial class Program
         Time("Undo", _ => { session.Undo(); Show(); });
         Time("Redo", _ => { session.Redo(); Show(); });
         Time("Save", i => { session.SetRect("p1-l2", held with { Y = held.Y + 1 + i }); window.SaveProject(); }, 10);
+        Task writing = Task.CompletedTask;
+        // What the window waits for while a draft is written; the edit before it is not counted
+        Time("Draft", _ => writing = window.KeepDraft(), 10, i => session.SetRect("p1-l2", held with { Y = held.Y + 100 + i }));
+        window.SaveProject();
         window.Close();
 
         var document = LargeProject(size / 50, 50);

@@ -86,7 +86,7 @@ public partial class EditorWindow : Window
         }
         else LoadProject(file);
         Closing += ConfirmClose;
-        draftTimer.Tick += (_, _) => FlushDraft();
+        draftTimer.Tick += async (_, _) => await KeepDraft();
         Loaded += (_, _) =>
         {
             if (WelcomeOpen) return;

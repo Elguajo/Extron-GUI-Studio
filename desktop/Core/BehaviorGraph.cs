@@ -21,6 +21,7 @@ public sealed class BehaviorGraph
         Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false) }
     };
 
+    // The screens of the buttons that have links
     private readonly Dictionary<string, string> buttonOwners = new(StringComparer.Ordinal);
     private readonly HashSet<string> pages = new(StringComparer.Ordinal);
     private readonly HashSet<string> popups = new(StringComparer.Ordinal);
@@ -34,8 +35,11 @@ public sealed class BehaviorGraph
     internal static JsonArray Encode(IEnumerable<VisualLink> links) =>
         JsonSerializer.SerializeToNode(links, Options)!.AsArray();
 
-    internal BehaviorGraph(JsonObject data)
+    // layers: of each screen, pages, popups and the Offline Page, when data holds none itself (StudioDocument.Parts)
+    internal BehaviorGraph(JsonObject data, IReadOnlyList<IReadOnlyList<JsonObject>>? layers = null)
     {
+        var owners = new Dictionary<string, string>(StringComparer.Ordinal);  // of every button
+        int number = 0;
         var keys = new HashSet<string>(StringComparer.Ordinal);
         string Register(JsonNode? node)
         {
@@ -45,21 +49,26 @@ public sealed class BehaviorGraph
             return key;
         }
 
+        void Own(string owner, JsonArray list)
+        {
+            foreach (var layer in layers is null ? list : layers[number++].AsEnumerable<JsonNode?>())
+            {
+                string id = Register(layer);
+                if (ControlCatalog.RunsLinks(layer!["kind"]?.GetValue<string>())) owners.Add(id, owner);
+            }
+        }
+
         void Index(string collection, HashSet<string> destinations)
         {
             if (data[collection] is not JsonArray screens)
                 throw new InvalidDataException($"Expected {collection} array.");
             foreach (var screen in screens)
             {
-                if (screen is not JsonObject { Count: 2 } || screen["layers"] is not JsonArray layers)
+                if (screen is not JsonObject { Count: 2 } || screen["layers"] is not JsonArray list)
                     throw new InvalidDataException($"Expected page and layers in {collection}.");
                 string owner = Register(screen["page"]);
                 destinations.Add(owner);
-                foreach (var layer in layers)
-                {
-                    string id = Register(layer);
-                    if (ControlCatalog.RunsLinks(layer!["kind"]?.GetValue<string>())) buttonOwners.Add(id, owner);
-                }
+                Own(owner, list);
             }
         }
 
@@ -68,12 +77,7 @@ public sealed class BehaviorGraph
         // The Offline Page owns its keys and buttons, but no link can navigate to it or show it.
         if (data["offline"] is JsonObject offline)
         {
-            string owner = Register(offline["page"]);
-            foreach (var layer in offline["layers"]!.AsArray())
-            {
-                string id = Register(layer);
-                if (ControlCatalog.RunsLinks(layer!["kind"]?.GetValue<string>())) buttonOwners.Add(id, owner);
-            }
+            Own(Register(offline["page"]), offline["layers"]!.AsArray());
         }
         StartPage = data["startPage"]?.GetValue<string>() ?? "";
         if (!pages.Contains(StartPage)) throw new InvalidDataException($"Unknown start page '{StartPage}'.");
@@ -94,7 +98,8 @@ public sealed class BehaviorGraph
             if (link is null || string.IsNullOrWhiteSpace(link.Key) || !ids.Add(link.Key) ||
                 string.IsNullOrWhiteSpace(link.Source) || string.IsNullOrWhiteSpace(link.Target))
                 throw new InvalidDataException("Each link needs a unique key, source and target.");
-            if (!buttonOwners.ContainsKey(link.Source)) issues.Add(new(link.Key, "source", link.Source));
+            if (owners.TryGetValue(link.Source, out var owner)) buttonOwners[link.Source] = owner;
+            else issues.Add(new(link.Key, "source", link.Source));
             var targets = link.Action == StudioAction.Navigate ? pages : popups;
             if (!targets.Contains(link.Target)) issues.Add(new(link.Key, "target", link.Target));
         }

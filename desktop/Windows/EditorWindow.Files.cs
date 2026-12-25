@@ -235,6 +235,30 @@ public partial class EditorWindow
         else FlushDraft();
     }
 
+    // The timer's draft: the window does not wait for the disk (05-019). Leaving, saving and closing do, by FlushDraft.
+    public async Task KeepDraft()
+    {
+        draftTimer.Stop();
+        if (tab is not { Modified: true } now || (now.File ?? now.Spare) is not { } file) { FlushDraft(); return; }
+        try
+        {
+            await (now.File is null ? file.SaveLater(session.Document) : file.KeepDraftLater(session.Document, now.StaleDraft));
+            now.DraftWarning = false;
+        }
+        catch (Exception ex) when (FileError(ex))
+        {
+            // The window or the tab may be closed by now
+            if (Projects.Contains(now) && PresentationSource.FromVisual(this) is not null) DraftFailed(now, ex);
+        }
+    }
+
+    private void DraftFailed(ProjectTab of, Exception ex)
+    {
+        bool told = of.DraftWarning;
+        of.DraftWarning = true;
+        if (!told) Warn(Loc.Format("DraftError", ex.Message));
+    }
+
     public void FlushDraft()
     {
         draftTimer.Stop();
@@ -255,11 +279,7 @@ public partial class EditorWindow
             }
             tab.DraftWarning = false;
         }
-        catch (Exception ex) when (FileError(ex))
-        {
-            if (!tab.DraftWarning) Warn(Loc.Format("DraftError", ex.Message));
-            tab.DraftWarning = true;
-        }
+        catch (Exception ex) when (FileError(ex)) { DraftFailed(tab, ex); }
     }
 
     private void OfferRecovery()

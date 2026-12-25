@@ -227,7 +227,7 @@ public partial class EditorWindow : Window
                 PropsIcon.Data = Glyph("IconGroup");
                 PropsTitle.Text = Loc.Format("SelectedLayers", state.Count);
                 PropsKind.Text = state.Screen.Name;
-                ShowProperties(Inspector.Group(state.Bounds!.Value, session.SelectionGap(LayerAxis.Horizontal), session.SelectionGap(LayerAxis.Vertical), new(session)));
+                ShowProperties(Inspector.Group(state.Bounds!.Value, session.SelectionGap(LayerAxis.Horizontal), session.SelectionGap(LayerAxis.Vertical), new(session), session.SelectionLocked));
                 ShowCode([], []);
                 break;
             case { Layer: { } layer }:
@@ -620,6 +620,7 @@ public partial class EditorWindow : Window
         }
         // A panel is being dragged: the keys wait until it is let go
         if (sideDrag is not null) { e.Handled = true; return; }
+        if (RowDragging) { e.Handled = EditKey(key, modifiers); return; }
         if (PaletteOpen) { e.Handled = PaletteKey(key, modifiers); return; }
         if (!SettingsOpen && !Gesture && CustomizeKey(key, modifiers)) { e.Handled = true; return; }
         // An open menu reads its own keys: the arrows would move the layer
@@ -693,7 +694,7 @@ public partial class EditorWindow : Window
     // no mouse: the handlers call the same three.
     public void Press(Point at, ModifierKeys modifiers, bool twice = false)
     {
-        var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift));
+        var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt));
         if (press.Canvas) { PressCanvas(at); return; }
         BeginTool(press.Tool);
         if (press.Pan) StartPan(at);
@@ -873,8 +874,12 @@ public partial class EditorWindow : Window
     {
         if (!commit || move.Preview is { InGap: true })
             UpdateGeometryInspector(move.Key, move.Start);
-        else if (move.Preview is null) complete();  // A click can change the selection and needs a full refresh.
-        else if (move.ChangesPage)
+        else if (move.Preview is null)
+        {
+            if (move.Blocked) SayLocked();
+            complete();  // A click can change the selection and needs a full refresh.
+        }
+        else if (move.ChangesPage || move.Copies)  // new rows in the list too
         {
             try { complete(); }
             catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)

@@ -20,7 +20,7 @@ With nothing selected, the inspector on the right shows the page. Click its name
 
 ### Draw a button
 
-Press **B**, then click the page or drag to set the size. Edges and centers snap to the page and to the controls around. Hold **Alt** to place it freely.
+Press **B**, then click the page or drag to set the size. Edges and centers snap to the page and to the controls around. To place it freely, start to drag, then hold **Alt**.
 
 ### Name it and set its colors
 

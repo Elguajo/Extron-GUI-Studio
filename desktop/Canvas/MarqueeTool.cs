@@ -45,7 +45,7 @@ public sealed class MarqueeTool : ICanvasTool
         var found = SceneLayout.Place(session)
             .Where(place => page is null || place.Screen.Key == page)
             .OrderBy(place => Math.Abs(place.X + session.Size.Width / 2.0 - fromX))
-            .Select(place => place.Screen.Layers.Where(layer =>
+            .Select(place => place.Screen.Layers.Where(layer => layer.Free &&
                 place.X + layer.X >= left && place.X + layer.Rect.Right <= right &&
                 place.Y + layer.Y >= top && place.Y + layer.Rect.Bottom <= bottom).Select(layer => layer.Key).ToList())
             .FirstOrDefault(keys => keys.Count > 0) ?? [];

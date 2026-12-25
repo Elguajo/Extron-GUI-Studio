@@ -108,6 +108,9 @@ public partial class EditorWindow
                     Ordered("SendBackward", false, () => session.ReorderSelection(false), Key.OemOpenBrackets, ctrl),
                     Ordered("SendToBack", false, () => session.StackSelection(false), Key.OemOpenBrackets, ctrl | shift)),
                 null,
+                new Command("LockLayer", () => session.Lock(session.Selected, !session.SelectionLocked), Picked, new Shortcut(Key.L, ctrl | shift)) { Name = () => Loc.T(session?.SelectionLocked == true ? "UnlockLayer" : "LockLayer") },
+                new Command("HideLayer", () => session.Hide(session.Selected, !session.SelectionHidden), Picked, new Shortcut(Key.H, ctrl | shift)) { Name = () => Loc.T(session?.SelectionHidden == true ? "ShowLayer" : "HideLayer") },
+                null,
                 new Command("RenameLayer", Rename, () => Edit() && layerList.CanRename) { Name = () => Loc.T("RenameAction") }),
             new CommandMenu("ViewMenu",
                 new Command("DesignCommand", () => SetMode(EditorMode.Design), Chosen, new Shortcut(Key.D1)) { Name = () => "Design", On = () => !session.Trying && session.Mode == EditorMode.Design },
@@ -158,6 +161,7 @@ public partial class EditorWindow
     // key did nothing here. Public for the tests.
     public bool EditKey(Key key, ModifierKeys modifiers)
     {
+        if (RowDragging) { if (key == Key.Escape) EndRowDrag(); return true; }
         bool typing = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
         if (tool is not null && !typing) { if (key == Key.Escape) FinishTool(commit: false); return true; }
         if (commands.Values.FirstOrDefault(command => command.Has(key, modifiers)) is { } command)
@@ -169,7 +173,8 @@ public partial class EditorWindow
             Key.Left => (-step, 0), Key.Right => (step, 0), Key.Up => (0, -step), Key.Down => (0, step), _ => (0, 0)
         };
         if (dx == 0 && dy == 0) return false;
-        CommitGeometry(() => session.Nudge(dx, dy));
+        if (session.SelectionLocked) SayLocked();
+        else CommitGeometry(() => session.Nudge(dx, dy));
         return true;
     }
 

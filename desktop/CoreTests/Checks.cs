@@ -44,6 +44,7 @@ internal static partial class Program
         CheckHistoryMemory();
         CheckAgent(dir);
         CheckOperations();
+        CheckLayerTools(doc, dir);
         CheckAlignment(doc, dir);
         CheckSpacing(doc, dir);
         CheckControlBarModel(doc);

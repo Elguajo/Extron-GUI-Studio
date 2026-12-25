@@ -72,7 +72,7 @@ public static class Snapping
         y.Consider(0, size.Height);
         foreach (var layer in screen.Layers)
         {
-            if (moving.Contains(layer.Key)) continue;
+            if (layer.Hidden || moving.Contains(layer.Key)) continue;
             x.Consider(layer.X, layer.Width);
             y.Consider(layer.Y, layer.Height);
             if (move && layer.Y < raw.Bottom && layer.Y + layer.Height > raw.Y) x.Neighbor(layer.X, layer.Width);

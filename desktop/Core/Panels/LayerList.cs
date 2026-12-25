@@ -8,7 +8,7 @@ public sealed class LayerList(EditorSession session)
     public string Title => session.Blank ? "" : session.Screen(session.ActiveScreen).Name;
 
     public IReadOnlyList<PanelRow> Rows() => rows = PanelRow.Keep(rows, session.Blank ? [] : session.Screen(session.ActiveScreen).Layers.Reverse()
-        .Select(layer => new PanelRow(layer.Key, layer.Name, layer.Kind, 0, session.IsSelected(layer.Key))).ToList());
+        .Select(layer => new PanelRow(layer.Key, layer.Name, layer.Kind, 0, session.IsSelected(layer.Key), locked: layer.Locked, hidden: layer.Hidden)).ToList());
 
     // A click as in Figma's layers: toggle (Ctrl) adds or takes out a layer, range (Shift) selects the rows from the
     // main layer to this one. Logic selects one layer whatever is held.
@@ -34,6 +34,25 @@ public sealed class LayerList(EditorSession session)
     {
         if (!session.IsSelected(key)) session.Select(key);
     }
+
+    // ---------- The drag (05-069) ----------
+
+    // What is dragged goes to a gap between the rows: 0 above the first one, Count below the last. It lands next to the
+    // nearest row that stays, so a gap inside the dragged ones gathers them there. False: everything is dragged.
+    public bool Drop(int gap)
+    {
+        if (!session.CanEdit || session.Selection is null) return false;
+        var keys = session.Screen(session.ActiveScreen).Layers.Reverse().Select(layer => layer.Key).ToList();
+        gap = Math.Clamp(gap, 0, keys.Count);
+        if (keys.Take(gap).LastOrDefault(key => !session.IsSelected(key)) is { } over) session.PlaceSelection(over, above: false);
+        else if (keys.Skip(gap).FirstOrDefault(key => !session.IsSelected(key)) is { } under) session.PlaceSelection(under, above: true);
+        else return false;
+        return true;
+    }
+
+    // The row's own lock and eye: that layer alone, whatever is selected, as in Figma
+    public void ToggleLock(string key) => session.Lock([key], !session.Layer(key)!.Locked);
+    public void ToggleHidden(string key) => session.Hide([key], !session.Layer(key)!.Hidden);
 
     public bool CanRename => session.CanEdit && session.Selected.Count == 1;
 }

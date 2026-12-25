@@ -29,6 +29,19 @@ internal static partial class StudioRules
     [GeneratedRegex("^assets/[a-z0-9-]{1,64}\\.png$")]
     private static partial Regex FilePattern();
 
+    // What the user set on a layer for the work in the editor (05-071). A layer has the field only while it is on, so a
+    // project that uses neither is written as before.
+    public const string Locked = "locked", Hidden = "hidden";
+
+    public static bool Is(JsonNode? layer, string flag) => layer?[flag] is JsonValue value && value.GetValueKind() == JsonValueKind.True;
+
+    public static void CheckFlags(JsonObject layer)
+    {
+        foreach (string flag in (ReadOnlySpan<string>)[Locked, Hidden])
+            if (layer.TryGetPropertyValue(flag, out var value) && value?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
+                throw new InvalidDataException($"'{flag}' of layer '{layer["key"]}' is not true or false.");
+    }
+
     public static bool IsKey(string? value) => value is { Length: <= 100 } && KeyPattern().IsMatch(value);
 
     public static PanelSize Profile(string? profile) =>

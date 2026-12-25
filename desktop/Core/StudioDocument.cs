@@ -33,6 +33,9 @@ public sealed partial class StudioDocument
     {
         this.data = data;
         Size = data["canvas"] is { } canvas ? StudioRules.Canvas(canvas) : StudioRules.Profile(data["profile"]?.GetValue<string>());
+        foreach (var screen in Screens(data))
+            foreach (var layer in screen["layers"] as JsonArray ?? [])
+                if (layer is JsonObject one) StudioRules.CheckFlags(one);
         if (!interactive) return;
         StudioRules.Validate(data);
         Behavior = new BehaviorGraph(data);
@@ -223,6 +226,8 @@ public sealed partial class StudioDocument
         return (keys, objects, controls);
     }
 
+    public const int CopyShift = 12;
+
     // Like PopkaStudio's duplicate: the copy follows the original, shifted by 12 px, named "... copy".
     // Unlike PopkaStudio, links stay keyed to the original, so the copy runs no actions until linked.
     public LayerCopy DuplicateLayer(string key)
@@ -233,7 +238,8 @@ public sealed partial class StudioDocument
 
     // The copies of a group keep its stacking order and lie together right above its front layer, so no original
     // covers a copy. One layer's copy lands right after it, as before. Keys come back in the order asked for.
-    public LayerCopies DuplicateLayers(IReadOnlyCollection<string> layerKeys)
+    // dx, dy: how far the copies stand from their originals (05-070).
+    public LayerCopies DuplicateLayers(IReadOnlyCollection<string> layerKeys, int dx = CopyShift, int dy = CopyShift)
     {
         var updated = Snapshot();
         var screens = Screens(updated);
@@ -254,6 +260,7 @@ public sealed partial class StudioDocument
             int objectId = Allocate(objects, copy["objectId"], "Object ID");
             objects.Add(objectId);
             copy["objectId"] = objectId;
+            copy.Remove(StudioRules.Locked);  // a copy is made to be put somewhere
             if (copy["controlId"] is not null)
             {
                 int controlId = Allocate(controls, copy["controlId"], "Control ID");
@@ -261,7 +268,10 @@ public sealed partial class StudioDocument
                 copy["controlId"] = controlId;
             }
             if (copy["rect"] is JsonArray { Count: 4 } rect)
-                for (int i = 0; i < 2; i++) rect[i] = rect[i]!.GetValue<int>() + 12;
+            {
+                rect[0] = checked(rect[0]!.GetValue<int>() + dx);
+                rect[1] = checked(rect[1]!.GetValue<int>() + dy);
+            }
             owner.Insert(place++, copy);
             copies[key] = copyKey;
         }
@@ -297,6 +307,7 @@ public sealed partial class StudioDocument
         {
             if (owner[index]!["rect"] is not JsonArray { Count: 4 } rect)
                 throw new InvalidDataException($"Layer '{owner[index]!["key"]}' has no rect.");
+            if ((dx, dy) != (0, 0)) RequireUnlocked(owner[index]!);
             rect[0] = checked(rect[0]!.GetValue<int>() + dx);
             rect[1] = checked(rect[1]!.GetValue<int>() + dy);
         }
@@ -319,9 +330,10 @@ public sealed partial class StudioDocument
         foreach (int index in indexes)
         {
             string key = owner[index]!["key"]!.GetValue<string>();
-            if (owner[index]!["rect"] is not JsonArray { Count: 4 })
+            if (owner[index]!["rect"] is not JsonArray { Count: 4 } before)
                 throw new InvalidDataException($"Layer '{key}' has no rect.");
             var rect = rects[key];
+            if (!before.Select(side => side!.GetValue<int>()).SequenceEqual([rect.X, rect.Y, rect.Width, rect.Height])) RequireUnlocked(owner[index]!);
             owner[index]!["rect"] = new JsonArray(rect.X, rect.Y, rect.Width, rect.Height);
         }
         return new StudioDocument(updated, Behavior is not null);
@@ -329,18 +341,26 @@ public sealed partial class StudioDocument
 
     // Like PopkaStudio's move(id, targetId, above): only within one screen; the front layer is the last one,
     // so "above" puts the layer right after the target and "below" right before it.
-    public StudioDocument ReorderLayer(string key, string targetKey, bool above)
+    public StudioDocument ReorderLayer(string key, string targetKey, bool above) => ReorderLayers([key], targetKey, above);
+
+    // The layer list's drag (05-069): the group gathers next to the target and keeps its own order. Layers already
+    // there come back as this document, so the editor adds no undo step.
+    public StudioDocument ReorderLayers(IReadOnlyCollection<string> layerKeys, string targetKey, bool above)
     {
-        if (key == targetKey) throw new InvalidOperationException($"Layer '{key}' cannot be placed relative to itself.");
+        if (layerKeys.Contains(targetKey)) throw new InvalidOperationException($"Layer '{targetKey}' cannot be placed relative to itself.");
         var updated = Snapshot();
         var screens = Screens(updated);
-        var (owner, from) = FindLayer(screens, key);
-        var (target, _) = FindLayer(screens, targetKey);
-        if (target != owner) throw new InvalidOperationException($"Layer '{targetKey}' is on another screen.");
-        var layer = owner[from]!;
-        owner.RemoveAt(from);
-        int to = owner.IndexOf(owner.First(node => node?["key"]?.GetValue<string>() == targetKey));
-        owner.Insert(above ? to + 1 : to, layer);
+        var (owner, indexes) = FindGroup(screens, layerKeys);
+        var (home, at) = FindLayer(screens, targetKey);
+        if (home != owner) throw new InvalidOperationException($"Layer '{targetKey}' is on another screen.");
+        var layers = owner.ToList();
+        var target = layers[at];
+        var group = indexes.Select(index => layers[index]).ToList();
+        var placed = layers.Except(group).ToList();
+        placed.InsertRange(placed.IndexOf(target) + (above ? 1 : 0), group);
+        if (placed.SequenceEqual(layers)) return this;
+        owner.Clear();
+        foreach (var layer in placed) owner.Add(layer);
         return new StudioDocument(updated, Behavior is not null);
     }
 
@@ -359,6 +379,7 @@ public sealed partial class StudioDocument
         if (index < 0 || index > count)
             throw new InvalidOperationException($"Index {index} is outside 0–{count} in screen '{screenKey}'.");
         var layer = owner[from]!;
+        if (layers != owner) RequireUnlocked(layer);
         owner.RemoveAt(from);
         layers.Insert(index, layer);
         return new StudioDocument(updated, Behavior is not null);
@@ -373,6 +394,7 @@ public sealed partial class StudioDocument
         var target = screens.FirstOrDefault(screen => screen["page"]?["key"]?.GetValue<string>() == screenKey)
             ?? throw new InvalidOperationException($"Unknown screen '{screenKey}'.");
         var moving = indexes.Select(index => owner[index]!).ToList();
+        if (target["layers"] != owner) moving.ForEach(RequireUnlocked);
         foreach (var layer in moving) owner.Remove(layer);
         foreach (var layer in moving) target["layers"]!.AsArray().Add(layer);
         return new StudioDocument(updated, Behavior is not null);

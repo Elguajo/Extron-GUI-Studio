@@ -9,7 +9,7 @@ What stands where in Studio, and how to arrange it your way.
 1. **Main menu and Save.** Every command is behind the Studio icon. Beside it are Save, Undo, Redo and the switches for the panels.
 2. **Project tabs.** Each open project has its own tab, undo history and view. The plus opens a new canvas.
 3. **Screens.** Pages and popups of the project. **+ New** adds one.
-4. **Layers.** The controls of the current screen, from front to back.
+4. **Layers.** The controls of the current screen, from front to back. [Drag, lock and hide them](design.md#order-lock-and-hide-layers) here.
 5. **Control Panel.** Quick settings for what you selected: colors, font size, alignment and size. With nothing selected it counts the controls of each type and selects them.
 6. **Toolbar.** Same size, tidy up, copy appearance and layer order.
 7. **Modes.** **Design** for one screen, **Logic** for all screens and links, **Try** to press the buttons.

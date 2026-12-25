@@ -93,7 +93,8 @@ public sealed class ControlBarModel(EditorSession session)
     public int SimilarCount => similar ??= session.Similar.Count;
     private int? similar;
     public bool MoreSimilar => SimilarCount > layers.Count;
-    private IReadOnlyList<LayerView> OnScreen => session.Screen(session.ActiveScreen).Layers;
+    // Locked and hidden layers are not counted: a click on a kind does not take them
+    private IReadOnlyList<LayerView> OnScreen => [.. session.Screen(session.ActiveScreen).Layers.Where(layer => layer.Free)];
 
     public string? SharedKind => layers is [var first, ..] && layers.All(layer => layer.Kind == first.Kind) ? first.Kind : null;
 

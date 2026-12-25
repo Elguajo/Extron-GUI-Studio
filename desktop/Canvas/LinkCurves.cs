@@ -57,7 +57,7 @@ public static class LinkCurves
     private static Curve? Between(EditorSession session, Camera camera, IReadOnlyList<Placed> placed, string source, string target)
     {
         if (placed.FirstOrDefault(p => p.Screen.Key == target) is not { } page ||
-            CanvasRenderer.LayerRect(session, camera, placed, source) is not { } button) return null;
+            CanvasRenderer.LayerRect(session, camera, placed, source) is not { } button || session.Layer(source) is { Hidden: true }) return null;
         var t0 = camera.ToView(page.X, page.Y);
         var t1 = camera.ToView(page.X + session.Size.Width, page.Y + session.Size.Height);
         var screen = new SKRect(t0.X - 10, t0.Y - 10, t1.X + 10, t1.Y + 10);

@@ -2,7 +2,8 @@ using Extron.Studio.Core;
 
 namespace Extron.Studio.Canvas;
 
-// One pointer gesture: moves the selection, stretches it by its frame, or settles a selection click on release.
+// One pointer gesture: moves the selection or a copy of it, stretches it by its frame, or settles a selection click on
+// release. Alt held at the press makes the copy, as in Figma; pressed later it switches snapping off, for a copy too.
 public sealed class MoveResizeTool : ICanvasTool
 {
     public const double Threshold = 3;
@@ -13,16 +14,23 @@ public sealed class MoveResizeTool : ICanvasTool
     private readonly double fromX, fromY;
     private readonly IReadOnlyList<string> selection;
     private readonly HashSet<string> moving;
+    private readonly bool copy;
+    private bool altFromPress;  // the Alt that asked for the copy says nothing about snapping until it is let go
     private bool finished;
 
+    // A locked layer is among those held, so nothing followed the mouse
+    public bool Blocked { get; private set; }
+    public bool Copies => copy;
     public string Key { get; }
     public PixelRect Start { get; }
     public double LastX { get; private set; }
     public double LastY { get; private set; }
     public CanvasRenderer.DragPreview? Preview { get; private set; }
 
-    public MoveResizeTool(EditorSession session, string key, Grip grip, double x, double y, SelectionAction pressAction = SelectionAction.None)
+    public MoveResizeTool(EditorSession session, string key, Grip grip, double x, double y, SelectionAction pressAction = SelectionAction.None,
+        bool copy = false)
     {
+        this.copy = altFromPress = copy && grip == Grip.None;
         this.session = session;
         Key = key;
         this.grip = grip;
@@ -45,9 +53,14 @@ public sealed class MoveResizeTool : ICanvasTool
         if (!IsCurrent) return false;
         LastX = x;
         LastY = y;
+        altFromPress &= alt;
+        if (altFromPress) alt = false;
         double vx = x - fromX, vy = y - fromY;
         if (Preview is null && Math.Abs(vx) < Threshold && Math.Abs(vy) < Threshold) return false;
-        var preview = Preview ??= new CanvasRenderer.DragPreview(session, moving);
+        // Copies of locked layers are free
+        Blocked = !copy && moving.Any(key => session.Layer(key) is { Locked: true });
+        if (Blocked) return false;
+        var preview = Preview ??= new CanvasRenderer.DragPreview(session, moving) { Copies = copy };
         double dx = vx / camera.Scale, dy = vy / camera.Scale;
         var target = preview.Screen;
         bool gap = false, lockY = false;
@@ -64,7 +77,7 @@ public sealed class MoveResizeTool : ICanvasTool
                 dx += offset;
             }
         }
-        var (rect, guides) = Snapping.Apply(Start, grip, dx, dy, camera.Scale, target, session.Size, moving, shift, alt || gap, lockY);
+        var (rect, guides) = Snapping.Apply(Start, grip, dx, dy, camera.Scale, target, session.Size, copy ? [] : moving, shift, alt || gap, lockY);
         if (preview.Rect == rect && preview.Target == target && preview.Guides == guides && preview.InGap == gap) return false;
         preview.Target = target;
         preview.InGap = gap;
@@ -102,7 +115,9 @@ public sealed class MoveResizeTool : ICanvasTool
         finished = true;
         try
         {
-            if (ChangesPage) session.TransferLayers(preview.Rects(), preview.Target.Key);
+            // A copy let go on its original would lie there unseen
+            if (copy) { if (ChangesPage || preview.Rect != preview.Start) session.CopyLayers(preview.Rects(), preview.Target.Key); }
+            else if (ChangesPage) session.TransferLayers(preview.Rects(), preview.Target.Key);
             else if (moving.Count > 1 && grip != Grip.None) session.ScaleSelection(preview.Rect);
             else session.SetRects(preview.Rects());
         }

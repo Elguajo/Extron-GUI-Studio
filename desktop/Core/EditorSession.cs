@@ -11,6 +11,11 @@ public sealed record LayerView(string Key, string Kind, string Name, int X, int 
 {
     public PixelRect Rect => new(X, Y, Width, Height);
 
+    // For the work in the editor (05-071). Free: the canvas can take it
+    public bool Locked { get; } = StudioRules.Is(Data, StudioRules.Locked);
+    public bool Hidden { get; } = StudioRules.Is(Data, StudioRules.Hidden);
+    public bool Free => !Locked && !Hidden;
+
     public bool Contains(double x, double y) => x >= X && y >= Y && x < X + Width && y < Y + Height;
 
     // A number of the layer's Data: one read from a file comes as any number, one the editor wrote as an int, which
@@ -38,6 +43,8 @@ public sealed class EditorSession
     private bool fromBlank;         // the panel was chosen here, so the step before the first one is the empty canvas
     private IReadOnlyList<string> selected = [];
     private HashSet<string> selectedSet = [];
+    // The copies just made, while they stay selected: the next copy repeats their way from the originals (05-070)
+    private (string Screen, PixelRect From, IReadOnlyList<string> Copies)? lastCopy;
 
     public StudioDocument Document => history.Current;
     public IReadOnlyList<ScreenView> Screens { get; private set; }
@@ -51,6 +58,7 @@ public sealed class EditorSession
         {
             selected = value;
             selectedSet = value.ToHashSet(StringComparer.Ordinal);
+            if (lastCopy is { } last && !selectedSet.SetEquals(last.Copies)) lastCopy = null;
         }
     }
     public string? Selection => Selected.Count == 0 ? null : Selected[^1];
@@ -117,8 +125,12 @@ public sealed class EditorSession
     public LayerView? Layer(string? key) => key is null ? null : Screens.SelectMany(screen => screen.Layers).FirstOrDefault(layer => layer.Key == key);
 
     // The front layer is the last one, so the search goes from the end (PopkaStudio picks the topmost too).
-    public static string? HitTest(ScreenView screen, double x, double y) =>
-        screen.Layers.LastOrDefault(layer => layer.Contains(x, y))?.Key;
+    // A hidden layer is not there, for a finger in Try too.
+    public static string? HitTest(ScreenView screen, double x, double y, bool locked = true) =>
+        screen.Layers.LastOrDefault(layer => layer.Contains(x, y) && !layer.Hidden && (locked || !layer.Locked))?.Key;
+
+    // What the mouse takes: in Design it passes over a locked layer to the one behind it. Logic takes it, for its links.
+    public string? PickAt(ScreenView screen, double x, double y) => HitTest(screen, x, y, locked: Mode == EditorMode.Logic);
 
     public void Select(string? key)
     {
@@ -157,10 +169,10 @@ public sealed class EditorSession
         else SelectMany([.. Selected, key], key);
     }
 
-    // Every layer of the active screen, or every one of a kind (05-063). The main layer stays main while it is among them.
+    // Every layer of the active screen the canvas can take, or every one of a kind (05-063). The main layer stays main while it is among them.
     public void SelectAll(string? kind = null)
     {
-        var keys = Screen(ActiveScreen).Layers.Where(layer => kind is null || layer.Kind == kind).Select(layer => layer.Key).ToList();
+        var keys = Screen(ActiveScreen).Layers.Where(layer => layer.Free && (kind is null || layer.Kind == kind)).Select(layer => layer.Key).ToList();
         if (keys.Count > 0) SelectMany(keys, Selection is { } main && keys.Contains(main) ? main : keys[^1]);
     }
 
@@ -173,7 +185,7 @@ public sealed class EditorSession
             if (!CanEdit || Selection is null) return [];
             var looks = new List<LayerView>();  // one of each: a hundred equal buttons are compared as one
             foreach (var layer in SelectedLayers) if (!looks.Exists(one => StudioDocument.LookAlike(one.Data, layer.Data))) looks.Add(layer);
-            return [.. OwnerOf(Selection)!.Layers.Where(layer => IsSelected(layer.Key) || looks.Exists(one => StudioDocument.LookAlike(one.Data, layer.Data))).Select(layer => layer.Key)];
+            return [.. OwnerOf(Selection)!.Layers.Where(layer => IsSelected(layer.Key) || layer.Free && looks.Exists(one => StudioDocument.LookAlike(one.Data, layer.Data))).Select(layer => layer.Key)];
         }
     }
 
@@ -266,6 +278,27 @@ public sealed class EditorSession
         Commit(history.Apply(document => document.WithRects(rects), seriesKey));
     }
 
+    // Alt+drag (05-070): the layers stay, their copies land at rects, on this screen or on target. One undo step.
+    public void CopyLayers(IReadOnlyDictionary<string, PixelRect> rects, string target)
+    {
+        RequireEdit();
+        // In the order they were chosen, so that the copy of the main layer is the main one
+        List<string> keys = [.. Selected.Where(rects.ContainsKey), .. rects.Keys.Where(key => !IsSelected(key))];
+        string screen = OwnerOf(keys[0])!.Key;
+        var from = LayerGeometry.Bounds(keys.Select(RectOf))!.Value;
+        var copies = Document.DuplicateLayers(keys, 0, 0);
+        var made = target == screen ? copies.Document : copies.Document.MoveLayersToScreen(copies.Keys, target);
+        made = made.WithRects(copies.Keys.Zip(keys).ToDictionary(pair => pair.First, pair => rects[pair.Second]));
+        Copied(made, copies.Keys, screen, from);
+    }
+
+    private void Copied(StudioDocument made, IReadOnlyList<string> copies, string screen, PixelRect from)
+    {
+        Selected = copies;
+        lastCopy = (screen, from, copies);
+        Commit(history.Apply(_ => made));
+    }
+
     // A single history entry keeps the screen, local coordinates and identity together.
     public void TransferLayers(IReadOnlyDictionary<string, PixelRect> rects, string target)
     {
@@ -350,7 +383,7 @@ public sealed class EditorSession
     }
 
     // False when the screen is too small for them that way
-    public bool CanTidy(TidyShape shape) => CanEdit && Selected.Count > 1 &&
+    public bool CanTidy(TidyShape shape) => CanPlace && Selected.Count > 1 &&
         LayerGeometry.Tidy([.. SelectedLayers.Select(layer => layer.Rect)], shape, Document.Size.Width, Document.Size.Height) is not null;
 
     // The look of the one selected layer, to give to others, in another project too (05-058)
@@ -375,16 +408,42 @@ public sealed class EditorSession
         if (!ReferenceEquals(matched, Document)) Commit(history.Apply(_ => matched));
     }
 
-    public bool CanMatch => CanEdit && Selected.Count > 1;
+    public bool CanMatch => CanPlace && Selected.Count > 1;
 
+    // Ctrl+D right after a copy goes the same way once more, so a row of buttons is one drag and a few presses (Figma).
+    // Otherwise, and where the copies lie on their originals or on another screen, a little aside.
     public void DuplicateSelection()
     {
         RequireEdit();
-        if (Selected.Count == 0) return;
-        var copies = Document.DuplicateLayers(Selected);
-        Selected = copies.Keys;
-        Commit(history.Apply(_ => copies.Document));
+        if (Selection is null) return;
+        string screen = OwnerOf(Selection)!.Key;
+        var now = SelectionBounds!.Value;
+        var (dx, dy) = lastCopy is { } last && last.Screen == screen ? (now.X - last.From.X, now.Y - last.From.Y) : (0, 0);
+        if ((dx, dy) == (0, 0)) dx = dy = StudioDocument.CopyShift;
+        var copies = Document.DuplicateLayers(Selected, dx, dy);
+        Copied(copies.Document, copies.Keys, screen, now);
     }
+
+    // ---------- Locked and hidden (05-071) ----------
+
+    // One of the selected layers is locked: they are not moved or resized together
+    public bool SelectionLocked => SelectedLayers.Any(layer => layer.Locked);
+    public bool SelectionHidden => Selected.Count > 0 && SelectedLayers.All(layer => layer.Hidden);
+    private bool CanPlace => CanEdit && !SelectionLocked;
+
+    // One undo step, whatever is selected
+    public void Lock(IReadOnlyCollection<string> keys, bool locked) => Set(d => d.LockLayers(keys, locked));
+    public void Hide(IReadOnlyCollection<string> keys, bool hidden) => Set(d => d.HideLayers(keys, hidden));
+
+    private void Set(Func<StudioDocument, StudioDocument> change)
+    {
+        RequireEdit();
+        var changed = change(Document);
+        if (!ReferenceEquals(changed, Document)) Commit(history.Apply(_ => changed));
+    }
+
+    // The layer list's drag (05-069): the selected layers together, just in front of a layer or just behind it
+    public void PlaceSelection(string target, bool above) => Set(d => d.ReorderLayers(Selected, target, above));
 
     public void DeleteSelection()
     {
@@ -423,7 +482,7 @@ public sealed class EditorSession
     }
 
     // With one layer the screen is the frame (Figma), so any selection in Design can be aligned
-    public bool CanAlign => CanEdit && Selected.Count > 0;
+    public bool CanAlign => CanPlace && Selected.Count > 0;
 
     // Equal gaps by selection (05-010): shared out inside the common frame, or a given number of pixels. One undo step.
     public void SpaceSelection(LayerAxis axis, int? gap = null)
@@ -435,7 +494,7 @@ public sealed class EditorSession
     }
 
     // Two layers have one gap, so there is something to share out from three on
-    public bool CanSpace => CanEdit && Selected.Count > 2;
+    public bool CanSpace => CanPlace && Selected.Count > 2;
 
     // Every gap of the selection by so many pixels (05-057); clicks in a row are one undo step, as the arrow keys'
     public void StepSelectionGaps(LayerAxis axis, int by)
@@ -458,7 +517,7 @@ public sealed class EditorSession
     // Layers that touch or overlap on the axis cannot come closer
     public bool CanStepGaps(LayerAxis axis, int by)
     {
-        if (!CanEdit || Selected.Count < 2) return false;
+        if (!CanPlace || Selected.Count < 2) return false;
         PixelRect[] rects = [.. SelectedLayers.Select(layer => layer.Rect)];
         return !LayerGeometry.StepGaps(rects, axis, by).SequenceEqual(rects);
     }
@@ -506,6 +565,7 @@ public sealed class EditorSession
     {
         if (Selected.Count == 0 || (dx == 0 && dy == 0)) return;
         RequireEdit();
+        if (SelectionLocked) return;
         Commit(history.Apply(d => d.MoveLayers(Selected, dx, dy), string.Join('\n', SelectedLayers.Select(layer => layer.Key)) + "nudge"));
     }
 

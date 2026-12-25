@@ -93,7 +93,9 @@ internal static partial class Program
         // The menu behind the icon
         Entry();
         var top = menu.Items.Cast<object>().Select(item => item is MenuItem entry ? (string)entry.Header : "-");
-        Check(string.Join(" ", top) == "Find a command… - Export GDL… - File Edit Screen Layer View Window - Settings… Help", "menu: its order, the search first, then Export");
+        Check(string.Join(" ", top) == "Find a command… - Export GDL… - File Edit Screen Layer View Window - Settings… Help About Studio", "menu: its order, the search first, then Export, About last");
+        Check(Entry("About") is { IsEnabled: true, HasItems: false } && Entry("HelpMenu").Items.Cast<object>().Last() is MenuItem { Header: "Report a problem…" },
+            "menu: About opens at once and is not in Help too");
         Check(Entry("ExportCommand") is { IsEnabled: true, Icon: not null, InputGestureText: "Ctrl+Alt+E" }, "menu: Export with its picture and key, no menu to open first");
         w.Select(null);
         Check(!Entry("LayerMenu", "AlignMenu").IsEnabled && !Entry("EditMenu", "Undo").IsEnabled && !Entry("EditMenu", "DeleteAction").IsEnabled && Entry("LayerMenu", "AddMenu").IsEnabled,

@@ -136,6 +136,10 @@
   <GeometryGroup x:Key="IconLabel"><PathGeometry Figures="M3.5,4 H12.5 M8,4 V12.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconShape"><RectangleGeometry Rect="2.5,3.5,11,9" RadiusX="2" RadiusY="2"/></GeometryGroup>
   <GeometryGroup x:Key="IconSlider"><PathGeometry Figures="M2,8 H4 M8,8 H14"/><EllipseGeometry Center="6,8" RadiusX="2" RadiusY="2"/></GeometryGroup>
+  <GeometryGroup x:Key="IconLockLayer"><RectangleGeometry Rect="3.5,7,9,6.5" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M5.5,7 V5 A2.5,2.5 0 0 1 10.5,5 V7"/></GeometryGroup>
+  <GeometryGroup x:Key="IconUnlocked"><RectangleGeometry Rect="3.5,7,9,6.5" RadiusX="1" RadiusY="1"/><PathGeometry Figures="M5.5,7 V4.5 A2.5,2.5 0 0 1 10.3,3.6"/></GeometryGroup>
+  <GeometryGroup x:Key="IconShown"><PathGeometry Figures="M1.5,8 C4,3.8 12,3.8 14.5,8 C12,12.2 4,12.2 1.5,8 Z"/><EllipseGeometry Center="8,8" RadiusX="2" RadiusY="2"/></GeometryGroup>
+  <GeometryGroup x:Key="IconHideLayer"><PathGeometry Figures="M1.5,7 C4,11.2 12,11.2 14.5,7 M3.6,9.2 L2.2,11 M6.6,10.1 L6,12.3 M9.4,10.1 L10,12.3 M12.4,9.2 L13.8,11"/></GeometryGroup>
   <GeometryGroup x:Key="IconLayers"><PathGeometry Figures="M8,2 L14,5.2 L8,8.4 L2,5.2 Z M2,8.1 L8,11.3 L14,8.1 M2,11 L8,14.2 L14,11"/></GeometryGroup>
   <GeometryGroup x:Key="IconImage"><RectangleGeometry Rect="2.5,3,11,10" RadiusX="2" RadiusY="2"/><PathGeometry Figures="M2.5,11 L6,7.5 L9,10.5 L10.5,9 L13.5,12"/><EllipseGeometry Center="10.5,6" RadiusX="1.2" RadiusY="1.2"/></GeometryGroup>
   <GeometryGroup x:Key="IconSystem"><RectangleGeometry Rect="4,4,8,8" RadiusX="1.6" RadiusY="1.6"/><PathGeometry Figures="M6.5,1.8 V4 M9.5,1.8 V4 M6.5,12 V14.2 M9.5,12 V14.2 M1.8,6.5 H4 M1.8,9.5 H4 M12,6.5 H14.2 M12,9.5 H14.2"/></GeometryGroup>
@@ -233,6 +237,24 @@
 
   <!-- A row of Screens and Layers (studio.css .layer): 34 px, icon 22 px, gap 8, radius 7; hover — panel 2;
        picked — accent-soft with a 1 px accent line -->
+  <!-- The lock and the eye of a layer's row (05-071): seen under the mouse in Design, or while they are on -->
+  <Style x:Key="RowToggle" TargetType="Button">
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="Foreground" Value="{DynamicResource Dim}"/>
+   <Setter Property="Visibility" Value="Hidden"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border Width="24" Height="28" Background="Transparent">
+       <Path Style="{StaticResource Icon}" Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+   <Style.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Text}"/></Trigger>
+   </Style.Triggers>
+  </Style>
   <Style x:Key="SideRow" TargetType="Button">
    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -249,7 +271,11 @@
          <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <Path Style="{StaticResource Icon}" Data="{Binding Icon}" Stroke="{DynamicResource Dim}" HorizontalAlignment="Left"/>
-        <TextBlock Grid.Column="1" Margin="8,0,0,0" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="RowName" Grid.Column="1" Margin="8,0,0,0" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <StackPanel x:Name="Toggles" Grid.Column="2" Orientation="Horizontal" Visibility="Collapsed">
+         <Button x:Name="LockToggle" Style="{StaticResource RowToggle}" Tag="{StaticResource IconUnlocked}" Click="LayerLockClick" ToolTip="{local:T LockLayer}" AutomationProperties.Name="{local:T LockLayer}"/>
+         <Button x:Name="HideToggle" Style="{StaticResource RowToggle}" Tag="{StaticResource IconShown}" Click="LayerHideClick" ToolTip="{local:T HideLayer}" AutomationProperties.Name="{local:T HideLayer}"/>
+        </StackPanel>
         <Path x:Name="Twist" Grid.Column="2" Style="{StaticResource Icon}" Data="{StaticResource IconChevron}" Stroke="{DynamicResource Dim}" Margin="0,0,6,0"
               Visibility="{Binding TwistVisibility}" RenderTransformOrigin="0.5,0.5">
          <Path.RenderTransform><RotateTransform Angle="{Binding TwistAngle}"/></Path.RenderTransform>
@@ -263,6 +289,28 @@
        <DataTrigger Binding="{Binding Row.Selected}" Value="True">
         <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentSoft}"/>
         <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentLine}"/>
+       </DataTrigger>
+       <DataTrigger Binding="{Binding Row.Layer}" Value="True"><Setter TargetName="Toggles" Property="Visibility" Value="Visible"/></DataTrigger>
+       <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+         <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True"/>
+         <Condition Binding="{Binding IsChecked, ElementName=DesignMode}" Value="True"/>
+        </MultiDataTrigger.Conditions>
+        <Setter TargetName="LockToggle" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="HideToggle" Property="Visibility" Value="Visible"/>
+       </MultiDataTrigger>
+       <DataTrigger Binding="{Binding Row.Locked}" Value="True">
+        <Setter TargetName="LockToggle" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="LockToggle" Property="Tag" Value="{StaticResource IconLockLayer}"/>
+        <Setter TargetName="LockToggle" Property="ToolTip" Value="{local:T UnlockLayer}"/>
+        <Setter TargetName="LockToggle" Property="AutomationProperties.Name" Value="{local:T UnlockLayer}"/>
+       </DataTrigger>
+       <DataTrigger Binding="{Binding Row.Hidden}" Value="True">
+        <Setter TargetName="HideToggle" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="HideToggle" Property="Tag" Value="{StaticResource IconHideLayer}"/>
+        <Setter TargetName="HideToggle" Property="ToolTip" Value="{local:T ShowLayer}"/>
+        <Setter TargetName="HideToggle" Property="AutomationProperties.Name" Value="{local:T ShowLayer}"/>
+        <Setter TargetName="RowName" Property="Foreground" Value="{DynamicResource Dim}"/>
        </DataTrigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
@@ -1455,12 +1503,17 @@
       <TextBlock x:Name="LayersDot" Style="{StaticResource H2}" Text=" · "/>
       <TextBlock x:Name="LayersTitle" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
      </StackPanel>
-     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <ItemsControl x:Name="LayerRows">
+     <ScrollViewer x:Name="LayerScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <Grid>
+      <ItemsControl x:Name="LayerRows" VerticalAlignment="Top" PreviewMouseLeftButtonDown="LayerRowDown" PreviewMouseMove="LayerRowMove"
+                    PreviewMouseLeftButtonUp="LayerRowUp" LostMouseCapture="LayerRowLost">
        <ItemsControl.ItemTemplate>
         <DataTemplate><Button Style="{StaticResource SideRow}" Click="LayerRowClick" MouseEnter="LayerRowEnter" MouseLeave="LayerRowLeave" MouseRightButtonUp="LayerMenu" AutomationProperties.Name="{Binding Name}"/></DataTemplate>
        </ItemsControl.ItemTemplate>
       </ItemsControl>
+      <!-- Where the dragged layers will stand (05-069) -->
+      <Border x:Name="LayerMark" Height="2" VerticalAlignment="Top" CornerRadius="1" Background="{DynamicResource Accent}" IsHitTestVisible="False" Visibility="Collapsed"/>
+      </Grid>
      </ScrollViewer>
     </DockPanel>
    </Grid>

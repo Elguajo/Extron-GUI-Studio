@@ -88,7 +88,7 @@ public static class SceneLayout
     public static Grip GripAt(EditorSession session, Camera camera, double vx, double vy)
     {
         // Several layers are held by their common frame (05-061)
-        if (!session.CanEdit || session.Selection is not { } key || session.SelectionBounds is not { } frame) return Grip.None;
+        if (!session.CanEdit || session.SelectionLocked || session.Selection is not { } key || session.SelectionBounds is not { } frame) return Grip.None;
         var screen = Place(session).FirstOrDefault(p => p.Screen.Key == session.OwnerOf(key)?.Key);
         if (screen is null) return Grip.None;
         var a = camera.ToView(screen.X + frame.X, screen.Y + frame.Y);
@@ -139,7 +139,7 @@ public static class FramePoints
 
     // Whether the mouse makes a point of the selection larger, so that its next move needs a repaint
     public static bool Near(EditorSession session, Camera camera, double x, double y) =>
-        session.CanEdit && CanvasRenderer.SelectionRect(session, camera, SceneLayout.Place(session)) is { } r &&
+        session.CanEdit && !session.SelectionLocked && CanvasRenderer.SelectionRect(session, camera, SceneLayout.Place(session)) is { } r &&
         Corners(r).Any(corner => SKPoint.Distance(corner, new((float)x, (float)y)) < Reach);
 
     internal static SKPoint[] Corners(SKRect r) => [new(r.Left, r.Top), new(r.Right, r.Top), new(r.Right, r.Bottom), new(r.Left, r.Bottom)];
@@ -224,7 +224,7 @@ public static class CanvasRenderer
         if (!frames) return;
         if (hover is not null && !session.IsSelected(hover)) Frame(canvas, session, camera, placed, hover, ThinLine, false);
         if (session.Selected.Count > 1) GroupFrame(canvas, session, camera, placed, drag, pointer);
-        else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, FrameLine, !logic, drag, pointer);
+        else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, FrameLine, !logic && !session.SelectionLocked, drag, pointer);
     }
 
     public const float DotStep = 18;
@@ -293,6 +293,8 @@ public static class CanvasRenderer
         public ScreenView Target { get; set; }
         public SnapGuides Guides { get; set; }
         public bool InGap { get; set; }
+        // Copies move, the layers stay where they are drawn (05-070)
+        public bool Copies { get; init; }
         // The frame around everything that moves: the layer's own rect when it is alone
         public PixelRect Start { get; }
         public PixelRect Rect
@@ -345,10 +347,13 @@ public static class CanvasRenderer
         internal void Draw(SKCanvas canvas, EditorSession session)
         {
             bool here = ReferenceEquals(Target, Screen) && !InGap;
-            foreach (var run in runs)
+            int front = runs.FindLastIndex(run => run.Moving);
+            for (int i = 0; i < runs.Count; i++)
             {
-                if (!run.Moving) canvas.DrawPicture(run.Picture);
-                else if (here) DrawRun(canvas, session, run.Picture, run.Layers);
+                if (!runs[i].Moving || Copies) canvas.DrawPicture(runs[i].Picture);
+                else if (here) DrawRun(canvas, session, runs[i].Picture, runs[i].Layers);
+                // Where the document will have them: right above the front one
+                if (Copies && here && i == front) DrawMoving(canvas, session);
             }
         }
 
@@ -418,7 +423,7 @@ public static class CanvasRenderer
         if (PageOfSelection(session, placed, drag) is not { } p || SelectionRect(session, camera, placed, drag) is not { } frame) return;
         foreach (var layer in layers) Outline(canvas, ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), ThinLine);
         Outline(canvas, frame, FrameLine);
-        FramePoints.Draw(canvas, frame, camera.Scale, pointer);
+        if (!session.SelectionLocked) FramePoints.Draw(canvas, frame, camera.Scale, pointer);
     }
 
     private static Placed? PageOfSelection(EditorSession session, IReadOnlyList<Placed> placed, DragPreview? drag)

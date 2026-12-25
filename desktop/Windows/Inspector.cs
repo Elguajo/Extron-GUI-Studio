@@ -126,12 +126,12 @@ public static class Inspector
     // Several layers: the frame around them, read-only, and the gaps between them. The first rows match a layer's, so a
     // drag updates them the same way. A dash: the gaps differ or the layers overlap on that axis. Buttons have their
     // states here too (05-063).
-    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, int? gapX, int? gapY, ControlBarModel shared) =>
+    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, int? gapX, int? gapY, ControlBarModel shared, bool locked = false) =>
     [
         new("Position", [new FieldPair("X", Num(bounds.X), "Y", Num(bounds.Y))]),
         new("Layout", [new FieldPair("W", Num(bounds.Width), "H", Num(bounds.Height))]),
         new("Spacing", [new FieldPair(Loc.T("GapXKey"), GapText(gapX), Loc.T("GapYKey"), GapText(gapY),
-            LeftProperty: InspectorModel.GapX, RightProperty: InspectorModel.GapY)]),
+            LeftProperty: locked ? null : InspectorModel.GapX, RightProperty: locked ? null : InspectorModel.GapY)]),
         .. shared.Kind is { HasStates: true } kind ? [new InspectorSection("States", SharedStates(kind, shared))] : Array.Empty<InspectorSection>(),
     ];
 
@@ -154,10 +154,11 @@ public static class Inspector
     public static IReadOnlyList<InspectorSection> Design(LayerView layer)
     {
         var data = layer.Data;
+        string? Free(string field) => layer.Locked ? null : field;  // a locked layer's place and size are only read
         return
         [
-            new("Position", [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: "X", RightProperty: "Y")]),
-            new("Layout", [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height), LeftProperty: "W", RightProperty: "H")]),
+            new("Position", [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: Free("X"), RightProperty: Free("Y"))]),
+            new("Layout", [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height), LeftProperty: Free("W"), RightProperty: Free("H"))]),
             .. Sections(ControlCatalog.Find(layer.Kind)?.Card ?? [], data),
             new("Ids", [new FieldPair("Object", Str(data["objectId"]) ?? "—", "Control", Str(data["controlId"]) ?? "—", RightProperty: data["controlId"] is null ? null : "controlId")])
         ];

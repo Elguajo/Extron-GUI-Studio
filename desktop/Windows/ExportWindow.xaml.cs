@@ -48,7 +48,9 @@ public partial class ExportWindow : Window
         try
         {
             var spec = NativeHomeExport.ToHomeSpec(document);
-            return (true, Loc.Format("NativeReady", spec.Page.Name, spec.Layers.Count));
+            string ready = Loc.Format("NativeReady", spec.Page.Name, spec.Layers.Count);
+            var hidden = new EditorSession(document).Screens.SelectMany(screen => screen.Layers).Where(layer => layer.Hidden).Select(layer => layer.Name).ToList();
+            return (true, hidden.Count == 0 ? ready : ready + "\n" + Loc.Format("NativeHidden", string.Join(", ", hidden.Take(5)) + (hidden.Count > 5 ? $" + {hidden.Count - 5}" : "")));
         }
         catch (NativeExportRefusedException refusal) { return (false, Loc.Format("NativeRefused", Explain(refusal))); }
     }

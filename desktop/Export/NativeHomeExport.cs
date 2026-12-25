@@ -61,7 +61,7 @@ public static class NativeHomeExport
             throw Refused("NoPanel", "The canvas has a size of its own. Choose a touch panel first: a GDL is written for one.");
         if (document.Behavior is not null)
             throw Refused("Interactive", "Studio/2 projects (pages, popups, links) cannot be exported independently yet; the links would be lost.");
-        var data = document.Snapshot();
+        var data = document.ForPanel().Snapshot();
         Only(data, "project", ["profile", "name", "page", "layers"]);
         var profile = data["profile"]?.GetValue<string>() ?? "";
         if (profile != Profile)
@@ -139,7 +139,7 @@ public static class NativeHomeExport
         {
             if (File.Exists(temp)) File.Delete(temp);
         }
-        return new(full, id, Convert.ToHexString(SHA256.HashData(bytes)), document.Snapshot()["layers"]!.AsArray().Count);
+        return new(full, id, Convert.ToHexString(SHA256.HashData(bytes)), document.ForPanel().Snapshot()["layers"]!.AsArray().Count);
     }
 
     static void Only(JsonObject node, string owner, string[] allowed, string prefix = "")

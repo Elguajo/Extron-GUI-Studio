@@ -106,6 +106,43 @@ public sealed partial class StudioDocument
         return new StudioDocument(updated, Behavior is not null);
     }
 
+    // Locked: the layer keeps its place and size, and the canvas passes over it (05-071). Its look, name and place in the
+    // stack stay open, as in Figma.
+    public StudioDocument LockLayers(IReadOnlyCollection<string> layerKeys, bool locked) => WithFlag(layerKeys, StudioRules.Locked, locked);
+
+    // Hidden: neither drawn nor pressed in the editor. The GDL has it as any other layer
+    public StudioDocument HideLayers(IReadOnlyCollection<string> layerKeys, bool hidden) => WithFlag(layerKeys, StudioRules.Hidden, hidden);
+
+    private StudioDocument WithFlag(IReadOnlyCollection<string> layerKeys, string flag, bool on)
+    {
+        var updated = Snapshot();
+        var (owner, indexes) = FindGroup(Screens(updated), layerKeys);
+        if (indexes.All(index => StudioRules.Is(owner[index], flag) == on)) return this;
+        foreach (int index in indexes)
+            if (on) owner[index]![flag] = true; else owner[index]!.AsObject().Remove(flag);
+        return new StudioDocument(updated, Behavior is not null);
+    }
+
+    private static void RequireUnlocked(JsonNode layer)
+    {
+        if (StudioRules.Is(layer, StudioRules.Locked)) throw new InvalidOperationException($"Layer '{layer["name"]}' is locked. Unlock it to move or resize it.");
+    }
+
+    // What a panel gets: every layer, without the marks only the editor uses. A hidden layer is shown there (the owner's
+    // decision of 25.12.2026): hiding is for the work on the canvas.
+    public StudioDocument ForPanel()
+    {
+        static bool Marked(JsonNode? layer) => layer is JsonObject one && (one.ContainsKey(StudioRules.Locked) || one.ContainsKey(StudioRules.Hidden));
+        if (!Screens(data).Any(screen => screen["layers"]!.AsArray().Any(Marked))) return this;
+        var updated = Snapshot();
+        foreach (var layer in Screens(updated).SelectMany(screen => screen["layers"]!.AsArray()).OfType<JsonObject>())
+        {
+            layer.Remove(StudioRules.Locked);
+            layer.Remove(StudioRules.Hidden);
+        }
+        return new StudioDocument(updated, Behavior is not null);
+    }
+
     // How a layer looks (05-058): font, colours, alignment of the text, corners and lines. Not its words, place, IDs or
     // range. Taken as it is now: a later change of the layer does not reach it, and it fits another project too.
     public LayerLook LookOf(string layerKey)

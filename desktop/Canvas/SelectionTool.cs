@@ -37,7 +37,7 @@ public static class SelectionTool
             session.SetMode(EditorMode.Design);
             return SelectionAction.None;
         }
-        var key = EditorSession.HitTest(spot.Screen, spot.X, spot.Y);
+        var key = session.PickAt(spot.Screen, spot.X, spot.Y);
         if (key is null)
         {
             if (session.ActiveScreen != spot.Screen.Key) session.ShowScreen(spot.Screen.Key);

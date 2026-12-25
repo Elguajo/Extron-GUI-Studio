@@ -23,6 +23,7 @@ public static class LayerPainters
 
     internal static void Draw(SKCanvas canvas, EditorSession session, LayerView layer, PixelRect? preview = null)
     {
+        if (layer.Hidden) return;
         var geometry = preview ?? layer.Rect;
         var rect = SKRect.Create(geometry.X, geometry.Y, geometry.Width, geometry.Height);
         if (Kinds.TryGetValue(layer.Kind, out var painter)) painter.Draw(canvas, session, layer, rect);

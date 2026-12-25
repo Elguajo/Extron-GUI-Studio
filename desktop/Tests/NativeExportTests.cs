@@ -68,6 +68,12 @@ internal static partial class Program
         Check(textDiff.Count == 1 && textDiff[0].Path.Contains("[Mute]") && textDiff[0].Path.Contains("Normal") &&
             textDiff[0].Path.EndsWith("textField") && textDiff[0].Before == "Mute" && textDiff[0].After == "Silence",
             $"Mute Normal text changes only that text ({string.Join("; ", textDiff.Take(5))})");
+
+        // 05-071: neither mark is in the file, a hidden layer is
+        Check(NativeHomeExport.CreateFile(home.LockLayers(["card", "mute"], true), FixedId).AsSpan().SequenceEqual(baseFile), "a locked layer is exported byte for byte as an unlocked one");
+        Check(NativeHomeExport.CreateFile(home.HideLayers(["mute"], true), FixedId).AsSpan().SequenceEqual(baseFile), "a hidden layer is exported byte for byte as a shown one");
+        Check(Controls(NativeHomeExport.CreateFile(home.ReorderLayers(["card"], "volume", true), FixedId)).OrderBy(c => c.Z).Select(c => c.Name).SequenceEqual(["Title", "Mute", "Volume", "Card"]),
+            "a layer raised in the list is on top in the GDL");
         Check(home.Serialize() == before, "source document unchanged by the edits and exports");
 
         // Data the generator cannot carry is refused, and no file appears.

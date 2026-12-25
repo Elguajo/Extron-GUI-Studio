@@ -20,7 +20,10 @@ public partial class EditorWindow
     private bool canvasOnly;  // Ctrl+\: the side panels and the toolbar are away for this run
 
     private const string Site = "https://elguajo.github.io/Extron-GUI-Studio/";
-    private const string Problem = "https://github.com/Elguajo/Extron-GUI-Studio/issues/new/choose";
+    private const string Repository = "https://github.com/Elguajo/Extron-GUI-Studio";
+    private const string Problem = Repository + "/issues/new/choose";
+    private const string License = Repository + "/blob/main/LICENSE";
+    private const string Upstream = "https://github.com/PopaSpinka/PopkaStudio";
 
     private void SetupCommands()
     {
@@ -109,6 +112,9 @@ public partial class EditorWindow
                     Ordered("SendBackward", false, () => session.ReorderSelection(false), Key.OemOpenBrackets, ctrl),
                     Ordered("SendToBack", false, () => session.StackSelection(false), Key.OemOpenBrackets, ctrl | shift)),
                 null,
+                new Command("LockLayer", () => session.Lock(session.Selected, !session.SelectionLocked), Picked, new Shortcut(Key.L, ctrl | shift)) { Name = () => Loc.T(session?.SelectionLocked == true ? "UnlockLayer" : "LockLayer") },
+                new Command("HideLayer", () => session.Hide(session.Selected, !session.SelectionHidden), Picked, new Shortcut(Key.H, ctrl | shift)) { Name = () => Loc.T(session?.SelectionHidden == true ? "ShowLayer" : "HideLayer") },
+                null,
                 new Command("RenameLayer", Rename, () => Edit() && layerList.CanRename) { Name = () => Loc.T("RenameAction") }),
             new CommandMenu("ViewMenu",
                 new Command("DesignCommand", () => SetMode(EditorMode.Design), Chosen, new Shortcut(Key.D1)) { Name = () => "Design", On = () => !session.Trying && session.Mode == EditorMode.Design },
@@ -143,9 +149,9 @@ public partial class EditorWindow
             new CommandMenu("HelpMenu",
                 new Command("KeysCommand", OpenKeys, Always),
                 new Command("Website", () => Browse(Site), Always),
-                new Command("ReportProblem", () => Browse(Problem), Always),
-                null,
-                new Command("About", () => Dialog.Ask(this, "Extron GUI Studio", Loc.Format("Version", AppVersion), Loc.T("Ok")), Always)));
+                new Command("ReportProblem", () => Browse(Problem), Always)),
+            // The version is asked for in every report: seen as soon as the menu opens, not inside Help (05-072)
+            new Command("About", ShowAbout, Always));
         commands = mainMenu.All().Select(item => item.Command).Where(command => !command.Id.StartsWith("Recent:", StringComparison.Ordinal))
             .ToDictionary(command => command.Id);
     }
@@ -159,6 +165,7 @@ public partial class EditorWindow
     // key did nothing here. Public for the tests.
     public bool EditKey(Key key, ModifierKeys modifiers)
     {
+        if (RowDragging) { if (key == Key.Escape) EndRowDrag(); return true; }
         bool typing = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
         if (tool is not null && !typing) { if (key == Key.Escape) FinishTool(commit: false); return true; }
         if (commands.Values.FirstOrDefault(command => command.Has(key, modifiers)) is { } command)
@@ -170,7 +177,8 @@ public partial class EditorWindow
             Key.Left => (-step, 0), Key.Right => (step, 0), Key.Up => (0, -step), Key.Down => (0, step), _ => (0, 0)
         };
         if (dx == 0 && dy == 0) return false;
-        CommitGeometry(() => session.Nudge(dx, dy));
+        if (session.SelectionLocked) SayLocked();
+        else CommitGeometry(() => session.Nudge(dx, dy));
         return true;
     }
 
@@ -248,9 +256,17 @@ public partial class EditorWindow
         Surface.Invalidate();
     }
 
+    // The version first, for a report; Ctrl+C takes the whole text
+    private void ShowAbout() => Dialog.Tell(this, "Extron GUI Studio", Loc.Format("Version", AppVersion) + "\n\n" + Loc.T("AboutText"), Loc.T("Ok"),
+        new("PopkaStudio", () => Browse(Upstream)), new(Loc.T("MitLicense"), () => Browse(License)),
+        new(Loc.T("Website"), () => Browse(Site)), new("GitHub", () => Browse(Repository)));
+
+    // Public for the tests, which must not open a browser
+    public Action<string> OpenAddress { get; set; } = address => Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose();
+
     private void Browse(string address)
     {
-        try { Process.Start(new ProcessStartInfo(address) { UseShellExecute = true })?.Dispose(); }
+        try { OpenAddress(address); }
         catch (Win32Exception ex) { Warn($"{address}\n\n{ex.Message}"); }
     }
 

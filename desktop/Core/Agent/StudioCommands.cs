@@ -66,6 +66,13 @@ public static class StudioCommands
             Schema(("layers", "array", LayersField), ("forward", "boolean", "true: toward the front; false: toward the back."))),
         new("stackLayers", "Moves several layers of one screen all the way to the front or the back; the group keeps its own order.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("front", "boolean", "true: in front of every other layer; false: behind them."))),
+        new("reorderLayers", "Puts several layers together just above or below another layer of their screen; the group keeps its own order.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("target", "string", "The layer to place them next to, not one of them."),
+                ("above", "boolean", "true: in front of target; false: behind it."))),
+        new("lockLayers", "Locks layers of one screen or unlocks them. A locked layer refuses to be moved or resized; its other fields can change.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("locked", "boolean", "true: lock; false: unlock."))),
+        new("hideLayers", "Hides layers of one screen or shows them again. Only for the work in the editor: a hidden layer is not drawn and not pressed in Try, but it is exported to GDL and visible on the panel.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("hidden", "boolean", "true: hide; false: show."))),
         new("alignLayers", "Lines up layers of one screen by their common frame, or a single layer by its screen; sizes, IDs and links stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
         new("alignLayersToScreen", "Moves the layers as one group to an edge or the centre of their screen; their places to each other, sizes, IDs and links stay.", CommandEffect.Edit,
@@ -191,6 +198,12 @@ public static class StudioCommands
                 return (document.StepLayers(Texts(op, "layers"), Flag(op, "forward")), Done());
             case "stackLayers":
                 return (document.StackLayers(Texts(op, "layers"), Flag(op, "front")), Done());
+            case "reorderLayers":
+                return (document.ReorderLayers(Texts(op, "layers"), Text(op, "target"), Flag(op, "above")), Done());
+            case "lockLayers":
+                return (document.LockLayers(Texts(op, "layers"), Flag(op, "locked")), Done());
+            case "hideLayers":
+                return (document.HideLayers(Texts(op, "layers"), Flag(op, "hidden")), Done());
             case "alignLayers":
                 return (document.AlignLayers(Texts(op, "layers"), Align(op)), Done());
             case "alignLayersToScreen":
@@ -260,6 +273,7 @@ public static class StudioCommands
                     ["objectId"] = layer["objectId"]?.DeepClone()
                 };
                 if (layer["controlId"] is { } control) item["controlId"] = control.DeepClone();
+                foreach (string flag in new[] { StudioRules.Locked, StudioRules.Hidden }) if (StudioRules.Is(layer, flag)) item[flag] = true;
                 layers.Add(item);
             }
             screens.Add(new JsonObject

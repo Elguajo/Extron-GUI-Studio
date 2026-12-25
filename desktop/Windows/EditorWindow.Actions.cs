@@ -173,6 +173,8 @@ public partial class EditorWindow
         var menu = Menu(this);
         menu.Placement = PlacementMode.MousePoint;
         Item(menu, "RenameLayer");
+        Item(menu, "LockLayer");
+        Item(menu, "HideLayer");
         Item(menu, "DuplicateAction");
         Item(menu, "DeleteAction");
         menu.IsOpen = true;

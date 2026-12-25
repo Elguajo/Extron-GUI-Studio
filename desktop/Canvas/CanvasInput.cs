@@ -13,7 +13,7 @@ public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip
 public static class CanvasInput
 {
     // tool: what ToolChoice says is active
-    public static PressResult Press(EditorSession session, Camera camera, string tool, double x, double y, bool twice, bool shift)
+    public static PressResult Press(EditorSession session, Camera camera, string tool, double x, double y, bool twice, bool shift, bool alt = false)
     {
         if (tool == ToolChoice.Hand) return new(Pan: true);
         if (tool == ToolChoice.Canvas) return new(Canvas: true);
@@ -27,7 +27,7 @@ public static class CanvasInput
         return action switch
         {
             SelectionAction.Move or SelectionAction.MoveOrToggle or SelectionAction.MoveOrSelect =>
-                new(new MoveResizeTool(session, session.Selection!, Grip.None, x, y, action)),
+                new(new MoveResizeTool(session, session.Selection!, Grip.None, x, y, action, copy: alt)),
             SelectionAction.Marquee => new(new MarqueeTool(session, camera, x, y, shift)),
             SelectionAction.Pan => new(Pan: true),
             SelectionAction.FocusScreen => new(FocusScreen: true),
@@ -38,7 +38,7 @@ public static class CanvasInput
     public static HoverResult Hover(EditorSession session, Camera camera, double x, double y)
     {
         var link = LinkCurves.EndAt(session, camera, x, y);
-        var layer = link is null && SceneLayout.Hit(session, camera, x, y) is { } at ? EditorSession.HitTest(at.Screen, at.X, at.Y) : null;
+        var layer = link is null && SceneLayout.Hit(session, camera, x, y) is { } at ? session.PickAt(at.Screen, at.X, at.Y) : null;
         return new(layer, link, SceneLayout.GripAt(session, camera, x, y));
     }
 }

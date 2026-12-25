@@ -23,7 +23,8 @@ Studio also shows the key beside each command in the main menu and in the search
 | **Ctrl+Z** | Undo |
 | **Ctrl+Y**, **Ctrl+Shift+Z** | Redo |
 | **Ctrl+A** | Select everything on the screen |
-| **Ctrl+D** | Duplicate |
+| **Alt+drag** | Pull out a copy |
+| **Ctrl+D** | Duplicate, or repeat the last copy |
 | **Delete** | Delete |
 | **Ctrl+Shift+C** | Copy appearance |
 | **Ctrl+Shift+V** | Paste appearance |
@@ -38,6 +39,8 @@ Studio also shows the key beside each command in the main menu and in the search
 | **Ctrl+Alt+H**, **Ctrl+Alt+V** | Equal horizontal, vertical gaps |
 | **Ctrl+]**, **Ctrl+[** | One step forward, back |
 | **Ctrl+Shift+]**, **Ctrl+Shift+[** | To the front, to the back |
+| **Ctrl+Shift+L** | Lock or unlock |
+| **Ctrl+Shift+H** | Hide or show |
 
 ## Projects
 

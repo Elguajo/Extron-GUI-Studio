@@ -8,6 +8,10 @@ internal static partial class Program
     // 04-013: one build. Checks that need ExporterKit run only where the kit is found; Studio-side checks run everywhere.
     static readonly bool Kit = ExporterKit.Find(out _) is not null;
 
+    // Studio ships SkiaSharp's native library for Windows only, so pictures are compared there. The core's own checks
+    // run everywhere: a new check that draws goes behind this flag.
+    static readonly bool Draws = OperatingSystem.IsWindows();
+
     static void Check(bool condition, string message)
     {
         if (!condition) throw new Exception(message);

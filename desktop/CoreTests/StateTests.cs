@@ -25,6 +25,7 @@ internal static partial class Program
             var rect = session.RectOf(key);
             return bitmap.GetPixel(rect.X + rect.Width / 2, rect.Y + 5);
         }
+        bool Drawn(string key, SKColor colour) => !Draws || At(key) == colour;
         SKColor Fill(string key, string role) => SKColor.Parse(session.Layer(key)!.Data["states"]![role]!["fill"]!.GetValue<string>());
 
         session.ShowState("feedback");
@@ -41,20 +42,20 @@ internal static partial class Program
         session.ShowState("feedback");
         Check(shown == 1 && changes == 0 && session.StateOf(one) == "feedback" && session.StateOf(two) == "feedback" && session.StateOf(other) == "normal",
             "shown state: every selected button, no other, and the panels are not renewed");
-        Check(At(one) == Fill(one, "feedback") && At(two) == Fill(two, "feedback") && At(other) == Fill(other, "normal"), "shown state: the canvas draws it at once");
+        if (Draws) Check(At(one) == Fill(one, "feedback") && At(two) == Fill(two, "feedback") && At(other) == Fill(other, "normal"), "shown state: the canvas draws it at once");
         session.ShowState("pressed");
-        Check(At(one) == Fill(one, "pressed") && At(other) == Fill(other, "normal"), "shown state: another state takes its place on the canvas");
+        if (Draws) Check(At(one) == Fill(one, "pressed") && At(other) == Fill(other, "normal"), "shown state: another state takes its place on the canvas");
         session.ShowState("normal");
-        Check(At(one) == Fill(one, "normal"), "shown state: Normal brings the usual look back");
+        if (Draws) Check(At(one) == Fill(one, "normal"), "shown state: Normal brings the usual look back");
 
         session.ShowState("feedback");
         Check(session.Document.Serialize() == edited, "shown state: the document is as it was");
         session.EditSelection("states.feedback.fill", "#112233");
-        bool kept = session.ShownState == "feedback" && At(two) == SKColor.Parse("#112233");
+        bool kept = session.ShownState == "feedback" && Drawn(two, SKColor.Parse("#112233"));
         session.Undo();
-        kept &= session.ShownState == "feedback" && At(two) == SKColor.Parse("#00AA55");
+        kept &= session.ShownState == "feedback" && Drawn(two, SKColor.Parse("#00AA55"));
         session.Redo();
-        Check(kept && session.ShownState == "feedback" && At(two) == SKColor.Parse("#112233"), "shown state: an edit, undo and redo keep it");
+        Check(kept && session.ShownState == "feedback" && Drawn(two, SKColor.Parse("#112233")), "shown state: an edit, undo and redo keep it");
         session.Undo();
         session.SelectMany([two, one], one);
         Check(session.ShownState == "feedback", "shown state: the same buttons in another order keep it");
@@ -80,7 +81,7 @@ internal static partial class Program
         session.SetMode(EditorMode.Design);
         session.ShowState("feedback");
         session.StartTry();
-        bool usual = session.StateOf(one) == "normal" && At(one) == Fill(one, "normal");
+        bool usual = session.StateOf(one) == "normal" && Drawn(one, Fill(one, "normal"));
         session.StopTry();
         Check(usual && session.StateOf(one) == "normal", "shown state: Try starts and ends with Normal");
         while (session.Undo()) { }

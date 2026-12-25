@@ -134,7 +134,7 @@ internal static partial class Program
     static void CheckKeptViews()
     {
         var session = new EditorSession(LargeProject(pages: 4, perPage: 12));
-        // The session against a new one of the same document: every view and every pixel
+        // The session against a new one of the same document: every view and, where Studio draws, every pixel
         bool Whole()
         {
             var fresh = new EditorSession(session.Document);
@@ -145,7 +145,7 @@ internal static partial class Program
                 pair.First.Layers.Zip(pair.Second.Layers).All(two => (two.First.Key, two.First.Kind, two.First.Name, two.First.Rect, two.First.Locked, two.First.Hidden, two.First.Group) ==
                     (two.Second.Key, two.Second.Kind, two.Second.Name, two.Second.Rect, two.Second.Locked, two.Second.Hidden, two.Second.Group) &&
                     two.First.Data.ToJsonString() == two.Second.Data.ToJsonString())) &&
-                PagesDrawn(session, new Camera(.2, 10, 10)).SequenceEqual(PagesDrawn(fresh, new Camera(.2, 10, 10)));
+                (!Draws || PagesDrawn(session, new Camera(.2, 10, 10)).SequenceEqual(PagesDrawn(fresh, new Camera(.2, 10, 10))));
         }
 
         var before = session.Screens;
@@ -194,6 +194,7 @@ internal static partial class Program
         while (session.Redo()) if (!Whole()) wrong.Add("redo");
         Check(back > 10 && wrong.Count == 0, $"views: after every edit, undo and redo they are what a full reading gives {string.Join(", ", wrong)}");
 
+        if (!Draws) return;
         // A page out of sight is not drawn; it is there once the canvas is moved to it
         var fresh = new EditorSession(session.Document);
         PagesDrawn(fresh, new Camera(1, 0, 0));

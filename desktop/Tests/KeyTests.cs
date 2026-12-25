@@ -98,7 +98,7 @@ internal static partial class Program
             Check(window.RecordKey(Key.Escape, none) && Part<Button>("KeysReplace").Visibility != Visibility.Visible, "Settings › Keys: Esc answers no");
             Record("DuplicateAction", Key.S, ctrl);
             window.ReplaceKey();
-            Check(window.CommandOf("DuplicateAction").Keys == "Ctrl+S" && window.CommandOf("SaveProject").Keys == "" && (string)Part<Button>("SaveButton").ToolTip == Loc.T("SaveProject"),
+            Check(window.CommandOf("DuplicateAction").Keys == "Ctrl+S" && window.CommandOf("SaveProject").Keys == "" && window.CommandOf("SaveProject").Label == Loc.T("SaveProject"),
                 "Settings › Keys: Replace moves the key, the tooltip follows");
             window.ResetKey("DuplicateAction");
             Check(window.CommandOf("DuplicateAction").Keys == "Ctrl+D" && window.CommandOf("SaveProject").Keys == "Ctrl+S", "Settings › Keys: one reset returns both keys");

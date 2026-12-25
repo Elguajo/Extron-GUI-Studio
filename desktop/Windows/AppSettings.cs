@@ -29,6 +29,9 @@ public sealed class AppSettings
     public bool HoverOutline { get; set; } = true;      // stage.js: a thin frame round the layer under the mouse
     public bool ReopenLast { get; set; }
     public List<string> RecentProjects { get; set; } = [];
+    public List<string> StarredProjects { get; set; } = [];
+    public string HomeSort { get; set; } = nameof(Core.Panels.HomeSort.Opened);
+    public bool HomeList { get; set; }  // the home page's files as lines, not cards
     public string? LastProject { get; set; }
     public string AppIcon { get; set; } = AppIcons.Default;
 
@@ -45,7 +48,9 @@ public sealed class AppSettings
         {
             var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path)) ?? new AppSettings();
             settings.RecentProjects ??= [];
+            settings.StarredProjects ??= [];
             settings.Panels ??= [];
+            if (!Enum.GetNames<Core.Panels.HomeSort>().Contains(settings.HomeSort)) settings.HomeSort = nameof(Core.Panels.HomeSort.Opened);
             if (settings.SideTab is not ("LeftPanel" or "RightPanel")) settings.SideTab = null;
             if (settings.HiddenTools is { Count: > 0 } hidden) settings.Toolbar ??= [.. new[] { "GroupAlignX", "GroupAlignY", "GroupSpace", "GroupOrder" }.Except(hidden)];
             settings.HiddenTools = [];

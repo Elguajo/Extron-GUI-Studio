@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -33,14 +34,38 @@ public partial class Dialog : Window
         string? secondary = null, string? cancel = null)
     {
         var dialog = new Dialog(owner, title, message, primary, secondary, cancel);
+        dialog.ShowOver(owner);
+        return dialog.Choice;
+    }
+
+    // One line of text, or null. problem: why it cannot be taken; empty says nothing and still keeps the button off.
+    public static string? AskText(Window owner, string title, string label, string text, string primary, string cancel, Func<string, string?> problem)
+    {
+        var dialog = new Dialog(owner, title, "", primary, cancel: cancel);
+        dialog.MessagePart.Visibility = Visibility.Collapsed;
+        dialog.FieldPart.Visibility = Visibility.Visible;
+        AutomationProperties.SetName(dialog.Field, label);
+        void Look()
+        {
+            string? wrong = problem(dialog.Field.Text);
+            (dialog.Problem.Text, dialog.PrimaryButton.IsEnabled) = (wrong ?? "", wrong is null);
+        }
+        dialog.Field.TextChanged += (_, _) => Look();
+        dialog.Field.Text = text;
+        Look();
+        dialog.ShowOver(owner);
+        return dialog.Choice == DialogChoice.Primary ? dialog.Field.Text.Trim() : null;
+    }
+
+    private void ShowOver(Window owner)
+    {
         // The window behind dims, as under Settings
         var root = owner.Content as Grid;
         var shade = new Border().Themed(Border.BackgroundProperty, "Shade");
         Grid.SetRowSpan(shade, Math.Max(1, root?.RowDefinitions.Count ?? 1));
         root?.Children.Add(shade);
-        try { dialog.ShowDialog(); }
+        try { ShowDialog(); }
         finally { root?.Children.Remove(shade); }
-        return dialog.Choice;
     }
 
     private void Setup(Button button, string? text, DialogChoice choice)
@@ -52,7 +77,8 @@ public partial class Dialog : Window
 
     private void Appear()
     {
-        PrimaryButton.Focus();
+        if (FieldPart.IsVisible) { Field.Focus(); Field.SelectAll(); }
+        else PrimaryButton.Focus();
         if (!SystemParameters.ClientAreaAnimation) return;
         var time = TimeSpan.FromMilliseconds(180);
         var grow = new DoubleAnimation(0.97, 1, time) { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } };
@@ -65,7 +91,7 @@ public partial class Dialog : Window
     {
         if (e.Key == Key.Escape) { e.Handled = true; Close(); }
         // As the system box: Ctrl+C takes the whole text, to paste an error into a report
-        else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control)
+        else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control && !FieldPart.IsVisible)
         {
             e.Handled = true;
             try { Clipboard.SetText($"{Title}\n\n{Message.Text}"); }

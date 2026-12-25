@@ -2,9 +2,31 @@
 
 How Studio saves your work, recovers it after a crash and opens older projects.
 
+## The Home page
+
+Studio starts on the Home page. The house at the top left brings you back to it at any time, and your open projects stay in their tabs. Click a tab or press **Esc** to return to work.
+
+- **Recents** shows the last 24 projects with their start page and the time of the last change.
+- **Starred** keeps the projects you need often. Point at a project and click the star.
+- **Search projects** looks in the names and folders of recent projects, starred projects and examples. **Enter** opens the first one found.
+- **New project.** Click **TLP Pro 1025M** or **TLP Pro 300M**. Studio asks for a file name at the first save.
+- **Examples** holds four finished projects: **Home**, **Audio**, **Restaurant** and **Boardroom**.
+- **Order and panel.** Above the projects choose the last opened, the last edited or the name, and the projects of one panel.
+- **Grid or list.** The two buttons on the right switch the view. The list also shows the folder and the panel.
+
+You can also drag project files from Explorer into the window. Each opens in its own tab.
+
+### Copy or rename a project
+
+Right-click a project on the Home page.
+
+- **Make a copy…** asks for a name and puts the copy beside the original. If the project is open, the copy includes its unsaved changes. The copy keeps the Object IDs and Control IDs.
+- **Rename…** changes the name of the file. An open project stays open with its unsaved changes. If another Studio window has it open, close it there first.
+- **Remove from recents** takes it off the list. The file itself stays.
+
 ## Save
 
-**Ctrl+S** saves the project, **Ctrl+Shift+S** saves a copy under a new name. The status line says whether the file is saved. The examples open as examples: save your own copy to keep the changes.
+**Ctrl+S** saves the project, **Ctrl+Shift+S** saves a copy under a new name. The status line says whether the file is saved: click **Not saved** there to save. A project with unsaved changes also has a dot on its tab. The examples open as examples: save your own copy to keep the changes.
 
 If another program changed the file in the meantime, Studio does not write over it. It offers to save your version as a new file.
 

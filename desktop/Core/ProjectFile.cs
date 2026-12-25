@@ -21,6 +21,9 @@ public sealed record RecoveredDraft(StudioDocument Document, bool Stale, DateTim
     internal string File { get; init; } = "";
 }
 
+// Why a project cannot have the name a person typed
+public enum NameProblem { None, Empty, Characters, Taken }
+
 // One window's project file, like PopkaStudio's save_project: a save names the revision it was made from and goes
 // through a temporary file and a replace. The revision is the SHA-256 of the file, not a field in it, so moving Mute
 // changes one line, and an edit outside Studio (Git, a text editor) is noticed too. Unlike PopkaStudio, a conflict
@@ -31,7 +34,7 @@ public sealed class ProjectFile : IDisposable
     private static readonly JsonSerializerOptions Text = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
     private readonly string id = Guid.NewGuid().ToString("N")[..12];
     private readonly string draftDirectory;
-    private readonly FileStream owner;
+    private FileStream owner;
     private readonly List<RecoveredDraft> recovered;
 
     // A project's own extension (06-007). The text inside is the same as in .studio.json, which stays readable and writable.
@@ -39,7 +42,7 @@ public sealed class ProjectFile : IDisposable
     public static bool IsProject(string path) =>
         path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase) || path.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
 
-    public string Path { get; }
+    public string Path { get; private set; }
     public string Revision { get; private set; }
     public StudioDocument Saved { get; private set; }
     public IReadOnlyList<RecoveredDraft> Recovered => recovered.AsReadOnly();
@@ -71,6 +74,84 @@ public sealed class ProjectFile : IDisposable
         byte[] bytes = System.IO.File.ReadAllBytes(path);
         return new ProjectFile(path, Decode(bytes), Hash(bytes));
     }
+
+    // What the file holds, for a look at it: no owner, no drafts, nothing beside the file (05-074)
+    public static StudioDocument Peek(string path) => Decode(System.IO.File.ReadAllBytes(path));
+
+    // The name a person knows the project by: the file's without its ending
+    public static string Title(string path)
+    {
+        string name = System.IO.Path.GetFileNameWithoutExtension(path);
+        return name.EndsWith(".studio", StringComparison.OrdinalIgnoreCase) ? name[..^7] : name;
+    }
+
+    // The same folder and ending under another name (05-074). The ending typed by hand is not written twice.
+    public static string Beside(string path, string name)
+    {
+        string ending = System.IO.Path.GetFileName(path)[Title(path).Length..];
+        name = name.Trim();
+        if (name.EndsWith(ending, StringComparison.OrdinalIgnoreCase)) name = name[..^ending.Length].TrimEnd();
+        return System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, name + ending);
+    }
+
+    // What keeps the project, or a copy of it, from this name. Windows' rules everywhere: the file may travel there.
+    public static NameProblem Problem(string path, string name, bool copy)
+    {
+        string target = Beside(path, name), title = Title(target);
+        if (title.Length == 0) return NameProblem.Empty;
+        if (name.Any(letter => letter < ' ' || "<>:\"/\\|?*".Contains(letter)) || Reserved.Contains(title.Split('.')[0].TrimEnd().ToUpperInvariant())) return NameProblem.Characters;
+        bool same = string.Equals(target, path, StringComparison.OrdinalIgnoreCase);
+        return (copy || !same) && System.IO.File.Exists(target) ? NameProblem.Taken : NameProblem.None;
+    }
+
+    private static readonly HashSet<string> Reserved =
+        ["CON", "PRN", "AUX", "NUL", .. Enumerable.Range(1, 9).SelectMany(i => new[] { $"COM{i}", $"LPT{i}" })];
+
+    // The first of "Hall copy", "Hall copy 2"… that no file has
+    public static string FreeName(string path, string name) => Enumerable.Range(1, int.MaxValue).Select(i => i == 1 ? name : $"{name} {i}")
+        .First(one => !System.IO.File.Exists(Beside(path, one)));
+
+    // A copy byte for byte, or of the project as a window has it now. Never over a file.
+    public static void Copy(string path, string target, StudioDocument? current = null) =>
+        Replace(System.IO.Path.GetFullPath(target), current is null ? System.IO.File.ReadAllBytes(path) : Encode(current), overwrite: false);
+
+    // A project no window of this Studio holds
+    public static void Rename(string path, string target) => Move(System.IO.Path.GetFullPath(path), System.IO.Path.GetFullPath(target), null);
+
+    // The project this window holds, saved or not: only the name of its file changes
+    public void Rename(string target)
+    {
+        target = System.IO.Path.GetFullPath(target);
+        string before = Path, holder = Side(target, id, "owner");
+        // Held under both names on the way. "hall" for "Hall" is the same file to Windows, and is held already.
+        var next = System.IO.File.Exists(holder) ? null : new FileStream(holder, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
+        try { Move(before, target, Side(id, "owner")); }
+        catch { next?.Dispose(); throw; }
+        Path = target;
+        if (next is not null) { owner.Dispose(); owner = next; }
+        for (int i = 0; i < recovered.Count; i++) recovered[i] = recovered[i] with { File = Beside(recovered[i].File, before, target) };
+    }
+
+    // The file and the drafts beside it, all of them or none
+    private static void Move(string path, string target, string? mine)
+    {
+        string folder = System.IO.Path.GetDirectoryName(path)!, prefix = $".{System.IO.Path.GetFileName(path)}.";
+        using var held = Lock(path);
+        if (Directory.GetFiles(folder, prefix + "*.owner").Any(file => !string.Equals(file, mine, StringComparison.OrdinalIgnoreCase) && Alive(file)))
+            throw new InvalidOperationException($"'{System.IO.Path.GetFileName(path)}' is open in another Studio window. Close it there to rename it.");
+        var moves = Directory.GetFiles(folder, prefix + "*.draft").Select(draft => (From: draft, To: Beside(draft, path, target))).Prepend((From: path, To: target)).ToList();
+        int done = 0;
+        try { for (; done < moves.Count; done++) System.IO.File.Move(moves[done].From, moves[done].To); }
+        catch
+        {
+            while (done-- > 0) System.IO.File.Move(moves[done].To, moves[done].From);
+            throw;
+        }
+    }
+
+    // A draft's name once its project is called otherwise
+    private static string Beside(string draft, string path, string target) => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(draft)!,
+        $".{System.IO.Path.GetFileName(target)}{System.IO.Path.GetFileName(draft)[(System.IO.Path.GetFileName(path).Length + 1)..]}");
 
     // Installed samples can live under Program Files. Only their drafts belong in the user profile.
     public static ProjectFile OpenSample(string path, string draftFolder)
@@ -157,8 +238,9 @@ public sealed class ProjectFile : IDisposable
         [.. Directory.GetFiles(folder, "*.studio.json").Where(file => System.IO.Path.GetFileName(file) is var name && name[0] != '.' &&
             !Directory.GetFiles(folder, $".{name}.*.owner").Any(Alive)).Order(StringComparer.OrdinalIgnoreCase)];
 
-    private string Side(string window, string kind) =>
-        System.IO.Path.Combine(draftDirectory, $".{System.IO.Path.GetFileName(Path)}.{window}.{kind}");
+    private string Side(string window, string kind) => Side(Path, window, kind);
+    private string Side(string path, string window, string kind) =>
+        System.IO.Path.Combine(draftDirectory, $".{System.IO.Path.GetFileName(path)}.{window}.{kind}");
 
     // Drafts of windows whose owner file is gone or no longer held: they ended without saving.
     private List<RecoveredDraft> FindOrphans()

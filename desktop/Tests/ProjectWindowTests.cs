@@ -12,7 +12,7 @@ internal static partial class Program
         var copy = Path.Combine(dir, "Meeting-copy.studio.json");
         var window = new EditorWindow(null);
         Check(window.WelcomeOpen && ((UIElement)window.FindName("Workspace")).Visibility == Visibility.Collapsed,
-            "start screen hides the workspace");
+            "home page hides the workspace");
         window.CreateProject(file, "tlp-pro-300m-portrait");
         var session = window.Session;
         Check(!window.WelcomeOpen && session.Document.Name == "Meeting" && session.Size.Width == 320 &&
@@ -30,7 +30,7 @@ internal static partial class Program
         Check(!window.Modified && session.CanUndo && StudioDocument.Read(File.ReadAllText(file)).Serialize() == saved,
             "saving preserves history and the current layout");
         window.ShowWelcome();
-        Check(((ItemsControl)window.FindName("RecentList")).Items.Count > 0, "start screen lists saved projects");
+        Check(window.FilesShown.Any(one => one.Path == file), "home page lists saved projects");
         window.CloseTab(window.Project!);
         window.Open(file);
         Check(window.Session.Document.Serialize() == saved && !window.Session.CanUndo, "reopen restores the saved document in a fresh session");

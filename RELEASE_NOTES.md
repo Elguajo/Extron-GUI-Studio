@@ -6,6 +6,13 @@
 
 Nothing here is in a release yet.
 
+- **Home page.** The start screen is no longer a tab. The house at the top left opens it, and it shows your projects with their start page, search, starred projects and a grid or a list. [Details and tests](docs/history/05-074-home-page.md)
+- **Copy and rename projects.** Right-click a project on the Home page. A copy goes beside the original under the name you type. Renaming keeps an open project open, with its unsaved changes.
+- **Order and panel.** The Home page sorts projects by the last opened, the last edited or the name, and shows one panel's projects.
+- **Drag files in.** Drop project files from Explorer anywhere in the window, and each opens in its own tab.
+- **Four examples.** Restaurant and Boardroom join Home and Audio.
+- **Save left the top bar.** The house took its place. Press **Ctrl+S**, use the menu or click **Not saved** in the status line. A dot on the tab marks unsaved changes.
+- **New project without a question.** A touch panel on the Home page opens a new project at once. Studio asks for the file at the first save.
 - **Select similar.** Select a button and click the first tool on the Control Panel: every layer on the screen with the same look is selected, and the number beside it says how many. In the Restaurant sample, select **Radio** on **Hall audio** to get 8 buttons. Text, size, place and IDs may differ. [Details and tests](docs/history/05-068-control-panel-fields.md)
 - **Less repetition.** X, Y, W, H and Control ID no longer stand on the Control Panel: they are in the inspector on the right. To bring them back, click **☰** and add **Position and size** or **Control ID**. [Details and tests](docs/history/05-068-control-panel-fields.md)
 - **Panels on a second monitor.** A side panel floats inside the Studio window and cannot leave it yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)

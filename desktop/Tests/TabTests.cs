@@ -26,17 +26,17 @@ internal static partial class Program
         window.Show();
         T Part<T>(string name) where T : class => (T)window.FindName(name);
         void Settle() { window.UpdateLayout(); window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); }
-        string Names() => string.Join(" ", window.TabsShown.Select(one => (one.Current ? "*" : "") + one.Name));
-        RadioButton Drawn(WindowTab one)
+        string Names() => string.Join(" ", window.Projects.Select(one => (one.Current ? "*" : "") + one.Name));
+        RadioButton Drawn(ProjectTab one)
         {
             Settle();
             return (RadioButton)VisualTreeHelper.GetChild(Part<ItemsControl>("ProjectTabs").ItemContainerGenerator.ContainerFromItem(one), 0);
         }
-        Button Cross(WindowTab one) { var drawn = Drawn(one); return (Button)drawn.Template.FindName("Cross", drawn); }
+        Button Cross(ProjectTab one) { var drawn = Drawn(one); return (Button)drawn.Template.FindName("Cross", drawn); }
         void Click(ButtonBase button) { button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Settle(); }
 
-        Check(Names() == "*Start screen" && Part<Button>("NewTabButton").IsVisible && Cross(window.TabsShown[0]).Visibility == Visibility.Hidden &&
-            !window.CommandOf("CloseTab").Can && !window.CommandOf("NextTab").Can, "tabs: the start screen is a tab, the only one cannot be closed");
+        Check(window.WelcomeOpen && Names() == "" && Part<Button>("NewTabButton").IsVisible && !window.CommandOf("CloseTab").Can && !window.CommandOf("NextTab").Can,
+            "tabs: the home page is not a tab, there is nothing to close");
         window.Open(files[0]);
         window.Open(files[1]);
         window.Open(files[2]);
@@ -74,11 +74,15 @@ internal static partial class Program
         Check(!window.WelcomeOpen && Names() == "One Two Three *Untitled" && window.Session.Blank && window.PresetsShown, "tabs: the plus opens an empty canvas beside the projects");
         Check(window.EditKey(Key.W, ctrl) && Names() == "One Two *Three", "tabs: an empty canvas closes without a question");
         window.CommandOf("StartScreen").Run();
-        Check(window.WelcomeOpen && Names() == "One Two Three *Start screen", "tabs: the start screen has its command");
-        Check(window.EditKey(Key.W, ctrl) && !window.WelcomeOpen && Names() == "One Two *Three", "tabs: closing it leads back to the project");
+        Check(window.WelcomeOpen && Names() == "One Two Three" && !window.EditKey(Key.W, ctrl) && Names() == "One Two Three", "tabs: on the home page they stay, none is the current one and Ctrl+W closes none");
+        Check(window.EditKey(Key.Tab, ctrl) && !window.WelcomeOpen && Names() == "*One Two Three", "tabs: Ctrl+Tab leads from the home page to the first");
+        window.ShowWelcome();
+        Click(Cross(window.Projects[2]));
+        Check(window.WelcomeOpen && Names() == "One Two", "tabs: one closed from the home page leaves it open");
+        window.Open(files[2]);
         window.ShowWelcome();
         Drawn(window.Projects[0]).IsChecked = true;  // what a screen reader does
-        Check(!window.WelcomeOpen && Names() == "*One Two Three", "tabs: a tab chosen over the start screen is shown and the start screen goes");
+        Check(!window.WelcomeOpen && Names() == "*One Two Three", "tabs: a tab chosen on the home page is shown and the page goes");
 
         // A drag past the middle of the neighbour
         var first = window.Projects[0];
@@ -125,7 +129,7 @@ internal static partial class Program
         window.CloseTab(window.Project!);
         Check(Names() == "*Three", "tabs: after the last one the one before it");
         window.CloseTab(window.Project!);
-        Check(window.WelcomeOpen && Names() == "*Start screen" && window.Project is null && !window.Modified, "tabs: the last project closed leaves the start screen");
+        Check(window.WelcomeOpen && Names() == "" && window.Project is null && !window.Modified, "tabs: the last project closed leaves the home page");
 
         // Closing the window asks about each
         foreach (var file in files) { window.Open(file); window.Session.AddScreen(false); }
@@ -197,7 +201,7 @@ internal static partial class Program
         window.Show();
         T Part<T>(string name) where T : class => (T)window.FindName(name);
         void Settle() { window.UpdateLayout(); window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); }
-        string Names() => string.Join(" ", window.TabsShown.Select(one => (one.Current ? "*" : "") + one.Name));
+        string Names() => string.Join(" ", window.Projects.Select(one => (one.Current ? "*" : "") + one.Name));
         bool Can(string id) => window.CommandOf(id).Can;
         Button Row(string name)
         {

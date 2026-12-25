@@ -88,6 +88,13 @@ internal static partial class Program
             CheckNewCanvas(dir);
             return;
         }
+        if (args is ["--home"])
+        {
+            Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
+            CheckHome(dir);
+            CheckHomeFiles(dir);
+            return;
+        }
         if (args is ["--control"] or ["--shots", _])
         {
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
@@ -129,6 +136,8 @@ internal static partial class Program
         CheckTopBar(dir);
         CheckTabs(dir);
         CheckNewCanvas(dir);
+        CheckHome(dir);
+        CheckHomeFiles(dir);
         CheckControlBar(dir);
         CheckKeys(dir);
         CheckDialogs(dir);

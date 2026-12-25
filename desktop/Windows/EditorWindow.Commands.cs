@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Input;
 using Extron.Studio.Canvas;
 using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
 
 namespace Extron.Studio.Windows;
 
@@ -26,6 +27,7 @@ public partial class EditorWindow
         const ModifierKeys ctrl = ModifierKeys.Control, alt = ModifierKeys.Alt, shift = ModifierKeys.Shift;
         bool Always() => true;
         bool Open() => !WelcomeOpen;
+        bool OtherTab() => row.Count > (WelcomeOpen ? 0 : 1);
         bool Chosen() => Open() && !session.Blank;  // the project has its panel
         bool Live() => Open() && !session.Trying;
         bool Edit() => Open() && session.CanEdit;
@@ -42,6 +44,7 @@ public partial class EditorWindow
         Command Tidied(TidyShape shape) => new("Tidy" + shape, () => CommitGeometry(() => session.TidySelection(shape)), () => Open() && session.CanTidy(shape));
         Command Ordered(string id, bool up, Action run, Key key, ModifierKeys modifiers) => new(id, run, () => Edit() && session.CanReorder(up), new Shortcut(key, modifiers));
         Command Panel(string id, Func<bool> shown, Action<bool> show) => new(id, () => ShowPanel(shown, show), Live) { On = () => !canvasOnly && shown() };
+        Command Example(string file) => new("Sample" + NameFrom(file), () => TryOpen(file), Always) { Name = () => NameFrom(file) };
         Command File(string id, string file) => new(id, () => TryOpen(file), Always) { Name = () => Path.GetFileName(file) };
 
         mainMenu = new("MainMenu",
@@ -54,17 +57,15 @@ public partial class EditorWindow
                 new Command("NewCommand", NewCanvas, Always, new Shortcut(Key.N, ctrl)) { WhileTyping = true },
                 new Command("StartScreen", ShowWelcome, Open),
                 new Command("Open", OpenProject, Always, new Shortcut(Key.O, ctrl)) { WhileTyping = true },
-                new CommandMenu("RecentMenu", () => [.. settings.RecentProjects.Where(file => !string.IsNullOrWhiteSpace(file)).Select(file => File("Recent:" + file, file))]),
-                new CommandMenu("Samples",
-                    new Command("SampleHome", () => TryOpen(Path.Combine(Samples, "Home.json")), Always) { Name = () => "Home" },
-                    new Command("SampleAudio", () => TryOpen(Path.Combine(Samples, "Audio.studio.json")), Always) { Name = () => "Audio" }),
+                new CommandMenu("RecentMenu", () => [.. settings.RecentProjects.Where(file => !string.IsNullOrWhiteSpace(file)).Take(HomePage.InMenu).Select(file => File("Recent:" + file, file))]),
+                new CommandMenu("Samples", [.. SampleFiles.Select(Example)]),
                 null,
                 new Command("SaveProject", () => SaveInteractive(), Chosen, new Shortcut(Key.S, ctrl)) { WhileTyping = true },
                 new Command("SaveAs", () => SaveInteractive(true), Chosen, new Shortcut(Key.S, ctrl | shift)) { WhileTyping = true },
                 null,
-                new Command("CloseTab", CloseShownTab, () => canResume, new Shortcut(Key.W, ctrl)) { WhileTyping = true },
-                new Command("NextTab", () => StepTab(1), () => row.Count > 1, new Shortcut(Key.Tab, ctrl)) { WhileTyping = true },
-                new Command("PreviousTab", () => StepTab(-1), () => row.Count > 1, new Shortcut(Key.Tab, ctrl | shift)) { WhileTyping = true },
+                new Command("CloseTab", () => CloseTab(tab!), () => canResume && !WelcomeOpen, new Shortcut(Key.W, ctrl)) { WhileTyping = true },
+                new Command("NextTab", () => StepTab(1), OtherTab, new Shortcut(Key.Tab, ctrl)) { WhileTyping = true },
+                new Command("PreviousTab", () => StepTab(-1), OtherTab, new Shortcut(Key.Tab, ctrl | shift)) { WhileTyping = true },
                 null,
                 new Command("ExitCommand", Close, Always) { OtherKey = "Alt+F4" }),
             new CommandMenu("EditMenu",

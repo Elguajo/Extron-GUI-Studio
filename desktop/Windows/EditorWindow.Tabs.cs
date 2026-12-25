@@ -11,19 +11,18 @@ using Extron.Studio.Core.Panels;
 namespace Extron.Studio.Windows;
 
 // The project tabs (05-054) in the top bar between the side panels, as Figma's: a click shows a project as it was left,
-// a drag moves its tab, the cross or the middle button closes it, the plus opens an empty canvas.
+// a drag moves its tab, the cross or the middle button closes it, the plus opens an empty canvas. The home page beside
+// them is not a tab (05-074, EditorWindow.Home.cs): while it is open none of them is the current one.
 public partial class EditorWindow
 {
-    private const double PlusWidth = 34;
-    private readonly ObservableCollection<WindowTab> row = [];
-    private readonly WindowTab startTab = new();
-    private ProjectTab? tab;       // the project the window works with, under the start screen too
-    private WindowTab? heldTab;    // under the pressed mouse
+    private const double PlusWidth = 34, HomeSideMost = 400;
+    private readonly ObservableCollection<ProjectTab> row = [];
+    private ProjectTab? tab;       // the project the window works with, under the home page too
+    private ProjectTab? heldTab;   // under the pressed mouse
 
     // Public for the tests
-    public IReadOnlyList<ProjectTab> Projects => [.. row.OfType<ProjectTab>()];
+    public IReadOnlyList<ProjectTab> Projects => [.. row];
     public ProjectTab? Project => tab;
-    public IReadOnlyList<WindowTab> TabsShown => row;
 
     private void SetupTabs()
     {
@@ -37,7 +36,7 @@ public partial class EditorWindow
 
     private void TabDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.OriginalSource is not FrameworkElement { DataContext: WindowTab under } on) return;
+        if (e.OriginalSource is not FrameworkElement { DataContext: ProjectTab under } on) return;
         if (e.ChangedButton == MouseButton.Middle) { e.Handled = true; CloseTab(under); return; }
         if (e.ChangedButton != MouseButton.Left || InCross(on)) return;
         e.Handled = true;
@@ -57,64 +56,59 @@ public partial class EditorWindow
     // A screen reader chose it; a click is taken by TabDown, and the binding only follows
     private void TabChecked(object sender, RoutedEventArgs e)
     {
-        if (((FrameworkElement)sender).DataContext is WindowTab { Current: false } chosen) ShowTab(chosen);
+        if (((FrameworkElement)sender).DataContext is ProjectTab { Current: false } chosen) ShowTab(chosen);
     }
 
-    private void TabCloseClick(object sender, RoutedEventArgs e) => CloseTab((WindowTab)((FrameworkElement)sender).DataContext);
+    private void TabCloseClick(object sender, RoutedEventArgs e) => CloseTab((ProjectTab)((FrameworkElement)sender).DataContext);
 
     // Public for the tests, which have no mouse. x is in the row.
-    public void DragTab(WindowTab held, double x)
+    public void DragTab(ProjectTab held, double x)
     {
         int at = row.IndexOf(held);
-        if (held is not ProjectTab || at < 0) return;
-        int to = TabRow.Place([.. Projects.Select(one => one.Width)], at, x);
+        if (at < 0) return;
+        int to = TabRow.Place([.. row.Select(one => one.Width)], at, x);
         if (to != at) row.Move(at, to);
     }
 
-    public void ShowTab(WindowTab next)
+    public void ShowTab(ProjectTab next)
     {
-        if (next is not ProjectTab project || !row.Contains(next)) return;
-        if (project != tab)
+        if (!row.Contains(next)) return;
+        if (next != tab)
         {
             Leave();
-            Enter(project);
+            Enter(next);
         }
         else if (WelcomeOpen) CloseWelcome();
     }
 
-    // Ctrl+Tab goes round, from the start screen too
+    // Ctrl+Tab goes round, from the home page to the first or the last
     private void StepTab(int step)
     {
-        var projects = Projects;
-        int at = WelcomeOpen ? (step > 0 ? -1 : projects.Count) : projects.TakeWhile(one => one != tab).Count();
-        ShowTab(projects[(at + step + projects.Count) % projects.Count]);
+        int at = WelcomeOpen ? (step > 0 ? -1 : row.Count) : row.IndexOf(tab!);
+        ShowTab(row[(at + step + row.Count) % row.Count]);
     }
 
-    private void CloseShownTab() => CloseTab(WelcomeOpen ? startTab : tab!);
-
-    public void CloseTab(WindowTab closing)
+    public void CloseTab(ProjectTab closing)
     {
-        if (closing == startTab) { if (canResume) CloseWelcome(); return; }
-        if (closing is not ProjectTab project || !row.Contains(closing)) return;
+        if (!row.Contains(closing)) return;
         bool welcome = WelcomeOpen;
         var before = tab;
-        if (!MayClose(project)) return;
-        if (project == tab) Leave();  // may write its last draft, so the draft goes after it
-        int place = Projects.TakeWhile(one => one != project).Count();
-        row.Remove(project);
-        LetGo(project);
-        if (project == tab)
+        if (!MayClose(closing)) return;
+        if (closing == tab) Leave();  // may write its last draft, so the draft goes after it
+        int place = row.IndexOf(closing);
+        row.Remove(closing);
+        LetGo(closing);
+        if (closing == tab)
         {
             tab = null;
-            var left = Projects;
-            if (left.Count == 0)
+            if (row.Count == 0)
             {
                 SetSession(EmptySession());
                 ShowWelcome();
                 return;
             }
             // Asked about, a tab behind was shown for the question
-            Enter(before is not null && before != project ? before : left[TabRow.After(place, left.Count)]);
+            Enter(before is not null && before != closing ? before : row[TabRow.After(place, row.Count)]);
         }
         if (welcome) ShowWelcome();
         ShowTabs();
@@ -151,13 +145,9 @@ public partial class EditorWindow
         if (IsLoaded) { PrepareInspectorLayouts(); Surface.Focus(); }
     }
 
-    // The last tab is the start screen while it is open
     private void ShowTabs()
     {
-        if (WelcomeOpen && !row.Contains(startTab)) row.Add(startTab);
-        else if (!WelcomeOpen) row.Remove(startTab);
-        startTab.Closes = canResume;
-        foreach (var one in row) one.Current = one == (WelcomeOpen ? startTab : tab);
+        foreach (var one in row) one.Current = !WelcomeOpen && one == tab;
         FitTabs();
     }
 
@@ -168,7 +158,14 @@ public partial class EditorWindow
         if (TopBar.ActualWidth <= 0 || !TopTools.IsArrangeValid || !FindButton.IsArrangeValid) return;
         double tools = TopTools.TranslatePoint(new Point(TopTools.ActualWidth, 0), TopBar).X;
         double find = FindButton.TranslatePoint(new Point(), TopBar).X;
-        double start = Math.Max(tools, Docked(DockSide.Left)), end = Math.Min(find - 8, TopBar.ActualWidth - Docked(DockSide.Right));
+        double start = Math.Max(tools, Docked(DockSide.Left)), end = find - 8;
+        if (!WelcomeOpen) end = Math.Min(end, TopBar.ActualWidth - Docked(DockSide.Right));
+        else
+        {
+            // The page's side ends where the tabs begin, so they stay in place; both panels docked at the left are too wide for it
+            start = Math.Min(start, Math.Max(tools, HomeSideMost));
+            HomeSide.Width = start;
+        }
         TopTabs.Margin = new(start, 0, 0, -1);
         double room = Math.Max(0, end - start);
         TopTabs.Width = room;

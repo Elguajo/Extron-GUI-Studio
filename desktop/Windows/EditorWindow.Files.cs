@@ -3,9 +3,11 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using Extron.Studio.Canvas;
 using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
 using Microsoft.Win32;
 
 namespace Extron.Studio.Windows;
@@ -18,52 +20,56 @@ public partial class EditorWindow
     private bool canResume => tab is not null;
     private readonly DispatcherTimer draftTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private static readonly string Samples = Path.Combine(AppContext.BaseDirectory, "Samples");
+    private static readonly string[] SampleFiles = [.. new[] { "Home.json", "Audio.studio.json", "Restaurant.studio.json", "Boardroom.studio.json" }.Select(name => Path.Combine(Samples, name))];
     // New projects not saved to a file yet
     private static string SpareFolder => Path.Combine(Path.GetDirectoryName(AppSettings.DefaultPath)!, "Untitled");
     private static bool Sample(string file)
     {
-        string full = Path.GetFullPath(file);
-        return string.Equals(full, Path.Combine(Samples, "Home.json"), StringComparison.OrdinalIgnoreCase) ||
-            string.Equals(full, Path.Combine(Samples, "Audio.studio.json"), StringComparison.OrdinalIgnoreCase);
+        return SampleFiles.Contains(Path.GetFullPath(file), StringComparer.OrdinalIgnoreCase);
     }
-    public bool WelcomeOpen => WelcomeLayer.Visibility == Visibility.Visible;
     public IReadOnlyList<RecoveredDraft> Recovered => project?.Recovered ?? [];
     public bool Modified => tab?.Modified == true;
-
-    public void ShowWelcome()
-    {
-        if (openField is not null) Surface.Focus();
-        ResumeButton.Visibility = canResume ? Visibility.Visible : Visibility.Collapsed;
-        var recent = settings.RecentProjects.Where(f => !string.IsNullOrWhiteSpace(f))
-            .Select(f => new { Name = Path.GetFileName(f), Path = f }).ToArray();
-        RecentList.ItemsSource = recent;
-        EmptyRecent.Visibility = recent.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        Workspace.Visibility = Visibility.Collapsed;
-        WelcomeLayer.Visibility = Visibility.Visible;
-        WelcomeLayer.ScrollToTop();
-        Title = "Extron GUI Studio";
-        ShowTopBar();
-    }
-
-    private void ResumeClick(object sender, RoutedEventArgs e) => CloseWelcome();
-
-    private void CloseWelcome()
-    {
-        WelcomeLayer.Visibility = Visibility.Collapsed;
-        Workspace.Visibility = Visibility.Visible;
-        UpdateCaption();
-        Surface.Focus();
-    }
-
-    private void RecentClick(object sender, RoutedEventArgs e) => TryOpen((string)((Button)sender).Tag);
-    private void SampleClick(object sender, RoutedEventArgs e) => TryOpen(Path.Combine(Samples, (string)((Button)sender).Tag));
-    private void OpenClick(object sender, RoutedEventArgs e) => OpenProject();
 
     private void OpenProject()
     {
         var dialog = new OpenFileDialog { Filter = Loc.T("Filter"), InitialDirectory = InitialFolder };
         if (dialog.ShowDialog(this) == true) TryOpen(dialog.FileName);
     }
+
+    // Projects dragged from the Explorer open anywhere in the window (05-074). The tunnelling events come first, so a
+    // field or the canvas under the mouse does not take the files; what else is dragged stays theirs.
+    private void SetupDrop()
+    {
+        AllowDrop = true;
+        PreviewDragEnter += FilesOver;
+        PreviewDragOver += FilesOver;
+        PreviewDragLeave += (_, _) => DropFrame.Visibility = Visibility.Collapsed;
+        PreviewDrop += (_, e) =>
+        {
+            DropFrame.Visibility = Visibility.Collapsed;
+            if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+            e.Handled = true;
+            string[] files = Dropped(e.Data);
+            e.Effects = files.Length > 0 ? DragDropEffects.Copy : DragDropEffects.None;
+            // The Explorer waits for this answer: a question about a draft comes after it
+            if (files.Length > 0) Dispatcher.BeginInvoke(() => { Activate(); foreach (string file in files) TryOpen(file); });
+        };
+        // The window takes nothing else
+        DragOver += (_, e) => { e.Effects = DragDropEffects.None; e.Handled = true; };
+    }
+
+    private void FilesOver(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        bool any = Dropped(e.Data).Length > 0;
+        DropFrame.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+        e.Effects = any ? DragDropEffects.Copy : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    // The projects among the dragged files. A question on the screen is answered first.
+    private string[] Dropped(IDataObject data) => ComponentDispatcher.IsThreadModal || SettingsOpen ? [] :
+        [.. (data.GetData(DataFormats.FileDrop) as string[] ?? []).Where(file => ProjectFile.IsProject(file) && File.Exists(file))];
 
     private string? InitialFolder => Path.GetDirectoryName(project is null || Sample(project.Path) ? settings.LastProject : project.Path);
 
@@ -90,23 +96,12 @@ public partial class EditorWindow
         return ProjectFile.IsProject(file) ? file : file + (json ? ".studio.json" : ProjectFile.Extension);
     }
 
-    private void NewClick(object sender, RoutedEventArgs e)
-    {
-        if (ChooseTarget("NewProject") is not { } target) return;
-        try { CreateProject(target, (string)((Button)sender).Tag); }
-        catch (Exception ex) when (FileError(ex)) { Warn(ex.Message); }
-    }
-
     public void CreateProject(string target, string profile)
     {
         Attach(ProjectFile.Create(target, StudioDocument.Create(profile, NameFrom(target))));
     }
 
-    private static string NameFrom(string file)
-    {
-        var name = Path.GetFileNameWithoutExtension(file);
-        return name.EndsWith(".studio", StringComparison.OrdinalIgnoreCase) ? name[..^7] : name;
-    }
+    private static string NameFrom(string file) => ProjectFile.Title(file);
 
     // The app's start. The window is shown first: Loaded comes before that since the top bar became the caption (05-034),
     // and a question asked there, about a draft or a broken file, stood on an empty desktop.
@@ -137,7 +132,7 @@ public partial class EditorWindow
         catch (Exception ex) when (FileError(ex)) { Warn(ex.Message); }
     }
 
-    private static bool FileError(Exception ex) => ex is InvalidDataException or InvalidOperationException
+    internal static bool FileError(Exception ex) => ex is InvalidDataException or InvalidOperationException
         or System.Text.Json.JsonException or IOException or UnauthorizedAccessException or ArgumentException
         or FormatException or OverflowException or NotSupportedException;
 
@@ -166,7 +161,6 @@ public partial class EditorWindow
     private void Attach(ProjectTab fresh)
     {
         Leave();
-        row.Remove(startTab);
         row.Add(fresh);
         Enter(fresh);
     }
@@ -217,7 +211,7 @@ public partial class EditorWindow
     private void Remember()
     {
         if (path.Length == 0 || Sample(path)) return;
-        var recent = settings.RecentProjects.Prepend(path).Distinct(StringComparer.OrdinalIgnoreCase).Take(6).ToList();
+        var recent = HomePage.Remember(settings.RecentProjects, path);
         if (settings.LastProject == path && recent.SequenceEqual(settings.RecentProjects)) return;
         (settings.LastProject, settings.RecentProjects) = (path, recent);
         settings.Save();

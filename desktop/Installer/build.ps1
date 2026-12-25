@@ -63,7 +63,7 @@ try {
     if ($SkipRuntimeCheck) { Write-Warning 'The .NET version in the package is not checked. Do not publish this setup.' }
     else { Assert-CurrentRuntime (Join-Path $payload 'Extron.Studio.runtimeconfig.json') }
 
-    foreach ($file in 'Extron.Studio.exe', 'Samples\Home.json', 'Samples\Audio.studio.json', 'coreclr.dll') {
+    foreach ($file in 'Extron.Studio.exe', 'Samples\Home.json', 'Samples\Audio.studio.json', 'Samples\Restaurant.studio.json', 'Samples\Boardroom.studio.json', 'coreclr.dll') {
         if (!(Test-Path -LiteralPath (Join-Path $payload $file))) { throw "Missing $file" }
     }
     $forbidden = Get-ChildItem -LiteralPath $payload -Recurse -File | Where-Object {

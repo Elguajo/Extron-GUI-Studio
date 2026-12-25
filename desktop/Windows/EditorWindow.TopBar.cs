@@ -18,7 +18,7 @@ public sealed record FoundCommand(Command Command, string Path)
 }
 
 // The top bar (05-034) in place of Windows' caption: Studio's icon with the whole menu behind it, as in Figma. Beside it
-// saving, undo and redo, the panels and settings; the project tabs (EditorWindow.Tabs.cs); the command search and the
+// the home page, undo and redo, the panels and settings; the project tabs (EditorWindow.Tabs.cs); the command search and the
 // window's buttons.
 public partial class EditorWindow
 {
@@ -28,7 +28,6 @@ public partial class EditorWindow
     {
         MainMenuItem.SubmenuOpened += (_, e) => { if (ReferenceEquals(e.OriginalSource, MainMenuItem)) FillMenu(MainMenuItem, mainMenu); };
         MainMenuItem.Items.Add(new MenuItem());  // so that it opens; the real ones come with the opening
-        SaveButton.Click += (_, _) => RunFromMenu(commands["SaveProject"]);
         UndoButton.Click += (_, _) => RunFromMenu(commands["Undo"]);
         RedoButton.Click += (_, _) => RunFromMenu(commands["Redo"]);
         FindButton.Click += (_, _) => ShowPalette(true);
@@ -62,7 +61,7 @@ public partial class EditorWindow
     // The language or the keys changed
     private void LabelTopBar()
     {
-        SaveButton.ToolTip = commands["SaveProject"].Label;
+        HomeButton.ToolTip = commands["StartScreen"].Label;
         UndoButton.ToolTip = commands["Undo"].Label;
         RedoButton.ToolTip = commands["Redo"].Label;
         FindButton.ToolTip = Loc.T("FindButton") + commands["FindCommand"].Hint;
@@ -79,8 +78,7 @@ public partial class EditorWindow
         UndoButton.IsEnabled = commands["Undo"].Can;
         RedoButton.IsEnabled = commands["Redo"].Can;
         PanelsButton.IsEnabled = commands["LayersBar"].Can;
-        SaveButton.IsEnabled = commands["SaveProject"].Can;
-        SaveButton.Style = (Style)FindResource(Modified && !WelcomeOpen ? "Strong" : "Flat");
+        HomeButton.Tag = WelcomeOpen ? "on" : null;
         ShowTabs();
         UpdateControlBar();
     }

@@ -53,7 +53,7 @@ jobs:
       - name: Check samples and package contents
         shell: pwsh
         run: |
-          foreach ($file in 'Extron.Studio.exe', 'Samples/Home.json', 'Samples/Audio.studio.json') {
+          foreach ($file in 'Extron.Studio.exe', 'Samples/Home.json', 'Samples/Audio.studio.json', 'Samples/Restaurant.studio.json', 'Samples/Boardroom.studio.json') {
             if (!(Test-Path "build/Studio/$file")) { throw "Missing $file" }
           }
           if (Get-ChildItem build/Studio -Recurse -Include Extron.Adapter.dll,Extron.Format.dll,Extron.Screen.dll,Extron.Cli.dll,ExtronAdapterHost.ps1,*.gdl) {

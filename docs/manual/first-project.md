@@ -2,7 +2,7 @@
 
 Draw two pages, link them with buttons and try the result.
 
-It takes about five minutes. If you would rather look at a finished project first, open **Home** or **Audio** under **Examples** on the start screen.
+It takes about five minutes. If you would rather look at a finished project first, click the house at the top left, choose **Examples** and open **Home** or **Audio**.
 
 > [!NOTE]
 > **This project stays in Studio for now**

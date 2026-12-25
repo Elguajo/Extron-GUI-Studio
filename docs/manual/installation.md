@@ -18,7 +18,7 @@ The installer is unsigned, so Windows may warn you before it starts. It puts Stu
 
 ### Open an example
 
-Start Studio. The start screen lists **Home** and **Audio** under **Examples**. Continue with [your first project](first-project.md).
+Start Studio. The first start shows four examples. Open **Home** or **Audio** to begin. Later you find them under **Examples** on the [Home page](projects.md#the-home-page). Continue with [your first project](first-project.md).
 
 <!-- /steps -->
 

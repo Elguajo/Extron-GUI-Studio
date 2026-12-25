@@ -44,12 +44,16 @@ public partial class EditorWindow
         PresetNote.Text = Loc.T(session.Blank ? "PanelOrDrawNote" : own ? "OwnSizeNote" : "OnePanelNote");
         PanelPreset[] rows = [.. StudioDocument.Profiles.Select(panel =>
         {
-            double scale = 18.0 / Math.Max(panel.Value.Width, panel.Value.Height);
             bool current = !session.Blank && panel.Key == session.Document.Profile, can = session.Blank || own || current;
-            return new PanelPreset(panel.Key, PanelName(panel.Key), $"{panel.Value.Width} × {panel.Value.Height}",
-                panel.Value.Width * scale, panel.Value.Height * scale, current, can, Loc.T(session.Blank ? "PresetTip" : own ? "PresetOwnTip" : can ? "PresetPageTip" : "PresetOtherTip") + (can ? "" : commands["NewCommand"].Hint));
+            return Outline(panel.Key, panel.Value, current, can, Loc.T(session.Blank ? "PresetTip" : own ? "PresetOwnTip" : can ? "PresetPageTip" : "PresetOtherTip") + (can ? "" : commands["NewCommand"].Hint));
         })];
         if (!rows.SequenceEqual(Presets)) PresetRows.ItemsSource = rows;
+    }
+
+    private static PanelPreset Outline(string profile, PanelSize size, bool current, bool can, string tip)
+    {
+        double scale = 18.0 / Math.Max(size.Width, size.Height);
+        return new(profile, PanelName(profile), Measure(size), size.Width * scale, size.Height * scale, current, can, tip);
     }
 
     private void PresetClick(object sender, RoutedEventArgs e) => TakePreset(((PanelPreset)((FrameworkElement)sender).DataContext).Profile);

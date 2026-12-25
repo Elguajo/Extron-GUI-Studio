@@ -122,7 +122,7 @@ internal static partial class Program
         Check(finger && Text("Status") == "" && Part<UIElement>("StatusProblems").Visibility == Visibility.Visible, "status bar: Try shows its page and the way out, then all is back");
         Check(line.Visibility == Visibility.Visible, "status bar: it stays in the editor");
         window.ShowWelcome();
-        Check(line.Visibility == Visibility.Collapsed, "status bar: the start screen has none");
+        Check(line.Visibility == Visibility.Collapsed, "status bar: the home page has none");
         window.Close();
 
         // A sample is not overwritten: its state says so

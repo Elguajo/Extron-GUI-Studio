@@ -75,6 +75,8 @@ public partial class EditorWindow : Window
         SetupTopBar();
         LabelTools();
         SetupTabs();
+        SetupHome();
+        SetupDrop();
         SetupControlBar();
         SourceInitialized += (_, _) => TintFrame();
         if (file is null)
@@ -119,6 +121,7 @@ public partial class EditorWindow : Window
         LabelTopBar();
         LabelTools();
         LabelControlBar();
+        LabelHome();
         if (session is not null) Refresh();
     }
 

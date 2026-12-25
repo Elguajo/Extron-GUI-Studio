@@ -64,7 +64,7 @@ internal static partial class Program
         double Left(string name) => Part<FrameworkElement>(name).TranslatePoint(new Point(), Part<FrameworkElement>("TopBar")).X;
         double Right(string name) => Left(name) + Part<FrameworkElement>(name).ActualWidth;
         bool Row(params string[] names) => names.Zip(names.Skip(1)).All(pair => Right(pair.First) <= Left(pair.Second) + 0.5);
-        string[] row = ["TopMenu", "SaveButton", "UndoButton", "RedoButton", "PanelsButton", "SettingsButton", "TopTabs", "FindButton", "MinimizeButton"];
+        string[] row = ["TopMenu", "HomeButton", "UndoButton", "RedoButton", "PanelsButton", "SettingsButton", "TopTabs", "FindButton", "MinimizeButton"];
         Check(Row(row), "top bar: the tools on the left, the tabs in the middle, the search on the right");
         double wide = window.Width;
         window.Width = window.MinWidth;
@@ -72,14 +72,13 @@ internal static partial class Program
         Check(Row(row) && Part<FrameworkElement>("TopTabs").ActualWidth > 300, "top bar: nothing overlaps in the narrowest window");
         window.Width = wide;
         Settle();
-        var save = Part<Button>("SaveButton");
-        object light = window.FindResource("Strong");
-        double width = save.ActualWidth;
-        bool quiet = save.IsEnabled && save.Style != light;
+        var save = Part<Button>("StatusSave");
+        var home = Part<Button>("HomeButton");
         window.CommandOf("NewPage").Run();
         window.UpdateLayout();
-        Check(quiet && window.Modified && save.Style == light && Math.Abs(save.ActualWidth - width) < 0.5 && (string)save.ToolTip == "Save (Ctrl+S)", "top bar: Save is light once there is something to save, at the same width");
-        Check(w.Undo() && !window.Modified && save.Style != light, "top bar: Save is quiet again after the step back");
+        Check(window.Modified && (string)save.Content == "● Not saved" && window.Project!.Modified, "top bar: what is not saved is said by the tab and the status bar");
+        Check(w.Undo() && !window.Modified && (string)save.Content != "● Not saved", "top bar: quiet again after the step back");
+        Check(home.Tag is null && (string)home.ToolTip == "Home", "top bar: the home button is not lit over a project");
 
         // The table
         var all = window.MainMenu.All().Select(item => item.Command).ToList();
@@ -184,9 +183,9 @@ internal static partial class Program
         Check(window.SettingsOpen && !Part<Menu>("TopMenu").IsEnabled && !Part<StackPanel>("TopTools").IsEnabled && !Part<Button>("FindButton").IsEnabled && Part<Button>("CloseButton").IsEnabled, "settings: the menu waits, the window's buttons do not");
         window.ShowSettings(false);
         window.CommandOf("StartScreen").Run();
-        Check(!save.IsEnabled && Part<Button>("SettingsButton").IsEnabled, "start screen: settings open from the bar, there is nothing to save");
-        Check(window.WelcomeOpen && window.TabsShown[^1] is { Current: true, Name: "Start screen" } && !window.CommandOf("SaveProject").Can && !window.EditKey(Key.D1, ModifierKeys.None) && window.CommandOf("Open").Can,
-            "start screen: only opening and settings can run");
+        Check(home.Tag is "on" && Part<Button>("SettingsButton").IsEnabled, "home page: its button is lit, settings open from the bar");
+        Check(window.WelcomeOpen && !window.Projects.Any(one => one.Current) && !window.CommandOf("SaveProject").Can && !window.EditKey(Key.D1, ModifierKeys.None) && window.CommandOf("Open").Can,
+            "home page: only opening and settings can run");
         window.Open(file);
         Check(!window.WelcomeOpen && window.Project is { Name: "Top", Current: true } top1 && top1.Tip == file, "top bar: the file's name");
         window.Session.Select("open-audio");
@@ -196,7 +195,7 @@ internal static partial class Program
         window.Session.Nudge(3, 0);
         string before = File.ReadAllText(file);
         Click(save);
-        Check(!window.Modified && save.Style != light && File.ReadAllText(file) != before && !window.Project!.Modified, "top bar: a click on Save writes the file");
+        Check(!window.Modified && File.ReadAllText(file) != before && !window.Project!.Modified, "status bar: a click on Not saved writes the file");
 
         // The caption: what Windows is told is under the mouse
         window.UpdateLayout();

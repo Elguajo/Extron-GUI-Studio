@@ -18,6 +18,7 @@ internal static partial class Program
         CheckScreenList(project, sample);
         CheckInspector(project, sample);
         CheckTabRow();
+        CheckHomePage();
         CheckBlank();
         CheckOwnSize();
     }
@@ -81,6 +82,27 @@ internal static partial class Program
     }
 
     // 05-054: the project tabs
+    // 05-074
+    static void CheckHomePage()
+    {
+        var now = new DateTime(2026, 12, 25, 9, 0, 0);
+        (AgoUnit, int) Ago(double hours) => HomePage.Ago(now.AddHours(-hours), now);
+        Check(Ago(-5) == (AgoUnit.Now, 0) && Ago(0.01) == (AgoUnit.Now, 0) && Ago(0.5) == (AgoUnit.Minutes, 30) && Ago(3.5) == (AgoUnit.Hours, 3), "home page: edited minutes and hours ago, a clock ahead is now");
+        Check(Ago(9.5) == (AgoUnit.Yesterday, 1) && Ago(33) == (AgoUnit.Yesterday, 1) && Ago(33.5) == (AgoUnit.Days, 2) && Ago(6 * 24) == (AgoUnit.Days, 6) && Ago(7 * 24).Item1 == AgoUnit.Date,
+            "home page: yesterday is a day of the calendar, after a week comes the date");
+        Check(HomePage.Ago(now.Date.AddMinutes(-10), now.Date.AddMinutes(10)) == (AgoUnit.Minutes, 20), "home page: minutes go on past midnight");
+        string[] files = [@"C:\Hilton\Lobby.sgdl", @"C:\Hilton\Hall audio.sgdl", @"D:\Office\Hall.sgdl", @"c:\hilton\lobby.sgdl"];
+        Check(HomePage.Find("hall", files).Count == 2 && HomePage.Find("hall  hilton", files) is [@"C:\Hilton\Hall audio.sgdl"] && HomePage.Find("hilton", files).Count == 2 && HomePage.Find("bar", files).Count == 0 && HomePage.Find(" ", files).Count == 0,
+            "home page: every word is looked for in the name and the folder, a file is found once");
+        var kept = HomePage.Remember(Enumerable.Range(0, 30).Select(i => $"{i}.sgdl"), "7.SGDL");
+        Check(kept.Count == HomePage.Kept && kept[0] == "7.SGDL" && kept.Count(one => one.Equals("7.sgdl", StringComparison.OrdinalIgnoreCase)) == 1, "home page: the project opened now comes first, once, and the list has its end");
+        (string Name, DateTime? Edited)[] rooms = [("Room 10", now), ("room 2", now.AddDays(1)), ("Bar", null), ("Room 1", now)];
+        string Order(HomeSort sort) => string.Join(", ", HomePage.Arrange(rooms, sort, one => one.Name, one => one.Edited).Select(one => one.Name));
+        Check(Order(HomeSort.Opened) == "Room 10, room 2, Bar, Room 1" && Order(HomeSort.Edited) == "room 2, Room 10, Room 1, Bar" && Order(HomeSort.Name) == "Bar, Room 1, room 2, Room 10",
+            "home page: sorted as opened, by the time of the edit and by the name with its numbers");
+        Check(HomePage.Columns(100) == 1 && HomePage.Columns(767) == 2 && HomePage.Columns(768) == 3 && HomePage.Columns(double.PositiveInfinity) == 1, "home page: as many cards in a row as fit");
+    }
+
     static void CheckTabRow()
     {
         Check(TabRow.Widths(1, 800) == (200, 200) && TabRow.Widths(5, 800) == (160, 160), "tab row: the same width for all, less once the room is short");

@@ -25,6 +25,7 @@
       </Border>
       <ControlTemplate.Triggers>
        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.85"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.4"/></Trigger>
        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
@@ -39,9 +40,23 @@
   <Border.RenderTransform><ScaleTransform x:Name="CardScale"/></Border.RenderTransform>
   <StackPanel>
    <TextBlock x:Name="Heading" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10"/>
-   <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto" Focusable="False">
+   <ScrollViewer x:Name="MessagePart" MaxHeight="220" VerticalScrollBarVisibility="Auto" Focusable="False">
     <TextBlock x:Name="Message" TextWrapping="Wrap" LineHeight="20"/>
    </ScrollViewer>
+   <!-- The name asked for, and what is wrong with it; both have their place from the start -->
+   <StackPanel x:Name="FieldPart" Visibility="Collapsed" Margin="0,4,3,0">
+    <Border x:Name="FieldBox" Height="34" CornerRadius="7" Background="{DynamicResource Panel2}" BorderThickness="1">
+     <Border.Style>
+      <Style TargetType="Border">
+       <Setter Property="BorderBrush" Value="{DynamicResource Line2}"/>
+       <Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger></Style.Triggers>
+      </Style>
+     </Border.Style>
+     <TextBox x:Name="Field" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}" SelectionBrush="{DynamicResource Accent}"
+              VerticalContentAlignment="Center" Padding="7,0"/>
+    </Border>
+    <TextBlock x:Name="Problem" FontSize="12" Foreground="{DynamicResource Dim}" TextWrapping="Wrap" MinHeight="16" Margin="1,7,0,-8" AutomationProperties.LiveSetting="Polite"/>
+   </StackPanel>
    <!-- As Windows orders them: the action, the other answer, Cancel -->
    <StackPanel x:Name="Buttons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,-3,0">
     <Button x:Name="PrimaryButton" Style="{StaticResource Choice}" IsDefault="True" FontWeight="SemiBold"

@@ -6,7 +6,7 @@ What stands where in Studio, and how to arrange it your way.
 
 <!-- pins: 7.2,2.4 52,2.4 9.8,9.4 9.8,46.2 66.6,7.2 19.5,18.1 58.4,13.9 60.5,92.6 94.5,10.8 25,97.6 -->
 
-1. **Main menu and Save.** Every command is behind the Studio icon. Beside it are Save, Undo, Redo and the switches for the panels.
+1. **Main menu and Home.** Every command is behind the Studio icon. The house beside it opens the [Home page](projects.md#the-home-page) with your projects. Next come Undo, Redo and the switches for the panels.
 2. **Project tabs.** Each open project has its own tab, undo history and view. The plus opens a new canvas.
 3. **Screens.** Pages and popups of the project. **+ New** adds one.
 4. **Layers.** The controls of the current screen, from front to back.
@@ -15,7 +15,7 @@ What stands where in Studio, and how to arrange it your way.
 7. **Modes.** **Design** for one screen, **Logic** for all screens and links, **Try** to press the buttons.
 8. **Canvas tools.** Move, Hand, Canvas, and the controls you can draw.
 9. **Inspector.** Everything about the selection: position, size, states, text and IDs.
-10. **Status line.** The panel, problems, whether the file is saved, the selection and the zoom.
+10. **Status line.** The panel, problems, whether the file is saved, the selection and the zoom. Click **Not saved** to save.
 
 ## Find a command
 

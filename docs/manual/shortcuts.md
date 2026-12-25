@@ -4,6 +4,8 @@ Every key of the editor, by task.
 
 Studio has the same list: press **Ctrl+/** or click the keyboard at the bottom right, beside the dot grid. Search it by name or by key, such as `ctrl+d`. The main menu and the search on **Ctrl+K** also show the key beside each command.
 
+![The list of keyboard shortcuts with a search, a group and the keys of every command](../screenshots/studio-shortcuts-light.png)
+
 ## Change a shortcut
 
 1. Press **Ctrl+/** and click **Change…**. It opens **Settings → Keys**.

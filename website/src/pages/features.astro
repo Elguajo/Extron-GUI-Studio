@@ -8,7 +8,7 @@ import NewIn from '../components/NewIn.astro';
 import { repo, studioVersion, url } from '../lib/content.mjs';
 
 const more = [
-  { id: 'arrange', title: 'Align, space and resize', text: 'Line up a group or place it on the screen, resize it by its frame, set the gaps, and tidy controls into a row, column or grid. Copy the look of one control to others.' },
+  { id: 'arrange', title: 'Align, space and resize', text: 'Line up a group or place it on the screen, resize it by its frame, set the gaps, and tidy controls into a row, column or grid. Select every control with the same look in one click, or copy the look to others.' },
   { id: 'menu', title: 'Find any command', text: 'Press Ctrl+K, type its name and press Enter. Ctrl+/ lists every shortcut, and Settings changes any of them.' },
   { id: 'clipboard', title: 'Copy, group and lock', text: 'Paste controls on another screen, in another tab or on every page. Group them to move together, and lock a background so it stays in place.' },
   { id: 'files', title: 'One .sgdl file', text: 'Screens, links and Extron IDs are saved together. Projects in .studio.json still open.' },
@@ -78,7 +78,7 @@ const more = [
       <figure class="content-max reveal reveal-on-load" style="--delay: 320ms">
         <div class="hero-shot-frame">
           <img
-            src={url('media/studio-group-light.png')}
+            src={url('media/studio-selection-light.png')}
             width="1920"
             height="1085"
             alt="The Studio window in Design with four sound sources selected on the Hall audio screen and a point on each corner of the frame around them. The tools that align and space them stand above the canvas."
@@ -102,6 +102,23 @@ const more = [
           area={[666, 333, 612, 446]}
           phone={[684, 392, 440, 250]}
           alt="The Stage mics button snaps into line with the buttons beside it. Two guides cross at its corner and two equal gaps of 12 pixels are marked."
+        />
+      </figure>
+    </section>
+
+    <section id="groups" class="feature is-flipped content-max" aria-labelledby="groups-heading">
+      <div class="feature-copy reveal">
+        <NewIn version="0.4.0" />
+        <h2 id="groups-heading"><span>Group controls.</span> Move them as one.</h2>
+        <p>Press <kbd>Ctrl</kbd>+<kbd>G</kbd> and one click selects them all. Paste the group on another screen, in another project tab or on every page.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-groups-light.png"
+          size={[1715, 993]}
+          area={[640, 386, 640, 426]}
+          phone={[670, 560, 610, 260]}
+          alt="The volume controls of the Hall audio screen selected as one group: minus, slider, plus, level and Mute stand in one frame."
         />
       </figure>
     </section>
@@ -183,7 +200,7 @@ const more = [
         <Crop
           src="studio-try.gif"
           still="studio-try-still.png"
-          size={[1080, 766]}
+          size={[1080, 712]}
           area={[60, 78, 960, 600]}
           alt="The Boardroom panel in Try: Audio opens its page, the Program level goes up, Home returns, and End meeting opens a popup that Cancel closes."
         />
@@ -198,7 +215,7 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-new-canvas-light.png"
+          src="studio-draw-canvas-light.png"
           size={[1715, 993]}
           area={[617, 0, 1098, 640]}
           phone={[617, 0, 590, 250]}
@@ -266,7 +283,7 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-panel-tabs-light.png"
+          src="studio-side-tabs-light.png"
           size={[1715, 993]}
           area={[970, 48, 745, 540]}
           phone={[1255, 48, 460, 380]}
@@ -284,7 +301,7 @@ const more = [
           src="studio-control-panel-light.png"
           size={[1715, 993]}
           area={[347, 48, 994, 540]}
-          phone={[880, 208, 446, 420]}
+          phone={[876, 168, 452, 420]}
           alt="The Control Panel being arranged: its sections stand as chips above the canvas, with the list of sections and a search on the right."
         />
       </figure>

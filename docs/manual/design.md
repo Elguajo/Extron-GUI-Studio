@@ -29,9 +29,9 @@ Controls snap to the edges and centers of the screen and of their neighbors. Equ
 
 Select them with **Shift+click** or draw a frame around them. A value you change goes to all of them.
 
-To take all buttons or labels of a screen, select nothing first. The Control Panel then counts the controls of each type, and a click on **Buttons** selects them all.
+To take all buttons or labels of a screen, select nothing first. The Control Panel then counts the controls of each type, and a click on **Buttons** selects them all. To take only the controls that look the same, select one of them and click the first tool on the Control Panel, **Select similar**.
 
-![Four sound sources selected on the Restaurant panel; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels](../screenshots/studio-align-light.png)
+![Four sound sources selected on the Restaurant panel; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels](../screenshots/studio-selection-light.png)
 
 - **Align.** The Control Panel aligns controls to each other or to the screen.
 - **Space.** Make gaps equal, larger, smaller or none. An exact number goes under **Gaps** in the inspector.
@@ -59,6 +59,8 @@ A pasted control keeps its Object ID and Control ID while they are free, and get
 ## Group controls
 
 **Ctrl+G** makes the selected controls a group: a click on one selects and moves them all. **Ctrl+Shift+G** takes the group apart.
+
+![The volume controls of the Hall audio screen selected as one group; a line marks their rows in the layer list](../screenshots/studio-groups-light.png)
 
 - **One control inside.** Hold **Ctrl** and click it, or double-click it. The next click inside the group takes one control too. Click elsewhere to leave the group.
 - **In the list.** A line marks the rows of grouped controls. A click on a row selects that control alone.

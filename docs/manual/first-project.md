@@ -14,7 +14,7 @@ It takes about five minutes. If you would rather look at a finished project firs
 
 Press **Ctrl+N** for a new canvas. Choose **TLP Pro 1025M** in the list on the right. Studio creates the first page in the size of that panel. The panel cannot be changed later.
 
-![A new canvas: a frame of 480 × 300 pixels is being drawn, and the touch panels are listed on the right](../screenshots/studio-new-canvas-light.png)
+![A new canvas: a frame of 480 × 300 pixels is being drawn, and the touch panels are listed on the right](../screenshots/studio-draw-canvas-light.png)
 
 With nothing selected, the inspector on the right shows the page. Click its name and type **Home**, then set **Background**, for example to `111827`.
 

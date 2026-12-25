@@ -32,27 +32,39 @@ Extron GUI Designer defines the format of a TouchLink Pro project: its controls,
 
 ## Projects
 
+The house at the top left opens the Home page. Each project is a card with its start page: search by name or folder, star the ones you need often, make a copy or rename one. Drop project files from Explorer into the window to open them. Four examples are there too.
+
+<div align="center">
+<img src="docs/screenshots/studio-home-page-light.png" alt="The Home page with recent projects as cards, starred projects on the left and new projects by touch panel" width="80%" />
+</div>
+
 Every project has its own tab, with its own undo history and view. The plus opens an empty canvas. Choose a touch panel on the right, or draw a canvas of any size and choose the panel later.
 
 <div align="center">
-<img src="docs/screenshots/studio-new-canvas-light.png" alt="Three projects in tabs; a canvas of 480 × 300 pixels is being drawn on the empty field, and the touch panels are listed on the right" width="80%" />
+<img src="docs/screenshots/studio-draw-canvas-light.png" alt="Three projects in tabs; a canvas of 480 × 300 pixels is being drawn on the empty field, and the touch panels are listed on the right" width="80%" />
 </div>
 
 ## Design
 
-Draw buttons, labels, shapes and sliders, then edit position, text, colors and the Normal, Feedback and Pressed states in the inspector. Select several layers with **Shift** or a marquee and move, copy or reorder them together.
+Draw buttons, labels, shapes and sliders, then edit position, text, colors and the Normal, Feedback and Pressed states in the inspector. Select several layers with **Shift** or a marquee and move, copy or reorder them together. **Ctrl+G** keeps them as a group. Paste them on another screen, in another project tab or on every page: a control you cut keeps its Extron IDs, and a copy gets its own where they are taken.
 
-Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Hold **Alt** to move freely.
+Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Press **Alt** after the drag has started to move freely. Hold it before the drag to pull out a copy, then press **Ctrl+D** for the next one at the same distance.
+
+Drag a row in the layer list to change what stands in front. Lock a background with **Ctrl+2** so the canvas passes over it, or hide a layer with **Ctrl+3**.
+
+<div align="center">
+<img src="docs/screenshots/studio-groups-light.png" alt="The volume controls of the Hall audio screen selected as one group; a line marks their rows in the layer list" width="80%" />
+</div>
 
 The Control Panel under the menu shows the colors, text and font size of what you selected. The states of a button are in the inspector on the right. With nothing selected, it lists the controls of the screen by type, and a click selects all of one type. With one selected, the first tool selects every control on the screen that looks the same. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. Drag a corner or a side of the frame to resize them together. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
 
 <div align="center">
-<img src="docs/screenshots/studio-group-light.png" alt="Four sound sources selected on the Restaurant panel, with a point on each corner of the frame around them; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels" width="80%" />
+<img src="docs/screenshots/studio-selection-light.png" alt="Four sound sources selected on the Restaurant panel, with a point on each corner of the frame around them; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels" width="80%" />
 </div>
 
 The toolbar on the left gives the selected controls the same size, tidies them up into a row, a column or a grid, copies the appearance of one control to others and changes the layer order. Click **…** under its tools to choose which of them stand there. The inspector has the same **…** for its sections. The toolbar and the side panels dock at either edge or float, dragged by the dots at the top. Drop one side panel on the other and they share one place as tabs. Drag the inner edge of a side panel to change its width.
 
-Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, and **Ctrl+\\** to leave only the canvas. The window is dark or light: **Settings → General → Theme**.
+Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, **Ctrl+/** to see and change every shortcut, and **Ctrl+\\** to leave only the canvas. The window is dark or light: **Settings → General → Theme**.
 
 <div align="center">
 <img src="docs/screenshots/studio-toolbar-list-light.png" alt="The list of tools open beside the toolbar: Size, Tidy up, Layer order, Copy appearance and Paste appearance are chosen" width="80%" />
@@ -117,7 +129,7 @@ dotnet run --project desktop/Windows -c Release
 
 ### Your first two minutes
 
-1. Press **Ctrl+O** and open [`desktop/Samples/Restaurant.studio.json`](desktop/Samples/Restaurant.studio.json), the project in most of these pictures. It has five pages, a popup and 20 links.
+1. On the Home page choose **Examples** and open [Restaurant](desktop/Samples/Restaurant.studio.json), the project in most of these pictures. It has five pages, a popup and 20 links.
 2. Pick **Hall audio** on the left, drag a source button in **Design** and watch the guides.
 3. Switch to **Logic** and follow the arrows from Home.
 4. Select **Home**, start **Try**, press **Video wall**, then **Choose input**.
@@ -144,11 +156,16 @@ The restaurant is made up. [Boardroom](desktop/Samples/Boardroom.studio.json) is
 | **Ctrl+Alt+H** · **Ctrl+Alt+V** | Equal horizontal · vertical gaps |
 | **Ctrl+]** · **Ctrl+[** | One step forward · back, with **Shift** to the front · to the back |
 | **Arrows** · **Shift+Arrows** | Move by 1 px · 10 px |
-| **Ctrl+A** · **Ctrl+D** · **Delete** | Select the whole screen · duplicate · delete |
+| **Ctrl+A** · **Ctrl+D** · **Delete** | Select the whole screen · duplicate or repeat the last copy · delete |
+| **Ctrl+X** · **Ctrl+C** · **Ctrl+V** | Cut · copy · paste |
+| **Ctrl+Shift+V** · **Ctrl+Alt+Shift+V** | Paste in place · on all pages |
+| **Alt+drag** | Pull out a copy |
+| **Ctrl+G** · **Ctrl+Shift+G** | Group · ungroup |
+| **Ctrl+2** · **Ctrl+3** | Lock · hide, with **Alt** unlock all · show all |
 | **Ctrl+Z** · **Ctrl+Y** | Undo · redo |
 | **Ctrl+N** · **Ctrl+O** · **Ctrl+S** | New canvas · open · save |
 | **Ctrl+Tab** · **Ctrl+Shift+Tab** · **Ctrl+W** | Next · previous · close tab |
-| **Ctrl+K** · **F10** | Find a command · open the menu |
+| **Ctrl+K** · **F10** · **Ctrl+/** | Find a command · open the menu · all shortcuts |
 | **Ctrl+=** · **Ctrl+-** · **Ctrl+0** · **Ctrl+1** | Zoom in · out · fit everything · 100% |
 | **Ctrl+\\** · **Ctrl+'** | Canvas only · dot grid |
 | **Ctrl+Alt+0** | Put the panels back |
@@ -163,7 +180,7 @@ These are the usual keys. Choose your own in **Settings → Keys**.
 
 | Read | To find |
 | :-- | :-- |
-| [User manual](docs/manual/README.md) | How to install and use Studio |
+| [User manual](https://elguajo.github.io/Extron-GUI-Studio/docs/) | How to install and use Studio, step by step. Also [in this repository](docs/manual/README.md) |
 | [Developer guides](docs/development/README.md) | How to build it and prepare a change |
 | [Roadmap](ROADMAP.md) | Milestones and where help matters now |
 | [Release notes](RELEASE_NOTES.md) | What changed in the editor |

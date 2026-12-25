@@ -31,6 +31,7 @@ public sealed class DrawLinkTool : ICanvasTool
         return new(session, camera, key, x, y);
     }
 
+    public bool ScrollsAtEdge => true;
     public bool IsCurrent => session.Mode == EditorMode.Logic && !session.Trying && ReferenceEquals(screens, session.Screens);
 
     public bool Update(Camera camera, double x, double y, bool shift, bool alt)

@@ -41,6 +41,8 @@ public partial class EditorWindow : Window
     private Point? panFrom;
     private Point? panTarget;
     private TimeSpan? lastPanFrame;
+    private Point? heldFrom, heldAt;  // where the gesture under way began and where the mouse is now
+    private TimeSpan? lastEdgeFrame;
     private bool updating;
     private sealed record InspectorLayout(string Key, ObservableCollection<InspectorSectionSlot> Slots, ItemsControl View);
     private const int InspectorCacheLimit = 8;
@@ -731,6 +733,7 @@ public partial class EditorWindow : Window
         var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt), modifiers.HasFlag(ModifierKeys.Control));
         if (press.Canvas) { PressCanvas(at); return; }
         BeginTool(press.Tool);
+        if (press.Tool is not null) heldFrom = at;
         if (press.Pan) StartPan(at);
         if (press.FocusScreen) FocusScreen();
     }
@@ -808,6 +811,7 @@ public partial class EditorWindow : Window
         if (next is null) return;
         EndTool(commit: false);
         tool = next;
+        if (next.ScrollsAtEdge) CompositionTarget.Rendering += EdgeFrame;
         if (next.PulledLink is not null) hoverLink = null;  // the arrow has left the place it was found at
         Surface.CaptureMouse();
         Surface.Invalidate();
@@ -818,6 +822,8 @@ public partial class EditorWindow : Window
     {
         if (tool is not { } ended) return;
         tool = null;  // first: what it commits refreshes the window
+        if (ended.ScrollsAtEdge) CompositionTarget.Rendering -= EdgeFrame;
+        (heldFrom, heldAt, lastEdgeFrame) = (null, null, null);
         try
         {
             Action complete = released ? ended.Release : ended.Commit;
@@ -861,7 +867,29 @@ public partial class EditorWindow : Window
             fitted = false;
             return;
         }
+        if (tool is not null) heldAt = at;
         ShowGesture(tool?.Update(camera, at.X, at.Y, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)));
+    }
+
+    private void EdgeFrame(object? sender, EventArgs e)
+    {
+        var now = ((RenderingEventArgs)e).RenderingTime;
+        if (lastEdgeFrame == now) return;
+        // A frame that came late does not throw the field forward
+        double elapsed = lastEdgeFrame is { } last ? Math.Min(50, (now - last).TotalMilliseconds) : 0;
+        lastEdgeFrame = now;
+        ScrollAtEdge(elapsed);
+    }
+
+    // An arrow held at the edge of the field scrolls it. Public for the tests, which wait for no frames.
+    public void ScrollAtEdge(double milliseconds)
+    {
+        if (tool is not { ScrollsAtEdge: true } || heldFrom is not { } from || heldAt is not { } at) return;
+        var moved = EdgeScroll.Step(session, camera, Surface.ActualWidth, Surface.ActualHeight, Covered(), (from.X, from.Y), (at.X, at.Y), milliseconds);
+        if (moved == camera) return;
+        fitted = false;
+        MoveCamera(new(moved.X, moved.Y));
+        DragTo(at, Keyboard.Modifiers);
     }
 
     // Shift or Alt during a gesture, the mouse standing still. Public for the tests, which have no keyboard.

@@ -65,6 +65,7 @@ internal static partial class Program
         }
 
         CheckLinkEnds(audio);
+        CheckLinkScroll();
         CheckCreateToolFinish();
         CheckToolPreviews(home);
 
@@ -268,21 +269,38 @@ internal static partial class Program
             Check(session.Undo() && !session.CanUndo && session.Document.Serialize() == audio.Serialize(), "one undo brings the target back");
         }
 
-        // One link alone, so that nothing else crosses its end. Compared round that end: elsewhere the pulled arrow is
-        // drawn over the button's frame and a finished one under it
-        var one = new EditorSession(audio.WithLinks(audio.Behavior!.Links.Where(l => l.Key == "to-audio")));
-        one.SetMode(EditorMode.Logic);
-        var grab = End(one, view, "to-audio");
-        using (var pull = RetargetLinkTool.Begin(one, view, grab.X, grab.Y)!)
+        // 05-082: over a screen, its own or another, the arrow stays in the hand; the screen that would get it is lit
+        using (var pull = DrawLinkTool.Begin(session, view, On(0, 120, 230).X, On(0, 120, 230).Y)!)
         {
-            var first = Shot(one);
-            pull.Update(view, popup.X, popup.Y, false, false);
-            var held = Shot(one, pull);
+            session.Select("open-audio");
+            var still = Shot(session);
+            bool Changed(SKColor[] shown, Point p) => Enumerable.Range(-6, 13).Any(dy => Enumerable.Range(-6, 13).Any(dx =>
+                { int i = ((int)p.Y + dy) * 1300 + (int)p.X + dx; return Math.Abs(shown[i].Blue - still[i].Blue) + Math.Abs(shown[i].Red - still[i].Red) > 120; }));
+            bool Lit(SKColor[] shown, int screen) { var p = On(screen, 20, 780); int i = (int)p.Y * 1300 + (int)p.X; return shown[i] != still[i]; }
+            foreach (var (to, lit, where) in new (Point, int, string)[] { (On(0, 1000, 500), 0, "its own page"), (On(1, 640, 400), 1, "a page on the way"),
+                (On(1, audio.Size.Width + 120, 400), -1, "the gap behind it"), (On(2, 640, 500), 2, "the screen after it") })
+            {
+                pull.Update(view, to.X, to.Y, false, false);
+                var shown = Shot(session, pull);
+                Check(Changed(shown, to), $"a pulled arrow ends at the mouse over {where}");
+                Check(Enumerable.Range(0, 3).All(screen => Lit(shown, screen) == (screen == lit)), $"over {where} only the screen that gets the arrow is lit");
+            }
+            var close = On(0, 460, 400);  // 34 view pixels right of the arrow's start
+            pull.Update(view, close.X, close.Y, false, false);
+            using (var image = new SKBitmap(1300, 600))
+            {
+                using (var canvas = new SKCanvas(image)) pull.DrawOver(canvas, view);
+                var pixels = image.Pixels;
+                float left = view.ToView(260, 0).X;
+                // The lit page is pale and under the arrow, so the line itself is told by its full strength
+                var line = Enumerable.Range(0, 1300 * 600).Where(i => pixels[i].Alpha > 200 && i / 1300 > view.ToView(0, 100).Y && i / 1300 < view.ToView(0, 700).Y &&
+                    i % 1300 > left && i % 1300 < view.ToView(1200, 0).X).Select(i => i % 1300).ToList();
+                Check(line.Count > 0 && line.Max() <= close.X + 3, "close to its button the arrow makes no loop");
+            }
+            pull.Update(view, On(2, 640, 500).X, On(2, 640, 500).Y, false, false);
             pull.Commit();
-            var landed = Shot(one);
-            var tip = End(one, view, "to-audio");
-            var round = Enumerable.Range(0, landed.Length).Where(i => Math.Abs(i % 1300 - tip.X) < 14 && Math.Abs(i / 1300 - tip.Y) < 14).ToList();
-            Check(round.All(i => held[i] == landed[i]) && round.Any(i => landed[i] != first[i]), "over a screen the pulled arrow already lies as it will after the release");
+            Check(session.Document.Behavior!.Links[^1] is { Source: "open-audio", Target: "volume" } && session.Undo() && !session.CanUndo,
+                "an arrow drawn across a page leads to the screen it is let go on");
         }
 
         var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")) { View = view };
@@ -317,6 +335,67 @@ internal static partial class Program
         window.DragTo(popup, ModifierKeys.None);
         window.Release();
         Check(w.Document.Serialize() == before, "Design leaves links alone");
+        window.Close();
+    }
+
+    // 05-082: an arrow held at the edge of the field scrolls it, so a screen outside the window can be reached
+    static void CheckLinkScroll()
+    {
+        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"))
+            { ShowActivated = false, ShowInTaskbar = false, Width = 1300, Height = 800, WindowState = WindowState.Normal };
+        window.Show();
+        var session = window.Session;
+        session.SetMode(EditorMode.Logic);
+        var surface = (FrameworkElement)window.FindName("Surface");
+        double width = surface.ActualWidth, middle = surface.ActualHeight / 2;
+        string before = session.Document.Serialize();
+        int step = session.Size.Width + SceneLayout.Gap;
+        var start = new Camera(.6, 330, 120);
+        Point Button() { var p = window.View.ToView(120, 230); return new(p.X, p.Y); }
+        void Scroll(int frames) { for (int i = 0; i < frames; i++) window.ScrollAtEdge(16); }
+
+        window.View = start;
+        window.ToolKey(Key.L, down: true);
+        window.Press(Button(), ModifierKeys.None);
+        window.DragTo(Button(), ModifierKeys.None);  // capturing the mouse has reported where the real one stands
+        Scroll(20);
+        Check(window.View == start, "a press alone scrolls nothing");
+        window.DragTo(new Point(width / 2, middle), ModifierKeys.None);
+        Scroll(20);
+        Check(window.View == start, "in the middle of the field an arrow scrolls nothing");
+        window.DragTo(new Point(width - 2, middle), ModifierKeys.None);
+        Scroll(5);
+        double some = window.View.X;
+        Check(some < start.X && window.View.Y == start.Y && window.View.Scale == start.Scale, "an arrow at the right edge scrolls the field to the left only");
+        Scroll(2000);
+        var end = window.View;
+        double last = end.ToView(2 * step + session.Size.Width, 0).X;
+        Check(end.X < some && last > width / 2 && last < width, "the field stops once the last screen is in full view");
+        var popup = end.ToView(2 * step + 640, 400);
+        window.DragTo(new Point(popup.X, popup.Y), ModifierKeys.None);
+        window.Release();
+        Check(session.Document.Behavior!.Links[^1] is { Source: "open-audio", Target: "volume" } && session.Undo() && !session.CanUndo &&
+            session.Document.Serialize() == before, "a screen that was outside the window gets the arrow, one undo step");
+        Scroll(20);
+        Check(window.View == end, "after the release the field stands still");
+
+        // The button itself stands at the edge: only going further out scrolls
+        var edge = start with { X = width - 80 };
+        window.View = edge;
+        window.Press(Button(), ModifierKeys.None);
+        window.DragTo(Button() + new Vector(-30, 0), ModifierKeys.None);
+        Scroll(20);
+        Check(window.View == edge, "a button at the edge can be pulled from without a scroll");
+        window.EditKey(Key.Escape, ModifierKeys.None);
+
+        window.View = start;
+        window.Press(Button(), ModifierKeys.None);
+        window.DragTo(new Point(width - 2, middle), ModifierKeys.None);
+        Scroll(5);
+        window.EditKey(Key.Escape, ModifierKeys.None);
+        var left = window.View;
+        Scroll(20);
+        Check(!window.Gesture && window.View == left && !session.CanUndo, "Esc stops the scrolling and adds nothing");
         window.Close();
     }
 

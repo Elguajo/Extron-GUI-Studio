@@ -8,9 +8,12 @@ namespace Extron.Studio.Canvas;
 // can be pulled to another screen (05-017), so the same curve is drawn, found under the mouse and shown while pulled.
 public static class LinkCurves
 {
-    private readonly record struct Curve(SKPoint Start, SKPoint StartDir, SKPoint End, SKPoint EndDir)
+    // Held: its end is at the pointer. Close to the button it bends less, or it would turn into a loop.
+    private readonly record struct Curve(SKPoint Start, SKPoint StartDir, SKPoint End, SKPoint EndDir, bool Held = false)
     {
-        private float K => Math.Max(60, 0.42f * SKPoint.Distance(Start, End));
+        private float Length => SKPoint.Distance(Start, End);
+        private float K => Held ? Math.Min(Math.Max(60, 0.42f * Length), Math.Max(Math.Abs(End.X - Start.X), 0.42f * Length) / 2)
+            : Math.Max(60, 0.42f * Length);
         public SKPoint C1 => new(Start.X + StartDir.X * K, Start.Y + StartDir.Y * K);
         public SKPoint C2 => new(End.X + EndDir.X * K, End.Y + EndDir.Y * K);
         public SKPoint Head => new(End.X + EndDir.X * 5, End.Y + EndDir.Y * 5);  // the middle of the arrow
@@ -45,22 +48,36 @@ public static class LinkCurves
                 Draw(canvas, curve, session.Selection == link.Source, link.Key == hot);
     }
 
-    // An arrow in the hand: over a screen it already lies as it will stay, elsewhere it ends at the pointer.
+    // An arrow in the hand always ends at the pointer, so a screen on the way does not hold it (05-082). The screen that
+    // gets it when let go here is lit.
     internal static void DrawPulled(SKCanvas canvas, EditorSession session, Camera camera, string source, double x, double y)
     {
         var placed = SceneLayout.Place(session);
-        var curve = TargetAt(session, camera, source, x, y) is { } target
-            ? Between(session, camera, placed, source, target) : ToPoint(session, camera, placed, source, new((float)x, (float)y));
-        if (curve is { } found) Draw(canvas, found, true, false);
+        if (TargetAt(session, camera, source, x, y) is { } target)
+        {
+            var screen = Frame(session, camera, placed.First(p => p.Screen.Key == target));
+            using var light = new SKPaint { Color = Palette.Accent.WithAlpha(0x29) };
+            canvas.DrawRect(CanvasRenderer.Inflate(screen, -Reach), light);
+            using var edge = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 2.5f, IsAntialias = true };
+            canvas.DrawRect(screen, edge);
+        }
+        if (ToPoint(session, camera, placed, source, new((float)x, (float)y)) is { } curve) Draw(canvas, curve, true, false);
+    }
+
+    private const float Reach = 10;  // from a screen to the ring its arrows end on
+
+    private static SKRect Frame(EditorSession session, Camera camera, Placed page)
+    {
+        var a = camera.ToView(page.X, page.Y);
+        var b = camera.ToView(page.X + session.Size.Width, page.Y + session.Size.Height);
+        return CanvasRenderer.Inflate(new(a.X, a.Y, b.X, b.Y), Reach);
     }
 
     private static Curve? Between(EditorSession session, Camera camera, IReadOnlyList<Placed> placed, string source, string target)
     {
         if (placed.FirstOrDefault(p => p.Screen.Key == target) is not { } page ||
             CanvasRenderer.LayerRect(session, camera, placed, source) is not { } button || session.Layer(source) is { Hidden: true }) return null;
-        var t0 = camera.ToView(page.X, page.Y);
-        var t1 = camera.ToView(page.X + session.Size.Width, page.Y + session.Size.Height);
-        var screen = new SKRect(t0.X - 10, t0.Y - 10, t1.X + 10, t1.Y + 10);
+        var screen = Frame(session, camera, page);
         var (start, dir) = Out(button, screen.MidX);
         var (end, endDir) = Ring(screen, start);
         return new(start, dir, end, endDir);
@@ -70,7 +87,7 @@ public static class LinkCurves
     {
         if (CanvasRenderer.LayerRect(session, camera, placed, source) is not { } button) return null;
         var (start, dir) = Out(button, at.X);
-        return new(start, dir, at, new(-dir.X, 0));
+        return new(start, dir, at, new(-dir.X, 0), Held: true);
     }
 
     private static (SKPoint Start, SKPoint Dir) Out(SKRect button, float toward)

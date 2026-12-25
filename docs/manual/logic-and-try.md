@@ -14,6 +14,8 @@ Press **2** for Logic. All pages and popups stand side by side, and every link i
 2. Drag from a button to a page or popup.
 3. Draw the next link, or press **V** or **Esc** when you are done.
 
+The screen that will get the arrow lights up while you drag, so you can go straight across other pages. If the screen you need is outside the window, hold the arrow at the edge and the canvas scrolls there.
+
 To send a link somewhere else, drag the end of its arrow to another screen.
 
 ## Change or remove a link

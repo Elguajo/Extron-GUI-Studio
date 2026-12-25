@@ -17,6 +17,7 @@ public sealed class RetargetLinkTool : ICanvasTool
     private bool moved;
 
     public string PulledLink => link.Key;
+    public bool ScrollsAtEdge => true;
 
     private RetargetLinkTool(EditorSession session, Camera camera, VisualLink link, double x, double y)
     {

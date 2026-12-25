@@ -31,6 +31,8 @@ public interface ICanvasTool : IDisposable
     CanvasRenderer.DragPreview? Preview => null;
     // A link the tool draws itself, so the canvas leaves it out
     string? PulledLink => null;
+    // Held at the edge of the field, the gesture scrolls it (05-082)
+    bool ScrollsAtEdge => false;
     // The hover and selection frames give way to what the tool draws
     bool HidesFrames => false;
     // Drawn last, over the finished canvas

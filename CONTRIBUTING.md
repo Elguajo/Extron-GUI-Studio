@@ -52,6 +52,8 @@ dotnet publish desktop/Windows -c Release -o build/Studio
 
 The desktop runner is an executable. Expect PASS lines and exit code 0. Without the kit it prints one SKIP line for the EXUI and GDL export checks. The GDL library tests use a separate test runner. Launch the published editor with `.\build\Studio\Extron.Studio.exe`. To diagnose display issues, set `$env:EXTRON_STUDIO_CANVAS = 'cpu'` in a fresh PowerShell window and compare the same sample.
 
+The Figma plugin is separate from the editor. Its checks need only Node.js: run `npm ci` and `npm run verify` in [`addons/figma`](addons/figma/README.md).
+
 ### Full export checks
 
 The comparison export and the A/B checks use a separately obtained [figma-extron-exporter](https://github.com/Elguajo/figma-extron-exporter) 0.8.8 kit and, for GDL, an installed GUI Designer. Studio finds the kit when it starts and runs its `Extron.Cli.dll` in a separate process. Nothing from the kit is built into Studio. Studio looks in `ExporterKit` (the CLI folder with `Extron.Cli.dll` and `Extron.Adapter.dll`), then in an `exporter` folder next to `Extron.Studio.exe`, then in a sibling `figma-extron-exporter` checkout. For A/B use a prepared donor registry. The example assumes the sibling checkout layout specified in [desktop build notes](desktop/README.ru.md#сборка-и-проверка).

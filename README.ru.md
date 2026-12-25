@@ -206,6 +206,7 @@ dotnet run --project desktop/Windows -c Release
 | [`desktop/`](desktop/) | Редактор WPF: ядро документа, холст, экспорт, окно, MCP-сервер, установщик и тесты |
 | [`lib/ExtronStudio.GDL/`](lib/ExtronStudio.GDL/) | Независимое чтение и запись GDL |
 | [`studio/extron/`](studio/extron/) | Пример Home, адаптер экспорта и JS-эталон модели |
+| [`addons/`](addons/) | Дополнения к Studio со своими лицензиями. Первое — плагин Figma, он готовится |
 | [`tools/gdl_lab/`](tools/gdl_lab/) | Скрипты исследования GDL |
 | [`docs/`](docs/) | Планы, исследования, история задач и авторство |
 
@@ -215,6 +216,6 @@ dotnet run --project desktop/Windows -c Release
 
 ## Лицензия и авторы
 
-[MIT](LICENSE). Концепция и механика редактора пришли из [PopkaStudio](https://github.com/PopaSpinka/PopkaStudio), созданного PopaSpinka и контрибьюторами; см. [авторов и лицензии сторонних компонентов](docs/UPSTREAM_ATTRIBUTION.md).
+[MIT](LICENSE), кроме [`addons/figma`](addons/figma/), у которой [своя лицензия](addons/figma/LICENSE). Концепция и механика редактора пришли из [PopkaStudio](https://github.com/PopaSpinka/PopkaStudio), созданного PopaSpinka и контрибьюторами; см. [авторов и лицензии сторонних компонентов](docs/UPSTREAM_ATTRIBUTION.md).
 
 Extron GUI Studio — независимый проект, не связанный с Extron и не одобренный ею.

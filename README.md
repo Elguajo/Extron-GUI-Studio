@@ -206,6 +206,7 @@ You can help without a panel or any code: check the window at 100% and 150% Wind
 | [`desktop/`](desktop/) | WPF editor: document core, canvas, export, window, MCP server, installer and tests |
 | [`lib/ExtronStudio.GDL/`](lib/ExtronStudio.GDL/) | Independent GDL reader and writer |
 | [`studio/extron/`](studio/extron/) | Home sample, export adapter and the JS reference model |
+| [`addons/`](addons/) | Tools that work with Studio, with their own licenses. The first is a Figma plugin in preparation |
 | [`tools/gdl_lab/`](tools/gdl_lab/) | GDL research scripts |
 | [`docs/`](docs/) | Plans, research, task history and attribution |
 
@@ -215,6 +216,6 @@ You can help without a panel or any code: check the window at 100% and 150% Wind
 
 ## License and credits
 
-[MIT](LICENSE). The editor's concept and mechanics come from [PopkaStudio](https://github.com/PopaSpinka/PopkaStudio) by PopaSpinka and contributors; see [credits and third-party notices](docs/UPSTREAM_ATTRIBUTION.md).
+[MIT](LICENSE), except [`addons/figma`](addons/figma/), which has [its own license](addons/figma/LICENSE). The editor's concept and mechanics come from [PopkaStudio](https://github.com/PopaSpinka/PopkaStudio) by PopaSpinka and contributors; see [credits and third-party notices](docs/UPSTREAM_ATTRIBUTION.md).
 
 Extron GUI Studio is an independent project, not affiliated with or endorsed by Extron.

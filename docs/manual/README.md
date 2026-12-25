@@ -25,7 +25,7 @@ No file has been tested on a physical panel yet. [Compatibility](../../COMPATIBI
 - Change the font, its weight or the alignment of text.
 - Use images.
 
-This manual describes Dev version 0.3.8. The [release notes](../../RELEASE_NOTES.md) list what changed since.
+This manual describes Dev version 0.4.0. The [release notes](../../RELEASE_NOTES.md) list what changed since.
 
 ## Where your work stays
 

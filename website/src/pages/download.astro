@@ -21,7 +21,7 @@ const latest = releases().find(({ released }) => released) ?? releases()[0];
     <div class="container-page">
       <ul class="content-max grid gap-5 md:grid-cols-3 md:gap-6">
         <InfoCard title="First launch" href={url('features/')} action="See what to try first →" icon='<polygon points="6 3 20 12 6 21 6 3"/>'>
-          Home and Audio are on the start screen under <strong>Examples</strong>.
+          Home and Audio are on the Home page under <strong>Examples</strong>.
         </InfoCard>
         <InfoCard title="Export" href={url('compatibility/')} action="Check what has been tested →" delay={90} icon='<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m5 12-3 3 3 3"/><path d="m9 18 3-3-3-3"/>'>
           <strong>Export</strong> writes a GDL from a one-page TLP Pro 1025M layout based on Home. It needs neither GUI Designer nor an export kit. If Studio cannot carry something over yet, it says why and writes no file.

@@ -9,7 +9,8 @@ import { repo, studioVersion, url } from '../lib/content.mjs';
 
 const more = [
   { id: 'arrange', title: 'Align, space and resize', text: 'Line up a group or place it on the screen, resize it by its frame, set the gaps, and tidy controls into a row, column or grid. Copy the look of one control to others.' },
-  { id: 'menu', title: 'Find any command', text: 'Press Ctrl+K, type its name and press Enter. The main menu shows every shortcut.' },
+  { id: 'menu', title: 'Find any command', text: 'Press Ctrl+K, type its name and press Enter. Ctrl+/ lists every shortcut, and Settings changes any of them.' },
+  { id: 'clipboard', title: 'Copy, group and lock', text: 'Paste controls on another screen, in another tab or on every page. Group them to move together, and lock a background so it stays in place.' },
   { id: 'files', title: 'One .sgdl file', text: 'Screens, links and Extron IDs are saved together. Projects in .studio.json still open.' },
   { id: 'recovery', title: 'Recovery after a crash', text: 'Studio keeps a draft two seconds after a change and offers it back at the next start.' },
   { id: 'language', title: 'English and Russian', text: 'Choose the language of the editor in Settings.' },
@@ -202,6 +203,23 @@ const more = [
           area={[617, 0, 1098, 640]}
           phone={[617, 0, 590, 250]}
           alt="Boardroom and Untitled open in tabs. Untitled has an empty canvas, with two touch panels to choose from on the right."
+        />
+      </figure>
+    </section>
+
+    <section id="home-page" class="feature content-max" aria-labelledby="home-page-heading">
+      <div class="feature-copy reveal">
+        <NewIn version="0.4.0" />
+        <h2 id="home-page-heading"><span>Find a project.</span> By its picture.</h2>
+        <p>The Home page shows the start page of each project. Search them, star the ones you need often, or drop files in from Explorer.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-home-page-light.png"
+          size={[1715, 993]}
+          area={[0, 0, 1240, 640]}
+          phone={[347, 60, 900, 430]}
+          alt="The Home page: recent projects as cards with their start pages, a search and the starred Restaurant project on the left."
         />
       </figure>
     </section>

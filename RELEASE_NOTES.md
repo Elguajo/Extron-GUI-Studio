@@ -2,24 +2,99 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.3.9 · Separate panel windows · Unreleased
+## 0.4.1 · Separate panel windows · Unreleased
 
 Nothing here is in a release yet.
 
-- **Home page.** The start screen is no longer a tab. The house at the top left opens it, and it shows your projects with their start page, search, starred projects and a grid or a list. [Details and tests](docs/history/05-074-home-page.md)
-- **Copy and rename projects.** Right-click a project on the Home page. A copy goes beside the original under the name you type. Renaming keeps an open project open, with its unsaved changes.
-- **Order and panel.** The Home page sorts projects by the last opened, the last edited or the name, and shows one panel's projects.
-- **Drag files in.** Drop project files from Explorer anywhere in the window, and each opens in its own tab.
-- **Four examples.** Restaurant and Boardroom join Home and Audio.
-- **Save left the top bar.** The house took its place. Press **Ctrl+S**, use the menu or click **Not saved** in the status line. A dot on the tab marks unsaved changes.
-- **New project without a question.** A touch panel on the Home page opens a new project at once. Studio asks for the file at the first save.
-- **Cut, copy and paste.** Controls go to another screen, project tab or Studio window with Illustrator's keys: **Ctrl+X**, **Ctrl+C**, **Ctrl+V**, **Ctrl+Shift+V** for the same place and **Ctrl+Alt+Shift+V** for every page. [Details and tests](docs/history/05-075-clipboard-keys.md)
-- **Groups.** **Ctrl+G** lets you select and move several controls as one, **Ctrl+Shift+G** takes them apart. The GDL file does not change. [Details and tests](docs/history/05-076-groups.md)
-- **Changed keys.** Lock is now **Ctrl+2** and hide **Ctrl+3**, with **Ctrl+Alt+2** and **Ctrl+Alt+3** for everything on the screen. Paste appearance moved from **Ctrl+Shift+V** to **Ctrl+Shift+B**. Keys you chose yourself stay. [Details and tests](docs/history/05-075-clipboard-keys.md)
-- **Select similar.** Select a button and click the first tool on the Control Panel: every layer on the screen with the same look is selected, and the number beside it says how many. In the Restaurant sample, select **Radio** on **Hall audio** to get 8 buttons. Text, size, place and IDs may differ. [Details and tests](docs/history/05-068-control-panel-fields.md)
-- **Less repetition.** X, Y, W, H and Control ID no longer stand on the Control Panel: they are in the inspector on the right. To bring them back, click **☰** and add **Position and size** or **Control ID**. [Details and tests](docs/history/05-068-control-panel-fields.md)
-- **All shortcuts in one window.** Press **Ctrl+/** or click the keyboard at the bottom right, beside the dot grid. Search by name or by key, show one group or only the keys you changed. **Use my own shortcuts** switches between your keys and the usual ones, and yours are kept. **Help → Keyboard shortcuts** opens this window now; to change a key, click **Change…**. [Details and tests](docs/history/05-073-shortcuts-window.md)
 - **Panels on a second monitor.** A side panel floats inside the Studio window and cannot leave it yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+
+## 0.4.0 · Home page, clipboard, groups and your own keys · 2026-12-25
+
+**Dev v0.4.0-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.4.0-preview) · [Build from source](README.md#run-from-source)
+
+Your projects have a Home page now. Controls can be cut, pasted, grouped, locked and hidden, and every key can be changed. Files from 0.3.8 open as before.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### What moved
+
+- **Save** left the top bar, and the house took its place. Press **Ctrl+S**, use the menu or click **Not saved** in the status line.
+- **Paste appearance** is on **Ctrl+Shift+B**. **Ctrl+Shift+V** pastes controls in the same place now.
+- **Alt held before a drag** pulls out a copy. To switch snapping off, press **Alt** after the drag has started.
+
+### Home page
+
+The house at the top left opens your projects. Each card shows the start page of the project and when it last changed.
+
+![The Home page with recent projects as cards, starred projects on the left and new projects by touch panel](docs/screenshots/studio-home-page-light.png)
+
+- **Find a project** by its name or folder, star the ones you need often, and switch between a grid and a list. Sort by the last opened, the last edited or the name, or show one panel's projects.
+- **Copy or rename.** Right-click a project. A copy goes beside the original. An open project stays open when you rename it, with its unsaved changes.
+- **Drag files in.** Drop project files from Explorer anywhere in the window, and each opens in its own tab.
+- **New project without a question.** Click a touch panel and start. Studio asks for the file at the first save.
+- **Four examples.** Restaurant and Boardroom join Home and Audio.
+
+[Details and tests](docs/history/05-074-home-page.md)
+
+### Cut, copy, paste and group
+
+Controls go to another screen, another project tab or another Studio window.
+
+![The volume controls of the Hall audio screen selected as one group; a line marks their rows in the layer list](docs/screenshots/studio-groups-light.png)
+
+- **Paste** in the middle of the view with **Ctrl+V**, in the same place with **Ctrl+Shift+V** or on every page with **Ctrl+Alt+Shift+V**.
+- **IDs stay safe.** A control you cut and paste keeps its Object ID and Control ID. A copy beside the original gets new ones.
+- **Group** with **Ctrl+G**: one click selects and moves all of it. Hold **Ctrl** and click to take one control inside. **Ctrl+Shift+G** takes the group apart. The GDL file does not change.
+- **Repeat a copy.** Pull a copy out with **Alt**, then press **Ctrl+D** for the next one at the same distance.
+
+[Clipboard](docs/history/05-075-clipboard-keys.md) · [Groups](docs/history/05-076-groups.md) · [Repeated copies](docs/history/05-070-copy-repeat.md)
+
+### Order, lock and hide layers
+
+- **Drag a row** in the layer list to change what stands in front.
+- **Lock** a background with its lock or **Ctrl+2**, and the canvas passes over it. **Hide** a layer with its eye or **Ctrl+3**. **Ctrl+Alt+2** and **Ctrl+Alt+3** bring back everything on the screen.
+- **Hidden layers are exported.** Hiding works only in Studio, so the panel shows them. The export window names them first.
+
+Studio 0.3.8 and earlier do not know locks, hiding and groups, and refuse to export a project that uses them.
+
+[Order](docs/history/05-069-layer-list-drag.md) · [Lock and hide](docs/history/05-071-lock-hide.md)
+
+### Your own keys
+
+![The list of keyboard shortcuts with a search, a group and the keys of every command](docs/screenshots/studio-shortcuts-light.png)
+
+- **Change any key** of a command or a tool in **Settings → Keys**. If another command has it, Studio asks first.
+- **See them all** with **Ctrl+/** or the keyboard at the bottom right. Search by name or by key, or show only the keys you changed.
+- **Use my own shortcuts** switches between your keys and the usual ones. Yours are kept.
+
+[Changing keys](docs/history/05-067-custom-keys.md) · [The list](docs/history/05-073-shortcuts-window.md)
+
+### Also new
+
+- **Select similar.** Select a button and click the first tool on the Control Panel: every layer on the screen with the same look is selected. In the Restaurant sample, **Radio** on **Hall audio** gives 8 buttons. [Details](docs/history/05-068-control-panel-fields.md)
+- **Less repetition.** X, Y, W, H and Control ID stand only in the inspector. To bring them back to the Control Panel, click **☰**. [Details](docs/history/05-068-control-panel-fields.md)
+- **Clearer selection.** One sharp line marks the selection, and pointing at a row in the layer list outlines its layer on the canvas. [Details](docs/history/05-066-selection-frame.md)
+- **About Studio** is at the end of the main menu. Click the version to copy it for a report. [Details](docs/history/05-072-about-menu.md)
+- **Documentation.** The [manual and developer guides](https://elguajo.github.io/Extron-GUI-Studio/docs/) are a site of their own.
+
+### Checked for this release
+
+The editor passed 2,045 checks, and both reference GDL files matched their expected hashes. The pictures come from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-077-dev-release-0-4-0.md)
+
+Still open: the Home page, clipboard, groups and pulling out a copy with a real mouse, 150% scaling and a second monitor, a comparison with GUI Designer itself, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel. The export limits of [0.3](#compatibility-and-limits) still apply.
+
+### Every change since 0.3.8
+
+| Change | Commit |
+| --- | --- |
+| Sharper selection line, layers outlined from the list | [fa443cd](https://github.com/Elguajo/Extron-GUI-Studio/commit/fa443cd) |
+| Your own keys in Settings | [e82d68a](https://github.com/Elguajo/Extron-GUI-Studio/commit/e82d68a) |
+| Select similar, fewer fields on the Control Panel | [152417a](https://github.com/Elguajo/Extron-GUI-Studio/commit/152417a) |
+| Manual and developer guides as a site | [4f6d7e1](https://github.com/Elguajo/Extron-GUI-Studio/commit/4f6d7e1) |
+| Layer order by dragging, repeated copies, lock and hide | [5f18d18](https://github.com/Elguajo/Extron-GUI-Studio/commit/5f18d18) |
+| About Studio in the main menu | [eb7de14](https://github.com/Elguajo/Extron-GUI-Studio/commit/eb7de14) |
+| Home page | [4e35ac7](https://github.com/Elguajo/Extron-GUI-Studio/commit/4e35ac7) |
+| Clipboard, groups, the list of shortcuts, the new About window | [a8aea1f](https://github.com/Elguajo/Extron-GUI-Studio/commit/a8aea1f) |
 
 ## 0.3.8 · Panel tabs, group resize and select by type · 2026-12-24
 

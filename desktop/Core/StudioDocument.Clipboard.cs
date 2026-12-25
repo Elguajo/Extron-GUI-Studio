@@ -65,11 +65,10 @@ public sealed partial class StudioDocument
     // cut: the arrows that start at the layers go along, as DeleteLayers will take them away
     public LayerClip TakeLayers(IReadOnlyCollection<string> layerKeys, string origin, bool cut = false)
     {
-        var copy = Snapshot();
-        var (owner, indexes) = FindGroup(Screens(copy), layerKeys);
+        var (owner, indexes) = FindGroup(new Draft(this).Screens, layerKeys);
         var gone = layerKeys.ToHashSet(StringComparer.Ordinal);
-        var links = cut && copy["links"] is JsonArray all ? all.Select(link => link!.AsObject()).Where(link => gone.Contains(link["source"]!.GetValue<string>())) : [];
-        return new(origin, indexes.Select(index => owner[index]!.DeepClone().AsObject()), links.Select(link => link.DeepClone().AsObject()).ToList());
+        var links = cut && frame["links"] is JsonArray all ? all.Select(link => link!.AsObject()).Where(link => gone.Contains(link["source"]!.GetValue<string>())) : [];
+        return new(origin, indexes.Select(index => owner.Layers[index].DeepClone().AsObject()), links.Select(link => link.DeepClone().AsObject()).ToList());
     }
 
     // The clip's layers in front on each of the screens, dx, dy from where they were. A layer keeps its key, Object ID and
@@ -79,19 +78,18 @@ public sealed partial class StudioDocument
     public LayerCopies PasteLayers(LayerClip clip, IReadOnlyCollection<string> screenKeys, int dx = 0, int dy = 0, bool home = false)
     {
         if (screenKeys.Count == 0) throw new InvalidOperationException("No screens are given.");
-        var updated = Snapshot();
-        var screens = Screens(updated);
+        var draft = new Draft(this);
+        var screens = draft.Screens;
         var (keys, objects, controls) = Identities(screens);
         ReserveLinkEnds(keys);
         foreach (var link in Behavior?.Links ?? []) keys.Add(link.Key);
         var groups = GroupKeys(screens);
-        var resources = (updated["resources"] as JsonArray ?? []).Select(resource => resource!["key"]!.GetValue<string>()).ToHashSet(StringComparer.Ordinal);
+        var resources = (frame["resources"] as JsonArray ?? []).Select(resource => resource!["key"]!.GetValue<string>()).ToHashSet(StringComparer.Ordinal);
         var made = new List<string>();
         var kept = new HashSet<string>(StringComparer.Ordinal);
         foreach (string screenKey in screenKeys)
         {
-            var target = screens.FirstOrDefault(screen => screen["page"]?["key"]?.GetValue<string>() == screenKey)
-                ?? throw new InvalidOperationException($"Unknown screen '{screenKey}'.");
+            var target = draft.Screen(screenKey);
             var copies = new List<JsonObject>();
             foreach (var original in clip.Layers)
             {
@@ -112,11 +110,11 @@ public sealed partial class StudioDocument
                 made.Add(key);
             }
             Regroup(copies, groups);
-            foreach (var copy in copies) target["layers"]!.AsArray().Add(copy);
+            foreach (var copy in copies) target.Insert(target.Layers.Count, copy);
         }
-        if (home && updated["links"] is JsonArray links)
+        if (home && Behavior is not null)
         {
-            var there = screens.Select(screen => screen["page"]!["key"]!.GetValue<string>()).ToHashSet(StringComparer.Ordinal);
+            var there = screens.Select(screen => screen.Key).ToHashSet(StringComparer.Ordinal);
             foreach (var link in clip.Links.Where(link => kept.Contains(link["source"]!.GetValue<string>()) && there.Contains(link["target"]!.GetValue<string>())))
             {
                 var back = link.DeepClone().AsObject();
@@ -126,10 +124,10 @@ public sealed partial class StudioDocument
                     keys.Add(key);
                     back["key"] = key;
                 }
-                links.Add(back);
+                draft.EditFrame()["links"]!.AsArray().Add(back);
             }
         }
-        return new(new StudioDocument(updated, Behavior is not null), made);
+        return new(new StudioDocument(draft), made);
 
         static int Own(HashSet<int> used, JsonNode original, string field)
         {
@@ -146,30 +144,30 @@ public sealed partial class StudioDocument
     // controls, and the stack stays as it was, so grouping never changes what the panel shows.
     public StudioDocument GroupLayers(IReadOnlyCollection<string> layerKeys)
     {
-        var updated = Snapshot();
-        var screens = Screens(updated);
-        var (owner, indexes) = FindGroup(screens, layerKeys);
+        var draft = new Draft(this);
+        var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
         if (indexes.Count < 2) throw new InvalidOperationException("A group needs two or more layers.");
-        string? now = StudioRules.GroupOf(owner[indexes[0]]);
-        if (now is not null && owner.Count(layer => StudioRules.GroupOf(layer) == now) == indexes.Count && indexes.All(index => StudioRules.GroupOf(owner[index]) == now)) return this;
-        string group = NextGroup(GroupKeys(screens));
-        foreach (int index in indexes) owner[index]![StudioRules.Group] = group;
-        return new StudioDocument(updated, Behavior is not null);
+        string? now = StudioRules.GroupOf(owner.Layers[indexes[0]]);
+        if (now is not null && owner.Layers.Count(layer => StudioRules.GroupOf(layer) == now) == indexes.Count && indexes.All(index => StudioRules.GroupOf(owner.Layers[index]) == now)) return this;
+        string group = NextGroup(GroupKeys(draft.Screens));
+        foreach (int index in indexes) owner.Edit(index)[StudioRules.Group] = group;
+        return new StudioDocument(draft);
     }
 
     // Every group one of the layers belongs to, whole
     public StudioDocument UngroupLayers(IReadOnlyCollection<string> layerKeys)
     {
-        var updated = Snapshot();
-        var (owner, indexes) = FindGroup(Screens(updated), layerKeys);
-        var gone = indexes.Select(index => StudioRules.GroupOf(owner[index])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var draft = new Draft(this);
+        var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
+        var gone = indexes.Select(index => StudioRules.GroupOf(owner.Layers[index])).OfType<string>().ToHashSet(StringComparer.Ordinal);
         if (gone.Count == 0) return this;
-        foreach (var layer in owner.Where(layer => StudioRules.GroupOf(layer) is { } group && gone.Contains(group))) layer!.AsObject().Remove(StudioRules.Group);
-        return new StudioDocument(updated, Behavior is not null);
+        for (int i = 0; i < owner.Layers.Count; i++)
+            if (StudioRules.GroupOf(owner.Layers[i]) is { } group && gone.Contains(group)) owner.Edit(i).Remove(StudioRules.Group);
+        return new StudioDocument(draft);
     }
 
-    private static HashSet<string> GroupKeys(List<JsonObject> screens) =>
-        screens.SelectMany(screen => screen["layers"]!.AsArray()).Select(StudioRules.GroupOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
+    private static HashSet<string> GroupKeys(IEnumerable<DraftScreen> screens) =>
+        screens.SelectMany(screen => screen.Layers).Select(StudioRules.GroupOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
     private static string NextGroup(HashSet<string> used) => Enumerable.Range(1, int.MaxValue - 1).Select(n => $"group-{n}").First(key => !used.Contains(key));
 

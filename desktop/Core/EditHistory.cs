@@ -1,26 +1,32 @@
 using System.IO.Compression;
-using System.Text;
 
 namespace Extron.Studio.Core;
 
-// Undo and redo like PopkaStudio's state.js: a step is the whole document before an edit, kept as its JSON like
-// PopkaStudio's string, and compressed: a live document of 3000 layers takes about 4.3 MB, so 200 steps took 866 MB
-// (03-003). Undo reads the step back with the usual checks. Selection and the open screen belong to the UI.
+// Undo and redo like PopkaStudio's state.js: a step is the whole document before an edit. Versions share the parts an
+// edit left alone (StudioDocument.Parts), so a step costs only what was changed in it, and undo goes back to it at once
+// (05-019). Edits of very many layers would still fill the memory: past Room the farthest steps are packed, as every
+// step was before (03-003), and read back with the usual checks. Selection and the open screen belong to the UI.
 public sealed class EditHistory
 {
     private const int Limit = 200;
+    // How many layers the steps may keep besides those of the current document
+    private const int Room = 10_000;
     private static readonly TimeSpan Series = TimeSpan.FromMilliseconds(1500);
-    private readonly List<byte[]> undo = [];
-    private readonly Stack<byte[]> redo = new();
+    // The nearest step is the last one in both
+    private readonly List<Step> undo = [], redo = [];
     private readonly TimeProvider clock;
+    private readonly int room;
     private string? lastKey;
     private long lastAt;
     private StudioDocument? gestureStart;
 
-    public EditHistory(StudioDocument document, TimeProvider? clock = null)
+    public EditHistory(StudioDocument document, TimeProvider? clock = null) : this(document, clock, Room) { }
+
+    internal EditHistory(StudioDocument document, TimeProvider? clock, int room)
     {
         Current = document;
         this.clock = clock ?? TimeProvider.System;
+        this.room = room;
     }
 
     public StudioDocument Current { get; private set; }
@@ -37,7 +43,7 @@ public sealed class EditHistory
         if (gestureStart is null)
         {
             long now = clock.GetTimestamp();
-            if (key is null || key != lastKey || clock.GetElapsedTime(lastAt, now) >= Series) Push(Current);
+            if (key is null || key != lastKey || clock.GetElapsedTime(lastAt, now) >= Series) Push(Current, next);
             lastKey = key;
             lastAt = now;
         }
@@ -58,26 +64,22 @@ public sealed class EditHistory
     {
         var start = gestureStart ?? throw new InvalidOperationException("No gesture is in progress.");
         gestureStart = null;
-        if (!start.SameAs(Current)) Push(start);
+        if (!start.SameAs(Current)) Push(start, Current);
     }
 
-    public bool Undo()
-    {
-        if (gestureStart is not null) EndGesture();
-        if (undo.Count == 0) return false;
-        redo.Push(Pack(Current));
-        Current = Unpack(undo[^1]);
-        undo.RemoveAt(undo.Count - 1);
-        lastKey = null;
-        return true;
-    }
+    public bool Undo() => Go(undo, redo);
 
-    public bool Redo()
+    public bool Redo() => Go(redo, undo);
+
+    private bool Go(List<Step> from, List<Step> to)
     {
         if (gestureStart is not null) EndGesture();
-        if (redo.Count == 0) return false;
-        undo.Add(Pack(Current));
-        Current = Unpack(redo.Pop());
+        if (from.Count == 0) return false;
+        var left = Current;
+        Current = from[^1].Read(left);
+        from.RemoveAt(from.Count - 1);
+        to.Add(new Step(left, left.Apart(Current)));
+        Tidy();
         lastKey = null;
         return true;
     }
@@ -86,31 +88,70 @@ public sealed class EditHistory
     public void Rename(string name)
     {
         if (gestureStart is not null) EndGesture();
-        Current = Current.WithName(name);
-        for (int i = 0; i < undo.Count; i++) undo[i] = Pack(Unpack(undo[i]).WithName(name));
-        var steps = redo.Reverse().Select(step => Pack(Unpack(step).WithName(name))).ToList();
-        redo.Clear();
-        foreach (var step in steps) redo.Push(step);
+        var renamed = StudioDocument.Renaming(name);
+        Current = renamed(Current);
+        foreach (var step in undo.Concat(redo)) step.Rename(name, renamed);
     }
 
-    private void Push(StudioDocument document)
+    private void Push(StudioDocument document, StudioDocument next)
     {
-        undo.Add(Pack(document));
+        undo.Add(new Step(document, document.Apart(next)));
         if (undo.Count > Limit) undo.RemoveAt(0);
         redo.Clear();
+        Tidy();
     }
 
-    private static byte[] Pack(StudioDocument document)
+    // The nearest step stays as it is whatever it costs: it is the one most likely to be asked for
+    private void Tidy()
     {
-        using var packed = new MemoryStream();
-        using (var zip = new ZLibStream(packed, CompressionLevel.Fastest)) document.WriteTo(zip);
-        return packed.ToArray();
+        int kept = undo.Sum(step => step.Weight) + redo.Sum(step => step.Weight);
+        while (kept > room)
+        {
+            // The steps are packed from the far end on, so in each list the live ones are the last ones
+            int back = undo.FindIndex(step => step.Live), forth = redo.FindIndex(step => step.Live);
+            int before = back < 0 ? 0 : undo.Count - back, after = forth < 0 ? 0 : redo.Count - forth;
+            if (Math.Max(before, after) < 2) return;
+            var far = before >= after ? undo[back] : redo[forth];
+            kept -= far.Weight;
+            far.Pack();
+        }
     }
 
-    private static StudioDocument Unpack(byte[] step)
+    // A version of the document, live or packed on another thread, so that no edit waits for it.
+    // weight: what it keeps in memory beyond the step after it, in layers
+    private sealed class Step(StudioDocument document, int weight)
     {
-        using var zip = new ZLibStream(new MemoryStream(step), CompressionMode.Decompress);
-        using var reader = new StreamReader(zip, Encoding.UTF8);
-        return StudioDocument.Read(reader.ReadToEnd());
+        private StudioDocument? live = document;
+        private Task<byte[]>? packed;
+        private string? name;   // given after it was packed
+
+        public bool Live => live is not null;
+        public int Weight => Live ? weight : 0;
+
+        public void Pack()
+        {
+            var document = live!;
+            live = null;
+            packed = Task.Run(() =>
+            {
+                using var bytes = new MemoryStream();
+                using (var zip = new ZLibStream(bytes, CompressionLevel.Fastest)) document.WriteTo(zip);
+                return bytes.ToArray();
+            });
+        }
+
+        public StudioDocument Read(StudioDocument near)
+        {
+            if (live is not null) return live;
+            using var zip = new ZLibStream(new MemoryStream(packed!.GetAwaiter().GetResult()), CompressionMode.Decompress);
+            var read = StudioDocument.Read(zip);
+            return (name is null ? read : read.WithName(name)).Sharing(near);
+        }
+
+        public void Rename(string to, Func<StudioDocument, StudioDocument> renamed)
+        {
+            if (live is not null) live = renamed(live);
+            else name = to;
+        }
     }
 }

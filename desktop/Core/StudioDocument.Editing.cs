@@ -9,11 +9,9 @@ public sealed partial class StudioDocument
     {
         if (rect.Width < 1 || rect.Height < 1) throw new InvalidOperationException("A control needs a positive size.");
         var control = ControlCatalog.Get(kind);
-        var updated = Snapshot();
-        var screens = Screens(updated);
-        var target = screens.FirstOrDefault(s => s["page"]?["key"]?.GetValue<string>() == screenKey)
-            ?? throw new InvalidOperationException($"Unknown screen '{screenKey}'.");
-        var (keys, objects, controls) = Identities(screens);
+        var draft = new Draft(this);
+        var target = draft.Screen(screenKey);
+        var (keys, objects, controls) = Identities(draft.Screens);
         ReserveLinkEnds(keys);
         foreach (var link in Behavior?.Links ?? []) keys.Add(link.Key);
         int n = Enumerable.Range(1, int.MaxValue - 1).First(n => !keys.Contains($"{kind}-{n}"));
@@ -26,9 +24,9 @@ public sealed partial class StudioDocument
             ["controlId"] = control.NeedsControlId ? JsonValue.Create(FirstAvailable(controls, "Control ID")) : null,
             ["rect"] = new JsonArray(rect.X, rect.Y, rect.Width, rect.Height)
         };
-        control.Fill(layer, title, target["page"]?["background"]?.GetValue<string>());
-        target["layers"]!.AsArray().Add(layer);
-        return new(new StudioDocument(updated, Behavior is not null), key);
+        control.Fill(layer, title, target.Page["background"]?.GetValue<string>());
+        target.Insert(target.Layers.Count, layer);
+        return new(new StudioDocument(draft), key);
     }
 
     // One action more for a button. The same source, event, action and target again is the link that is there already.
@@ -38,7 +36,7 @@ public sealed partial class StudioDocument
         var graph = Behavior ?? throw new InvalidOperationException($"{nameof(AddLink)} needs a Studio/2 document.");
         if (graph.FindEquivalentLink(source, trigger, action, target) is { } same)
             return new(this, same.Key);
-        var (taken, _, _) = Identities(Screens(data));
+        var (taken, _, _) = Identities(new Draft(this).Screens);
         foreach (var link in graph.Links) taken.Add(link.Key);
         string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"link-{n}").First(k => !taken.Contains(k));
         var updated = WithLinks([.. graph.Links, new VisualLink(key, source, trigger, action, target)]);
@@ -64,7 +62,7 @@ public sealed partial class StudioDocument
     public StudioDocument RetargetLink(string key, string target)
     {
         var link = Link(key);
-        bool Holds(string kind) => data[kind]!.AsArray().Any(screen => screen!["page"]!["key"]!.GetValue<string>() == target);
+        bool Holds(string kind) => frame[kind]!.AsArray().Any(screen => screen!["page"]!["key"]!.GetValue<string>() == target);
         var action = Holds("pages") ? StudioAction.Navigate
             : !Holds("popups") ? throw new InvalidOperationException($"'{target}' is not a page or popup.")
             : link.Action == StudioAction.HidePopup ? StudioAction.HidePopup : StudioAction.ShowPopup;
@@ -91,19 +89,18 @@ public sealed partial class StudioDocument
     // The inspector edits known fields of a layer or screen, preserving keys and unrelated native data.
     public StudioDocument WithProperty(string key, string field, string value, bool screen = false)
     {
-        var updated = Snapshot();
-        SetProperty(Screens(updated), key, field, value, screen);
-        return new StudioDocument(updated, Behavior is not null);
+        var draft = new Draft(this);
+        SetProperty(draft, key, field, value, screen);
+        return new StudioDocument(draft);
     }
 
     // The same value for several layers of one screen (05-037): every layer takes it or none does
     public StudioDocument WithProperties(IReadOnlyCollection<string> layerKeys, string field, string value)
     {
-        var updated = Snapshot();
-        var screens = Screens(updated);
-        _ = FindGroup(screens, layerKeys);
-        foreach (string key in layerKeys) SetProperty(screens, key, field, value, screen: false);
-        return new StudioDocument(updated, Behavior is not null);
+        var draft = new Draft(this);
+        _ = FindGroup(draft.Screens, layerKeys);
+        foreach (string key in layerKeys) SetProperty(draft, key, field, value, screen: false);
+        return new StudioDocument(draft);
     }
 
     // Locked: the layer keeps its place and size, and the canvas passes over it (05-071). Its look, name and place in the
@@ -115,12 +112,12 @@ public sealed partial class StudioDocument
 
     private StudioDocument WithFlag(IReadOnlyCollection<string> layerKeys, string flag, bool on)
     {
-        var updated = Snapshot();
-        var (owner, indexes) = FindGroup(Screens(updated), layerKeys);
-        if (indexes.All(index => StudioRules.Is(owner[index], flag) == on)) return this;
+        var draft = new Draft(this);
+        var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
+        if (indexes.All(index => StudioRules.Is(owner.Layers[index], flag) == on)) return this;
         foreach (int index in indexes)
-            if (on) owner[index]![flag] = true; else owner[index]!.AsObject().Remove(flag);
-        return new StudioDocument(updated, Behavior is not null);
+            if (on) owner.Edit(index)[flag] = true; else owner.Edit(index).Remove(flag);
+        return new StudioDocument(draft);
     }
 
     private static void RequireUnlocked(JsonNode layer)
@@ -132,24 +129,27 @@ public sealed partial class StudioDocument
     // decision of 25.12.2026): hiding is for the work on the canvas.
     public StudioDocument ForPanel()
     {
-        static bool Marked(JsonNode? layer) => layer is JsonObject one && (one.ContainsKey(StudioRules.Locked) || one.ContainsKey(StudioRules.Hidden) || one.ContainsKey(StudioRules.Group));
-        if (!Screens(data).Any(screen => screen["layers"]!.AsArray().Any(Marked))) return this;
-        var updated = Snapshot();
-        foreach (var layer in Screens(updated).SelectMany(screen => screen["layers"]!.AsArray()).OfType<JsonObject>())
-        {
-            layer.Remove(StudioRules.Locked);
-            layer.Remove(StudioRules.Hidden);
-            layer.Remove(StudioRules.Group);
-        }
-        return new StudioDocument(updated, Behavior is not null);
+        static bool Marked(JsonObject layer) => layer.ContainsKey(StudioRules.Locked) || layer.ContainsKey(StudioRules.Hidden) || layer.ContainsKey(StudioRules.Group);
+        if (!layers.Any(list => list.Any(Marked))) return this;
+        var draft = new Draft(this);
+        foreach (var screen in draft.Screens)
+            for (int i = 0; i < screen.Layers.Count; i++)
+                if (Marked(screen.Layers[i]))
+                {
+                    var layer = screen.Edit(i);
+                    layer.Remove(StudioRules.Locked);
+                    layer.Remove(StudioRules.Hidden);
+                    layer.Remove(StudioRules.Group);
+                }
+        return new StudioDocument(draft);
     }
 
     // How a layer looks (05-058): font, colours, alignment of the text, corners and lines. Not its words, place, IDs or
     // range. Taken as it is now: a later change of the layer does not reach it, and it fits another project too.
     public LayerLook LookOf(string layerKey)
     {
-        var (layers, index) = FindLayer(Screens(data), layerKey);
-        var layer = layers[index]!.AsObject();
+        var (owner, index) = FindLayer(new Draft(this).Screens, layerKey);
+        var layer = owner.Layers[index];
         var look = new JsonObject();
         foreach (string field in LookFields)
             if (layer[field] is { } value) look[field] = value.DeepClone();
@@ -184,14 +184,14 @@ public sealed partial class StudioDocument
     // another thing there, a shape's fill is a slider's level. What takes nothing stays as it is.
     public StudioDocument WithLook(IReadOnlyCollection<string> layerKeys, LayerLook look)
     {
-        var updated = Snapshot();
-        var (owner, indexes) = FindGroup(Screens(updated), layerKeys);
+        var draft = new Draft(this);
+        var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
         bool changed = false;
         foreach (int index in indexes)
         {
-            var layer = owner[index]!.AsObject();
-            var before = layer.DeepClone();
-            if (!look.Fits(layer["kind"]?.GetValue<string>(), layer.ContainsKey("font"))) continue;
+            var before = owner.Layers[index];
+            if (!look.Fits(before["kind"]?.GetValue<string>(), before.ContainsKey("font"))) continue;
+            var layer = owner.Edit(index);
             if (layer["kind"]!.GetValue<string>() != look.Kind) { layer["font"] = look.Fields["font"]!.DeepClone(); changed |= !JsonNode.DeepEquals(before, layer); continue; }
             foreach (string field in LookFields) Put(layer, look.Fields, field);
             foreach (var (role, state) in layer["states"] as JsonObject ?? [])
@@ -202,7 +202,7 @@ public sealed partial class StudioDocument
             }
             changed |= !JsonNode.DeepEquals(before, layer);
         }
-        return changed ? new StudioDocument(updated, Behavior is not null) : this;
+        return changed ? new StudioDocument(draft) : this;
 
         static void Put(JsonObject into, JsonObject from, string field)
         {
@@ -211,12 +211,11 @@ public sealed partial class StudioDocument
         }
     }
 
-    private static void SetProperty(List<JsonObject> screens, string key, string field, string value, bool screen)
+    private static void SetProperty(Draft draft, string key, string field, string value, bool screen)
     {
-        var node = screen ? (screens.FirstOrDefault(s => s["page"]?["key"]?.GetValue<string>() == key)
-                ?? throw new InvalidOperationException($"Unknown screen '{key}'."))["page"]!.AsObject()
-            : GetLayer();
-        JsonObject GetLayer() { var (layers, index) = FindLayer(screens, key); return layers[index]!.AsObject(); }
+        var screens = draft.Screens;
+        var node = screen ? draft.Screen(key).EditPage() : EditLayer();
+        JsonObject EditLayer() { var (owner, index) = FindLayer(screens, key); return owner.Edit(index); }
 
         string[] parts = field.Split('.');
         JsonObject parent = node;
@@ -229,14 +228,14 @@ public sealed partial class StudioDocument
         if (field == "name")
         {
             if (trimmed.Length == 0 || (screen && (node["name"]?.GetValue<string>() == StudioRules.OfflineName ||
-                screens.Any(s => s["page"]?["key"]?.GetValue<string>() != key && string.Equals(s["page"]?["name"]?.GetValue<string>(), trimmed, StringComparison.OrdinalIgnoreCase)))))
+                screens.Any(s => s.Key != key && string.Equals(s.Page["name"]?.GetValue<string>(), trimmed, StringComparison.OrdinalIgnoreCase)))))
                 throw new InvalidOperationException("Enter a unique, nonempty screen name or a nonempty layer name.");
             parsed = JsonValue.Create(trimmed);
         }
         else if (!screen && field == "controlId")
         {
             if (node[member] is null || !int.TryParse(trimmed, out int id) || id is < 1 or > 65535 ||
-                screens.SelectMany(s => s["layers"]!.AsArray()).Any(l => l?["key"]?.GetValue<string>() != key && l?[member]?.GetValue<int>() == id))
+                screens.SelectMany(s => s.Layers).Any(l => l["key"]?.GetValue<string>() != key && l[member]?.GetValue<int>() == id))
                 throw new InvalidOperationException("Enter an unused Control ID from 1 to 65535.");
             parsed = JsonValue.Create(id);
         }

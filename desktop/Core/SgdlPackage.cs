@@ -56,7 +56,7 @@ public static partial class SgdlPackage
     // The same project gives the same bytes: a file's revision is the hash of its content
     public static byte[] Write(JsonObject project)
     {
-        byte[] text = Encoding.UTF8.GetBytes(ProjectFile.Format(project));
+        byte[] text = ProjectText.Format(project);
         if (text.Length > LargestProject) throw Broken($"{ProjectEntry} is larger than {LargestProject} bytes");
         using var file = new MemoryStream();
         using (var zip = new ZipArchive(file, ZipArchiveMode.Create, leaveOpen: true))

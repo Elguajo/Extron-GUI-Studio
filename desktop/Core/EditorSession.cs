@@ -9,6 +9,9 @@ public enum ScreenKind { Page, Popup, Offline }
 // so drawing can never change the document.
 public sealed record LayerView(string Key, string Kind, string Name, int X, int Y, int Width, int Height, JsonObject Data)
 {
+    // The document's own record that Data is a copy of: the same one in a later version means the layer did not change
+    internal JsonObject? Source { get; init; }
+
     public PixelRect Rect => new(X, Y, Width, Height);
 
     // For the work in the editor (05-071). Free: the canvas can take it
@@ -32,7 +35,11 @@ public sealed record LayerView(string Key, string Kind, string Name, int X, int 
 public sealed record BehaviorStep(ControlEvent Event, StudioAction Action, string Target);
 
 // Page is the screen's own record (key, name, objectId, background), cloned as a layer's Data is.
-public sealed record ScreenView(string Key, string Name, ScreenKind Kind, string? Background, IReadOnlyList<LayerView> Layers, JsonObject Page);
+public sealed record ScreenView(string Key, string Name, ScreenKind Kind, string? Background, IReadOnlyList<LayerView> Layers, JsonObject Page)
+{
+    // The document's own list of the layers, as a layer's Source
+    internal IReadOnlyList<JsonObject>? Source { get; init; }
+}
 
 // Design and Logic share all screens. ActiveScreen drives the side panels and the entry point to Try.
 // Try runs from either mode without changing the document.
@@ -78,7 +85,7 @@ public sealed partial class EditorSession
         this.clock = clock;
         first = document;
         history = new EditHistory(document, clock);
-        Screens = Read(document.Snapshot());
+        Screens = Read(document, []);
         ActiveScreen = document.Behavior?.StartPage ?? Screens[0].Key;
     }
 
@@ -599,7 +606,7 @@ public sealed partial class EditorSession
     // a copy may take the selected layer away).
     private void Commit(StudioDocument document)
     {
-        Screens = Read(document.Snapshot());
+        Screens = Read(document, Screens);
         if (!Screens.Any(screen => screen.Key == ActiveScreen)) ActiveScreen = document.Behavior?.StartPage ?? Screens[0].Key;
         if (Selection is not null)
         {
@@ -656,27 +663,45 @@ public sealed partial class EditorSession
 
     // ---------- Reading the document ----------
 
-    private static List<ScreenView> Read(JsonObject data)
+    // A screen or a layer that is as it was before comes back as the same view (05-019): only what changed is copied, and
+    // the canvas keeps the pictures of the other pages. The list itself is always new, a tool sees by it that the document changed.
+    private static List<ScreenView> Read(StudioDocument document, IReadOnlyList<ScreenView> before)
     {
-        if (!data.ContainsKey("pages")) return [ReadScreen(data, ScreenKind.Page)];
-        var screens = data["pages"]!.AsArray().Select(s => ReadScreen(s!.AsObject(), ScreenKind.Page))
-            .Concat(data["popups"]!.AsArray().Select(s => ReadScreen(s!.AsObject(), ScreenKind.Popup))).ToList();
-        if (data["offline"] is JsonObject offline && offline["enabled"]?.GetValue<bool>() == true)
-            screens.Add(ReadScreen(offline, ScreenKind.Offline));
+        var known = new Lazy<Dictionary<string, LayerView>>(() =>
+        {
+            var layers = new Dictionary<string, LayerView>(StringComparer.Ordinal);
+            foreach (var layer in before.SelectMany(screen => screen.Layers)) layers.TryAdd(layer.Key, layer);
+            return layers;
+        });
+        var parts = document.Parts.ToList();
+        if (document.Behavior is null) return [ReadScreen(parts[0].Screen, parts[0].Layers, ScreenKind.Page, before, known)];
+        int pages = document.PageCount;
+        var screens = parts.SkipLast(1).Select((part, i) => ReadScreen(part.Screen, part.Layers, i < pages ? ScreenKind.Page : ScreenKind.Popup, before, known)).ToList();
+        if (parts[^1].Screen["enabled"]?.GetValue<bool>() == true)
+            screens.Add(ReadScreen(parts[^1].Screen, parts[^1].Layers, ScreenKind.Offline, before, known));
         return screens;
     }
 
-    private static ScreenView ReadScreen(JsonObject screen, ScreenKind kind)
+    private static ScreenView ReadScreen(JsonObject screen, IReadOnlyList<JsonObject> source, ScreenKind kind, IReadOnlyList<ScreenView> before,
+        Lazy<Dictionary<string, LayerView>> known)
     {
         var page = screen["page"]!.AsObject();
-        var layers = screen["layers"]!.AsArray().Select(node =>
+        string key = page["key"]!.GetValue<string>();
+        var old = before.FirstOrDefault(one => one.Key == key);
+        if (old is not null && (old.Kind != kind || !JsonNode.DeepEquals(old.Page, page))) old = null;
+        if (old is not null && ReferenceEquals(old.Source, source)) return old;
+        var layers = source.Select(layer =>
         {
-            var layer = node!.AsObject();
+            if (known.Value.TryGetValue(layer["key"]!.GetValue<string>(), out var same))
+            {
+                if (ReferenceEquals(same.Source, layer)) return same;
+                if (JsonNode.DeepEquals(same.Data, layer)) return same with { Source = layer };
+            }
             var rect = layer["rect"]?.AsArray().Select(v => v!.GetValue<int>()).ToArray() ?? [0, 0, 0, 0];
             return new LayerView(layer["key"]!.GetValue<string>(), layer["kind"]?.GetValue<string>() ?? "",
-                layer["name"]?.GetValue<string>() ?? "", rect[0], rect[1], rect[2], rect[3], layer.DeepClone().AsObject());
+                layer["name"]?.GetValue<string>() ?? "", rect[0], rect[1], rect[2], rect[3], layer.DeepClone().AsObject()) { Source = layer };
         }).ToList();
-        return new ScreenView(page["key"]!.GetValue<string>(), page["name"]?.GetValue<string>() ?? "", kind,
-            page["background"]?.GetValue<string>(), layers.AsReadOnly(), page.DeepClone().AsObject());
+        return new ScreenView(key, page["name"]?.GetValue<string>() ?? "", kind,
+            page["background"]?.GetValue<string>(), layers.AsReadOnly(), page.DeepClone().AsObject()) { Source = source };
     }
 }

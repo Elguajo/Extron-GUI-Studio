@@ -9,6 +9,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- About shows it; the installer's build passes the release's own -->
     <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
+    <!-- The installer's build is compiled ahead: Studio starts about a tenth sooner for 8 MB more (05-019) -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
     <!-- The canvas on the GPU: Skia draws with OpenGL into a Direct3D surface that WPF shows as a D3DImage -->

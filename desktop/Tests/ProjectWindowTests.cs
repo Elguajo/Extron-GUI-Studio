@@ -21,6 +21,7 @@ internal static partial class Program
         window.FlushDraft();
         Check(window.Modified && window.Title.StartsWith('*') && Directory.GetFiles(dir, ".Meeting.*.draft").Length == 1,
             "editor marks edits and saves a separate draft");
+        _ = window.KeepDraft();  // the timer's, still under way when the project is saved
         session.Undo();
         Check(!window.Modified && Directory.GetFiles(dir, ".Meeting.*.draft").Length == 0,
             "undo back to disk clears draft and mark");

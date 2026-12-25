@@ -67,6 +67,13 @@ internal static partial class StudioRules
 
     public static void Validate(JsonObject document)
     {
+        var resources = CheckFrame(document);
+        foreach (var layer in Screens(document).SelectMany(screen => screen["layers"]!.AsArray())) CheckLayer(layer, resources);
+    }
+
+    // Everything but the layers. The keys of the resources come back for CheckLayer.
+    public static HashSet<string> CheckFrame(JsonObject document)
+    {
         if (document["pages"] is not JsonArray || document["popups"] is not JsonArray)
             throw new InvalidDataException("Expected pages and popups arrays.");
         if (document["offline"] is not JsonObject { Count: 3 } offline || offline["page"] is not JsonObject page ||
@@ -74,9 +81,8 @@ internal static partial class StudioRules
             throw new InvalidDataException("Expected offline with enabled, page and layers.");
         if (Text(page, "name") != OfflineName) throw new InvalidDataException($"The offline screen is named '{OfflineName}'.");
 
-        var screens = Screens(document);
         var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var screen in screens)
+        foreach (var screen in Screens(document))
         {
             string? name = Text(screen["page"], "name");
             if (string.IsNullOrWhiteSpace(name) || !names.Add(name))
@@ -99,24 +105,29 @@ internal static partial class StudioRules
                 throw new InvalidDataException($"Resource name '{Text(item, "resourceName")}' must be a unique ASCII .png name.");
         }
 
-        foreach (var layer in screens.SelectMany(screen => screen["layers"]!.AsArray()))
+        return keys;
+    }
+
+    public static HashSet<string> Resources(JsonObject document) =>
+        document["resources"]!.AsArray().Select(resource => Text(resource, "key")!).ToHashSet(StringComparer.Ordinal);
+
+    public static void CheckLayer(JsonNode? layer, HashSet<string> resources)
+    {
+        if (ControlCatalog.Find(layer?["kind"]?.GetValue<string>()) is not { HasStates: true }) return;
+        string? key = Text(layer, "key");
+        if (layer!["states"] is not JsonObject states || states.Count != Roles.Length || !Roles.All(states.ContainsKey))
+            throw new InvalidDataException($"Button '{key}' needs normal, feedback and pressed states.");
+        var stateNames = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var role in Roles)
         {
-            if (ControlCatalog.Find(layer?["kind"]?.GetValue<string>()) is not { HasStates: true }) continue;
-            string? key = Text(layer, "key");
-            if (layer!["states"] is not JsonObject states || states.Count != Roles.Length || !Roles.All(states.ContainsKey))
-                throw new InvalidDataException($"Button '{key}' needs normal, feedback and pressed states.");
-            var stateNames = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var role in Roles)
-            {
-                var state = states[role] as JsonObject;
-                if (Text(state, "name") is not { Length: > 0 } stateName || !stateNames.Add(stateName))
-                    throw new InvalidDataException($"Button '{key}' needs a unique name for state {role}.");
-                if (state!.ContainsKey("image") && !keys.Contains(Text(state, "image") ?? ""))
-                    throw new InvalidDataException($"Button '{key}' state {role} refers to an unknown resource.");
-                // Named styles arrive at stage 06; the reference is kept now so documents need no migration.
-                if (state.ContainsKey("style") && !IsKey(Text(state, "style")))
-                    throw new InvalidDataException($"Button '{key}' state {role} has an invalid style reference.");
-            }
+            var state = states[role] as JsonObject;
+            if (Text(state, "name") is not { Length: > 0 } stateName || !stateNames.Add(stateName))
+                throw new InvalidDataException($"Button '{key}' needs a unique name for state {role}.");
+            if (state!.ContainsKey("image") && !resources.Contains(Text(state, "image") ?? ""))
+                throw new InvalidDataException($"Button '{key}' state {role} refers to an unknown resource.");
+            // Named styles arrive at stage 06; the reference is kept now so documents need no migration.
+            if (state.ContainsKey("style") && !IsKey(Text(state, "style")))
+                throw new InvalidDataException($"Button '{key}' state {role} has an invalid style reference.");
         }
     }
 

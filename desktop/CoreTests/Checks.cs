@@ -42,6 +42,7 @@ internal static partial class Program
         CheckVersions(dir);
         CheckSgdl(dir);
         CheckHistoryMemory();
+        CheckSpeed(dir);
         CheckAgent(dir);
         CheckOperations();
         CheckLayerTools(doc, dir);

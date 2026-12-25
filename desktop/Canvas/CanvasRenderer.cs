@@ -196,13 +196,17 @@ public static class CanvasRenderer
                 using var edge = new SKPaint { Color = Palette.PageLine, IsStroke = true, StrokeWidth = 1, IsAntialias = true };
                 canvas.DrawRect(Inflate(rect, 0.5f), edge);
             }
-            canvas.Save();
-            canvas.ClipRect(rect);
-            canvas.Translate(origin.X, origin.Y);
-            canvas.Scale((float)camera.Scale);
-            DrawScreen(canvas, session, p.Screen, size, drag);
-            if (session.Trying && session.TryPopup is { } popup) DrawLayers(canvas, session, session.Screen(popup));
-            canvas.Restore();
+            // A page outside the window is neither recorded nor replayed (05-019)
+            if (!canvas.QuickReject(rect))
+            {
+                canvas.Save();
+                canvas.ClipRect(rect);
+                canvas.Translate(origin.X, origin.Y);
+                canvas.Scale((float)camera.Scale);
+                DrawScreen(canvas, session, p.Screen, size, drag);
+                if (session.Trying && session.TryPopup is { } popup) DrawLayers(canvas, session, session.Screen(popup));
+                canvas.Restore();
+            }
             if (logic || placed.Count > 1) DrawName(canvas, p.Screen, rect, p.Screen.Key == session.ActiveScreen);
         }
         if (session.Trying) return;

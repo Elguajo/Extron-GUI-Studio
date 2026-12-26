@@ -37,6 +37,11 @@ For source code, use Serena `get_symbols_overview`, `find_symbol` and `find_refe
 The gap menu, its key and its step are declared in `SpacingCommands.Create` in [SpacingCommands.cs](../../desktop/Windows/SpacingCommands.cs), numeric gaps use `InspectorModel.Apply` in [InspectorModel.cs](../../desktop/Core/Panels/InspectorModel.cs). Equal and numeric gaps call `EditorSession.SpaceSelection` in [EditorSession.cs](../../desktop/Core/EditorSession.cs), then `StudioDocument.SpaceLayers` in [StudioDocument.cs](../../desktop/Core/StudioDocument.cs) and `LayerGeometry.Space` in [LayerGeometry.cs](../../desktop/Core/LayerGeometry.cs).
 Agent `spaceLayers` and `distributeLayers` enter the same document operation through [StudioCommands.cs](../../desktop/Core/Agent/StudioCommands.cs). Check [SpacingTests.cs](../../desktop/CoreTests/SpacingTests.cs), [SpacingCommandTests.cs](../../desktop/Tests/SpacingCommandTests.cs) and [ControlBarTests.cs](../../desktop/Tests/ControlBarTests.cs).
 
+### layer-menu
+
+Each group of the Layer menu declares its lines, keys and conditions in its own file: [AlignmentCommands.cs](../../desktop/Windows/AlignmentCommands.cs), [SpacingCommands.cs](../../desktop/Windows/SpacingCommands.cs), [SizeCommands.cs](../../desktop/Windows/SizeCommands.cs), [TidyCommands.cs](../../desktop/Windows/TidyCommands.cs), [OrderCommands.cs](../../desktop/Windows/OrderCommands.cs) and [LayerStateCommands.cs](../../desktop/Windows/LayerStateCommands.cs) for groups, lock and hide. `EditorWindow.SetupCommands` in [EditorWindow.Commands.cs](../../desktop/Windows/EditorWindow.Commands.cs) connects them, names are in [Loc.cs](../../desktop/Windows/Loc.cs).
+Shared checks are in [CommandChecks.cs](../../desktop/Tests/CommandChecks.cs). Run `./dev.ps1 test canvas`.
+
 ### resize
 
 `MoveResizeTool.Update` and `Commit` in [MoveResizeTool.cs](../../desktop/Canvas/MoveResizeTool.cs) preview, then apply resize through `EditorSession.ScaleSelection` or `SetRects` in [EditorSession.cs](../../desktop/Core/EditorSession.cs). Geometry is in `LayerGeometry.Resize` and `Scale` in [LayerGeometry.cs](../../desktop/Core/LayerGeometry.cs), with snapping in [Snapping.cs](../../desktop/Canvas/Snapping.cs).

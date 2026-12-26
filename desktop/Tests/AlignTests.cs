@@ -17,7 +17,21 @@ internal static partial class Program
         foreach (var (key, align) in new[] { (Key.A, LayerAlign.Left), (Key.H, LayerAlign.HorizontalCenter), (Key.D, LayerAlign.Right),
             (Key.W, LayerAlign.Top), (Key.V, LayerAlign.VerticalCenter), (Key.S, LayerAlign.Bottom) })
         {
+            var selection = window.CommandOf("Align" + align);
+            var screen = window.CommandOf("Screen" + align);
+            Check(selection.Has(key, ModifierKeys.Alt) && screen.Shortcuts.Count == 0 && selection.Run(),
+                $"alignment menu: only selection owns Alt+{key}");
+            string fromMenu = w.Document.Serialize();
+            Check(w.Undo() && !w.CanUndo && w.Document.Serialize() == untouched, $"menu: undo {align} once");
+
+            var target = LayerGeometry.Align(frame, new(0, 0, w.Size.Width, w.Size.Height), align);
+            Check(screen.Run() && w.SelectionBounds == target &&
+                w.RectOf("volume").X - w.RectOf("mute").X == volume.X - mute.X &&
+                w.RectOf("volume").Y - w.RectOf("mute").Y == volume.Y - mute.Y &&
+                w.Undo() && !w.CanUndo && w.Document.Serialize() == untouched, $"screen menu: {align} keeps the group intact");
+
             bool handled = window.EditKey(key, ModifierKeys.Alt);
+            Check(w.Document.Serialize() == fromMenu, $"Alt+{key} matches the menu");
             Check(handled && w.RectOf("mute") == LayerGeometry.Align(mute, frame, align) && w.RectOf("volume") == LayerGeometry.Align(volume, frame, align) &&
                 w.Selected.Count == 2, $"Alt+{key}: {align} for the selected group");
             var bounds = w.SelectionBounds!.Value;
@@ -50,6 +64,8 @@ internal static partial class Program
         window.EditKey(Key.D, ModifierKeys.Alt);
         Check(w.RectOf("mute") == mute with { X = w.Size.Width - mute.Width } && w.Undo(), "Alt+D on one layer: to the right edge of the screen");
         w.SetMode(EditorMode.Logic);
+        Check(!window.CommandOf("ScreenLeft").Run() && !window.CommandOf("AlignLeft").Run() && !w.CanUndo,
+            "both alignment menus recheck the mode when invoked");
         Check(!window.EditKey(Key.A, ModifierKeys.Alt) && !w.CanUndo, "Logic: Alt+A does nothing");
         w.SetMode(EditorMode.Design);
         w.Select(null);

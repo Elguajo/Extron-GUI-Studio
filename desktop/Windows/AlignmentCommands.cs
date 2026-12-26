@@ -7,15 +7,17 @@ internal static class AlignmentCommands
 {
     internal static (CommandMenu Selection, CommandMenu Screen) Create(Func<bool> canAlign, Action<LayerAlign, bool> align)
     {
-        Command Aligned(LayerAlign direction, Key key) => new("Align" + direction, () => align(direction, false), canAlign, new Shortcut(key, ModifierKeys.Alt));
-        Command ToScreen(LayerAlign direction) => new("Screen" + direction, () => align(direction, true), canAlign);
+        CommandMenu Menu(bool toScreen)
+        {
+            string prefix = toScreen ? "Screen" : "Align";
+            Command Entry(LayerAlign direction, Key key) => new(prefix + direction,
+                () => align(direction, toScreen), canAlign, toScreen ? [] : [new Shortcut(key, ModifierKeys.Alt)]);
 
-        return (
-            new CommandMenu("AlignMenu",
-                Aligned(LayerAlign.Left, Key.A), Aligned(LayerAlign.HorizontalCenter, Key.H), Aligned(LayerAlign.Right, Key.D), null,
-                Aligned(LayerAlign.Top, Key.W), Aligned(LayerAlign.VerticalCenter, Key.V), Aligned(LayerAlign.Bottom, Key.S)),
-            new CommandMenu("ScreenAlignMenu",
-                ToScreen(LayerAlign.Left), ToScreen(LayerAlign.HorizontalCenter), ToScreen(LayerAlign.Right), null,
-                ToScreen(LayerAlign.Top), ToScreen(LayerAlign.VerticalCenter), ToScreen(LayerAlign.Bottom)));
+            return new CommandMenu(toScreen ? "ScreenAlignMenu" : "AlignMenu",
+                Entry(LayerAlign.Left, Key.A), Entry(LayerAlign.HorizontalCenter, Key.H), Entry(LayerAlign.Right, Key.D), null,
+                Entry(LayerAlign.Top, Key.W), Entry(LayerAlign.VerticalCenter, Key.V), Entry(LayerAlign.Bottom, Key.S));
+        }
+
+        return (Menu(toScreen: false), Menu(toScreen: true));
     }
 }

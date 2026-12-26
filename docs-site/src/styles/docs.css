@@ -2381,5 +2381,68 @@ figure.shiki pre span { color: var(--shiki-light); }
 .docs-stage-tab:focus-visible { outline-color: #fff; }
 .docs-home-hero .docs-works-with svg { width: 16px; height: 16px; color: var(--foreground); }
 
+/* ── Changelog ────────────────────────────────────────────────────────────
+ * The layout of https://www.elarisbrowser.com/changelog in the look of these
+ * pages: versions on the left, a cover for each release with the latest one
+ * large and in the brand blue, topics beside their changes. */
+:root { --cover: color-mix(in oklab, var(--color-brand-logo) 17%, var(--background)); --cover-text: #173c5c; --cover-button: #ffffff; }
+.dark { --cover: color-mix(in oklab, var(--color-brand-logo) 24%, var(--background)); --cover-text: #c9e1f7; --cover-button: rgb(255 255 255 / 0.08); }
+
+.docs-version { display: grid; gap: 2px; padding: 8px 12px; border-radius: var(--radius-control); color: var(--muted-foreground); white-space: nowrap; transition: color var(--duration-moderate) var(--ease-out), background-color var(--duration-moderate) var(--ease-out); }
+.docs-version:hover { color: var(--foreground); }
+.docs-version[aria-current] { background: var(--selected); color: var(--foreground); }
+.docs-version:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.docs-version strong { font-size: 18px; font-weight: 500; line-height: 24px; letter-spacing: -0.02em; }
+.docs-version time { font-size: 13px; line-height: 18px; }
+.docs-versions { display: flex; flex-direction: column; gap: 2px; list-style: none; }
+.docs-versions-strip { margin-bottom: 24px; overflow-x: auto; scrollbar-width: none; }
+.docs-versions-strip .docs-versions { flex-direction: row; width: max-content; }
+@media (min-width: 64rem) { .docs-versions-strip { display: none; } }
+
+.docs-page[data-full] .docs-article:has(.docs-changelog) { max-width: 55rem; }
+.docs-changelog-intro { margin-bottom: 56px; text-align: center; }
+.docs-changelog-intro h1 { color: var(--foreground); font-size: clamp(44px, 6vw, 64px); font-weight: 500; line-height: 1.08; letter-spacing: -0.04em; }
+
+.docs-release { scroll-margin-top: calc(var(--header-height) + 24px); }
+.docs-release + .docs-release { margin-top: clamp(64px, 8vw, 96px); }
+.docs-release-cover { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px 32px; padding: clamp(20px, 3vw, 32px); border-radius: 20px; background: var(--muted); color: var(--foreground); }
+.docs-release-meta { display: flex; flex-wrap: wrap; grid-column: 1 / -1; justify-content: space-between; gap: 4px 24px; font-size: 15px; line-height: 24px; }
+.docs-release-cover h2 { font-size: clamp(44px, 6vw, 64px); font-weight: 500; line-height: 1; letter-spacing: -0.04em; }
+.docs-release-cover h2 a:focus-visible { border-radius: var(--radius-control); outline: 2px solid var(--ring); outline-offset: 4px; }
+.docs-release-name { grid-column: 1; font-size: clamp(17px, 2.2vw, 20px); font-weight: 500; line-height: 1.35; letter-spacing: -0.015em; text-wrap: balance; }
+.docs-release-actions { display: flex; flex-wrap: wrap; grid-area: 2 / 2 / span 2; gap: 8px; }
+.docs-release-actions .docs-pill { border-color: transparent; background: var(--cover-button); color: inherit; }
+.docs-release-actions .docs-pill:hover { background: color-mix(in oklab, currentColor 8%, var(--cover-button)); }
+.docs-release-actions .docs-pill svg { width: 16px; height: 16px; }
+.docs-release[data-latest] .docs-release-cover { background: var(--cover); color: var(--cover-text); }
+.docs-release[data-latest] h2 { padding-top: clamp(24px, 6vw, 64px); font-size: clamp(76px, 13vw, 152px); line-height: 0.85; letter-spacing: -0.04em; }
+.docs-release[data-latest] .docs-release-name { margin-top: 12px; }
+.docs-release-actions .docs-pill[data-variant="primary"] { background: var(--cover-text); color: var(--background); }
+.docs-release-actions .docs-pill[data-variant="primary"]:hover { background: color-mix(in oklab, var(--cover-text) 86%, var(--cover)); }
+
+.docs-release-body { padding: clamp(24px, 4vw, 40px) clamp(0px, 3vw, 32px) 0; }
+.docs-release-lead { max-width: 40rem; color: var(--foreground); font-size: 19px; line-height: 29px; }
+.docs-release-topic { margin-top: 36px; scroll-margin-top: calc(var(--header-height) + 24px); }
+.docs-release-topic > div > :first-child, .docs-release-topic > div > .docs-table:first-child, .docs-release-topic > div > ul:first-child > li:first-child, .docs-release-lead > :first-child { margin-top: 0 !important; }
+.docs-release-topic > div > :last-child, .docs-release-lead > :last-child { margin-bottom: 0 !important; }
+.docs-release-topic ul > li::marker { color: var(--link) !important; }
+.docs-release-topic h3 { margin-block: 0 12px !important; font-size: 19px !important; line-height: 26px !important; }
+.docs-release-notes { color: var(--muted-foreground); font-size: 14px; }
+.docs-prose .docs-release-notes.docs-release-notes { margin-top: 36px; }
+@media (min-width: 64rem) {
+  .docs-release-topic { display: grid; grid-template-columns: 11rem minmax(0, 1fr); column-gap: 40px; }
+  .docs-release-notes { margin-inline-start: calc(11rem + 40px); }
+}
+@media (max-width: 47.99rem) {
+  .docs-release-cover { grid-template-columns: minmax(0, 1fr); }
+  .docs-release-actions { grid-area: auto; margin-top: 12px; }
+}
+
+/* The same movement as .reveal on the main site (website/src/styles/site.css) */
+.js .docs-reveal { opacity: 0; filter: blur(8px); transform: translateY(28px); transition: opacity 0.9s, transform 0.9s, filter 0.9s; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); transition-delay: var(--delay, 0ms); }
+.js .docs-reveal.is-visible { opacity: 1; filter: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { .js .docs-reveal { opacity: 1; filter: none; transform: none; } }
+@media print { .js .docs-reveal { opacity: 1; filter: none; transform: none; } }
+
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0s !important; } }
 @media print { .docs-header, .docs-sidebar, .docs-toc, .docs-dock-wrap, .docs-panel-frame, .docs-split { display: none !important; } }

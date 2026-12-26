@@ -7,7 +7,6 @@ Start with the first guide if you have never built Studio. The others answer one
 <!-- cards -->
 
 - [Getting started](GETTING_STARTED.md): Build a copy, try one sample and send a first report.
-- [First code tasks](FIRST_TASKS.md): Small changes with an example, the files and the check.
 - [Project structure](PROJECT_STRUCTURE.md): Find the right folder for a task.
 - [Architecture](ARCHITECTURE.md): Follow one edit through the app.
 - [Testing](TESTING.md): Choose the tests for your change.

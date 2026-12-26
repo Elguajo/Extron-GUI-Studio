@@ -49,7 +49,6 @@
           "pages": [
             "docs/development/README.md",
             "docs/development/GETTING_STARTED.md",
-            "docs/development/FIRST_TASKS.md",
             "docs/development/PROJECT_STRUCTURE.md",
             "docs/development/ARCHITECTURE.md",
             "docs/development/TESTING.md",
@@ -66,7 +65,6 @@
     "docs/manual/README.md": "Introduction",
     "docs/development/README.md": "Overview",
     "docs/development/GETTING_STARTED.md": "Getting started",
-    "docs/development/FIRST_TASKS.md": "First code tasks",
     "docs/development/PROJECT_STRUCTURE.md": "Project structure",
     "docs/development/ARCHITECTURE.md": "Architecture",
     "docs/development/TESTING.md": "Testing",
@@ -75,7 +73,6 @@
   },
   "leads": {
     "docs/development/GETTING_STARTED.md": "Build Studio on Windows, try one sample and send your first report.",
-    "docs/development/FIRST_TASKS.md": "Six small code changes, each with an example, the files and the check.",
     "docs/development/ARCHITECTURE.md": "Follow one edit from the mouse gesture to the saved file.",
     "docs/development/PROJECT_STRUCTURE.md": "Find the right folder for the task you picked.",
     "docs/development/ADDING_A_CONTROL.md": "What a new control type needs: native properties, drawing, the inspector and export.",

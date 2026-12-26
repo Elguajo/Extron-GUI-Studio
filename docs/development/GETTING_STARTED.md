@@ -41,10 +41,6 @@ Expected / observed / exit code or first error
 Skipped steps and anything unclear
 ```
 
-## Your first patch
-
-[First code tasks](FIRST_TASKS.md) lists small changes with an example, the files and the check for each.
-
 ## Working with an AI assistant
 
 Give the assistant a public issue and a bundled example. Try this prompt before editing.

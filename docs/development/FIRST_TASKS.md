@@ -1,8 +1,10 @@
 # First code tasks
 
+> Draft. These tasks are not open yet: the project owner decides which of them become issues.
+
 Small changes for a first patch. Each one was checked in the code on 26 December 2026.
 
-Pick one, say so in a comment to [#3](https://github.com/Elguajo/Extron-GUI-Studio/issues/3) and start with its first step. That step alone is a useful patch. The project owner reviews it. Before you begin, [build a copy](GETTING_STARTED.md#build-a-copy). The times are estimates.
+Start with the first step of a task. That step alone is a useful patch. The project owner reviews it. Before you begin, [build a copy](GETTING_STARTED.md#build-a-copy). The times are estimates.
 
 | Task | You need | Time |
 | --- | --- | --- |

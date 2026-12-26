@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Область с окнами · макет Studio</title>
+<style>
+/* Цвета и размеры из desktop/DESIGN.md. Это макет для проверки идеи, не код редактора. */
+:root{--field:#F7F7F9;--panel:#FFF;--panel2:#F1F1F5;--panel3:#E8E8FF;--well:#F1F1F5;--text:#0D0D12;--dim:#606270;--line:#0D0D1214;--line2:#B8B9C5;--accent:#4143F6;--soft:#4143F614;--on:#FFF;--caution:#B45309;--shadow:0 1px 2px #0d0d1214,0 8px 24px #0d0d121f;--frame:#4C8DFF}
+:root[data-theme=dark]{--field:#131416;--panel:#1E1F22;--panel2:#26272B;--panel3:#2E2F34;--well:#0000004D;--text:#ECECEE;--dim:#9C9DA4;--line:#303136;--line2:#3B3C42;--accent:#4C8DFF;--soft:#4C8DFF29;--on:#131416;--caution:#F2C46D;--shadow:0 8px 24px #00000073;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:100vh;display:grid;grid-template:44px minmax(0,1fr) 28px/232px minmax(0,1fr) 264px;background:var(--field);color:var(--text);font:13px/18px "Segoe UI",system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;border-radius:7px;cursor:pointer;padding:0 8px;height:28px}
+button:hover{background:var(--panel2)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+h2{font-size:13px;line-height:18px;font-weight:600;margin:0}
+.dim{color:var(--dim);font-size:12px;line-height:16px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+header b{font-weight:600;white-space:nowrap}
+.gap{flex:1}
+.seg{display:flex;background:var(--well);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{height:24px;font-size:12px;padding:0 12px}
+.seg [aria-pressed=true]{background:var(--panel3);font-weight:600}
+.main{background:var(--accent);color:var(--on);font-weight:600}.main:hover{background:var(--accent);filter:brightness(1.08)}
+aside{background:var(--panel);overflow:auto;padding:12px}
+#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:6px;width:100%;height:32px;text-align:start;padding:0 8px;white-space:nowrap;overflow:hidden}
+.row span:first-of-type{overflow:hidden;text-overflow:ellipsis}
+.row .dim{margin-inline-start:auto}
+.row[aria-current=true]{background:var(--soft)}
+section{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:8px}
+section:first-child{border:0;padding-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{display:flex;align-items:center;gap:8px;height:28px;background:var(--panel2);border:1px solid transparent;border-radius:7px;padding:0 8px}
+.f{white-space:nowrap}.f:hover{border-color:var(--line2)}.f:focus-within{border-color:var(--accent)}
+.f span{color:var(--dim);font-size:12px}
+.f input,.f select{flex:1;width:100%;border:0;background:none;outline:0;padding:0;font-variant-numeric:tabular-nums}
+.f select option{background:var(--panel);color:var(--text)}
+.f input[type=color]{flex:none;width:20px;height:18px}
+.win{display:flex;align-items:center;height:34px;border-radius:7px}
+.win:hover{background:var(--panel2)}.win .row{flex:1}.win .row:hover{background:none}
+.win button:not(.row){width:26px;padding:0}
+#field{position:relative;overflow:hidden}
+#page{position:absolute;transform-origin:0 0;width:1280px;height:800px;overflow:hidden;box-shadow:0 0 0 2px var(--line2);touch-action:none}
+#page.draw{cursor:crosshair}
+.it{position:absolute;user-select:none;font-family:Arial,sans-serif}
+.btn{display:grid;place-items:center;text-align:center;border-radius:10px;padding:0 12px;overflow:hidden}
+.txt{display:flex;align-items:center;white-space:pre}
+.sl{border-radius:12px;overflow:hidden}.sl i{position:absolute;inset:auto 0 0;display:block}
+.area{overflow:hidden}
+.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#AEB4C0;font:26px/36px Arial;pointer-events:none}
+.veil>.it:not(.open){opacity:.35}
+.try .btn{cursor:pointer}.try .btn:active{filter:brightness(1.35)}
+#over{position:absolute;pointer-events:none}
+.box{position:absolute;border:1px solid var(--frame)}
+.box.idle{border-style:dashed;opacity:.9}
+.box.sel{border-width:2px}
+.h{position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;background:#fff;border:1.5px solid var(--frame);border-radius:2px;pointer-events:auto;cursor:nwse-resize}
+.bar{position:absolute;display:flex;align-items:center;gap:2px;height:30px;padding:0 3px;background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--shadow);pointer-events:auto;white-space:nowrap}
+.bar button{height:24px;font-size:12px;display:flex;align-items:center;gap:5px}
+.bar [aria-selected=true]{background:var(--panel3);font-weight:600}
+.bar .name{color:var(--dim)}
+.bar input{width:96px;height:24px;border:1px solid var(--accent);border-radius:7px;background:var(--panel2);padding:0 6px;outline:0;font-size:12px}
+.shared{color:var(--caution);font-size:12px;padding:0 8px}
+.first{width:0;height:0;border:4px solid transparent;border-left:6px solid currentColor;border-right:0;flex:none}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#wires path{fill:none;stroke:var(--accent);stroke-width:2}#wires .halo{stroke:#FFFFFFCC;stroke-width:5}[data-theme=dark] #wires .halo{stroke:none}
+#tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+#tools button{height:32px;display:flex;align-items:center;gap:6px}
+#tools [aria-pressed=true]{background:var(--accent);color:var(--on)}
+#crumb{position:absolute;left:12px;top:10px;display:flex;align-items:center;gap:4px}
+#crumb button{height:24px;padding:0 6px}
+#toast{position:absolute;left:50%;bottom:68px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line2);border-radius:10px;box-shadow:var(--shadow);padding:6px 12px;display:flex;align-items:center;gap:8px;max-width:92%}
+#toast:empty,#menu:empty{display:none}
+#menu{position:fixed;z-index:5;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);padding:4px;display:grid;min-width:190px}
+#menu button{text-align:start;height:30px}
+#all{position:absolute;inset:0;background:var(--field);padding:52px 24px 80px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;align-content:start}
+#all .card{height:auto;padding:0;display:block;text-align:start;border-radius:0}#all .card:hover{background:none}
+#all .shot{position:relative;overflow:hidden;box-shadow:0 0 0 2px var(--line2);margin-top:6px}#all .card:hover .shot{box-shadow:0 0 0 2px var(--accent)}
+#all .shot>div{position:absolute;transform-origin:0 0}
+#all .add{height:auto;min-height:120px;border:1px dashed var(--line2);margin-top:24px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 12px;background:var(--panel);border-top:1px solid var(--line);color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden}
+#tasks{display:grid;gap:8px;background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:12px}
+#tasks ol{margin:0;padding-inline-start:18px;display:grid;gap:6px}#tasks .ok{color:var(--dim);text-decoration:line-through}
+dialog{border:1px solid var(--line2);border-radius:18px;background:var(--panel);color:var(--text);padding:20px;width:min(640px,94vw);max-height:86vh;box-shadow:var(--shadow)}
+dialog::backdrop{background:#0A0A0C61}
+dialog h1{font-size:18px;line-height:24px;font-weight:600;margin:0 0 4px}
+table{width:100%;border-collapse:collapse;margin:12px 0}th,td{text-align:start;padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:400;color:var(--dim);font-size:12px}
+@media(max-width:1000px){body{grid-template:44px minmax(0,1fr) 176px 28px/176px minmax(0,1fr)}#left{grid-row:2/4}#right{grid-column:2;border:0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:start}#right section{flex:1 0 150px;border:0;padding:0}#tools .t,header .opt{display:none}}
+@media(max-width:600px){body{grid-template-columns:0 minmax(0,1fr)}#left{visibility:hidden}footer span:last-child{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <b>Meeting Center</b><span class="dim opt">макет</span>
+  <button id="undo" title="Отменить, Ctrl+Z">Отменить</button><button id="redo" class="opt" title="Повторить, Ctrl+Y">Повторить</button>
+  <span class="gap"></span>
+  <div class="seg" role="group" aria-label="Режим"><button data-mode="design">Design</button><button data-mode="logic">Logic</button></div>
+  <button id="try" class="main">Try</button>
+  <span class="gap"></span>
+  <button id="theme" title="Сменить тему">Тема</button><button id="export">Экспорт GDL…</button>
+</header>
+<aside id="left"></aside>
+<main id="field"><div id="page"></div><div id="over"></div><svg id="wires" aria-hidden="true"></svg><div id="all" hidden></div><div id="crumb"></div><div id="toast" role="status"></div><div id="tools"></div></main>
+<aside id="right"></aside>
+<footer id="foot"></footer>
+<div id="menu"></div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const clone=o=>JSON.parse(JSON.stringify(o));
+let n=100; const id=()=>'i'+(++n);
+
+// ---------- Пример проекта ----------
+const B=(x,y,w,h,text,go,fill='#22355A')=>({id:id(),type:'btn',x,y,w,h,text,go,fill,on:'#2F6BE0',size:26});
+const L=(x,y,w,h,text,size=30)=>({id:id(),type:'txt',x,y,w,h,text,size});
+const SL=(x,y,w,h,val)=>({id:id(),type:'sl',x,y,w,h,val,text:'Volume'});
+const W=(wid,name,items)=>({id:wid,name,fill:'#18253A',items});
+const sources=(title,list,val)=>[L(40,28,600,48,title,32),...list.map((t,i)=>B(40+(i%2)*330,110+(i/2|0)*150,300,120,t,null,'#2A4170')),L(760,28,150,48,'Volume',26),SL(780,110,90,400,val),B(740,540,170,80,'Mute',null,'#2A4170')];
+const head=t=>[L(32,8,400,50,'COMPANY',28),L(470,8,400,50,t,28),L(1130,8,130,50,'14:35',28)];
+const sample=()=>{n=100;return{
+ areas:[{id:'aud',name:'Audio',w:940,h:670,wins:[W('hall','Hall',sources('Hall sources',['Wireless mic','Lectern','Laptop','Media player'],62)),W('terr','Terrace',sources('Terrace sources',['Bluetooth','Radio','Wireless mic'],35))]},
+        {id:'vid',name:'Video',w:940,h:670,wins:[W('vh','Projector',sources('Projector',['Laptop','Camera'],50)),W('vw','Video wall',sources('Video wall',['Laptop','Signage','Camera','TV'],50))]}],
+ pages:[{id:'home',name:'Home',items:[...head('Home'),B(140,280,300,200,'Audio',{page:'audio'}),B(490,280,300,200,'Video',{page:'video'}),B(840,280,300,200,'Service',{page:'serv'})]},
+  {id:'audio',name:'Audio Control',items:[...head('Audio Control'),B(32,118,250,120,'Hall',{area:'aud',win:'hall'}),B(32,254,250,120,'Terrace',{area:'aud',win:'terr'}),B(32,688,250,100,'Main',{page:'home'}),{id:'plA',type:'area',area:'aud',x:314,y:118}]},
+  {id:'video',name:'Video Control',items:[...head('Video Control'),B(32,118,250,120,'Projector',{area:'vid',win:'vh'}),B(32,254,250,120,'Video wall',{area:'vid',win:'vw'}),B(32,688,250,100,'Main',{page:'home'}),{id:'plV',type:'area',area:'vid',x:314,y:118}]},
+  {id:'serv',name:'Service',items:[...head('Service'),L(32,118,250,60,'Same sources',24),B(32,688,250,100,'Main',{page:'home'}),{id:'plS',type:'area',area:'aud',x:314,y:118}]}]}};
+
+let doc=sample(), past=[], future=[];
+const fresh=()=>({page:'audio',mode:'design',sel:null,inside:null,cur:{},tool:'pick',all:null,rename:null});
+let V=fresh(), T=null, k=.5, done={}, t0=0;
+
+// ---------- Доступ к данным ----------
+const page=()=>doc.pages.find(p=>p.id===V.page), area=a=>doc.areas.find(x=>x.id===a);
+const win=a=>{const c=(T||V).cur[a.id];return a.wins.find(w=>w.id===c)||a.wins[0]};
+const placed=a=>doc.pages.filter(p=>p.items.some(i=>i.area===a.id));
+const spot=()=>V.inside&&page().items.find(i=>i.id===V.inside);
+const list=()=>{const p=spot();return p?win(area(p.area)).items:page().items};
+const picked=()=>list().find(i=>i.id===V.sel);
+const size=i=>i.type==='area'?area(i.area):i;
+const save=()=>{past.push(JSON.stringify(doc));if(past.length>100)past.shift();future=[]};
+const change=f=>{save();f();draw()};
+const step=(from,to)=>{if(!from.length)return;to.push(JSON.stringify(doc));doc=JSON.parse(from.pop());fix();draw()};
+function fix(){if(!page())V.page=doc.pages[0].id;if(V.inside&&!spot())V.inside=null;if(V.sel&&!picked())V.sel=null;if(V.all&&!area(V.all))V.all=null}
+let tt;const say=(s,undo)=>{$('toast').innerHTML=`<span>${esc(s)}</span>`+(undo?'<button data-do="undo">Отменить</button>':'');clearTimeout(tt);tt=setTimeout(()=>$('toast').innerHTML='',6000)};
+const pages=c=>c%10===1&&c%100!==11?'странице':'страницах';
+
+// ---------- Рисование ----------
+const pos=i=>`left:${i.x}px;top:${i.y}px;width:${size(i).w}px;height:${size(i).h}px;`;
+function item(i,inWin){
+  const d=`data-i="${i.id}"${inWin?` data-win="${inWin}"`:''}`;
+  if(i.type==='btn'){const lit=i.go?.area&&area(i.go.area)&&win(area(i.go.area)).id===i.go.win;
+    return `<div class="it btn" ${d} style="${pos(i)}background:${lit?i.on:i.fill};color:#F4F6FA;font-size:${i.size}px">${esc(i.text)}</div>`}
+  if(i.type==='txt')return `<div class="it txt" ${d} style="${pos(i)}color:#F4F6FA;font-size:${i.size}px">${esc(i.text)}</div>`;
+  if(i.type==='sl')return `<div class="it sl" ${d} style="${pos(i)}background:#0D1624"><i style="height:${T?.val[i.id]??i.val}%;background:#2F6BE0"></i></div>`;
+  const a=area(i.area),w=win(a);
+  return `<div class="it area ${V.inside===i.id?'open':''}" ${d} style="${pos(i)}background:${w.fill}">${inner(w,i.id)}</div>`}
+const inner=(w,pl)=>w.items.map(x=>item(x,pl)).join('')+(!w.items.length&&!T?`<div class="empty">Окно «${esc(w.name)}» пустое<br>Поставьте сюда кнопку</div>`:'');
+
+function bar(i){
+  const a=area(i.area),cur=win(a),many=placed(a).length,on=V.inside===i.id||V.sel===i.id;
+  const tabs=a.wins.map((w,x)=>V.rename===w.id
+    ?`<input id="ren" data-w="${w.id}" value="${esc(w.name)}" aria-label="Имя окна">`
+    :`<button role="tab" data-tab="${w.id}" data-pl="${i.id}" aria-selected="${w===cur}" title="${x?'Показать на странице':'Открывается первым'}. Двойной щелчок: переименовать">${x?'':'<i class="first"></i>'}${esc(w.name)}</button>`).join('');
+  const design=V.mode==='design';
+  return `<div class="bar" data-bar="${i.id}" style="left:${i.x*k}px;top:${Math.max(-30,i.y*k-33)}px"><button class="name" data-pick="${i.id}" title="Выбрать область">${esc(a.name)}</button>${tabs}`+
+   (design?`<button data-addwin="${a.id}" title="Новое окно" aria-label="Новое окно">+</button>${on?`<button data-more="${a.id}" title="Действия с окном ${esc(cur.name)}" aria-label="Действия с окном">⋯</button>`:''}`:'')+
+   (many>1&&on?`<span class="shared" title="${esc(placed(a).map(p=>p.name).join(', '))}">на ${many} ${pages(many)}</span>`:'')+'</div>'}
+
+function draw(){
+  const f=$('field'),p=page(),pg=$('page');
+  k=Math.max(.15,Math.min((f.clientWidth-48)/1280,(f.clientHeight-130)/800));
+  const x=(f.clientWidth-1280*k)/2,y=Math.max(46,(f.clientHeight-30-800*k)/2);
+  pg.style.cssText=`left:${x}px;top:${y}px;transform:scale(${k});background:#0D1624`;
+  pg.className=(T?'try ':'')+(V.inside?'veil ':'')+(V.tool!=='pick'?'draw':'');
+  pg.innerHTML=p.items.map(i=>item(i)).join('');
+  const o=$('over');o.style.cssText=`left:${x}px;top:${y}px;width:${1280*k}px;height:${800*k}px`;
+  let h='';
+  if(!T){
+    for(const i of p.items)if(i.type==='area')h+=`<div class="box ${V.inside===i.id?'':'idle'}" style="${rect(i)}"></div>`;
+    const s=picked();
+    if(s){const q=spot(),r={...s,x:s.x+(q?q.x:0),y:s.y+(q?q.y:0),w:size(s).w,h:size(s).h,type:''};h+=`<div class="box sel" style="${rect(r)}">${V.mode==='design'?'<div class="h" data-h></div>':''}</div>`}
+    for(const i of p.items)if(i.type==='area')h+=bar(i);
+  }
+  if(D?.kind==='draw'&&D.box)h+=`<div class="box sel" style="${rect({...D.box,type:''})}"></div>`;
+  o.innerHTML=h;
+  all();left();right();chrome();wires();check();
+  const r=$('ren');if(r&&document.activeElement!==r){r.focus();r.select()}
+}
+const rect=i=>`left:${i.x*k}px;top:${i.y*k}px;width:${size(i).w*k}px;height:${size(i).h*k}px`;
+
+function all(){
+  const e=$('all'),a=V.all&&area(V.all);e.hidden=!a;if(!a)return;
+  const cw=Math.min(420,Math.max(240,($('field').clientWidth-88)/2)),s=cw/a.w;
+  e.style.gridTemplateColumns=`repeat(auto-fill,${cw}px)`;
+  e.innerHTML=a.wins.map((w,x)=>`<button class="card" data-open="${w.id}"><b>${esc(w.name)}</b> <span class="dim">${x?'':'открывается первым'}</span><div class="shot" style="width:${cw}px;height:${a.h*s}px;background:${w.fill}"><div style="transform:scale(${s});width:${a.w}px;height:${a.h}px">${inner(w)}</div></div></button>`).join('')+`<button class="add" data-addwin="${a.id}">+ Новое окно</button>`}
+
+function left(){
+  const p=page(),cur=(on)=>`aria-current="${!!on}"`;let h='<section><h2>Страницы</h2><div>'+doc.pages.map(q=>`<button class="row" data-page="${q.id}" ${cur(q===p)}><span>${esc(q.name)}</span></button>`).join('')+'</div></section>';
+  const name=i=>i.type==='area'?area(i.area).name:i.text;
+  h+='<section><h2>Слои</h2><div>';
+  for(const i of [...p.items].reverse()){
+    h+=`<button class="row" data-pick="${i.id}" ${cur(!V.inside&&V.sel===i.id)}><span>${esc(name(i))}</span><span class="dim">${{btn:'кнопка',txt:'надпись',sl:'слайдер',area:'область'}[i.type]}</span></button>`;
+    if(i.type==='area')for(const [x,w] of area(i.area).wins.entries()){
+      const now=win(area(i.area))===w;
+      h+=`<button class="row" style="padding-inline-start:22px" data-enter="${i.id}" data-w="${w.id}" ${cur(V.inside===i.id&&now&&!V.sel)}>${x?'':'<i class="first"></i>'}<span>${esc(w.name)}</span><span class="dim">${now?'на экране':''}</span></button>`;
+      if(V.inside===i.id&&now)h+=[...w.items].reverse().map(c=>`<button class="row" style="padding-inline-start:38px" data-in="${c.id}" ${cur(V.sel===c.id)}><span>${esc(c.text)}</span></button>`).join('')}
+  }
+  $('left').innerHTML=(T?'':tasks())+h+'</div></section>'}
+
+const F=(l,key,v,t='number')=>`<label class="f"><span>${l}</span><input id="f-${key}" data-f="${key}" type="${t}" value="${esc(v)}"></label>`;
+function right(){
+  const s=picked(),q=spot(),p=page();let h='';
+  if(T){$('right').innerHTML=`<section><h2>Try</h2><div class="dim">Нажимайте кнопки на экране. Esc возвращает в редактор.</div></section><section><h2>Сейчас видно</h2><div>${esc(p.name)}</div>${p.items.filter(i=>i.area).map(i=>`<div class="dim">${esc(area(i.area).name)}: ${esc(win(area(i.area)).name)}</div>`).join('')}</section>`;return}
+  const design=V.mode==='design';
+  if(s?.type==='area'){const a=area(s.area),many=placed(a),bad=a.wins.map(w=>[w,w.items.filter(i=>i.x+i.w>a.w||i.y+i.h>a.h).length]).filter(b=>b[1]);
+    h=`<section><h2>${esc(a.name)}</h2><div class="dim">Область · ${esc(p.name)}</div></section>`;
+    if(design)h+=`<section><h2>Name</h2>${F('Имя','aname',a.name,'text')}</section><section><h2>Position</h2><div class="two">${F('X','x',s.x)}${F('Y','y',s.y)}</div></section><section><h2>Layout</h2><div class="two">${F('W','aw',a.w)}${F('H','ah',a.h)}</div><div class="dim">Размер один на все окна.</div>${bad.map(b=>`<div style="color:var(--caution)">${esc(b[0].name)}: не помещается ${b[1]}</div>`).join('')}</section>`;
+    h+=`<section><h2>Окна</h2><div>${a.wins.map((w,x)=>`<div class="win"><button class="row" data-enter="${s.id}" data-w="${w.id}">${x?'':'<i class="first"></i>'}<span>${esc(w.name)}</span></button>${design?`<button data-up="${w.id}" ${x?'':'disabled'} aria-label="Выше: ${esc(w.name)}" title="Выше">↑</button><button data-down="${w.id}" ${x<a.wins.length-1?'':'disabled'} aria-label="Ниже: ${esc(w.name)}" title="Ниже">↓</button>`:''}</div>`).join('')}</div><div class="dim">Верхнее открывается первым.</div>${design?`<button class="f" data-addwin="${a.id}">+ Новое окно</button>`:''}<button class="f" data-all="${a.id}">Показать все рядом</button></section>`;
+    h+=`<section><h2>Где стоит</h2>${many.map(m=>`<div>${esc(m.name)}</div>`).join('')}</section>`}
+  else if(s){
+    h=`<section><h2>${esc(s.text)}</h2><div class="dim">${{btn:'Button',txt:'Label',sl:'Slider'}[s.type]} · ${esc(q?win(area(q.area)).name:p.name)}</div></section>`;
+    if(design)h+=`${s.type==='sl'?'':`<section><h2>Text</h2>${F('Текст','text',s.text,'text')}</section>`}<section><h2>Position</h2><div class="two">${F('X','x',s.x)}${F('Y','y',s.y)}</div></section><section><h2>Layout</h2><div class="two">${F('W','w',s.w)}${F('H','h',s.h)}</div></section>`;
+    if(s.type==='btn')h+=`<section><h2>Behavior</h2>${design?`<button class="f" data-mode="logic">${esc(goText(s.go))}</button><div class="dim">Меняется в Logic.</div>`:`<label class="f"><span>Press</span><select id="go">${goList(s.go)}</select></label>`}</section>`}
+  else if(q){const a=area(q.area),w=win(a);h=`<section><h2>${esc(w.name)}</h2><div class="dim">Окно в области ${esc(a.name)} · ${a.w} × ${a.h}</div></section>`+(design?`<section><h2>Name</h2>${F('Имя','wname',w.name,'text')}</section><section><h2>Fill</h2>${F('Фон','wfill',w.fill,'color')}</section>`:'')}
+  else{h=`<section><h2>${esc(p.name)}</h2><div class="dim">Страница · 1280 × 800</div></section>`;
+    const free=doc.areas.filter(a=>!p.items.some(i=>i.area===a.id));
+    if(design&&free.length)h+=`<section><h2>Готовые области</h2>${free.map(a=>`<button class="f" data-place="${a.id}">Поставить ${esc(a.name)}</button>`).join('')}</section>`}
+  const act=document.activeElement?.id;$('right').innerHTML=h;if(act?.startsWith('f-')||act==='go')$(act)?.focus()}
+
+const goText=g=>!g?'Ничего не делает':g.page?`Press → ${doc.pages.find(p=>p.id===g.page)?.name??'нет страницы'}`:`Press → ${area(g.area)?.wins.find(w=>w.id===g.win)?.name??'окно удалено'}`;
+function goList(g){const v=JSON.stringify(g||null),op=(o,t)=>{const j=JSON.stringify(o);return `<option value="${esc(j)}" ${j===v?'selected':''}>${esc(t)}</option>`};
+  return op(null,'Ничего не делает')+page().items.filter(i=>i.area).map(i=>area(i.area)).map(a=>`<optgroup label="Показать в области ${esc(a.name)}">${a.wins.map(w=>op({area:a.id,win:w.id},w.name)).join('')}</optgroup>`).join('')+`<optgroup label="Перейти на страницу">${doc.pages.map(p=>op({page:p.id},p.name)).join('')}</optgroup>`}
+
+function chrome(){
+  $('undo').disabled=!past.length||!!T;$('redo').disabled=!future.length||!!T;
+  document.querySelectorAll('header [data-mode]').forEach(b=>{b.setAttribute('aria-pressed',!T&&b.dataset.mode===V.mode);b.disabled=!!T});
+  $('try').textContent=T?'■ Stop':'Try';
+  const q=spot(),a=V.all?area(V.all):q&&area(q.area);
+  $('crumb').innerHTML=T?`<b>${esc(page().name)}</b>`:`<button data-up2="page">${esc(page().name)}</button>`+(a?`<span class="dim">›</span><button data-up2="area">${esc(a.name)}</button>${V.all?'<span class="dim">› все окна</span>':`<span class="dim">›</span><b>${esc(win(a).name)}</b><span class="dim" style="margin-inline-start:8px">Esc: выйти</span>`}`:'');
+  $('tools').hidden=!!T||V.mode!=='design'||!!V.all;$('tools').style.display=$('tools').hidden?'none':'';
+  $('tools').innerHTML=[['pick','Выбор','V','M3 2l9 6-4 1-2 4z'],['btn','Кнопка','B','M2 5h12v6H2z'],['txt','Надпись','T','M3 3h10M8 3v10'],['sl','Слайдер','S','M8 2v12M5 6h6'],['area','Область','A','M2 5h12v9H2zM2 5V2h5v3M9 2h5v3']].map(t=>`<button data-tool="${t[0]}" aria-pressed="${V.tool===t[0]}" title="${t[1]}, ${t[2]}" aria-label="${t[1]}"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="${t[3]}"/></svg><span class="t">${t[1]}</span></button>`).join('');
+  $('foot').innerHTML=`<span>TLP Pro 1025M</span><span>${T?'Try':V.tool==='area'?'Протяните рамку на странице':V.mode==='logic'?'Logic: выберите кнопку':'Масштаб '+Math.round(k*100)+' %'}</span><span class="gap"></span><span>Макет. Изменения не сохраняются после обновления страницы.</span>`}
+
+function wires(){
+  const s=$('wires');s.innerHTML='';if(T||V.mode!=='logic'||V.all)return;
+  const o=$('field').getBoundingClientRect();let h='<defs><marker id="m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--accent);stroke:none"/></marker></defs>';
+  for(const i of page().items)if(i.go?.area){
+    const b=document.querySelector(`#page [data-i="${i.id}"]`)?.getBoundingClientRect(),t=document.querySelector(`#over [data-tab="${i.go.win}"]`)?.getBoundingClientRect();if(!b||!t)continue;
+    const x1=b.right-o.left,y1=b.top+b.height/2-o.top,x2=t.left+t.width/2-o.left,y2=t.bottom+3-o.top;
+    const c=`d="M${x1} ${y1}C${x1+60} ${y1} ${x2} ${y2+70} ${x2} ${y2}"`;
+    h+=`<g opacity="${V.sel&&V.sel!==i.id?.55:1}"><path class="halo" ${c}/><path ${c} marker-end="url(#m)"/></g>`}
+  s.innerHTML=h}
+
+// ---------- Задания для проверки на людях ----------
+const goals=['Откройте окно Terrace и передвиньте в нём любую кнопку','Добавьте в область Audio третье окно и назовите его Lobby','Сделайте так, чтобы на Audio Control первым открывалось Terrace','Проверьте результат в Try'];
+const start=JSON.stringify(sample().areas[0].wins[1].items.map(i=>[i.x,i.y]));
+function check(){
+  const a=area('aud');if(!a)return;const t=a.wins.find(w=>w.id==='terr'),sec=()=>Math.round((Date.now()-t0)/1000);
+  const now=[t&&JSON.stringify(t.items.slice(0,7).map(i=>[i.x,i.y]))!==start&&!D,a.wins.length>2&&a.wins.some(w=>/^(lobby|лобби)$/i.test(w.name.trim())),a.wins[0]===t];
+  now.push(now[0]&&now[1]&&now[2]&&!!T);let fresh=false;now.forEach((v,i)=>{if(v&&done[i]==null){done[i]=sec();fresh=true}});
+  if(fresh&&!T)left()}
+const tasks=()=>`<div id="tasks"><h2>Задания</h2><ol>${goals.map((g,i)=>`<li class="${done[i]!=null?'ok':''}">${g}${done[i]!=null?` · ${done[i]} с`:''}</li>`).join('')}</ol><button class="f" data-do="reset">Начать заново</button></div>`;
+
+// ---------- Операции ----------
+const free=(a,base)=>{let x=a.wins.length+1,s=base;while(a.wins.some(w=>w.name===s))s=`${base.replace(/ \d+$/,'')} ${x++}`;return s};
+function addWin(aid){const a=area(aid);change(()=>{const w=W(id(),free(a,'Окно '+(a.wins.length+1)),[]);w.fill=a.wins[0].fill;a.wins.push(w);V.cur[aid]=w.id;const i=page().items.find(x=>x.area===aid);if(!V.all&&i){V.inside=i.id;V.sel=null;V.rename=w.id}})}
+function delWin(aid,wid){const a=area(aid),w=a.wins.find(x=>x.id===wid);if(a.wins.length<2)return say('В области должно остаться одно окно. Удалить можно всю область.');
+  const lost=doc.pages.flatMap(p=>[...p.items,...doc.areas.flatMap(b=>b.wins.flatMap(z=>z.items))]).filter((i,x,l)=>i.go?.win===wid&&l.indexOf(i)===x);
+  change(()=>{a.wins.splice(a.wins.indexOf(w),1);lost.forEach(i=>i.go=null);V.sel=null});say(`Удалено: ${w.name}.`+(lost.length?` Без цели: ${lost.map(i=>i.text).join(', ')}.`:''),true)}
+function remove(){const s=picked();if(!s)return;const l=list();
+  if(s.type==='area'){const a=area(s.area),many=placed(a).length;change(()=>{l.splice(l.indexOf(s),1);if(many<2)doc.areas.splice(doc.areas.indexOf(a),1);V.sel=null});say(many>1?`Область ${a.name} убрана с этой страницы. На других она осталась.`:`Область ${a.name} и её окна удалены.`,true)}
+  else change(()=>{l.splice(l.indexOf(s),1);V.sel=null})}
+function twin(){const s=picked();if(!s||s.type==='area')return;change(()=>{const c={...clone(s),id:id(),y:s.y+s.h+16};const lim=spot()?area(spot().area).h:800;if(c.y+c.h>lim){c.y=s.y+16;c.x=s.x+16}list().push(c);V.sel=c.id})}
+const enter=(pl,wid)=>{const i=page().items.find(x=>x.id===pl);if(wid)V.cur[i.area]=wid;V.inside=pl;V.sel=null;V.all=null};
+const move=(wid,d)=>{const a=doc.areas.find(a=>a.wins.some(w=>w.id===wid));change(()=>{const x=a.wins.findIndex(w=>w.id===wid),w=a.wins.splice(x,1)[0];a.wins.splice(d==='first'?0:x+d,0,w)})};
+function setMode(m){V.mode=m;V.tool='pick';V.all=null;V.rename=null;draw()}
+function toggleTry(){menu();if(T){V.page=T.back;T=null}else{T={cur:{},val:{},back:V.page};V.rename=null;V.tool='pick';T.keep={inside:V.inside,sel:V.sel};}
+  if(T){V.inside=null;V.all=null}else{V.inside=keep.inside;V.sel=keep.sel;fix()}keep=T?T.keep:keep;draw()}
+let keep={};
+
+// ---------- Мышь на странице ----------
+let D=null,last={t:0,i:''};
+const at=e=>{const r=$('page').getBoundingClientRect();return{x:Math.round((e.clientX-r.left)/k),y:Math.round((e.clientY-r.top)/k)}};
+const hit=(e,s)=>e.target.closest?.(s);
+function press(e){
+  const el=hit(e,'[data-i]');if(!el)return;const pl=el.dataset.win&&page().items.find(i=>i.id===el.dataset.win);
+  const i=(pl?win(area(pl.area)).items:page().items).find(x=>x.id===el.dataset.i);if(!i)return;
+  if(i.type==='sl'){const set=ev=>{const r=document.querySelector(`#page [data-i="${i.id}"]`).getBoundingClientRect();T.val[i.id]=Math.round(Math.max(0,Math.min(1,(r.bottom-ev.clientY)/r.height))*100);draw()};D={kind:'slide',set};set(e)}
+  else if(i.type==='btn')D={kind:'tap',i}}
+$('page').addEventListener('pointerdown',e=>{
+  if(e.button)return;e.preventDefault();document.activeElement?.blur?.();
+  if(T)return press(e);
+  const p=at(e);
+  if(V.tool==='area'){D={kind:'draw',a:p};return}
+  if(V.tool!=='pick')return put(V.tool,p,hit(e,'.area')?.dataset.i);
+  const top=[...e.composedPath()].filter(x=>x.dataset?.i).at(-1),el=hit(e,'[data-i]'),inA=V.inside&&hit(e,`[data-i="${V.inside}"]`);
+  const twice=e.timeStamp-last.t<400&&last.i===(top?.dataset.i??'');last={t:e.timeStamp,i:top?.dataset.i??''};
+  if(V.inside&&!inA){V.inside=null;V.sel=null;return draw()}
+  if(!V.inside&&twice&&top?.classList.contains('area')){enter(top.dataset.i);V.sel=el.dataset.win?el.dataset.i:null;last.t=0;return draw()}
+  V.sel=V.inside?(el.dataset.win?el.dataset.i:null):top?.dataset.i??null;
+  const s=picked();if(s&&V.mode==='design')D={kind:'move',a:p,x:s.x,y:s.y,old:JSON.stringify(doc)};draw()});
+$('over').addEventListener('pointerdown',e=>{if(!hit(e,'[data-h]'))return;e.preventDefault();const s=size(picked());D={kind:'size',a:at(e),w:s.w,h:s.h,old:JSON.stringify(doc)}});
+addEventListener('pointermove',e=>{
+  if(!D)return;if(D.kind==='slide')return D.set(e);if(D.kind==='tap')return;const p=at(e),dx=p.x-D.a.x,dy=p.y-D.a.y;
+  if(D.kind==='draw'){const c=v=>Math.max(0,v);D.box={x:c(Math.min(p.x,D.a.x)),y:c(Math.min(p.y,D.a.y))};D.box.w=Math.min(1280,Math.max(p.x,D.a.x))-D.box.x;D.box.h=Math.min(800,Math.max(p.y,D.a.y))-D.box.y;return draw()}
+  if(!D.go&&Math.hypot(dx,dy)*k<3)return;if(!D.go){D.go=true;past.push(D.old);future=[]}
+  const s=picked(),z=size(s),q=spot(),lim=q?area(q.area):{w:1280,h:800};
+  if(D.kind==='move'){s.x=Math.max(0,Math.min(lim.w-z.w,D.x+dx));s.y=Math.max(0,Math.min(lim.h-z.h,D.y+dy))}
+  else{z.w=Math.max(40,Math.min(lim.w-s.x,D.w+dx));z.h=Math.max(30,Math.min(lim.h-s.y,D.h+dy))}draw()});
+addEventListener('pointerup',e=>{
+  const d=D;D=null;if(!d)return;
+  if(d.kind==='tap'){const g=d.i.go;if(g?.page&&doc.pages.some(p=>p.id===g.page)){V.page=g.page;T.cur={}}else if(g?.win)T.cur[g.area]=g.win;return draw()}
+  if(d.kind==='draw'){V.tool='pick';if(!d.box||d.box.w<80||d.box.h<60){draw();return say('Протяните рамку побольше: это место и размер окон.')}
+    return change(()=>{const c=doc.areas.length+1,a={id:id(),name:'Область '+c,w:d.box.w,h:d.box.h,wins:[W(id(),'Окно 1',[])]};doc.areas.push(a);const i={id:id(),type:'area',area:a.id,x:d.box.x,y:d.box.y};page().items.push(i);V.inside=null;V.sel=i.id})}
+  draw()});
+function put(kind,p,over){
+  if(over&&!V.inside)enter(over);else if(V.inside&&!over)V.inside=null;
+  const q=spot(),lim=q?area(q.area):{w:1280,h:800};if(q){p={x:p.x-q.x,y:p.y-q.y}}
+  change(()=>{const i=kind==='btn'?B(0,0,220,100,'Button',null,q?'#2A4170':'#22355A'):kind==='txt'?L(0,0,220,50,'Label',28):SL(0,0,90,300,50);
+    i.w=Math.min(i.w,lim.w);i.h=Math.min(i.h,lim.h);i.x=Math.max(0,Math.min(lim.w-i.w,p.x-i.w/2|0));i.y=Math.max(0,Math.min(lim.h-i.h,p.y-i.h/2|0));list().push(i);V.sel=i.id;V.tool='pick'});
+  if(q){const a=area(q.area);say(`Добавлено в окно ${win(a).name}.`,true)}}
+
+// ---------- Щелчки, поля, клавиши ----------
+function menu(a,el){const m=$('menu');if(!a){m.innerHTML='';return}const w=win(a),r=el.getBoundingClientRect();
+  m.innerHTML=`<button data-m="ren">Переименовать</button><button data-m="first" ${a.wins[0]===w?'disabled':''}>Открывать первым</button><button data-m="dup">Дублировать</button><button data-m="all">Показать все рядом</button><button data-m="del">Удалить окно</button>`;
+  m.dataset.a=a.id;m.dataset.w=w.id;m.style.left=Math.min(r.left,innerWidth-200)+'px';m.style.top=r.bottom+6+'px';m.querySelector('button').focus()}
+let tab={t:0};
+addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!t0)t0=Date.now();if(!b){if(!e.target.closest('#menu'))menu();return}const d=b.dataset;if(!d.tab)tab={t:0};
+  if(d.m){const a=area($('menu').dataset.a),w=$('menu').dataset.w;menu();
+    if(d.m==='ren'){V.rename=w;draw()}else if(d.m==='first')move(w,'first');else if(d.m==='del')delWin(a.id,w);else if(d.m==='all'){V.all=a.id;V.inside=null;draw()}
+    else change(()=>{const s=a.wins.find(x=>x.id===w),c=clone(s);c.id=id();c.items.forEach(i=>i.id=id());c.name=free(a,s.name+' 2');a.wins.splice(a.wins.indexOf(s)+1,0,c);V.cur[a.id]=c.id;V.sel=null;V.rename=c.id;const i=page().items.find(x=>x.area===a.id);V.inside=i.id});return}
+  if(d.more)return menu(area(d.more),b);menu();
+  if(b.id==='undo'||d.do==='undo'){$('toast').innerHTML='';return step(past,future)}if(b.id==='redo')return step(future,past);
+  if(b.id==='try')return toggleTry();if(b.id==='export')return exportGdl();if(d.do==='close')return $('dlg').close();
+  if(b.id==='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';return}
+  if(d.do==='reset'){doc=sample();past=[];future=[];V=fresh();done={};t0=Date.now();return draw()}
+  if(T){if(d.page){V.page=d.page;T.cur={};draw()}return}
+  if(d.mode)return setMode(d.mode);if(d.tool){V.tool=d.tool;return draw()}
+  if(d.page){V.page=d.page;V.sel=V.inside=V.all=V.rename=null;return draw()}
+  if(d.tab){const twice=tab.id===d.tab&&e.timeStamp-tab.t<400;tab={id:d.tab,t:e.timeStamp};const i=page().items.find(x=>x.id===d.pl);
+    if(twice&&V.mode==='design'){V.rename=d.tab;return draw()}V.cur[i.area]=d.tab;V.sel=V.inside?null:i.id;return draw()}
+  if(d.pick){V.inside=V.all=null;V.sel=d.pick;return draw()}
+  if(d.enter){enter(d.enter,d.w);return draw()}if(d.in){V.sel=d.in;return draw()}
+  if(d.open){const a=V.all,i=page().items.find(x=>x.area===a);V.cur[a]=d.open;V.all=null;if(i)enter(i.id);return draw()}
+  if(d.all){V.all=d.all;V.inside=null;return draw()}if(d.addwin)return addWin(d.addwin);
+  if(d.up)return move(d.up,-1);if(d.down)return move(d.down,1);
+  if(d.up2){const a=V.all||spot()?.area;V.sel=d.up2==='area'?page().items.find(i=>i.area===a)?.id:null;V.inside=V.all=null;return draw()}
+  if(d.place)return change(()=>{const a=area(d.place),i={id:id(),type:'area',area:a.id,x:Math.max(0,1280-a.w-26),y:Math.min(118,800-a.h)};page().items.push(i);V.sel=i.id})});
+addEventListener('change',e=>{
+  const t=e.target,s=picked(),f=t.dataset.f;
+  if(t.id==='go')return change(()=>s.go=JSON.parse(t.value));if(!f)return;const v=t.value.trim(),num=Math.round(+v);
+  change(()=>{const q=spot(),a=s?.type==='area'?area(s.area):q&&area(q.area);
+    if(f==='aname'&&v)a.name=v;else if(f==='wname'&&v)win(a).name=v;else if(f==='wfill')win(a).fill=v;else if(f==='text')s.text=v;
+    else if(f==='aw'&&num>=40)a.w=Math.min(num,1280-s.x);else if(f==='ah'&&num>=30)a.h=Math.min(num,800-s.y);
+    else if('xywh'.includes(f)&&Number.isFinite(num)&&num>=0)s[f]=num})});
+const endName=ok=>{const r=$('ren');if(!r)return;const w=doc.areas.flatMap(a=>a.wins).find(w=>w.id===r.dataset.w),v=r.value.trim();V.rename=null;r.removeAttribute('id');if(ok&&v&&v!==w.name)change(()=>w.name=v);else draw()};
+$('over').addEventListener('focusout',e=>{if(e.target.id==='ren')setTimeout(()=>{if(document.activeElement?.id!=='ren')endName(true)})});
+addEventListener('keydown',e=>{
+  if($('dlg').open)return;if(!t0)t0=Date.now();const typing=e.target.matches?.('input,select'),c=e.ctrlKey||e.metaKey,key=e.key,code=e.code;
+  if(e.target.id==='ren'){if(key==='Enter')endName(true);if(key==='Escape'){e.stopPropagation();endName(false)}return}
+  if(key==='Escape'){if($('menu').innerHTML)return menu();if(typing)return e.target.blur();if(T)return toggleTry();
+    if(V.tool!=='pick')V.tool='pick';else if(V.all)V.all=null;else if(V.inside&&V.sel)V.sel=null;else if(V.inside){V.sel=V.inside;V.inside=null}else V.sel=null;return draw()}
+  if(typing||T)return;
+  if(c&&code==='KeyZ'){e.preventDefault();return e.shiftKey?step(future,past):step(past,future)}if(c&&code==='KeyY'){e.preventDefault();return step(future,past)}
+  if(V.mode!=='design')return;
+  if(c&&code==='KeyD'){e.preventDefault();return twin()}if(c)return;
+  const s=picked(),tool={KeyV:'pick',KeyB:'btn',KeyT:'txt',KeyS:'sl',KeyA:'area'}[code];if(tool&&!V.all){V.tool=tool;return draw()}
+  if(key==='Delete'||key==='Backspace')return remove();
+  if(key==='Enter'&&s?.type==='area'&&e.target===document.body){enter(s.id);return draw()}
+  const a={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[key];
+  if(a&&s){e.preventDefault();const m=e.shiftKey?10:1;change(()=>{s.x=Math.max(0,s.x+a[0]*m);s.y=Math.max(0,s.y+a[1]*m)})}});
+
+function exportGdl(){
+  const rows=[],first=[];
+  for(const a of doc.areas){const g=a.wins.length>1;
+    for(const w of a.wins)rows.push(['Popup Page',`${a.name} ${w.name}`,`${a.w} × ${a.h}${g?`, группа ${a.name}`:''}`]);
+    for(const p of doc.pages)for(const i of p.items)if(i.area===a.id){rows.push(['Popup Page Reference',p.name,`${i.x}, ${i.y} → ${g?'группа '+a.name:a.name+' '+a.wins[0].name}`]);first.push(`${p.name}: ${a.wins[0].name}`)}}
+  $('dlg').innerHTML=`<h1>Что получит GUI Designer</h1><div class="dim">Областей в Studio: ${doc.areas.length}. Остальное экспорт создаст сам. Это макет, файл не создаётся.</div><table><tr><th>Объект Extron</th><th>Где</th><th>Что записано</th></tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table><h2>Программисту</h2><p style="margin:4px 0 16px">GDL не хранит, какое окно показать при входе. ${esc(first.join('. '))}.</p><button class="main" data-do="close">Закрыть</button>`;
+  $('dlg').showModal()}
+const sized=new ResizeObserver(()=>draw());sized.observe($('field'));
+}
+</script>
+</body>
+</html>

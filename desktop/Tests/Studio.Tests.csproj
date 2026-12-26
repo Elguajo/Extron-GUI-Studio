@@ -13,6 +13,6 @@
     <Content Include="../Samples/Restaurant.studio.json" Link="Samples/Restaurant.studio.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../docs/format/SGDL_SPEC.ru.md" Link="Sgdl/SGDL_SPEC.ru.md" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../CoreTests/Sgdl/*.sgdl" LinkBase="Sgdl" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../CoreTests/Versions/*.json" LinkBase="Versions" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../CoreTests/Versions/*.json;../CoreTests/Versions/*.sgdl" LinkBase="Versions" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

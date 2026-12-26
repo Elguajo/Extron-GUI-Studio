@@ -5,7 +5,7 @@ namespace Extron.Studio.Canvas;
 // What a press asks of the window: a gesture to hold, or a change of the view, which belongs to the window.
 public readonly record struct PressResult(ICanvasTool? Tool = null, bool Pan = false, bool FocusScreen = false, bool Canvas = false);
 
-// What lies under the mouse while no button is down: a link's end, else a layer, and the selected layer's grip.
+// What lies under the mouse while no button is down: a link's end or line, else a layer, and the selected layer's grip.
 public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip);
 
 // Which tool takes the pointer (05-026). The window passes the point and the active tool and holds the
@@ -20,6 +20,12 @@ public static class CanvasInput
         if (ToolCatalog.Get(tool) is { Begin: { } begin } info && info.In(session.Mode) && !session.Trying) return new(begin(session, camera, x, y));
         // Logic: a link's arrow is taken by its end, wherever it stands
         if (RetargetLinkTool.Begin(session, camera, x, y) is { } end) return new(end);
+        // An arrow by its line; a button under it is taken first (05-084)
+        if (LinkCurves.LineAt(session, camera, x, y) is { } line)
+        {
+            session.SelectLink(line);
+            return default;
+        }
         // The selected layer's corners and sides resize it, even where they stand outside the screen
         if (SceneLayout.GripAt(session, camera, x, y) is var grip && grip != Grip.None)
             return new(new MoveResizeTool(session, session.Selection!, grip, x, y));
@@ -29,6 +35,7 @@ public static class CanvasInput
             SelectionAction.Move or SelectionAction.MoveOrToggle or SelectionAction.MoveOrSelect =>
                 new(new MoveResizeTool(session, session.Selection!, Grip.None, x, y, action, copy: alt)),
             SelectionAction.Marquee => new(new MarqueeTool(session, camera, x, y, shift)),
+            SelectionAction.MoveScreen => new(new MoveScreenTool(session, camera, session.ActiveScreen, x, y)),
             SelectionAction.Pan => new(Pan: true),
             SelectionAction.FocusScreen => new(FocusScreen: true),
             _ => default
@@ -37,7 +44,7 @@ public static class CanvasInput
 
     public static HoverResult Hover(EditorSession session, Camera camera, double x, double y)
     {
-        var link = LinkCurves.EndAt(session, camera, x, y);
+        var link = LinkCurves.EndAt(session, camera, x, y) ?? LinkCurves.LineAt(session, camera, x, y);
         var layer = link is null && SceneLayout.Hit(session, camera, x, y) is { } at ? session.PickAt(at.Screen, at.X, at.Y) : null;
         return new(layer, link, SceneLayout.GripAt(session, camera, x, y));
     }

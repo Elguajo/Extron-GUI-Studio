@@ -36,6 +36,16 @@ internal static partial class StudioRules
     // The same for layers taken together on the canvas (05-076)
     public const string Group = "group";
 
+    // Where the user put a screen on the canvas (05-084)
+    public const string Place = "place";
+
+    public static void CheckPlace(JsonNode? page)
+    {
+        if (page is not JsonObject screen || !screen.TryGetPropertyValue(Place, out var place)) return;
+        if (place is not JsonArray { Count: 2 } at || !at.All(side => side is JsonValue value && value.TryGetValue(out int pixels) && Math.Abs((long)pixels) <= ScreenMap.Farthest))
+            throw new InvalidDataException($"'{Place}' of screen '{screen["key"]}' is not two numbers.");
+    }
+
     public static string? GroupOf(JsonNode? layer) => Text(layer, Group);
 
     public static bool Is(JsonNode? layer, string flag) => layer?[flag] is JsonValue value && value.GetValueKind() == JsonValueKind.True;

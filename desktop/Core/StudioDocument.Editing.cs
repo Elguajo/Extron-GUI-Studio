@@ -130,8 +130,10 @@ public sealed partial class StudioDocument
     public StudioDocument ForPanel()
     {
         static bool Marked(JsonObject layer) => layer.ContainsKey(StudioRules.Locked) || layer.ContainsKey(StudioRules.Hidden) || layer.ContainsKey(StudioRules.Group);
-        if (!layers.Any(list => list.Any(Marked))) return this;
+        if (!layers.Any(list => list.Any(Marked)) && !ScreensOf(frame).Any(screen => screen["page"]!.AsObject().ContainsKey(StudioRules.Place))) return this;
         var draft = new Draft(this);
+        foreach (var screen in draft.Screens)
+            if (screen.Page.ContainsKey(StudioRules.Place)) screen.EditPage().Remove(StudioRules.Place);
         foreach (var screen in draft.Screens)
             for (int i = 0; i < screen.Layers.Count; i++)
                 if (Marked(screen.Layers[i]))

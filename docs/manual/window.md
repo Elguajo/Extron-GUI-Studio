@@ -17,9 +17,9 @@ What stands where in Studio, and how to arrange it your way.
 9. **Inspector.** Everything about the selection: position, size, states, text and ID.
 10. **Status line.** The panel, problems, whether the file is saved, the selection, the [keyboard shortcuts](shortcuts.md), the dot grid and the zoom. Click **Not saved** to save.
 
-## Find a command
+## Find a command, a screen or a control
 
-Press **Ctrl+K** and type a part of its name. The list also shows the keys of each command, so you learn them as you go. [Keyboard shortcuts](shortcuts.md) has them all.
+Press **Ctrl+K** and type a part of its name. The list also shows the keys of each command, so you learn them as you go. For a control you can type its Control ID, such as `8101`: **Enter** selects it and brings its screen into view. [Keyboard shortcuts](shortcuts.md) has them all.
 
 ## Move around the canvas
 

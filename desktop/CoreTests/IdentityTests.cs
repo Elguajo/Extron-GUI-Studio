@@ -38,16 +38,18 @@ internal static partial class Program
         var linkedCopy = linked.DuplicateLayer("mute");
         var graph = linkedCopy.Document.Behavior!;
         var session = graph.StartPreview();
-        Check(graph.Links.SequenceEqual(linked.Behavior!.Links) && graph.Issues.Count == 0 &&
-            !session.Dispatch(linkedCopy.Key, ControlEvent.Press) && session.Dispatch("mute", ControlEvent.Press),
-            "copy does not run the original's actions");
+        Check(graph.Links.SequenceEqual([.. linked.Behavior!.Links, new("link-1", linkedCopy.Key, ControlEvent.Press, StudioAction.Navigate, "home")]) && graph.Issues.Count == 0 &&
+            session.Dispatch(linkedCopy.Key, ControlEvent.Press) && session.Dispatch("mute", ControlEvent.Press),
+            "a copy runs the original's actions by links of its own");
+        Check(StudioDocument.Read(linkedCopy.Document.Serialize()).Serialize() == linkedCopy.Document.Serialize(), "copied links survive save and reopen");
 
         var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
         var close = audio.DuplicateLayer("close-volume").Document;
         var popup = close.Snapshot()["popups"]![0]!["layers"]!.AsArray();
         Check(popup.Count == 2 && popup[1]!["objectId"]!.GetValue<int>() == 302 &&
             popup[1]!["controlId"]!.GetValue<int>() == 8302 && Unique(close) &&
-            close.Behavior!.Links.SequenceEqual(audio.Behavior!.Links), "popup copy stays in its popup");
+            close.Behavior!.Links.Count == audio.Behavior!.Links.Count + 1 &&
+            close.Behavior.Links[^1] is { Source: "close-volume-2", Action: StudioAction.HidePopup, Target: "volume" }, "popup copy stays in its popup and closes it");
 
         Reject(() => home.DuplicateLayer("missing"), "unknown layer key");
         var full = home.Snapshot();
@@ -111,7 +113,7 @@ internal static partial class Program
         var page = arranged.Snapshot()["pages"]![0]!["layers"]!.AsArray();
         var session = arranged.Behavior!.StartPreview();
         Check(page.Select(l => l!["key"]!.GetValue<string>()).SequenceEqual(["open-audio-2", "open-audio"]) &&
-            SameIds(arranged, pair) && arranged.Behavior.Links.SequenceEqual(audio.Behavior!.Links) &&
+            SameIds(arranged, pair) && arranged.Behavior.Links.SequenceEqual(pair.Behavior!.Links) &&
             arranged.Behavior.Issues.Count == 0 && session.Dispatch("open-audio", ControlEvent.Press) &&
             session.Page == "audio", "Studio/2 keeps links after move, reorder and reopen");
         Check(arranged.Snapshot()["popups"]![0]!["layers"]![0]!["rect"]!.AsArray()

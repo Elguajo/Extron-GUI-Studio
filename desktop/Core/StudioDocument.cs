@@ -31,6 +31,7 @@ public sealed partial class StudioDocument
     private StudioDocument(JsonObject data, bool interactive)
     {
         Size = SizeOf(data);
+        foreach (var screen in ScreensOf(data)) StudioRules.CheckPlace(screen["page"]);
         foreach (var screen in ScreensOf(data))
             foreach (var layer in screen["layers"] as JsonArray ?? [])
                 if (layer is JsonObject one) StudioRules.CheckFlags(one);
@@ -249,8 +250,9 @@ public sealed partial class StudioDocument
 
     // The copies of a group keep its stacking order and lie together right above its front layer, so no original
     // covers a copy. One layer's copy lands right after it, as before. Keys come back in the order asked for.
-    // dx, dy: how far the copies stand from their originals (05-070).
-    public LayerCopies DuplicateLayers(IReadOnlyCollection<string> layerKeys, int dx = CopyShift, int dy = CopyShift)
+    // dx, dy: how far the copies stand from their originals (05-070). screen: another one for the copies, in front there.
+    // The buttons' arrows are copied with them (05-084).
+    public LayerCopies DuplicateLayers(IReadOnlyCollection<string> layerKeys, int dx = CopyShift, int dy = CopyShift, string? screen = null)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
@@ -288,7 +290,11 @@ public sealed partial class StudioDocument
             copies[key] = copyKey;
         }
         Regroup(made, groups);
-        foreach (var copy in made) owner.Insert(place++, copy);
+        var there = screen is null || screen == owner.Key ? owner : draft.Screen(screen);
+        if (there != owner) place = there.Layers.Count;
+        foreach (var copy in made) there.Insert(place++, copy);
+        var links = (frame["links"] as JsonArray ?? []).Select(link => link!.AsObject()).Where(link => copies.ContainsKey(link["source"]!.GetValue<string>())).ToList();
+        GiveLinks(draft, links, owner.Key, copies.Select(pair => (pair.Key, pair.Value, there.Key)));
         return new(new StudioDocument(draft), layerKeys.Select(key => copies[key]).ToList());
     }
 

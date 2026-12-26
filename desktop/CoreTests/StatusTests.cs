@@ -10,7 +10,7 @@ internal static partial class Program
     static void CheckStatus(string dir)
     {
         string file = Path.Combine(dir, "Status.studio.json");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"), file, true);
+        File.WriteAllText(file, AudioWithWayBack().Serialize());
         using var project = ProjectFile.Open(file);
         var session = new EditorSession(project.Saved);
         var line = new StatusModel(session);
@@ -58,8 +58,10 @@ internal static partial class Program
         other.SetRect(layer.Key, layer.Rect with { Y = edge.Height - layer.Height + 1 });
         var flush = other.Screens[1].Layers[0];
         other.SetRect(flush.Key, flush.Rect with { X = edge.Width - flush.Width, Y = 0 });
-        var told = StudioCommands.Check(other.Document).Select(i => (string?)i!["link"] ?? (string?)i["layer"]).ToList();
-        Check(told.Count == 3 && otherLine.Read().Problems.Select(problem => problem.Link ?? problem.Layer).SequenceEqual(told),
+        // After them the screens the broken link cut off
+        var told = StudioCommands.Check(other.Document).Select(i => (string?)i!["link"] ?? (string?)i["layer"] ?? (string?)i["screen"]).ToList();
+        Check(told.Count(key => other.Screens.All(screen => screen.Key != key)) == 3 &&
+            otherLine.Read().Problems.Select(problem => problem.Link ?? problem.Layer ?? problem.Screen).SequenceEqual(told),
             "status: the window and the agent list the same problems, a layer at the very edge is none");
         otherLine.Show(error.Problems[0]);
         Check(other.Selection == source, "status: a click on the broken link selects its button");

@@ -17,7 +17,7 @@ internal static partial class Program
     {
         string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json");
         string file = Path.Combine(dir, "Line.studio.json");
-        File.Copy(sample, file, true);
+        File.WriteAllText(file, AudioWithWayBack().Serialize());
         bool dots = AppSettings.Current.DottedGrid;
         Loc.Instance.Language = "en";
         var window = new EditorWindow(file) { Width = 960, Height = 600, ShowActivated = false, ShowInTaskbar = false };
@@ -137,8 +137,9 @@ internal static partial class Program
         links[1]!["source"] = "button-404";
         File.WriteAllText(file, data.ToJsonString());
         window = new EditorWindow(file);
-        var broken = window.ProblemMenu().Items.Cast<MenuItem>().ToList();
-        Check(Text("ErrorCount") == "2" && broken.Count == 2 && broken.Count(problem => problem.IsEnabled) == 1 &&
+        // After them the screens these links led to are told of
+        var broken = window.ProblemMenu().Items.Cast<MenuItem>().Take(2).ToList();
+        Check(Text("ErrorCount") == "2" && Text("WarningCount") == "2" && broken.Count == 2 && broken.Count(problem => problem.IsEnabled) == 1 &&
             broken.Single(problem => !problem.IsEnabled).Header is "A link has lost its button, Try is blocked", "status bar: broken links are errors, only one with a button leads anywhere");
         window.Close();
     }

@@ -47,8 +47,8 @@ internal static partial class Program
             "agent copy gets a new Control ID from the core");
         var overview = StudioCommands.Overview(audio);
         Check(overview["screens"]!.AsArray().Count == 4 && overview["links"]!.AsArray().Count == 3 &&
-            overview["issues"]!.AsArray().Count == 0 && overview["size"]!["width"]!.GetValue<int>() == audio.Size.Width,
-            "agent overview: four screens, three links, no issues");
+            overview["issues"]!.AsArray() is [{ } dead] && (string)dead["screen"]! == "audio" && (string)dead["severity"]! == "warning" && overview["size"]!["width"]!.GetValue<int>() == audio.Size.Width,
+            "agent overview: four screens, three links, a warning of the page with no way on");
         var outside = StudioCommands.ApplyAll(audio, Ops("""[{"op":"placeLayer","layer":"open-audio","x":-5,"y":0}]""")).Document;
         Check(StudioCommands.Check(outside).Any(i => i!["layer"]?.GetValue<string>() == "open-audio"),
             "agent check warns about a layer outside the panel");

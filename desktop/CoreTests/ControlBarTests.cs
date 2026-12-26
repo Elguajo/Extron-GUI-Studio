@@ -219,7 +219,7 @@ internal static partial class Program
         IReadOnlyList<string> Items(EditorMode mode = EditorMode.Design) => ControlBar.Items(saved, mode, id => id is "Undo" or "ExportCommand");
         Check(Items().SequenceEqual(ControlBar.Usual(EditorMode.Design)) && Items(EditorMode.Logic).SequenceEqual(ControlBar.Usual(EditorMode.Logic)), "set: the usual one until it is changed");
         saved["Design"] = ["align", "command:Undo", "gone", "command:Gone", "behavior", "align", "geometry"];
-        Check(string.Join(" ", Items()) == "align command:Undo geometry" && Items(EditorMode.Logic).Count == 3, "set: unknown and repeated items are passed over, Logic keeps its own");
+        Check(string.Join(" ", Items()) == "align command:Undo geometry" && Items(EditorMode.Logic).Count == 4, "set: unknown and repeated items are passed over, Logic keeps its own");
         saved["Design"] = ["command:Undo", "screen", "align"];
         Check(string.Join(" ", Items()) == "command:Undo kinds align", "set: where the screen's background stood, the kinds stand");
         saved["Design"] = [];

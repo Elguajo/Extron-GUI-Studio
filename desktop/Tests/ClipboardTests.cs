@@ -60,7 +60,7 @@ internal static partial class Program
         window.EditKey(Key.V, ctrl);
         Check(!window.Session.CanUndo && Said() == Loc.T("CopyFailed"), "a broken clip changes nothing");
         window.Session.SetMode(EditorMode.Logic);
-        Check(!window.CommandOf("PasteLayers").Can && !window.CommandOf("CopyLayers").Can, "Logic: no cut, copy and paste");
+        Check(!window.CommandOf("PasteLayers").Can && !window.CommandOf("CopyLayers").Can, "Logic: nothing to copy or paste while no button is selected");
         window.Close();
 
         // The keys of everything back

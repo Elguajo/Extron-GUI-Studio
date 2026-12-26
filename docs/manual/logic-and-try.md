@@ -4,9 +4,13 @@ Link buttons to pages and popups, then press them as you would on the panel.
 
 ## See the whole project
 
-Press **2** for Logic. All pages and popups stand side by side, and every link is an arrow from a button to the screen it opens.
+Press **2** for Logic. All pages and popups stand on one map, and every link is an arrow from a button to the screen it opens.
 
 ![Logic with Home, Hall audio, Terrace audio and Video wall; arrows show which button opens which screen, and the inspector shows Press to Hall audio for the selected button](../screenshots/studio-restaurant-logic-light.png)
+
+Select a button and only its arrows stay bright, the others turn pale. Click the name of a screen to see the arrows that start or end there. A click on the empty canvas brings all of them back.
+
+To arrange the map, drag a screen by its name. It lines up with its neighbours, **Alt** lets it stand freely. **Arrange screens by links** under **Screen** in the main menu does it for you: the start page on the left, then the pages it leads to, popups under the page that opens them. The map is only for you, the panel does not see it.
 
 ## Link a button
 
@@ -16,11 +20,17 @@ Press **2** for Logic. All pages and popups stand side by side, and every link i
 
 The screen that will get the arrow lights up while you drag, so you can go straight across other pages. If the screen you need is outside the window, hold the arrow at the edge and the canvas scrolls there.
 
+Let go on the empty canvas to choose a new page, a new popup or one of the screens you have.
+
+To link several buttons to one screen, press **V**, select them with **Shift** or a frame, then press **L** and drag from any of them.
+
 To send a link somewhere else, drag the end of its arrow to another screen.
+
+To give other buttons the same links, select a button, press **Ctrl+C**, select the others and press **Ctrl+V**. A copy of a button has its links from the start.
 
 ## Change or remove a link
 
-Select the button and click its row under **Behavior** in the inspector.
+Click an arrow and press **Delete** to remove it. For the rest, select the button and click its row under **Behavior** in the inspector.
 
 | Choose | To |
 | --- | --- |

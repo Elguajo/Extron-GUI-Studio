@@ -16,22 +16,49 @@ public static class LinkCurves
             : Math.Max(60, 0.42f * Length);
         public SKPoint C1 => new(Start.X + StartDir.X * K, Start.Y + StartDir.Y * K);
         public SKPoint C2 => new(End.X + EndDir.X * K, End.Y + EndDir.Y * K);
+        public float Away(SKPoint at)
+        {
+            const int steps = 24;
+            float least = float.MaxValue;
+            var from = Start;
+            for (int i = 1; i <= steps; i++)
+            {
+                float t = (float)i / steps, u = 1 - t;
+                float a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+                var to = new SKPoint(a * Start.X + b * C1.X + c * C2.X + d * End.X, a * Start.Y + b * C1.Y + c * C2.Y + d * End.Y);
+                var way = to - from;
+                float along = way.LengthSquared == 0 ? 0 : Math.Clamp(((at.X - from.X) * way.X + (at.Y - from.Y) * way.Y) / way.LengthSquared, 0, 1);
+                least = Math.Min(least, SKPoint.Distance(at, new(from.X + way.X * along, from.Y + way.Y * along)));
+                from = to;
+            }
+            return least;
+        }
         public SKPoint Head => new(End.X + EndDir.X * 5, End.Y + EndDir.Y * 5);  // the middle of the arrow
     }
 
     private const float EndReach = 10;  // view pixels round the arrow's middle
+    private const float LineReach = 6;  // and to each side of its line
 
     // The link whose arrow is under the point. Of several the selected button's own is first, then the nearest one,
     // then the one drawn on top.
-    public static string? EndAt(EditorSession session, Camera camera, double x, double y)
+    public static string? EndAt(EditorSession session, Camera camera, double x, double y) =>
+        Nearest(session, camera, x, y, EndReach, (curve, at) => SKPoint.Distance(curve.Head, at));
+
+    // The link whose line is under the point (05-084). A button or a screen's name there is
+    // taken instead: it is the smaller aim.
+    public static string? LineAt(EditorSession session, Camera camera, double x, double y) =>
+        SceneLayout.Hit(session, camera, x, y) is { } on && EditorSession.HitTest(on.Screen, on.X, on.Y) is { } key && ControlCatalog.RunsLinks(session.Layer(key)?.Kind) ||
+        SceneLayout.NameAt(session, camera, x, y) is not null ? null : Nearest(session, camera, x, y, LineReach, (curve, at) => curve.Away(at));
+
+    private static string? Nearest(EditorSession session, Camera camera, double x, double y, float reach, Func<Curve, SKPoint, float> distance)
     {
         if (session.Trying || session.Mode != EditorMode.Logic || session.Document.Behavior is not { } graph) return null;
         var placed = SceneLayout.Place(session);
         var at = new SKPoint((float)x, (float)y);
         return graph.Links
             .Select((link, i) => (link, i, away: Between(session, camera, placed, link.Source, link.Target) is { } curve
-                ? SKPoint.Distance(curve.Head, at) : float.MaxValue))
-            .Where(item => item.away <= EndReach)
+                ? distance(curve, at) : float.MaxValue))
+            .Where(item => item.away <= reach)
             .OrderByDescending(item => session.Selection == item.link.Source).ThenBy(item => item.away).ThenByDescending(item => item.i)
             .Select(item => item.link.Key).FirstOrDefault();
     }
@@ -43,14 +70,18 @@ public static class LinkCurves
 
     internal static void Draw(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed, string? hot, string? pulled)
     {
-        foreach (var link in session.Document.Behavior?.Links ?? [])
+        // The links of what is chosen lie over the others, which pale (05-084)
+        var lit = session.LitLinks;
+        string? chosen = session.SelectedLink;
+        foreach (var link in (session.Document.Behavior?.Links ?? []).OrderBy(link => lit?.Contains(link.Key) == true))
             if (link.Key != pulled && Between(session, camera, placed, link.Source, link.Target) is { } curve)
-                Draw(canvas, curve, session.Selection == link.Source, link.Key == hot);
+                Draw(canvas, curve, lit?.Contains(link.Key), link.Key == hot || link.Key == chosen);
     }
 
     // An arrow in the hand always ends at the pointer, so a screen on the way does not hold it (05-082). The screen that
     // gets it when let go here is lit.
-    internal static void DrawPulled(SKCanvas canvas, EditorSession session, Camera camera, string source, double x, double y)
+    internal static void DrawPulled(SKCanvas canvas, EditorSession session, Camera camera, string source, double x, double y,
+        IReadOnlyList<string>? sources = null)
     {
         var placed = SceneLayout.Place(session);
         if (TargetAt(session, camera, source, x, y) is { } target)
@@ -61,7 +92,8 @@ public static class LinkCurves
             using var edge = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 2.5f, IsAntialias = true };
             canvas.DrawRect(screen, edge);
         }
-        if (ToPoint(session, camera, placed, source, new((float)x, (float)y)) is { } curve) Draw(canvas, curve, true, false);
+        foreach (string from in sources ?? [source])
+            if (ToPoint(session, camera, placed, from, new((float)x, (float)y)) is { } curve) Draw(canvas, curve, true, false);
     }
 
     private const float Reach = 10;  // from a screen to the ring its arrows end on
@@ -96,14 +128,17 @@ public static class LinkCurves
         return (new(right ? button.Right + 8 : button.Left - 8, button.MidY), new(right ? 1 : -1, 0));
     }
 
-    private static void Draw(SKCanvas canvas, Curve curve, bool on, bool hot)
+    // lit: of what is chosen, or null when nothing is. hot: under the mouse or selected, so its end can be taken.
+    private static void Draw(SKCanvas canvas, Curve curve, bool? lit, bool hot)
     {
+        bool on = lit == true;
+        byte strength = on || hot ? (byte)255 : lit is null ? (byte)204 : (byte)64;
         using var builder = new SKPathBuilder();
         builder.MoveTo(curve.Start);
         builder.CubicTo(curve.C1, curve.C2, curve.End);
         using var path = builder.Detach();
-        using var line = new SKPaint { Color = Palette.Accent.WithAlpha(on || hot ? (byte)255 : (byte)204), IsStroke = true, StrokeWidth = on || hot ? 2.5f : 1.75f, IsAntialias = true };
-        if (CanvasRenderer.HaloUnder(line) is { } halo) using (halo) canvas.DrawPath(path, halo);
+        using var line = new SKPaint { Color = Palette.Accent.WithAlpha(strength), IsStroke = true, StrokeWidth = on || hot ? 2.5f : 1.75f, IsAntialias = true };
+        if (lit != false && CanvasRenderer.HaloUnder(line) is { } halo) using (halo) canvas.DrawPath(path, halo);
         canvas.DrawPath(path, line);
         // The arrow along the curve's last part
         var end = curve.End;
@@ -116,7 +151,7 @@ public static class LinkCurves
         using var head = tip.Detach();
         using var arrow = new SKPaint { Color = line.Color, IsAntialias = true };
         canvas.DrawPath(head, arrow);
-        using var dot = new SKPaint { Color = SKColors.White, IsAntialias = true };
+        using var dot = new SKPaint { Color = lit == false && !hot ? SKColors.White.WithAlpha(strength) : SKColors.White, IsAntialias = true };
         using var dotLine = new SKPaint { Color = line.Color, IsStroke = true, StrokeWidth = 1.5f, IsAntialias = true };
         void Dot(SKPoint at, float r) { canvas.DrawCircle(at, r, dot); canvas.DrawCircle(at, r, dotLine); }
         Dot(curve.Start, on ? 4.5f : 3.5f);

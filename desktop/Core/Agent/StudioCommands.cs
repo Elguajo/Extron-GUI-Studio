@@ -56,7 +56,7 @@ public static class StudioCommands
         new("moveLayerToScreen", "Moves a layer to another screen, keeping its key, IDs and links.", CommandEffect.Edit,
             Schema(("layer", "string", LayerField), ("screen", "string", "The target page or popup key."),
                 ("index", "integer", "Its place in the target screen, 0 = backmost."))),
-        new("duplicateLayer", "Copies a layer 12 px lower right with new IDs; the copy has no links. Result: key.", CommandEffect.Edit,
+        new("duplicateLayer", "Copies a layer 12 px lower right with new IDs and the same links. Result: key.", CommandEffect.Edit,
             Schema(("layer", "string", LayerField))),
         new("deleteLayer", "Deletes a layer together with the links that start at it.", CommandEffect.Delete,
             Schema(("layer", "string", LayerField))),
@@ -77,7 +77,7 @@ public static class StudioCommands
             Schema(("layers", "array", LayersField))),
         new("ungroupLayers", "Takes apart every group the given layers belong to; the layers stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField))),
-        new("copyLayersToScreens", "Copies layers of one screen to the same place on other screens, in front, with new IDs; the copies have no links. Result: keys, screen by screen, back to front.", CommandEffect.Edit,
+        new("copyLayersToScreens", "Copies layers of one screen to the same place on other screens, in front, with new IDs and the same links; a button that hides the popup it lies on hides the copy's popup. Result: keys, screen by screen, back to front.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("screens", "array", "The keys of the target pages or popups."))),
         new("alignLayers", "Lines up layers of one screen by their common frame, or a single layer by its screen; sizes, IDs and links stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("align", "string", "left, horizontalCenter, right, top, verticalCenter or bottom."))),
@@ -112,6 +112,10 @@ public static class StudioCommands
         new("editLink", "Changes when a link runs and what it does; its button and target stay.", CommandEffect.Edit,
             Schema(("link", "string", "The link's key."), ("event", "string", "press or release."),
                 ("action", "string", "navigate for a page; showPopup or hidePopup for a popup."))),
+        new("placeScreen", "Puts a page or popup on the editor's canvas; the panel does not see it. The others stay. Where it would run into another screen it stands beside it.", CommandEffect.Edit,
+            Schema(("screen", "string", "The page or popup key."), ("x", "integer", "Left side on the canvas, in panel pixels."), ("y", "integer", "Its top."))),
+        new("arrangeScreens", "Lays all screens out on the editor's canvas by their links: the start page on the left, then the pages it leads to, popups under the page that opens them.", CommandEffect.Edit,
+            Schema()),
         new("retargetLink", "Leads a link to another page or popup; its key, button and event stay. A page is opened, a popup shown (or still hidden, if the link hid one).", CommandEffect.Edit,
             Schema(("link", "string", "The link's key."), ("target", "string", "The page or popup key."))),
         new("removeLink", "Removes one link by its key.", CommandEffect.Delete,
@@ -215,7 +219,7 @@ public static class StudioCommands
             case "ungroupLayers":
                 return (document.UngroupLayers(Texts(op, "layers")), Done());
             case "copyLayersToScreens":
-                var spread = document.PasteLayers(document.TakeLayers(Texts(op, "layers"), ""), Texts(op, "screens"));
+                var spread = document.PasteLayers(document.TakeLayers(Texts(op, "layers"), ""), Texts(op, "screens"), home: true);
                 var placed = Done();
                 placed["keys"] = new JsonArray([.. spread.Keys.Select(key => (JsonNode?)key)]);
                 return (spread.Document, placed);
@@ -260,6 +264,10 @@ public static class StudioCommands
                 return (added.Document, Done(added.Key));
             case "editLink":
                 return (document.EditLink(Text(op, "link"), Event(op), Action(op)), Done());
+            case "placeScreen":
+                return (document.PlaceScreen(Text(op, "screen"), Number(op, "x"), Number(op, "y")), Done());
+            case "arrangeScreens":
+                return (document.ArrangeScreens(), Done());
             case "retargetLink":
                 return (document.RetargetLink(Text(op, "link"), Text(op, "target")), Done());
             default: // removeLink
@@ -350,6 +358,12 @@ public static class StudioCommands
                         ["message"] = $"Layer '{layer["key"]}' goes outside the {document.Size.Width} × {document.Size.Height} panel."
                     });
             }
+        foreach (var (screen, problem) in document.Flow().Problems)
+            issues.Add(new JsonObject
+            {
+                ["severity"] = "warning", ["screen"] = screen, ["field"] = "links",
+                ["message"] = problem == FlowProblem.NoWayIn ? $"No link leads to screen '{screen}' from the start page." : $"There is no way on from screen '{screen}': no button leaves or closes it."
+            });
         return issues;
     }
 
@@ -408,6 +422,11 @@ public static class StudioCommands
             changes.Add(Change("linkChanged", key, $"Link '{key}': {link["source"]} {link["event"]} → {link["action"]} {link["target"]}."));
         foreach (var key in oldLinks.Keys.Where(k => !newLinks.ContainsKey(k)))
             changes.Add(Change("linkRemoved", key, $"Link '{key}' removed."));
+        // Told of screens that were put somewhere; in the row of a map never touched a new page shifts the popups by itself
+        var oldPlaces = before.ScreenPlaces();
+        foreach (var (key, screen) in newScreens)
+            if (StudioDocument.PlaceOf(screen["page"]) is { } place && oldPlaces.TryGetValue(key, out var was) && was != place)
+                changes.Add(Change("screenMoved", key, $"Screen '{key}' stands at [{place.X},{place.Y}] on the canvas."));
         if (!JsonNode.DeepEquals(a["startPage"], b["startPage"]))
             changes.Add(Change("startPage", b["startPage"]?.GetValue<string>() ?? "", $"Start page is now '{b["startPage"]}'."));
         if (!JsonNode.DeepEquals(a["offline"]?["enabled"], b["offline"]?["enabled"]))

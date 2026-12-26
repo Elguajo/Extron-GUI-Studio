@@ -72,9 +72,10 @@ public sealed class MoveResizeTool : ICanvasTool
             {
                 target = spot.Screen;
                 var pages = SceneLayout.Place(session);
-                double offset = pages.First(p => p.Screen == preview.Screen).X - pages.First(p => p.Screen == target).X;
+                var (left, here) = (pages.First(p => p.Screen == preview.Screen), pages.First(p => p.Screen == target));
                 if (shift) { dy = 0; shift = false; lockY = true; }
-                dx += offset;
+                else dy += left.Y - here.Y;
+                dx += left.X - here.X;
             }
         }
         var (rect, guides) = Snapping.Apply(Start, grip, dx, dy, camera.Scale, target, session.Size, copy ? [] : moving, shift, alt || gap, lockY);

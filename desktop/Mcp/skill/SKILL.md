@@ -21,6 +21,8 @@ A Studio project describes a TouchLink panel: pages, popups, an Offline Page, la
 - Never set Object ID or Control ID: Studio gives them. Report the ones the answer shows (programmers bind Control IDs in Global Configurator).
 - Keep layers inside the panel: an `issues` warning on `rect` means the layer crosses the edge.
 - `navigate` targets a page; `showPopup` and `hidePopup` target a popup. Links start only at buttons. To lead an existing link elsewhere use `retargetLink`: its key, button and event stay, the action follows the target.
+- `duplicateLayer` and the other copies keep the links of the original. An `issues` warning on `links` names a screen nothing leads to or with no way on: tell the user, a control program may do it.
+- After adding several pages and links, `arrangeScreens` lays the editor's map out by the links. If the user has placed screens by hand, ask first. `placeScreen` puts one screen. The panel does not see either.
 - Deleting a layer also deletes the links that start at it. Ask before deleting what the user did not name.
 - Alignment: `alignLayers` lines layers up by their common frame (`left`, `horizontalCenter`, `right`, `top`, `verticalCenter`, `bottom`); a single layer lines up with its screen. To centre a button on the screen: `alignLayers` with that one layer, `horizontalCenter`, then `verticalCenter`. To move several layers to an edge or the centre of the screen as one group: `alignLayersToScreen`. For other places: centre x = `x + width / 2`.
 - To make a group larger or smaller: `scaleLayers` with the new common frame (`x`, `y`, `width`, `height`). Font sizes stay.

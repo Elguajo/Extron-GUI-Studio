@@ -33,6 +33,8 @@ public interface ICanvasTool : IDisposable
     string? PulledLink => null;
     // Held at the edge of the field, the gesture scrolls it (05-082)
     bool ScrollsAtEdge => false;
+    // Buttons whose arrow would end in the empty now: let go there, the window asks where it leads (05-084)
+    IReadOnlyList<string> LooseEnds => [];
     // The hover and selection frames give way to what the tool draws
     bool HidesFrames => false;
     // Drawn last, over the finished canvas

@@ -28,12 +28,16 @@ Studio shows the font, its weight, the alignment of text, the form of a shape an
 
 ## The status line counts problems
 
-Click the numbers to see the list. A click on a line selects the control.
+Click the numbers to see the list. A click on a line shows the screen and selects the control.
 
 | Problem | What it means |
 | --- | --- |
 | **A link is broken** | An error. Try does not start until you draw the link again |
 | **Outside the panel** | A warning. A part of the control is beyond the edge, and the export refuses it |
+| **No link leads here from the start page** | A warning. The page or popup cannot be reached on the panel by your links |
+| **No button leaves it** | A warning. There is no way on from the page, or nothing closes the popup |
+
+The last two appear only in a project that has links. Under them the list shows how many buttons on each screen have no link. This is not a problem: such buttons usually run the equipment from the control program.
 
 ## The screens are out of view
 

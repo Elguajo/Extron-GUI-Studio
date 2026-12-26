@@ -41,7 +41,7 @@ public static class Palette
     public static readonly SKColor Page = SKColors.White;
 }
 
-// World coordinates are panel pixels with screens placed side by side; the view is the window in DIPs.
+// World coordinates are panel pixels with the screens where ScreenMap has them; the view is the window in DIPs.
 public readonly record struct Camera(double Scale, double X, double Y)
 {
     public SKPoint ToView(double x, double y) => new((float)(x * Scale + X), (float)(y * Scale + Y));
@@ -55,23 +55,35 @@ public readonly record struct Insets(double Left, double Top, double Right, doub
 
 public static class SceneLayout
 {
-    // Between screens in Logic (PopkaStudio's GAP is 260 for a 466 px watch; a panel is wider, the names need room).
-    public const int Gap = 240;
+    public const int Gap = ScreenMap.Gap;
 
     // Design and Logic share world coordinates. Only Try isolates the running panel.
     public static IReadOnlyList<Placed> Place(EditorSession session)
     {
         if (session.Trying) return [new Placed(session.Screen(session.TryPage!), 0, 0)];
         if (session.Blank) return [];
-        int step = session.Size.Width + Gap;
-        return session.Screens.Select((screen, i) => new Placed(screen, i * step, 0)).ToList();
+        var places = session.Places;
+        return session.Screens.Select(screen => new Placed(screen, places[screen.Key].X, places[screen.Key].Y)).ToList();
+    }
+
+    // The screen whose name is under a view point. Between neighbours each name has its half of the gap.
+    public static ScreenView? NameAt(EditorSession session, Camera camera, double x, double y)
+    {
+        if (session.Trying || session.Screens.Count < 2) return null;
+        foreach (var page in Place(session))
+        {
+            var top = camera.ToView(page.X + session.Size.Width / 2.0, page.Y);
+            if (Math.Abs(y - top.Y + 28) <= 12 && Math.Abs(x - top.X) <= Math.Min(110, camera.Scale * (session.Size.Width + Gap) / 2)) return page.Screen;
+        }
+        return null;
     }
 
     public static Camera Fit(EditorSession session, double width, double height, Insets insets)
     {
         var placed = Place(session);
         if (placed.Count == 0) return new Camera(1, 0, 0);
-        double w = placed.Max(p => p.X) + session.Size.Width, h = session.Size.Height;
+        double left = placed.Min(p => p.X), above = placed.Min(p => p.Y);
+        double w = placed.Max(p => p.X) + session.Size.Width - left, h = placed.Max(p => p.Y) + session.Size.Height - above;
         double margin = placed.Count > 1 ? 48 : 24;
         double top = placed.Count > 1 ? 40 : 0;  // the screens' names
         double aw = Math.Max(1, width - insets.Left - insets.Right - 2 * margin);
@@ -79,7 +91,7 @@ public static class SceneLayout
         double scale = Math.Min(aw / w, ah / h);
         double x = insets.Left + margin + (aw - w * scale) / 2;
         double y = insets.Top + margin + top + (ah - h * scale) / 2;
-        return new Camera(scale, x, y);
+        return new Camera(scale, x - left * scale, y - above * scale);
     }
 
     // The part of the selection's frame under a view point (05-003): a corner within 8 px of it or anywhere on its
@@ -429,7 +441,7 @@ public static class CanvasRenderer
         if (PageOfSelection(session, placed, drag) is not { } p || SelectionRect(session, camera, placed, drag) is not { } frame) return;
         foreach (var layer in layers) Outline(canvas, ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), ThinLine);
         Outline(canvas, frame, FrameLine);
-        if (!session.SelectionLocked) FramePoints.Draw(canvas, frame, camera.Scale, pointer);
+        if (session.CanEdit && !session.SelectionLocked) FramePoints.Draw(canvas, frame, camera.Scale, pointer);
     }
 
     private static Placed? PageOfSelection(EditorSession session, IReadOnlyList<Placed> placed, DragPreview? drag)

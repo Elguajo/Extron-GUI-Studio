@@ -41,7 +41,7 @@ To take all buttons or labels of a screen, select nothing first. The Control Pan
 
 ## Duplicate, move and delete
 
-- **Alt+drag** pulls out a copy, and the original stays. The copy gets IDs of its own and has no links.
+- **Alt+drag** pulls out a copy, and the original stays. The copy gets IDs of its own and keeps the links.
 - **Ctrl+D** makes a copy a little aside. Right after a copy it repeats the same step: hold **Alt**, drag a button 100 pixels to the right, then press **Ctrl+D** for the third and the fourth.
 - **To another screen.** Drag a control from one screen to the other. It keeps its name, IDs and links.
 - **Delete** removes the selected controls.

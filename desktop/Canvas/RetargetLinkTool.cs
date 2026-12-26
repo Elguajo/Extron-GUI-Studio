@@ -4,7 +4,7 @@ using SkiaSharp;
 namespace Extron.Studio.Canvas;
 
 // Move in Logic: a link's arrow taken by its end and let go on another page or popup, as FigJam's connectors (05-017).
-// Anywhere else it goes back: a link always has both ends.
+// Anywhere else it goes back: a link always has both ends. A click there selects the arrow, as one on its line (05-084).
 public sealed class RetargetLinkTool : ICanvasTool
 {
     private const double ClickReach = 3;
@@ -28,12 +28,12 @@ public sealed class RetargetLinkTool : ICanvasTool
         (fromX, fromY) = (toX, toY) = (x, y);
     }
 
-    // Null when no arrow is under the press; the link's button becomes the selection
+    // Null when no arrow is under the press; the link becomes the selection
     public static RetargetLinkTool? Begin(EditorSession session, Camera camera, double x, double y)
     {
         if (LinkCurves.EndAt(session, camera, x, y) is not { } key) return null;
         var link = session.Document.Behavior!.Links.First(l => l.Key == key);
-        session.Select(link.Source);
+        session.SelectLink(key);
         return new(session, camera, link, x, y);
     }
 

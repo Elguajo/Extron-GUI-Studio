@@ -11,7 +11,7 @@ public static class ControlBar
 
     private static readonly string[] Design =
         ["kinds", "similar", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", "id", "order"];
-    private static readonly string[] Logic = ["behavior", "connect", "ids"];
+    private static readonly string[] Logic = ["behavior", "connect", "map", "ids"];
 
     // The place, the size and the Control ID stand on the right card at all times, so here they are only in the list (05-068)
     private static readonly string[] UsualDesign = [.. Design.Where(section => section is not ("geometry" or "id"))];
@@ -110,8 +110,9 @@ public sealed class ControlBarModel(EditorSession session)
         "similar" or "toscreen" or "geometry" or "order" => layers.Count > 0,
         "align" or "gap" or "same" => Many,
         "id" => One && Text("controlId") is not null,
-        "behavior" => layers.Count == 0 || (One && Kind is { RunsLinks: true }),
-        "connect" => One && Kind is { RunsLinks: true },
+        "behavior" => layers.Count == 0 || session.LinkSources.Count > 0,
+        "connect" => session.LinkSources.Count > 0,
+        "map" => layers.Count == 0 && session.Screens.Count > 1,
         "ids" => One || layers.Count == 0,
         _ => false
     };
@@ -121,7 +122,7 @@ public sealed class ControlBarModel(EditorSession session)
     public int Need(string item) => item switch
     {
         "fill" or "behavior" => 8,
-        "kinds" or "connect" => 7,
+        "kinds" or "connect" or "map" => 7,
         "align" => 11,
         "gap" => 10,
         "similar" => 9,

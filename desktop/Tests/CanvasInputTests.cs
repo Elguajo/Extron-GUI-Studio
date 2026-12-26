@@ -42,7 +42,7 @@ internal static partial class Program
         (double X, double Y)? end = null;
         for (double y = 0; y < 460 && end is null; y += 2)
             for (double x = 0; x < 900 && end is null; x += 2)
-                if (CanvasInput.Hover(session, camera, x, y).Link is not null) end = (x + 2, y + 2);
+                if (LinkCurves.EndAt(session, camera, x, y) is not null) end = (x + 2, y + 2);
         var pull = CanvasInput.Press(session, camera, ToolChoice.Move, end!.Value.X, end.Value.Y, false, false);
         Check(pull.Tool is RetargetLinkTool { PulledLink: { } pulled } && CanvasInput.Hover(session, camera, end.Value.X, end.Value.Y) is { Layer: null } over &&
             over.Link == pulled, "the arrow's end under the mouse is the one a press takes");

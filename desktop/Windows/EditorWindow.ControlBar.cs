@@ -246,6 +246,7 @@ public partial class EditorWindow
         "order" => IconCommands(to, "BringToFront", "BringForward", "SendBackward", "SendToBack"),
         "behavior" => BehaviorContent(to),
         "connect" => ConnectContent(to),
+        "map" => IconCommands(to, "ArrangeScreens"),
         _ => IdsContent(to)
     };
 
@@ -264,7 +265,7 @@ public partial class EditorWindow
         ["DuplicateAction"] = "Copy", ["UnlockAll"] = "Unlocked", ["ShowAll"] = "Shown", ["DottedGrid"] = "Dots", ["OfflinePage"] = "Offline", ["MakeStartPage"] = "Home", ["StartScreen"] = "Home", ["CustomizeBar"] = "Customize", ["CustomizeTools"] = "Customize", ["CustomizeSections"] = "Customize",
         ["kinds"] = "SelectAll", ["similar"] = "SelectSimilar", ["fill"] = "Colors", ["text"] = "Label", ["font"] = "FontSize", ["radius"] = "Radius", ["range"] = "Range",
         ["align"] = "AlignLeft", ["toscreen"] = "ScreenHorizontalCenter", ["gap"] = "GapX", ["same"] = "SameWidth", ["geometry"] = "Geometry", ["id"] = "Ids", ["order"] = "BringToFront",
-        ["behavior"] = "Logic", ["connect"] = "Link", ["ids"] = "Ids"
+        ["behavior"] = "Logic", ["connect"] = "Link", ["map"] = "ArrangeScreens", ["ids"] = "Ids"
     };
 
     // "ExportCommand" has IconExport, "AddButton" the tool's own. Public for the tests: every item has one.
@@ -562,10 +563,9 @@ public partial class EditorWindow
         Button add = null!;
         add = BarButton(to, BarIcon("IconLink"), () =>
         {
-            if (session.Selection is not { } source) return;
+            if (session.LinkSources is not { Count: > 0 } sources) return;
             var menu = BarMenu = Menu(add);
-            foreach (var screen in session.Screens.Where(screen => screen.Kind != ScreenKind.Offline))
-                Item(menu, $"{screen.Name} · {Loc.T("Screen." + screen.Kind)}", () => session.CreateLink(source, screen.Key));
+            Targets(menu, sources);
             menu.IsOpen = true;
         });
         return () => Tell(add, Loc.T("Bar.connect"));

@@ -22,7 +22,7 @@ public sealed record FoundCommand(Command Command, string Path)
 // window's buttons.
 public partial class EditorWindow
 {
-    private const int Found = 8;
+    private const int Found = 8, FoundPlaces = 4;
 
     private void SetupTopBar()
     {
@@ -167,12 +167,32 @@ public partial class EditorWindow
     {
         if (!PaletteOpen) { PaletteList.ItemsSource = null; return; }
         var words = PaletteText.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        PaletteList.ItemsSource = mainMenu.All().Where(item => item.Command.Id != "FindCommand")
+        // Commands that can run, then the project's screens and controls (05-084), then what is dimmed. The places keep a
+        // few lines of their own, so many commands do not push them out.
+        var places = words.Length == 0 ? [] : Places(words);
+        var found = mainMenu.All().Where(item => item.Command.Id != "FindCommand")
             .Where(item => words.All(word => $"{item.Path} {item.Command.Text}".Contains(word, StringComparison.CurrentCultureIgnoreCase)))
-            .Select(item => new FoundCommand(item.Command, item.Path)).OrderByDescending(found => found.Can).Take(Found).ToList();
+            .Select(item => new FoundCommand(item.Command, item.Path)).ToList();
+        var ready = found.Where(item => item.Can).Take(Found - Math.Min(places.Count, FoundPlaces)).ToList();
+        PaletteList.ItemsSource = ready.Concat(places).Concat(found.Where(item => !item.Can)).Take(Found).ToList();
         PaletteList.SelectedIndex = 0;
         PaletteNothing.Visibility = PaletteList.HasItems ? Visibility.Collapsed : Visibility.Visible;
         PaletteHint.Visibility = PaletteText.Text == "" ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // Screens by name, controls by name, Control ID or the screen they are on. A choice shows it on the canvas.
+    private List<FoundCommand> Places(string[] words)
+    {
+        if (WelcomeOpen || session.Blank || session.Trying) return [];
+        bool Fits(params string?[] texts) => words.All(word => texts.Any(text => text?.Contains(word, StringComparison.CurrentCultureIgnoreCase) == true));
+        FoundCommand Place(string name, string path, string id, Action show) => new(new Command("Place", () => { show(); FocusScreen(); }, () => true) { Name = () => name, OtherKey = id }, path);
+        var screens = session.Screens.Where(screen => Fits(screen.Name)).Select(screen => Place(screen.Name, Loc.T("Screen." + screen.Kind), "", () => { session.Select(null); session.ShowScreen(screen.Key); }));
+        var layers = session.Screens.SelectMany(screen => screen.Layers.Select(layer => (Screen: screen, Layer: layer, Id: layer.Data["controlId"]?.ToJsonString())))
+            .Where(item => Fits(item.Layer.Name, item.Id, item.Screen.Name) && !words.All(word => item.Screen.Name.Contains(word, StringComparison.CurrentCultureIgnoreCase)))
+            // An exact Control ID first
+            .OrderByDescending(item => words.Contains(item.Id))
+            .Select(item => Place(item.Layer.Name, $"{Loc.T("Kind." + item.Layer.Kind)} · {item.Screen.Name}", item.Id is null ? "" : "ID " + item.Id, () => session.Select(item.Layer.Key)));
+        return [.. screens.Concat(layers).Take(Found)];
     }
 
     public void SearchCommand(string text) => PaletteText.Text = text;

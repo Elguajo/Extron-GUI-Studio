@@ -195,7 +195,7 @@ internal static partial class Program
         Check(w.Selected.SequenceEqual(["title"]), "Ctrl in the list takes one layer out");
         w.SetMode(EditorMode.Logic);
         window.Press(At("mute"), ModifierKeys.Shift);
-        Check(w.Selected.SequenceEqual(["mute"]) && !window.Dragging && !window.EditKey(Key.A, ModifierKeys.Control), "Logic keeps single selection");
+        Check(w.Selected.SequenceEqual(["title", "mute"]) && !window.Dragging && !window.EditKey(Key.A, ModifierKeys.Control), "Logic: Shift adds a layer, nothing is dragged");
         w.SetMode(EditorMode.Design);
 
         // Preview and committed canvas agree where the group is split by a still layer and starts outside the panel

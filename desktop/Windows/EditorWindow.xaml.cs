@@ -235,6 +235,7 @@ public partial class EditorWindow : Window
                 PropsKind.Text = state.Screen.Name;
                 ShowProperties(Inspector.Group(state.Bounds!.Value, session.SelectionGap(LayerAxis.Horizontal), session.SelectionGap(LayerAxis.Vertical), new(session), session.SelectionLocked));
                 ShowCode([], []);
+                BehaviorTitle.Text = Loc.T("BehaviorHead");
                 break;
             case { Layer: { } layer }:
                 PropsIcon.Data = KindIcon(layer.Kind);
@@ -441,6 +442,7 @@ public partial class EditorWindow : Window
         pointsNear = near is { } at && FramePoints.Near(session, camera, at.X, at.Y);
         CanvasRenderer.Draw(canvas, session, camera, tool, settings.HoverOutline ? hover : null, settings.DottedGrid, hoverLink,
             near is { } mouse ? new((float)mouse.X, (float)mouse.Y) : null);
+        looseTool?.DrawOver(canvas, camera);
     }
 
     // ---------- Settings ----------
@@ -735,6 +737,7 @@ public partial class EditorWindow : Window
         BeginTool(press.Tool);
         if (press.Tool is not null) heldFrom = at;
         if (press.Pan) StartPan(at);
+        clickedFrom = press.Pan && ActiveTool == ToolChoice.Move ? at : null;
         if (press.FocusScreen) FocusScreen();
     }
 
@@ -843,7 +846,9 @@ public partial class EditorWindow : Window
     {
         bool returnToMove = tool?.ReturnToMoveOnFinish == true;
         var canvas = tool as DrawCanvasTool;
+        var (held, loose, at) = (tool, commit ? tool?.LooseEnds ?? [] : [], heldAt);
         EndTool(commit, released: commit);
+        if (loose.Count > 0 && at is { } end) AskTarget(held!, loose, end);
         if (canvas is not null && commit) CanvasDrawn(canvas.Made);
         if (returnToMove) ChooseTool(ToolChoice.Move);
     }
@@ -861,6 +866,7 @@ public partial class EditorWindow : Window
         if (panFrom is { } from)
         {
             if (at == from) return;
+            if (clickedFrom is { } first && (at - first).Length > ClickReach) clickedFrom = null;
             if (panTarget is null) CompositionTarget.Rendering += PanFrame;
             panTarget = (panTarget ?? new Point(camera.X, camera.Y)) + (at - from);
             panFrom = at;
@@ -929,6 +935,9 @@ public partial class EditorWindow : Window
         {
             EndPan();
             Surface.ReleaseMouseCapture();
+            // A click between the screens in Logic: nothing is chosen (05-084)
+            if (clickedFrom is not null && session.CanLink) session.Select(null);
+            clickedFrom = null;
         }
     }
 

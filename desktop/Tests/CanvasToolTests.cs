@@ -66,6 +66,7 @@ internal static partial class Program
 
         CheckLinkEnds(audio);
         CheckLinkScroll();
+        CheckLogicCanvas(audio);
         CheckCreateToolFinish();
         CheckToolPreviews(home);
 

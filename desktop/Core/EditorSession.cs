@@ -69,6 +69,7 @@ public sealed partial class EditorSession
             selected = value;
             selectedSet = value.ToHashSet(StringComparer.Ordinal);
             if (lastCopy is { } last && !selectedSet.SetEquals(last.Copies)) lastCopy = null;
+            selectedLink = chosenScreen = null;
             if (!selectedSet.SetEquals(shownFor)) ShownState = StudioRules.Roles[0];
         }
     }
@@ -149,6 +150,20 @@ public sealed partial class EditorSession
 
     public ScreenView Screen(string key) => Screens.First(screen => screen.Key == key);
 
+    // Where every screen stands on the canvas (05-084)
+    public IReadOnlyDictionary<string, ScreenPlace> Places
+    {
+        get
+        {
+            if (!ReferenceEquals(placedFor, Screens))
+                (placedFor, places) = (Screens, Screens.Zip(ScreenMap.Places([.. Screens.Select(screen => StudioDocument.PlaceOf(screen.Page))], Size))
+                    .ToDictionary(pair => pair.First.Key, pair => pair.Second, StringComparer.Ordinal));
+            return places;
+        }
+    }
+    private IReadOnlyList<ScreenView>? placedFor;
+    private IReadOnlyDictionary<string, ScreenPlace> places = new Dictionary<string, ScreenPlace>();
+
     public ScreenView? OwnerOf(string layerKey) => Screens.FirstOrDefault(screen => screen.Layers.Any(layer => layer.Key == layerKey));
 
     public LayerView? Layer(string? key) => key is null ? null : Screens.SelectMany(screen => screen.Layers).FirstOrDefault(layer => layer.Key == key);
@@ -177,7 +192,7 @@ public sealed partial class EditorSession
         if (main is not null && !keys.Contains(main)) throw new InvalidOperationException($"Layer '{main}' is not in the selection.");
         var next = keys.Where(key => key != main).Distinct(StringComparer.Ordinal).ToList();
         if (main is not null) next.Add(main);
-        if (next.SequenceEqual(Selected)) return;
+        if (next.SequenceEqual(Selected) && selectedLink is null) return;
         if (next.Count > 0)
         {
             var owner = OwnerOf(next[^1]) ?? throw new InvalidOperationException($"Unknown layer '{next[^1]}'.");
@@ -234,7 +249,9 @@ public sealed partial class EditorSession
     {
         _ = Screen(key);
         ActiveScreen = key;
-        if (Selection is not null && OwnerOf(Selection)?.Key != key) Selected = [];
+        // In Logic the screen itself is chosen then, and its links stand out
+        if (Selection is not null && (Mode == EditorMode.Logic || OwnerOf(Selection)?.Key != key)) Selected = [];
+        chosenScreen = Mode == EditorMode.Logic ? key : null;
         Notify();
     }
 
@@ -245,6 +262,7 @@ public sealed partial class EditorSession
         run = null;
         ShownState = StudioRules.Roles[0];
         Mode = mode;
+        selectedLink = chosenScreen = null;
         Notify();
     }
 
@@ -316,9 +334,8 @@ public sealed partial class EditorSession
         List<string> keys = [.. Selected.Where(rects.ContainsKey), .. rects.Keys.Where(key => !IsSelected(key))];
         string screen = OwnerOf(keys[0])!.Key;
         var from = LayerGeometry.Bounds(keys.Select(RectOf))!.Value;
-        var copies = Document.DuplicateLayers(keys, 0, 0);
-        var made = target == screen ? copies.Document : copies.Document.MoveLayersToScreen(copies.Keys, target);
-        made = made.WithRects(copies.Keys.Zip(keys).ToDictionary(pair => pair.First, pair => rects[pair.Second]));
+        var copies = Document.DuplicateLayers(keys, 0, 0, target);
+        var made = copies.Document.WithRects(copies.Keys.Zip(keys).ToDictionary(pair => pair.First, pair => rects[pair.Second]));
         Copied(made, copies.Keys, screen, from);
     }
 
@@ -348,13 +365,19 @@ public sealed partial class EditorSession
     public void AddScreen(bool popup)
     {
         RequireEdit();
+        var added = WithNewScreen(popup);
+        Selected = [];
+        ActiveScreen = added.Key;
+        Commit(history.Apply(_ => added.Document));
+    }
+
+    private (StudioDocument Document, string Key) WithNewScreen(bool popup)
+    {
         var document = Document.Behavior is null ? Document.WithLinks([]) : Document;
         string prefix = popup ? "Popup" : "Page";
         int n = Enumerable.Range(1, int.MaxValue - 1).First(n => !Screens.Any(s => string.Equals(s.Name, $"{prefix} {n}", StringComparison.OrdinalIgnoreCase)));
         var added = popup ? document.AddPopup($"{prefix} {n}") : document.AddPage($"{prefix} {n}");
-        Selected = [];
-        ActiveScreen = added.Key;
-        Commit(history.Apply(_ => added.Document));
+        return (added.Document, added.Key);
     }
 
     public void EditProperty(string key, string field, string value, bool screen = false)
@@ -566,28 +589,6 @@ public sealed partial class EditorSession
         RequireEdit();
         var document = Document.Behavior is null ? Document.WithLinks([]) : Document;
         Commit(history.Apply(_ => document.WithOfflinePage(!Screens.Any(s => s.Kind == ScreenKind.Offline))));
-    }
-
-    public void CreateLink(string source, string target)
-    {
-        if (Trying || Mode != EditorMode.Logic || !ControlCatalog.RunsLinks(Layer(source)?.Kind) || Screen(target).Kind == ScreenKind.Offline)
-            throw new InvalidOperationException("Choose a button and a page or popup in Logic.");
-        var document = Document.Behavior is null ? Document.WithLinks([]) : Document;
-        var action = Screen(target).Kind == ScreenKind.Popup ? StudioAction.ShowPopup : StudioAction.Navigate;
-        var added = document.AddLink(source, ControlEvent.Press, action, target);
-        if (!ReferenceEquals(added.Document, document)) Commit(history.Apply(_ => added.Document));
-    }
-
-    public void EditLink(string key, ControlEvent? trigger, StudioAction? action = null)
-    {
-        if (Trying || Mode != EditorMode.Logic || Document.Behavior?.Links.FirstOrDefault(l => l.Key == key) is not { } link) return;
-        Commit(history.Apply(d => trigger is { } when ? d.EditLink(key, when, action ?? link.Action) : d.RemoveLink(key)));
-    }
-
-    public void RetargetLink(string key, string target)
-    {
-        if (Trying || Mode != EditorMode.Logic || Document.Behavior?.Links.Any(l => l.Key == key) != true) return;
-        Commit(history.Apply(d => d.RetargetLink(key, target)));
     }
 
     // The arrow keys: 1 px, with Shift 10 px (PopkaStudio main.js); presses in a row are one step.

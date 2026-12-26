@@ -107,7 +107,7 @@ internal static partial class Program
         session.CopyLayers(new Dictionary<string, PixelRect> { ["open-audio"] = there }, "audio");
         string moved = session.Selection!;
         Check(session.OwnerOf(moved)!.Key == "audio" && session.RectOf(moved) == there && session.OwnerOf("open-audio")!.Key == "home" &&
-            session.Document.Behavior!.Links.Count == audio.Behavior!.Links.Count, "a copy dragged to another page: the button and its links stay on their own");
+            session.LinksFrom("open-audio").Count == 1 && session.LinksFrom(moved) is [{ Target: "audio" }], "a copy dragged to another page: the button stays, the copy leads to the same page");
         session.DuplicateSelection();
         Check(session.RectOf(session.Selection!).X == 712, "Ctrl+D there does not repeat a way between two pages");
         session.Undo();

@@ -5,7 +5,8 @@ public enum InspectorSubject { Layer, Layers, Screen }
 // What the card says under its behaviour lines; the window has the words in its language
 public enum BehaviorHint { None, NoActions, OpensLogic, SelectsSource, StartOpensFirst, NothingOpens }
 
-// A behaviour line: the button's own link (LinkKey), or a link into this screen with the layer it starts at (Source)
+// A behaviour line: the button's own link (LinkKey), or a link into this screen with the layer it starts at (Source).
+// SourceName says whose it is where the lines are of several buttons
 public sealed record BehaviorEntry(BehaviorStep Step, string? LinkKey = null, string? Source = null, string? SourceName = null);
 
 // What the right card shows. Layer is null for several layers and for a screen; Bounds frames what is selected.
@@ -29,6 +30,13 @@ public sealed class InspectorModel(EditorSession session)
     public InspectorState Read()
     {
         var screen = session.Screen(session.ActiveScreen);
+        // Several buttons in Logic: what each of them does (05-084)
+        if (session.LinkSources is { Count: > 0 } buttons && session.Selected.Count > 1)
+        {
+            List<BehaviorEntry> all = [.. buttons.SelectMany(button => session.LinksFrom(button).Select(link => new BehaviorEntry(session.StepOf(link), LinkKey: link.Key, SourceName: session.Layer(button)!.Name)))];
+            return new(InspectorSubject.Layers, screen, null, session.Selected.Count, session.SelectionBounds, false, true, all,
+                all.Count == 0 ? BehaviorHint.NoActions : BehaviorHint.None, false);
+        }
         if (session.Selected.Count > 1)
             return new(InspectorSubject.Layers, screen, null, session.Selected.Count, session.SelectionBounds, false, false, [], BehaviorHint.None, false);
         if (session.Layer(session.Selection) is { } layer)

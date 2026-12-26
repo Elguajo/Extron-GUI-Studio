@@ -29,7 +29,7 @@ Studio does not replace GUI Designer yet. It gives you a faster way to draw, lin
 
 To put it on every page, press **Ctrl+Alt+Shift+V** instead.
 
-The copy has a new Control ID and no links.
+The copy has a new Control ID and the same links.
 
 ## Not in Studio yet
 

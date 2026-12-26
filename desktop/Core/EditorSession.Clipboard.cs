@@ -16,7 +16,7 @@ public sealed partial class EditorSession
     public void CutSelection(Action<LayerClip> keep)
     {
         RequireEdit();
-        keep(Document.TakeLayers(Selected, origin, cut: true));
+        keep(Document.TakeLayers(Selected, origin));
         DeleteSelection();
     }
 

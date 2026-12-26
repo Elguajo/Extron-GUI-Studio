@@ -36,6 +36,9 @@ public partial class EditorWindow
         bool Edit() => Open() && session.CanEdit;
         bool Picked() => Edit() && session.Selection is not null;
         bool Pastable() => Edit() && LayerClipboard.HasLayers;
+        // In Logic the same keys are the links' (05-084)
+        bool Linking() => Open() && session.CanLink;
+        string Named(string layers, string links) => Loc.T(session?.CanLink == true ? links : layers);
         Command Aligned(LayerAlign align, Key key) => new("Align" + align, () => Align(align), () => Open() && session.CanAlign, new Shortcut(key, alt));
         Command Spaced(LayerAxis axis, Key key) => new("Space" + axis, () => Space(axis), () => Open() && session.CanSpace, new Shortcut(key, ctrl | alt));
         // GUI Designer's Align Page and Horizontal, Vertical Spacing (05-057)
@@ -78,13 +81,13 @@ public partial class EditorWindow
                 null,
                 // Illustrator's keys (05-075)
                 new Command("CutLayers", CutLayers, Picked, new Shortcut(Key.X, ctrl)),
-                new Command("CopyLayers", CopyLayers, Picked, new Shortcut(Key.C, ctrl)),
-                new Command("PasteLayers", () => PasteLayers(clip => session.Paste(clip, SeenMiddle())), Pastable, new Shortcut(Key.V, ctrl)),
+                new Command("CopyLayers", () => { if (session.CanLink) CopyLinks(); else CopyLayers(); }, () => Linking() ? session.SelectionLinks is not null : Picked(), new Shortcut(Key.C, ctrl)) { Name = () => Named("CopyLayers", "CopyLinks") },
+                new Command("PasteLayers", () => { if (session.CanLink) session.GiveLinks(copiedLinks!); else PasteLayers(clip => session.Paste(clip, SeenMiddle())); }, () => Linking() ? session.CanTakeLinks(copiedLinks) : Pastable(), new Shortcut(Key.V, ctrl)) { Name = () => Named("PasteLayers", "PasteLinks") },
                 new Command("PasteInPlace", () => PasteLayers(session.PasteInPlace), Pastable, new Shortcut(Key.V, ctrl | shift)),
                 new Command("PasteOnPages", () => PasteLayers(clip => { if (!session.PasteOnPages(clip)) Say(Loc.T("PagesHaveIt")); }), Pastable, new Shortcut(Key.V, ctrl | alt | shift)),
                 null,
                 new Command("DuplicateAction", () => session.DuplicateSelection(), Picked, new Shortcut(Key.D, ctrl)),
-                new Command("DeleteAction", () => session.DeleteSelection(), Picked, new Shortcut(Key.Delete)),
+                new Command("DeleteAction", () => { if (session.CanLink) session.DeleteSelectedLink(); else session.DeleteSelection(); }, () => Linking() ? session.SelectedLink is not null : Picked(), new Shortcut(Key.Delete)) { Name = () => Named("DeleteAction", "DeleteLink") },
                 null,
                 new Command("CopyLook", () => { copiedLook = session.SelectionLook; ShowArrange(); }, () => Edit() && session.Selected.Count == 1, new Shortcut(Key.C, ctrl | shift)),
                 new Command("PasteLook", () => session.GiveLook(copiedLook!), () => Open() && session.CanTake(copiedLook), new Shortcut(Key.B, ctrl | shift)),
@@ -98,6 +101,8 @@ public partial class EditorWindow
                 null,
                 new Command("RenameScreen", () => { session.Select(null); Rename(); }, () => Edit() && screenList.CanRename(session.ActiveScreen)) { Name = () => Loc.T("RenameAction") },
                 new Command("MakeStartPage", () => session.SetStartPage(), () => Edit() && screenList.CanStart(session.ActiveScreen)),
+                new Command("ArrangeScreens", () => { session.ArrangeScreens(); Fit(); }, () => Linking() && session.Screens.Count > 1),
+                null,
                 new Command("OfflinePage", () => session.ToggleOfflinePage(), Edit) { Name = () => "Offline Page", On = () => screenList.OfflineOn }),
             new CommandMenu("LayerMenu",
                 new CommandMenu("AddMenu", [.. ToolCatalog.All.Where(tool => tool.Mode == EditorMode.Design).Select(tool =>

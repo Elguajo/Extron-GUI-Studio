@@ -7,8 +7,54 @@ using Extron.Studio.Core.Panels;
 internal static partial class Program
 {
     static StudioDocument AudioSample() => StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+    // The sample's second page is a dead end; here Close leads home, so nothing is to be warned of
+    static StudioDocument AudioWithWayBack() => AudioSample().AddLink("close-volume", ControlEvent.Release, StudioAction.Navigate, "home").Document;
     static (int Object, int? Control) Ids(EditorSession session, string key) =>
         (session.Layer(key)!.Data["objectId"]!.GetValue<int>(), session.Layer(key)!.Data["controlId"]?.GetValue<int>());
+
+    // 05-084: a menu is linked once and copied to every page
+    static void CheckCopiedLinks(StudioDocument audio)
+    {
+        var session = new EditorSession(audio);
+        session.AddScreen(popup: false);
+        session.AddScreen(popup: true);
+        string popup = session.ActiveScreen, start = session.Document.Serialize();
+        session.Select("open-audio");
+        var clip = LayerClip.Read(session.CopySelection().Write())!;
+        session.PasteOnPages(clip);
+        var menu = session.Document.Behavior!.Links.Where(link => link.Target == "audio" && link.Action == StudioAction.Navigate).ToList();
+        Check(menu.Count == 3 && menu.Select(link => session.OwnerOf(link.Source)!.Key).SequenceEqual(["home", "audio", "page-1"]) &&
+            session.Document.Behavior.Links.Select(link => link.Key).Distinct().Count() == 5 && session.Undo() && session.Document.Serialize() == start,
+            "paste on all pages: every copy leads where the original does, one undo step");
+
+        session.Select("close-volume");
+        clip = session.CopySelection();
+        session.ShowScreen(popup);
+        session.PasteInPlace(clip);
+        Check(session.LinksFrom(session.Selection!) is [{ Action: StudioAction.HidePopup } link] && link.Target == popup, "Close pasted on another popup closes that one");
+        session.Undo();
+        session.ShowScreen("home");
+        session.PasteInPlace(clip);
+        Check(session.LinksFrom(session.Selection!) is [{ Action: StudioAction.HidePopup, Target: "volume" }], "Close pasted on a page still closes its popup");
+        session.Undo();
+        session.Select("close-volume");
+        session.CopyLayers(new Dictionary<string, PixelRect> { ["close-volume"] = session.RectOf("close-volume") }, popup);
+        Check(session.OwnerOf(session.Selection!)!.Key == popup && session.LinksFrom(session.Selection!) is [{ Action: StudioAction.HidePopup } dragged] && dragged.Target == popup &&
+            session.LinksFrom("close-volume") is [{ Target: "volume" }], "the same for a copy dragged there; the original stays as it was");
+
+        session = new EditorSession(audio);
+        session.SetMode(EditorMode.Logic);
+        session.CreateLink("open-audio", "volume");
+        session.SetMode(EditorMode.Design);
+        session.Select("open-audio");
+        session.DuplicateSelection();
+        Check(session.LinksFrom(session.Selection!).Select(link => link.Target).SequenceEqual(["audio", "volume"]) && session.Undo() && session.LinksFrom("open-audio").Count == 2, "Ctrl+D copies several links in their order");
+        session.SetMode(EditorMode.Logic);
+        session.EditLink(session.LinksFrom("open-audio")[0].Key, null);
+        session.SetMode(EditorMode.Design);
+        var lost = audio.WithLinks([.. audio.Behavior!.Links, new VisualLink("lost", "open-audio", ControlEvent.Press, StudioAction.Navigate, "gone")]).DuplicateLayer("open-audio");
+        Check(lost.Document.Behavior!.Issues.Count == 1 && lost.Document.Behavior.Links.Count(link => link.Source == lost.Key) == 1, "a copy does not repeat a broken link");
+    }
 
     static void CheckClipboard(StudioDocument home, string dir)
     {
@@ -32,8 +78,8 @@ internal static partial class Program
             session.LinksFrom("open-audio") is [{ Key: "to-audio", Target: "audio" }], "cut, paste in place: the same place, Object ID, Control ID and link on another page");
         session.PasteInPlace(clip);
         string second = session.Selection!;
-        Check(second != "open-audio" && Ids(session, second) is var fresh && fresh.Object != ids.Object && fresh.Control != ids.Control && session.LinksFrom(second).Count == 0,
-            "a second paste is a copy: IDs of its own and no links");
+        Check(second != "open-audio" && Ids(session, second) is var fresh && fresh.Object != ids.Object && fresh.Control != ids.Control &&
+            session.LinksFrom(second) is [{ Target: "audio", Action: StudioAction.Navigate, Key: not "to-audio" }], "a second paste is a copy: IDs and links of its own");
         Check(session.Undo() && session.Undo() && session.Undo() && !session.CanUndo && session.Document.Serialize() == audio.Serialize(), "cut and each paste are one undo step");
 
         // The clipboard refused: nothing is lost
@@ -104,7 +150,8 @@ internal static partial class Program
         single.Select("mute");
         Check(!single.PasteOnPages(single.CopySelection()) && !single.CanUndo, "paste on all pages: nothing to do where the copied layer lies");
         Check(Asked(audio, """[{"op":"copyLayersToScreens","layers":["open-audio"],"screens":["audio","volume"]}]""") is var spread &&
-            new EditorSession(spread) is var seen && seen.Screen("audio").Layers.Count == 2 && seen.Screen("volume").Layers.Count == 2 && spread.Behavior!.Links.Count == 3, "copies on other screens from an agent");
+            new EditorSession(spread) is var seen && seen.Screen("audio").Layers.Count == 2 && seen.Screen("volume").Layers.Count == 2 && spread.Behavior!.Links.Count == 5, "copies on other screens from an agent, with their links");
+        CheckCopiedLinks(audio);
 
         // What is not Studio's
         string good = clip.Write();

@@ -106,9 +106,9 @@ public partial class EditorWindow
             var item = new MenuItem
             {
                 Style = (Style)FindResource("ArrangeItem"),
-                Header = problem.LayerName is { } name ? Loc.Format(problem.Kind.ToString(), name) : Loc.T("LostLink"),
-                InputGestureText = problem.ScreenName ?? "",
-                IsEnabled = problem.Layer is not null,
+                Header = (problem.LayerName ?? problem.ScreenName) is { } name ? Loc.Format(problem.Kind.ToString(), name) : Loc.T("LostLink"),
+                InputGestureText = problem.LayerName is null ? "" : problem.ScreenName ?? "",
+                IsEnabled = problem.Screen is not null,
                 Icon = new System.Windows.Shapes.Path
                 {
                     Style = (Style)FindResource("Icon"), Data = Glyph(problem.Error ? "IconError" : "IconWarning")
@@ -118,6 +118,18 @@ public partial class EditorWindow
             menu.Items.Add(item);
         }
         if (menu.Items.Count == 0) menu.Items.Add(new MenuItem { Style = (Style)FindResource("ArrangeHead"), Header = Loc.T("NoProblems") });
+        var idle = status.Idle();
+        if (idle.Count > 0) menu.Items.Add(new MenuItem { Style = (Style)FindResource("ArrangeHead"), Header = Loc.T("IdleHead") });
+        foreach (var screen in idle)
+        {
+            var item = new MenuItem
+            {
+                Style = (Style)FindResource("ArrangeItem"), Header = screen.ScreenName, InputGestureText = Number(screen.Buttons.Count),
+                Icon = new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = Glyph("IconLink") }.Themed(System.Windows.Shapes.Shape.StrokeProperty, "Dim")
+            };
+            item.Click += (_, _) => { status.Show(screen); FocusScreen(); };
+            menu.Items.Add(item);
+        }
         return menu;
     }
 

@@ -70,13 +70,39 @@ public static class SceneLayout
     public static ScreenView? NameAt(EditorSession session, Camera camera, double x, double y)
     {
         if (session.Trying || session.Screens.Count < 2) return null;
-        foreach (var page in Place(session))
+        var placed = Place(session);
+        var (worldX, worldY) = camera.ToWorld(x, y);
+        if (placed.Any(page => worldX >= page.X && worldY >= page.Y && worldX < page.X + session.Size.Width && worldY < page.Y + session.Size.Height)) return null;
+        foreach (var page in placed)
         {
+            if (NameLift(session, camera, placed, page) is not { } lift) continue;
             var top = camera.ToView(page.X + session.Size.Width / 2.0, page.Y);
-            if (Math.Abs(y - top.Y + 28) <= 12 && Math.Abs(x - top.X) <= Math.Min(110, camera.Scale * (session.Size.Width + Gap) / 2)) return page.Screen;
+            if (Math.Abs(y - top.Y + lift + 4) <= 12 && Math.Abs(x - top.X) <= Math.Min(110, camera.Scale * (session.Size.Width + Gap) / 2)) return page.Screen;
         }
         return null;
     }
+
+    // The room between the current screen and the line round it: 9 px, less while the map is seen small, or it would
+    // take the place of the names (05-102)
+    public static double FrameRoom(Camera camera) => Math.Clamp(Gap * camera.Scale / 4, 3, 9);
+
+    // How far above its screen a name stands, in view units. It keeps its size at any zoom, so under another screen it
+    // comes closer to its own, clear of the frame of the current one. Null: no room for it at all (05-102).
+    public static double? NameLift(EditorSession session, Camera camera, IReadOnlyList<Placed> placed, Placed page)
+    {
+        const double usual = 24, letters = 11, least = 4;
+        double frame = FrameRoom(camera) + 2, lift = usual;
+        foreach (var other in placed)
+            if (other.Y < page.Y && Math.Abs(other.X - page.X) < session.Size.Width)
+                lift = Math.Min(lift, (page.Y - other.Y - session.Size.Height) * camera.Scale - letters - (Current(other) ? frame : 0));
+        return lift >= least + (Current(page) ? frame : 0) ? lift : null;
+
+        bool Current(Placed one) => one.Screen.Key == session.ActiveScreen;
+    }
+
+    // How wide a name may be: clear of the next name and of the frame of a screen beside it
+    public static double NameWidth(EditorSession session, Camera camera) =>
+        Math.Min((session.Size.Width + Gap) * camera.Scale - 6, (session.Size.Width + 2 * Gap) * camera.Scale - 22);
 
     public static Camera Fit(EditorSession session, double width, double height, Insets insets)
     {
@@ -163,10 +189,11 @@ public static class CanvasRenderer
             if ((logic || placed.Count > 1) && p.Screen.Key == session.ActiveScreen)
             {
                 // .tile.active: a dark ring 9 px out and a 2 px accent line round it
+                float room = (float)SceneLayout.FrameRoom(camera);
                 using var ring = new SKPaint { Color = Palette.Ring, IsAntialias = true };
-                canvas.DrawRect(Inflate(rect, 9), ring);
+                canvas.DrawRect(Inflate(rect, room), ring);
                 using var line = new SKPaint { Color = Palette.Accent, IsStroke = true, StrokeWidth = 2, IsAntialias = true };
-                canvas.DrawRect(Inflate(rect, 10), line);
+                canvas.DrawRect(Inflate(rect, room + 1), line);
             }
             if (Palette.PageLine.Alpha > 0)
             {
@@ -188,7 +215,8 @@ public static class CanvasRenderer
                 if (session.Trying && session.TryPopup is { } popup) DrawLayers(canvas, session, session.Screen(popup));
                 canvas.Restore();
             }
-            if (logic || placed.Count > 1) DrawName(canvas, p.Screen, rect, p.Screen.Key == session.ActiveScreen);
+            if ((logic || placed.Count > 1) && SceneLayout.NameLift(session, camera, placed, p) is { } lift)
+                DrawName(canvas, p.Screen, rect.MidX, rect.Top - (float)lift, (float)SceneLayout.NameWidth(session, camera), p.Screen.Key == session.ActiveScreen);
         }
         if (session.Trying) return;
         if (logic) LinkCurves.Draw(canvas, session, camera, placed, linkEnd, pulledLink);
@@ -470,12 +498,17 @@ public static class CanvasRenderer
     }
 
     // The screen's name above it (stage.js drawName: 600, 12.5 px; the picked one brighter).
-    private static void DrawName(SKCanvas canvas, ScreenView screen, SKRect rect, bool active)
+    private static void DrawName(SKCanvas canvas, ScreenView screen, float x, float y, float width, bool active)
     {
         var font = Font("Segoe UI", true, 12.5f, subpixel: false);
         using var paint = new SKPaint { Color = active ? Palette.NameActive : Palette.NameOther, IsAntialias = true };
         string name = screen.Kind switch { ScreenKind.Popup => $"{screen.Name} · popup", ScreenKind.Offline => screen.Name, _ => screen.Name };
-        canvas.DrawText(name, rect.MidX, rect.Top - 24, SKTextAlign.Center, font, paint);
+        if (font.MeasureText(name) > width)
+        {
+            float room = width - font.MeasureText("…");
+            name = room > 0 ? name[..font.BreakText(name, room)].TrimEnd(' ', '·') + "…" : "";
+        }
+        canvas.DrawText(name, x, y, SKTextAlign.Center, font, paint);
     }
 
     internal static SKRect? LayerRect(EditorSession session, Camera camera, IReadOnlyList<Placed> placed, string key,

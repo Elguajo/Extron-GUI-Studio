@@ -6,6 +6,7 @@
 
 Nothing here is in a release yet.
 
+- **Screen names on the map.** After **Arrange screens by links** the names of the lower screens no longer run into the screens above them. On a small map a long name is cut short, and a name with no room at all shows again when you zoom in. [Details](docs/history/05-102-screen-names-on-map.md)
 - **Panels on a second monitor.** A side panel floats inside the Studio window and cannot leave it yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
 
 ## 0.4.1 · Faster linking, pages in GDL and button states · 2026-12-26

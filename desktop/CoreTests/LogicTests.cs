@@ -99,7 +99,7 @@ internal static partial class Program
     static void CheckScreenMap(StudioDocument home)
     {
         var audio = AudioSample();
-        int across = audio.Size.Width + ScreenMap.Gap, down = audio.Size.Height + ScreenMap.Gap;
+        int across = audio.Size.Width + ScreenMap.Gap, down = audio.Size.Height + ScreenMap.Below;
         var session = new EditorSession(audio);
         Check(session.Places["home"] == new ScreenPlace(0, 0) && session.Places["audio"] == new ScreenPlace(across, 0) && session.Places["volume"] == new ScreenPlace(2 * across, 0), "map: a row until a screen is moved");
         Reject(() => session.PlaceScreen("volume", new(0, down)), "map: Design does not move screens");

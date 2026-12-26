@@ -45,6 +45,7 @@ internal static partial class Program
             CheckToolbar();
             CheckUsualTools();
             CheckPanelSections();
+            CheckScreenNames();
             CheckCanvasTools(doc);
             CheckCanvasInput(doc);
             CheckToolChoice();
@@ -140,6 +141,7 @@ internal static partial class Program
         CheckPanelSections();
         CheckSidePanels();
         CheckSideTabs();
+        CheckScreenNames();
         CheckCanvasTools(doc);
         CheckCanvasInput(doc);
         CheckToolChoice();

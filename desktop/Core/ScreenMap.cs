@@ -7,6 +7,7 @@ public readonly record struct ScreenPlace(int X, int Y);
 public static class ScreenMap
 {
     public const int Gap = 240;  // between screens; the names need room
+    public const int Below = 400;  // between two lines: a name keeps its size while the map is seen small (05-102)
     private const int Close = 80;  // screens let go nearer than this would run into each other
     public const int Farthest = 1_000_000;
 
@@ -29,7 +30,7 @@ public static class ScreenMap
         bool Clear(ScreenPlace at) => Math.Abs(at.X) <= Farthest && Math.Abs(at.Y) <= Farthest &&
             others.All(other => Math.Abs(at.X - other.X) >= size.Width + Close || Math.Abs(at.Y - other.Y) >= size.Height + Close);
         if (Clear(wanted)) return wanted;
-        int across = size.Width + Gap, down = size.Height + Gap;
+        int across = size.Width + Gap, down = size.Height + Below;
         return others.SelectMany(other => new ScreenPlace[]
             {
                 new(other.X - across, wanted.Y), new(other.X + across, wanted.Y), new(wanted.X, other.Y - down), new(wanted.X, other.Y + down),
@@ -50,7 +51,7 @@ public static class ScreenMap
             while (columns.Count <= depth) columns.Add([]);
             columns[depth].Add(key);
         }
-        int across = size.Width + Gap, down = size.Height + Gap, tallest = columns.Select(column => column.Count).DefaultIfEmpty().Max();
+        int across = size.Width + Gap, down = size.Height + Below, tallest = columns.Select(column => column.Count).DefaultIfEmpty().Max();
         var places = new Dictionary<string, ScreenPlace>(StringComparer.Ordinal);
         for (int x = 0; x < columns.Count; x++)
             for (int y = 0; y < columns[x].Count; y++) places[columns[x][y]] = new(x * across, y * down + (tallest - columns[x].Count) * down / 2);

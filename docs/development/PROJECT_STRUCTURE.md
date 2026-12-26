@@ -39,7 +39,7 @@ Agent `spaceLayers` and `distributeLayers` enter the same document operation thr
 
 ### layer-menu
 
-Each group of the Layer menu declares its lines, keys and conditions in its own file: [AlignmentCommands.cs](../../desktop/Windows/AlignmentCommands.cs), [SpacingCommands.cs](../../desktop/Windows/SpacingCommands.cs), [SizeCommands.cs](../../desktop/Windows/SizeCommands.cs), [TidyCommands.cs](../../desktop/Windows/TidyCommands.cs), [OrderCommands.cs](../../desktop/Windows/OrderCommands.cs) and [LayerStateCommands.cs](../../desktop/Windows/LayerStateCommands.cs) for groups, lock and hide. `EditorWindow.SetupCommands` in [EditorWindow.Commands.cs](../../desktop/Windows/EditorWindow.Commands.cs) connects them, names are in [Loc.cs](../../desktop/Windows/Loc.cs).
+Each group of the Layer menu declares its texts in both languages, lines, keys and conditions in its own file: [AlignmentCommands.cs](../../desktop/Windows/AlignmentCommands.cs), [SpacingCommands.cs](../../desktop/Windows/SpacingCommands.cs), [SizeCommands.cs](../../desktop/Windows/SizeCommands.cs), [TidyCommands.cs](../../desktop/Windows/TidyCommands.cs), [OrderCommands.cs](../../desktop/Windows/OrderCommands.cs) and [LayerStateCommands.cs](../../desktop/Windows/LayerStateCommands.cs) for groups, lock and hide. `EditorWindow.SetupCommands` in [EditorWindow.Commands.cs](../../desktop/Windows/EditorWindow.Commands.cs) connects them, [Loc.cs](../../desktop/Windows/Loc.cs) lists their `Texts` in `Parts`.
 Shared checks are in [CommandChecks.cs](../../desktop/Tests/CommandChecks.cs). Run `./dev.ps1 test canvas`.
 
 ### resize

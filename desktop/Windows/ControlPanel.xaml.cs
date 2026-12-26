@@ -47,6 +47,8 @@ public partial class ControlPanel : Card
         // The line on the left keeps sections apart; commands in a row have none
         public Border Line { get; } = new() { Width = 1, Height = 20, Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
         public StackPanel View { get; } = new() { Orientation = Orientation.Horizontal };
+        // Its line behind "…": the name, then the view. Made when it first goes there.
+        public StackPanel? Held { get; set; }
         public double Width => content.DesiredSize.Width + (Line.Visibility == Visibility.Visible ? 17 : 0);
     }
 
@@ -93,6 +95,8 @@ public partial class ControlPanel : Card
     {
         ControlRest.IsOpen = false;
         barItems.Clear();
+        ControlItems.Children.Clear();
+        ControlRestItems.Children.Clear();
         barStays = [];
         LayOutAgain();
     }
@@ -144,18 +148,17 @@ public partial class ControlPanel : Card
         if (changed)
         {
             BarColors.IsOpen = false;  // they were for a field of what was selected
-            foreach (var item in barShown.Concat(items)) (item.View.Parent as Panel)?.Children.Remove(item.View);
-            ControlItems.Children.Clear();
-            // Measured where they get the window's font
-            foreach (var item in items) ControlItems.Children.Add(item.View);
             barShown = items;
+            // Measured where they get the window's font: a new one in the row, one from behind "…" there
+            Line(ControlItems, [.. items.Where(item => item.View.Parent != item.Held || item.Held is null).Select(item => item.View)]);
+            Line(ControlRestItems, [.. items.Where(item => item.Held is { } held && item.View.Parent == held).Select(item => item.Held!)]);
         }
         for (int i = 0; i < items.Count; i++)
             items[i].Line.Visibility = i == 0 || (items[i].IsCommand && items[i - 1].IsCommand) ? Visibility.Collapsed : Visibility.Visible;
         // A word that just changed deep inside does not make its section measure anew by itself: the old width would send
         // it behind "…" for nothing
         UpdateLayout();
-        if (ActualWidth <= 0) { barStays = [.. items.Select(_ => true)]; return; }
+        if (ActualWidth <= 0) { barStays = [.. items.Select(_ => true)]; PlaceItems(); return; }
         var free = new Size(double.PositiveInfinity, double.PositiveInfinity);
         foreach (var item in items) item.Content.Measure(free);
         double room = ActualWidth - Padding.Left - Padding.Right
@@ -177,20 +180,50 @@ public partial class ControlPanel : Card
     // What fits stands in the row, the rest behind "…", one under another with its name
     private void PlaceItems()
     {
-        foreach (var item in barShown) (item.View.Parent as Panel)?.Children.Remove(item.View);
-        ControlItems.Children.Clear();
-        ControlRestItems.Children.Clear();
+        List<UIElement> stay = [], rest = [];
         for (int i = 0; i < barShown.Count; i++)
         {
             var item = barShown[i];
             item.Line.Opacity = barStays[i] ? 1 : 0;
-            if (barStays[i]) { ControlItems.Children.Add(item.View); continue; }
-            var name = new TextBlock { Text = item.Label, FontSize = 12, Width = 130, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, "Dim");
-            ControlRestItems.Children.Add(new StackPanel { Orientation = Orientation.Horizontal, MinHeight = 36, Children = { name, item.View } });
+            if (barStays[i]) { stay.Add(item.View); continue; }
+            item.Held ??= new StackPanel
+            {
+                Orientation = Orientation.Horizontal, MinHeight = 36,
+                Children = { new TextBlock { Text = item.Label, FontSize = 12, Width = 130, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, "Dim") }
+            };
+            if (item.View.Parent != item.Held)
+            {
+                (item.View.Parent as Panel)?.Children.Remove(item.View);
+                item.Held.Children.Add(item.View);
+            }
+            rest.Add(item.Held);
         }
+        Line(ControlItems, stay);
+        Line(ControlRestItems, rest);
         bool more = barStays.Contains(false);
         ControlMore.Visibility = more ? Visibility.Visible : Visibility.Collapsed;
         if (!more) ControlRest.IsOpen = false;
+    }
+
+    // These stand in the panel in this order. The others stay in it unseen: WPF applies the styles and the theme of all
+    // that is inside an item each time it is put into the window, and that took most of a click on another layer (05-019).
+    private static void Line(Panel panel, IReadOnlyList<UIElement> shown)
+    {
+        int at = 0;
+        foreach (var one in shown)
+        {
+            int index = panel.Children.IndexOf(one);
+            if (index < at)
+            {
+                if (index >= 0) { panel.Children.RemoveAt(index); at--; }
+                else (((FrameworkElement)one).Parent as Panel)?.Children.Remove(one);
+                panel.Children.Insert(at, one);
+                index = at;
+            }
+            one.Visibility = Visibility.Visible;
+            at = index + 1;
+        }
+        foreach (UIElement one in panel.Children) if (!shown.Contains(one)) one.Visibility = Visibility.Collapsed;
     }
 
     // While layers are dragged. The field says one layer's place; for several it says what they share now.

@@ -75,12 +75,22 @@ public static class LayerGeometry
     }
 
     // The gap a row of layers already has; null when the gaps differ or layers overlap on this axis.
-    public static int? Gap(IReadOnlyList<PixelRect> rects, LayerAxis axis)
+    public static int? Gap(IReadOnlyList<PixelRect> rects, LayerAxis axis) => Gaps(rects, axis).Same;
+
+    // The same with whether there is a gap at all: StepGaps closes only those. Both from one sorting of the row.
+    public static (int? Same, bool Any) Gaps(IReadOnlyList<PixelRect> rects, LayerAxis axis)
     {
-        if (rects.Count < 2) return null;
+        if (rects.Count < 2) return (null, false);
         var row = Row(rects, axis);
-        int gap = Between(rects, row, 1, axis);
-        return gap >= 0 && Enumerable.Range(2, row.Count - 2).All(i => Between(rects, row, i, axis) == gap) ? gap : null;
+        int first = Between(rects, row, 1, axis);
+        bool same = first >= 0, any = first > 0;
+        for (int i = 2; i < row.Count && (same || !any); i++)
+        {
+            int gap = Between(rects, row, i, axis);
+            same &= gap == first;
+            any |= gap > 0;
+        }
+        return (same ? first : null, any);
     }
 
     // Every gap of the row grows or shrinks by the same number of pixels, the first layer stays (05-057). Unlike Space

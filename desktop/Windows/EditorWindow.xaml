@@ -1396,10 +1396,21 @@
       <TextBlock x:Name="LayersDot" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Text=" · "/>
       <TextBlock x:Name="LayersTitle" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
      </StackPanel>
-     <ScrollViewer x:Name="LayerScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <Grid>
+      <Grid ClipToBounds="True">
       <ItemsControl x:Name="LayerRows" VerticalAlignment="Top" PreviewMouseLeftButtonDown="LayerRowDown" PreviewMouseMove="LayerRowMove"
-                    PreviewMouseLeftButtonUp="LayerRowUp" LostMouseCapture="LayerRowLost">
+                    PreviewMouseLeftButtonUp="LayerRowUp" LostMouseCapture="LayerRowLost"
+                    VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                    VirtualizingPanel.ScrollUnit="Pixel">
+       <ItemsControl.Template>
+        <ControlTemplate TargetType="ItemsControl">
+         <ScrollViewer x:Name="LayerScroll" CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <ItemsPresenter/>
+         </ScrollViewer>
+        </ControlTemplate>
+       </ItemsControl.Template>
+       <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+       </ItemsControl.ItemsPanel>
        <ItemsControl.ItemTemplate>
         <DataTemplate><Button Style="{StaticResource SideRow}" Click="LayerRowClick" MouseEnter="LayerRowEnter" MouseLeave="LayerRowLeave" MouseRightButtonUp="LayerMenu" AutomationProperties.Name="{Binding Name}"/></DataTemplate>
        </ItemsControl.ItemTemplate>
@@ -1407,7 +1418,6 @@
       <!-- Where the dragged layers will stand (05-069) -->
       <Border x:Name="LayerMark" Height="2" VerticalAlignment="Top" CornerRadius="1" Background="{DynamicResource Accent}" IsHitTestVisible="False" Visibility="Collapsed"/>
       </Grid>
-     </ScrollViewer>
     </DockPanel>
    </Grid>
   </local:Card>

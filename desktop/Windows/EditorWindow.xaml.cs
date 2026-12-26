@@ -16,8 +16,21 @@ namespace Extron.Studio.Windows;
 // The editor: one canvas for Design and Logic, Try started from either (decision of 18.12.2026). The canvas is
 // drawn by CanvasRenderer; everything it shows comes from EditorSession, so the window holds no document state.
 // How a row of the left card looks; the panel's model holds what it says. Row tells the template when its highlight changes.
-public sealed record SideRow(PanelRow Row, System.Windows.Media.Geometry Icon)
+// The layer list keeps its SideRows and gives them the rows of the page shown now (05-019): making the WPF templates of
+// the visible rows again took most of a page switch.
+public sealed class SideRow(PanelRow row, System.Windows.Media.Geometry icon) : INotifyPropertyChanged
 {
+    public PanelRow Row { get; private set; } = row;
+    public System.Windows.Media.Geometry Icon { get; private set; } = icon;
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    internal void Take(PanelRow row, System.Windows.Media.Geometry icon)
+    {
+        if (ReferenceEquals(Row, row)) return;
+        (Row, Icon) = (row, icon);
+        PropertyChanged?.Invoke(this, new(null));  // all of it
+    }
+
     public string? Key => Row.Key;
     public string Name => Row.Name;
     public bool Selected => Row.Selected;
@@ -199,7 +212,7 @@ public partial class EditorWindow : Window
         ShowRows(ScreenRows, screenList.Rows(), ScreenIcon);
         LayersTitle.Text = layerList.Title;
         LayersDot.Visibility = LayersTitle.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        ShowRows(LayerRows, layerList.Rows(), KindIcon);
+        ShowLayerRows();
 
         ShowInspector();
         ShowPresets();
@@ -285,6 +298,24 @@ public partial class EditorWindow : Window
         if (ReferenceEquals(control.Tag, rows)) return;
         control.Tag = rows;
         control.ItemsSource = rows.Select(row => new SideRow(row, icon(row.Kind))).ToList();
+    }
+
+    private readonly ObservableCollection<SideRow> layerRows = [];
+
+    private void ShowLayerRows()
+    {
+        var rows = layerList.Rows();
+        if (ReferenceEquals(LayerRows.Tag, rows)) return;
+        LayerRows.Tag = rows;
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (i < layerRows.Count) layerRows[i].Take(rows[i], KindIcon(rows[i].Kind));
+            else layerRows.Add(new(rows[i], KindIcon(rows[i].Kind)));
+        }
+        while (layerRows.Count > rows.Count) layerRows.RemoveAt(layerRows.Count - 1);
+        LayerRows.ItemsSource ??= layerRows;
+        // The mouse did not move, but another layer may stand under it now, or none
+        if (LayerRows.IsMouseOver) hover = (Mouse.DirectlyOver as FrameworkElement)?.DataContext is SideRow { Key: { } key } && session.Layer(key) is not null ? key : null;
     }
 
     // The right card's head line as shown ("Mute | Button · Home"), null while the card is its head alone (for tests)
@@ -918,8 +949,10 @@ public partial class EditorWindow : Window
         PairOf("Position")?.UpdateValues(rect.X.ToString(CultureInfo.InvariantCulture), rect.Y.ToString(CultureInfo.InvariantCulture));
         PairOf("Layout")?.UpdateValues(rect.Width.ToString(CultureInfo.InvariantCulture), rect.Height.ToString(CultureInfo.InvariantCulture));
         if (session.Selected.Count < 2 || PairOf("Spacing") is not { } gaps) return;
-        var rects = SelectedRects();
-        gaps.UpdateValues(Inspector.GapText(LayerGeometry.Gap(rects, LayerAxis.Horizontal)), Inspector.GapText(LayerGeometry.Gap(rects, LayerAxis.Vertical)));
+        // After an edit the session knows them already; the layers of a gesture stand elsewhere than in the document
+        var rects = drag?.Preview is null ? null : SelectedRects();
+        int? Gap(LayerAxis axis) => rects is null ? session.SelectionGap(axis) : LayerGeometry.Gap(rects, axis);
+        gaps.UpdateValues(Inspector.GapText(Gap(LayerAxis.Horizontal)), Inspector.GapText(Gap(LayerAxis.Vertical)));
     }
 
     // Where the selected layers stand now, in a gesture too

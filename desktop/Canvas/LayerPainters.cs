@@ -33,31 +33,45 @@ public static class LayerPainters
     // What of the session the layers' look depends on besides the ScreenView itself.
     internal static string State(EditorSession session, ScreenView screen)
     {
-        string state = "";
+        var state = new System.Text.StringBuilder();
         foreach (var layer in screen.Layers)
-            if (Kinds.TryGetValue(layer.Kind, out var painter) && painter.Live is { } live) state += live(session, layer);
-        return state;
+            if (Kinds.TryGetValue(layer.Kind, out var painter) && painter.Live is { } live) state.Append(live(session, layer));
+        return state.ToString();
     }
+
+    // What a painter took from the layer's record, kept while only its place changes (Appearance): moving a group records
+    // its picture anew at each step, and most of that was reading the JSON and laying out the same words.
+    private sealed record ButtonInk(string Role, SKColor Fill, float Radius, TextInk? Text);
+    private sealed record LabelInk(TextInk? Text);
 
     private static void Button(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
     {
-        var data = layer.Data;
-        var state = data["states"]?[session.StateOf(layer.Key)] ?? data["states"]?["normal"];
-        float radius = Number((data["native"] as JsonObject)?["radius"]);
-        using var paint = new SKPaint { Color = Color(state?["fill"]) ?? SKColors.Gray, IsAntialias = true };
-        canvas.DrawRoundRect(rect, radius, radius, paint);
-        DrawText(canvas, rect, Text(state?["text"]), Color(state?["textColor"]), Text(state?["textAlign"]) ?? "middle-center", data["font"]);
+        string role = session.StateOf(layer.Key);
+        if (layer.Look.Drawn is not ButtonInk ink || ink.Role != role)
+        {
+            var data = layer.ReadData;
+            var state = data["states"]?[role] ?? data["states"]?["normal"];
+            layer.Look.Drawn = ink = new(role, Color(state?["fill"]) ?? SKColors.Gray, Number((data["native"] as JsonObject)?["radius"]),
+                TextInk.Of(Text(state?["text"]), Color(state?["textColor"]), Text(state?["textAlign"]) ?? "middle-center", data["font"]));
+        }
+        using var paint = new SKPaint { Color = ink.Fill, IsAntialias = true };
+        canvas.DrawRoundRect(rect, ink.Radius, ink.Radius, paint);
+        ink.Text?.Draw(canvas, rect);
     }
 
-    private static void Label(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect) =>
-        DrawText(canvas, rect, Text(layer.Data["text"]), Color(layer.Data["textColor"]), Text(layer.Data["textAlign"]), layer.Data["font"]);
+    private static void Label(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
+    {
+        if (layer.Look.Drawn is not LabelInk ink)
+            layer.Look.Drawn = ink = new(TextInk.Of(Text(layer.ReadData["text"]), Color(layer.ReadData["textColor"]), Text(layer.ReadData["textAlign"]), layer.ReadData["font"]));
+        ink.Text?.Draw(canvas, rect);
+    }
 
     private static void Shape(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
     {
-        var native = layer.Data["native"] as JsonObject;
+        var native = layer.ReadData["native"] as JsonObject;
         float radius = Number(native?["radius"]);
         bool ellipse = native?["shape"]?.GetValue<string>() == "ellipse";
-        using var paint = new SKPaint { Color = Color(layer.Data["fillColor"]) ?? SKColors.Gray, IsAntialias = true };
+        using var paint = new SKPaint { Color = Color(layer.ReadData["fillColor"]) ?? SKColors.Gray, IsAntialias = true };
         if (ellipse) canvas.DrawOval(rect, paint); else canvas.DrawRoundRect(rect, radius, radius, paint);
         float thickness = Number(native?["thickness"]);
         if (thickness > 0 && Color(native?["strokeColor"]) is { Alpha: > 0 } stroke)
@@ -71,8 +85,8 @@ public static class LayerPainters
     // GUI Designer's slider: a track, the filled part up to the value and the thumb (E-030 defaults in the sample).
     private static void Slider(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
     {
-        var native = layer.Data["native"] as JsonObject;
-        string orientation = Text(layer.Data["orientation"]) ?? "left-to-right";
+        var native = layer.ReadData["native"] as JsonObject;
+        string orientation = Text(layer.ReadData["orientation"]) ?? "left-to-right";
         bool vertical = orientation is "bottom-to-top" or "top-to-bottom";
         double t = session.SliderValue(layer.Key);
         float track = Number(native?["trackWidth"], 12), radius = Number(native?["radius"], track / 2);
@@ -88,7 +102,7 @@ public static class LayerPainters
         var filled = vertical
             ? (orientation == "top-to-bottom" ? new SKRect(bar.Left, bar.Top, bar.Right, at) : new SKRect(bar.Left, at, bar.Right, bar.Bottom))
             : (orientation == "right-to-left" ? new SKRect(at, bar.Top, bar.Right, bar.Bottom) : new SKRect(bar.Left, bar.Top, at, bar.Bottom));
-        using var fill = new SKPaint { Color = Color(layer.Data["fillColor"]) ?? Palette.Level, IsAntialias = true };
+        using var fill = new SKPaint { Color = Color(layer.ReadData["fillColor"]) ?? Palette.Level, IsAntialias = true };
         canvas.DrawRoundRect(filled, radius, radius, fill);
         var thumb = vertical ? SKRect.Create(rect.MidX - tw / 2, at - th / 2, tw, th) : SKRect.Create(at - tw / 2, rect.MidY - th / 2, tw, th);
         using var knob = new SKPaint { Color = Color(native?["thumbColor"]) ?? SKColors.White, IsAntialias = true };
@@ -101,30 +115,51 @@ public static class LayerPainters
         canvas.DrawRect(rect, line);
     }
 
-    private static void DrawText(SKCanvas canvas, SKRect rect, string? text, SKColor? color, string? align, JsonNode? font)
+    // A text ready to be drawn anywhere: its glyphs, its width and where it stands in the layer. Draws as
+    // SKCanvas.DrawText with an alignment does, which lays the same text out and measures it each time.
+    internal sealed class TextInk
     {
-        if (string.IsNullOrEmpty(text)) return;
-        string family = Text(font?["family"]) ?? "Arial";
-        bool bold = font?["bold"]?.GetValue<bool>() == true;
-        var skFont = CanvasRenderer.Font(family, bold, Number(font?["size"], 14), subpixel: true);
-        using var paint = new SKPaint { Color = color ?? SKColors.Black, IsAntialias = true };
-        var parts = (align ?? "middle-left").Split('-');
-        string vertical = parts[0], horizontal = parts.Length > 1 ? parts[1] : "left";
-        const float pad = 4;
-        var (textAlign, x) = horizontal switch
+        private readonly SKTextBlob glyphs;
+        private readonly SKColor color;
+        private readonly string vertical;
+        private readonly SKTextAlign align;
+        private readonly float width, ascent, descent;
+
+        private TextInk(SKTextBlob glyphs, SKFont font, string text, SKColor color, string align)
         {
-            "center" => (SKTextAlign.Center, rect.MidX),
-            "right" => (SKTextAlign.Right, rect.Right - pad),
-            _ => (SKTextAlign.Left, rect.Left + pad)
-        };
-        var m = skFont.Metrics;
-        float y = vertical switch
+            (this.glyphs, this.color) = (glyphs, color);
+            var parts = align.Split('-');
+            vertical = parts[0];
+            this.align = (parts.Length > 1 ? parts[1] : "left") switch { "center" => SKTextAlign.Center, "right" => SKTextAlign.Right, _ => SKTextAlign.Left };
+            width = this.align == SKTextAlign.Left ? 0 : font.MeasureText(text);
+            (ascent, descent) = (font.Metrics.Ascent, font.Metrics.Descent);
+        }
+
+        public static TextInk? Of(string? text, SKColor? color, string? align, JsonNode? font)
         {
-            "top" => rect.Top + pad - m.Ascent,
-            "bottom" => rect.Bottom - pad - m.Descent,
-            _ => rect.MidY - (m.Ascent + m.Descent) / 2
-        };
-        canvas.DrawText(text, x, y, textAlign, skFont, paint);
+            if (string.IsNullOrEmpty(text)) return null;
+            var skFont = CanvasRenderer.Font(Text(font?["family"]) ?? "Arial", font?["bold"]?.GetValue<bool>() == true, Number(font?["size"], 14), subpixel: true);
+            return SKTextBlob.Create(text, skFont) is { } glyphs ? new(glyphs, skFont, text, color ?? SKColors.Black, align ?? "middle-left") : null;
+        }
+
+        public void Draw(SKCanvas canvas, SKRect rect)
+        {
+            const float pad = 4;
+            float x = align switch
+            {
+                SKTextAlign.Center => rect.MidX - width * 0.5f,
+                SKTextAlign.Right => rect.Right - pad - width,
+                _ => rect.Left + pad
+            };
+            float y = vertical switch
+            {
+                "top" => rect.Top + pad - ascent,
+                "bottom" => rect.Bottom - pad - descent,
+                _ => rect.MidY - (ascent + descent) / 2
+            };
+            using var paint = new SKPaint { Color = color, IsAntialias = true };
+            canvas.DrawText(glyphs, x, y, paint);
+        }
     }
 
     private static string? Text(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;

@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SkiaSharp;
+using Extron.Studio.Canvas;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Wpf;
 
@@ -246,6 +247,7 @@ public sealed class SkiaSurface : Decorator
 
         private void ReleaseTarget()
         {
+            if (surface is not null) CanvasRenderer.Forget(surface);
             surface?.Dispose();
             surface = null;
             target?.Dispose();
@@ -288,6 +290,7 @@ public sealed class SkiaSurface : Decorator
             if (bitmap is null || surface is null || bitmap.PixelWidth != width || bitmap.PixelHeight != height)
             {
                 // The back buffer stays where it is for the bitmap's life, so one Skia surface over it serves every frame
+                if (surface is not null) CanvasRenderer.Forget(surface);
                 surface?.Dispose();
                 bitmap = new WriteableBitmap(width, height, 96 * m.M11, 96 * m.M22, PixelFormats.Pbgra32, null);
                 var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);

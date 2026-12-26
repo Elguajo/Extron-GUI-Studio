@@ -334,7 +334,9 @@ public sealed partial class StudioDocument
             rect[0] = checked(rect[0]!.GetValue<int>() + dx);
             rect[1] = checked(rect[1]!.GetValue<int>() + dy);
         }
-        return new StudioDocument(draft);
+        // A translation only changes the checked integer coordinates. The frame, flags,
+        // resources, layer keys and behavior were validated in the source document.
+        return new StudioDocument(frame, [.. draft.Screens.Select(screen => screen.Finish())], Size, Behavior);
     }
 
     // The canvas's drag and resize (05-003): the whole rect at once, in whole panel pixels as GDL keeps them.

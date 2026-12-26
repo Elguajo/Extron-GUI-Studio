@@ -19,14 +19,22 @@ internal static partial class Program
     {
         var dir = Directory.CreateTempSubdirectory("StudioBench-");
         Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir.FullName, "settings.json"));
-        Environment.SetEnvironmentVariable("EXTRON_STUDIO_CANVAS", "cpu");
+        bool soak = args.FirstOrDefault() == "--soak", gpu = soak || args.FirstOrDefault() == "--gpu";
+        Environment.SetEnvironmentVariable("EXTRON_STUDIO_CANVAS", gpu ? null : "cpu");
         _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };  // the theme stands on it
         try
         {
-            int[] sizes = args.Length > 0 ? [.. args.Select(int.Parse)] : [100, 500, 1000, 3000];
-            Console.WriteLine($"{Environment.ProcessorCount} threads, .NET {Environment.Version}, {Steps} steps after {Warm}, median / p95 in ms; MB allocated by a step");
-            var results = sizes.Select(size => Measure(size, dir.FullName)).ToList();
-            Console.WriteLine($"| Layers | {string.Join(" | ", sizes)} |");
+            if (soak)
+            {
+                MeasureGpu(1000, dir.FullName, args.Length > 1 ? double.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 10);
+                return;
+            }
+            bool dense = gpu || args.FirstOrDefault() == "--dense";
+            var sizesArg = dense ? args.Skip(1).ToArray() : args;
+            int[] sizes = sizesArg.Length > 0 ? [.. sizesArg.Select(int.Parse)] : dense ? [50, 500, 1000] : [100, 500, 1000, 3000];
+            Console.WriteLine($"{Environment.ProcessorCount} threads, .NET {Environment.Version}, {(gpu ? GpuSteps : dense ? DenseSteps : Steps)} steps after {Warm}, median / p95 in ms; MB allocated by a step");
+            var results = sizes.Select(size => gpu ? MeasureGpu(size, dir.FullName) : dense ? MeasureDense(size, dir.FullName) : Measure(size, dir.FullName)).ToList();
+            Console.WriteLine($"| {(dense ? "Layers per page (3000 total)" : "Layers")} | {string.Join(" | ", sizes)} |");
             Console.WriteLine($"|---|{string.Concat(sizes.Select(_ => "---|"))}");
             for (int row = 0; row < results[0].Count; row++)
                 Console.WriteLine($"| {results[0][row].Name} | {string.Join(" | ", results.Select(r => r[row].Value))} |");

@@ -9,6 +9,21 @@ public enum ScreenKind { Page, Popup, Offline }
 // so drawing can never change the document.
 public sealed record LayerView(string Key, string Kind, string Name, int X, int Y, int Width, int Height, JsonObject Data)
 {
+    private readonly JsonObject supplied = Data;
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayerView, JsonObject> Copies = new();
+
+    // The public view still owns a detached copy. Internal readers can use the checked source
+    // until a caller requests that copy, avoiding a second full layer clone on every move.
+    public JsonObject Data
+    {
+        get => Source is null ? supplied : Copies.GetValue(this, view => view.supplied.DeepClone().AsObject());
+        init => (supplied, Look) = (value, new());
+    }
+    internal JsonObject ReadData => Copies.TryGetValue(this, out var copy) ? copy : supplied;
+
+    // The same object as long as nothing but the layer's place has changed (05-019)
+    internal Appearance Look { get; init; } = new();
+
     // The document's own record that Data is a copy of: the same one in a later version means the layer did not change
     internal JsonObject? Source { get; init; }
 
@@ -30,6 +45,53 @@ public sealed record LayerView(string Key, string Kind, string Name, int X, int 
 
     // Lists and screen readers show the layer by its name.
     public override string ToString() => Name;
+}
+
+// What was found out about the look of a layer, kept through its moves: a group is moved many times for each time its
+// colours and texts change, and reading them again took more than the move itself (05-019).
+internal sealed class Appearance
+{
+    // What the canvas prepared to draw the layer with
+    public object? Drawn { get; set; }
+
+    private int? hash;
+    // One that was compared and looks the same, always an earlier one: each edit gives its layer a new look, and nothing
+    // may go on holding those of the versions between
+    private Appearance? alike;
+    private static long made;
+    private readonly long number = Interlocked.Increment(ref made);
+
+    private Appearance First
+    {
+        get
+        {
+            if (alike is null) return this;
+            var first = alike;
+            while (first.alike is { } next) first = next;
+            // All on the way point at it now, so the next time it is one step
+            for (var one = this; one != first;)
+            {
+                var next = one.alike!;
+                one.alike = first;
+                one = next;
+            }
+            return first;
+        }
+    }
+
+    // StudioDocument.LookAlike, which two looks are asked only once and only when they may be the same
+    public static bool Alike(LayerView one, LayerView other)
+    {
+        if (!string.Equals(one.Kind, other.Kind, StringComparison.OrdinalIgnoreCase)) return false;
+        Appearance a = one.Look.First, b = other.Look.First;
+        if (ReferenceEquals(a, b)) return true;
+        a.hash ??= StudioDocument.LookHash(one.ReadData);
+        b.hash ??= StudioDocument.LookHash(other.ReadData);
+        if (a.hash != b.hash || !StudioDocument.LookAlike(one.ReadData, other.ReadData)) return false;
+        if (a.number < b.number) b.alike = a;
+        else a.alike = b;
+        return true;
+    }
 }
 
 public sealed record BehaviorStep(ControlEvent Event, StudioAction Action, string Target);
@@ -227,10 +289,25 @@ public sealed partial class EditorSession
         get
         {
             if (!CanEdit || Selection is null) return [];
+            if (similar is { } kept && ReferenceEquals(kept.Document, Document) && ReferenceEquals(kept.Selection, Selected))
+                return kept.Keys;
+            var layers = OwnerOf(Selection)!.Layers;
+            // No unselected eligible layer means there is nothing to compare.
+            if (!layers.Any(layer => layer.Free && !IsSelected(layer.Key)))
+                return KeepSimilar([.. layers.Where(layer => IsSelected(layer.Key)).Select(layer => layer.Key)]);
             var looks = new List<LayerView>();  // one of each: a hundred equal buttons are compared as one
-            foreach (var layer in SelectedLayers) if (!looks.Exists(one => StudioDocument.LookAlike(one.Data, layer.Data))) looks.Add(layer);
-            return [.. OwnerOf(Selection)!.Layers.Where(layer => IsSelected(layer.Key) || layer.Free && looks.Exists(one => StudioDocument.LookAlike(one.Data, layer.Data))).Select(layer => layer.Key)];
+            foreach (var layer in SelectedLayers) if (!looks.Exists(one => Appearance.Alike(one, layer))) looks.Add(layer);
+            return KeepSimilar([.. layers.Where(layer => IsSelected(layer.Key) || layer.Free && looks.Exists(one => Appearance.Alike(one, layer))).Select(layer => layer.Key)]);
         }
+    }
+
+    private (StudioDocument Document, IReadOnlyList<string> Selection, IReadOnlyList<string> Keys)? similar;
+
+    private IReadOnlyList<string> KeepSimilar(IReadOnlyList<string> keys)
+    {
+        var kept = Array.AsReadOnly(keys.ToArray());
+        similar = (Document, Selected, kept);
+        return kept;
     }
 
     public void SelectSimilar()
@@ -240,10 +317,39 @@ public sealed partial class EditorSession
     }
 
     // The selected layers back to front, and the frame around them all
-    public IReadOnlyList<LayerView> SelectedLayers => Selection is null || OwnerOf(Selection) is not { } owner ? []
-        : Selected.Count == 1 ? [Layer(Selection)!] : owner.Layers.Where(layer => IsSelected(layer.Key)).ToList();
+    public IReadOnlyList<LayerView> SelectedLayers => Now.Layers;
 
-    public PixelRect? SelectionBounds => Selected.Count == 0 ? null : LayerGeometry.Bounds(SelectedLayers.Select(layer => layer.Rect));
+    public PixelRect? SelectionBounds => Selected.Count == 0 ? null : Now.Bounds;
+
+    // What is asked of the selection many times for one picture of the window: every button of the panels asks whether it
+    // can run, and each answer went through all the selected layers (05-019). Kept while the screens and the selection
+    // are the same objects; an edit and a new selection always bring new ones.
+    private sealed class Picked(IReadOnlyList<ScreenView> screens, IReadOnlyList<string> keys, IReadOnlyList<LayerView> layers)
+    {
+        private readonly (int? Same, bool Any)?[] gaps = new (int?, bool)?[2];
+        public bool Of(IReadOnlyList<ScreenView> screensNow, IReadOnlyList<string> keysNow) => ReferenceEquals(screens, screensNow) && ReferenceEquals(keys, keysNow);
+        public IReadOnlyList<LayerView> Layers => layers;
+        public PixelRect[] Rects { get; } = [.. layers.Select(layer => layer.Rect)];
+        public PixelRect? Bounds => bounds ??= LayerGeometry.Bounds(Rects);
+        private PixelRect? bounds;
+        public bool Locked { get; } = layers.Any(layer => layer.Locked);
+        public (int? Same, bool Any) Gaps(LayerAxis axis) => gaps[(int)axis] ??= LayerGeometry.Gaps(Rects, axis);
+        // The same layers moved together: the gaps between them stay
+        public void Moved(Picked before) => before.gaps.CopyTo(gaps, 0);
+    }
+
+    private Picked? picked;
+
+    private Picked Now
+    {
+        get
+        {
+            if (picked?.Of(Screens, Selected) == true) return picked;
+            var owner = Selection is null ? null : OwnerOf(Selection);
+            LayerView[] layers = owner is null ? [] : [.. owner.Layers.Where(layer => IsSelected(layer.Key))];
+            return picked = new(Screens, Selected, Array.AsReadOnly(layers));
+        }
+    }
 
     public void ShowScreen(string key)
     {
@@ -480,7 +586,7 @@ public sealed partial class EditorSession
     // ---------- Locked and hidden (05-071) ----------
 
     // One of the selected layers is locked: they are not moved or resized together
-    public bool SelectionLocked => SelectedLayers.Any(layer => layer.Locked);
+    public bool SelectionLocked => Now.Locked;
     public bool SelectionHidden => Selected.Count > 0 && SelectedLayers.All(layer => layer.Hidden);
     private bool CanPlace => CanEdit && !SelectionLocked;
 
@@ -522,6 +628,7 @@ public sealed partial class EditorSession
     public bool CanReorder(bool up)
     {
         if (Selection is null || OwnerOf(Selection) is not { } owner) return false;
+        if (Selected.Count == owner.Layers.Count) return false;
         return (up ? owner.Layers.TakeLast(Selected.Count) : owner.Layers.Take(Selected.Count)).Any(layer => !IsSelected(layer.Key));
     }
 
@@ -571,11 +678,10 @@ public sealed partial class EditorSession
     public bool CanStepGaps(LayerAxis axis, int by)
     {
         if (!CanPlace || Selected.Count < 2) return false;
-        PixelRect[] rects = [.. SelectedLayers.Select(layer => layer.Rect)];
-        return !LayerGeometry.StepGaps(rects, axis, by).SequenceEqual(rects);
+        return by > 0 || (by < 0 && Now.Gaps(axis).Any);
     }
 
-    public int? SelectionGap(LayerAxis axis) => LayerGeometry.Gap([.. SelectedLayers.Select(layer => layer.Rect)], axis);
+    public int? SelectionGap(LayerAxis axis) => Now.Gaps(axis).Same;
 
     public void SetStartPage()
     {
@@ -597,7 +703,12 @@ public sealed partial class EditorSession
         if (Selected.Count == 0 || (dx == 0 && dy == 0)) return;
         RequireEdit();
         if (SelectionLocked) return;
-        Commit(history.Apply(d => d.MoveLayers(Selected, dx, dy), string.Join('\n', SelectedLayers.Select(layer => layer.Key)) + "nudge"));
+        var before = Document;
+        var next = history.Apply(d => d.MoveLayers(Selected, dx, dy), string.Join('\n', SelectedLayers.Select(layer => layer.Key)) + "nudge");
+        // Moving a layer changes only its rect. Its look, visibility, order and selection stay the same.
+        if (similar is { } kept && ReferenceEquals(kept.Document, before) && ReferenceEquals(kept.Selection, Selected))
+            similar = (next, Selected, kept.Keys);
+        Commit(next, moved: true);
     }
 
     public bool Undo()
@@ -626,16 +737,20 @@ public sealed partial class EditorSession
 
     // The canvas reads the document again; the selection and the screen stay while their keys exist (an undo of
     // a copy may take the selected layer away).
-    private void Commit(StudioDocument document)
+    // moved: nothing but the places of the selected layers changed, all by the same way
+    private void Commit(StudioDocument document, bool moved = false)
     {
-        Screens = Read(document, Screens);
+        var before = moved && picked?.Of(Screens, Selected) == true ? picked : null;
+        Screens = Read(document, Screens, geometryOnly: moved);
+        if (before is not null) Now.Moved(before);
         if (!Screens.Any(screen => screen.Key == ActiveScreen)) ActiveScreen = document.Behavior?.StartPage ?? Screens[0].Key;
-        if (Selection is not null)
+        if (!moved && Selection is not null)
         {
             // The main layer may be gone (an undone copy) or on another screen again (an undone transfer)
             var owner = Selected.Reverse().Select(OwnerOf).FirstOrDefault(screen => screen is not null);
             if (owner is not null) ActiveScreen = owner.Key;
-            var left = Selected.Where(key => owner?.Layers.Any(layer => layer.Key == key) == true).ToList();
+            var keys = Selected.Count > 1 ? owner?.Layers.Select(layer => layer.Key).ToHashSet(StringComparer.Ordinal) : null;
+            var left = Selected.Where(key => keys is not null ? keys.Contains(key) : owner?.Layers.Any(layer => layer.Key == key) == true).ToList();
             if (left.Count < Selected.Count) Selected = left;
         }
         Notify();
@@ -688,7 +803,7 @@ public sealed partial class EditorSession
 
     // A screen or a layer that is as it was before comes back as the same view (05-019): only what changed is copied, and
     // the canvas keeps the pictures of the other pages. The list itself is always new, a tool sees by it that the document changed.
-    private static List<ScreenView> Read(StudioDocument document, IReadOnlyList<ScreenView> before)
+    private static List<ScreenView> Read(StudioDocument document, IReadOnlyList<ScreenView> before, bool geometryOnly = false)
     {
         var known = new Lazy<Dictionary<string, LayerView>>(() =>
         {
@@ -697,32 +812,37 @@ public sealed partial class EditorSession
             return layers;
         });
         var parts = document.Parts.ToList();
-        if (document.Behavior is null) return [ReadScreen(parts[0].Screen, parts[0].Layers, ScreenKind.Page, before, known)];
+        if (document.Behavior is null) return [ReadScreen(parts[0].Screen, parts[0].Layers, ScreenKind.Page, before, known, geometryOnly)];
         int pages = document.PageCount;
-        var screens = parts.SkipLast(1).Select((part, i) => ReadScreen(part.Screen, part.Layers, i < pages ? ScreenKind.Page : ScreenKind.Popup, before, known)).ToList();
+        var screens = parts.SkipLast(1).Select((part, i) => ReadScreen(part.Screen, part.Layers, i < pages ? ScreenKind.Page : ScreenKind.Popup, before, known, geometryOnly)).ToList();
         if (parts[^1].Screen["enabled"]?.GetValue<bool>() == true)
-            screens.Add(ReadScreen(parts[^1].Screen, parts[^1].Layers, ScreenKind.Offline, before, known));
+            screens.Add(ReadScreen(parts[^1].Screen, parts[^1].Layers, ScreenKind.Offline, before, known, geometryOnly));
         return screens;
     }
 
     private static ScreenView ReadScreen(JsonObject screen, IReadOnlyList<JsonObject> source, ScreenKind kind, IReadOnlyList<ScreenView> before,
-        Lazy<Dictionary<string, LayerView>> known)
+        Lazy<Dictionary<string, LayerView>> known, bool geometryOnly)
     {
         var page = screen["page"]!.AsObject();
         string key = page["key"]!.GetValue<string>();
         var old = before.FirstOrDefault(one => one.Key == key);
+        var there = old?.Layers;
         if (old is not null && (old.Kind != kind || !JsonNode.DeepEquals(old.Page, page))) old = null;
         if (old is not null && ReferenceEquals(old.Source, source)) return old;
-        var layers = source.Select(layer =>
+        var layers = source.Select((layer, i) =>
         {
-            if (known.Value.TryGetValue(layer["key"]!.GetValue<string>(), out var same))
-            {
-                if (ReferenceEquals(same.Source, layer)) return same;
-                if (JsonNode.DeepEquals(same.Data, layer)) return same with { Source = layer };
-            }
+            // Most layers stand where they stood; the index of the whole project is made only for the others
+            var same = i < there?.Count ? there[i] : null;
+            if (same is not null && ReferenceEquals(same.Source, layer)) return same;
+            string own = layer["key"]!.GetValue<string>();
+            if (same?.Key != own) same = known.Value.GetValueOrDefault(own);
+            if (same is not null && ReferenceEquals(same.Source, layer)) return same;
+            if (same is not null && !geometryOnly && JsonNode.DeepEquals(same.ReadData, layer)) return same with { Source = layer };
             var rect = layer["rect"]?.AsArray().Select(v => v!.GetValue<int>()).ToArray() ?? [0, 0, 0, 0];
-            return new LayerView(layer["key"]!.GetValue<string>(), layer["kind"]?.GetValue<string>() ?? "",
-                layer["name"]?.GetValue<string>() ?? "", rect[0], rect[1], rect[2], rect[3], layer.DeepClone().AsObject()) { Source = layer };
+            if (same is not null && geometryOnly)
+                return same with { X = rect[0], Y = rect[1], Width = rect[2], Height = rect[3], Data = layer, Source = layer, Look = same.Look };
+            return new LayerView(own, layer["kind"]?.GetValue<string>() ?? "",
+                layer["name"]?.GetValue<string>() ?? "", rect[0], rect[1], rect[2], rect[3], layer) { Source = layer };
         }).ToList();
         return new ScreenView(key, page["name"]?.GetValue<string>() ?? "", kind,
             page["background"]?.GetValue<string>(), layers.AsReadOnly(), page.DeepClone().AsObject()) { Source = source };

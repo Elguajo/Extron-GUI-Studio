@@ -60,7 +60,12 @@ public partial class EditorWindow
         }
         int? gap = RowGap(at);
         LayerMark.Visibility = gap is null ? Visibility.Collapsed : Visibility.Visible;
-        if (gap is { } row) LayerMark.Margin = new(0, Math.Max(0, row * RowHeight - 2), 0, 0);
+        if (gap is { } row)
+        {
+            double y = row * RowHeight - (LayerScroll?.VerticalOffset ?? 0);
+            LayerMark.Visibility = y < 0 || y > LayerRows.ActualHeight ? Visibility.Collapsed : Visibility.Visible;
+            LayerMark.Margin = new(0, Math.Max(0, y - 2), 0, 0);
+        }
     }
 
     public void DropRow(Point at)
@@ -80,21 +85,25 @@ public partial class EditorWindow
     }
 
     // Every row is as high as the others
-    private double RowHeight => LayerRows.Items.Count == 0 ? 0 : LayerRows.ActualHeight / LayerRows.Items.Count;
+    // Pixel scrolling reports the full extent, including the DPI-rounded row heights.
+    private double RowHeight => LayerRows.Items.Count == 0 ? 0 :
+        (LayerScroll is { ScrollableHeight: > 0 } scroll ? scroll.ExtentHeight : LayerRows.ActualHeight) / LayerRows.Items.Count;
+    private ScrollViewer? LayerScroll => LayerRows.Template.FindName("LayerScroll", LayerRows) as ScrollViewer;
 
     // The gap between the rows nearest to the point; none beside the list, where letting go changes nothing
     private int? RowGap(Point at) => RowHeight <= 0 || at.X < -24 || at.X > LayerRows.ActualWidth + 24 ? null
-        : (int)Math.Clamp(Math.Round(at.Y / RowHeight), 0, LayerRows.Items.Count);
+        : (int)Math.Clamp(Math.Round((at.Y + (LayerScroll?.VerticalOffset ?? 0)) / RowHeight), 0, LayerRows.Items.Count);
 
     private void ScrollRows()
     {
         if (rowDrag is not { Moved: true } drag || !LayerRows.IsMouseCaptured) return;
-        double y = Mouse.GetPosition(LayerScroll).Y;
+        if (LayerScroll is not { } scroll) return;
+        double y = Mouse.GetPosition(scroll).Y;
         const double edge = 24;
-        double by = y < edge ? y - edge : y > LayerScroll.ViewportHeight - edge ? y - LayerScroll.ViewportHeight + edge : 0;
+        double by = y < edge ? y - edge : y > scroll.ViewportHeight - edge ? y - scroll.ViewportHeight + edge : 0;
         if (by == 0) return;
-        LayerScroll.ScrollToVerticalOffset(LayerScroll.VerticalOffset + Math.Clamp(by / 2, -18, 18));
-        LayerScroll.UpdateLayout();
+        scroll.ScrollToVerticalOffset(scroll.VerticalOffset + Math.Clamp(by / 2, -18, 18));
+        scroll.UpdateLayout();
         DragRow(drag.Key, Mouse.GetPosition(LayerRows));
     }
 

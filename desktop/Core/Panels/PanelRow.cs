@@ -20,11 +20,14 @@ public sealed class PanelRow(string? key, string name, string kind, int level, b
     public event PropertyChangedEventHandler? PropertyChanged;
 
     private void Take(PanelRow now)
+        => UpdateFlags(now.Selected, now.Locked, now.Hidden, now.Grouped);
+
+    internal void UpdateFlags(bool selected, bool locked, bool hidden, bool grouped)
     {
-        if (Selected != now.Selected) { Selected = now.Selected; Tell(nameof(Selected)); }
-        if (Locked != now.Locked) { Locked = now.Locked; Tell(nameof(Locked)); }
-        if (Hidden != now.Hidden) { Hidden = now.Hidden; Tell(nameof(Hidden)); }
-        if (Grouped != now.Grouped) { Grouped = now.Grouped; Tell(nameof(Grouped)); }
+        if (Selected != selected) { Selected = selected; Tell(nameof(Selected)); }
+        if (Locked != locked) { Locked = locked; Tell(nameof(Locked)); }
+        if (Hidden != hidden) { Hidden = hidden; Tell(nameof(Hidden)); }
+        if (Grouped != grouped) { Grouped = grouped; Tell(nameof(Grouped)); }
     }
 
     private void Tell(string property) => PropertyChanged?.Invoke(this, new(property));

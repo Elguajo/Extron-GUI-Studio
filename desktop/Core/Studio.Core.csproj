@@ -1,1 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk" />
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Studio.Canvas" />
+    <InternalsVisibleTo Include="Studio.Core.Tests" />
+    <InternalsVisibleTo Include="Studio.Tests" />
+  </ItemGroup>
+</Project>

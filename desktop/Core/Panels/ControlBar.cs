@@ -144,7 +144,7 @@ public sealed class ControlBarModel(EditorSession session)
 
     // Every selected layer has the property and it may be edited
     public bool Has(string path) => layers.Count > 0 &&
-        layers.All(layer => ControlCatalog.Find(layer.Kind)?.Properties.ContainsKey(path) == true && At(layer.Data, path) is not null);
+        layers.All(layer => ControlCatalog.Find(layer.Kind)?.Properties.ContainsKey(path) == true && At(layer.ReadData, path) is not null);
 
     // The value the selected layers share as the document keeps it; null when they differ or have none
     public string? Text(string field)
@@ -165,7 +165,7 @@ public sealed class ControlBarModel(EditorSession session)
         "Y" => layer.Y.ToString(System.Globalization.CultureInfo.InvariantCulture),
         "W" => layer.Width.ToString(System.Globalization.CultureInfo.InvariantCulture),
         "H" => layer.Height.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        _ => At(layer.Data, field) switch
+        _ => At(layer.ReadData, field) switch
         {
             null => null,
             JsonValue text when text.TryGetValue(out string? words) => words,
@@ -194,7 +194,7 @@ public sealed class ControlBarModel(EditorSession session)
         foreach (var screen in session.Screens)
         {
             Count(screen.Page);
-            foreach (var layer in screen.Layers) Count(layer.Data);
+            foreach (var layer in screen.Layers) Count(layer.ReadData);
         }
         return [.. used.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.OrdinalIgnoreCase).Take(most).Select(pair => pair.Key.ToUpperInvariant())];
     }

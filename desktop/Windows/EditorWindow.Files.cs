@@ -218,11 +218,14 @@ public partial class EditorWindow
         settings.Save();
     }
 
-    private void UpdateCaption()
+    private void UpdateCaption(bool refreshPanels = true)
     {
         if (!WelcomeOpen) Title = $"{(Modified ? "* " : "")}{tab?.FileName} — Extron GUI Studio";
-        ShowTopBar();
-        ShowSaved();
+        if (refreshPanels)
+        {
+            ShowTopBar();
+            ShowSaved();
+        }
     }
 
     private void TrackDocument()
@@ -230,7 +233,9 @@ public partial class EditorWindow
         if (tab is null || ReferenceEquals(tab.Observed, session.Document)) return;
         tab.Observed = session.Document;
         tab.Modified = tab.Changed;
-        UpdateCaption();
+        // SessionChanged (or RecoverDraft) refreshes the status and control bar after tracking.
+        // Doing it here as well would measure and rebuild the same panel twice for every edit.
+        UpdateCaption(refreshPanels: false);
         // Bound the time to the next draft even during continuous edits.
         if (Modified) draftTimer.Start();
         else FlushDraft();

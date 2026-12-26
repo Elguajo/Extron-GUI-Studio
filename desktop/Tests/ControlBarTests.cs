@@ -289,6 +289,21 @@ internal static partial class Program
         w.Select("mute");
         Width(1600);
         Check(window.ControlPanel.BarHeld.Count == wide && Shown() == all && Part<Button>("ControlMore").IsVisible == wide > 0, "control panel: with the room back they return to the row");
+        // 05-019: another selection moves no item to another panel, it only shows and hides them
+        var stand = ControlBar.Sections(EditorMode.Design).Select(id => (Id: id, View: (FrameworkElement)window.ControlPanel.BarContent(id))).Where(item => item.View?.Parent is not null).ToList();
+        var parents = stand.Select(item => item.View.Parent).ToList();
+        bool kept = stand.Count > 3, ordered = true, hidden = true;
+        foreach (string[] keys in new[] { ["mute", "title"], ["volume"], [], ["mute", "volume", "title"], new[] { "mute" } })
+        {
+            w.SelectMany(keys);
+            Settle();
+            kept &= stand.Select(item => item.View.Parent).SequenceEqual(parents);
+            var shown = window.ControlPanel.BarShown;
+            var places = shown.Select(id => ((FrameworkElement)window.ControlPanel.BarContent(id)).TranslatePoint(new Point(), strip).X).ToList();
+            ordered &= places.SequenceEqual(places.Order()) && places.Distinct().Count() == places.Count;
+            hidden &= stand.All(item => item.View.IsVisible == shown.Contains(item.Id));
+        }
+        Check(kept && ordered && hidden, $"control panel: items stay in their panel from one selection to another, in order, the unsuitable ones hidden ({stand.Count}, {kept}, {ordered}, {hidden})");
         window.TakeOffBar("geometry");
         window.TakeOffBar("id");
         Settle();

@@ -215,7 +215,11 @@ public static class CanvasRenderer
                 canvas.ClipRect(rect);
                 canvas.Translate(origin.X, origin.Y);
                 canvas.Scale((float)camera.Scale);
-                DrawScreen(canvas, session, p.Screen, size, drag);
+                bool touchedByDrag = drag is not null && (ReferenceEquals(drag.Screen, p.Screen) || ReferenceEquals(drag.Target, p.Screen));
+                if (!logic && !session.Trying && !touchedByDrag && p.Screen.Layers.Count >= 256 &&
+                    session.ShownState == "normal" && (ParseColor(p.Screen.Background) ?? Palette.Page).Alpha == 255)
+                    DrawStablePage(canvas, session, p.Screen, size);
+                else DrawScreen(canvas, session, p.Screen, size, drag);
                 if (session.Trying && session.TryPopup is { } popup) DrawLayers(canvas, session, session.Screen(popup));
                 canvas.Restore();
             }
@@ -387,17 +391,109 @@ public static class CanvasRenderer
     // belongs to it; what changes in it without an edit (the pressed button and slider values in Try, the state shown in Design) is part of the key.
     private sealed record Recorded(string State, SKPicture Picture);
 
+    // At most four visible dense pages per render target, at the exact device transform and clip.
+    // Capture only after two identical frames so continuous editing does not copy the framebuffer.
+    private sealed class StablePage
+    {
+        public ScreenView? Screen;
+        public SKMatrix Matrix;
+        public SKRectI Clip;
+        public SKImage? Image;
+    }
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<SKSurface, Dictionary<string, StablePage>> StablePages = new();
+
+    // The surface goes away: its pages go with it, at once and on this thread. On the GPU they are textures of its
+    // context, which a garbage collection would free from another thread or after the context.
+    public static void Forget(SKSurface surface)
+    {
+        if (!StablePages.TryGetValue(surface, out var pages)) return;
+        foreach (var page in pages.Values) page.Image?.Dispose();
+        StablePages.Remove(surface);
+    }
+
+    private static void DrawStablePage(SKCanvas canvas, EditorSession session, ScreenView screen, PanelSize size)
+    {
+        var surface = canvas.Surface;
+        if (surface is null)
+        {
+            DrawScreen(canvas, session, screen, size);
+            return;
+        }
+        var matrix = canvas.TotalMatrix;
+        var clip = canvas.DeviceClipBounds;
+        var pages = StablePages.GetValue(surface, _ => new Dictionary<string, StablePage>(StringComparer.Ordinal));
+        if (!pages.TryGetValue(screen.Key, out var cached))
+        {
+            if (pages.Count == 4)
+            {
+                var oldest = pages.First();
+                oldest.Value.Image?.Dispose();
+                pages.Remove(oldest.Key);
+            }
+            pages.Add(screen.Key, cached = new StablePage());
+        }
+        bool same = ReferenceEquals(cached.Screen, screen) && cached.Matrix == matrix && cached.Clip == clip;
+        if (same && cached.Image is { } image)
+        {
+            canvas.Save();
+            canvas.ResetMatrix();
+            canvas.DrawImage(image, clip.Left, clip.Top, new SKSamplingOptions(SKFilterMode.Nearest));
+            canvas.Restore();
+            return;
+        }
+        cached.Image?.Dispose();
+        cached.Image = null;
+        cached.Screen = screen;
+        cached.Matrix = matrix;
+        cached.Clip = clip;
+        DrawScreen(canvas, session, screen, size);
+        if (same && clip.Width > 0 && clip.Height > 0 && (long)clip.Width * clip.Height <= 4_000_000)
+            cached.Image = surface.Snapshot(clip);
+    }
+
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ScreenView, Recorded> Pictures = new();
+    private sealed record LayerBlock(PanelSize Size, LayerView[] Layers, SKPicture Picture);
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayerView, LayerBlock> Blocks = new();
 
     private static void DrawLayers(SKCanvas canvas, EditorSession session, ScreenView screen)
     {
         string state = LayerPainters.State(session, screen);
         if (!Pictures.TryGetValue(screen, out var recorded) || recorded.State != state)
         {
-            recorded = new Recorded(state, RecordLayers(session, screen.Layers));
+            var picture = screen.Layers.Count >= 256 && !session.Trying && session.ShownState == "normal"
+                ? RecordDenseLayers(session, screen.Layers)
+                : RecordLayers(session, screen.Layers);
+            recorded = new Recorded(state, picture);
             Pictures.AddOrUpdate(screen, recorded);
         }
         canvas.DrawPicture(recorded.Picture);
+    }
+
+    private static SKPicture RecordDenseLayers(EditorSession session, IReadOnlyList<LayerView> layers)
+    {
+        const int blockSize = 32;
+        using var recorder = new SKPictureRecorder();
+        var target = recorder.BeginRecording(SKRect.Create(0, 0, session.Size.Width, session.Size.Height));
+        for (int start = 0; start < layers.Count; start += blockSize)
+        {
+            int count = Math.Min(blockSize, layers.Count - start);
+            var first = layers[start];
+            bool same = Blocks.TryGetValue(first, out var block) && block.Size == session.Size && block.Layers.Length == count;
+            if (same)
+                for (int i = 0; i < count; i++)
+                    if (!ReferenceEquals(block!.Layers[i], layers[start + i])) { same = false; break; }
+            if (!same)
+            {
+                var part = new LayerView[count];
+                for (int i = 0; i < count; i++) part[i] = layers[start + i];
+                block = new LayerBlock(session.Size, part, RecordLayers(session, part));
+                Blocks.AddOrUpdate(first, block);
+            }
+            target.DrawPicture(block!.Picture);
+        }
+        return recorder.EndRecording();
+
     }
 
     private static SKPicture RecordLayers(EditorSession session, IEnumerable<LayerView> layers, SKRect? bounds = null)
@@ -439,7 +535,8 @@ public static class CanvasRenderer
     {
         var layers = session.SelectedLayers;
         if (PageOfSelection(session, placed, drag) is not { } p || SelectionRect(session, camera, placed, drag) is not { } frame) return;
-        foreach (var layer in layers) Outline(canvas, ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), ThinLine);
+        using var thin = new SKPaint { Color = Palette.Frame, IsStroke = true, IsAntialias = true };
+        foreach (var layer in layers) Outline(canvas, ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), ThinLine, thin);
         Outline(canvas, frame, FrameLine);
         if (session.CanEdit && !session.SelectionLocked) FramePoints.Draw(canvas, frame, camera.Scale, pointer);
     }
@@ -469,12 +566,18 @@ public static class CanvasRenderer
     // One line that covers whole pixels of the screen: between them it would blur into two pale ones
     public static void Outline(SKCanvas canvas, SKRect rect, float width)
     {
+        using var line = new SKPaint { Color = Palette.Frame, IsStroke = true, IsAntialias = true };
+        Outline(canvas, rect, width, line);
+    }
+
+    private static void Outline(SKCanvas canvas, SKRect rect, float width, SKPaint line)
+    {
         var matrix = canvas.TotalMatrix;
         float scale = matrix.ScaleX, pixels = Math.Max(1, MathF.Round(width * scale, MidpointRounding.AwayFromZero));
         float half = pixels % 2 / 2;
         float X(float x) => (MathF.Round(x * scale + matrix.TransX - half) + half - matrix.TransX) / scale;
         float Y(float y) => (MathF.Round(y * scale + matrix.TransY - half) + half - matrix.TransY) / scale;
-        using var line = new SKPaint { Color = Palette.Frame, IsStroke = true, StrokeWidth = pixels / scale, IsAntialias = true };
+        line.StrokeWidth = pixels / scale;
         canvas.DrawRect(new SKRect(X(rect.Left), Y(rect.Top), X(rect.Right), Y(rect.Bottom)), line);
     }
 

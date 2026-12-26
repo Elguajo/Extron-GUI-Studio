@@ -33,6 +33,67 @@ internal static partial class Program
         window.Close();
         CheckClipboardKeys(file, dir);
         CheckGroupMouse(file);
+        CheckDenseLayerRows(dir);
+    }
+
+    static void CheckDenseLayerRows(string dir)
+    {
+        string file = Path.Combine(dir, "DenseRows.sgdl");
+        ProjectFile.Create(file, LargeProject(3, 1000)).Dispose();
+        var window = new EditorWindow(file) { Width = 1200, Height = 800, ShowActivated = false, ShowInTaskbar = false };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var list = (ItemsControl)window.FindName("LayerRows");
+            var scroll = (ScrollViewer)list.Template.FindName("LayerScroll", list);
+            int Realized() => Enumerable.Range(0, list.Items.Count).Count(i => list.ItemContainerGenerator.ContainerFromIndex(i) is not null);
+            Check(list.Items.Count == 1000 && Realized() is > 0 and < 100, "dense layer list: only visible rows are realized");
+            double height = scroll.ExtentHeight / list.Items.Count;
+            scroll.ScrollToVerticalOffset(height * 500);
+            window.UpdateLayout();
+            Check(list.ItemContainerGenerator.ContainerFromIndex(500) is not null && Realized() < 100, "dense layer list: scrolling realizes the middle without creating all rows");
+            var key = ((SideRow)list.Items[500]).Key!;
+            var next = ((SideRow)list.Items[501]).Key!;
+            window.Session.Select(key);
+            window.DragRow(key, new Point(40, height * 2));
+            window.DropRow(new Point(40, height * 2));
+            Check(((SideRow)list.Items[500]).Key == next && ((SideRow)list.Items[501]).Key == key &&
+                window.Session.Undo(), "dense layer list: reorder uses the scrolled row index");
+            window.Session.ShowScreen("p2");
+            window.UpdateLayout();
+            Check(list.Items.Count == 1000 && Realized() is > 0 and < 100 && ((SideRow)list.Items[0]).Key == "p2-l1000", "dense layer list: switching pages keeps virtualization");
+
+            // Another page takes the rows that stand: their words, icon, ID and selection are its own, whatever the number of layers
+            scroll.ScrollToTop();
+            window.UpdateLayout();
+            var stood = list.ItemContainerGenerator.ContainerFromIndex(3);
+            bool Right(string page)
+            {
+                window.Session.ShowScreen(page);
+                window.UpdateLayout();
+                var layers = window.Session.Screen(page).Layers.Reverse().ToList();
+                bool right = list.Items.Count == layers.Count;
+                for (int i = 0; right && i < layers.Count; i++)
+                {
+                    var row = (SideRow)list.Items[i];
+                    right = row.Key == layers[i].Key && row.Selected == window.Session.IsSelected(row.Key!);
+                    if (list.ItemContainerGenerator.ContainerFromIndex(i) is not { } shown) continue;
+                    var button = (Button)VisualTreeHelper.GetChild(shown, 0);
+                    right &= Words(button).Any(word => word.Text == row.Name) && ReferenceEquals(button.DataContext, row);
+                }
+                return right;
+            }
+            static IEnumerable<TextBlock> Words(DependencyObject at) => Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(at)).Select(i => VisualTreeHelper.GetChild(at, i))
+                .SelectMany(child => child is TextBlock word ? [word] : Words(child));
+            bool full = Right("p3") && ReferenceEquals(stood, list.ItemContainerGenerator.ContainerFromIndex(3));
+            window.Session.SelectMany([.. window.Session.Screen("p3").Layers.Skip(7).Select(layer => layer.Key)]);
+            window.Session.DeleteSelection();
+            window.Session.Select(window.Session.Screen("p3").Layers[2].Key);
+            Check(full && Right("p3") && Right("p1") && Right("p3") && Right("p2"), "dense layer list: pages of 1000 and 7 layers show their own rows in the views that stand");
+            Check(window.Session.Undo() && !window.Session.CanUndo && Right("p3"), "dense layer list: undo brings the 993 rows back");
+        }
+        finally { window.Close(); }
     }
 
     static void CheckRowDrag(EditorWindow window)

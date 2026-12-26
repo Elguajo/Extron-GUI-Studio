@@ -12,6 +12,29 @@ public sealed class LayerList(EditorSession session)
         var layers = session.Blank ? [] : session.Screen(session.ActiveScreen).Layers;
         // A group that lost all but one layer is none
         var groups = layers.Where(layer => layer.Group is not null).GroupBy(layer => layer.Group).Where(group => group.Count() > 1).Select(group => group.Key).ToHashSet();
+        if (rows.Count == layers.Count)
+        {
+            bool same = true;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var layer = layers[layers.Count - 1 - i];
+                var row = rows[i];
+                if (row.Key != layer.Key || row.Name != layer.Name || row.Kind != layer.Kind)
+                {
+                    same = false;
+                    break;
+                }
+            }
+            if (same)
+            {
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    var layer = layers[layers.Count - 1 - i];
+                    rows[i].UpdateFlags(session.IsSelected(layer.Key), layer.Locked, layer.Hidden, layer.Group is not null && groups.Contains(layer.Group));
+                }
+                return rows;
+            }
+        }
         return rows = PanelRow.Keep(rows, layers.Reverse()
             .Select(layer => new PanelRow(layer.Key, layer.Name, layer.Kind, 0, session.IsSelected(layer.Key), locked: layer.Locked, hidden: layer.Hidden, grouped: layer.Group is not null && groups.Contains(layer.Group))).ToList());
     }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Extron.Studio.Core;
@@ -178,8 +179,42 @@ public sealed partial class StudioDocument
             (JsonValue x, JsonValue y) when x.TryGetValue(out string? s) && y.TryGetValue(out string? t) => string.Equals(s, t, StringComparison.OrdinalIgnoreCase),
             _ => JsonNode.DeepEquals(a, b)
         };
-        static bool SameFields(JsonObject a, JsonObject b, Func<JsonNode?, JsonNode?, bool> same, params string[] but) =>
-            a.Select(field => field.Key).Union(b.Select(field => field.Key)).Where(field => !but.Contains(field)).All(field => same(a[field], b[field]));
+        static bool SameFields(JsonObject a, JsonObject b, Func<JsonNode?, JsonNode?, bool> same, params string[] but)
+        {
+            foreach (var (key, value) in a)
+                if (!but.Contains(key) && !same(value, b[key])) return false;
+            foreach (var (key, value) in b)
+                if (!a.ContainsKey(key) && !but.Contains(key) && !same(null, value)) return false;
+            return true;
+        }
+    }
+
+    // The same number for layers that look alike, so that most of the others are told apart without comparing them.
+    // It leaves out what LookAlike does: the order of the fields, null against a missing one and the size of the letters.
+    internal static int LookHash(JsonObject layer)
+    {
+        int look = Of(layer["kind"]);
+        foreach (string field in LookFields) look = HashCode.Combine(look, Of(layer[field]));
+        foreach (var (role, state) in layer["states"] as JsonObject ?? [])
+            if (state is JsonObject fields) look += HashCode.Combine(role, Fields(fields, "name", "text"));
+        return look;
+
+        static int Of(JsonNode? node) => node switch
+        {
+            null => 0,
+            JsonObject fields => Fields(fields),
+            JsonArray list => list.Count + 1,
+            _ when node.GetValueKind() == JsonValueKind.String => StringComparer.OrdinalIgnoreCase.GetHashCode(node.GetValue<string>()),
+            _ when node.GetValueKind() == JsonValueKind.Number => double.Parse(node.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture).GetHashCode(),
+            _ => (int)node.GetValueKind()
+        };
+        static int Fields(JsonObject fields, params string[] but)
+        {
+            int all = 0;
+            foreach (var (key, value) in fields)
+                if (value is not null && !but.Contains(key)) all += HashCode.Combine(key, Of(value));
+            return all;
+        }
     }
 
     // A layer of the same kind takes the whole look, another one with a text only the font: the same field means

@@ -116,10 +116,13 @@ public sealed class FieldEditor
     {
         if (open is not { } field || e.Key is not (Key.Enter or Key.Escape)) return;
         Close();
-        if (e.Key == Key.Enter) Apply(field); else field.Box.Text = field.Edit.Original;
+        if (e.Key == Key.Enter) Apply(field); else BringBack(field);
         host.LeaveField();
         e.Handled = true;
     }
+
+    // As typing does it: a plain Text = would drop the binding, and the field would miss the next undo (05-099)
+    private static void BringBack(OpenField field) => field.Box.SetCurrentValue(TextBox.TextProperty, field.Edit.Original);
 
     private void Apply(OpenField field)
     {
@@ -127,7 +130,7 @@ public sealed class FieldEditor
         try { field.Card.Apply(field.Edit, field.Box.Text); }
         catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
         {
-            field.Box.Text = field.Edit.Original;
+            BringBack(field);
             host.Refuse(ex.Message);
         }
         host.RefreshPanel();  // " 0112" gives the same number: the document is silent, the field is not left so

@@ -65,6 +65,28 @@ internal static partial class Program
         Leave();
         Check(host.Refused is { Length: > 0 } && box.Text == number && !session.CanUndo && !fields.Typing, "a field: a refused value is explained and the former one returns");
 
+        // In the panels the box shows its value through a one-way binding, and typing keeps it. Bringing the former value
+        // back has to keep it too: otherwise the field misses the next undo (05-099)
+        void Bind(FieldPair row, string property)
+        {
+            box.Tag = property;
+            box.SetBinding(TextBox.TextProperty, new System.Windows.Data.Binding(nameof(FieldPair.LeftValue)) { Source = row, Mode = System.Windows.Data.BindingMode.OneWay });
+            Enter();
+        }
+        var name = new FieldPair("name", before);
+        Bind(name, "name");
+        box.SetCurrentValue(TextBox.TextProperty, "Quiet");
+        bool returned = Press(Key.Escape) && box.Text == before;
+        name.UpdateValues("Undone", null!);
+        Check(returned && box.Text == "Undone", "a field: after Esc it still follows its value");
+        var id = new FieldPair("controlId", number);
+        Bind(id, "controlId");
+        box.SetCurrentValue(TextBox.TextProperty, "0");
+        Leave();
+        returned = box.Text == number;
+        id.UpdateValues("8199", null!);
+        Check(returned && box.Text == "8199", "a field: after a refused value it still follows its value");
+
         // The box is gone from the window before the keyboard is
         Type("Gone");
         around.Children.Clear();

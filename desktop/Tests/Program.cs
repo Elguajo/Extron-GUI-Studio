@@ -38,6 +38,9 @@ internal static partial class Program
             CheckGroupSelection(doc);
             CheckAlignKeys();
             CheckSpacingCommands();
+            CheckSizeCommands();
+            CheckOrderCommands();
+            CheckLayerStateCommands();
             CheckArrangePanel();
             CheckToolbar();
             CheckUsualTools();
@@ -128,6 +131,9 @@ internal static partial class Program
         CheckGroupSelection(doc);
         CheckAlignKeys();
         CheckSpacingCommands();
+        CheckSizeCommands();
+        CheckOrderCommands();
+        CheckLayerStateCommands();
         CheckArrangePanel();
         CheckToolbar();
         CheckUsualTools();

@@ -35,6 +35,7 @@ public partial class EditorWindow
             axis => CommitGeometry(() => session.RemoveSelectionGaps(axis)));
         var size = SizeCommands.Create(() => Open() && session.CanMatch, axis => CommitGeometry(() => session.MatchSelection(axis)));
         var tidy = TidyCommands.Create(shape => Open() && session.CanTidy(shape), shape => CommitGeometry(() => session.TidySelection(shape)));
+        var order = OrderCommands.Create(up => Edit() && session.CanReorder(up), up => session.ReorderSelection(up), front => session.StackSelection(front));
 
         bool Always() => true;
         bool Open() => !WelcomeOpen;
@@ -47,7 +48,6 @@ public partial class EditorWindow
         // In Logic the same keys are the links' (05-084)
         bool Linking() => Open() && session.CanLink;
         string Named(string layers, string links) => Loc.T(session?.CanLink == true ? links : layers);
-        Command Ordered(string id, bool up, Action run, Key key, ModifierKeys modifiers) => new(id, run, () => Edit() && session.CanReorder(up), new Shortcut(key, modifiers));
         Command Panel(string id, Func<bool> shown, Action<bool> show) => new(id, () => ShowPanel(shown, show), Live) { On = () => !canvasOnly && shown() };
         Command Example(string file) => new("Sample" + NameFrom(file), () => TryOpen(file), Always) { Name = () => NameFrom(file) };
         Command File(string id, string file) => new(id, () => TryOpen(file), Always) { Name = () => Path.GetFileName(file) };
@@ -106,12 +106,7 @@ public partial class EditorWindow
                 new CommandMenu("AddMenu", [.. ToolCatalog.All.Where(tool => tool.Mode == EditorMode.Design).Select(tool =>
                     new Command("Add" + tool.Title, () => TakeTool(tool.Name), () => Open() && CanTake(tool)) { Name = () => Loc.T("Kind." + tool.Name) })]),
                 null,
-                alignment.Selection, alignment.Screen, spacing, size, tidy,
-                new CommandMenu("GroupOrder",
-                    Ordered("BringToFront", true, () => session.StackSelection(true), Key.OemCloseBrackets, ctrl | shift),
-                    Ordered("BringForward", true, () => session.ReorderSelection(true), Key.OemCloseBrackets, ctrl),
-                    Ordered("SendBackward", false, () => session.ReorderSelection(false), Key.OemOpenBrackets, ctrl),
-                    Ordered("SendToBack", false, () => session.StackSelection(false), Key.OemOpenBrackets, ctrl | shift)),
+                alignment.Selection, alignment.Screen, spacing, size, tidy, order,
                 null,
                 new Command("GroupLayers", () => session.GroupSelection(), () => Open() && session.CanGroup, new Shortcut(Key.G, ctrl)),
                 new Command("UngroupLayers", () => session.UngroupSelection(), () => Open() && session.CanUngroup, new Shortcut(Key.G, ctrl | shift)),

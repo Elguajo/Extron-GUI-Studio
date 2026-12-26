@@ -2,13 +2,113 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.4.1 · Separate panel windows · Unreleased
+## 0.4.2 · Separate panel windows · Unreleased
 
 Nothing here is in a release yet.
 
-- **Every state of a button on the canvas.** Click Normal, Feedback or Pressed in the inspector to see the selected buttons in that state. A field of a state shows it too. The project does not change. [Manual](docs/manual/design.md#set-the-states-of-a-button)
-- **One ID in Design.** The inspector shows the Control ID, the number that GUI Designer calls ID. The Object ID stands in Logic, and you can add it to Design in the inspector's settings. [Manual](docs/manual/logic-and-try.md#object-id-and-control-id)
 - **Panels on a second monitor.** A side panel floats inside the Studio window and cannot leave it yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+
+## 0.4.1 · Faster linking, pages in GDL and button states · 2026-12-26
+
+**Dev v0.4.1-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.4.1-preview) · [Build from source](README.md#run-from-source)
+
+Link several buttons at once in Logic, export a project with several pages to GDL, and see every state of a button on the canvas. Large projects answer faster. Files from 0.3.6 and 0.4.0 open as before.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### What moved
+
+- **Object ID** left the inspector in Design. It stands in Logic. To see it in Design too, click **…** in the inspector and add it.
+- **A copy keeps its links.** Until now a copied button had none. A copy pasted into another project still has none.
+- **Several buttons** can be selected in Logic, with **Shift** or a frame. Before, it was one at a time.
+
+### Link faster in Logic
+
+Select a button and only its arrows stay bright.
+
+![Four screens of the Boardroom sample in Logic; the arrow from the selected Audio button is bright, the other arrows are pale](docs/screenshots/studio-boardroom-logic-light.png)
+
+- **Several buttons at once.** Select them, press **L** and drag from any of them. One undo takes all the new links back.
+- **Copy links** from one button to others with **Ctrl+C** and **Ctrl+V**.
+- **Any screen.** Drag an arrow straight across other pages. At the edge of the window the canvas scrolls. Let go on the empty canvas to choose a new page, a new popup or a screen you have.
+- **Remove a link.** Click its arrow and press **Delete**.
+- **Your own map.** Drag a screen by its name, or choose **Arrange screens by links** under **Screen** in the main menu. The panel does not see the map.
+- **Find a control** with **Ctrl+K**: type the name of a screen or a control, or a Control ID such as `8101`.
+- **Dead ends.** The status line warns about a page or popup that no link leads to, and about one that nothing leaves.
+
+Studio 0.4.0 refuses to export a project whose screens you moved.
+
+[Links, map and search](docs/history/05-084-logic-tools.md) · [Arrows across pages](docs/history/05-082-link-across-pages.md)
+
+### Export several pages
+
+**Export GDL…** writes all pages of a TLP Pro 1025M project, and the panel starts with your start page.
+
+![The export window after the export: two pages and four controls were written, and two links are listed with their page, button, Control ID and target page](docs/screenshots/studio-export-light.png)
+
+- **Links for the programmer.** A GDL holds no links. After the export Studio lists each one with its page, button, Control ID, event and target page.
+- **Not yet.** A project with popups or with its Offline Page switched on is refused, and no file is written.
+- **White pages.** A page without a background is white in the GDL, as on the canvas.
+
+A project with three pages opened in GUI Designer 1.28.0.7. Its Verify and Save and Build are not checked yet, so check your own there.
+
+[Details and tests](docs/history/06-011-pages-export.md) · [Manual](docs/manual/export.md)
+
+### See every state of a button
+
+![The Mute button on the Restaurant panel in its gold Feedback colors; the name Feedback is highlighted in the inspector](docs/screenshots/studio-button-states-light.png)
+
+- **Click Normal, Feedback or Pressed** in the inspector, and the selected buttons show that state on the canvas. A field of a state shows it too. The project does not change.
+- **One ID in Design.** The inspector shows the Control ID, the number that GUI Designer calls ID.
+
+[Details and tests](docs/history/05-079-feedback-and-id.md) · [Manual](docs/manual/design.md#set-the-states-of-a-button)
+
+### Quicker in large projects
+
+On a test project with 3,000 controls, the middle results on our computer were:
+
+| Action | Before | Now |
+| --- | --- | --- |
+| Undo | 113 ms | 4 ms |
+| Move with an arrow key | 70 ms | 5 ms |
+| Save | 178 ms | 64 ms |
+
+They were measured without the graphics card, and yours will differ. Pages with a thousand controls are quicker too, but dragging all of them at once can still lag.
+
+[How it was measured](docs/history/05-019-performance.md)
+
+### Also new
+
+- **One look for every window.** The export opens as a card over the editor, and **Esc** closes it. Search fields, switches and buttons look the same everywhere. [Details](docs/history/05-078-one-look.md)
+- **A field follows undo again.** After **Esc** or a refused value, a field in the inspector kept its old number when you undid a change. [Details](docs/history/05-099-field-after-escape.md)
+- **Changelog.** The documentation has a [short list of changes](https://elguajo.github.io/Extron-GUI-Studio/docs/changelog/) by version. [Details](docs/history/05-090-changelog.md)
+- **For developers.** `dev.ps1` prepares a fresh clone in one command. [Details](docs/history/05-087-dev-script.md)
+
+### Checked for this release
+
+The editor passed 2,469 checks, and both reference GDL files matched their expected hashes. The pictures come from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-100-dev-release-0-4-1.md)
+
+Still open: the new Logic gestures with a real mouse, 150% scaling and a second monitor, Verify and Save and Build of a project with several pages, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel.
+
+### Every change since 0.4.0
+
+| Change | Commit |
+| --- | --- |
+| Edits, undo and saving stay quick in large projects | [610c782](https://github.com/Elguajo/Extron-GUI-Studio/commit/610c782) |
+| One look for every window | [24df372](https://github.com/Elguajo/Extron-GUI-Studio/commit/24df372) |
+| Every state of a button on the canvas | [fc17a26](https://github.com/Elguajo/Extron-GUI-Studio/commit/fc17a26) |
+| One ID in Design | [df3e5b3](https://github.com/Elguajo/Extron-GUI-Studio/commit/df3e5b3) |
+| Arrows across pages, the canvas scrolls at its edge | [de40133](https://github.com/Elguajo/Extron-GUI-Studio/commit/de40133) |
+| Links for several buttons and in copies, the map, search and warnings | [580dd15](https://github.com/Elguajo/Extron-GUI-Studio/commit/580dd15) |
+| Several pages in GDL, with a list of links | [9622702](https://github.com/Elguajo/Extron-GUI-Studio/commit/9622702) |
+| Files of 0.3.6 and 0.4.0 checked | [d61a6cb](https://github.com/Elguajo/Extron-GUI-Studio/commit/d61a6cb) |
+| One-command setup for developers | [75396c8](https://github.com/Elguajo/Extron-GUI-Studio/commit/75396c8) |
+| Measurements in CI | [ff1c7c8](https://github.com/Elguajo/Extron-GUI-Studio/commit/ff1c7c8) |
+| Changelog in the documentation | [a4d2f18](https://github.com/Elguajo/Extron-GUI-Studio/commit/a4d2f18) |
+| Pages of a thousand controls stay quick | [3c24e41](https://github.com/Elguajo/Extron-GUI-Studio/commit/3c24e41) |
+| Control Panel and inspector as parts of their own | [fa09047](https://github.com/Elguajo/Extron-GUI-Studio/commit/fa09047) |
+| Commands of the Layer menu outside the editor window | [ae0ae67](https://github.com/Elguajo/Extron-GUI-Studio/commit/ae0ae67) |
+| A field follows undo after Esc | [b10509e](https://github.com/Elguajo/Extron-GUI-Studio/commit/b10509e) |
 
 ## 0.4.0 · Home page, clipboard, groups and your own keys · 2026-12-25
 

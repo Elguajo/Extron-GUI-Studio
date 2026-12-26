@@ -28,6 +28,8 @@ Open the file in GUI Designer and run **Verify**, then **Save and Build**.
 
 In a finished system the program on the processor switches the pages. After the export the dialog lists every link: the page, the button, its Control ID, press or release, and the page to open. Select the list and copy it for the programmer. The links themselves stay in the Studio project.
 
+![The export window after the export: two pages and four controls were written, and two links are listed with their page, button, Control ID and target page](../screenshots/studio-export-light.png)
+
 <!-- /steps -->
 
 Studio writes the GDL itself. It needs neither GUI Designer nor ExporterKit, and it never writes over an existing file.

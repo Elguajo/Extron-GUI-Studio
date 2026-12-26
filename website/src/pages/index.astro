@@ -60,7 +60,7 @@ const features = [
   {
     title: 'Export to GDL',
     Visual: ExportVisual,
-    body: 'Export one-page layouts for the TLP Pro 1025M that start from the Home sample, without GUI Designer. Five test layouts passed Verify and Save and Build in <a class="underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink" href="' + repo + '/blob/main/docs/history/05-001-native-export-button.md" target="_blank" rel="noreferrer">GUI Designer 1.28.0.7</a>.',
+    body: 'Export the pages of a TLP Pro 1025M project without GUI Designer. Popups are not supported yet. Five one-page test layouts passed Verify and Save and Build in <a class="underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink" href="' + repo + '/blob/main/docs/history/05-001-native-export-button.md" target="_blank" rel="noreferrer">GUI Designer 1.28.0.7</a>.',
   },
 ];
 
@@ -99,7 +99,7 @@ const faqs = [
   },
   {
     q: 'What can I export today?',
-    a: 'Studio exports one-page layouts for the TLP Pro 1025M that start from the Home sample, without GUI Designer. Five test layouts passed Verify and Save and Build in GUI Designer 1.28.0.7.',
+    a: 'Studio exports the pages of a TLP Pro 1025M project without GUI Designer and lists the links for the program on the processor. Five one-page test layouts passed Verify and Save and Build in GUI Designer 1.28.0.7. A project with three pages opened there, and its Verify and build are not checked yet.',
   },
   {
     q: 'Which files does Studio use?',
@@ -107,7 +107,7 @@ const faqs = [
   },
   {
     q: 'What is not supported yet?',
-    a: 'Export of new or multi-page projects, links, images and other panel models is not ready. Studio explains why and writes no file when it cannot carry something over.',
+    a: 'Export of popups, images and other panel models is not ready. A GDL holds no links, so Studio lists them for the programmer. Studio explains why and writes no file when it cannot carry something over.',
   },
   {
     q: 'Is this an official Extron product?',
@@ -182,7 +182,7 @@ const faqs = [
             />
           </div>
         </div>
-        <p class="hero-caption">Restaurant sample in Design · Studio 0.4.0, light theme</p>
+        <p class="hero-caption">Restaurant sample in Design · Studio 0.4.1, light theme</p>
       </div>
     </div>
   </section>

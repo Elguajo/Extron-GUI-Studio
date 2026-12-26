@@ -8,7 +8,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 export const url = (path = '') => base + '/' + path.replace(/^\//, '');
 export const repo = 'https://github.com/Elguajo/Extron-GUI-Studio';
 // The published Dev build the site offers for download. Change it with each release.
-export const devVersion = '0.4.0-preview';
+export const devVersion = '0.4.1-preview';
 export const studioVersion = devVersion.split('-')[0];
 
 export const pages = {

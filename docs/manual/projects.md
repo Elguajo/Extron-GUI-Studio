@@ -6,7 +6,7 @@ How Studio saves your work, recovers it after a crash and opens older projects.
 
 Studio starts on the Home page. The house at the top left brings you back to it at any time, and your open projects stay in their tabs. Click a tab or press **Esc** to return to work.
 
-![The Home page with recent projects as cards, starred projects on the left and new projects by touch panel](../screenshots/studio-home-page-light.png)
+![The Home page with recent projects as cards, starred projects on the left and new projects by touch panel](../screenshots/studio-projects-light.png)
 
 - **Recents** shows the last 24 projects with their start page and the time of the last change.
 - **Starred** keeps the projects you need often. Point at a project and click the star.

@@ -54,13 +54,13 @@ To take all buttons or labels of a screen, select nothing first. The Control Pan
 - **Ctrl+Shift+V** puts them in the same place they came from.
 - **Ctrl+Alt+Shift+V** puts them in the same place on every page. Popups are left out, and so is the page that already has the copied controls there.
 
-A pasted control keeps its Object ID and Control ID while they are free, and gets the next free ones otherwise. So a control you cut and paste keeps its IDs, and a copy beside the original gets new ones. Links return only with controls you cut in the same project. Copies have none.
+A pasted control keeps its Object ID and Control ID while they are free, and gets the next free ones otherwise. So a control you cut and paste keeps its IDs, and a copy beside the original gets new ones. Links go with the controls inside one project. In another project a pasted control has none.
 
 ## Group controls
 
 **Ctrl+G** makes the selected controls a group: a click on one selects and moves them all. **Ctrl+Shift+G** takes the group apart.
 
-![The volume controls of the Hall audio screen selected as one group; a line marks their rows in the layer list](../screenshots/studio-groups-light.png)
+![The volume controls of the Hall audio screen selected as one group; a line marks their rows in the layer list](../screenshots/studio-grouped-light.png)
 
 - **One control inside.** Hold **Ctrl** and click it, or double-click it. The next click inside the group takes one control too. Click elsewhere to leave the group.
 - **In the list.** A line marks the rows of grouped controls. A click on a row selects that control alone.
@@ -93,6 +93,8 @@ A button has three states. Each has its own text, fill and text color under **St
 | **Pressed** | A finger is on the button |
 
 Click **Normal**, **Feedback** or **Pressed** in the inspector to see the button in that state on the canvas. The name of the state shown is highlighted. A click in a field of a state shows it too, so you see the color or text you are changing. With several buttons selected, all of them show it.
+
+![The Mute button on the Restaurant panel in its gold Feedback colors; the name Feedback is highlighted in the inspector](../screenshots/studio-button-states-light.png)
 
 This only changes the view, not the project. The button returns to Normal when you select something else, open Logic or start Try.
 

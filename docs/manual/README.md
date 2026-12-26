@@ -12,7 +12,7 @@ A project is made for one touch panel. You can also draw a canvas of any size fi
 
 | Panel | Edit and Try | Export to GDL |
 | --- | --- | --- |
-| **TLP Pro 1025M**, 1280 × 800 | Yes, the reference panel | One-page layouts based on Home |
+| **TLP Pro 1025M**, 1280 × 800 | Yes, the reference panel | Pages, without popups |
 | **TLP Pro 300M**, 320 × 480 | New projects get the right size, the canvas is not checked yet | Not yet |
 | **Your own canvas size** | Yes | After you choose a panel, within the limits above |
 
@@ -20,12 +20,12 @@ No file has been tested on a physical panel yet. [Compatibility](../../COMPATIBI
 
 ## What Studio cannot do yet
 
-- Export several pages, popups or links to GDL, or open a GDL file.
+- Export popups or the Offline Page to GDL, or open a GDL file.
 - Delete a page or popup.
 - Change the font, its weight or the alignment of text.
 - Use images.
 
-This manual describes Dev version 0.4.0. The [release notes](../../RELEASE_NOTES.md) list what changed since.
+This manual describes Dev version 0.4.1. The [release notes](../../RELEASE_NOTES.md) list what changed since.
 
 ## Where your work stays
 

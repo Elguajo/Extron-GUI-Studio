@@ -35,7 +35,7 @@ Extron GUI Designer defines the format of a TouchLink Pro project: its controls,
 The house at the top left opens the Home page. Each project is a card with its start page: search by name or folder, star the ones you need often, make a copy or rename one. Drop project files from Explorer into the window to open them. Four examples are there too.
 
 <div align="center">
-<img src="docs/screenshots/studio-home-page-light.png" alt="The Home page with recent projects as cards, starred projects on the left and new projects by touch panel" width="80%" />
+<img src="docs/screenshots/studio-projects-light.png" alt="The Home page with recent projects as cards, starred projects on the left and new projects by touch panel" width="80%" />
 </div>
 
 Every project has its own tab, with its own undo history and view. The plus opens an empty canvas. Choose a touch panel on the right, or draw a canvas of any size and choose the panel later.
@@ -53,10 +53,10 @@ Edges and centers snap to the screen and to neighboring controls. Equal gaps sho
 Drag a row in the layer list to change what stands in front. Lock a background with **Ctrl+2** so the canvas passes over it, or hide a layer with **Ctrl+3**.
 
 <div align="center">
-<img src="docs/screenshots/studio-groups-light.png" alt="The volume controls of the Hall audio screen selected as one group; a line marks their rows in the layer list" width="80%" />
+<img src="docs/screenshots/studio-grouped-light.png" alt="The volume controls of the Hall audio screen selected as one group; a line marks their rows in the layer list" width="80%" />
 </div>
 
-The Control Panel under the menu shows the colors, text and font size of what you selected. The states of a button are in the inspector on the right. With nothing selected, it lists the controls of the screen by type, and a click selects all of one type. With one selected, the first tool selects every control on the screen that looks the same. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. Drag a corner or a side of the frame to resize them together. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
+The Control Panel under the menu shows the colors, text and font size of what you selected. The states of a button are in the inspector on the right: click Normal, Feedback or Pressed to see the button in that state on the canvas. With nothing selected, it lists the controls of the screen by type, and a click selects all of one type. With one selected, the first tool selects every control on the screen that looks the same. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. Drag a corner or a side of the frame to resize them together. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
 
 <div align="center">
 <img src="docs/screenshots/studio-selection-light.png" alt="Four sound sources selected on the Restaurant panel, with a point on each corner of the frame around them; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels" width="80%" />
@@ -76,9 +76,9 @@ Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a 
 
 ## Logic
 
-All pages and popups sit side by side, and every link is an arrow. Press **L** and drag from a button to a screen to connect them. The tool stays on for the next link. Drag the end of an arrow to point it at another screen. Click the behavior row in the inspector to change the event or remove the link. Object ID, Control ID and the Studio JSON are in the same panel.
+All pages and popups sit side by side, and every link is an arrow. Press **L** and drag from a button, or from several selected ones, to a screen. Let go on the empty canvas to add a new page or popup. Select a button and only its arrows stay bright. Click an arrow and press **Delete** to remove it, or drag its end to another screen. **Ctrl+C** and **Ctrl+V** give the links of one button to others. Drag a screen by its name to arrange the map, and press **Ctrl+K** to find a screen or a Control ID. Object ID, Control ID and the Studio JSON are in the same panel.
 
-<img src="docs/screenshots/studio-restaurant-logic-light.png" alt="Logic with Home, Hall audio, Terrace audio and Video wall; arrows show which button opens which screen, and the inspector shows Press to Hall audio for the selected button" width="100%" />
+<img src="docs/screenshots/studio-restaurant-logic-light.png" alt="Logic with Home, Hall audio, Terrace audio and Video wall; the arrow of the selected Audio button is bright, the others are pale, and the inspector shows Press to Hall audio for the selected button" width="100%" />
 
 ## Try
 
@@ -114,7 +114,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.4.0-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.4.0-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.4.1-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.4.1-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |

@@ -6,7 +6,7 @@ Link buttons to pages and popups, then press them as you would on the panel.
 
 Press **2** for Logic. All pages and popups stand on one map, and every link is an arrow from a button to the screen it opens.
 
-![Logic with Home, Hall audio, Terrace audio and Video wall; arrows show which button opens which screen, and the inspector shows Press to Hall audio for the selected button](../screenshots/studio-restaurant-logic-light.png)
+![Logic with Home, Hall audio, Terrace audio and Video wall; the arrow of the selected Audio button is bright, the others are pale, and the inspector shows Press to Hall audio for the selected button](../screenshots/studio-restaurant-logic-light.png)
 
 Select a button and only its arrows stay bright, the others turn pale. Click the name of a screen to see the arrows that start or end there. A click on the empty canvas brings all of them back.
 

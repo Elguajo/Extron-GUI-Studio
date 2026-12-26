@@ -24,7 +24,7 @@ const latest = releases().find(({ released }) => released) ?? releases()[0];
           Home and Audio are on the Home page under <strong>Examples</strong>.
         </InfoCard>
         <InfoCard title="Export" href={url('compatibility/')} action="Check what has been tested →" delay={90} icon='<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m5 12-3 3 3 3"/><path d="m9 18 3-3-3-3"/>'>
-          <strong>Export</strong> writes a GDL from a one-page TLP Pro 1025M layout based on Home. It needs neither GUI Designer nor an export kit. If Studio cannot carry something over yet, it says why and writes no file.
+          <strong>Export</strong> writes a GDL with the pages of a TLP Pro 1025M project, without popups. It needs neither GUI Designer nor an export kit. If Studio cannot carry something over yet, it says why and writes no file.
         </InfoCard>
         <InfoCard id="release-notes" title="Release notes" href={url(latest.path)} action={`Read the ${latest.version} notes →`} delay={180} icon='<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>'>
           Changes by topic, with samples, measurements and source links for developers and testers. <a href={url('download/release-notes/')}>All versions</a>

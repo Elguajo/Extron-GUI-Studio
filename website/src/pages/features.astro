@@ -9,7 +9,7 @@ import { repo, studioVersion, url } from '../lib/content.mjs';
 
 const more = [
   { id: 'arrange', title: 'Align, space and resize', text: 'Line up a group or place it on the screen, resize it by its frame, set the gaps, and tidy controls into a row, column or grid. Select every control with the same look in one click, or copy the look to others.' },
-  { id: 'menu', title: 'Find any command', text: 'Press Ctrl+K, type its name and press Enter. Ctrl+/ lists every shortcut, and Settings changes any of them.' },
+  { id: 'menu', title: 'Find any command', text: 'Press Ctrl+K, type its name and press Enter. A screen or a Control ID works too. Ctrl+/ lists every shortcut, and Settings changes any of them.' },
   { id: 'clipboard', title: 'Copy, group and lock', text: 'Paste controls on another screen, in another tab or on every page. Group them to move together, and lock a background so it stays in place.' },
   { id: 'files', title: 'One .sgdl file', text: 'Screens, links and Extron IDs are saved together. Projects in .studio.json still open.' },
   { id: 'recovery', title: 'Recovery after a crash', text: 'Studio keeps a draft two seconds after a change and offers it back at the next start.' },
@@ -114,11 +114,28 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-groups-light.png"
+          src="studio-grouped-light.png"
           size={[1715, 993]}
           area={[640, 386, 640, 426]}
           phone={[670, 560, 610, 260]}
           alt="The volume controls of the Hall audio screen selected as one group: minus, slider, plus, level and Mute stand in one frame."
+        />
+      </figure>
+    </section>
+
+    <section id="states" class="feature content-max" aria-labelledby="states-heading">
+      <div class="feature-copy reveal">
+        <NewIn version="0.4.1" />
+        <h2 id="states-heading"><span>See every state.</span> Without a panel.</h2>
+        <p>Click Normal, Feedback or Pressed, and the button shows that state on the canvas. The project stays as it is.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-button-states-light.png"
+          size={[1715, 993]}
+          area={[1050, 470, 665, 310]}
+          phone={[1110, 470, 605, 310]}
+          alt="The Mute button in its gold Feedback colors on the canvas. The name Feedback is highlighted beside its colors in the inspector."
         />
       </figure>
     </section>
@@ -177,8 +194,11 @@ const more = [
 
     <section id="logic" class="feature is-wide content-max" aria-labelledby="logic-heading">
       <div class="feature-copy reveal">
-        <h2 id="logic-heading"><span>Link the screens.</span> Drag from a button.</h2>
-        <p>Logic lays the screens side by side and shows which button opens which. Press <kbd>L</kbd> and drag from a button to a screen to add a link. Move the end of an arrow to change it.</p>
+        <div>
+          <NewIn version="0.4.1" />
+          <h2 id="logic-heading"><span>Link the screens.</span> Drag from a button.</h2>
+        </div>
+        <p>Logic lays the screens side by side and shows which button opens which. Press <kbd>L</kbd> and drag from a button, or from several at once, to a screen. Copies keep their links, and you can arrange the map as you like.</p>
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
@@ -186,7 +206,7 @@ const more = [
           size={[1920, 880]}
           area={[165, 325, 1310, 330]}
           phone={[180, 355, 640, 260]}
-          alt="Four screens of the Boardroom sample in Logic: Home, Audio, Lighting and the End meeting popup. Arrows run from buttons to the screens they open."
+          alt="Four screens of the Boardroom sample in Logic: Home, Audio, Lighting and the End meeting popup. The arrow of the selected Audio button is bright, the others are pale."
         />
       </figure>
     </section>
@@ -232,11 +252,27 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-home-page-light.png"
+          src="studio-projects-light.png"
           size={[1715, 993]}
           area={[0, 0, 1240, 640]}
           phone={[347, 60, 900, 430]}
           alt="The Home page: recent projects as cards with their start pages, a search and the starred Restaurant project on the left."
+        />
+      </figure>
+    </section>
+
+    <section id="export" class="feature is-flipped content-max" aria-labelledby="export-heading">
+      <div class="feature-copy reveal">
+        <NewIn version="0.4.1" />
+        <h2 id="export-heading"><span>Export the pages.</span> Hand over the links.</h2>
+        <p>Studio writes a GDL with all pages of a TLP Pro 1025M project. It lists every link with its Control ID for the program on the processor.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-export-light.png"
+          size={[866, 484]}
+          area={[0, 0, 866, 484]}
+          alt="The export window: two pages and four controls are written, and two links are listed for the program on the processor."
         />
       </figure>
     </section>
@@ -327,7 +363,7 @@ const more = [
     <section id="limits" class="content-max limits reveal" aria-labelledby="limits-heading">
       <h2 id="limits-heading">Not yet</h2>
       <div>
-        <p>New projects, several pages, links and images cannot be exported to GDL yet. Studio explains why and writes no file. Export covers a one-page TLP Pro 1025M layout based on the Home sample. It has not been tested on a physical panel.</p>
+        <p>Popups, images and other panels than the TLP Pro 1025M cannot be exported to GDL yet. Studio explains why and writes no file. No exported file has been tested on a physical panel.</p>
         <p><a class="inline-link" href={url('compatibility/')}>What has been checked →</a> <a class="inline-link" href={url('roadmap/')}>What comes next →</a></p>
       </div>
     </section>

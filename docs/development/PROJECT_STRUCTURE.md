@@ -16,3 +16,58 @@
 | Public site | [Website setup](../../website/README.md) | [Mobile check](https://github.com/Elguajo/Extron-GUI-Studio/issues/5) |
 
 Use [Architecture](ARCHITECTURE.md) to trace an interaction across folders. Generated files in build, bin and obj are local outputs.
+
+## Operation routes
+
+From the repository root, use Python 3.10 or later to read one route. Links in the route are relative to `docs/development/`.
+
+```sh
+python tools/context.py current
+python tools/context.py list
+python tools/context.py feature spacing
+python tools/context.py check
+```
+
+See [Decisions](DECISIONS.md) for applicable constraints. Each lowercase level-three heading is a lookup key. When moving an operation, update its implementation and test links here. The last command checks local links in the task card, map, decision index and module instructions.
+
+For source code, use Serena `get_symbols_overview`, `find_symbol` and `find_referencing_symbols` in the linked files, then read the required symbol bodies. If Serena is unavailable or cannot resolve a symbol, use `rg -n` within the listed paths and read the matching lines with surrounding context. Expand the search when the route is incomplete.
+
+### spacing
+
+The gap menu, its key and its step are declared in `SpacingCommands.Create` in [SpacingCommands.cs](../../desktop/Windows/SpacingCommands.cs), numeric gaps use `InspectorModel.Apply` in [InspectorModel.cs](../../desktop/Core/Panels/InspectorModel.cs). Equal and numeric gaps call `EditorSession.SpaceSelection` in [EditorSession.cs](../../desktop/Core/EditorSession.cs), then `StudioDocument.SpaceLayers` in [StudioDocument.cs](../../desktop/Core/StudioDocument.cs) and `LayerGeometry.Space` in [LayerGeometry.cs](../../desktop/Core/LayerGeometry.cs).
+Agent `spaceLayers` and `distributeLayers` enter the same document operation through [StudioCommands.cs](../../desktop/Core/Agent/StudioCommands.cs). Check [SpacingTests.cs](../../desktop/CoreTests/SpacingTests.cs), [SpacingCommandTests.cs](../../desktop/Tests/SpacingCommandTests.cs) and [ControlBarTests.cs](../../desktop/Tests/ControlBarTests.cs).
+
+### resize
+
+`MoveResizeTool.Update` and `Commit` in [MoveResizeTool.cs](../../desktop/Canvas/MoveResizeTool.cs) preview, then apply resize through `EditorSession.ScaleSelection` or `SetRects` in [EditorSession.cs](../../desktop/Core/EditorSession.cs). Geometry is in `LayerGeometry.Resize` and `Scale` in [LayerGeometry.cs](../../desktop/Core/LayerGeometry.cs), with snapping in [Snapping.cs](../../desktop/Canvas/Snapping.cs).
+Check [MoveResizeToolTests.cs](../../desktop/Tests/MoveResizeToolTests.cs) and [GroupSelectionTests.cs](../../desktop/Tests/GroupSelectionTests.cs), plus live grip, modifier and capture behavior.
+
+### undo
+
+The Undo and Redo commands in [EditorWindow.Commands.cs](../../desktop/Windows/EditorWindow.Commands.cs) call `EditorSession.Undo` and `Redo` in [EditorSession.cs](../../desktop/Core/EditorSession.cs), which coordinate [EditHistory.cs](../../desktop/Core/EditHistory.cs) and selection. Shared document versions and `Draft` live in [StudioDocument.Parts.cs](../../desktop/Core/StudioDocument.Parts.cs).
+Check [HistoryTests.cs](../../desktop/CoreTests/HistoryTests.cs), [MainScenarioTests.cs](../../desktop/Tests/MainScenarioTests.cs) and [IdentityTests.cs](../../desktop/CoreTests/IdentityTests.cs).
+
+### try
+
+`EditorWindow.ToggleTry` in [EditorWindow.xaml.cs](../../desktop/Windows/EditorWindow.xaml.cs) calls `EditorSession.StartTry` and `StopTry` in [EditorSession.cs](../../desktop/Core/EditorSession.cs). Runtime pointer input flows to `TryRun.Press`, `Move` and `Release` in [TryRun.cs](../../desktop/Core/TryRun.cs).
+Check [TryTests.cs](../../desktop/CoreTests/TryTests.cs) for simulation isolation and [EditorTests.cs](../../desktop/Tests/EditorTests.cs) for the window.
+
+### sgdl
+
+Current editor files use [EditorWindow.Files.cs](../../desktop/Windows/EditorWindow.Files.cs) and `ProjectFile.Open`, `Save` and `Decode` in [ProjectFile.cs](../../desktop/Core/ProjectFile.cs). `.sgdl` with JSON opens, ZIP is refused and left intact. Check [VersionTests.cs](../../desktop/CoreTests/VersionTests.cs) and [StorageTests.cs](../../desktop/CoreTests/StorageTests.cs).
+The draft ZIP implementation uses `SgdlFile.Open` and `Save` in [SgdlFile.cs](../../desktop/Core/SgdlFile.cs), `SgdlProject.Read` in [SgdlProject.cs](../../desktop/Core/SgdlProject.cs) and `SgdlPackage.Read` in [SgdlPackage.cs](../../desktop/Core/SgdlPackage.cs). Check [SgdlTests.cs](../../desktop/CoreTests/SgdlTests.cs) and the [format status](../format/README.ru.md).
+
+### links
+
+`DrawLinkTool.Commit` in [DrawLinkTool.cs](../../desktop/Canvas/DrawLinkTool.cs) and `RetargetLinkTool.Commit` in [RetargetLinkTool.cs](../../desktop/Canvas/RetargetLinkTool.cs) call `EditorSession.CreateLinks` and `RetargetLink` in [EditorSession.Logic.cs](../../desktop/Core/EditorSession.Logic.cs). `StudioDocument.AddLink` and `RetargetLink` in [StudioDocument.Editing.cs](../../desktop/Core/StudioDocument.Editing.cs) own document rules.
+Check [LogicTests.cs](../../desktop/CoreTests/LogicTests.cs) and [CanvasToolTests.cs](../../desktop/Tests/CanvasToolTests.cs).
+
+### clipboard
+
+`EditorSession.CopySelection`, `CutSelection` and `Paste` in [EditorSession.Clipboard.cs](../../desktop/Core/EditorSession.Clipboard.cs) use `StudioDocument.TakeLayers` and `PasteLayers` in [StudioDocument.Clipboard.cs](../../desktop/Core/StudioDocument.Clipboard.cs).
+Check [ClipboardTests.cs (Core)](../../desktop/CoreTests/ClipboardTests.cs) and [ClipboardTests.cs (window)](../../desktop/Tests/ClipboardTests.cs), including real Windows clipboard input.
+
+### export
+
+Native GDL export enters from [ExportWindow.xaml.cs](../../desktop/Windows/ExportWindow.xaml.cs) through `NativeHomeExport.ExportGdl` and `ToSpec` in [NativeHomeExport.cs](../../desktop/Export/NativeHomeExport.cs) using the [GDL library](../../lib/ExtronStudio.GDL).
+Check [NativeExportTests.cs](../../desktop/Tests/NativeExportTests.cs), library tests and manual GUI Designer Verify / Save and Build according to [TESTING.md](TESTING.md).

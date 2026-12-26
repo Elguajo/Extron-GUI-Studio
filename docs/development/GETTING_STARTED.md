@@ -11,18 +11,18 @@ Use Windows x64, Git and the .NET 10 SDK x64. No panel, license files or Exporte
 ```powershell
 git clone https://github.com/Elguajo/Extron-GUI-Studio.git
 cd Extron-GUI-Studio
-git rev-parse --short HEAD
-dotnet --version
-dotnet run --project desktop/CoreTests -c Release
-$LASTEXITCODE
-dotnet run --project desktop/Tests -c Release
-$LASTEXITCODE
-dotnet publish desktop/Windows -c Release -o build/Studio
-$LASTEXITCODE
-.\build\Studio\Extron.Studio.exe
+.\dev.ps1 setup
+.\dev.ps1 test core
+.\dev.ps1 run
 ```
 
-Run one command at a time. Expect exit code 0 after each test run and publish. The desktop runner includes Core checks. Without the kit, a SKIP for the comparison is expected. See [test scopes](TESTING.md).
+Run one command at a time. `setup` looks at your machine, downloads the packages and builds the editor. `test core` takes seconds, `.\dev.ps1 test` runs everything and opens windows for a few minutes. Each command ends with what to do next. When something is missing it stops, says what and names one thing to do.
+
+- **PowerShell refuses to run scripts.** Use `powershell -ExecutionPolicy Bypass -File .\dev.ps1 setup`. This allows the script for that one run and changes no setting.
+- **The SDK is not on the PATH.** Add its place: `.\dev.ps1 setup -Dotnet "D:\my tools\dotnet\dotnet.exe"`.
+- **Only look.** `.\dev.ps1 doctor` shows what the machine has and changes nothing.
+
+The script installs nothing and only runs `dotnet`. You can type the [same commands](TESTING.md) yourself, and publish the editor with `dotnet publish desktop/Windows -c Release -o build/Studio`.
 
 ## Check one interaction
 
@@ -35,11 +35,15 @@ Run one command at a time. Expect exit code 0 after each test run and publish. T
 Reply to [#3](https://github.com/Elguajo/Extron-GUI-Studio/issues/3) with what you tried. Say whether this was a first build or a machine with an existing SDK cache.
 
 ```text
-Commit or build / Windows / SDK
+Commit (git rev-parse --short HEAD) or build / Windows / SDK
 Sample and steps tried
 Expected / observed / exit code or first error
 Skipped steps and anything unclear
 ```
+
+## Your first patch
+
+[First code tasks](FIRST_TASKS.md) lists small changes with an example, the files and the check for each.
 
 ## Working with an AI assistant
 

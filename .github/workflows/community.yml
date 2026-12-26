@@ -67,6 +67,9 @@ jobs:
       - name: Test the installer's check of the .NET version
         shell: pwsh
         run: desktop/Installer/RuntimeCheck.Tests.ps1
+      - name: Test what dev.ps1 says on a machine that is not ready
+        shell: pwsh
+        run: tools/dev.Tests.ps1
       - name: Publish the editor locally
         run: dotnet publish desktop/Windows -c Release -o build/Studio
       - name: Check samples and package contents

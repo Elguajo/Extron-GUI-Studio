@@ -15,6 +15,28 @@ internal static partial class Program
         layout.AddLayer("button", new(200, 150, 80, 40));
         var start = new PixelRect(400, 350, 80, 40);
         var key = layout.AddLayer("button", start);
+        layout.Select(key);
+        var view = new Camera(1, 0, 0);
+        string beforeHover = layout.Document.Serialize();
+        using (var pixels = new SKBitmap(600, 500))
+        using (var surface = new SKCanvas(pixels))
+        {
+            foreach (int x in new[] { 400, 480 })
+            foreach (int y in new[] { 350, 390 })
+            {
+                int outside = x == 400 ? -1 : 1;
+                Check(FramePoints.Near(layout, view, x + outside * 23, y) &&
+                    !FramePoints.Near(layout, view, x + outside * 24, y) &&
+                    !FramePoints.Near(layout, view, x + outside * 20, y + (y == 350 ? -15 : 15)),
+                    $"corner {x},{y}: hover uses a strict 24 pixel radius");
+                CanvasRenderer.Draw(surface, layout, view, null);
+                int sample = x + (outside < 0 ? -8 : 7);
+                var idle = pixels.GetPixel(sample, y);
+                CanvasRenderer.Draw(surface, layout, view, null, pointer: new SKPoint(x, y));
+                Check(pixels.GetPixel(sample, y) != idle, $"corner {x},{y}: hover grows the painted handle");
+            }
+        }
+        Check(layout.Document.Serialize() == beforeHover, "hovering selection corners leaves the document intact");
         CheckMoveResizeTool(layout, key, start);
         (PixelRect Rect, SnapGuides Guides) Snap(double x, double y, double scale = 1, bool shift = false, bool alt = false) =>
             Snapping.Apply(start, Grip.None, x - start.X, y - start.Y, scale, layout.Screens[0], layout.Size, [key], shift, alt);

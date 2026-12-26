@@ -28,6 +28,9 @@ public partial class EditorWindow
     private void SetupCommands()
     {
         const ModifierKeys ctrl = ModifierKeys.Control, alt = ModifierKeys.Alt, shift = ModifierKeys.Shift;
+        var alignment = AlignmentCommands.Create(() => Open() && session.CanAlign,
+            (direction, toScreen) => CommitGeometry(() => session.AlignSelection(direction, toScreen)));
+
         bool Always() => true;
         bool Open() => !WelcomeOpen;
         bool OtherTab() => row.Count > (WelcomeOpen ? 0 : 1);
@@ -39,10 +42,8 @@ public partial class EditorWindow
         // In Logic the same keys are the links' (05-084)
         bool Linking() => Open() && session.CanLink;
         string Named(string layers, string links) => Loc.T(session?.CanLink == true ? links : layers);
-        Command Aligned(LayerAlign align, Key key) => new("Align" + align, () => Align(align), () => Open() && session.CanAlign, new Shortcut(key, alt));
         Command Spaced(LayerAxis axis, Key key) => new("Space" + axis, () => Space(axis), () => Open() && session.CanSpace, new Shortcut(key, ctrl | alt));
         // GUI Designer's Align Page and Horizontal, Vertical Spacing (05-057)
-        Command ToScreen(LayerAlign align) => new("Screen" + align, () => AlignToScreen(align), () => Open() && session.CanAlign);
         Command Wider(LayerAxis axis) => new("GapMore" + axis, () => StepGaps(axis, 1), () => Open() && session.CanStepGaps(axis, 1));
         Command Closer(LayerAxis axis) => new("GapLess" + axis, () => StepGaps(axis, -1), () => Open() && session.CanStepGaps(axis, -1));
         Command Touching(LayerAxis axis) => new("GapNone" + axis, () => CommitGeometry(() => session.RemoveSelectionGaps(axis)), () => Open() && session.CanStepGaps(axis, -1));
@@ -108,12 +109,7 @@ public partial class EditorWindow
                 new CommandMenu("AddMenu", [.. ToolCatalog.All.Where(tool => tool.Mode == EditorMode.Design).Select(tool =>
                     new Command("Add" + tool.Title, () => TakeTool(tool.Name), () => Open() && CanTake(tool)) { Name = () => Loc.T("Kind." + tool.Name) })]),
                 null,
-                new CommandMenu("AlignMenu",
-                    Aligned(LayerAlign.Left, Key.A), Aligned(LayerAlign.HorizontalCenter, Key.H), Aligned(LayerAlign.Right, Key.D), null,
-                    Aligned(LayerAlign.Top, Key.W), Aligned(LayerAlign.VerticalCenter, Key.V), Aligned(LayerAlign.Bottom, Key.S)),
-                new CommandMenu("ScreenAlignMenu",
-                    ToScreen(LayerAlign.Left), ToScreen(LayerAlign.HorizontalCenter), ToScreen(LayerAlign.Right), null,
-                    ToScreen(LayerAlign.Top), ToScreen(LayerAlign.VerticalCenter), ToScreen(LayerAlign.Bottom)),
+                alignment.Selection, alignment.Screen,
                 new CommandMenu("GapMenu",
                     Spaced(LayerAxis.Horizontal, Key.H), Wider(LayerAxis.Horizontal), Closer(LayerAxis.Horizontal), Touching(LayerAxis.Horizontal), null,
                     Spaced(LayerAxis.Vertical, Key.V), Wider(LayerAxis.Vertical), Closer(LayerAxis.Vertical), Touching(LayerAxis.Vertical)),

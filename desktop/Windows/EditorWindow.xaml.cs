@@ -534,10 +534,6 @@ public partial class EditorWindow : Window
         if ((choice.HandHeld || (!SettingsOpen && !AboutOpen && !WelcomeOpen)) && ToolKey(e.Key, down: false)) e.Handled = true;
     }
 
-    private void Align(LayerAlign align) => CommitGeometry(() => session.AlignSelection(align));
-
-    private void AlignToScreen(LayerAlign align) => CommitGeometry(() => session.AlignSelection(align, toScreen: true));
-
     // The arrows' steps: 1 px, with Shift 10 px
     private void StepGaps(LayerAxis axis, int sign) =>
         CommitGeometry(() => session.StepSelectionGaps(axis, sign * (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 10 : 1)));

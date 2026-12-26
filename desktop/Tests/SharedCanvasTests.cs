@@ -8,6 +8,43 @@ using SkiaSharp;
 
 internal static partial class Program
 {
+    // The marks of equal gaps while a layer is dragged: a line across each gap, a tick at both ends and the number on red
+    static void CheckGapMarks(ScreenView screen)
+    {
+        using var image = new SKBitmap(400, 300);
+        using var canvas = new SKCanvas(image);
+        bool Red(int x, int y) => image.GetPixel(x, y) is { Red: > 110, Green: < 160 };
+        void Draw(double scale, SnapGuides guides)
+        {
+            canvas.Clear(SKColors.Black);
+            guides.Draw(canvas, new Camera(scale, 10, 20), new Placed(screen, 0, 0));
+        }
+        bool Empty() => image.Pixels.All(pixel => pixel == SKColors.Black);
+
+        foreach (int scale in new[] { 1, 2 })
+        {
+            int At(int x) => 10 + x * scale;
+            int y = 20 + 60 * scale;
+            Draw(scale, new(null, null, Horizontal: new(20, 100, 40, 60)));
+            Check(new[] { 20, 100 }.All(start => Red(At(start) + 2, y) && Red(At(start + 40) - 2, y) && !Red(At(start) - 3, y) && !Red(At(start + 40) + 3, y)) && !Red(At(80), y),
+                $"horizontal gap marks at {scale}x: two lines from edge to edge, nothing between them");
+            Check(new[] { 20, 60, 100, 140 }.All(edge => Red(At(edge), y - 3) && Red(At(edge), y + 3) && !Red(At(edge), y - 6) && !Red(At(edge), y + 6)),
+                $"horizontal gap marks at {scale}x: a tick of 4 px at every edge, whatever the zoom");
+            Check(new[] { 40, 120 }.All(middle => Red(At(middle) - 8, y - 14) && Red(At(middle) + 8, y - 14)), $"horizontal gap marks at {scale}x: the number stands above the middle");
+
+            int x = 10 + 60 * scale;
+            int Down(int at) => 20 + at * scale;
+            Draw(scale, new(null, null, Vertical: new(10, 80, 40, 60)));
+            Check(new[] { 10, 80 }.All(start => Red(x, Down(start) + 2) && Red(x, Down(start + 40) - 2) && !Red(x, Down(start) - 3) && !Red(x, Down(start + 40) + 3)) && !Red(x, Down(65)),
+                $"vertical gap marks at {scale}x: two lines from edge to edge, nothing between them");
+            Check(new[] { 10, 50, 80, 120 }.All(edge => Red(x - 3, Down(edge)) && Red(x + 3, Down(edge)) && !Red(x - 6, Down(edge)) && !Red(x + 6, Down(edge))),
+                $"vertical gap marks at {scale}x: a tick of 4 px at every edge, whatever the zoom");
+            Check(new[] { 30, 100 }.All(middle => Red(x + 11, Down(middle)) && Red(x + 27, Down(middle))), $"vertical gap marks at {scale}x: the number stands beside the middle");
+        }
+        Draw(1, default);
+        Check(Empty(), "no gap: nothing is drawn");
+    }
+
     static void CheckSharedCanvas()
     {
         var layout = new EditorSession(StudioDocument.Create("tlp-pro-1025m", "Spacing"));
@@ -76,6 +113,8 @@ internal static partial class Program
             CanvasRenderer.Draw(canvas, layout, camera, null);
             Check(!Red(225, 0) && !Red(1279, 270), "finishing a drag clears guides outside the page");
         }
+
+        CheckGapMarks(layout.Screens[0]);
 
         // What the builds that moved and folded every card may have left in the settings
         string[] fixedBars = ["LeftPanel", "RightPanel", "ToolBar", "ZoomBar"];

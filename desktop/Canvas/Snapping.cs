@@ -24,31 +24,8 @@ public readonly record struct SnapGuides(double? X, double? Y, EqualGaps? Horizo
             float vy = camera.ToView(target.X, target.Y + y).Y;
             canvas.DrawLine(viewport.Left, vy, viewport.Right, vy, pen);
         }
-        if (Horizontal is { } h) DrawGaps(h, true);
-        if (Vertical is { } v) DrawGaps(v, false);
-
-        void DrawGaps(EqualGaps gaps, bool horizontal)
-        {
-            using var font = new SKFont(SKTypeface.Default, 11);
-            using var text = new SKPaint { Color = SKColors.White, IsAntialias = true };
-            var tick = horizontal ? new SKPoint(0, 4) : new SKPoint(4, 0);
-            var span = (float)(gaps.Length * camera.Scale);
-            var step = horizontal ? new SKPoint(span, 0) : new SKPoint(0, span);
-            foreach (int start in new[] { gaps.First, gaps.Second })
-            {
-                var a = camera.ToView(target.X + (horizontal ? start : gaps.Cross), target.Y + (horizontal ? gaps.Cross : start));
-                var b = a + step;
-                canvas.DrawLine(a, b, pen);
-                canvas.DrawLine(a - tick, a + tick, pen);
-                canvas.DrawLine(b - tick, b + tick, pen);
-                var label = gaps.Length.ToString();
-                float x = (a.X + b.X) / 2 + (horizontal ? 0 : 19);
-                float y = (a.Y + b.Y) / 2 - (horizontal ? 14 : 0);
-                float width = font.MeasureText(label) + 8;
-                canvas.DrawRoundRect(SKRect.Create(x - width / 2, y - 8, width, 16), 3, 3, pen);
-                canvas.DrawText(label, x, y + 4, SKTextAlign.Center, font, text);
-            }
-        }
+        if (Horizontal is { } h) GapMarks.Draw(canvas, camera, target, h, horizontal: true, pen);
+        if (Vertical is { } v) GapMarks.Draw(canvas, camera, target, v, horizontal: false, pen);
     }
 }
 

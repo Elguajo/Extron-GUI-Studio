@@ -10,16 +10,17 @@ internal static class SpacingCommands
     internal static CommandMenu Create(Func<bool> canSpace, Action<LayerAxis> space,
         Func<LayerAxis, int, bool> canStep, Action<LayerAxis, int> step, Action<LayerAxis> remove)
     {
-        Command Spaced(LayerAxis axis, Key key) => new("Space" + axis, () => space(axis), canSpace, new Shortcut(key, ModifierKeys.Control | ModifierKeys.Alt));
-        Command Wider(LayerAxis axis) => new("GapMore" + axis, () => step(axis, Step(1)), () => canStep(axis, 1));
-        Command Closer(LayerAxis axis) => new("GapLess" + axis, () => step(axis, Step(-1)), () => canStep(axis, -1));
-        Command Touching(LayerAxis axis) => new("GapNone" + axis, () => remove(axis), () => canStep(axis, -1));
+        IEnumerable<object?> Along(LayerAxis axis, Key key) =>
+        [
+            new Command("Space" + axis, () => space(axis), canSpace, new Shortcut(key, ModifierKeys.Control | ModifierKeys.Alt)),
+            new Command("GapMore" + axis, () => step(axis, Step(1, Keyboard.Modifiers)), () => canStep(axis, 1)),
+            new Command("GapLess" + axis, () => step(axis, Step(-1, Keyboard.Modifiers)), () => canStep(axis, -1)),
+            new Command("GapNone" + axis, () => remove(axis), () => canStep(axis, -1))
+        ];
 
-        return new CommandMenu("GapMenu",
-            Spaced(LayerAxis.Horizontal, Key.H), Wider(LayerAxis.Horizontal), Closer(LayerAxis.Horizontal), Touching(LayerAxis.Horizontal), null,
-            Spaced(LayerAxis.Vertical, Key.V), Wider(LayerAxis.Vertical), Closer(LayerAxis.Vertical), Touching(LayerAxis.Vertical));
+        return new CommandMenu("GapMenu", [.. Along(LayerAxis.Horizontal, Key.H), null, .. Along(LayerAxis.Vertical, Key.V)]);
     }
 
     // The arrows' steps: 1 px, with Shift 10 px
-    private static int Step(int sign) => sign * (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 10 : 1);
+    internal static int Step(int sign, ModifierKeys held) => sign * (held.HasFlag(ModifierKeys.Shift) ? 10 : 1);
 }

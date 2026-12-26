@@ -263,7 +263,7 @@ public partial class InspectorPanel : Border
         PairOf("Layout")?.UpdateValues(rect.Width.ToString(CultureInfo.InvariantCulture), rect.Height.ToString(CultureInfo.InvariantCulture));
         if (session.Selected.Count < 2 || PairOf("Spacing") is not { } gaps) return;
         // After an edit the session knows them already; the layers of a gesture stand elsewhere than in the document
-        int? Gap(LayerAxis axis) => moved is null ? session.SelectionGap(axis) : LayerGeometry.Gap(moved, axis);
+        int? Gap(LayerAxis axis) => moved is null ? session.SelectionGap(axis) : session.GapAt(moved, axis);
         gaps.UpdateValues(Inspector.GapText(Gap(LayerAxis.Horizontal)), Inspector.GapText(Gap(LayerAxis.Vertical)));
     }
 

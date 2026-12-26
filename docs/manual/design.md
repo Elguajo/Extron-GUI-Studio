@@ -34,10 +34,21 @@ To take all buttons or labels of a screen, select nothing first. The Control Pan
 ![Four sound sources selected on the Restaurant panel; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels](../screenshots/studio-selection-light.png)
 
 - **Align.** The Control Panel aligns controls to each other or to the screen.
-- **Space.** Make gaps equal, larger, smaller or none. An exact number goes under **Gaps** in the inspector.
+- **Space.** Make gaps equal, larger, smaller or none. An exact number goes under **Gaps** in the inspector. In an even grid it changes the gaps between columns or between lines, and the grid stays a grid.
 - **Size.** Give all of them the width, height or whole size of the one you selected first.
 - **Tidy up.** Put them into a row, a column or a grid with even gaps.
 - **Resize together.** Drag a corner or a side of the frame around them. **Shift** keeps the proportions, **Alt** resizes from the center.
+
+### Even rows and grids
+
+When the selected controls stand in a row, a column or a grid with even gaps, pink handles appear on them while the mouse is over the selection:
+
+- **Drag a bar** between two controls to change all gaps in that direction. The first control stays. A number shows the gap in pixels, **Shift** goes by 10.
+- **Drag a ring** in the middle of a control to put it in another place. A blue line shows where it goes, and the others make room. Hold **Ctrl** to swap it with the control under the mouse.
+- **Click a ring** to mark one control, **Shift+click** to mark more. Then **Delete**, **Ctrl+D**, **Ctrl+X** and **Ctrl+C** take only the marked ones: the rest close up, and a copy goes right after them. **Esc** clears the marks.
+- **Resize a marked control.** Drag its side or corner: the others make room and the gaps stay. Several marked controls grow or shrink together. **Shift** keeps the proportions, **Alt** resizes from the center. While something is marked, the frame around all of them cannot be dragged.
+
+No handles? The gaps differ, or one of the controls is locked or hidden. **Tidy up** makes the gaps even. On very small controls zoom in to see them. A group counts as one control.
 
 ## Duplicate, move and delete
 

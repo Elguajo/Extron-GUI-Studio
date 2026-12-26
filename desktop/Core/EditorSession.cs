@@ -132,6 +132,7 @@ public sealed partial class EditorSession
             selectedSet = value.ToHashSet(StringComparer.Ordinal);
             if (lastCopy is { } last && !selectedSet.SetEquals(last.Copies)) lastCopy = null;
             selectedLink = chosenScreen = null;
+            marked = [];
             if (!selectedSet.SetEquals(shownFor)) ShownState = StudioRules.Roles[0];
         }
     }
@@ -575,6 +576,7 @@ public sealed partial class EditorSession
     {
         RequireEdit();
         if (Selection is null) return;
+        if (Marked.Count > 0) { DuplicateMarked(); return; }
         string screen = OwnerOf(Selection)!.Key;
         var now = SelectionBounds!.Value;
         var (dx, dy) = lastCopy is { } last && last.Screen == screen ? (now.X - last.From.X, now.Y - last.From.Y) : (0, 0);
@@ -608,7 +610,9 @@ public sealed partial class EditorSession
     {
         RequireEdit();
         if (Selected.Count == 0) return;
-        Commit(history.Apply(d => d.DeleteLayers(Selected)));
+        // What is marked in an even row goes, and the row closes up (05-106)
+        if (Marked is { Count: > 0 } some) Commit(history.Apply(d => d.DeleteFromLayout(Selected, some)));
+        else Commit(history.Apply(d => d.DeleteLayers(Selected)));
     }
 
     public void ReorderSelection(bool up)
@@ -649,6 +653,11 @@ public sealed partial class EditorSession
     {
         RequireEdit();
         if (gap is null && !CanSpace) return;
+        if (EvenGrid is not null)
+        {
+            if (gap is { } wanted) SpaceSmart(axis, wanted);  // without a number: its gaps are equal already
+            return;
+        }
         var spaced = Document.SpaceLayers(Selected, axis, gap);
         if (!ReferenceEquals(spaced, Document)) Commit(history.Apply(_ => spaced));
     }
@@ -661,7 +670,9 @@ public sealed partial class EditorSession
     {
         RequireEdit();
         if (!CanStepGaps(axis, by)) return;
-        var stepped = Document.StepGaps(Selected, axis, by);
+        int most = axis == LayerAxis.Horizontal ? Document.Size.Width : Document.Size.Height;
+        var stepped = EvenGrid is { } grid ? Document.SpaceEvenly(Selected, axis, Math.Clamp(grid.GapAfter(0, axis)!.Value + by, 0, most))
+            : Document.StepGaps(Selected, axis, by);
         if (!ReferenceEquals(stepped, Document)) Commit(history.Apply(_ => stepped, string.Join('\n', SelectedLayers.Select(layer => layer.Key)) + "gaps" + axis));
     }
 
@@ -670,6 +681,11 @@ public sealed partial class EditorSession
     {
         RequireEdit();
         if (!CanStepGaps(axis, -1)) return;
+        if (EvenGrid is not null)
+        {
+            SpaceSmart(axis, 0);
+            return;
+        }
         var closed = Document.StepGaps(Selected, axis, axis == LayerAxis.Horizontal ? -Document.Size.Width : -Document.Size.Height);
         Commit(history.Apply(_ => closed));
     }
@@ -678,10 +694,10 @@ public sealed partial class EditorSession
     public bool CanStepGaps(LayerAxis axis, int by)
     {
         if (!CanPlace || Selected.Count < 2) return false;
-        return by > 0 || (by < 0 && Now.Gaps(axis).Any);
+        return by > 0 || (by < 0 && (EvenGrid is { } grid ? grid.GapAfter(0, axis) > 0 : Now.Gaps(axis).Any));
     }
 
-    public int? SelectionGap(LayerAxis axis) => Now.Gaps(axis).Same;
+    public int? SelectionGap(LayerAxis axis) => EvenGrid is { } grid ? grid.Gap(axis) : Now.Gaps(axis).Same;
 
     public void SetStartPage()
     {

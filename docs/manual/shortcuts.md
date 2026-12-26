@@ -49,6 +49,7 @@ To see only what you changed, click **Show my own** in the list. To go back to t
 | **Alt+A**, **Alt+H**, **Alt+D** | Align left, center, right |
 | **Alt+W**, **Alt+V**, **Alt+S** | Align top, middle, bottom |
 | **Ctrl+Alt+H**, **Ctrl+Alt+V** | Equal horizontal, vertical gaps |
+| **Ctrl+drag** a pink ring | Swap two controls of an even row or grid |
 | **Ctrl+]**, **Ctrl+[** | One step forward, back |
 | **Ctrl+Shift+]**, **Ctrl+Shift+[** | To the front, to the back |
 | **Ctrl+G**, **Ctrl+Shift+G** | Group, ungroup |

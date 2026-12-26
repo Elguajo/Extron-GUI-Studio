@@ -148,7 +148,7 @@ public static class LayerGeometry
     }
 
     // Layers that stand beside each other are one line: they share at least half of the lower one's height
-    private static List<List<int>> Lines(IReadOnlyList<PixelRect> rects)
+    internal static List<List<int>> Lines(IReadOnlyList<PixelRect> rects)
     {
         var lines = new List<List<int>>();
         foreach (int i in Row(rects, LayerAxis.Vertical))

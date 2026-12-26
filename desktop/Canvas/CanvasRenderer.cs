@@ -34,6 +34,9 @@ public static class Palette
     // button at 1.6:1, this one reads at 3:1 there and on a white page, so the line needs nothing under it.
     public static readonly SKColor Frame = SKColor.Parse("#4C8DFF");
 
+    // The handles of a smart selection (05-106), with a white number on it at 4.7:1
+    public static readonly SKColor Handle = SKColor.Parse("#D91C86");
+
     // What a layer without its own colour is drawn with. These belong to the project's picture, not to the theme.
     public static readonly SKColor Level = SKColor.Parse("#4C8DFF");
     public static readonly SKColor Unknown = SKColor.Parse("#85868D");
@@ -125,15 +128,24 @@ public static class SceneLayout
     // control the sides reach in by a quarter of its size at most, so the middle still moves it.
     public static Grip GripAt(EditorSession session, Camera camera, double vx, double vy)
     {
+        // Marked ones in an even row are held by their own frames, not by the common one (05-106)
+        if (session.Marked.Count > 0) return SmartHandles.SizeAt(session, camera, vx, vy)?.Grip ?? Grip.None;
         // Several layers are held by their common frame (05-061)
         if (!session.CanEdit || session.SelectionLocked || session.Selection is not { } key || session.SelectionBounds is not { } frame) return Grip.None;
         var screen = Place(session).FirstOrDefault(p => p.Screen.Key == session.OwnerOf(key)?.Key);
         if (screen is null) return Grip.None;
         var a = camera.ToView(screen.X + frame.X, screen.Y + frame.Y);
         var b = camera.ToView(screen.X + frame.Right, screen.Y + frame.Bottom);
+        return GripOf(new(a.X, a.Y, b.X, b.Y), camera.Scale, vx, vy);
+    }
+
+    // The same for one frame, in view pixels
+    internal static Grip GripOf(SKRect frame, double scale, double vx, double vy)
+    {
+        SKPoint a = new(frame.Left, frame.Top), b = new(frame.Right, frame.Bottom);
         const double Side = 4;
         double w = b.X - a.X, h = b.Y - a.Y;
-        double Corner = Math.Max(8, FramePoints.Size(camera.Scale, Math.Min(w, h), 0) / 2);
+        double Corner = Math.Max(8, FramePoints.Size(scale, Math.Min(w, h), 0) / 2);
         double inX = Math.Min(Side, w / 4), inY = Math.Min(Side, h / 4);
         double cornerX = Math.Min(Corner, w / 4), cornerY = Math.Min(Corner, h / 4);
         bool nearLeft = vx >= a.X - Corner && vx <= a.X + cornerX, nearRight = vx <= b.X + Corner && vx >= b.X - cornerX;
@@ -238,7 +250,11 @@ public static class CanvasRenderer
         // What a click would take: a grouped layer with its group
         if (hover is not null && !session.IsSelected(hover))
             foreach (string key in session.Reach(hover)) Frame(canvas, session, camera, placed, key, ThinLine, false);
-        if (session.Selected.Count > 1) GroupFrame(canvas, session, camera, placed, drag, pointer);
+        if (session.Selected.Count > 1)
+        {
+            GroupFrame(canvas, session, camera, placed, drag, pointer);
+            if (drag is null) SmartHandles.Draw(canvas, session, camera, pointer);
+        }
         else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, FrameLine, !logic && !session.SelectionLocked, drag, pointer);
     }
 
@@ -304,6 +320,7 @@ public static class CanvasRenderer
         private readonly List<(bool Moving, SKPicture Picture, List<LayerView> Layers)> runs = [];
         private Dictionary<string, PixelRect> places = [];
         private PixelRect rect;
+        private bool apart;  // each has a place of its own, not the group's
         public ScreenView Screen { get; }
         public ScreenView Target { get; set; }
         public SnapGuides Guides { get; set; }
@@ -318,8 +335,17 @@ public static class CanvasRenderer
             set
             {
                 rect = value;
+                apart = false;
                 places = moving.Keys.Zip(LayerGeometry.Scale([.. moving.Values.Select(layer => layer.Rect)], value)).ToDictionary(pair => pair.First, pair => pair.Second, StringComparer.Ordinal);
             }
+        }
+
+        // Every layer where it is told, not as the group's frame takes it (05-106)
+        internal void Place(IReadOnlyDictionary<string, PixelRect> rects)
+        {
+            places = new(rects, StringComparer.Ordinal);
+            rect = LayerGeometry.Bounds(places.Values)!.Value;
+            apart = true;
         }
 
         public DragPreview(EditorSession session, params IReadOnlyCollection<string> keys)
@@ -355,7 +381,7 @@ public static class CanvasRenderer
 
         private void DrawRun(SKCanvas canvas, EditorSession session, SKPicture picture, List<LayerView> layers)
         {
-            if (moving.Count > 1 && (Rect.Width, Rect.Height) == (Start.Width, Start.Height)) canvas.DrawPicture(picture, Rect.X - Start.X, Rect.Y - Start.Y);
+            if (moving.Count > 1 && !apart && (Rect.Width, Rect.Height) == (Start.Width, Start.Height)) canvas.DrawPicture(picture, Rect.X - Start.X, Rect.Y - Start.Y);
             else foreach (var layer in layers) LayerPainters.Draw(canvas, session, layer, RectOf(layer));
         }
 
@@ -521,7 +547,7 @@ public static class CanvasRenderer
         return ToView(camera, p, moves && ReferenceEquals(drag!.Screen, owner) ? drag.RectOf(layer) : layer.Rect);
     }
 
-    private static SKRect ToView(Camera camera, Placed page, PixelRect rect)
+    internal static SKRect ToView(Camera camera, Placed page, PixelRect rect)
     {
         var a = camera.ToView(page.X + rect.X, page.Y + rect.Y);
         var b = camera.ToView(page.X + rect.Right, page.Y + rect.Bottom);
@@ -536,7 +562,11 @@ public static class CanvasRenderer
         using var thin = new SKPaint { Color = Palette.Frame, IsStroke = true, IsAntialias = true };
         foreach (var layer in layers) Outline(canvas, ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), ThinLine, thin);
         Outline(canvas, frame, FrameLine);
-        if (session.CanEdit && !session.SelectionLocked) FramePoints.Draw(canvas, frame, camera.Scale, pointer);
+        if (!session.CanEdit || session.SelectionLocked) return;
+        if (session.Marked.Count == 0) FramePoints.Draw(canvas, frame, camera.Scale, pointer);
+        // Only the marked ones can be stretched now (05-106)
+        else foreach (var own in SmartHandles.MarkedFrames(session, drag?.Rects()))
+            FramePoints.Draw(canvas, ToView(camera, p, own), camera.Scale, pointer);
     }
 
     private static Placed? PageOfSelection(EditorSession session, IReadOnlyList<Placed> placed, DragPreview? drag)

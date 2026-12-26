@@ -282,11 +282,14 @@ public partial class EditorWindow : Window
     {
         // The corners of the selection grow toward the mouse while it can take them
         var near = ActiveTool == ToolChoice.Move && (tool is null or MoveResizeTool) && panFrom is null ? pointer : null;
-        pointsNear = near is { } at && FramePoints.Near(session, camera, at.X, at.Y);
+        pointsNear = near is { } at && HandlesNear(at);
         CanvasRenderer.Draw(canvas, session, camera, tool, settings.HoverOutline ? hover : null, settings.DottedGrid, hoverLink,
             near is { } mouse ? new((float)mouse.X, (float)mouse.Y) : null);
         looseTool?.DrawOver(canvas, camera);
     }
+
+    // Corners that grow toward the mouse, or the handles of an even row under it: its next move changes the picture
+    private bool HandlesNear(Point at) => FramePoints.Near(session, camera, at.X, at.Y) || SmartHandles.Near(session, camera, at.X, at.Y);
 
     // ---------- Settings ----------
 
@@ -491,7 +494,7 @@ public partial class EditorWindow : Window
     {
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         var modifiers = Keyboard.Modifiers;
-        if (Gesture && key is Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt)
+        if (Gesture && key is Key.LeftShift or Key.RightShift or Key.LeftAlt or Key.RightAlt or Key.LeftCtrl or Key.RightCtrl)
         {
             ChangeModifiers(modifiers);
             e.Handled = true;
@@ -524,7 +527,9 @@ public partial class EditorWindow : Window
         if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase || modifiers != ModifierKeys.None) return;
         if (ToolKey(e.Key, down: true, e.IsRepeat)) { e.Handled = true; return; }
         if (e.Key != Key.Escape) return;
-        if (session.Trying) ToggleTry(); else session.Select(null);
+        if (session.Trying) ToggleTry();
+        else if (session.ClearMarks()) Surface.Invalidate();  // the row stays selected, as leaving it in Figma
+        else session.Select(null);
         e.Handled = true;
     }
 
@@ -599,8 +604,8 @@ public partial class EditorWindow : Window
         if (tool is not null) { DragTo(at, Keyboard.Modifiers); return; }
         if (ActiveTool != ToolChoice.Move) return;
         var under = CanvasInput.Hover(session, camera, at.X, at.Y);
-        Surface.Cursor = under.Link is not null ? Cursors.Hand : GripCursor(under.Grip);
-        if (under.Layer != hover || under.Link != hoverLink || pointsNear || FramePoints.Near(session, camera, at.X, at.Y))
+        Surface.Cursor = under.Link is not null ? Cursors.Hand : SmartCursor(under.Smart) ?? GripCursor(under.Grip);
+        if (under.Layer != hover || under.Link != hoverLink || pointsNear || HandlesNear(at))
         {
             (hover, hoverLink) = (under.Layer, under.Link);
             Surface.Invalidate();
@@ -665,6 +670,7 @@ public partial class EditorWindow : Window
             Action complete = released ? ended.Release : ended.Commit;
             if (ended is MoveResizeTool move) EndMove(move, commit, complete);
             else if (commit) complete();
+            else if (ended is SmartGapTool or SmartSizeTool && session is { Selection: { } key, SelectionBounds: { } bounds }) UpdateGeometryInspector(key, bounds);
         }
         finally
         {
@@ -707,6 +713,7 @@ public partial class EditorWindow : Window
             return;
         }
         if (tool is not null) heldAt = at;
+        ShowGesture(tool?.ControlChanged(camera, modifiers.HasFlag(ModifierKeys.Control)));
         ShowGesture(tool?.Update(camera, at.X, at.Y, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)));
     }
 
@@ -731,25 +738,28 @@ public partial class EditorWindow : Window
         DragTo(at, Keyboard.Modifiers);
     }
 
-    // Shift or Alt during a gesture, the mouse standing still. Public for the tests, which have no keyboard.
-    public void ChangeModifiers(ModifierKeys modifiers) =>
+    // Shift, Alt or Ctrl during a gesture, the mouse standing still. Public for the tests, which have no keyboard.
+    public void ChangeModifiers(ModifierKeys modifiers)
+    {
+        ShowGesture(tool?.ControlChanged(camera, modifiers.HasFlag(ModifierKeys.Control)));
         ShowGesture(tool?.ModifiersChanged(camera, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt)));
+    }
 
     private void ShowGesture(bool? changed)
     {
         if (changed != true) return;
-        if (drag is { Preview: { } preview } move) UpdateGeometryInspector(move.Key, preview.Rect);
+        if (tool is MoveResizeTool or SmartGapTool or SmartSizeTool && tool.Preview is { } preview && session.Selection is { } key) UpdateGeometryInspector(key, preview.Rect);
         Surface.Invalidate();
     }
 
     private void UpdateGeometryInspector(string key, PixelRect rect)
     {
         ControlStrip.ShowGeometry(rect, SelectedRects);
-        if (session.Selection == key) InspectorCard.ShowGeometry(rect, drag?.Preview is null ? null : SelectedRects());
+        if (session.Selection == key) InspectorCard.ShowGeometry(rect, tool?.Preview is null ? null : SelectedRects());
     }
 
     // Where the selected layers stand now, in a gesture too
-    private IReadOnlyList<PixelRect> SelectedRects() => [.. drag?.Preview?.Rects().Values ?? session.SelectedLayers.Select(layer => layer.Rect)];
+    private IReadOnlyList<PixelRect> SelectedRects() => [.. tool?.Preview?.Rects().Values ?? session.SelectedLayers.Select(layer => layer.Rect)];
 
     public void EndDrag() => EndTool(commit: true);
 
@@ -791,6 +801,9 @@ public partial class EditorWindow : Window
     public bool Gesture => tool is not null;
     public bool Dragging => drag is not null;
     public bool Marqueeing => tool is MarqueeTool;
+
+    private static Cursor? SmartCursor(SmartHandle? handle) => handle is not { } held ? null
+        : held.Axis switch { LayerAxis.Horizontal => Cursors.SizeWE, LayerAxis.Vertical => Cursors.SizeNS, _ => Cursors.Hand };
 
     private static Cursor? GripCursor(Grip grip) => grip switch
     {

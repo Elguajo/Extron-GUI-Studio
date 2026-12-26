@@ -9,14 +9,14 @@ public sealed partial class EditorSession
     public LayerClip CopySelection()
     {
         RequireEdit();
-        return Document.TakeLayers(Selected, origin);
+        return Document.TakeLayers(Taken, origin);
     }
 
     // The clip is taken first and the layers go once it is safe: a clipboard that refuses loses nothing
     public void CutSelection(Action<LayerClip> keep)
     {
         RequireEdit();
-        keep(Document.TakeLayers(Selected, origin));
+        keep(Document.TakeLayers(Taken, origin));
         DeleteSelection();
     }
 

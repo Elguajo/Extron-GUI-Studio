@@ -35,7 +35,8 @@ public static class Snapping
 
     // Compare each anchor to the raw gesture, never to the previous snapped preview.
     public static (PixelRect Rect, SnapGuides Guides) Apply(PixelRect start, Grip grip, double dx, double dy,
-        double scale, ScreenView screen, PanelSize size, IReadOnlyCollection<string> moving, bool shift, bool alt, bool lockY = false)
+        double scale, ScreenView screen, PanelSize size, IReadOnlyCollection<string> moving, bool shift, bool alt, bool lockY = false,
+        (LayerAxis Axis, IReadOnlyCollection<string> Keys)? row = null)
     {
         bool move = grip == Grip.None;
         var raw = move ? LayerGeometry.Move(start, dx, dy, shift) : LayerGeometry.Resize(start, grip, dx, dy, shift, alt);
@@ -49,7 +50,15 @@ public static class Snapping
         y.Consider(0, size.Height);
         foreach (var layer in screen.Layers)
         {
-            if (layer.Hidden || moving.Contains(layer.Key)) continue;
+            if (layer.Hidden) continue;
+            // The others of an even row give way along it, but across it they stay and can be matched (05-106)
+            if (row is { } beside && beside.Keys.Contains(layer.Key))
+            {
+                if (beside.Axis == LayerAxis.Horizontal) y.Consider(layer.Y, layer.Height);
+                else x.Consider(layer.X, layer.Width);
+                continue;
+            }
+            if (moving.Contains(layer.Key)) continue;
             x.Consider(layer.X, layer.Width);
             y.Consider(layer.Y, layer.Height);
             if (move && layer.Y < raw.Bottom && layer.Y + layer.Height > raw.Y) x.Neighbor(layer.X, layer.Width);

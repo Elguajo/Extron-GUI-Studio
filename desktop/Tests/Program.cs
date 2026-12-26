@@ -49,6 +49,7 @@ internal static partial class Program
             CheckCanvasTools(doc);
             CheckCanvasInput(doc);
             CheckToolChoice();
+            CheckSmartHandles();
             return;
         }
         // The run's parts share only the sample, so separate processes can take them at once (desktop/README.ru.md)
@@ -145,6 +146,7 @@ internal static partial class Program
         CheckCanvasTools(doc);
         CheckCanvasInput(doc);
         CheckToolChoice();
+        CheckSmartHandles();
         CheckStatusLine(dir);
         CheckRowHover(dir);
         CheckLayerRows(dir);

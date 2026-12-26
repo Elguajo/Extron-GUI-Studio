@@ -16,6 +16,7 @@ public static class StudioCommands
 {
     private const string LayerField = "The layer's key, as studio_overview lists it.";
     private const string LayersField = "The layers' keys, all on one screen.";
+    private const string EvenField = "The keys of all layers of the row, column or grid; tidyLayers makes one.";
     private static readonly string Kinds = string.Join(", ", ControlCatalog.All.SkipLast(1).Select(kind => kind.Key)) + " or " + ControlCatalog.All[^1].Key;
     private const string Value = "The new value as text: words, a whole number or a colour #RRGGBB or #AARRGGBB.";
 
@@ -99,6 +100,18 @@ public static class StudioCommands
             Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("gap", "integer", "Pixels between neighbours, 0 up to the panel's size."))),
         new("stepGaps", "Makes every gap between neighbouring layers of one screen larger or smaller by the same number of pixels; the first layer stays, layers that touch come no closer.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("by", "integer", "Pixels: more than 0 larger, less than 0 smaller."))),
+        new("spaceEvenly", "Sets one gap on one axis for layers that stand in an even row, column or grid; the first layer stays. Unlike spaceLayers it keeps a grid a grid.", CommandEffect.Edit,
+            Schema(("layers", "array", EvenField), ("axis", "string", "horizontal or vertical."), ("gap", "integer", "Pixels, 0 up to the panel's size."))),
+        new("moveInLayout", "Reorders layers that stand in an even row, column or grid: some of them go before or after another one, the rest make room, the gaps stay.", CommandEffect.Edit,
+            Schema(("layers", "array", EvenField), ("moved", "array", "Keys of those to move."), ("target", "string", "The layer they go next to."), ("after", "boolean", "true: behind the target, false: before it."))),
+        new("swapInLayout", "Swaps two layers of an even row, column or grid; the gaps stay.", CommandEffect.Edit,
+            Schema(("layers", "array", EvenField), ("layer", "string", "One layer's key."), ("target", "string", "The other one's."))),
+        new("resizeInLayout", "Resizes layers of an even row, column or grid: one of them gets the rect, the others in resized grow or shrink as many times, the rest make room, the gaps stay.", CommandEffect.Edit,
+            Schema(("layers", "array", EvenField), ("resized", "array", "Keys of those to resize."), ("layer", "string", "The one of them that gets the rect. Same x and y: what stands before it stays."), ("x", "integer", "Its left side."), ("y", "integer", "Its top."), ("width", "integer", "Its width, 1 or more."), ("height", "integer", "Its height, 1 or more."))),
+        new("duplicateInLayout", "Copies layers of an even row, column or grid; each copy stands right after its original, the rest make room. Result: keys of the copies.", CommandEffect.Edit,
+            Schema(("layers", "array", EvenField), ("copied", "array", "Keys of those to copy."))),
+        new("deleteFromLayout", "Deletes layers of an even row, column or grid together with the links that start at them; the rest close up.", CommandEffect.Delete,
+            Schema(("layers", "array", EvenField), ("deleted", "array", "Keys of those to delete."))),
         new("moveLayersToScreen", "Moves several layers of one screen to the front of another, keeping keys, IDs and links.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("screen", "string", "The target page or popup key."))),
         new("duplicateLayers", "Copies several layers of one screen as duplicateLayer does. Result: keys, in the order of layers.", CommandEffect.Edit,
@@ -250,6 +263,21 @@ public static class StudioCommands
                 return (document.SpaceLayers(Texts(op, "layers"), Axis(op), Number(op, "gap")), Done());
             case "stepGaps":
                 return (document.StepGaps(Texts(op, "layers"), Axis(op), Number(op, "by")), Done());
+            case "spaceEvenly":
+                return (document.SpaceEvenly(Texts(op, "layers"), Axis(op), Number(op, "gap")), Done());
+            case "moveInLayout":
+                return (document.MoveInLayout(Texts(op, "layers"), Texts(op, "moved"), Text(op, "target"), Flag(op, "after")), Done());
+            case "swapInLayout":
+                return (document.SwapInLayout(Texts(op, "layers"), Text(op, "layer"), Text(op, "target")), Done());
+            case "resizeInLayout":
+                return (document.ResizeInLayout(Texts(op, "layers"), Texts(op, "resized"), Text(op, "layer"), new(Number(op, "x"), Number(op, "y"), Number(op, "width"), Number(op, "height"))), Done());
+            case "duplicateInLayout":
+                var doubled = document.DuplicateInLayout(Texts(op, "layers"), Texts(op, "copied"));
+                var made = Done();
+                made["keys"] = new JsonArray([.. doubled.Keys.Select(key => (JsonNode?)key)]);
+                return (doubled.Document, made);
+            case "deleteFromLayout":
+                return (document.DeleteFromLayout(Texts(op, "layers"), Texts(op, "deleted")), Done());
             case "moveLayersToScreen":
                 return (document.MoveLayersToScreen(Texts(op, "layers"), Text(op, "screen")), Done());
             case "duplicateLayers":

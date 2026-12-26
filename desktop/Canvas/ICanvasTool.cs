@@ -16,6 +16,9 @@ public interface ICanvasTool : IDisposable
     // Shift or Alt went down or up while the mouse stands still
     bool ModifiersChanged(Camera camera, bool shift, bool alt) => false;
 
+    // The same for Ctrl, said before each Update too. Few tools ask for it (05-106).
+    bool ControlChanged(Camera camera, bool down) => false;
+
     void Commit();
 
     // A real pointer release can also settle a click. Losing capture normally drops the gesture.

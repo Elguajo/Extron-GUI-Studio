@@ -6,7 +6,7 @@ namespace Extron.Studio.Canvas;
 public readonly record struct PressResult(ICanvasTool? Tool = null, bool Pan = false, bool FocusScreen = false, bool Canvas = false);
 
 // What lies under the mouse while no button is down: a link's end or line, else a layer, and the selected layer's grip.
-public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip);
+public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip, SmartHandle? Smart = null);
 
 // Which tool takes the pointer (05-026). The window passes the point and the active tool and holds the
 // gesture it gets; it names none of them.
@@ -26,9 +26,14 @@ public static class CanvasInput
             session.SelectLink(line);
             return default;
         }
+        // Marked ones in an even row are resized each by its own frame, and the row makes room (05-106)
+        if (SmartHandles.SizeAt(session, camera, x, y) is { } size) return new(new SmartSizeTool(session, size.Slot, size.Grip, x, y));
         // The selected layer's corners and sides resize it, even where they stand outside the screen
         if (SceneLayout.GripAt(session, camera, x, y) is var grip && grip != Grip.None)
             return new(new MoveResizeTool(session, session.Selection!, grip, x, y));
+        // The handles of an even row stand over its layers (05-106)
+        if (SmartHandles.At(session, camera, x, y) is { } smart)
+            return new(smart.Axis is null ? new SmartOrderTool(session, smart, x, y, add: shift, swap: ctrl) : new SmartGapTool(session, smart, x, y));
         var action = SelectionTool.Press(session, camera, x, y, twice, shift, ctrl);
         return action switch
         {
@@ -46,6 +51,7 @@ public static class CanvasInput
     {
         var link = LinkCurves.EndAt(session, camera, x, y) ?? LinkCurves.LineAt(session, camera, x, y);
         var layer = link is null && SceneLayout.Hit(session, camera, x, y) is { } at ? session.PickAt(at.Screen, at.X, at.Y) : null;
-        return new(layer, link, SceneLayout.GripAt(session, camera, x, y));
+        var grip = SceneLayout.GripAt(session, camera, x, y);
+        return new(layer, link, grip, link is null && grip == Grip.None ? SmartHandles.At(session, camera, x, y) : null);
     }
 }

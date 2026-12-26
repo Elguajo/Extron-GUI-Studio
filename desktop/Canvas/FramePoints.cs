@@ -22,6 +22,8 @@ public static class FramePoints
     {
         if (!session.CanEdit || session.SelectionLocked ||
             CanvasRenderer.SelectionRect(session, camera, SceneLayout.Place(session)) is not { } r) return false;
+        // The points stand on the marked ones, anywhere inside (05-106)
+        if (session.Marked.Count > 0) return CanvasRenderer.Inflate(r, (float)Reach).Contains((float)x, (float)y);
 
         // On each axis the closer edge gives the corresponding coordinate of the nearest corner.
         var at = new SKPoint((float)x, (float)y);

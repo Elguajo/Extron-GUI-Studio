@@ -7,6 +7,7 @@
 Nothing here is in a release yet.
 
 - **Screen names on the map.** After **Arrange screens by links** the names of the lower screens no longer run into the screens above them. On a small map a long name is cut short, and a name with no room at all shows again when you zoom in. [Details](docs/history/05-102-screen-names-on-map.md)
+- **Smart selection.** Select an even row, column or grid and pink handles appear on it. Drag a bar to change all gaps, drag a ring to reorder, hold **Ctrl** to swap two controls. Click a ring, then drag a side of that control: the row makes room. **Gaps** in the inspector now works with grids too. [Details](docs/history/05-106-smart-selection.md)
 - **Panels on a second monitor.** A side panel floats inside the Studio window and cannot leave it yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
 
 ## 0.4.1 · Faster linking, pages in GDL and button states · 2026-12-26

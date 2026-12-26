@@ -11,8 +11,8 @@ public sealed class Loc : INotifyPropertyChanged
     public static Loc Instance { get; } = new();
     public static readonly string[] Languages = ["en", "ru"];
 
-    // key → (English, Russian). {0}, {1} are filled by Format.
-    private static readonly Dictionary<string, (string En, string Ru)> Texts = new(StringComparer.Ordinal)
+    // key → (English, Russian). {0}, {1} are filled by Format. A group of commands keeps its texts in its own file (05-098).
+    private static readonly Dictionary<string, (string En, string Ru)> Common = new(StringComparer.Ordinal)
     {
         ["DragBar"] = ("Drag to move · Double-click to reset", "Перетащите панель · Двойной щелчок вернёт её на место"),
         ["FoldBar"] = ("Collapse", "Свернуть"),
@@ -45,9 +45,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["HelpMenu"] = ("Help", "Справка"),
         ["RecentMenu"] = ("Open recent", "Недавние"),
         ["AddMenu"] = ("Add", "Добавить"),
-        ["AlignMenu"] = ("Align", "Выровнять"),
-        ["ScreenAlignMenu"] = ("Align to screen", "Выровнять по экрану"),
-        ["GapMenu"] = ("Gaps", "Промежутки"),
         ["NewCommand"] = ("New canvas", "Новый холст"),
         ["ExportCommand"] = ("Export GDL…", "Экспорт в GDL…"),
         ["ExitCommand"] = ("Exit", "Выход"),
@@ -184,19 +181,11 @@ public sealed class Loc : INotifyPropertyChanged
         ["PasteInPlace"] = ("Paste in place", "Вставить на то же место"),
         ["PasteOnPages"] = ("Paste on all pages", "Вставить на все страницы"),
         ["PagesHaveIt"] = ("Every page has these layers already", "Эти слои уже есть на всех страницах"),
-        ["GroupLayers"] = ("Group", "Сгруппировать"),
-        ["UngroupLayers"] = ("Ungroup", "Разгруппировать"),
-        ["UnlockAll"] = ("Unlock all", "Разблокировать всё"),
-        ["ShowAll"] = ("Show all", "Показать всё"),
         ["CopyLinks"] = ("Copy links", "Копировать связи"),
         ["PasteLinks"] = ("Paste links", "Вставить связи"),
         ["DeleteLink"] = ("Delete link", "Удалить связь"),
         ["LinksCopied"] = ("Links copied: {0}. Select other buttons and paste.", "Скопировано связей: {0}. Выберите другие кнопки и вставьте."),
         ["DuplicateAction"] = ("Duplicate", "Дублировать"),
-        ["LockLayer"] = ("Lock", "Заблокировать"),
-        ["UnlockLayer"] = ("Unlock", "Разблокировать"),
-        ["HideLayer"] = ("Hide", "Скрыть"),
-        ["ShowLayer"] = ("Show", "Показать"),
         ["LockedTip"] = ("Locked. Unlock the layer to move it{0}", "Заблокировано. Чтобы переместить слой, разблокируйте его{0}"),
         ["DeleteAction"] = ("Delete", "Удалить"),
         // The Control Panel (05-037), named so by the owner in both languages, as Illustrator's
@@ -261,14 +250,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["GroupAlignY"] = ("Align vertically", "Выравнивание по вертикали"),
         ["GroupSpace"] = ("Equal gaps", "Равные промежутки"),
         ["GroupOrder"] = ("Layer order", "Порядок слоёв"),
-        ["GroupSize"] = ("Size", "Размер"),
-        ["SameSize"] = ("Same size", "Одинаковый размер"),
-        ["SameWidth"] = ("Same width", "Одинаковая ширина"),
-        ["SameHeight"] = ("Same height", "Одинаковая высота"),
-        ["GroupTidy"] = ("Tidy up", "Навести порядок"),
-        ["TidyRow"] = ("Tidy into a row", "Выстроить в ряд"),
-        ["TidyColumn"] = ("Tidy into a column", "Выстроить в столбец"),
-        ["TidyGrid"] = ("Tidy into a grid", "Выстроить сеткой"),
         ["GroupLook"] = ("Appearance", "Оформление"),
         ["CopyLook"] = ("Copy appearance", "Копировать оформление"),
         ["PasteLook"] = ("Paste appearance", "Вставить оформление"),
@@ -280,31 +261,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["NeedsThree"] = ("select three layers", "выберите три слоя"),
         ["TwoColumns"] = ("Two columns", "Две колонки"),
         ["OneColumn"] = ("One column", "Одна колонка"),
-        ["BringToFront"] = ("Bring to front", "На передний план"),
-        ["BringForward"] = ("Bring forward", "На слой выше"),
-        ["SendBackward"] = ("Send backward", "На слой ниже"),
-        ["SendToBack"] = ("Send to back", "На задний план"),
-        ["AlignLeft"] = ("Align left", "По левому краю"),
-        ["AlignHorizontalCenter"] = ("Align horizontal centers", "По центру горизонтально"),
-        ["AlignRight"] = ("Align right", "По правому краю"),
-        ["AlignTop"] = ("Align top", "По верхнему краю"),
-        ["AlignVerticalCenter"] = ("Align vertical centers", "По центру вертикально"),
-        ["AlignBottom"] = ("Align bottom", "По нижнему краю"),
-        ["SpaceHorizontal"] = ("Equal horizontal gaps", "Равные промежутки по горизонтали"),
-        ["SpaceVertical"] = ("Equal vertical gaps", "Равные промежутки по вертикали"),
-        ["ScreenLeft"] = ("To the left of the screen", "К левому краю экрана"),
-        ["ScreenHorizontalCenter"] = ("To the horizontal center of the screen", "К центру экрана по горизонтали"),
-        ["ScreenRight"] = ("To the right of the screen", "К правому краю экрана"),
-        ["ScreenTop"] = ("To the top of the screen", "К верхнему краю экрана"),
-        ["ScreenVerticalCenter"] = ("To the vertical center of the screen", "К центру экрана по вертикали"),
-        ["ScreenBottom"] = ("To the bottom of the screen", "К нижнему краю экрана"),
-        ["GapMoreHorizontal"] = ("Increase horizontal gaps", "Увеличить промежутки по горизонтали"),
-        ["GapLessHorizontal"] = ("Decrease horizontal gaps", "Уменьшить промежутки по горизонтали"),
-        ["GapNoneHorizontal"] = ("Remove horizontal gaps", "Убрать промежутки по горизонтали"),
-        ["GapMoreVertical"] = ("Increase vertical gaps", "Увеличить промежутки по вертикали"),
-        ["GapLessVertical"] = ("Decrease vertical gaps", "Уменьшить промежутки по вертикали"),
-        ["GapNoneVertical"] = ("Remove vertical gaps", "Убрать промежутки по вертикали"),
-        ["GapStepTip"] = ("1 px, with Shift 10 px", "1 px, с Shift 10 px"),
         ["MakeStartPage"] = ("Make start page", "Сделать стартовой"),
         ["EnableOffline"] = ("Enable Offline Page", "Включить Offline Page"),
         ["DisableOffline"] = ("Disable Offline Page", "Выключить Offline Page"),
@@ -540,6 +496,19 @@ public sealed class Loc : INotifyPropertyChanged
         ["Prop.native.thumbType"] = ("thumb shape", "форма бегунка"),
     };
 
+    private static readonly Dictionary<string, (string En, string Ru)>[] Parts =
+    [
+        Common,
+        AlignmentCommands.Texts,
+        SpacingCommands.Texts,
+        SizeCommands.Texts,
+        TidyCommands.Texts,
+        OrderCommands.Texts,
+        LayerStateCommands.Texts
+    ];
+
+    private static readonly Dictionary<string, (string En, string Ru)> Texts = Parts.SelectMany(part => part).DistinctBy(text => text.Key).ToDictionary(StringComparer.Ordinal);
+
     private string language = "en";
 
     public string Language
@@ -560,6 +529,8 @@ public sealed class Loc : INotifyPropertyChanged
     public static string T(string key) => Instance[key];
     public static string Format(string key, params object[] args) => string.Format(Instance[key], args);
     public static IEnumerable<string> Keys => Texts.Keys;
+    // Keys that two files give: the first one wins, so the tests name them
+    public static IEnumerable<string> Repeated => Parts.SelectMany(part => part.Keys).GroupBy(key => key).Where(same => same.Count() > 1).Select(same => same.Key);
     public static bool Complete(string key) => Texts.TryGetValue(key, out var t) && t.En.Length > 0 && t.Ru.Length > 0;
 
     // Both languages take the same values: a {1} left out of one would silently drop a name or a number

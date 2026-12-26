@@ -106,6 +106,7 @@ internal static partial class Program
             "Russian switches without a restart");
         Loc.Instance.Language = "en";
         Check(Loc.Keys.All(Loc.Complete), "every interface text has English and Russian");
+        Check(!Loc.Repeated.Any(), $"every interface text is given in one file ({string.Join(", ", Loc.Repeated)})");
         var uneven = Loc.Keys.Where(key => !Loc.SameValues(key)).ToList();
         Check(uneven.Count == 0 && Loc.SameValues("{0} of {1:N0}", "{1} {0}") && !Loc.SameValues("{0} of {1}", "{0}") && !Loc.SameValues("{0}", "{1}"),
             $"both languages of a text take the same values ({string.Join(", ", uneven)})");

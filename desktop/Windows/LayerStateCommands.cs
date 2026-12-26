@@ -7,6 +7,18 @@ namespace Extron.Studio.Windows;
 // The session is asked for each time: every tab has its own, and the menu is made before the first one.
 internal static class LayerStateCommands
 {
+    internal static readonly Dictionary<string, (string En, string Ru)> Texts = new()
+    {
+        ["GroupLayers"] = ("Group", "Сгруппировать"),
+        ["UngroupLayers"] = ("Ungroup", "Разгруппировать"),
+        ["UnlockAll"] = ("Unlock all", "Разблокировать всё"),
+        ["ShowAll"] = ("Show all", "Показать всё"),
+        ["LockLayer"] = ("Lock", "Заблокировать"),
+        ["UnlockLayer"] = ("Unlock", "Разблокировать"),
+        ["HideLayer"] = ("Hide", "Скрыть"),
+        ["ShowLayer"] = ("Show", "Показать"),
+    };
+
     internal static IReadOnlyList<object?> Create(Func<EditorSession?> current, Func<bool> open)
     {
         const ModifierKeys ctrl = ModifierKeys.Control, alt = ModifierKeys.Alt, shift = ModifierKeys.Shift;

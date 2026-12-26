@@ -6,6 +6,14 @@ namespace Extron.Studio.Windows;
 // Layer order: one layer or all the way, to the front or to the back (05-014)
 internal static class OrderCommands
 {
+    internal static readonly Dictionary<string, (string En, string Ru)> Texts = new()
+    {
+        ["BringToFront"] = ("Bring to front", "На передний план"),
+        ["BringForward"] = ("Bring forward", "На слой выше"),
+        ["SendBackward"] = ("Send backward", "На слой ниже"),
+        ["SendToBack"] = ("Send to back", "На задний план"),
+    };
+
     internal static CommandMenu Create(Func<bool, bool> canReorder, Action<bool> step, Action<bool> stack)
     {
         const ModifierKeys ctrl = ModifierKeys.Control, shift = ModifierKeys.Shift;

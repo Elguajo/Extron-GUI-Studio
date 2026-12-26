@@ -1,19 +1,39 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Input;
 using System.Windows.Media;
 using Extron.Studio.Core;
 using Extron.Studio.Core.Panels;
+using static Extron.Studio.Windows.PanelItems;
 
 namespace Extron.Studio.Windows;
 
+// All that the Control Panel knows of the window around it. The session, the settings and the commands change with the
+// shown tab and the language, so they are asked for each time.
+internal interface IControlPanelHost
+{
+    EditorSession Session { get; }
+    AppSettings Settings { get; }
+    IReadOnlyDictionary<string, Command> Commands { get; }
+    InspectorModel Inspector { get; }  // the values are edited as on the right card
+    void Run(Command command);
+    void RefreshPanel();
+    bool IsTyping(TextBox box);
+    void FinishField();  // applies the field still being typed into
+    void CommitGeometry(Action change);
+    void OpenBehavior(object sender, RoutedEventArgs e);
+    void OpenTargets(Button anchor, IReadOnlyList<string> sources);
+    void CopyText(string text);
+}
+
 // The Control Panel (05-037): a row under the top bar with what is asked for most often of the selection, as in
 // Illustrator. Core/Panels/ControlBar.cs says which items stand there and when a section suits the selection; here they
-// get their buttons and fields. The values are edited through the same fields as the right card's.
-public partial class EditorWindow
+// get their buttons and fields. The values are edited through the same fields as the right card's. An element of its own
+// since 05-086; the window says when it is seen and lets the user arrange it (EditorWindow.Customize.cs).
+public partial class ControlPanel : Card
 {
     // An item as it stands on the panel. Its controls are made once and then only change their values. Show gives them
     // the selection's; Label is the item's name in the list.
@@ -31,35 +51,34 @@ public partial class EditorWindow
     }
 
     private const double MoreWidth = 28;
+    private IControlPanelHost host = null!;
     private readonly Dictionary<string, BarItem> barItems = [];
     private List<BarItem> barShown = [];
     private IReadOnlyList<bool> barStays = [];
     private ControlBarModel bar = null!;
-    private bool updatingBar;
+
+    private EditorSession session => host.Session;
+    private AppSettings settings => host.Settings;
+    private IReadOnlyDictionary<string, Command> commands => host.Commands;
+    private InspectorModel inspector => host.Inspector;
 
     // The project's colours under the swatch that opened them; public for the tests
     public ButtonPopup BarColors { get; } = new() { Placement = PlacementMode.Bottom, StaysOpen = false, AllowsTransparency = true, VerticalOffset = 4 };
 
-    // The list a button of the panel opened last (for tests)
-    public ContextMenu? BarMenu { get; private set; }
+    public ControlPanel() => InitializeComponent();
 
-    private void SetupControlBar()
+    internal void Setup(IControlPanelHost of)
     {
-        SetupCustomize();
-        CustomizeButton.Click += (_, _) => Customize(!ArrangingBar);
-        ControlClose.Click += (_, _) => RunFromMenu(commands["ControlBar"]);
-        ControlBack.Click += (_, _) => RunFromMenu(commands["ControlBar"]);
-        CustomizeDone.Click += (_, _) => Customize(false);
-        CustomizeReset.Click += (_, _) => filling?.Reset();
-        CustomizeSearch.TextChanged += (_, _) => ShowBarList();
-        ControlStrip.SizeChanged += (_, e) => { if (e.HeightChanged) PlaceSides(); if (e.WidthChanged) UpdateControlBar(); };
+        host = of;
+        ControlClose.Click += (_, _) => host.Run(commands["ControlBar"]);
+        SizeChanged += (_, e) => { if (e.WidthChanged) host.RefreshPanel(); };
         // The button stands at the window's right edge: the list ends where it does, not outside the window
         ControlRest.CustomPopupPlacementCallback = (list, button, _) => [new(new Point(button.Width - list.Width, button.Height + 4), PopupPrimaryAxis.Horizontal)];
         ControlMore.Click += (_, _) => ControlRest.OpenUnder(ControlMore);
     }
 
     // The colours lie over the list behind "…" and close first
-    private bool CloseBarList()
+    internal bool CloseList()
     {
         var open = BarColors.IsOpen ? BarColors : ControlRest.IsOpen ? ControlRest : null;
         if (open is null) return false;
@@ -67,26 +86,20 @@ public partial class EditorWindow
         return true;
     }
 
+    internal void CloseLists() => BarColors.IsOpen = ControlRest.IsOpen = false;
+
     // The words are in the controls: with another language they are made again
-    private void LabelControlBar()
+    internal void Relabel()
     {
         ControlRest.IsOpen = false;
         barItems.Clear();
-        barShown = [];
         barStays = [];
-        fillingShown = null;
-        UpdateControlBar();
+        LayOutAgain();
     }
 
-    private void ShowControlBar(bool shown)
-    {
-        settings.ControlBarHidden = !shown;
-        settings.Save();
-        if (!shown && ArrangingBar) Customize(false);
-        UpdateControlBar();
-    }
+    internal void LayOutAgain() => barShown = [];
 
-    private IReadOnlyList<string> BarItems => ControlBar.Items(settings.ControlBar, session.Mode, id => commands.ContainsKey(id));
+    internal IReadOnlyList<string> BarItems => ControlBar.Items(settings.ControlBar, session.Mode, id => commands.ContainsKey(id));
 
     // The items that suit the selection in their order; those in the row and those behind "…" (for tests)
     public IReadOnlyList<string> BarNow => [.. barShown.Select(item => item.Id)];
@@ -94,30 +107,21 @@ public partial class EditorWindow
     public IReadOnlyList<string> BarHeld => [.. barShown.Where((_, i) => !barStays[i]).Select(item => item.Id)];
     public FrameworkElement BarContent(string item) => barItems[item].Content;
 
-    private void UpdateControlBar()
+    internal bool Updating { get; private set; }
+
+    // While the user arranges it, the window fills it with the items to drag instead
+    internal void Update(Action? arrange)
     {
-        if (session is null || updatingBar) return;
-        bool shown = !settings.ControlBarHidden && !canvasOnly && !WelcomeOpen;
-        ControlBack.Visibility = settings.ControlBarHidden && !session.Trying && !WelcomeOpen ? Visibility.Visible : Visibility.Collapsed;
-        if (shown != (ControlStrip.Visibility == Visibility.Visible))
-        {
-            ControlStrip.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-            PlaceSides();  // they reach as high as it does
-        }
-        // The toolbar and the properties are of Design alone and go with the canvas alone
-        if (Customizing && (ArrangingBar ? !shown || session.Trying : canvasOnly || WelcomeOpen || !session.CanEdit)) Customize(false);
-        if (!shown) { BarColors.IsOpen = ControlRest.IsOpen = false; return; }
-        updatingBar = true;
+        Updating = true;
         try
         {
             bar = new(session);
             ControlClose.Visibility = CustomizeButton.Visibility = session.Trying ? Visibility.Collapsed : Visibility.Visible;
-            CustomizeButton.Tag = ArrangingBar ? "on" : null;
+            CustomizeButton.Tag = arrange is null ? null : "on";
             ShowWho();
-            if (ArrangingBar) ShowFilling(barFilling);
-            else ShowItems();
+            if (arrange is null) ShowItems(); else arrange();
         }
-        finally { updatingBar = false; }
+        finally { Updating = false; }
     }
 
     // The page that runs in Try, where nothing else stands here. What is selected is named by the list and the right
@@ -150,16 +154,16 @@ public partial class EditorWindow
             items[i].Line.Visibility = i == 0 || (items[i].IsCommand && items[i - 1].IsCommand) ? Visibility.Collapsed : Visibility.Visible;
         // A word that just changed deep inside does not make its section measure anew by itself: the old width would send
         // it behind "…" for nothing
-        ControlStrip.UpdateLayout();
-        if (ControlStrip.ActualWidth <= 0) { barStays = [.. items.Select(_ => true)]; return; }
+        UpdateLayout();
+        if (ActualWidth <= 0) { barStays = [.. items.Select(_ => true)]; return; }
         var free = new Size(double.PositiveInfinity, double.PositiveInfinity);
         foreach (var item in items) item.Content.Measure(free);
-        double room = ControlStrip.ActualWidth - ControlStrip.Padding.Left - ControlStrip.Padding.Right
+        double room = ActualWidth - Padding.Left - Padding.Right
             - (CustomizeButton.Visibility == Visibility.Visible ? 2 * MoreWidth : 0);
         if (items.Find(item => item.Id == "kinds") is { } byKind && items.Sum(item => item.Width) > room)
         {
             ShowKindWords(false);
-            ControlStrip.UpdateLayout();
+            UpdateLayout();
             byKind.Content.Measure(free);
         }
         var stays = ControlBar.Fit([.. items.Select(item => item.Width)], [.. items.Select(item => bar.Need(item.Id))], room, MoreWidth);
@@ -190,12 +194,12 @@ public partial class EditorWindow
     }
 
     // While layers are dragged. The field says one layer's place; for several it says what they share now.
-    private void ShowBarGeometry(PixelRect rect)
+    internal void ShowGeometry(PixelRect rect, Func<IReadOnlyList<PixelRect>> selected)
     {
         if (!barShown.Any(item => item.Id == "geometry")) return;
         if (session.Selected.Count > 1)
         {
-            var rects = SelectedRects();
+            var rects = selected();
             Share("X", one => one.X);
             Share("Y", one => one.Y);
             Share("W", one => one.Width);
@@ -216,16 +220,13 @@ public partial class EditorWindow
         if (barItems.TryGetValue(id, out var known)) return known;
         var content = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         var show = ControlBar.CommandOf(id) is { } command ? CommandContent(content, commands[command]) : SectionContent(id, content);
-        var item = new BarItem(id, LabelOf(id), content, show);
+        var item = new BarItem(id, LabelOf(id, commands), content, show);
         item.Line.Themed(Border.BackgroundProperty, "Line2");
         item.View.Children.Add(item.Line);
         item.View.Children.Add(content);
         AutomationProperties.SetName(content, item.Label);
         return barItems[id] = item;
     }
-
-    private string LabelOf(string id) => ControlBar.CommandOf(id) is { } command ? commands[command].Text
-        : Loc.T(arrangeGroups.ContainsKey(id) ? id : PanelSections.All.Contains(id) ? id + "Head" : "Bar." + id);
 
     private Action SectionContent(string id, StackPanel to) => id switch
     {
@@ -254,46 +255,18 @@ public partial class EditorWindow
     {
         var button = new Button { Style = (Style)FindResource("BarButton"), Content = content };
         // A field still being typed into is applied first: these buttons do not take the focus from it
-        button.Click += (_, _) => { if (openField is not null) Surface.Focus(); click(); UpdateControlBar(); };
+        button.Click += (_, _) => { host.FinishField(); click(); host.RefreshPanel(); };
         to.Children.Add(button);
         return button;
     }
 
-    // The pictures that are not called after their item
-    private static readonly Dictionary<string, string> IconNames = new()
-    {
-        ["DuplicateAction"] = "Copy", ["UnlockAll"] = "Unlocked", ["ShowAll"] = "Shown", ["DottedGrid"] = "Dots", ["OfflinePage"] = "Offline", ["MakeStartPage"] = "Home", ["StartScreen"] = "Home", ["CustomizeBar"] = "Customize", ["CustomizeTools"] = "Customize", ["CustomizeSections"] = "Customize",
-        ["kinds"] = "SelectAll", ["similar"] = "SelectSimilar", ["fill"] = "Colors", ["text"] = "Label", ["font"] = "FontSize", ["radius"] = "Radius", ["range"] = "Range",
-        ["align"] = "AlignLeft", ["toscreen"] = "ScreenHorizontalCenter", ["gap"] = "GapX", ["same"] = "SameWidth", ["geometry"] = "Geometry", ["id"] = "Ids", ["order"] = "BringToFront",
-        ["behavior"] = "Logic", ["connect"] = "Link", ["map"] = "ArrangeScreens", ["ids"] = "Ids"
-    };
-
-    // "ExportCommand" has IconExport, "AddButton" the tool's own. Public for the tests: every item has one.
-    public string IconOf(string item)
-    {
-        string id = ControlBar.CommandOf(item) ?? (arrangeGroups.TryGetValue(item, out var group) ? group.Commands[0].Id : item);
-        if (IconNames.TryGetValue(id, out var name)) return "Icon" + name;
-        if (id.EndsWith("Command", StringComparison.Ordinal)) id = id[..^"Command".Length];
-        return "Icon" + (id.StartsWith("Add", StringComparison.Ordinal) ? id[3..] : id);
-    }
-
-    private System.Windows.Shapes.Path BarIcon(string icon)
-    {
-        var path = new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = Glyph(icon) };
-        path.SetBinding(System.Windows.Shapes.Shape.StrokeProperty, new System.Windows.Data.Binding("Foreground")
-            { RelativeSource = new(System.Windows.Data.RelativeSourceMode.FindAncestor, typeof(Button), 1) });
-        return path;
-    }
-
-    private static void Tell(FrameworkElement element, string tip)
-    {
-        element.ToolTip = tip;
-        AutomationProperties.SetName(element, tip);
-    }
+    private Geometry Glyph(string key) => (Geometry)FindResource(key);
+    private System.Windows.Shapes.Path BarIcon(string icon) => Icon(this, icon);
+    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
 
     private Action CommandContent(StackPanel to, Command command)
     {
-        var button = BarButton(to, BarIcon(IconOf(command.Id)), () => RunFromMenu(command));
+        var button = BarButton(to, BarIcon(IconOf(command.Id)), () => host.Run(command));
         return () =>
         {
             button.IsEnabled = command.Can;
@@ -328,7 +301,7 @@ public partial class EditorWindow
         field = box;
         return () =>
         {
-            if (openField?.Box == box) return;  // being typed into
+            if (host.IsTyping(box)) return;  // being typed into
             string at = path();
             box.Tag = session.CanEdit ? at : null;
             box.Text = (read is null ? bar.Text(at) : read()) ?? "—";
@@ -345,7 +318,7 @@ public partial class EditorWindow
         {
             Style = (Style)FindResource("BarButton"), Content = swatch, MinWidth = 24, Padding = new Thickness(4, 0, 4, 0), Margin = new Thickness(to.Children.Count == 0 ? 0 : 4, 0, 0, 0)
         };
-        button.Click += (_, _) => { if (openField is not null) Surface.Focus(); OpenColors(button, path()); };
+        button.Click += (_, _) => { host.FinishField(); OpenColors(button, path()); };
         to.Children.Add(button);
         Swatch? Now() => Inspector.Color(bar.Text(path()));
         var show = ValueField(to, "", tip, 62, path, () => Now()?.EditValue, out _);
@@ -363,20 +336,12 @@ public partial class EditorWindow
     {
         if (inspector.Begin(field, "") is not { } edit) return;
         try { inspector.Apply(edit, value); }
-        catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException) { Dialog.Ask(this, Loc.T("InvalidProperty"), ex.Message, Loc.T("Ok")); }
-        UpdateControlBar();
+        catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException) { Dialog.Ask(Window.GetWindow(this), Loc.T("InvalidProperty"), ex.Message, Loc.T("Ok")); }
+        host.RefreshPanel();
     }
 
-    // The same colours under a swatch of the right panel (05-063)
-    private void SwatchClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button { DataContext: Swatch { Property: { } field } } swatch || !session.CanEdit) return;
-        if (openField is not null) Surface.Focus();
-        if (ControlCatalog.RoleOf(field) is { } role) session.ShowState(role);
-        OpenColors(swatch, field);
-    }
-
-    private void OpenColors(Button anchor, string field)
+    // Also under a swatch of the right panel (05-063)
+    internal void OpenColors(Button anchor, string field)
     {
         var colors = new WrapPanel { Width = 8 * 26 };
         foreach (string hex in new ControlBarModel(session).ProjectColors())
@@ -392,7 +357,8 @@ public partial class EditorWindow
         BarColors.Child = card;
         // Under a swatch near the window's right edge the list ends at that edge, not outside
         card.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        BarColors.HorizontalOffset = Math.Min(0, TopRoot.ActualWidth - 8 - anchor.TranslatePoint(new Point(), TopRoot).X - card.DesiredSize.Width);
+        var root = (FrameworkElement)Window.GetWindow(this).Content;
+        BarColors.HorizontalOffset = Math.Min(0, root.ActualWidth - 8 - anchor.TranslatePoint(new Point(), root).X - card.DesiredSize.Width);
         BarColors.OpenUnder(anchor);
     }
 
@@ -508,7 +474,7 @@ public partial class EditorWindow
 
     private Action SameContent(StackPanel to)
     {
-        Button Same(string icon, LayerAxis axis) => BarButton(to, BarIcon(icon), () => CommitGeometry(() => session.MatchSelection(axis)));
+        Button Same(string icon, LayerAxis axis) => BarButton(to, BarIcon(icon), () => host.CommitGeometry(() => session.MatchSelection(axis)));
         var (width, height) = (Same("IconSameWidth", LayerAxis.Horizontal), Same("IconSameHeight", LayerAxis.Vertical));
         return () =>
         {
@@ -537,14 +503,14 @@ public partial class EditorWindow
         to.Children.Clear();
         foreach (var entry in state.Behavior.Take(most))
         {
-            string text = (entry.SourceName is { } from ? $"{from} · " : "") + Describe(entry.Step);
+            string text = (entry.SourceName is { } from ? $"{from} · " : "") + EditorWindow.Describe(entry.Step);
             var button = new Button
             {
                 Style = (Style)FindResource("BarButton"), MaxWidth = 220, DataContext = new BehaviorRow(text, entry.Source, entry.LinkKey),
                 Content = new TextBlock { Text = text + (entry.LinkKey is null ? "" : " ▾"), TextTrimming = TextTrimming.CharacterEllipsis }
             };
             Tell(button, text);
-            button.Click += BehaviorClick;
+            button.Click += host.OpenBehavior;
             to.Children.Add(button);
         }
         if (state.Behavior.Count == 0)
@@ -553,7 +519,7 @@ public partial class EditorWindow
         {
             // The right card has them all
             var rest = new TextBlock { Text = $"+{state.Behavior.Count - most}", Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }.Themed(TextBlock.ForegroundProperty, "Dim");
-            Tell(rest, string.Join('\n', state.Behavior.Skip(most).Select(entry => (entry.SourceName is { } from ? $"{from} · " : "") + Describe(entry.Step))));
+            Tell(rest, string.Join('\n', state.Behavior.Skip(most).Select(entry => (entry.SourceName is { } from ? $"{from} · " : "") + EditorWindow.Describe(entry.Step))));
             to.Children.Add(rest);
         }
     };
@@ -564,9 +530,7 @@ public partial class EditorWindow
         add = BarButton(to, BarIcon("IconLink"), () =>
         {
             if (session.LinkSources is not { Count: > 0 } sources) return;
-            var menu = BarMenu = Menu(add);
-            Targets(menu, sources);
-            menu.IsOpen = true;
+            host.OpenTargets(add, sources);
         });
         return () => Tell(add, Loc.T("Bar.connect"));
     }
@@ -575,7 +539,7 @@ public partial class EditorWindow
     {
         string? Id(string field) => session.Selection is null
             ? (field == "objectId" ? session.Screen(session.ActiveScreen).Page["objectId"]?.ToJsonString() : null) : bar.Text(field);
-        Button Copied(string field) => BarButton(to, "", () => { if (Id(field) is { } id) Copy(id); });
+        Button Copied(string field) => BarButton(to, "", () => { if (Id(field) is { } id) host.CopyText(id); });
         var (own, control) = (Copied("objectId"), Copied("controlId"));
         return () =>
         {

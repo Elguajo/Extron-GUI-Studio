@@ -123,7 +123,9 @@ public partial class EditorWindow : Window
         foreach (var one in row) one.Rename();
         LabelTopBar();
         LabelTools();
-        LabelControlBar();
+        ControlStrip.Relabel();
+        fillingShown = null;
+        UpdateControlBar();
         LabelHome();
         if (session is not null) Refresh();
     }
@@ -911,7 +913,7 @@ public partial class EditorWindow : Window
 
     private void UpdateGeometryInspector(string key, PixelRect rect)
     {
-        ShowBarGeometry(rect);
+        ControlStrip.ShowGeometry(rect, SelectedRects);
         if (session.Selection != key) return;
         PairOf("Position")?.UpdateValues(rect.X.ToString(CultureInfo.InvariantCulture), rect.Y.ToString(CultureInfo.InvariantCulture));
         PairOf("Layout")?.UpdateValues(rect.Width.ToString(CultureInfo.InvariantCulture), rect.Height.ToString(CultureInfo.InvariantCulture));

@@ -131,7 +131,7 @@ public partial class EditorWindow
         if (ArrangingTools)
         {
             button.IsEnabled = true;
-            Tell(button, LabelOf(item));
+            PanelItems.Tell(button, LabelOf(item));
             button.ToolTip = Loc.Format("BarTakeOff", LabelOf(item));
             return;
         }

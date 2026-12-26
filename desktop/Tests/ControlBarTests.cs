@@ -28,7 +28,7 @@ internal static partial class Program
         window.UpdateLayout();
         var w = window.Session;
         string untouched = w.Document.Serialize();
-        T Part<T>(string name) => (T)window.FindName(name);
+        T Part<T>(string name) => (T)(window.FindName(name) ?? window.ControlPanel.FindName(name));
         var strip = Part<Border>("ControlStrip");
         var chips = Part<WrapPanel>("ControlChips");
         var list = Part<StackPanel>("CustomizeList");
@@ -41,10 +41,10 @@ internal static partial class Program
         void Open(ButtonBase button) => button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
         static IEnumerable<T> Inside<T>(DependencyObject at) where T : DependencyObject => LogicalTreeHelper.GetChildren(at).OfType<DependencyObject>()
             .SelectMany(child => Inside<T>(child).Concat(child is T found ? [found] : []));
-        TextBox Field(string item, string path) => Inside<TextBox>(window.BarContent(item)).Where(box => Equals(box.Tag, path)).OrderByDescending(box => box.IsVisible).First();
-        Button Named(string item, string tip) => Inside<Button>(window.BarContent(item)).First(button => ((string)button.ToolTip).StartsWith(tip, StringComparison.Ordinal));
+        TextBox Field(string item, string path) => Inside<TextBox>(window.ControlPanel.BarContent(item)).Where(box => Equals(box.Tag, path)).OrderByDescending(box => box.IsVisible).First();
+        Button Named(string item, string tip) => Inside<Button>(window.ControlPanel.BarContent(item)).First(button => ((string)button.ToolTip).StartsWith(tip, StringComparison.Ordinal));
         string Who() => $"{Part<TextBlock>("ControlName").Text} | {Part<TextBlock>("ControlKindText").Text}";
-        string Shown() => string.Join(" ", window.BarNow);
+        string Shown() => string.Join(" ", window.ControlPanel.BarNow);
         // As typed into the field and left with Tab
         void Type(TextBox box, string text)
         {
@@ -59,19 +59,19 @@ internal static partial class Program
         var bare = items.Where(id => window.TryFindResource(window.IconOf(id)) is not Geometry).ToList();
         Check(items.Count > 60 && bare.Count == 0, "control panel: every item has a picture" + string.Concat(bare.Select(id => " " + id)));
 
-        string Kinds() => string.Join(" ", Inside<TextBlock>(window.BarContent("kinds")).Where(word => word.IsVisible).Select(word => word.Text));
+        string Kinds() => string.Join(" ", Inside<TextBlock>(window.ControlPanel.BarContent("kinds")).Where(word => word.IsVisible).Select(word => word.Text));
 
         // It follows the selection
-        Check(strip.IsVisible && Math.Abs(strip.ActualHeight - 44) < 0.5 && !Part<StackPanel>("ControlWho").IsVisible && Shown() == "kinds" && !Inside<TextBox>(window.BarContent("kinds")).Any() &&
+        Check(strip.IsVisible && Math.Abs(strip.ActualHeight - 44) < 0.5 && !Part<StackPanel>("ControlWho").IsVisible && Shown() == "kinds" && !Inside<TextBox>(window.ControlPanel.BarContent("kinds")).Any() &&
             Kinds() == "Select All 4 Buttons 1 Labels 1 Shapes 1 Sliders 1", "control panel: nothing selected, the layers of the screen by type: " + Kinds());
-        Check(Math.Abs(window.BarContent("kinds").TranslatePoint(new Point(), strip).X - 11) < 0.5, "control panel: with no name the first section stands at the left edge");
+        Check(Math.Abs(window.ControlPanel.BarContent("kinds").TranslatePoint(new Point(), strip).X - 11) < 0.5, "control panel: with no name the first section stands at the left edge");
         w.Select("mute");
-        Check(!Part<StackPanel>("ControlWho").IsVisible && Math.Abs(window.BarContent("similar").TranslatePoint(new Point(), strip).X - 11) < 0.5 && Shown() == "similar font toscreen order" &&
+        Check(!Part<StackPanel>("ControlWho").IsVisible && Math.Abs(window.ControlPanel.BarContent("similar").TranslatePoint(new Point(), strip).X - 11) < 0.5 && Shown() == "similar font toscreen order" &&
             Field("font", "font.size").Text == "24", "control panel: a button, its font size; its place, size, ID and states are on the right card");
         w.Select("volume");
         Check(Field("fill", "native.trackColor").Text == "455872" && Field("range", "max").Text == "100" && Shown() == "similar fill radius range toscreen order", "control panel: a slider's colours and range");
         w.Select("card");
-        Check(Field("fill", "fillColor").Text == "1D2D45" && string.Join(" ", Inside<TextBox>(window.BarContent("fill")).Where(box => box.IsVisible).Select(box => box.Tag)) ==
+        Check(Field("fill", "fillColor").Text == "1D2D45" && string.Join(" ", Inside<TextBox>(window.ControlPanel.BarContent("fill")).Where(box => box.IsVisible).Select(box => box.Tag)) ==
             "fillColor native.strokeColor native.thickness", "control panel: a shape after a slider shows only its own colours, the stroke with its width");
         Type(Field("fill", "native.thickness"), "3");
         Check(w.Layer("card")!.Data["native"]!["thickness"]!.GetValue<int>() == 3 && w.Undo() && !w.CanUndo, "control panel: a stroke gets its width");
@@ -90,12 +90,12 @@ internal static partial class Program
         Check(w.Selected.Count == 4, "control panel: all layers of the screen");
         w.Select(null);
         Width(960);
-        Check(Kinds() == "4 1 1 1 1" && window.BarShown.Contains("kinds") && !Part<Button>("ControlMore").IsVisible, "control panel: types in a narrow window, pictures and numbers: " + Kinds());
+        Check(Kinds() == "4 1 1 1 1" && window.ControlPanel.BarShown.Contains("kinds") && !Part<Button>("ControlMore").IsVisible, "control panel: types in a narrow window, pictures and numbers: " + Kinds());
         Width(1600);
         Check(Kinds().StartsWith("Select All 4", StringComparison.Ordinal), "control panel: with the room back the words return");
         w.AddScreen(false);
         Settle();
-        Check(Kinds() == "No layers on this screen yet" && !Inside<Button>(window.BarContent("kinds")).Any(button => button.IsVisible), "control panel: an empty screen says so: " + Kinds());
+        Check(Kinds() == "No layers on this screen yet" && !Inside<Button>(window.ControlPanel.BarContent("kinds")).Any(button => button.IsVisible), "control panel: an empty screen says so: " + Kinds());
         w.AddLayer("label", new PixelRect(10, 10, 100, 40));
         w.Select(null);
         Settle();
@@ -106,8 +106,8 @@ internal static partial class Program
         w.ShowScreen("home");
         w.Select("mute");
         Settle();
-        Button Similar() => Inside<Button>(window.BarContent("similar")).Single();
-        string Words() => string.Join(" ", Inside<TextBlock>(window.BarContent("similar")).Where(word => word.IsVisible).Select(word => word.Text));
+        Button Similar() => Inside<Button>(window.ControlPanel.BarContent("similar")).Single();
+        string Words() => string.Join(" ", Inside<TextBlock>(window.ControlPanel.BarContent("similar")).Where(word => word.IsVisible).Select(word => word.Text));
         Check(!Similar().IsEnabled && Words() == "" && (string)Similar().ToolTip == "Select similar layers · nothing else on this screen looks the same" && !window.CommandOf("SelectSimilar").Can, "control panel: the only button of its look, the tool is dimmed and says why: " + Similar().ToolTip);
         w.DuplicateSelection();
         string pal = w.Selection!;
@@ -130,18 +130,18 @@ internal static partial class Program
             .Select(i => VisualTreeHelper.GetChild(at, i)).SelectMany(child => Seen<T>(child).Concat(child is T found ? [found] : []));
         Button OnRight(string property) => Seen<Button>(Part<Card>("RightPanel")).First(button => button.IsVisible && button.DataContext is Swatch swatch && swatch.Property == property);
         Open(OnRight("background"));
-        var offered = Seen<Button>(window.BarColors.Child).ToList();
-        Check(window.BarColors.IsOpen && offered.Count > 3, "right panel: a swatch opens the project's colours");
+        var offered = Seen<Button>(window.ControlPanel.BarColors.Child).ToList();
+        Check(window.ControlPanel.BarColors.IsOpen && offered.Count > 3, "right panel: a swatch opens the project's colours");
         string hex = (string)offered[3].ToolTip;
         Click(offered[3]);
-        Check(!window.BarColors.IsOpen && string.Equals(w.Screen("home").Background, hex, StringComparison.OrdinalIgnoreCase) && w.Undo() && !w.CanUndo, "right panel: the screen gets a colour of the project, one undo step");
+        Check(!window.ControlPanel.BarColors.IsOpen && string.Equals(w.Screen("home").Background, hex, StringComparison.OrdinalIgnoreCase) && w.Undo() && !w.CanUndo, "right panel: the screen gets a colour of the project, one undo step");
         w.Select("mute");
         Settle();
         Open(OnRight("states.normal.textColor"));
         var root = Part<FrameworkElement>("TopRoot");
-        double ends = OnRight("states.normal.textColor").TranslatePoint(new Point(), root).X + window.BarColors.HorizontalOffset + window.BarColors.Child.DesiredSize.Width;
-        Check(window.BarColors.IsOpen && ends <= root.ActualWidth - 7, "right panel: the colours of a layer end inside the window");
-        window.BarColors.IsOpen = false;
+        double ends = OnRight("states.normal.textColor").TranslatePoint(new Point(), root).X + window.ControlPanel.BarColors.HorizontalOffset + window.ControlPanel.BarColors.Child.DesiredSize.Width;
+        Check(window.ControlPanel.BarColors.IsOpen && ends <= root.ActualWidth - 7, "right panel: the colours of a layer end inside the window");
+        window.ControlPanel.BarColors.IsOpen = false;
         Check(w.Document.Serialize() == untouched, "right panel: opening the colours changes nothing");
 
         // The states of several buttons stand on the right card, each with its colours; a dash where the buttons differ
@@ -162,8 +162,8 @@ internal static partial class Program
         Check(w.SelectedLayers.All(layer => layer.Data["states"]!["feedback"]!["fill"]!.GetValue<string>() == "#00AA55") && Said().Contains("Feedback 00AA55/", StringComparison.Ordinal) &&
             w.Undo() && w.Document.Serialize() == mixed, "right panel: a state's colour goes to every button, one undo step");
         Open(OnRight("states.pressed.fill"));
-        hex = (string)Seen<Button>(window.BarColors.Child).First().ToolTip;
-        Click(Seen<Button>(window.BarColors.Child).First());
+        hex = (string)Seen<Button>(window.ControlPanel.BarColors.Child).First().ToolTip;
+        Click(Seen<Button>(window.ControlPanel.BarColors.Child).First());
         Check(w.SelectedLayers.All(layer => string.Equals(layer.Data["states"]!["pressed"]!["fill"]!.GetValue<string>(), hex, StringComparison.OrdinalIgnoreCase)), "right panel: a colour of the project for a state of every button");
         while (w.Undo()) { }
 
@@ -189,8 +189,8 @@ internal static partial class Program
         Type(StateField("states.feedback.text"), "Quiet");
         Check(Marked() == "feedback" && w.Layer("mute")!.Data["states"]!["feedback"]!["text"]!.GetValue<string>() == "Quiet" && w.Undo() && Marked() == "feedback", "right panel: the text of Feedback is edited while it is shown, undo keeps it");
         Open(OnRight("states.pressed.fill"));
-        bool opened = window.BarColors.IsOpen;
-        window.BarColors.IsOpen = false;
+        bool opened = window.ControlPanel.BarColors.IsOpen;
+        window.ControlPanel.BarColors.IsOpen = false;
         Check(opened && Marked() == "pressed", "right panel: the colours of Pressed open with Pressed shown");
         Click(StateName("normal"));
         Check(Marked() == "normal", "right panel: Normal brings the usual look back");
@@ -219,20 +219,20 @@ internal static partial class Program
         Check(w.RectOf("mute").X == 120 && window.InspectorSections[0].Rows[0] is FieldPair { LeftValue: "120" } && w.Undo() && !w.CanUndo && Field("geometry", "X").Text == "112", "control panel: X typed, the right card follows, one undo step");
         w.Select("title");
         Type(Field("text", "text"), "Sound");
-        window.SetOnBar("textColor", "#9E223D");
+        window.ControlPanel.SetOnBar("textColor", "#9E223D");
         Check(w.Layer("title")!.Data["text"]!.GetValue<string>() == "Sound" && Field("fill", "textColor").Text == "9E223D", "control panel: a label's text and a colour of the project");
         while (w.Undo()) { }
 
         // The project's colours under a swatch: Esc is theirs first, another kind of layer puts them away
-        Button Ink() => Inside<Button>(window.BarContent("fill")).First(button => button.IsVisible);
+        Button Ink() => Inside<Button>(window.ControlPanel.BarContent("fill")).First(button => button.IsVisible);
         Open(Ink());
-        Check(window.BarColors.IsOpen && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.BarColors.IsOpen && w.Selection == "title" &&
+        Check(window.ControlPanel.BarColors.IsOpen && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.ControlPanel.BarColors.IsOpen && w.Selection == "title" &&
             !window.CustomizeKey(Key.Escape, ModifierKeys.None), "control panel: Esc closes the colours and keeps the selection");
         Open(Ink());
-        bool colors = window.BarColors.IsOpen;
+        bool colors = window.ControlPanel.BarColors.IsOpen;
         w.Select("card");
         Settle();
-        Check(colors && !window.BarColors.IsOpen, "control panel: the colours go with the layer they were for");
+        Check(colors && !window.ControlPanel.BarColors.IsOpen, "control panel: the colours go with the layer they were for");
         w.SelectMany(["mute", "title"]);
         Type(Field("font", "font.size"), "18");
         Check(w.SelectedLayers.All(layer => layer.Data["font"]!["size"]!.GetValue<int>() == 18) && w.Undo() && !w.CanUndo, "control panel: one font size for a button and a label, one undo step");
@@ -247,7 +247,7 @@ internal static partial class Program
         Check(w.SelectionGap(LayerAxis.Horizontal) == 10 && w.Undo(), "control panel: the gap in pixels");
 
         // 05-057: GUI Designer's buttons side by side. By the selection, by the screen as one group, the gaps
-        Check(string.Join(" ", new[] { "align", "toscreen", "gap" }.Select(item => Inside<Button>(window.BarContent(item)).Count())) == "6 6 8", "control panel: six buttons by the selection, six by the screen, four for the gaps each way");
+        Check(string.Join(" ", new[] { "align", "toscreen", "gap" }.Select(item => Inside<Button>(window.ControlPanel.BarContent(item)).Count())) == "6 6 8", "control panel: six buttons by the selection, six by the screen, four for the gaps each way");
         w.SelectMany(["mute", "volume"]);
         Click(Named("align", "Align left"));
         Check(w.RectOf("volume").X == 112 && w.Undo(), "control panel: align by the selection");
@@ -270,25 +270,25 @@ internal static partial class Program
         // Narrow: the least needed stand behind "…", all of them are there
         w.Select("mute");
         Settle();
-        var (all, wide) = (Shown(), window.BarHeld.Count);
+        var (all, wide) = (Shown(), window.ControlPanel.BarHeld.Count);
         Width(960);
-        Check(window.BarHeld.Count > wide && Shown() == all && Part<Button>("ControlMore").IsVisible && window.BarHeld.Contains("order") && window.BarShown.Contains("toscreen") &&
+        Check(window.ControlPanel.BarHeld.Count > wide && Shown() == all && Part<Button>("ControlMore").IsVisible && window.ControlPanel.BarHeld.Contains("order") && window.ControlPanel.BarShown.Contains("toscreen") &&
             Part<StackPanel>("ControlItems").DesiredSize.Width <= Part<Grid>("ControlRoom").ActualWidth + 0.5, "control panel: in a narrow window the least needed goes behind …");
         Open(Part<Button>("ControlMore"));
         Check(Part<Popup>("ControlRest").IsOpen && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !Part<Popup>("ControlRest").IsOpen && w.Selection == "mute", "control panel: … opens, Esc closes it and keeps the selection");
         // A 1920-pixel screen at 135 %, both side panels docked
         Width(1418);
-        Check(window.BarShown.Contains("toscreen"), "control panel: one layer, aligning it to the screen stays on the row: " + string.Join(" ", window.BarShown));
+        Check(window.ControlPanel.BarShown.Contains("toscreen"), "control panel: one layer, aligning it to the screen stays on the row: " + string.Join(" ", window.ControlPanel.BarShown));
         w.SelectMany(["mute", "volume"]);
         Settle();
-        Check(new[] { "align", "toscreen", "gap" }.All(window.BarShown.Contains), "control panel: several layers, all of the arranging stays on the row: " + string.Join(" ", window.BarShown));
+        Check(new[] { "align", "toscreen", "gap" }.All(window.ControlPanel.BarShown.Contains), "control panel: several layers, all of the arranging stays on the row: " + string.Join(" ", window.ControlPanel.BarShown));
         w.SelectMany(["mute", "title"]);
         Settle();
-        Check(window.BarHeld.Contains("font") && window.BarShown[0] == "align" && !((FrameworkElement)window.BarContent("align").Parent).Children().OfType<Border>().First().IsVisible,
+        Check(window.ControlPanel.BarHeld.Contains("font") && window.ControlPanel.BarShown[0] == "align" && !((FrameworkElement)window.ControlPanel.BarContent("align").Parent).Children().OfType<Border>().First().IsVisible,
             "control panel: no line before the first section when the one before it is behind …");
         w.Select("mute");
         Width(1600);
-        Check(window.BarHeld.Count == wide && Shown() == all && Part<Button>("ControlMore").IsVisible == wide > 0, "control panel: with the room back they return to the row");
+        Check(window.ControlPanel.BarHeld.Count == wide && Shown() == all && Part<Button>("ControlMore").IsVisible == wide > 0, "control panel: with the room back they return to the row");
         window.TakeOffBar("geometry");
         window.TakeOffBar("id");
         Settle();
@@ -335,9 +335,9 @@ internal static partial class Program
         Click((Button)chips.Children[^1]);
         Check(!Chips().Contains("DottedGrid", StringComparison.Ordinal), "customize: a click on an item takes it off");
         Check(window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing && w.Selection == "mute" && Shown() == "geometry command:Undo command:ExportCommand similar font toscreen", "customize: Esc closes it, the panel has the new order");
-        Check(!((Button)window.BarContent("command:Undo").Children()[0]).IsEnabled, "control panel: a command that cannot run is dimmed");
+        Check(!((Button)window.ControlPanel.BarContent("command:Undo").Children()[0]).IsEnabled, "control panel: a command that cannot run is dimmed");
         w.Nudge(1, 0);
-        Click((Button)window.BarContent("command:Undo").Children()[0]);
+        Click((Button)window.ControlPanel.BarContent("command:Undo").Children()[0]);
         Check(w.Document.Serialize() == untouched && Field("geometry", "X").Text == "112", "control panel: a command runs from it");
 
         // Logic has its own
@@ -459,7 +459,7 @@ internal static partial class Program
             screens.SetMode(EditorMode.Logic);
             screens.SelectMany([.. screens.Screen("home").Layers.Where(layer => layer.Kind == "button").Select(layer => layer.Key)]); Shot("10-map-several", all);
             map.ShowPalette(true); map.SearchCommand("volume"); Shot("10-map-find", all); map.ShowPalette(false);
-            map.Close();
+            map.Hide();  // closing would ask about its changes and wait
             window.ShowAbout(true); ((UIElement)window.FindName("AboutLayer")).BeginAnimation(UIElement.OpacityProperty, null); Shot("9-about"); window.ShowAbout(false);
             window.CommandOf("SideTabs").Run(); Shot("8-tabs"); window.CommandOf("SideTabs").Run();
             foreach (string bar in new[] { "LayersBar", "InspectorBar" }) window.CommandOf(bar).Run();

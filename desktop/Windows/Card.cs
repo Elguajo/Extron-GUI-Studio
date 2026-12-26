@@ -11,7 +11,7 @@ namespace Extron.Studio.Windows;
 // instead of 60 (Radeon 780M, 135 %), 48–55 fps with the shadows off. Here the same effect renders the panel's
 // chrome (shadow, background, line) into a bitmap. Its corners and edges are reused when the card changes size;
 // only the flat middle of each edge is stretched. The content stays live above it.
-public sealed class Card : Border
+public class Card : Border
 {
     public const double ShadowBlur = 40, ShadowDepth = 14, ShadowOpacity = 0.45;
     private const double Pad = ShadowBlur + ShadowDepth;  // the light theme's shadows are smaller and fit in it

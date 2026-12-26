@@ -53,12 +53,12 @@ public partial class EditorWindow
         barFilling = new()
         {
             Title = () => $"{Loc.T("ControlBar")} · {session.Mode}", Hint = "BarHint", Search = "BarSearch", ResetTip = "BarResetTip",
-            Area = ControlStrip, Host = ControlChips, Mark = ControlMark, Column = () => false,
-            Items = () => BarItems, Save = SaveBar, All = () => ControlBar.Sections(session.Mode).Select(id => (id, Loc.T("BarSections"))).Concat(Commands()),
+            Area = ControlStrip, Host = ControlStrip.ControlChips, Mark = ControlStrip.ControlMark, Column = () => false,
+            Items = () => ControlStrip.BarItems, Save = SaveBar, All = () => ControlBar.Sections(session.Mode).Select(id => (id, Loc.T("BarSections"))).Concat(Commands()),
             Changed = () => settings.ControlBar.ContainsKey(session.Mode.ToString()),
             Reset = () => { settings.ControlBar.Remove(session.Mode.ToString()); BarChanged(); },
-            Open = () => { settings.ControlBarHidden = false; ControlMore.Visibility = Visibility.Collapsed; },
-            Make = items => { MakeChips(ControlChips, items); ControlEmpty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed; },
+            Open = () => { settings.ControlBarHidden = false; ControlStrip.ControlMore.Visibility = Visibility.Collapsed; },
+            Make = items => { MakeChips(ControlStrip.ControlChips, items); ControlStrip.ControlEmpty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed; },
             Show = UpdateControlBar
         };
         void SaveTools(IReadOnlyList<string>? items)
@@ -94,6 +94,10 @@ public partial class EditorWindow
         };
     }
 
+    // Public for the tests: every item has a picture
+    public string IconOf(string item) => PanelItems.IconOf(item);
+    private string LabelOf(string item) => PanelItems.LabelOf(item, commands);
+
     // Public for the tests
     public void Customize(bool open) => Customize(open ? barFilling : null);
     public void CustomizeTools(bool open) { if (!open || session.CanEdit) Customize(open ? toolFilling : null); }
@@ -109,17 +113,17 @@ public partial class EditorWindow
         if (before is not null)
         {
             // Another one may be next: this one shows its fields and tools again
-            ControlChips.Children.Clear();
+            ControlStrip.ControlChips.Children.Clear();
             SectionChips.Children.Clear();
-            if (before == barFilling) barShown = [];  // laid out again: "…" was put away
+            if (before == barFilling) ControlStrip.LayOutAgain();  // laid out again: "…" was put away
         }
         if (what is not null) ShowCanvasOnly(false);
         filling = what;
         fillingShown = null;
         CustomizeCard.Visibility = what is null ? Visibility.Collapsed : Visibility.Visible;
-        ControlChips.Visibility = ArrangingBar ? Visibility.Visible : Visibility.Collapsed;
-        ControlItems.Visibility = ArrangingBar ? Visibility.Collapsed : Visibility.Visible;
-        BarColors.IsOpen = ControlRest.IsOpen = false;
+        ControlStrip.ControlChips.Visibility = ArrangingBar ? Visibility.Visible : Visibility.Collapsed;
+        ControlStrip.ControlItems.Visibility = ArrangingBar ? Visibility.Collapsed : Visibility.Visible;
+        ControlStrip.CloseLists();
         before?.Show();
         if (what is null)
         {
@@ -229,7 +233,7 @@ public partial class EditorWindow
         // A section of the properties panel has its title alone, as there
         if (!ArrangingSections)
         {
-            var icon = BarIcon(IconOf(item));
+            var icon = PanelItems.Icon(this, IconOf(item));
             icon.Margin = new Thickness(0, 0, 7, 0);
             line.Children.Add(icon);
         }
@@ -335,7 +339,7 @@ public partial class EditorWindow
     // The line where the item will stand
     private void ShowMark(int? index)
     {
-        foreach (var one in new[] { ControlMark, ToolMark, SectionMark }) one.Visibility = Visibility.Collapsed;
+        foreach (var one in new[] { ControlStrip.ControlMark, ToolMark, SectionMark }) one.Visibility = Visibility.Collapsed;
         if (index is not { } at || filling is not { } of) return;
         var placed = of.Host.Children.OfType<Button>().ToList();
         bool column = of.Column(), last = at >= placed.Count;
@@ -364,7 +368,7 @@ public partial class EditorWindow
     // drag go, then closes the arranging. Public for the tests.
     public bool CustomizeKey(Key key, ModifierKeys modifiers)
     {
-        if (filling is not { } of) return key == Key.Escape && openField is null && CloseBarList();
+        if (filling is not { } of) return key == Key.Escape && openField is null && ControlStrip.CloseList();
         if (barDragging) { if (key == Key.Escape) CancelBarDrag(); return true; }
         if (key == Key.Escape && modifiers == ModifierKeys.None && openField is null) { Customize(false); return true; }
         if (Keyboard.FocusedElement is not Button button) return false;

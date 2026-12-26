@@ -5,10 +5,12 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
 
 namespace Extron.Studio.Windows;
 
-public partial class EditorWindow
+public partial class EditorWindow : IControlPanelHost
 {
     // Keep the original cards and controls alive. Only their chrome and position change.
     // The side panels fold, dock and float (EditorWindow.Sides.cs), the bar with the modes only moves. The tools
@@ -173,6 +175,72 @@ public partial class EditorWindow
         var origin = Bar.TranslatePoint(new Point(), Workspace);
         shift.X += 8 + Math.Clamp(x, 0, 1) * Math.Max(0, Workspace.ActualWidth - Bar.ActualWidth - 16) - origin.X;
         shift.Y += 8 + Math.Clamp(y, 0, 1) * Math.Max(0, Workspace.ActualHeight - Bar.ActualHeight - 16) - origin.Y;
+    }
+
+    // The Control Panel is an element of its own (05-086): here is when it is seen and what it may ask the window for
+    private void SetupControlBar()
+    {
+        SetupCustomize();
+        ControlStrip.Setup(this);
+        ControlStrip.CustomizeButton.Click += (_, _) => Customize(!ArrangingBar);
+        ControlStrip.SizeChanged += (_, e) => { if (e.HeightChanged) PlaceSides(); };
+        ControlBack.Click += (_, _) => RunFromMenu(commands["ControlBar"]);
+        CustomizeDone.Click += (_, _) => Customize(false);
+        CustomizeReset.Click += (_, _) => filling?.Reset();
+        CustomizeSearch.TextChanged += (_, _) => ShowBarList();
+    }
+
+    private void ShowControlBar(bool shown)
+    {
+        settings.ControlBarHidden = !shown;
+        settings.Save();
+        if (!shown && ArrangingBar) Customize(false);
+        UpdateControlBar();
+    }
+
+    private void UpdateControlBar()
+    {
+        if (session is null || ControlStrip.Updating) return;
+        bool shown = !settings.ControlBarHidden && !canvasOnly && !WelcomeOpen;
+        ControlBack.Visibility = settings.ControlBarHidden && !session.Trying && !WelcomeOpen ? Visibility.Visible : Visibility.Collapsed;
+        if (shown != (ControlStrip.Visibility == Visibility.Visible))
+        {
+            ControlStrip.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+            PlaceSides();  // they reach as high as it does
+        }
+        // The toolbar and the properties are of Design alone and go with the canvas alone
+        if (Customizing && (ArrangingBar ? !shown || session.Trying : canvasOnly || WelcomeOpen || !session.CanEdit)) Customize(false);
+        if (shown) ControlStrip.Update(ArrangingBar ? () => ShowFilling(barFilling) : null);
+        else ControlStrip.CloseLists();
+    }
+
+    public ControlPanel ControlPanel => ControlStrip;  // for the tests
+
+    EditorSession IControlPanelHost.Session => session;
+    AppSettings IControlPanelHost.Settings => settings;
+    IReadOnlyDictionary<string, Command> IControlPanelHost.Commands => commands;
+    InspectorModel IControlPanelHost.Inspector => inspector;
+    void IControlPanelHost.Run(Command command) => RunFromMenu(command);
+    void IControlPanelHost.RefreshPanel() => UpdateControlBar();
+    bool IControlPanelHost.IsTyping(TextBox box) => openField?.Box == box;
+    void IControlPanelHost.FinishField() { if (openField is not null) Surface.Focus(); }
+    void IControlPanelHost.CommitGeometry(Action change) => CommitGeometry(change);
+    void IControlPanelHost.OpenBehavior(object sender, RoutedEventArgs e) => BehaviorClick(sender, e);
+    void IControlPanelHost.CopyText(string text) => Copy(text);
+    void IControlPanelHost.OpenTargets(Button anchor, IReadOnlyList<string> sources)
+    {
+        var menu = Menu(anchor);
+        Targets(menu, sources);
+        menu.IsOpen = true;
+    }
+
+    // The colours of the project under a swatch of the right panel (05-063)
+    private void SwatchClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: Swatch { Property: { } field } } swatch || !session.CanEdit) return;
+        if (openField is not null) Surface.Focus();
+        if (ControlCatalog.RoleOf(field) is { } role) session.ShowState(role);
+        ControlStrip.OpenColors(swatch, field);
     }
 
     public void ResetBars()

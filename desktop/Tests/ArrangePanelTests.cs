@@ -254,7 +254,7 @@ internal static partial class Program
         w.Select("mute");
         Check(On() == usual, "toolbar: what it holds at first, a line between menus");
         Click(more);
-        Check(window.Customizing && At(card).X == At(bar).Right + 12 && Part<TextBlock>("CustomizeTitle").Text == "Toolbar" && Part<StackPanel>("ControlItems").IsVisible &&
+        Check(window.Customizing && At(card).X == At(bar).Right + 12 && Part<TextBlock>("CustomizeTitle").Text == "Toolbar" && ((StackPanel)window.ControlPanel.FindName("ControlItems")).IsVisible &&
             window.CommandOf("CustomizeTools").On!() && !window.CommandOf("CustomizeBar").On!(), "toolbar: … opens the list beside it, the Control Panel stays as it is");
         Check(Equals(Line("GroupSpace").Tag, "on") && Line(back).Tag is null && window.ToolOf("GroupSpace")!.IsEnabled, "toolbar: the list marks the tools that stand there");
         string listed = string.Join(" ", list.Children.OfType<Button>().Select(line => Short(line.DataContext)));
@@ -371,7 +371,7 @@ internal static partial class Program
             "sections: every section of every kind has a place and a name");
         Click((Button)((Border)more).Child);
         Check(window.Customizing && !body.IsVisible && !behavior.IsVisible && Chips() == string.Join(" ", PanelSections.Usual) && list.Children.OfType<Button>().All(line => Equals(line.Tag, "on") == (line.DataContext is not "ObjectId")) &&
-            At(card).Right == At(right).X - 12 && Part<StackPanel>("ControlItems").IsVisible, "sections: … shows all of them as a list, whatever is selected, the card beside the panel; the Object ID waits there");
+            At(card).Right == At(right).X - 12 && ((StackPanel)window.ControlPanel.FindName("ControlItems")).IsVisible, "sections: … shows all of them as a list, whatever is selected, the card beside the panel; the Object ID waits there");
 
         // Off, back, along
         Click(Line("Text"));

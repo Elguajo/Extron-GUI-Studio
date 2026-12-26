@@ -1295,35 +1295,8 @@
   <Grid x:Name="EditorArea">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <!-- Under the top bar, between the docked side panels (05-037, 05-042): what is asked for most often of the selection, as Illustrator's Control panel. The user
-       chooses what stands here and in what order (EditorWindow.ControlBar.cs). -->
-  <local:Card x:Name="ControlStrip" Flat="True" WindowChrome.IsHitTestVisibleInChrome="True" MinHeight="44" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="11,0,8,0"
-          Visibility="Collapsed" AutomationProperties.Name="{local:T ControlBar}">
-   <DockPanel>
-    <!-- Closes it (05-051); while it is away the same button stands in the top bar -->
-    <Button x:Name="ControlClose" DockPanel.Dock="Right" Style="{StaticResource BarButton}" ToolTip="{local:T CloseBar}" AutomationProperties.Name="{local:T CloseBar}">
-     <Path Style="{StaticResource Icon}" Data="{StaticResource IconControlBar}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-    </Button>
-    <Button x:Name="CustomizeButton" DockPanel.Dock="Right" Style="{StaticResource BarButton}" ToolTip="{local:T CustomizeBar}" AutomationProperties.Name="{local:T CustomizeBar}">
-     <Path Style="{StaticResource Icon}" Data="{StaticResource IconCustomize}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-    </Button>
-    <Button x:Name="ControlMore" DockPanel.Dock="Right" Style="{StaticResource BarButton}" ToolTip="{local:T BarMore}" AutomationProperties.Name="{local:T BarMore}" Visibility="Collapsed">
-     <Path Style="{StaticResource Icon}" Data="{StaticResource IconMore}" StrokeThickness="2" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-    </Button>
-    <StackPanel x:Name="ControlWho" DockPanel.Dock="Left" Orientation="Horizontal">
-     <TextBlock x:Name="ControlName" FontWeight="SemiBold" MaxWidth="150" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
-     <TextBlock x:Name="ControlKindText" Foreground="{DynamicResource Dim}" FontSize="12" Margin="6,1,0,0" VerticalAlignment="Center"/>
-    </StackPanel>
-    <Grid x:Name="ControlRoom" ClipToBounds="True">
-     <StackPanel x:Name="ControlItems" Orientation="Horizontal"/>
-     <WrapPanel x:Name="ControlChips" KeyboardNavigation.TabNavigation="Once" Margin="0,8,0,4" Visibility="Collapsed" Background="Transparent"/>
-     <TextBlock x:Name="ControlEmpty" Text="{local:T BarEmpty}" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
-     <Border x:Name="ControlMark" Style="{StaticResource DropMark}"/>
-    </Grid>
-   </DockPanel>
-  </local:Card>
-  <local:ButtonPopup x:Name="ControlRest" Placement="Custom" StaysOpen="False" AllowsTransparency="True">
-   <Border Style="{StaticResource MenuCard}" Padding="10,6"><StackPanel x:Name="ControlRestItems"/></Border>
-  </local:ButtonPopup>
+       chooses what stands here and in what order (ControlPanel.xaml). -->
+  <local:ControlPanel x:Name="ControlStrip" Visibility="Collapsed"/>
   <!-- What may stand on the Control Panel: a click adds or takes off, a drag puts it in its place -->
   <local:Card x:Name="CustomizeCard" Grid.Row="1" Panel.ZIndex="5" Style="{StaticResource Card}" Background="{DynamicResource Panel}" HorizontalAlignment="Right" VerticalAlignment="Top" Width="330" Margin="0,12,12,12" Padding="12" Visibility="Collapsed">
    <!-- Tab goes as the eye does: the search, the list as one stop (the arrows walk in it), the reset, Done -->

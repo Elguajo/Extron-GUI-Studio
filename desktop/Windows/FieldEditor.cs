@@ -1,0 +1,135 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using Extron.Studio.Core;
+using Extron.Studio.Core.Panels;
+
+namespace Extron.Studio.Windows;
+
+// What the typing in a field asks of the window around it. The session and the model change with the shown tab, so they
+// are asked for each time.
+internal interface IFieldHost
+{
+    EditorSession Session { get; }
+    InspectorModel Inspector { get; }
+    bool Refreshing { get; }  // the panels are being filled: a field that loses the keyboard now is not applied
+    void LeaveField();  // the keyboard goes to the canvas
+    void Refuse(string reason);
+    void RefreshPanel();
+}
+
+// The typing in a field of the inspector and of the Control Panel, the same for both; InspectorModel says what a field
+// writes. Focus opens the edit and selects the value, Enter and leaving apply it, Esc brings the former value back. Out of
+// the window since 05-091. The style of the fields (EditValue) turns it on with Edits, the window gives itself as Current.
+public sealed class FieldEditor
+{
+    // The box typed into, and whose card it belongs to: opening another project replaces the model
+    private sealed record OpenField(TextBox Box, InspectorModel Card, FieldEdit Edit);
+    private readonly IFieldHost host;
+    private OpenField? open;
+
+    internal FieldEditor(IFieldHost host) => this.host = host;
+
+    internal bool Typing => open is not null;
+    internal bool IsTyping(TextBox box) => open?.Box == box;
+
+    // Applies the field still being typed into, by taking the keyboard from it
+    internal void Finish()
+    {
+        if (open is not null) host.LeaveField();
+    }
+
+    // Drops the edit once another layer, screen or project took the card: a reused box must not keep the previous one's
+    internal void DropForeign()
+    {
+        if (open is not { } field || (field.Card == host.Inspector && host.Inspector.Holds(field.Edit))) return;
+        Close();
+        host.LeaveField();
+    }
+
+    // ---------- What the style and the window set ----------
+
+    public static readonly DependencyProperty CurrentProperty = DependencyProperty.RegisterAttached("Current", typeof(FieldEditor), typeof(FieldEditor),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
+    public static FieldEditor? GetCurrent(DependencyObject of) => (FieldEditor?)of.GetValue(CurrentProperty);
+    public static void SetCurrent(DependencyObject of, FieldEditor? editor) => of.SetValue(CurrentProperty, editor);
+
+    public static readonly DependencyProperty EditsProperty = DependencyProperty.RegisterAttached("Edits", typeof(bool), typeof(FieldEditor),
+        new PropertyMetadata(false, EditsChanged));
+    public static bool GetEdits(DependencyObject of) => (bool)of.GetValue(EditsProperty);
+    public static void SetEdits(DependencyObject of, bool edits) => of.SetValue(EditsProperty, edits);
+
+    private static void EditsChanged(DependencyObject of, DependencyPropertyChangedEventArgs e)
+    {
+        if (of is not TextBox box) return;
+        box.PreviewMouseLeftButtonDown -= MouseDown;
+        box.GotKeyboardFocus -= GotFocus;
+        if (e.NewValue is not true) return;
+        box.PreviewMouseLeftButtonDown += MouseDown;
+        box.GotKeyboardFocus += GotFocus;
+    }
+
+    // Let focus select the entire value on the first click. Subsequent clicks can place the caret.
+    private static void MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not TextBox { Tag: string, IsKeyboardFocusWithin: false, IsReadOnly: false } box) return;
+        e.Handled = true;
+        box.Focus();
+    }
+
+    private static void GotFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (sender is TextBox { Tag: string field } box) GetCurrent(box)?.Open(box, field);
+    }
+
+    // ---------- One edit ----------
+
+    // The open box is listened to by the editor itself: it may lose the keyboard when it is no longer in the window
+    private void Open(TextBox box, string field)
+    {
+        if (host.Inspector.Begin(field, box.Text) is not { } edit) return;
+        Close();
+        open = new(box, host.Inspector, edit);
+        box.LostKeyboardFocus += LostFocus;
+        box.PreviewKeyDown += KeyDown;
+        box.SelectAll();
+        if (ControlCatalog.RoleOf(field) is { } role) host.Session.ShowState(role);
+    }
+
+    private void Close()
+    {
+        if (open is not { Box: { } box }) return;
+        box.LostKeyboardFocus -= LostFocus;
+        box.PreviewKeyDown -= KeyDown;
+        open = null;
+    }
+
+    private void LostFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (open is not { } field) return;
+        Close();
+        if (!host.Refreshing) Apply(field);
+    }
+
+    private void KeyDown(object sender, KeyEventArgs e)
+    {
+        if (open is not { } field || e.Key is not (Key.Enter or Key.Escape)) return;
+        Close();
+        if (e.Key == Key.Enter) Apply(field); else field.Box.Text = field.Edit.Original;
+        host.LeaveField();
+        e.Handled = true;
+    }
+
+    private void Apply(OpenField field)
+    {
+        if (field.Card != host.Inspector) return;
+        try { field.Card.Apply(field.Edit, field.Box.Text); }
+        catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException)
+        {
+            field.Box.Text = field.Edit.Original;
+            host.Refuse(ex.Message);
+        }
+        host.RefreshPanel();  // " 0112" gives the same number: the document is silent, the field is not left so
+    }
+}

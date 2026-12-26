@@ -10,9 +10,6 @@ namespace Extron.Studio.Windows;
 
 public partial class EditorWindow
 {
-    // The box typed into, and whose card it belongs to: opening another project replaces the model
-    private sealed record OpenField(TextBox Box, InspectorModel Card, FieldEdit Edit);
-    private OpenField? openField;
     private (string Kind, Point From)? controlToolDrag;
     private const string ControlDragFormat = "Extron.Studio.ControlKind";
 
@@ -55,51 +52,6 @@ public partial class EditorWindow
         }
         else e.Effects = DragDropEffects.None;
         e.Handled = true;
-    }
-
-    // Let focus select the entire value on the first click. Subsequent clicks can place the caret.
-    private void FieldMouseDown(object sender, MouseButtonEventArgs e)
-    {
-        if (sender is not TextBox { Tag: string, IsKeyboardFocusWithin: false, IsReadOnly: false } box) return;
-        e.Handled = true;
-        box.Focus();
-    }
-
-    private void FieldFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        if (sender is not TextBox { Tag: string field } box || inspector.Begin(field, box.Text) is not { } edit) return;
-        openField = new(box, inspector, edit);
-        box.SelectAll();
-        if (ControlCatalog.RoleOf(field) is { } role) session.ShowState(role);
-    }
-
-    private void FieldLostFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        if (openField is not { } field || !ReferenceEquals(field.Box, sender)) return;
-        openField = null;
-        if (!updating) ApplyField(field);
-    }
-
-    private void FieldKeyDown(object sender, KeyEventArgs e)
-    {
-        if (openField is not { } field || !ReferenceEquals(field.Box, sender)) return;
-        if (e.Key is not (Key.Enter or Key.Escape)) return;
-        openField = null;
-        if (e.Key == Key.Enter) ApplyField(field); else field.Box.Text = field.Edit.Original;
-        Surface.Focus();
-        e.Handled = true;
-    }
-
-    private void ApplyField(OpenField field)
-    {
-        if (field.Card != inspector) return;
-        try { inspector.Apply(field.Edit, field.Box.Text); }
-        catch (Exception ex) when (ex is InvalidOperationException or System.IO.InvalidDataException)
-        {
-            field.Box.Text = field.Edit.Original;
-            Dialog.Ask(this, Loc.T("InvalidProperty"), ex.Message, Loc.T("Ok"));
-        }
-        UpdateControlBar();  // " 0112" gives the same number: the document is silent, the field is not left so
     }
 
     private ContextMenu Menu(FrameworkElement anchor)

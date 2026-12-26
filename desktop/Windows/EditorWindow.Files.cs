@@ -346,7 +346,7 @@ public partial class EditorWindow
 
     private bool SaveInteractive(bool saveAs = false)
     {
-        if (openField is not null) Surface.Focus();
+        fields.Finish();
         if (session.Blank) return false;
         try
         {
@@ -369,7 +369,7 @@ public partial class EditorWindow
     // Unsaved work is asked about with its project in sight
     private bool MayClose(ProjectTab closing)
     {
-        if (openField is not null) Surface.Focus();
+        fields.Finish();
         if (!closing.Modified) return true;
         ShowTab(closing);
         return Dialog.Ask(this, Loc.T("UnsavedTitle"), Loc.Format("SavePrompt", closing.FileName),

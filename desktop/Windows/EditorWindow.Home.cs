@@ -57,7 +57,7 @@ public partial class EditorWindow
 
     public void ShowWelcome()
     {
-        if (openField is not null) Surface.Focus();
+        fields.Finish();
         bool fresh = !WelcomeOpen;
         Workspace.Visibility = Visibility.Collapsed;
         WelcomeLayer.Visibility = Visibility.Visible;

@@ -17,7 +17,6 @@ internal interface IControlPanelHost : IPanelHost
     IReadOnlyDictionary<string, Command> Commands { get; }
     void Run(Command command);
     void RefreshPanel();
-    bool IsTyping(TextBox box);
     void CommitGeometry(Action change);
     void OpenTargets(Button anchor, IReadOnlyList<string> sources);
 }
@@ -281,7 +280,7 @@ public partial class ControlPanel : Card
     {
         var button = new Button { Style = (Style)FindResource("BarButton"), Content = content };
         // A field still being typed into is applied first: these buttons do not take the focus from it
-        button.Click += (_, _) => { host.FinishField(); click(); host.RefreshPanel(); };
+        button.Click += (_, _) => { host.Fields.Finish(); click(); host.RefreshPanel(); };
         to.Children.Add(button);
         return button;
     }
@@ -327,7 +326,7 @@ public partial class ControlPanel : Card
         field = box;
         return () =>
         {
-            if (host.IsTyping(box)) return;  // being typed into
+            if (host.Fields.IsTyping(box)) return;  // being typed into
             string at = path();
             box.Tag = session.CanEdit ? at : null;
             box.Text = (read is null ? bar.Text(at) : read()) ?? "—";
@@ -344,7 +343,7 @@ public partial class ControlPanel : Card
         {
             Style = (Style)FindResource("BarButton"), Content = swatch, MinWidth = 24, Padding = new Thickness(4, 0, 4, 0), Margin = new Thickness(to.Children.Count == 0 ? 0 : 4, 0, 0, 0)
         };
-        button.Click += (_, _) => { host.FinishField(); OpenColors(button, path()); };
+        button.Click += (_, _) => { host.Fields.Finish(); OpenColors(button, path()); };
         to.Children.Add(button);
         Swatch? Now() => Inspector.Color(bar.Text(path()));
         var show = ValueField(to, "", tip, 62, path, () => Now()?.EditValue, out _);

@@ -161,6 +161,7 @@ internal static partial class Program
         CheckMainScenario(doc, dir);
         CheckMoveResize(doc);
         CheckPanelActions(doc);
+        CheckFieldEditor(doc);
         CheckControlKinds();
         CheckDescriptions();
     }

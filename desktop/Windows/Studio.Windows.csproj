@@ -13,6 +13,9 @@
     <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Studio.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- The canvas on the GPU: Skia draws with OpenGL into a Direct3D surface that WPF shows as a D3DImage -->
     <PackageReference Include="OpenTK.GLWpfControl" Version="4.3.6" />
   </ItemGroup>

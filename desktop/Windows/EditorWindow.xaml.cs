@@ -57,6 +57,7 @@ public partial class EditorWindow : Window
     private Point? heldFrom, heldAt;  // where the gesture under way began and where the mouse is now
     private TimeSpan? lastEdgeFrame;
     private bool updating;
+    private readonly FieldEditor fields;  // the typing in the fields of the inspector and the Control Panel
     // The gesture under way, at most one. BeginTool starts it, EndTool is the only way out.
     private ICanvasTool? tool;
     private MoveResizeTool? drag => tool as MoveResizeTool;
@@ -68,6 +69,8 @@ public partial class EditorWindow : Window
     public EditorWindow(string? file)
     {
         Theme.Apply(settings.Theme);
+        fields = new(this);
+        FieldEditor.SetCurrent(this, fields);
         InitializeComponent();
         SetupTools();
         SetupCommands();
@@ -194,11 +197,7 @@ public partial class EditorWindow : Window
             return;
         }
         updating = true;
-        if (openField is { } field && (field.Card != inspector || !inspector.Holds(field.Edit)))
-        {
-            openField = null;
-            Surface.Focus(); // A reused input must not keep the previous selection's editing context.
-        }
+        fields.DropForeign();
         DesignMode.IsChecked = session.Mode == EditorMode.Design;
         LogicMode.IsChecked = session.Mode == EditorMode.Logic;
         TryButton.Content = Loc.T(session.Trying ? "Stop" : "Try");

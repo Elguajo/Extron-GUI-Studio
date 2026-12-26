@@ -38,7 +38,7 @@ A typing error in a scope runs all the checks for minutes instead of saying that
 With the Russian interface a wrong value in a field is explained in English.
 
 - **Example.** Settings → General → Русский. Give a button the Control ID of another one. Now: "Enter an unused Control ID from 1 to 65535." Expected: the same in Russian. With English nothing changes.
-- **Files.** The messages come from [StudioDocument.Editing.cs](../../desktop/Core/StudioDocument.Editing.cs), the dialog from `ApplyField` in [EditorWindow.Actions.cs](../../desktop/Windows/EditorWindow.Actions.cs). Core stays in English and knows no interface language. The export already does this: its refusal carries a `Reason`, and [ExportWindow](../../desktop/Windows/ExportWindow.xaml.cs) finds the words in `Explain`.
+- **Files.** The messages come from [StudioDocument.Editing.cs](../../desktop/Core/StudioDocument.Editing.cs), the dialog from `Refuse` in [EditorWindow.Bars.cs](../../desktop/Windows/EditorWindow.Bars.cs). Core stays in English and knows no interface language. The export already does this: its refusal carries a `Reason`, and [ExportWindow](../../desktop/Windows/ExportWindow.xaml.cs) finds the words in `Explain`.
 - **First step.** This one message. Agree on the way in a comment before the rest.
 - **Check.** `.\dev.ps1 test core` and `.\dev.ps1 test window`
 

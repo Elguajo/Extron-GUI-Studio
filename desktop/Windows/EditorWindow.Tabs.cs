@@ -119,7 +119,7 @@ public partial class EditorWindow
     // What is under way in the shown project ends, and its view is kept
     private void Leave()
     {
-        if (openField is not null) Surface.Focus();
+        fields.Finish();
         if (Trying) ToggleTry();
         EndTool(commit: false);
         EndPan();

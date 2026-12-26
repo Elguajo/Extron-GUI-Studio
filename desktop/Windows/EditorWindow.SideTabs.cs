@@ -108,7 +108,7 @@ public partial class EditorWindow
         if (!seen) { Fold(card, true); return; }
         if (Behind(card))
         {
-            if (openField is not null) Surface.Focus();  // what is being typed is applied before its field goes
+            fields.Finish();  // what is being typed is applied before its field goes
             if (ArrangingSections && card != RightPanel) Customize(false);
             settings.SideTab = card.Name;
             ApplyBar(bars.First(bar => bar.Card == card));
@@ -123,7 +123,7 @@ public partial class EditorWindow
         if (Tabbed) return;
         var card = SidePanels.First(card => card.Name == name);
         var place = LayoutOf(Other(card)) with { Folded = false, Side = SideOf(Other(card)) };
-        if (openField is not null && card != RightPanel) Surface.Focus();
+        if (card != RightPanel) fields.Finish();
         if (ArrangingSections && card != RightPanel) Customize(false);
         settings.SideTab = card.Name;
         SetBar(bars.First(bar => bar.Card == card), place);

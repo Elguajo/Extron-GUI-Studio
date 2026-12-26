@@ -106,7 +106,7 @@ public partial class EditorWindow
     private void Customize(Filling? what)
     {
         if (what == filling || (what is not null && (session.Trying || WelcomeOpen))) return;
-        if (openField is not null) Surface.Focus();
+        fields.Finish();
         CancelBarDrag();
         var before = filling;
         filling = null;
@@ -367,9 +367,9 @@ public partial class EditorWindow
     // drag go, then closes the arranging. Public for the tests.
     public bool CustomizeKey(Key key, ModifierKeys modifiers)
     {
-        if (filling is not { } of) return key == Key.Escape && openField is null && ControlStrip.CloseList();
+        if (filling is not { } of) return key == Key.Escape && !fields.Typing && ControlStrip.CloseList();
         if (barDragging) { if (key == Key.Escape) CancelBarDrag(); return true; }
-        if (key == Key.Escape && modifiers == ModifierKeys.None && openField is null) { Customize(false); return true; }
+        if (key == Key.Escape && modifiers == ModifierKeys.None && !fields.Typing) { Customize(false); return true; }
         if (Keyboard.FocusedElement is not Button button) return false;
         bool chip = button.Parent == of.Host;
         if (!chip && button.Parent != CustomizeList)

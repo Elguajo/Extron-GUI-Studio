@@ -10,7 +10,7 @@ using Extron.Studio.Core.Panels;
 
 namespace Extron.Studio.Windows;
 
-public partial class EditorWindow : IControlPanelHost, IInspectorHost
+public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHost
 {
     // Keep the original cards and controls alive. Only their chrome and position change.
     // The side panels fold, dock and float (EditorWindow.Sides.cs), the bar with the modes only moves. The tools
@@ -223,8 +223,7 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost
     InspectorModel IPanelHost.Inspector => inspector;
     void IControlPanelHost.Run(Command command) => RunFromMenu(command);
     void IControlPanelHost.RefreshPanel() => UpdateControlBar();
-    bool IControlPanelHost.IsTyping(TextBox box) => openField?.Box == box;
-    void IPanelHost.FinishField() { if (openField is not null) Surface.Focus(); }
+    FieldEditor IPanelHost.Fields => fields;
     void IControlPanelHost.CommitGeometry(Action change) => CommitGeometry(change);
     void IPanelHost.OpenBehavior(object sender, RoutedEventArgs e) => BehaviorClick(sender, e);
     void IPanelHost.CopyText(string text) => Copy(text);
@@ -242,10 +241,18 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost
     void IInspectorHost.OpenColors(Button swatch, string field)
     {
         if (!session.CanEdit) return;
-        if (openField is not null) Surface.Focus();
+        fields.Finish();
         if (ControlCatalog.RoleOf(field) is { } role) session.ShowState(role);
         ControlStrip.OpenColors(swatch, field);
     }
+
+    // What the typing in a field asks (05-091)
+    EditorSession IFieldHost.Session => session;
+    InspectorModel IFieldHost.Inspector => inspector;
+    bool IFieldHost.Refreshing => updating;
+    void IFieldHost.LeaveField() => Surface.Focus();
+    void IFieldHost.Refuse(string reason) => Dialog.Ask(this, Loc.T("InvalidProperty"), reason, Loc.T("Ok"));
+    void IFieldHost.RefreshPanel() => UpdateControlBar();
 
     public void ResetBars()
     {

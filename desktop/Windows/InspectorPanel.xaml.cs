@@ -15,7 +15,7 @@ internal interface IPanelHost
     EditorSession Session { get; }
     AppSettings Settings { get; }
     InspectorModel Inspector { get; }  // the fields of both panels are edited through it
-    void FinishField();  // applies the field still being typed into
+    FieldEditor Fields { get; }  // the typing in a field, the same in both
     void OpenBehavior(object sender, RoutedEventArgs e);
     void CopyText(string text);
 }
@@ -28,8 +28,8 @@ internal interface IInspectorHost : IPanelHost
 }
 
 // The properties of what is selected, in Logic its code (panels.js renderProps of PopkaStudio). Inspector.cs says which
-// sections a selection has. An element of its own since 05-089. The window keeps the card it stands in, tells when to show
-// it again and handles the typing in its fields, which is the same for the Control Panel (EditorWindow.Actions.cs).
+// sections a selection has. An element of its own since 05-089. The window keeps the card it stands in and tells when to show
+// it again. The typing in its fields is the same as in the Control Panel (FieldEditor.cs).
 public partial class InspectorPanel : Border
 {
     private sealed record InspectorLayout(string Key, ObservableCollection<InspectorSectionSlot> Slots, ItemsControl View);
@@ -152,7 +152,7 @@ public partial class InspectorPanel : Border
     private void StateClick(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { DataContext: ColorRow { State: { } role } }) return;
-        host.FinishField();  // what is typed is kept first
+        host.Fields.Finish();  // what is typed is kept first
         session.ShowState(role);
     }
 

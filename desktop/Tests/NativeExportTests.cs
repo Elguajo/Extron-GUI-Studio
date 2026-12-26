@@ -15,7 +15,7 @@ internal static partial class Program
     const string PrototypePayloadSha = "5A5F756CF5F18310F4B378D7A7DDA3DE15217B331D310F5E7CA93A633DB7F984";
     static readonly Guid FixedId = new("0b4c4a8e-1f2d-4c3b-9a5e-6d7f8091a2b3");
 
-    // 04-015: StudioDocument → HomeSpec → HomeGenerator.CreateFile without ExporterKit, donors or external processes.
+    // 04-015: StudioDocument → ProjectSpec → HomeGenerator.CreateFile without ExporterKit, donors or external processes.
     static void CheckNativeExport(StudioDocument home, string dir)
     {
         var kitSetting = Environment.GetEnvironmentVariable(ExporterKit.Variable);
@@ -84,7 +84,11 @@ internal static partial class Program
             Check(!File.Exists(target) && Directory.GetFiles(dir, "*.tmp").Length == 0, $"no file after: {why}");
         }
         StudioDocument Edited(Action<JsonObject> edit) { var d = home.Snapshot(); edit(d); return StudioDocument.Read(d.ToJsonString()); }
-        Refuse(home.WithLinks([new("back", "mute", ControlEvent.Press, StudioAction.Navigate, "home")]), "Studio/2 links are not dropped");
+        // 06-011: the same page in a project with links and an Offline Page switched off is the same file
+        var linked = home.WithLinks([new("back", "mute", ControlEvent.Press, StudioAction.Navigate, "home")]);
+        Check(NativeHomeExport.CreateFile(linked, FixedId).AsSpan().SequenceEqual(baseFile), "Home as a project with links gives the GDL of Home byte for byte");
+        Refuse(linked.WithOfflinePage(true), "an Offline Page in use");
+        Refuse(linked.AddPopup("Confirm").Document, "a popup");
         Refuse(Edited(d => d["layers"]![1]!["textAlign"] = "middle-center"), "label alignment the generator cannot write");
         Refuse(Edited(d => d["layers"]![2]!["font"]!["bold"] = true), "bold font");
         Refuse(Edited(d => d["layers"]![3]!["opacity"] = 0.5), "unknown layer member");
@@ -110,7 +114,73 @@ internal static partial class Program
         Check(Directory.Exists(busy) && Directory.GetFiles(dir, "*.tmp").Length == 0, "no temporary file left");
 
         SaveEvidence(home, moved, renamed);
+        RunNativePages(Directory.CreateDirectory(Path.Combine(dir, "pages")).FullName);
         RunNativeLayouts(home, Directory.CreateDirectory(Path.Combine(dir, "layouts")).FullName, Edited);
+    }
+
+    // 06-011: a project begun in Studio, as the user makes it: pages, their controls and the links between them.
+    static void RunNativePages(string dir)
+    {
+        const string first = "page-1";
+        var empty = StudioDocument.Create("tlp-pro-1025m", "Two rooms");
+        var (audio, second) = empty.AddPage("Audio");
+        (audio, string toAudio) = audio.AddLayer(first, "button", new(40, 40, 200, 80));
+        (audio, _) = audio.AddLayer(first, "label", new(40, 160, 400, 60));
+        (audio, string back) = audio.AddLayer(second, "button", new(40, 700, 200, 80));
+        (audio, _) = audio.AddLayer(second, "slider", new(300, 300, 400, 40));
+        (audio, _) = audio.AddLayer(second, "shape", new(700, 40, 300, 200));
+        audio = audio.WithName("Two rooms").AddPage("Empty").Document.WithProperty(second, "background", "#111827", screen: true)
+            .AddLink(toAudio, ControlEvent.Press, StudioAction.Navigate, second).Document
+            .AddLink(back, ControlEvent.Release, StudioAction.Navigate, first).Document;
+        string before = audio.Serialize(), output = Path.Combine(dir, "Two-rooms.gdl");
+
+        var (ready, text) = Extron.Studio.Windows.ExportWindow.Check(audio);
+        Check(ready && text.StartsWith("Pages: 3, the panel starts with Page 1 · controls: 5") && text.Contains("here there are 2"), $"a project of three pages can be exported: {text}");
+        string status = Extron.Studio.Windows.ExportWindow.ExportNative(audio, output);
+        var file = File.ReadAllBytes(output);
+        var expected = audio.Snapshot();
+        Check(Pages(file).Select(page => (page.Name, page.ObjectId, page.ControlId)).SequenceEqual(expected["pages"]!.AsArray().Select(screen =>
+            (screen!["page"]!["name"]!.GetValue<string>(), screen["page"]!["objectId"]!.GetValue<int>(), screen["page"]!["objectId"]!.GetValue<int>()))),
+            $"the GDL has the pages in their order with their IDs ({string.Join(", ", Pages(file))})");
+        for (int page = 0; page < 3; page++)
+        {
+            var layers = expected["pages"]![page]!["layers"]!.AsArray();
+            var controls = Controls(file, page);
+            Check(controls.Select(c => (c.Name, c.ObjectId, c.ControlId)).SequenceEqual(layers.Select(l =>
+                    (l!["name"]!.GetValue<string>(), l["objectId"]!.GetValue<int>(), l["controlId"]?.GetValue<int>() ?? 0))) &&
+                controls.Select(c => c.Rect).SequenceEqual(layers.Select(l => l!["rect"]!.AsArray().Select(v => v!.GetValue<int>()).ToArray()), new RectComparer()) &&
+                controls.All(c => c.CopiesAgree), $"page {page + 1} holds its own {controls.Count} controls");
+        }
+        Check(status.Contains("Page 1 · ") && status.Contains(" · press → page Audio") && status.Contains("Audio · ") && status.Contains(" · release → page Page 1") &&
+            NativeHomeExport.Links(audio) is [{ Page: "Page 1", Target: "Audio", ControlId: > 0 }, { Page: "Audio", Target: "Page 1", ControlId: > 0 }],
+            $"the links are listed for the program: {status}");
+        Check(audio.Serialize() == before, "the export leaves the project as it was");
+
+        int Start(StudioDocument document)
+        {
+            var project = GdlFile.Load(NativeHomeExport.CreateFile(document, FixedId)).Project;
+            return Convert.ToInt32(Primitive(project, project.Root["defaultPageField"]));
+        }
+        Check(Start(audio) == Pages(file)[0].ObjectId && Start(audio.WithStartPage(second)) == Pages(file)[1].ObjectId, "the start page of the project is the default page of the GDL");
+
+        void Refused(StudioDocument document, string reason, string says)
+        {
+            try { NativeHomeExport.CreateFile(document); Check(false, $"{says} is refused"); }
+            catch (NativeExportRefusedException refusal) { Check(refusal.Reason == reason && refusal.Message.Contains(says), $"{reason}: {refusal.Message}"); }
+        }
+        Refused(empty, "Empty", "no controls");
+        Refused(empty.AddPage("Audio").Document, "Empty", "no controls");
+        Refused(audio.MoveLayer(back, 0, 60), "Outside", "Audio · ");
+        string offline = audio.Snapshot()["offline"]!["page"]!["key"]!.GetValue<string>();
+        Check(!text.Contains("Offline") && Extron.Studio.Windows.ExportWindow.Check(audio.AddLayer(offline, "label", new(0, 0, 300, 60)).Document) is (true, var off) &&
+            off.Contains("The Offline Page is switched off"), "controls of an Offline Page that is switched off are named, not dropped in silence");
+        // A link that lost its end is not promised to the programmer
+        Check(NativeHomeExport.Links(audio.WithLinks([.. audio.Behavior!.Links, new("lost", back, ControlEvent.Press, StudioAction.Navigate, "gone")])).Count == 2, "a broken link is not listed");
+
+        var folder = Environment.GetEnvironmentVariable("EXTRON_STUDIO_NATIVE_OUT");
+        if (string.IsNullOrWhiteSpace(folder)) return;
+        var r = NativeHomeExport.ExportGdl(audio, Path.Combine(folder, "Two-rooms.gdl"));
+        Console.WriteLine($"SAVED {r.Path} {r.ProjectId} {r.Sha256} {r.Controls} controls");
     }
 
     // 05-001: the Export window's own path, for one-page layouts of any number and order of controls, with no kit.
@@ -182,7 +252,7 @@ internal static partial class Program
                     !File.Exists(output) && Directory.GetFiles(dir, "*.tmp").Length == 0, $"{why}: «{text}»");
             }
             Refused(edited(d => d["layers"]![2]!["font"]!["bold"] = true), "Mute: жирный шрифт пока не переносится в GDL", "bold Mute");
-            Refused(edited(d => d["layers"] = new JsonArray()), "На странице нет ни одного контрола", "empty page");
+            Refused(edited(d => d["layers"] = new JsonArray()), "В проекте нет ни одного контрола", "empty page");
             Refused(edited(d => d["profile"] = "tlp-pro-300m-portrait"), "только TLP Pro 1025M, а проект сделан для tlp-pro-300m-portrait", "other profile");
             Refused(edited(d => d["layers"]![3]!["opacity"] = 0.5), "Volume: opacity не попадёт в GDL", "unknown member");
             Refused(edited(d => d["layers"]![1]!["textAlign"] = "middle-center"),
@@ -191,7 +261,9 @@ internal static partial class Program
             Refused(twoMutes.MoveLayer("mute-2", 0, 600), "Mute copy: [124, 830, 172 × 66] выходит за пределы страницы", "copy moved off the page");
             Refused(edited(d => d["layers"]![3]!["controlId"] = 8101), "Volume: Control ID 8101 уже занят", "duplicate Control ID");
             Refused(edited(d => d["layers"]![2]!.AsObject().Remove("controlId")), "Mute: кнопке и ползунку нужен Control ID", "button without Control ID");
-            Refused(home.WithLinks([new("back", "mute", ControlEvent.Press, StudioAction.Navigate, "home")]), "иначе связи потерялись бы", "Studio/2");
+            var linked = home.WithLinks([new("back", "mute", ControlEvent.Press, StudioAction.Navigate, "home")]);
+            Refused(linked.AddPopup("Confirm").Document, "Popup пока не экспортируются: Confirm", "a popup");
+            Refused(linked.WithOfflinePage(true), "Offline Page пока не экспортируется", "an Offline Page");
 
             string taken = Path.Combine(dir, "Home-two-mutes.gdl");
             var bytes = File.ReadAllBytes(taken);
@@ -253,10 +325,17 @@ internal static partial class Program
         doc.Array(doc.Class(list)!["_items"])!.Items!.Select(doc.Resolve).OfType<NrbfClass>()
             .Take(Convert.ToInt32(Primitive(doc, doc.Class(list)!["_size"])));
 
-    static List<NativeControl> Controls(byte[] file)
+    static List<(string Name, int ObjectId, int ControlId)> Pages(byte[] file)
     {
         var doc = GdlFile.Load(file).Project;
-        var page = Items(doc, doc.Root["pagesField"]).Single();
+        return [.. Items(doc, doc.Root["pagesField"]).Select(page => (doc.String(page["PBControlBase+nameField"])!,
+            Convert.ToInt32(Primitive(doc, page["PBControlBase+idField"])), Convert.ToInt32(Primitive(doc, page["PBControlBase+userIdField"]))))];
+    }
+
+    static List<NativeControl> Controls(byte[] file, int number = 0)
+    {
+        var doc = GdlFile.Load(file).Project;
+        var page = Items(doc, doc.Root["pagesField"]).ElementAt(number);
         return Items(doc, page["controlsField"]).Select(c =>
         {
             int Int(string member) => Convert.ToInt32(Primitive(doc, c[member]));

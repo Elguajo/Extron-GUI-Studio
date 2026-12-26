@@ -3,26 +3,30 @@
 Turn a layout into a project that GUI Designer opens, and see what cannot be exported yet.
 
 > [!IMPORTANT]
-> **One page for now**
-> Export covers one-page TLP Pro 1025M layouts based on the Home example. New projects and projects with several pages, popups or links are refused.
+> **Pages without popups for now**
+> Export covers the pages of a TLP Pro 1025M project. A project with popups or with its Offline Page switched on is refused. Links are not part of a GDL, so Studio lists them for the program on the processor.
 
 ## Export a layout
 
 <!-- steps -->
 
-### Start from Home
+### Prepare the project
 
-Open **Home** under **Examples** and save your own copy. Change what is on the page and add shapes, labels, buttons and sliders of your own. Do not add a page, a popup or an Offline Page.
+Use shapes, labels, buttons and sliders on as many pages as you need. The panel starts with the start page of the project. An empty page is exported too.
 
 ### Export
 
-Press **Ctrl+Alt+E**, or choose **Export GDL…** in the main menu. The dialog says whether the project can be exported. Give the new file a name.
+Press **Ctrl+Alt+E**, or choose **Export GDL…** in the main menu. The dialog says whether the project can be exported and how many pages, controls and links it has. Give the new file a name.
 
 ![The main menu of Studio with Export GDL near the top](../screenshots/studio-menu-light.png)
 
 ### Check it in GUI Designer
 
 Open the file in GUI Designer and run **Verify**, then **Save and Build**.
+
+### Pass the links on
+
+In a finished system the program on the processor switches the pages. After the export the dialog lists every link: the page, the button, its Control ID, press or release, and the page to open. Select the list and copy it for the programmer. The links themselves stay in the Studio project.
 
 <!-- /steps -->
 
@@ -35,7 +39,9 @@ Studio writes no file rather than one with something missing. The dialog names t
 | Reason | What to do |
 | --- | --- |
 | The canvas has its own size | Choose a touch panel first with **F** |
-| The project has screens, popups or links | This includes every project you start with **Ctrl+N**, and Home once it has had a second page or an Offline Page. Press **Ctrl+Z** until the page is gone, or start again from Home |
+| The project has a popup | Not supported yet. The dialog names the popups |
+| The Offline Page is switched on | Switch it off to export the other pages |
+| No page has a control | Add at least one |
 | Another panel than TLP Pro 1025M | Not supported yet |
 | A shape has an outline | Set its weight to 0 and its color to `00000000` on the Control Panel |
 | Bold text or another font than Arial | Studio cannot change these yet. Delete the control and draw a new one |
@@ -44,4 +50,4 @@ Studio writes no file rather than one with something missing. The dialog names t
 
 ## What has been checked
 
-Five exported test layouts passed Verify with 0 errors and 0 warnings, then Save and Build, in GUI Designer 1.28.0.7. No exported file has been tested on a physical panel yet. [Compatibility](../../COMPATIBILITY.md) keeps the full list.
+Five exported test layouts passed Verify with 0 errors and 0 warnings, then Save and Build, in GUI Designer 1.28.0.7. Those had one page each. A project with three pages opened there with its pages and controls in place, and its Verify and Save and Build are not checked yet. No exported file has been tested on a physical panel yet. [Compatibility](../../COMPATIBILITY.md) keeps the full list.

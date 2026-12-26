@@ -5,8 +5,8 @@ Draw two pages, link them with buttons and try the result.
 It takes about five minutes. If you would rather look at a finished project first, click the house at the top left, choose **Examples** and open **Home** or **Audio**.
 
 > [!NOTE]
-> **This project stays in Studio for now**
-> Export to GDL takes one page without links, based on the Home example. To get a file for GUI Designer today, follow [Export to GDL](export.md) instead.
+> **Links stay in Studio**
+> The pages can be [exported to GDL](export.md). A GDL holds no links, so Studio lists them for the program on the processor.
 
 <!-- steps -->
 

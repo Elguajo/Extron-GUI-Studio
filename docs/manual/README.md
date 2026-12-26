@@ -4,7 +4,7 @@ Design a TouchLink Pro panel, link its screens and press its buttons on your com
 
 [Install Studio](installation.md) · [Your first project](first-project.md) · [The editor window](window.md) · [Design](design.md) · [Logic and Try](logic-and-try.md) · [Popups](popups.md) · [Projects and files](projects.md) · [Export to GDL](export.md) · [Coming from GUI Designer](gui-designer.md) · [Troubleshooting](troubleshooting.md) · [FAQ](faq.md) · [Control properties](properties.md) · [Keyboard shortcuts](shortcuts.md)
 
-Studio is a development preview. You can build, link, try and save projects with many screens. Export to GDL covers one-page TLP Pro 1025M layouts for now. If you know GUI Designer, start with [what is different](gui-designer.md).
+Studio is a development preview. You can build, link, try and save projects with many screens. Export to GDL covers the pages of a TLP Pro 1025M project, without popups for now. If you know GUI Designer, start with [what is different](gui-designer.md).
 
 ## Panels and canvases
 

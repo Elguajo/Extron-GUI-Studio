@@ -57,8 +57,13 @@ public partial class ExportWindow : Window
         if (document is null) return (false, Loc.T("NativeNoDocument"));
         try
         {
-            var spec = NativeHomeExport.ToHomeSpec(document);
-            string ready = Loc.Format("NativeReady", spec.Page.Name, spec.Layers.Count);
+            var spec = NativeHomeExport.ToSpec(document);
+            int controls = spec.Pages.Sum(page => page.Layers.Count);
+            string ready = spec.Pages is [var only] ? Loc.Format("NativeReady", only.Page.Name, controls)
+                : Loc.Format("NativeReadyPages", spec.Pages.Count, spec.Pages.First(page => page.Page.Key == spec.StartPage).Page.Name, controls);
+            if (NativeHomeExport.Links(document) is { Count: > 0 } links) ready += "\n" + Loc.Format("NativeLinks", links.Count);
+            // Switched off, the Offline Page is never on the panel, but its controls are the user's work
+            if (document.Behavior is not null && document.Snapshot()["offline"]!["layers"]!.AsArray().Count > 0) ready += "\n" + Loc.T("NativeOfflineOff");
             var hidden = new EditorSession(document).Screens.SelectMany(screen => screen.Layers).Where(layer => layer.Hidden).Select(layer => layer.Name).ToList();
             return (true, hidden.Count == 0 ? ready : ready + "\n" + Loc.Format("NativeHidden", string.Join(", ", hidden.Take(5)) + (hidden.Count > 5 ? $" + {hidden.Count - 5}" : "")));
         }
@@ -79,7 +84,10 @@ public partial class ExportWindow : Window
     public static string ExportNative(StudioDocument document, string output)
     {
         var result = NativeHomeExport.ExportGdl(document, output);
-        return Loc.Format("NativeSaved", result.Controls, result.Path, result.ProjectId);
+        string saved = Loc.Format("NativeSaved", result.Controls, result.Path, result.ProjectId);
+        var links = NativeHomeExport.Links(document);
+        return links.Count == 0 ? saved : saved + "\n\n" + Loc.T("NativeLinkList") + "\n" + string.Join("\n", links.Select(link =>
+            Loc.Format(link.Event == ControlEvent.Press ? "NativeLinkPress" : "NativeLinkRelease", link.Page, link.Control, link.ControlId, link.Target)));
     }
 
     private async void SaveNative(object sender, RoutedEventArgs e)

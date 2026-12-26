@@ -5,11 +5,12 @@ using ExtronStudio.Gdl.Nrbf;
 namespace ExtronStudio.Gdl.Generation;
 
 /// <summary>
-/// Creates a one-page project on TLP Pro 1025M from a <see cref="HomeSpec"/>, without donors, templates or Extron
+/// Creates a project on TLP Pro 1025M from a <see cref="ProjectSpec"/>, without donors, templates or Extron
 /// assemblies. Port of tools/gdl_lab/synthetic.py: for the Home layout (shape, label, button, slider) it writes the
 /// same ProjectGCP bytes, so the GUI Designer results of E-005…E-012 apply.
-/// Scope: profile tlp-pro-1025m, one page with one or more shapes, labels, buttons and sliders in any number and
-/// order (05-001). The list order is the z order, back to front, as GUI Designer numbers it (E-008).
+/// Scope: profile tlp-pro-1025m, one or more pages (06-011) of shapes, labels, buttons and sliders in any number and
+/// order (05-001). The list order is the z order, back to front, as GUI Designer numbers it (E-008). A
+/// <see cref="HomeSpec"/> is a project of one page.
 /// </summary>
 public sealed class HomeGenerator
 {
@@ -42,7 +43,7 @@ public sealed class HomeGenerator
     }
 
     /// <summary>The NRBF graph of the project.</summary>
-    /// <param name="spec">The Home layout.</param>
+    /// <param name="spec">The pages and their layout.</param>
     /// <param name="projectId">Value of <c>idField</c>; null creates a new random id, so every call gives a distinct project.</param>
     /// <param name="schema">Type schema; the embedded GUI Designer 1.28.0.7 schema when null.</param>
     /// <param name="font">
@@ -51,12 +52,12 @@ public sealed class HomeGenerator
     /// resource on Save; Studio passes a free font instead.
     /// </param>
     /// <param name="defaults">Values of members the layout does not set; <see cref="GdlDefaults.Prototype"/> keeps the prototype bytes.</param>
-    public static NrbfDocument CreateDocument(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null,
+    public static NrbfDocument CreateDocument(ProjectSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null,
         GdlDefaults defaults = GdlDefaults.Prototype) =>
-        new HomeGenerator(projectId ?? Guid.NewGuid(), schema, font, defaults).Home(spec);
+        new HomeGenerator(projectId ?? Guid.NewGuid(), schema, font, defaults).Project(spec);
 
     /// <summary>The ProjectGCP payload. Deterministic for a given <paramref name="projectId"/>.</summary>
-    public static byte[] CreatePayload(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null,
+    public static byte[] CreatePayload(ProjectSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null,
         GdlDefaults defaults = GdlDefaults.Prototype)
     {
         var payload = NrbfWriter.Write(CreateDocument(spec, projectId, schema, font, defaults));
@@ -65,7 +66,7 @@ public sealed class HomeGenerator
     }
 
     /// <summary>A complete .gdl file (one KP entry ProjectGCP, as GUI Designer writes an unbuilt project).</summary>
-    public static byte[] CreateFile(HomeSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null,
+    public static byte[] CreateFile(ProjectSpec spec, Guid? projectId = null, GdlSchema? schema = null, GdlFont? font = null,
         GdlDefaults defaults = GdlDefaults.Prototype) =>
         KpArchive.CreateProject(CreatePayload(spec, projectId, schema, font, defaults)).ToBytes();
 
@@ -146,7 +147,7 @@ public sealed class HomeGenerator
             ["PBControlBase+nameField"] = x.Name,
             ["PBControlBase+idField"] = x.ObjectId,
             ["PBControlBase+commentsField"] = "exui-key=" + x.Key,
-            ["PBControlBase+mCreationFlags"] = children is { Count: > 0 } ? 2097154 : 2,
+            ["PBControlBase+mCreationFlags"] = children is not null ? 2097154 : 2,
             ["PBControl+<TLPImageID>k__BackingField"] = -1,
             ["PBControl+dynamicTextField"] = true,
             ["PBControl+zOrderField"] = x.Z ?? defaultZ, // E-008: index in the page list, as GUI Designer writes
@@ -193,7 +194,7 @@ public sealed class HomeGenerator
                     ("PBResource+dataField", data), ("PBResource+typeField", 6), ("PBResource+sizeField", 474)));
             }
             object? fg = x.TextColor ?? (object)(x.Kind == "slider" ? White : Black);
-            object? bg = x.Background ?? (x.Kind == "label" ? (object)Transparent : "");
+            object? bg = (object?)x.Background ?? x.Kind switch { "label" => Transparent, "page" => White, _ => (object)"" }; // a new page is white (E-029)
             object? fill = native.TrackColor ?? x.FillColor ?? (object)Transparent;
             var style = Style(x.Text ?? "", fg, bg, size, x.Kind == "label" ? 4 : 3, border, fill,
                 designerPage: x.Kind == "page" && defaults == GdlDefaults.Designer);
@@ -219,7 +220,7 @@ public sealed class HomeGenerator
             foreach (var field in new[] { "TLPMinValueImageID", "TLPMaxValueImageID", "SliderIndicatorImageID" })
                 v["<" + field + ">k__BackingField"] = -1;
         }
-        if (children is { Count: > 0 })
+        if (children is not null)
         {
             v["controlsField"] = g.Items("PBControl", children);
             v["PBControl+isSizeLockedField"] = true;
@@ -243,25 +244,33 @@ public sealed class HomeGenerator
         // (prototype a transparent PBKeyColor).
     }
 
-    /// <summary>Control kinds the generator writes; any number and order on the one page (05-001).</summary>
+    /// <summary>Control kinds the generator writes; any number and order on a page (05-001).</summary>
     public static readonly IReadOnlyList<string> Kinds = ["shape", "label", "button", "slider"];
 
     /// <summary>
-    /// The scope checks: profile, at least one control, known kinds, and keys and ids that stay unique in the file.
+    /// The scope checks: profile, at least one control, a known start page, known kinds, and keys and ids that stay
+    /// unique in the file. GUI Designer itself numbers the controls of each page from 0; unique ones are valid too.
     /// The key names the border resource of a shape or slider (unique per type, RESOURCE_SYSTEM) and the comment
-    /// GUI Designer keeps; Object IDs include the page's, Control IDs only those given.
+    /// GUI Designer keeps; Object IDs include the pages', Control IDs only those given.
     /// </summary>
-    static void Scope(HomeSpec doc)
+    static void Scope(ProjectSpec doc)
     {
         if (doc.Profile != "tlp-pro-1025m")
             throw new NotSupportedException($"only tlp-pro-1025m is supported, not {doc.Profile}");
-        if (doc.Layers.Count == 0) throw new NotSupportedException("the page needs at least one control");
-        if (doc.Layers.FirstOrDefault(l => !Kinds.Contains(l.Kind)) is { } other)
+        var layers = doc.Pages.SelectMany(p => p.Layers).ToList();
+        if (layers.Count == 0) throw new NotSupportedException("the project needs at least one control");
+        if (doc.Pages.All(p => p.Page.Key != doc.StartPage)) throw new ArgumentException($"start page {doc.StartPage} is not a page");
+        if (layers.FirstOrDefault(l => !Kinds.Contains(l.Kind)) is { } other)
             throw new NotSupportedException($"{other.Name}: unsupported control kind {other.Kind}; supported: {string.Join(", ", Kinds)}");
-        var keys = new HashSet<string>(StringComparer.Ordinal) { doc.Page.Key };
-        var objects = new HashSet<int> { doc.Page.ObjectId };
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        var objects = new HashSet<int>();
         var controls = new HashSet<int>();
-        foreach (var l in doc.Layers)
+        foreach (var p in doc.Pages.Select(p => p.Page))
+        {
+            if (!keys.Add(p.Key)) throw new ArgumentException($"{p.Name}: key {p.Key} is used twice");
+            if (!objects.Add(p.ObjectId)) throw new ArgumentException($"{p.Name}: Object ID {p.ObjectId} is used twice");
+        }
+        foreach (var l in layers)
         {
             if (!keys.Add(l.Key)) throw new ArgumentException($"{l.Name}: key {l.Key} is used twice");
             if (!objects.Add(l.ObjectId)) throw new ArgumentException($"{l.Name}: Object ID {l.ObjectId} is used twice");
@@ -269,20 +278,25 @@ public sealed class HomeGenerator
         }
     }
 
-    NrbfDocument Home(HomeSpec doc)
+    NrbfReference Page(ScreenSpec screen, List<NrbfRecord> resources)
     {
-        Scope(doc);
-        var resources = new List<NrbfRecord>();
         var children = new List<NrbfRecord>();
-        for (int i = 0; i < doc.Layers.Count; i++)
+        for (int i = 0; i < screen.Layers.Count; i++)
         {
-            var l = doc.Layers[i];
+            var l = screen.Layers[i];
             children.Add(Control(new ControlInput(l.Kind, l.Key, l.Name, l.ObjectId, l.ControlId, l.Rect, i, l.Text, l.TextColor,
                 l.Background, l.FillColor, l.Font?.Size, l.States, l.Min, l.Max, l.Native), resources));
         }
-        int pageId = doc.Page.ObjectId;
-        var page = Control(new ControlInput("page", doc.Page.Key, doc.Page.Name, pageId, pageId, [0, 0, 1280, 800], null,
-            Background: doc.Page.Background), resources, children);
+        var page = screen.Page;
+        return Control(new ControlInput("page", page.Key, page.Name, page.ObjectId, page.ObjectId, [0, 0, 1280, 800], null,
+            Background: page.Background), resources, children);
+    }
+
+    NrbfDocument Project(ProjectSpec doc)
+    {
+        Scope(doc);
+        var resources = new List<NrbfRecord>();
+        var screens = doc.Pages.Select(screen => (NrbfRecord)Page(screen, resources)).ToList();
         var resolution = g.Obj("Resolution", ("resolutionX", 1280), ("resolutionY", 800), ("dpi", 149));
         var platform = g.Obj("PBTLP1025MPlatform",
             ("PBTouchPanelPlatformPro+supportedResolutions", g.Items("Resolution", [resolution])),
@@ -298,12 +312,13 @@ public sealed class HomeGenerator
         var contacts = g.Items("PBContact");
         var popupGroups = g.Items("PBControlGroup");
         var screenSize = g.Inline("Size", ("width", 1280), ("height", 800));
-        var pages = g.Items("PBPage", [page]);
+        var pages = g.Items("PBPage", screens);
         var popups = g.Items("PBPopupPage");
         g.Obj(GraphBuilder.ProjectKey,
             ("PBObject+typeField", 26), ("nameField", doc.Name), ("versionInfoField", "0.0.1"),
             ("creationDateField", CreationTicks), ("revisionDateField", CreationTicks),
-            ("applicationBuildVersionInfoField", "1.28.0.7"), ("languageField", "en-US"), ("defaultPageField", pageId),
+            ("applicationBuildVersionInfoField", "1.28.0.7"), ("languageField", "en-US"),
+            ("defaultPageField", doc.Pages.First(p => p.Page.Key == doc.StartPage).Page.ObjectId),
             ("idField", projectId.ToString("D")), ("isVersionFormattedField", true), ("applicationCategoryField", "All-inclusive"),
             ("buildStatusField", 1), ("defaultLevelField", defaultLevel), ("resourceSetField", resourceSet),
             ("paletteField", palette), ("projectFont", projectFont), ("contactsField", contacts),

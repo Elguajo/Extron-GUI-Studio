@@ -9,6 +9,9 @@ namespace Extron.Studio.Export;
 
 public sealed record NativeExportResult(string Path, Guid ProjectId, string Sha256, int Controls);
 
+/// <summary>A link of the project. GDL has no place for it: the program on the processor must do the same (06-011).</summary>
+public sealed record LinkToProgram(string Page, string Control, int ControlId, ControlEvent Event, string Target);
+
 /// <summary>
 /// The independent export refused the document before writing. <see cref="Reason"/> names the rule and
 /// <see cref="Args"/> its values, so the window can explain it in the interface language; the message is English.
@@ -20,11 +23,12 @@ public sealed class NativeExportRefusedException(string reason, IReadOnlyList<st
 }
 
 /// <summary>
-/// The independent GDL path: StudioDocument → HomeSpec → HomeGenerator.CreateFile, with no ExporterKit, GUI Designer,
-/// donor or external process (04-015). Scope is the generator's (05-001): one Studio/1 page on TLP Pro 1025M with
-/// one or more shapes, labels, buttons and sliders in any number and order. The Export button uses it (05-001).
-/// HomeSpec skips JSON members it does not know, so every member is checked here first: a value the generator
-/// would drop or replace is refused instead of being lost silently.
+/// The independent GDL path: StudioDocument → ProjectSpec → HomeGenerator.CreateFile, with no ExporterKit, GUI Designer,
+/// donor or external process (04-015). Scope is the generator's: pages (06-011) on TLP Pro 1025M with shapes, labels,
+/// buttons and sliders in any number and order. The Export button uses it (05-001).
+/// ProjectSpec skips JSON members it does not know, so every member is checked here first: a value the generator
+/// would drop or replace is refused instead of being lost silently. Links are the exception: no GDL holds any, so
+/// they do not stop the export and <see cref="Links"/> lists them for the programmer.
 /// </summary>
 public static class NativeHomeExport
 {
@@ -55,27 +59,48 @@ public static class NativeHomeExport
     static NativeExportRefusedException Refused(string reason, string message, params string[] args) => new(reason, args, message);
 
     /// <summary>The generator input for <paramref name="document"/>; refuses anything it cannot carry over.</summary>
-    public static HomeSpec ToHomeSpec(StudioDocument document)
+    public static ProjectSpec ToSpec(StudioDocument document)
     {
         if (document.Profile is null)
             throw Refused("NoPanel", "The canvas has a size of its own. Choose a touch panel first: a GDL is written for one.");
-        if (document.Behavior is not null)
-            throw Refused("Interactive", "Studio/2 projects (pages, popups, links) cannot be exported independently yet; the links would be lost.");
         var data = document.ForPanel().Snapshot();
-        Only(data, "project", ["profile", "name", "page", "layers"]);
+        Only(data, "project", document.Behavior is null ? ["profile", "name", "page", "layers"]
+            : ["profile", "name", "startPage", "offline", "pages", "popups", "resources", "links"]);
         var profile = data["profile"]?.GetValue<string>() ?? "";
         if (profile != Profile)
             throw Refused("Profile", $"The independent export supports only {Profile}, not {profile}.", profile);
-        var page = data["page"] as JsonObject ?? throw Refused("Invalid", "Missing page.", "page");
-        Only(page, page["name"]?.ToString() ?? "page", ["key", "name", "objectId", "background"]);
-        var layers = data["layers"]!.AsArray().Select(l => l as JsonObject ?? throw Refused("Invalid", "Expected a layer.", "layer")).ToList();
-        if (layers.Count == 0) throw Refused("Empty", "The page has no controls; add at least one.");
-
-        var objectIds = new HashSet<int> { Id(page, "objectId", "page") };
-        var controlIds = new HashSet<int>();
-        foreach (var layer in layers)
+        if (document.Behavior is null)
+            data = new()
+            {
+                ["profile"] = profile, ["name"] = data["name"]?.DeepClone(), ["startPage"] = data["page"]?["key"]?.DeepClone(),
+                ["pages"] = new JsonArray(new JsonObject { ["page"] = data["page"]?.DeepClone(), ["layers"] = data["layers"]!.DeepClone() }),
+            };
+        else
         {
-            string kind = layer["kind"]?.ToString() ?? "", name = layer["name"]?.ToString() ?? layer["key"]?.ToString() ?? "?";
+            if (data["popups"]!.AsArray() is { Count: > 0 } popups)
+                throw Refused("Popups", "Popups cannot be exported yet.", string.Join(", ", popups.Select(p => p!["page"]!["name"]!.ToString())));
+            if (data["offline"]!["enabled"]!.GetValue<bool>()) throw Refused("Offline", "The Offline Page cannot be exported yet.");
+            if (data["resources"]!.AsArray().Count > 0) throw Refused("Lost", "The project's images would be lost.", "project", "resources");
+        }
+
+        var screens = data["pages"]!.AsArray().Select(screen => (
+            Page: screen!["page"] as JsonObject ?? throw Refused("Invalid", "Missing page.", "page"),
+            Layers: screen["layers"]!.AsArray().Select(l => l as JsonObject ?? throw Refused("Invalid", "Expected a layer.", "layer")).ToList())).ToList();
+        if (screens.All(screen => screen.Layers.Count == 0)) throw Refused("Empty", "The project has no controls; add at least one.");
+        static string Name(JsonObject node) => node["name"]?.ToString() ?? node["key"]?.ToString() ?? "?";
+
+        var objectIds = new HashSet<int>();
+        var controlIds = new HashSet<int>();
+        foreach (var (page, _) in screens)
+        {
+            Only(page, Name(page), ["key", "name", "objectId", "background"]);
+            if (!objectIds.Add(Id(page, "objectId", Name(page))))
+                throw Refused("ObjectIdTwice", $"{Name(page)}: Object ID {page["objectId"]} is used twice.", Name(page), page["objectId"]!.ToString());
+        }
+        foreach (var (page, layer) in screens.SelectMany(screen => screen.Layers.Select(layer => (screen.Page, layer))))
+        {
+            // Pages often have controls of one name, as Back
+            string kind = layer["kind"]?.ToString() ?? "", name = screens.Count == 1 ? Name(layer) : $"{Name(page)} · {Name(layer)}";
             if (!Members.ContainsKey(kind))
                 throw Refused("Kind", $"{name}: control kind {kind} is not supported; only shape, label, button and slider.", name, kind);
             Only(layer, name, [.. Common, .. Members[kind]]);
@@ -98,16 +123,36 @@ public static class NativeHomeExport
             Rect(layer, name);
         }
 
-        try { return HomeSpec.Parse(data.ToJsonString()); }
+        try { return ProjectSpec.Parse(data.ToJsonString()); }
         catch (JsonException ex) { throw Refused("Invalid", $"Invalid page data: {ex.Message}", ex.Message); }
     }
 
-    /// <summary>The GDL bytes. A new project id unless <paramref name="projectId"/> is given, as GUI Designer does on Save As.</summary>
-    public static byte[] CreateFile(StudioDocument document, Guid? projectId = null)
+    /// <summary>
+    /// What the program on the processor has to do instead of the project's links, in their order. A link that lost
+    /// an end does nothing in Studio either and is left out.
+    /// </summary>
+    public static IReadOnlyList<LinkToProgram> Links(StudioDocument document)
     {
-        var spec = ToHomeSpec(document);
+        if (document.Behavior is not { } behavior) return [];
+        var data = document.Snapshot();
+        var pages = data["pages"]!.AsArray().Select(screen => screen!.AsObject()).ToList();
+        var names = pages.ToDictionary(screen => screen["page"]!["key"]!.GetValue<string>(), screen => screen["page"]!["name"]!.GetValue<string>());
+        var controls = pages.SelectMany(screen => screen["layers"]!.AsArray().Select(layer => (Page: screen["page"]!["name"]!.GetValue<string>(), Layer: layer!.AsObject())))
+            .ToDictionary(control => control.Layer["key"]!.GetValue<string>());
+        return [.. behavior.Links.Where(link => controls.ContainsKey(link.Source) && names.ContainsKey(link.Target)).Select(link =>
+        {
+            var (page, layer) = controls[link.Source];
+            return new LinkToProgram(page, layer["name"]!.GetValue<string>(), layer["controlId"]?.GetValue<int>() ?? 0, link.Event, names[link.Target]);
+        })];
+    }
+
+    /// <summary>The GDL bytes. A new project id unless <paramref name="projectId"/> is given, as GUI Designer does on Save As.</summary>
+    public static byte[] CreateFile(StudioDocument document, Guid? projectId = null) => CreateFile(ToSpec(document), projectId);
+
+    static byte[] CreateFile(ProjectSpec spec, Guid? projectId)
+    {
         try { return HomeGenerator.CreateFile(spec, projectId); }
-        catch (Exception ex) when (ex is ArgumentException or FormatException or NotSupportedException)
+        catch (Exception ex) when (ex is ArgumentException or FormatException or NotSupportedException or OverflowException)
         {
             throw Refused("Invalid", $"Independent export refused: {ex.Message}", ex.Message);
         }
@@ -123,7 +168,8 @@ public static class NativeHomeExport
         if (!Path.GetExtension(full).Equals(".gdl", StringComparison.OrdinalIgnoreCase))
             throw Refused("NotGdl", "Expected .gdl output.", full);
         if (File.Exists(full)) throw Refused("Exists", $"The file already exists. Choose a new name. {full}", full);
-        var bytes = CreateFile(document, projectId);
+        var spec = ToSpec(document);
+        var bytes = CreateFile(spec, projectId);
         var project = GdlFile.Load(bytes).Project;
         var id = Guid.ParseExact(project.String(project.Root["idField"])!, "D");
         var temp = full + "." + Guid.NewGuid().ToString("N")[..8] + ".tmp";
@@ -139,7 +185,7 @@ public static class NativeHomeExport
         {
             if (File.Exists(temp)) File.Delete(temp);
         }
-        return new(full, id, Convert.ToHexString(SHA256.HashData(bytes)), document.ForPanel().Snapshot()["layers"]!.AsArray().Count);
+        return new(full, id, Convert.ToHexString(SHA256.HashData(bytes)), spec.Pages.Sum(page => page.Layers.Count));
     }
 
     static void Only(JsonObject node, string owner, string[] allowed, string prefix = "")

@@ -11,10 +11,10 @@
 | `Container` — KP, DEFLATE, CRC-32, запись TGZ4 | Да | Побайтовый round-trip всех образцов, тесты повреждений |
 | `Nrbf` — модель записей, reader, writer | Да | Побайтовый round-trip, оракул `System.Formats.Nrbf`, мутации; writer отвергает пару ID n / −n, которую GUI Designer не открывает (E-018) |
 | `GdlFile` — открыть, изменить граф, сохранить | Да, на уровне графа | Переименованная копия Full-Test-Project: GUI Designer — Verify 0/0, Save, Reopen (E-014) |
-| `Generation` — схема типов, `GraphBuilder`, `HomeGenerator` | Одна страница 1025M: shape, label, button, slider в любом числе (от одного) и порядке (05-001) | Для Home тот же ProjectGCP, что у прототипа (E-014). Пять раскладок 05-001 — GUI Designer: Open, свойства, Verify 0/0, Save and Build, Reopen |
+| `Generation` — схема типов, `GraphBuilder`, `HomeGenerator` | Страницы 1025M: shape, label, button, slider в любом числе и порядке (05-001), несколько страниц и страница запуска (06-011) | Для Home тот же ProjectGCP, что у прототипа (E-014). Пять раскладок 05-001 — GUI Designer: Open, свойства, Verify 0/0, Save and Build, Reopen. Файл с тремя страницами открыт, Verify и сборка не проверены (E-032) |
 | `Generation/GdlResources`, `GraphBuilder.Extend`, `Nrbf/NrbfCompactor` | Ресурсы проекта: список со ссылками; свой PNG, свободный TTF, Border; удаление ресурсов без ссылок | GUI Designer — Open, Verify 0/0, Save, Reopen для Home только со своими ресурсами и Room-A без неиспользуемых (E-022…E-026, [RESOURCE_SYSTEM](../../docs/research/gdl/RESOURCE_SYSTEM.ru.md)) |
 | Модель проекта (страницы, контролы, ресурсы) как типы C# | Нет | — |
-| Другие контролы, popup, несколько страниц, профиль 300M | Нет | — |
+| Другие контролы, popup, профиль 300M | Нет | — |
 
 Формат описан в [GDL_FORMAT.ru.md](../../docs/research/gdl/GDL_FORMAT.ru.md), доказательства — E-013, E-014 в [журнале](../../docs/research/gdl/EXPERIMENTS.ru.md).
 

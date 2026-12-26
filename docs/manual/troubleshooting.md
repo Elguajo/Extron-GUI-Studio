@@ -8,7 +8,7 @@ A link is broken: it has lost its button or the screen it opened. The status lin
 
 ## The export is refused
 
-Studio can export one-page TLP Pro 1025M layouts based on Home. The dialog names the control and the reason. [If the export stops](export.md#if-the-export-stops) explains the common ones.
+Studio can export the pages of a TLP Pro 1025M project, without popups. The dialog names the control and the reason. [If the export stops](export.md#if-the-export-stops) explains the common ones.
 
 ## I cannot delete a page
 

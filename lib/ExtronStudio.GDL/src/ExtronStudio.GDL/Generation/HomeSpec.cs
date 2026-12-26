@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace ExtronStudio.Gdl.Generation;
 
-/// <summary>Input of the Home generator: the format of studio/extron/home.json.</summary>
+/// <summary>One page: the format of studio/extron/home.json. The generator takes it as a project of that page.</summary>
 public sealed record HomeSpec
 {
     public required string Profile { get; init; }
@@ -11,7 +11,7 @@ public sealed record HomeSpec
     public required PageSpec Page { get; init; }
     public required IReadOnlyList<LayerSpec> Layers { get; init; }
 
-    static readonly JsonSerializerOptions Options = new()
+    internal static readonly JsonSerializerOptions Options = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip,
@@ -22,6 +22,30 @@ public sealed record HomeSpec
         JsonSerializer.Deserialize<HomeSpec>(json, Options) ?? throw new JsonException("empty Home specification");
 
     public static HomeSpec Load(string path) => Parse(File.ReadAllText(path));
+
+    public static implicit operator ProjectSpec(HomeSpec home) => new()
+    {
+        Profile = home.Profile, Name = home.Name, StartPage = home.Page.Key, Pages = [new() { Page = home.Page, Layers = home.Layers }],
+    };
+}
+
+/// <summary>Input of the generator: a project of one or more pages (06-011).</summary>
+public sealed record ProjectSpec
+{
+    public required string Profile { get; init; }
+    public required string Name { get; init; }
+    /// <summary>The key of the page the panel starts with.</summary>
+    public required string StartPage { get; init; }
+    public required IReadOnlyList<ScreenSpec> Pages { get; init; }
+
+    public static ProjectSpec Parse(string json) =>
+        JsonSerializer.Deserialize<ProjectSpec>(json, HomeSpec.Options) ?? throw new JsonException("empty project specification");
+}
+
+public sealed record ScreenSpec
+{
+    public required PageSpec Page { get; init; }
+    public required IReadOnlyList<LayerSpec> Layers { get; init; }
 }
 
 public sealed record PageSpec

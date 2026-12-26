@@ -8,7 +8,7 @@ No. Extron GUI Studio is an independent open source project, not affiliated with
 
 ## Does it replace GUI Designer?
 
-Not yet. You can design, link and try a whole project in Studio. [Coming from GUI Designer](gui-designer.md) compares the two. To build a file for the panel you still need GUI Designer, and export covers [one-page layouts](export.md) for now.
+Not yet. You can design, link and try a whole project in Studio. [Coming from GUI Designer](gui-designer.md) compares the two. To build a file for the panel you still need GUI Designer, and export covers [pages without popups](export.md) for now.
 
 ## Can I open my GDL files?
 

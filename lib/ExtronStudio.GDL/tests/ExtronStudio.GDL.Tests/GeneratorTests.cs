@@ -142,6 +142,64 @@ public class GeneratorTests
         Assert.Equal(layers.Count(l => l.Kind == "label"), Unreachable(doc).Count);
     }
 
+    /// <summary>Home, an empty page and one more with a button and a slider; the panel starts with the last (06-011).</summary>
+    static ProjectSpec Three()
+    {
+        var home = Home();
+        ScreenSpec Screen(string key, string name, int id, string? background, params LayerSpec[] layers) =>
+            new() { Page = new() { Key = key, Name = name, ObjectId = id, Background = background }, Layers = layers };
+        return new()
+        {
+            Profile = home.Profile, Name = home.Name, StartPage = "audio",
+            Pages = [new() { Page = home.Page, Layers = home.Layers }, Screen("empty", "Empty", 1, null),
+                Screen("audio", "Аудио", 2, "#111827", Copy(home.Layers[2], 1), Copy(home.Layers[3], 2))],
+        };
+    }
+
+    [Fact]
+    public void SeveralPagesKeepTheirOrderIdsAndControls()
+    {
+        var spec = Three();
+        var payload = HomeGenerator.CreatePayload(spec, HomeGenerator.PrototypeProjectId);
+        var doc = NrbfReader.Read(payload);
+        List<NrbfClass> Items(NrbfValue list) => doc.Array(doc.Class(list)!["_items"])!.Items!
+            .Take(Convert.ToInt32(Value(doc, doc.Class(list)!["_size"]))).Select(i => doc.Class(i)!).ToList();
+        int Int(NrbfClass c, string member) => Convert.ToInt32(Value(doc, c[member]));
+        var pages = Items(doc.Root["pagesField"]);
+        Assert.Equal(["Home", "Empty", "Аудио"], pages.Select(p => doc.String(p["PBControlBase+nameField"])));
+        // As in Full-Test-Project: a page's Control ID is its Object ID in every copy, zOrder is -1
+        Assert.All(pages.Zip([100, 1, 2]), p => Assert.Equal([p.Second, p.Second, p.Second, p.Second, -1],
+            new[] { "PBControlBase+idField", "PBControlBase+userIdField", "PBControl+userIdField", "userIdField", "PBControl+zOrderField" }.Select(m => Int(p.First, m))));
+        Assert.Equal(["Card Title Mute Volume", "", "Mute 1 Volume 2"],
+            pages.Select(p => string.Join(' ', Items(p["controlsField"]).Select(c => doc.String(c["PBControlBase+nameField"])))));
+        Assert.All(pages, p => Assert.Equal(Enumerable.Range(0, Items(p["controlsField"]).Count), Items(p["controlsField"]).Select(c => Int(c, "PBControl+zOrderField"))));
+        Assert.Equal(2, Int(doc.Root, "defaultPageField"));
+        // No background: white, as a new page of GUI Designer (E-029)
+        Assert.Equal(HomeGenerator.White, Int(doc.Class(doc.Class(pages[1]["PBControl+backgroundFillColorField"])!["valueField"])!, "knownColor"));
+
+        var ids = doc.Walk().OfType<NrbfObject>().Where(o => o is not NrbfLibrary).Select(o => Math.Abs((long)o.Id)).ToList();
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+        var shared = doc.Walk().OfType<NrbfReference>().GroupBy(r => r.IdRef).Where(g => g.Count() > 1).Select(g => g.Key);
+        Assert.DoesNotContain(shared, id => doc.Objects[id] is NrbfClass);
+        Assert.Single(Unreachable(doc)); // the prototype's one per label
+    }
+
+    [Fact]
+    public void KeysAndIdsStayUniqueAcrossPages()
+    {
+        var spec = Three();
+        ProjectSpec With(Func<ScreenSpec, ScreenSpec> last) => spec with { Pages = [spec.Pages[0], spec.Pages[1], last(spec.Pages[2])] };
+        ProjectSpec Layer(Func<LayerSpec, LayerSpec> edit) => With(s => s with { Layers = [edit(s.Layers[0])] });
+        HomeGenerator.CreatePayload(With(s => s));
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(spec with { StartPage = "mute" }));
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(With(s => s with { Page = s.Page with { ObjectId = 100 } })));
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(With(s => s with { Page = s.Page with { Key = "empty" } })));
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(Layer(l => l with { Key = "mute" })));
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(Layer(l => l with { ObjectId = 1 })));
+        Assert.Throws<ArgumentException>(() => HomeGenerator.CreatePayload(Layer(l => l with { ControlId = 8101 })));
+        Assert.Throws<NotSupportedException>(() => HomeGenerator.CreatePayload(spec with { Pages = [spec.Pages[1]], StartPage = "empty" }));
+    }
+
     [Fact]
     public void ScopeIsCheckedBeforeWriting()
     {

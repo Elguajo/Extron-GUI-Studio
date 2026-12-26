@@ -36,7 +36,7 @@ The copy has a new Control ID and the same links.
 | Missing | What to do for now |
 | --- | --- |
 | Opening `.gdl` files | Draw the page again. Your GDL files stay untouched |
-| Export of several pages, popups and links | [Export one page](export.md) based on Home |
+| Export of popups and the Offline Page | [Export the pages](export.md) and add the popups in GUI Designer |
 | Images, borders and other fonts | Add them in GUI Designer after the export |
 | Levels, lines, clock, video, popup groups | Add them in GUI Designer after the export |
 | Deleting a page or popup | **Ctrl+Z** right after you add it. Later, use it for another screen |

@@ -242,7 +242,7 @@ internal static partial class Program
         frame.Dispose();
 
         session.Select("mute");
-        Check(SceneLayout.GripAt(session, window.View, mute.X, mute.Y) == Grip.None && window.InspectorSections[0].Rows[0] is FieldPair { LeftProperty: null, RightProperty: null },
+        Check(SceneLayout.GripAt(session, window.View, mute.X, mute.Y) == Grip.None && window.InspectorPanel.Sections[0].Rows[0] is FieldPair { LeftProperty: null, RightProperty: null },
             "locked: selected in the list it has no grips, its place is only read");
         window.EditKey(Key.Right, ModifierKeys.None);
         session.SelectMany(["mute", "volume"]);

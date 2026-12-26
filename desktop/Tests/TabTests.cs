@@ -214,7 +214,7 @@ internal static partial class Program
         // Empty: no page, no panel, nothing to edit, and no question asked
         Check(window.EditKey(Key.N, ctrl) && !window.WelcomeOpen && Names() == "*Untitled" && window.Title == "Untitled — Extron GUI Studio" && window.ActiveTool == "Canvas", "canvas: Ctrl+N gives an empty one with its tool in hand");
         Settle();
-        Check(Part<UIElement>("PresetPanel").IsVisible && !Part<UIElement>("Props").IsVisible && window.InspectorLine is null &&
+        Check(Part<UIElement>("PresetPanel").IsVisible && !window.InspectorPanel.IsVisible && window.InspectorPanel.Line is null &&
             string.Join(", ", window.Presets.Select(one => $"{one.Name} {one.Size} {one.Can}")) == "TLP Pro 1025M 1280 × 800 True, TLP Pro 300M 320 × 480 True", "canvas: the right panel offers the touch panels with their sizes");
         Check(Part<ItemsControl>("ScreenRows").Items.Count == 0 && Part<ItemsControl>("LayerRows").Items.Count == 0 && Part<TextBlock>("LayersTitle").Text == "" && !Part<UIElement>("LayersDot").IsVisible &&
             Part<TextBlock>("StatusPanel").Text == "No touch panel" && Part<TextBlock>("StatusScreen").Text == "" && !Part<UIElement>("StatusSave").IsVisible, "canvas: no page, layer or model is named before the choice");
@@ -238,7 +238,7 @@ internal static partial class Program
         Click(Row("TLP Pro 300M"));
         var session = window.Session;
         Check(!session.Blank && session.Size == new PanelSize(320, 480) && session.Screens is [{ Name: "Page 1" }] && window.ActiveTool == "Move" && !window.PresetsShown &&
-            Part<UIElement>("Props").IsVisible && window.InspectorLine!.StartsWith("Page 1") && Part<TextBlock>("StatusPanel").Text == "TLP Pro 300M · 320 × 480", "canvas: a click gives it the panel and the first page");
+            window.InspectorPanel.IsVisible && window.InspectorPanel.Line!.StartsWith("Page 1") && Part<TextBlock>("StatusPanel").Text == "TLP Pro 300M · 320 × 480", "canvas: a click gives it the panel and the first page");
         Check(!window.Modified && Can("SaveProject") && window.View.Scale > 0.5 && Part<Button>("StatusSave").Content is "● Not saved" && Spares() == 0, "canvas: nothing is made yet, so closing would not ask, but it can be saved");
         Check(window.EditKey(Key.Z, ctrl) && session.Blank && window.PresetsShown && Can("Redo") && window.EditKey(Key.Y, ctrl) && !session.Blank && session.Size.Width == 320, "canvas: undo takes the panel away, redo brings it back");
         window.EditKey(Key.Z, ctrl);
@@ -256,7 +256,7 @@ internal static partial class Program
         window.Release();
         Check(session.Screens.Count == 3 && session.Screen(session.ActiveScreen).Name == "Page 3" && window.ActiveTool == "Move" && !window.PresetsShown, "canvas: the panel or a press on the canvas adds a page, once");
         window.ToolKey(Key.F, true);
-        Check(window.ToolKey(Key.Escape, true) && !window.PresetsShown && Part<UIElement>("Props").IsVisible, "canvas: Esc puts the tool away, the properties are back");
+        Check(window.ToolKey(Key.Escape, true) && !window.PresetsShown && window.InspectorPanel.IsVisible, "canvas: Esc puts the tool away, the properties are back");
         window.CommandOf("InspectorBar").Run();
         window.ToolKey(Key.F, true);
         Settle();
@@ -317,7 +317,7 @@ internal static partial class Program
         window.Release();
         Settle();
         Check(window.Session.Size == new PanelSize(600, 300) && window.View is { Scale: 0.5, X: 400, Y: 200 } && window.ActiveTool == "Move" && !window.PresetsShown, "own size: it lies where it was drawn, from any corner");
-        var panel = window.InspectorSections.Single(section => section.Key == "Panel");
+        var panel = window.InspectorPanel.Sections.Single(section => section.Key == "Panel");
         Check(panel.Rows is [FieldPair { LeftValue: "Custom size" }, FieldPair { LeftValue: "600", RightValue: "300", LeftProperty: "canvas.width", RightProperty: "canvas.height" }] &&
             Part<TextBlock>("StatusPanel").Text == "Custom size · 600 × 300", "own size: its width and height are fields in the right panel");
         Check(ExportWindow.Check(window.Session.Document) is (false, var refused) && refused.Contains("Choose a touch panel first"), "own size: no GDL without a touch panel, with the reason");

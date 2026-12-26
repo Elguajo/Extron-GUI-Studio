@@ -57,10 +57,6 @@ public partial class EditorWindow : Window
     private Point? heldFrom, heldAt;  // where the gesture under way began and where the mouse is now
     private TimeSpan? lastEdgeFrame;
     private bool updating;
-    private sealed record InspectorLayout(string Key, ObservableCollection<InspectorSectionSlot> Slots, ItemsControl View);
-    private const int InspectorCacheLimit = 8;
-    private readonly List<InspectorLayout> propertyLayouts = [];
-    private readonly List<InspectorLayout> codeLayouts = [];
     // The gesture under way, at most one. BeginTool starts it, EndTool is the only way out.
     private ICanvasTool? tool;
     private MoveResizeTool? drag => tool as MoveResizeTool;
@@ -106,7 +102,7 @@ public partial class EditorWindow : Window
         {
             if (WelcomeOpen) return;
             OfferRecovery();
-            PrepareInspectorLayouts();
+            InspectorCard.Prepare();
         };
         Surface.Paint += Paint;
         Surface.SizeChanged += (_, _) => { if (fitted) Fit(); };
@@ -192,7 +188,7 @@ public partial class EditorWindow : Window
         {
             committingGeometry = false;
             UpdateGeometryInspector(moved.Key, session.SelectionBounds!.Value);
-            if (session.Selected.Count == 1) ShowCode(Inspector.Code(moved), Inspector.Json(moved.Data));
+            if (session.Selected.Count == 1) InspectorCard.ShowCodeOf(moved);
             UpdateStatus();
             Surface.Invalidate();
             return;
@@ -234,63 +230,14 @@ public partial class EditorWindow : Window
         Surface.Invalidate();
     }
 
-    // The right card: InspectorModel says what it holds, here it gets its icons, words and fields. In Try the card is
-    // hidden. With nothing selected it shows the screen and the project, as
-    // Figma's right panel shows the page (a departure from PopkaStudio, which shows the head alone).
+    // The right card. Its place, its size and the canvas tool's touch panels are the window's, the properties its own element's.
     private void ShowInspector()
     {
-        var state = inspector.Read();
-        Props.Visibility = Show(inspector.Shown && !PresetsShown);
-        switch (state)
-        {
-            case { Subject: InspectorSubject.Layers }:
-                // How many, the frame around them and, for buttons, their states
-                PropsIcon.Data = Glyph("IconGroup");
-                PropsTitle.Text = Loc.Format("SelectedLayers", state.Count);
-                PropsKind.Text = state.Screen.Name;
-                ShowProperties(Inspector.Group(state.Bounds!.Value, session.SelectionGap(LayerAxis.Horizontal), session.SelectionGap(LayerAxis.Vertical), new(session), session.SelectionLocked));
-                ShowCode([], []);
-                BehaviorTitle.Text = Loc.T("BehaviorHead");
-                break;
-            case { Layer: { } layer }:
-                PropsIcon.Data = KindIcon(layer.Kind);
-                PropsTitle.Text = layer.Name;
-                string kind = Loc.T("Kind." + layer.Kind);
-                PropsKind.Text = $"{(kind.StartsWith("Kind.", StringComparison.Ordinal) ? layer.Kind : kind)} · {state.Screen.Name}";
-                ShowProperties(Inspector.Design(layer));
-                ShowCode(Inspector.Code(layer), Inspector.Json(layer.Data));
-                BehaviorTitle.Text = Loc.T("BehaviorHead");
-                break;
-            default:
-                PropsIcon.Data = ScreenIcon(state.Screen.Kind switch
-                {
-                    ScreenKind.Popup => "popup",
-                    ScreenKind.Offline => "offline",
-                    _ => state.Start ? "start" : "page",
-                });
-                PropsTitle.Text = state.Screen.Name;
-                PropsKind.Text = Loc.T("Screen." + state.Screen.Kind) + (state.Start ? " · " + Loc.T("StartPageNote") : "");
-                ShowProperties(Inspector.ScreenDesign(session, state.Screen, PanelModel));
-                ShowCode(Inspector.ScreenCode(session, state.Screen), Inspector.Json(state.Screen.Page));
-                BehaviorTitle.Text = Loc.T("OpenedByHead");
-                break;
-        }
-        // While the sections are arranged they stand as a list, whatever is selected (EditorWindow.Customize.cs)
-        bool arranging = ArrangingSections;
-        BehaviorBlock.Visibility = Show(state.HasBehavior && !arranging && (!inspector.ShowsProperties || SectionItems.Contains(PanelSections.Behavior)));
-        // "Громкость · Press → show Volume" for a link into the screen, "Press → Audio" for the button's own
-        BehaviorRows.ItemsSource = state.Behavior.Select(entry => new BehaviorRow(
-            (entry.SourceName is { } from ? $"{from} · " : "") + Describe(entry.Step), entry.Source, entry.LinkKey)).ToList();
-        BehaviorNote.Text = state.Hint == BehaviorHint.None ? "" : Loc.T(state.Hint.ToString());
-        PropsTitle.Tag = state.CanRename ? "name" : null;
-        PropertiesBody.Visibility = Show(inspector.ShowsProperties && !arranging);
-        SectionsRoom.Visibility = Show(arranging);
-        SectionsMore.Visibility = Show(inspector.ShowsProperties);
+        InspectorCard.Update(PresetsShown, ArrangingSections);
         ShowFilling(sectionFilling);
-        CodeBody.Visibility = Show(inspector.ShowsCode);
-
-        static Visibility Show(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    public InspectorPanel InspectorPanel => InspectorCard;  // for the tests
 
     // The model gives the same list while only highlights change; its WPF item containers then stay.
     private static void ShowRows(ItemsControl control, IReadOnlyList<PanelRow> rows, Func<string, System.Windows.Media.Geometry> icon)
@@ -318,147 +265,11 @@ public partial class EditorWindow : Window
         if (LayerRows.IsMouseOver) hover = (Mouse.DirectlyOver as FrameworkElement)?.DataContext is SideRow { Key: { } key } && session.Layer(key) is not null ? key : null;
     }
 
-    // The right card's head line as shown ("Mute | Button · Home"), null while the card is its head alone (for tests)
-    public string? InspectorLine => Props.Visibility == Visibility.Visible ? $"{PropsTitle.Text} | {PropsKind.Text}" : null;
-
-    // What the two tabs hold for the selection (for tests)
-    public IReadOnlyList<InspectorSection> InspectorSections { get; private set; } = [];
-    public IReadOnlyList<InspectorSection> CodeValues { get; private set; } = [];
-    public string InspectorCode { get; private set; } = "";
-    public IReadOnlyList<BehaviorRow> BehaviorLines => BehaviorRows.ItemsSource as IReadOnlyList<BehaviorRow> ?? [];
-
-    // Logic shows the code (Dev Mode), Design the properties
-    public bool CodeShown => Props.Visibility == Visibility.Visible && CodeBody.Visibility == Visibility.Visible;
-
-    private static void ShowSections(ObservableCollection<InspectorSectionSlot> slots, IReadOnlyList<InspectorSection> sections)
-    {
-        for (int i = 0; i < sections.Count; i++)
-        {
-            if (i == slots.Count) slots.Add(new());
-            slots[i].Update(sections[i]);
-        }
-        while (slots.Count > sections.Count) slots.RemoveAt(slots.Count - 1);
-    }
-
-    private IReadOnlyList<string> SectionItems => PanelSections.Shown(settings.SectionOrder, settings.SectionsHidden);
-    private IReadOnlyList<InspectorSection> Arranged(IReadOnlyList<InspectorSection> sections) => PanelSections.Arrange(sections, SectionItems, section => section.Key);
-
-    private void ShowProperties(IReadOnlyList<InspectorSection> sections)
-    {
-        sections = Arranged(sections);
-        InspectorSections = sections;
-        MarkShownState();
-        if (inspector.Shown && inspector.ShowsProperties)
-            ShowLayout(PropSections, propertyLayouts, sections, "PropertySection");
-    }
-
-    // The state of a button on the canvas (05-079): its name on the right card stands out. The panels are not renewed, so
-    // the field being typed into keeps its text and caret.
-    private void MarkShownState()
-    {
-        foreach (var row in InspectorSections.SelectMany(section => section.Rows).OfType<ColorRow>()) row.Shown = row.State == session.ShownState;
-    }
-
     private void StateShown()
     {
-        MarkShownState();
+        InspectorCard.MarkShownState();
         Surface.Invalidate();
     }
-
-    private void StateClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button { DataContext: ColorRow { State: { } role } }) return;
-        if (openField is not null) Surface.Focus();  // what is typed is kept first
-        session.ShowState(role);
-    }
-
-    private static string LayoutKey(IReadOnlyList<InspectorSection> sections) =>
-        string.Join("|", sections.Select(section => string.Join(",", section.Rows.Select(row => row switch
-        {
-            FieldPair field => $"field:{field.Wide}:{field.RightKey is not null}",
-            ColorRow color => $"color:{color.Label is not null}:{color.Second is not null}",
-            _ => row.GetType().Name,
-        }))));
-
-    private static InspectorLayout CreateLayout(StackPanel host, string key, string template)
-    {
-        var slots = new ObservableCollection<InspectorSectionSlot>();
-        var view = new ItemsControl
-        {
-            ItemsSource = slots,
-            ItemTemplate = (DataTemplate)host.FindResource(template),
-            Focusable = false,
-            Visibility = Visibility.Collapsed,
-        };
-        host.Children.Add(view);
-        return new(key, slots, view);
-    }
-
-    private static void ShowLayout(StackPanel host, List<InspectorLayout> layouts, IReadOnlyList<InspectorSection> sections, string template)
-    {
-        // Different layer kinds need different rows. Keep a few recently used arrangements of controls alive,
-        // and bind their fields to the new selection instead of rebuilding the WPF templates on every switch.
-        string key = LayoutKey(sections);
-        var previous = layouts.FirstOrDefault(item => item.View.Visibility == Visibility.Visible);
-        var layout = layouts.FirstOrDefault(item => item.Key == key);
-        if (layout is null) layout = CreateLayout(host, key, template);
-        else layouts.Remove(layout);
-        layouts.Add(layout);
-        ShowSections(layout.Slots, sections);
-        if (previous != layout)
-        {
-            if (previous is not null) previous.View.Visibility = Visibility.Collapsed;
-            layout.View.Visibility = Visibility.Visible;
-        }
-        if (layouts.Count > InspectorCacheLimit)
-        {
-            host.Children.Remove(layouts[0].View);
-            layouts.RemoveAt(0);
-        }
-    }
-
-    // Realize one arrangement of fields for each control kind when a project opens. The first selection
-    // of a common kind then reuses the same WPF templates as later selections.
-    private void PrepareInspectorLayouts()
-    {
-        double width = PropSections.ActualWidth;
-        if (width <= 0) return;
-        foreach (var layer in session.Screen(session.ActiveScreen).Layers.DistinctBy(item => item.Kind))
-        {
-            PrepareLayout(PropSections, propertyLayouts, Arranged(Inspector.Design(layer)), "PropertySection", width);
-            PrepareLayout(CodeSections, codeLayouts, Inspector.Code(layer), "CodeSection", width);
-        }
-    }
-
-    private static void PrepareLayout(StackPanel host, List<InspectorLayout> layouts, IReadOnlyList<InspectorSection> sections,
-        string template, double width)
-    {
-        string key = LayoutKey(sections);
-        if (layouts.Count >= InspectorCacheLimit || layouts.Any(item => item.Key == key)) return;
-        var layout = CreateLayout(host, key, template);
-        ShowSections(layout.Slots, sections);
-        layout.View.Visibility = Visibility.Hidden;
-        layout.View.Measure(new Size(width, double.PositiveInfinity));
-        layout.View.Arrange(new Rect(new Point(), layout.View.DesiredSize));
-        layout.View.Visibility = Visibility.Collapsed;
-        layouts.Add(layout);
-    }
-
-    private void ShowCode(IReadOnlyList<InspectorSection> sections, IReadOnlyList<(string Text, CodeKind Kind)> tokens)
-    {
-        CodeValues = sections;
-        InspectorCode = Inspector.Text(tokens);
-        if (!inspector.Shown || !inspector.ShowsCode) return;
-        ShowLayout(CodeSections, codeLayouts, sections, "CodeSection");
-        CodeText.Show(InspectorCode, tokens);
-    }
-
-    private void CopyValueClick(object sender, RoutedEventArgs e)
-    {
-        if ((sender as FrameworkElement)?.DataContext is ValueRow row) Copy(row.Value);
-    }
-
-    private void CopyCodeClick(object sender, RoutedEventArgs e) => Copy(InspectorCode);
 
     private void Copy(string text)
     {
@@ -945,21 +756,11 @@ public partial class EditorWindow : Window
     private void UpdateGeometryInspector(string key, PixelRect rect)
     {
         ControlStrip.ShowGeometry(rect, SelectedRects);
-        if (session.Selection != key) return;
-        PairOf("Position")?.UpdateValues(rect.X.ToString(CultureInfo.InvariantCulture), rect.Y.ToString(CultureInfo.InvariantCulture));
-        PairOf("Layout")?.UpdateValues(rect.Width.ToString(CultureInfo.InvariantCulture), rect.Height.ToString(CultureInfo.InvariantCulture));
-        if (session.Selected.Count < 2 || PairOf("Spacing") is not { } gaps) return;
-        // After an edit the session knows them already; the layers of a gesture stand elsewhere than in the document
-        var rects = drag?.Preview is null ? null : SelectedRects();
-        int? Gap(LayerAxis axis) => rects is null ? session.SelectionGap(axis) : LayerGeometry.Gap(rects, axis);
-        gaps.UpdateValues(Inspector.GapText(Gap(LayerAxis.Horizontal)), Inspector.GapText(Gap(LayerAxis.Vertical)));
+        if (session.Selection == key) InspectorCard.ShowGeometry(rect, drag?.Preview is null ? null : SelectedRects());
     }
 
     // Where the selected layers stand now, in a gesture too
     private IReadOnlyList<PixelRect> SelectedRects() => [.. drag?.Preview?.Rects().Values ?? session.SelectedLayers.Select(layer => layer.Rect)];
-
-    // The two fields a section starts with; null when the user took the section off
-    private FieldPair? PairOf(string section) => InspectorSections.FirstOrDefault(one => one.Key == section)?.Rows[0] as FieldPair;
 
     public void EndDrag() => EndTool(commit: true);
 
@@ -1075,19 +876,12 @@ public partial class EditorWindow : Window
 
     // ---------- The left card ----------
 
-    private System.Windows.Media.Geometry ScreenIcon(string kind) => Glyph(kind switch
-    {
-        "start" => "IconHome",
-        "popups" => "IconGroup",
-        "popup" => "IconPopup",
-        "offline" => "IconOffline",
-        _ => "IconPage"
-    });
+    private System.Windows.Media.Geometry ScreenIcon(string kind) => Glyph(PanelItems.IconOfScreen(kind));
 
     private System.Windows.Media.Geometry Glyph(string key) => (System.Windows.Media.Geometry)FindResource(key);
 
     private System.Windows.Media.Geometry KindIcon(string kind) =>
-        Glyph("Icon" + (ControlCatalog.Find(kind)?.Title ?? "Unknown"));
+        Glyph(PanelItems.IconOfKind(kind));
 
     private void ScreenRowClick(object sender, RoutedEventArgs e)
     {

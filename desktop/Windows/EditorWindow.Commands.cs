@@ -216,8 +216,7 @@ public partial class EditorWindow
         ChooseTool(ToolChoice.Move);  // the canvas tool has its touch panels there
         ShowInspectorPanel();
         UpdateLayout();
-        PropsTitle.Focus();
-        PropsTitle.SelectAll();
+        InspectorCard.EditName();
     }
 
     private void ShowInspectorPanel()

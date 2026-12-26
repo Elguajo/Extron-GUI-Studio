@@ -38,7 +38,7 @@ public partial class EditorWindow
         bool shown = PresetsShown;
         if (shown && openField is not null) Surface.Focus();  // what is being typed is applied before its field goes
         PresetPanel.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
-        Props.Visibility = inspector.Shown && !shown ? Visibility.Visible : Visibility.Collapsed;
+        InspectorCard.Visibility = inspector.Shown && !shown ? Visibility.Visible : Visibility.Collapsed;
         if (!shown) return;
         bool own = !session.Blank && session.Document.Profile is null;
         PresetNote.Text = Loc.T(session.Blank ? "PanelOrDrawNote" : own ? "OwnSizeNote" : "OnePanelNote");

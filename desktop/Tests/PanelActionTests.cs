@@ -77,8 +77,8 @@ internal static partial class Program
         window.Session.SetMode(EditorMode.Design);
         Check(window.ActiveTool == "Move" && ((Button)window.FindName("NewScreenButton")).IsEnabled, "Design activates the new-screen command");
         window.Session.Select("mute");
-        Check(window.InspectorSections.SelectMany(s => s.Rows).OfType<FieldPair>().Any(f => f.LeftProperty == "X" && f.RightProperty == "Y") &&
-            window.InspectorSections.SelectMany(s => s.Rows).OfType<ColorRow>().Any(r => r.First.Property == "states.normal.fill"), "inspector supplies editable geometry and state colors");
+        Check(window.InspectorPanel.Sections.SelectMany(s => s.Rows).OfType<FieldPair>().Any(f => f.LeftProperty == "X" && f.RightProperty == "Y") &&
+            window.InspectorPanel.Sections.SelectMany(s => s.Rows).OfType<ColorRow>().Any(r => r.First.Property == "states.normal.fill"), "inspector supplies editable geometry and state colors");
         window.Close();
         CheckInspectorCard();
     }
@@ -88,8 +88,8 @@ internal static partial class Program
     {
         var window = new EditorWindow(System.IO.Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
         var session = window.Session;
-        T Named<T>(string name) => (T)window.FindName(name);
-        string Card() => $"{window.InspectorLine} | {Named<TextBlock>("BehaviorTitle").Text}: {string.Join("; ", window.BehaviorLines.Select(b => b.Text))} | " +
+        T Named<T>(string name) => (T)(window.FindName(name) ?? window.InspectorPanel.FindName(name));
+        string Card() => $"{window.InspectorPanel.Line} | {Named<TextBlock>("BehaviorTitle").Text}: {string.Join("; ", window.InspectorPanel.BehaviorLines.Select(b => b.Text))} | " +
             $"{(Named<FrameworkElement>("BehaviorBlock").Visibility == Visibility.Visible ? Named<TextBlock>("BehaviorNote").Text : "hidden")} | {Named<TextBox>("PropsTitle").Tag ?? "fixed"}";
         void Is(string expected, string what)
         {
@@ -114,7 +114,7 @@ internal static partial class Program
         string bare = session.AddLayer("button", new PixelRect(10, 60, 100, 40));
         Is("Button 1 | Button · Audio | Behavior:  | No actions. Links are drawn in Logic. | name", "a button without actions");
         session.SelectMany([label, bare]);
-        Check(window.InspectorLine == "2 layers selected | Audio" && Named<TextBox>("PropsTitle").Tag is null && !window.CodeShown &&
+        Check(window.InspectorPanel.Line == "2 layers selected | Audio" && Named<TextBox>("PropsTitle").Tag is null && !window.InspectorPanel.CodeShown &&
             Named<FrameworkElement>("BehaviorBlock").Visibility == Visibility.Collapsed, "right card, two layers: the count, no name to edit and no behaviour");
 
         // The name's own field, as every field of the card: focus opens the edit, Enter writes it, another selection
@@ -148,7 +148,7 @@ internal static partial class Program
         Focus();
         name.Text = "Mix";
         Press(Key.Enter);
-        Check(session.Screen("audio").Name == "Mix" && window.InspectorLine == "Mix | Page" && session.Undo() && window.InspectorLine == "Audio | Page",
+        Check(session.Screen("audio").Name == "Mix" && window.InspectorPanel.Line == "Mix | Page" && session.Undo() && window.InspectorPanel.Line == "Audio | Page",
             "right card, the screen's name is edited the same way and undone");
         window.Close();
     }

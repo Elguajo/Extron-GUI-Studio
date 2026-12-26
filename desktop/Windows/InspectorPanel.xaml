@@ -1,0 +1,155 @@
+<Border x:Class="Extron.Studio.Windows.InspectorPanel"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Extron.Studio.Windows">
+ <!-- The styles are the window's (EditorWindow.xaml), found once the panel stands in it -->
+ <!-- .props. What it shows follows the mode, as Figma's Design panel and Dev Mode are two modes:
+      Design — the properties (Figma's Design panel), then the behaviour line;
+      Logic — the behaviour first, then what a program needs (Dev Mode): IDs, rect, colours, the record -->
+ <DockPanel>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+   <StackPanel Margin="14,8,14,4">
+    <!-- .props-head: a 30 px icon, the name 15/600 and what it is -->
+    <DockPanel Margin="0,0,0,12">
+     <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="6" Background="{DynamicResource Panel2}" Margin="0,0,10,0">
+      <Path x:Name="PropsIcon" Style="{DynamicResource Icon}" Stroke="{DynamicResource Text}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Border>
+     <StackPanel VerticalAlignment="Center">
+      <TextBox x:Name="PropsTitle" Style="{DynamicResource EditValue}" Margin="-2,0,0,0" FontSize="15" FontWeight="SemiBold"/>
+      <TextBlock x:Name="PropsKind" FontSize="12" Foreground="{DynamicResource Dim}" TextTrimming="CharacterEllipsis"/>
+     </StackPanel>
+    </DockPanel>
+
+    <!-- Properties: the sections Inspector.Design builds for this kind -->
+    <StackPanel x:Name="PropertiesBody">
+     <StackPanel x:Name="PropSections">
+      <StackPanel.Resources>
+       <DataTemplate DataType="{x:Type local:FieldPair}">
+        <Grid Margin="0,0,0,6">
+         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+         <Border Style="{DynamicResource Field}" Grid.ColumnSpan="{Binding LeftSpan}" Margin="{Binding LeftMargin}" ToolTip="{Binding LeftTip}">
+          <DockPanel><TextBlock Style="{DynamicResource FieldKey}" Text="{Binding LeftKey}"/><TextBox Style="{DynamicResource EditValue}" Text="{Binding LeftValue, Mode=OneWay}" Tag="{Binding LeftProperty}" AutomationProperties.Name="{Binding LeftName}" AutomationProperties.HelpText="{Binding LeftTip}"/></DockPanel>
+         </Border>
+         <Border Style="{DynamicResource Field}" Grid.Column="1" Margin="4,0,0,0" Visibility="{Binding RightVisibility}">
+          <DockPanel><TextBlock Style="{DynamicResource FieldKey}" Text="{Binding RightKey}"/><TextBox Style="{DynamicResource EditValue}" Text="{Binding RightValue, Mode=OneWay}" Tag="{Binding RightProperty}" AutomationProperties.Name="{Binding RightKey}"/></DockPanel>
+         </Border>
+        </Grid>
+       </DataTemplate>
+       <DataTemplate DataType="{x:Type local:Swatch}">
+        <Border Style="{DynamicResource Field}" ToolTip="{Binding Tip}">
+         <DockPanel>
+          <Button Style="{DynamicResource SwatchButton}" Click="SwatchClick" ToolTip="{local:T ProjectColorsTip}" AutomationProperties.Name="{local:T ProjectColorsTip}"/>
+          <TextBox Style="{DynamicResource EditValue}" Text="{Binding EditValue, Mode=OneWay}" Tag="{Binding Property}" AutomationProperties.Name="{Binding Tip}"/>
+         </DockPanel>
+        </Border>
+       </DataTemplate>
+       <DataTemplate DataType="{x:Type local:ColorRow}">
+        <DockPanel Margin="0,0,0,6">
+         <TextBlock DockPanel.Dock="Left" Width="64" Text="{Binding Label}" Foreground="{DynamicResource Dim}" FontSize="12"
+                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Visibility="{Binding LabelVisibility}"/>
+         <Button DockPanel.Dock="Left" Width="60" Margin="0,0,4,0" Style="{DynamicResource StateButton}" Content="{Binding Label}" Click="StateClick"
+                 ToolTip="{Binding StateTip}" AutomationProperties.HelpText="{Binding StateTip}" Visibility="{Binding StateVisibility}"/>
+         <!-- A ContentPresenter takes its content as DataContext: the row's own values come through the Grid -->
+         <Grid x:Name="Colors">
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+          <ContentPresenter Content="{Binding First}" Grid.ColumnSpan="{Binding DataContext.FirstSpan, ElementName=Colors}"
+                            Margin="{Binding DataContext.FirstMargin, ElementName=Colors}"/>
+          <ContentPresenter Content="{Binding Second}" Grid.Column="1" Margin="3,0,0,0"
+                            Visibility="{Binding DataContext.SecondVisibility, ElementName=Colors}"/>
+         </Grid>
+        </DockPanel>
+       </DataTemplate>
+       <DataTemplate x:Key="PropertySection">
+        <Border Style="{DynamicResource Group}" Padding="0,12,0,6">
+         <StackPanel>
+          <TextBlock Style="{DynamicResource H3}" Text="{Binding Title}"/>
+          <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+           <ItemsControl.ItemTemplate>
+            <DataTemplate><ContentPresenter Content="{Binding Value}"/></DataTemplate>
+           </ItemsControl.ItemTemplate>
+          </ItemsControl>
+         </StackPanel>
+        </Border>
+       </DataTemplate>
+      </StackPanel.Resources>
+     </StackPanel>
+
+    </StackPanel>
+
+    <!-- PopkaStudio's On tap (panels.js onTap): here the button's events; a row opens Logic -->
+    <Border x:Name="BehaviorBlock" Style="{DynamicResource Group}" Visibility="Collapsed">
+     <StackPanel>
+      <TextBlock x:Name="BehaviorTitle" Style="{DynamicResource H3}"/>
+      <ItemsControl x:Name="BehaviorRows">
+       <ItemsControl.ItemTemplate>
+        <DataTemplate>
+         <Button Style="{DynamicResource FieldButton}" Click="BehaviorClick" Margin="0,0,0,6">
+          <DockPanel>
+           <Path DockPanel.Dock="Right" Style="{DynamicResource Icon}" Data="{DynamicResource IconChevron}" Width="12" Height="12"
+                 Stroke="{DynamicResource Faint}" RenderTransformOrigin="0.5,0.5"><Path.RenderTransform><RotateTransform Angle="-90"/></Path.RenderTransform></Path>
+           <TextBlock Text="{Binding Text}" Foreground="{DynamicResource Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+          </DockPanel>
+         </Button>
+        </DataTemplate>
+       </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <TextBlock x:Name="BehaviorNote" FontSize="12" Foreground="{DynamicResource Faint}" TextWrapping="Wrap"/>
+     </StackPanel>
+    </Border>
+
+    <!-- The sections as a list while the user arranges them (05-046), then the way there -->
+    <Grid x:Name="SectionsRoom" Visibility="Collapsed">
+     <StackPanel x:Name="SectionChips" KeyboardNavigation.TabNavigation="Once"/>
+     <Border x:Name="SectionMark" Style="{DynamicResource DropMark}"/>
+    </Grid>
+    <Border x:Name="SectionsMore" Style="{DynamicResource Group}" Padding="0,8">
+     <Button Style="{DynamicResource MoreDots}" Click="SectionsMoreClick" ToolTip="{local:T CustomizeSections}" AutomationProperties.Name="{local:T CustomizeSections}" AutomationProperties.AutomationId="SectionsMoreButton"/>
+    </Border>
+
+    <!-- Code: Dev Mode's values a click copies, then the record as the project keeps it -->
+    <StackPanel x:Name="CodeBody" Visibility="Collapsed">
+     <StackPanel x:Name="CodeSections">
+      <StackPanel.Resources>
+       <DataTemplate x:Key="CodeSection">
+        <Border Style="{DynamicResource Group}" Padding="0,12,0,8">
+         <StackPanel>
+          <TextBlock Style="{DynamicResource H3}" Text="{Binding Title}"/>
+          <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+           <ItemsControl.ItemTemplate>
+            <DataTemplate>
+             <Button DataContext="{Binding Value}" Style="{DynamicResource CopyRow}" Click="CopyValueClick" AutomationProperties.Name="{Binding Key}" AutomationProperties.HelpText="{Binding Tip}">
+              <DockPanel>
+               <TextBlock DockPanel.Dock="Left" Text="{Binding Key}" ToolTip="{Binding Tip}" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+               <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Border Style="{DynamicResource SwatchBox}" Background="{Binding Swatch}" Visibility="{Binding SwatchVisibility}"/>
+                <TextBlock Text="{Binding Value}" FontFamily="Cascadia Mono, Consolas" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+               </StackPanel>
+              </DockPanel>
+             </Button>
+            </DataTemplate>
+           </ItemsControl.ItemTemplate>
+          </ItemsControl>
+         </StackPanel>
+        </Border>
+       </DataTemplate>
+      </StackPanel.Resources>
+     </StackPanel>
+     <Border Style="{DynamicResource Group}" Padding="0,12">
+      <Border Background="{DynamicResource CodeFill}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="6">
+       <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Height="32" Margin="10,0,4,0">
+         <Button DockPanel.Dock="Right" Style="{DynamicResource Flat}" Padding="6,0" Height="26" Click="CopyCodeClick"
+                 ToolTip="{local:T CopyCodeTip}" AutomationProperties.Name="{local:T CopyCodeTip}">
+          <Path Style="{DynamicResource Icon}" Data="{DynamicResource IconCopy}" Width="14" Height="14" StrokeThickness="1.3"
+                Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+         </Button>
+         <TextBlock Text="{local:T CodeHead}" Foreground="{DynamicResource Dim}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"/>
+        </DockPanel>
+        <local:CodePreview x:Name="CodeText" Margin="10,0,10,10"/>
+       </DockPanel>
+      </Border>
+     </Border>
+    </StackPanel>
+   </StackPanel>
+  </ScrollViewer>
+ </DockPanel>
+</Border>

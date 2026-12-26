@@ -142,7 +142,7 @@ public partial class EditorWindow
         UpdateCaption();
         if (fitted) Fit(); else ShowZoom();
         Refresh();
-        if (IsLoaded) { PrepareInspectorLayouts(); Surface.Focus(); }
+        if (IsLoaded) { InspectorCard.Prepare(); Surface.Focus(); }
     }
 
     private void ShowTabs()

@@ -23,7 +23,7 @@ internal static partial class Program
         window.UpdateLayout();
         var w = window.Session;
         string untouched = w.Document.Serialize();
-        T Part<T>(string name) => (T)window.FindName(name);
+        T Part<T>(string name) => (T)(window.FindName(name) ?? window.InspectorPanel.FindName(name));
         var bar = Part<Card>("ArrangeBar");
         var left = Part<Card>("LeftPanel");
         var space = Part<FrameworkElement>("Workspace");
@@ -236,7 +236,7 @@ internal static partial class Program
         var (window, saved) = FillingWindow(tools: AligningTools);
         var w = window.Session;
         string untouched = w.Document.Serialize();
-        T Part<T>(string name) => (T)window.FindName(name);
+        T Part<T>(string name) => (T)(window.FindName(name) ?? window.InspectorPanel.FindName(name));
         var space = Part<FrameworkElement>("Workspace");
         Card bar = Part<Card>("ArrangeBar"), card = Part<Card>("CustomizeCard");
         StackPanel list = Part<StackPanel>("CustomizeList");
@@ -351,14 +351,14 @@ internal static partial class Program
         var (window, saved) = FillingWindow();
         var w = window.Session;
         string untouched = w.Document.Serialize();
-        T Part<T>(string name) => (T)window.FindName(name);
+        T Part<T>(string name) => (T)(window.FindName(name) ?? window.InspectorPanel.FindName(name));
         var space = Part<FrameworkElement>("Workspace");
         Card right = Part<Card>("RightPanel"), card = Part<Card>("CustomizeCard");
         StackPanel list = Part<StackPanel>("CustomizeList"), chips = Part<StackPanel>("SectionChips");
         FrameworkElement body = Part<FrameworkElement>("PropertiesBody"), behavior = Part<FrameworkElement>("BehaviorBlock"), more = Part<FrameworkElement>("SectionsMore");
         void Click(ButtonBase button) { button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); window.UpdateLayout(); }
         Rect At(FrameworkElement of) { window.UpdateLayout(); return new(of.TranslatePoint(new Point(), space), of.RenderSize); }
-        string Titles() => string.Join(" ", window.InspectorSections.Select(section => section.Title)) + (behavior.Visibility == Visibility.Visible ? " +" : "");
+        string Titles() => string.Join(" ", window.InspectorPanel.Sections.Select(section => section.Title)) + (behavior.Visibility == Visibility.Visible ? " +" : "");
         string Chips() => string.Join(" ", chips.Children.OfType<Button>().Select(chip => (string)chip.DataContext));
         Button Line(string item) => list.Children.OfType<Button>().First(line => Equals(line.DataContext, item));
         Button Chip(string item) => chips.Children.OfType<Button>().First(chip => Equals(chip.DataContext, item));
@@ -387,7 +387,7 @@ internal static partial class Program
         Check(Titles() == "ID Position Layout States" && body.IsVisible && chips.Children.Count == 0, "sections: the panel has the user's order without those taken off");
 
         // The values still follow the layer, wherever their section stands
-        string Pair(string key) { var pair = (FieldPair)window.InspectorSections.First(section => section.Key == key).Rows[0]; return $"{pair.LeftValue}, {pair.RightValue}"; }
+        string Pair(string key) { var pair = (FieldPair)window.InspectorPanel.Sections.First(section => section.Key == key).Rows[0]; return $"{pair.LeftValue}, {pair.RightValue}"; }
         window.EditKey(Key.Right, ModifierKeys.None);
         Check(Pair("Position") == "113, 218" && Pair("Layout") == "172, 66" && w.Undo(), "sections: an arrow key moves the layer, its fields follow in their new place");
         window.TakeOffSection("Position");
@@ -404,12 +404,12 @@ internal static partial class Program
         window.CustomizeSections(true);
         w.SetMode(EditorMode.Logic);
         window.UpdateLayout();
-        Check(!window.Customizing && behavior.IsVisible && window.CodeShown && !more.IsVisible && !window.CommandOf("CustomizeSections").Can, "sections: Logic shows the behaviour whatever was taken off in Design");
+        Check(!window.Customizing && behavior.IsVisible && window.InspectorPanel.CodeShown && !more.IsVisible && !window.CommandOf("CustomizeSections").Can, "sections: Logic shows the behaviour whatever was taken off in Design");
         w.SetMode(EditorMode.Design);
 
         // Everything off, folded, from one to another, the reset
         foreach (string section in PanelSections.All) window.TakeOffSection(section);
-        Check(Titles() == "" && more.IsVisible && window.InspectorLine == "Mute | Button · Home", "sections: with none left the name and … stay");
+        Check(Titles() == "" && more.IsVisible && window.InspectorPanel.Line == "Mute | Button · Home", "sections: with none left the name and … stay");
         var fold = (Button)((DockPanel)((DockPanel)right.Child).Children[0]).Children[0];
         Click(fold);
         window.CommandOf("CustomizeSections").Run();
@@ -431,7 +431,7 @@ internal static partial class Program
         window.CustomizeSections(true);
         Click(Line("ObjectId"));
         window.CustomizeSections(false);
-        string Own() => window.InspectorSections.SingleOrDefault(section => section.Key == "ObjectId")?.Rows is [FieldPair { LeftProperty: null, LeftKey: "", LeftName: "Object ID", LeftTip.Length: > 0 } pair] ? pair.LeftValue : "";
+        string Own() => window.InspectorPanel.Sections.SingleOrDefault(section => section.Key == "ObjectId")?.Rows is [FieldPair { LeftProperty: null, LeftKey: "", LeftName: "Object ID", LeftTip.Length: > 0 } pair] ? pair.LeftValue : "";
         string mute = $"{Titles()} {Own()}";
         w.Select("card");
         string shape = $"{Titles()} {Own()}";

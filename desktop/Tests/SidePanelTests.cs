@@ -58,7 +58,7 @@ internal static partial class Program
         double under = At(screens).Y - At(left).Y;
         Check(window.FindName("ProjectName") is null && under is >= 24 and < 40, $"left panel: the screens stand right under its head ({under})");
         Check(((string)Part<Button>("StatusSave").ToolTip).EndsWith("Project: " + window.Session.Document.Name, StringComparison.Ordinal), "status bar: the tip of Saved names the project");
-        var props = Part<Border>("Props");
+        var props = window.InspectorPanel;
         Check(window.FindName("ExportButton") is null && At(props).Y - At(right).Y is >= 24 and < 30 && props.IsVisible, "right panel: the properties stand right under its head");
         var (screensAt, layersAt) = (At(screens), At(layers));
         window.Session.StartTry();

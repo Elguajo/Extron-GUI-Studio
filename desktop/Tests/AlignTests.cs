@@ -21,8 +21,8 @@ internal static partial class Program
             Check(handled && w.RectOf("mute") == LayerGeometry.Align(mute, frame, align) && w.RectOf("volume") == LayerGeometry.Align(volume, frame, align) &&
                 w.Selected.Count == 2, $"Alt+{key}: {align} for the selected group");
             var bounds = w.SelectionBounds!.Value;
-            Check(((FieldPair)window.InspectorSections[0].Rows[0]).LeftValue == bounds.X.ToString() &&
-                ((FieldPair)window.InspectorSections[0].Rows[0]).RightValue == bounds.Y.ToString(), $"Alt+{key}: the card shows the new common frame");
+            Check(((FieldPair)window.InspectorPanel.Sections[0].Rows[0]).LeftValue == bounds.X.ToString() &&
+                ((FieldPair)window.InspectorPanel.Sections[0].Rows[0]).RightValue == bounds.Y.ToString(), $"Alt+{key}: the card shows the new common frame");
             window.EditKey(Key.Z, ModifierKeys.Control);
             Check(w.Document.Serialize() == untouched && w.Selected.Count == 2, $"Alt+{key}: Ctrl+Z returns the group");
         }
@@ -30,7 +30,7 @@ internal static partial class Program
 
         // Equal gaps: Ctrl+Alt+H and V from three layers on; the card shows a gap once it is the same everywhere
         var gaps = ModifierKeys.Control | ModifierKeys.Alt;
-        FieldPair Gaps() => (FieldPair)window.InspectorSections[2].Rows[0];
+        FieldPair Gaps() => (FieldPair)window.InspectorPanel.Sections[2].Rows[0];
         Check(Gaps() is { LeftValue: "46", RightValue: "—" } && !window.EditKey(Key.H, gaps) && !w.CanUndo, "two layers: the card shows their gap, Ctrl+Alt+H has nothing to share out");
         w.SelectMany(["title", "mute", "volume"]);
         Check(Gaps() is { LeftValue: "—", RightValue: "—" } && window.EditKey(Key.V, gaps) && w.RectOf("mute").Y == 171 && w.RectOf("volume").Y == 244 &&

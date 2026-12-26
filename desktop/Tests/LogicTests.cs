@@ -40,7 +40,7 @@ internal static partial class Program
             window.ToolKey(Key.L, down: true);
             Drag(On(0, 180, 530), On(2, 640, 700));
             Check(session.Selected.Count == 3 && session.LinksFrom("button-1") is [{ Target: "volume" }] && session.LinksFrom("button-2") is [{ Target: "volume" }] && session.LinksFrom("open-audio").Count == 2 &&
-                window.BehaviorLines.Count == 4 && window.BehaviorLines[0].Text.Contains("Audio"), "an arrow from one of three selected buttons starts at all three, the card lists them");
+                window.InspectorPanel.BehaviorLines.Count == 4 && window.InspectorPanel.BehaviorLines[0].Text.Contains("Audio"), "an arrow from one of three selected buttons starts at all three, the card lists them");
             Check(session.Undo() && !session.CanUndo && session.Document.Serialize() == before, "one undo step");
             session.Select(null);
             Drag(On(0, 180, 530), On(2, 640, 700));

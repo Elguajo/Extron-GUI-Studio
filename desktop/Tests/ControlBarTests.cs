@@ -28,7 +28,7 @@ internal static partial class Program
         window.UpdateLayout();
         var w = window.Session;
         string untouched = w.Document.Serialize();
-        T Part<T>(string name) => (T)(window.FindName(name) ?? window.ControlPanel.FindName(name));
+        T Part<T>(string name) => (T)(window.FindName(name) ?? window.ControlPanel.FindName(name) ?? window.InspectorPanel.FindName(name));
         var strip = Part<Border>("ControlStrip");
         var chips = Part<WrapPanel>("ControlChips");
         var list = Part<StackPanel>("CustomizeList");
@@ -151,7 +151,7 @@ internal static partial class Program
         w.EditProperty(twin, "states.feedback.fill", "#112233");
         w.SelectMany(["mute", twin]);
         Settle();
-        ColorRow[] States() => [.. window.InspectorSections.Single(section => section.Key == "States").Rows.Cast<ColorRow>()];
+        ColorRow[] States() => [.. window.InspectorPanel.Sections.Single(section => section.Key == "States").Rows.Cast<ColorRow>()];
         string Said() => string.Join(" ", States().Select(row => $"{row.Label} {row.First.Hex}/{row.Second!.Hex}"));
         Check(Said() == "Normal 284266/F7FAFF Feedback —/F7FAFF Pressed 3B5780/F7FAFF", "right panel: the states of several buttons, a dash where they differ: " + Said());
         TextBox StateField(string path) => Seen<TextBox>(Part<Card>("RightPanel")).First(box => box.IsVisible && Equals(box.Tag, path));
@@ -171,7 +171,7 @@ internal static partial class Program
         w.Select("mute");
         Settle();
         string Marked() => string.Join(" ", OwnStates().Where(row => row.Shown).Select(row => row.State));
-        ColorRow[] OwnStates() => [.. window.InspectorSections.Single(section => section.Key == "States").Rows.OfType<ColorRow>()];
+        ColorRow[] OwnStates() => [.. window.InspectorPanel.Sections.Single(section => section.Key == "States").Rows.OfType<ColorRow>()];
         Button StateName(string role) => Seen<Button>(Part<Card>("RightPanel")).First(button => button.IsVisible && button.DataContext is ColorRow row && row.State == role && button.Content is string);
         Check(Marked() == "normal" && new[] { "normal", "feedback", "pressed" }.All(role => ((string)StateName(role).ToolTip).StartsWith($"{StateName(role).Content} · ", StringComparison.Ordinal)) &&
             Tips().Distinct().Count() == 3, "right panel: the states of a button are named, each with its own tip, Normal is shown");
@@ -201,7 +201,7 @@ internal static partial class Program
         Check(Marked() == "normal" && !w.CanUndo && w.Document.Serialize() == untouched, "right panel: another selection brings Normal back");
 
         w.SelectMany(["mute", "title"]);
-        Check(window.InspectorSections.All(section => section.Key != "States") && w.Document.Serialize() == untouched, "right panel: a button and a label have no states in common");
+        Check(window.InspectorPanel.Sections.All(section => section.Key != "States") && w.Document.Serialize() == untouched, "right panel: a button and a label have no states in common");
 
         // 05-068: the place, the size and the ID are not here at first; the user may put them back from the list
         w.Select("mute");
@@ -216,7 +216,7 @@ internal static partial class Program
         // It edits as the right card does
         w.Select("mute");
         Type(Field("geometry", "X"), "120");
-        Check(w.RectOf("mute").X == 120 && window.InspectorSections[0].Rows[0] is FieldPair { LeftValue: "120" } && w.Undo() && !w.CanUndo && Field("geometry", "X").Text == "112", "control panel: X typed, the right card follows, one undo step");
+        Check(w.RectOf("mute").X == 120 && window.InspectorPanel.Sections[0].Rows[0] is FieldPair { LeftValue: "120" } && w.Undo() && !w.CanUndo && Field("geometry", "X").Text == "112", "control panel: X typed, the right card follows, one undo step");
         w.Select("title");
         Type(Field("text", "text"), "Sound");
         window.ControlPanel.SetOnBar("textColor", "#9E223D");

@@ -101,7 +101,7 @@ internal static partial class Program
     // The same thing looks the same wherever it stands: the eight differences the owner listed
     static void CheckOneLook(EditorWindow window, Func<DependencyObject, IEnumerable<DependencyObject>> all)
     {
-        T Part<T>(string name) where T : class => (T)window.FindName(name);
+        T Part<T>(string name) where T : class => (T)(window.FindName(name) ?? window.InspectorPanel.FindName(name));
         void Settle() { window.UpdateLayout(); window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); }
         static T Above<T>(DependencyObject at) where T : DependencyObject { while (at is not T) at = VisualTreeHelper.GetParent(at); return (T)at; }
 

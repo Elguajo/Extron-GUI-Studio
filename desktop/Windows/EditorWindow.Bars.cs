@@ -10,7 +10,7 @@ using Extron.Studio.Core.Panels;
 
 namespace Extron.Studio.Windows;
 
-public partial class EditorWindow : IControlPanelHost
+public partial class EditorWindow : IControlPanelHost, IInspectorHost
 {
     // Keep the original cards and controls alive. Only their chrome and position change.
     // The side panels fold, dock and float (EditorWindow.Sides.cs), the bar with the modes only moves. The tools
@@ -182,6 +182,7 @@ public partial class EditorWindow : IControlPanelHost
     {
         SetupCustomize();
         ControlStrip.Setup(this);
+        InspectorCard.Setup(this);
         ControlStrip.CustomizeButton.Click += (_, _) => Customize(!ArrangingBar);
         ControlStrip.SizeChanged += (_, e) => { if (e.HeightChanged) PlaceSides(); };
         ControlBack.Click += (_, _) => RunFromMenu(commands["ControlBar"]);
@@ -216,17 +217,17 @@ public partial class EditorWindow : IControlPanelHost
 
     public ControlPanel ControlPanel => ControlStrip;  // for the tests
 
-    EditorSession IControlPanelHost.Session => session;
-    AppSettings IControlPanelHost.Settings => settings;
+    EditorSession IPanelHost.Session => session;
+    AppSettings IPanelHost.Settings => settings;
     IReadOnlyDictionary<string, Command> IControlPanelHost.Commands => commands;
-    InspectorModel IControlPanelHost.Inspector => inspector;
+    InspectorModel IPanelHost.Inspector => inspector;
     void IControlPanelHost.Run(Command command) => RunFromMenu(command);
     void IControlPanelHost.RefreshPanel() => UpdateControlBar();
     bool IControlPanelHost.IsTyping(TextBox box) => openField?.Box == box;
-    void IControlPanelHost.FinishField() { if (openField is not null) Surface.Focus(); }
+    void IPanelHost.FinishField() { if (openField is not null) Surface.Focus(); }
     void IControlPanelHost.CommitGeometry(Action change) => CommitGeometry(change);
-    void IControlPanelHost.OpenBehavior(object sender, RoutedEventArgs e) => BehaviorClick(sender, e);
-    void IControlPanelHost.CopyText(string text) => Copy(text);
+    void IPanelHost.OpenBehavior(object sender, RoutedEventArgs e) => BehaviorClick(sender, e);
+    void IPanelHost.CopyText(string text) => Copy(text);
     void IControlPanelHost.OpenTargets(Button anchor, IReadOnlyList<string> sources)
     {
         var menu = Menu(anchor);
@@ -234,10 +235,13 @@ public partial class EditorWindow : IControlPanelHost
         menu.IsOpen = true;
     }
 
+    string IInspectorHost.PanelModel => PanelModel;
+    void IInspectorHost.ArrangeSections() => CustomizeSections(!ArrangingSections);
+
     // The colours of the project under a swatch of the right panel (05-063)
-    private void SwatchClick(object sender, RoutedEventArgs e)
+    void IInspectorHost.OpenColors(Button swatch, string field)
     {
-        if (sender is not Button { DataContext: Swatch { Property: { } field } } swatch || !session.CanEdit) return;
+        if (!session.CanEdit) return;
         if (openField is not null) Surface.Focus();
         if (ControlCatalog.RoleOf(field) is { } role) session.ShowState(role);
         ControlStrip.OpenColors(swatch, field);

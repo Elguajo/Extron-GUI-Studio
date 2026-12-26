@@ -54,7 +54,7 @@ internal static partial class Program
         var w = window.Session;
         var mute = w.RectOf("mute");
         var from = new Point(mute.X + mute.Width / 2, mute.Y + mute.Height / 2);
-        string Position() { var f = (FieldPair)window.InspectorSections[0].Rows[0]; return $"{f.LeftValue}, {f.RightValue}"; }
+        string Position() { var f = (FieldPair)window.InspectorPanel.Sections[0].Rows[0]; return $"{f.LeftValue}, {f.RightValue}"; }
         window.Press(from, ModifierKeys.None);
         window.DragTo(from + new Vector(200, 20), ModifierKeys.Alt);
         string free = Position();

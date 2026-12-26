@@ -95,14 +95,14 @@ internal static partial class Program
         Click(At("volume"), ModifierKeys.Shift);
         var rows = (IReadOnlyList<SideRow>)((System.Windows.Controls.ItemsControl)window.FindName("LayerRows")).ItemsSource;
         Check(w.Selected.SequenceEqual(["mute", "volume"]) && rows.Count(r => r.Selected) == 2, "Shift+click selects both, the layer list too");
-        Check(window.InspectorLine!.Contains('2') && ((FieldPair)window.InspectorSections[0].Rows[0]).LeftValue == w.SelectionBounds!.Value.X.ToString() &&
-            window.InspectorSections.SelectMany(x => x.Rows).OfType<FieldPair>().All(f => f.LeftProperty is null or InspectorModel.GapX) && SceneLayout.GripAt(w, window.View,
+        Check(window.InspectorPanel.Line!.Contains('2') && ((FieldPair)window.InspectorPanel.Sections[0].Rows[0]).LeftValue == w.SelectionBounds!.Value.X.ToString() &&
+            window.InspectorPanel.Sections.SelectMany(x => x.Rows).OfType<FieldPair>().All(f => f.LeftProperty is null or InspectorModel.GapX) && SceneLayout.GripAt(w, window.View,
                 w.SelectionBounds!.Value.Right, w.SelectionBounds!.Value.Bottom) == (Grip.Right | Grip.Bottom), "the card shows the count and the common frame; the frame's corner takes the group");
         var before = w.Document.Serialize();
         var from = At("mute");
         window.Press(from, ModifierKeys.None);
         window.DragTo(from + new Vector(40, 25), ModifierKeys.Alt);
-        Check(!w.CanUndo && ((FieldPair)window.InspectorSections[0].Rows[0]).LeftValue == (w.SelectionBounds!.Value.X + 40).ToString(),
+        Check(!w.CanUndo && ((FieldPair)window.InspectorPanel.Sections[0].Rows[0]).LeftValue == (w.SelectionBounds!.Value.X + 40).ToString(),
             "the drag previews the group without editing");
         window.Release();
         Check(w.RectOf("mute") == By(mute, 40, 25) && w.RectOf("volume") == By(volume, 40, 25) && w.Selected.Count == 2 &&
@@ -220,7 +220,7 @@ internal static partial class Program
         root.Measure(new Size(1440, 900));
         root.Arrange(new Rect(0, 0, 1440, 900));
         root.UpdateLayout();
-        string Shown() => Boxes((DependencyObject)window.FindName("PropSections")).First().Text;
+        string Shown() => Boxes((DependencyObject)window.InspectorPanel.FindName("PropSections")).First().Text;
         string shown = Shown();
         foreach (string main in new[] { "mute", "volume" })
         {
@@ -280,7 +280,7 @@ internal static partial class Program
         w.SelectMany(["mute", "volume"]);
         string before = w.Document.Serialize();
         var (mute, volume, frame) = (w.RectOf("mute"), w.RectOf("volume"), w.SelectionBounds!.Value);
-        string?[] Fields() => [.. window.InspectorSections.Take(2).SelectMany(section => section.Rows).OfType<FieldPair>().SelectMany(pair => new string?[] { pair.LeftValue, pair.RightValue }).Take(4)];
+        string?[] Fields() => [.. window.InspectorPanel.Sections.Take(2).SelectMany(section => section.Rows).OfType<FieldPair>().SelectMany(pair => new string?[] { pair.LeftValue, pair.RightValue }).Take(4)];
         void Drag(Point from, Vector by, ModifierKeys keys) { window.Press(from, keys); window.DragTo(from + by, keys); }
         Point corner = new(frame.Right, frame.Bottom);
 
@@ -311,7 +311,7 @@ internal static partial class Program
         Check(!window.Dragging && !w.CanUndo && w.Document.Serialize() == before, "Esc cancels the stretching");
 
         // The gap on the card while the corner is held and after it: Mute ends at 284, Volume starts at 330
-        string? Gap() => ((FieldPair)window.InspectorSections.First(section => section.Key == "Spacing").Rows[0]).LeftValue;
+        string? Gap() => ((FieldPair)window.InspectorPanel.Sections.First(section => section.Key == "Spacing").Rows[0]).LeftValue;
         string? started = Gap();
         Drag(corner, new(frame.Width, 0), ModifierKeys.None);
         string? held = Gap();

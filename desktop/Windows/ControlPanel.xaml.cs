@@ -11,22 +11,15 @@ using static Extron.Studio.Windows.PanelItems;
 
 namespace Extron.Studio.Windows;
 
-// All that the Control Panel knows of the window around it. The session, the settings and the commands change with the
-// shown tab and the language, so they are asked for each time.
-internal interface IControlPanelHost
+// All that the Control Panel knows of the window around it, beside what both panels ask for (IPanelHost)
+internal interface IControlPanelHost : IPanelHost
 {
-    EditorSession Session { get; }
-    AppSettings Settings { get; }
     IReadOnlyDictionary<string, Command> Commands { get; }
-    InspectorModel Inspector { get; }  // the values are edited as on the right card
     void Run(Command command);
     void RefreshPanel();
     bool IsTyping(TextBox box);
-    void FinishField();  // applies the field still being typed into
     void CommitGeometry(Action change);
-    void OpenBehavior(object sender, RoutedEventArgs e);
     void OpenTargets(Button anchor, IReadOnlyList<string> sources);
-    void CopyText(string text);
 }
 
 // The Control Panel (05-037): a row under the top bar with what is asked for most often of the selection, as in

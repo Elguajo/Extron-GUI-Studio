@@ -93,7 +93,7 @@ internal static partial class Program
         Check(ReferenceEquals(rows, layerRows.ItemsSource) && rows.Single(row => row.Selected).Key == "card",
             "selection updates the layer highlight without rebuilding the WPF list");
         w.Select("mute");
-        var position = (FieldPair)window.InspectorSections[0].Rows[0];
+        var position = (FieldPair)window.InspectorPanel.Sections[0].Rows[0];
         int changes = 0;
         void CountChange() => changes++;
         w.Changed += CountChange;
@@ -101,17 +101,17 @@ internal static partial class Program
         for (int i = 3; i <= 100; i++)
             window.DragTo(new System.Windows.Point(200 + i, 240 - i), System.Windows.Input.ModifierKeys.Alt);
         Check(ReferenceEquals(initial, w.Document) && changes == 0 &&
-            ReferenceEquals(position, window.InspectorSections[0].Rows[0]) &&
+            ReferenceEquals(position, window.InspectorPanel.Sections[0].Rows[0]) &&
             position.LeftValue == (mute.X + 100).ToString() && position.RightValue == (mute.Y - 100).ToString(),
             "drag previews 98 pointer moves in the live inspector without replacing the document or the inspector rows");
         window.EndDrag();
         Check(changes == 1 && ReferenceEquals(rows, layerRows.ItemsSource) &&
-            ReferenceEquals(position, window.InspectorSections[0].Rows[0]) &&
-            window.InspectorCode.Contains($"[{mute.X + 100}, {mute.Y - 100}, {mute.Width}, {mute.Height}]") &&
+            ReferenceEquals(position, window.InspectorPanel.Sections[0].Rows[0]) &&
+            window.InspectorPanel.Code.Contains($"[{mute.X + 100}, {mute.Y - 100}, {mute.Width}, {mute.Height}]") &&
             w.RectOf("mute") == mute with { X = mute.X + 100, Y = mute.Y - 100 } &&
             w.Undo() && w.RectOf("mute") == mute && !w.CanUndo, "release commits once, and undo restores the original");
         w.Changed -= CountChange;
-        var size = (FieldPair)window.InspectorSections[1].Rows[0];
+        var size = (FieldPair)window.InspectorPanel.Sections[1].Rows[0];
         window.StartDrag("mute", Grip.Right, new System.Windows.Point(mute.Right, mute.Y + 10));
         window.DragTo(new System.Windows.Point(mute.Right + 32, mute.Y + 10), System.Windows.Input.ModifierKeys.None);
         Check(size.LeftValue == (mute.Width + 32).ToString() && w.RectOf("mute") == mute,

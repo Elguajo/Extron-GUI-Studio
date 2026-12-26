@@ -86,11 +86,11 @@ public partial class EditorWindow
         sectionFilling = new()
         {
             Title = () => Loc.T("InspectorBar"), Hint = "SectionsHint", Search = "SectionsSearch", ResetTip = "SectionsResetTip",
-            Area = RightPanel, Host = SectionChips, Mark = SectionMark,
-            Items = () => SectionItems, Save = SaveSections, All = () => PanelSections.All.Select(id => (id, Loc.T("BarSections"))),
+            Area = RightPanel, Host = InspectorCard.SectionChips, Mark = InspectorCard.SectionMark,
+            Items = () => InspectorCard.SectionItems, Save = SaveSections, All = () => PanelSections.All.Select(id => (id, Loc.T("BarSections"))),
             Changed = () => settings.SectionOrder.Count + settings.SectionsHidden.Count > 0, Reset = () => SaveSections(PanelSections.Usual),
             Open = () => SeeSide(RightPanel, true),
-            Make = items => MakeChips(SectionChips, items), Show = ShowInspector
+            Make = items => MakeChips(InspectorCard.SectionChips, items), Show = ShowInspector
         };
     }
 
@@ -114,7 +114,7 @@ public partial class EditorWindow
         {
             // Another one may be next: this one shows its fields and tools again
             ControlStrip.ControlChips.Children.Clear();
-            SectionChips.Children.Clear();
+            InspectorCard.SectionChips.Children.Clear();
             if (before == barFilling) ControlStrip.LayOutAgain();  // laid out again: "…" was put away
         }
         if (what is not null) ShowCanvasOnly(false);
@@ -211,7 +211,7 @@ public partial class EditorWindow
     private void MakeChips(Panel host, IReadOnlyList<string> items)
     {
         host.Children.Clear();
-        bool column = host == SectionChips;  // as wide as the panel, nothing to the right of them
+        bool column = host == InspectorCard.SectionChips;  // as wide as the panel, nothing to the right of them
         foreach (string item in items)
         {
             var chip = new Button { Style = (Style)FindResource("BarChip"), Content = NamedIcon(item), DataContext = item, ToolTip = Loc.Format("BarTakeOff", LabelOf(item)) };
@@ -222,7 +222,6 @@ public partial class EditorWindow
         }
     }
 
-    private void SectionsMoreClick(object sender, RoutedEventArgs e) => CustomizeSections(!ArrangingSections);
 
     private static string ItemAt(Button button) => (string)button.DataContext;
 
@@ -339,7 +338,7 @@ public partial class EditorWindow
     // The line where the item will stand
     private void ShowMark(int? index)
     {
-        foreach (var one in new[] { ControlStrip.ControlMark, ToolMark, SectionMark }) one.Visibility = Visibility.Collapsed;
+        foreach (var one in new[] { ControlStrip.ControlMark, ToolMark, InspectorCard.SectionMark }) one.Visibility = Visibility.Collapsed;
         if (index is not { } at || filling is not { } of) return;
         var placed = of.Host.Children.OfType<Button>().ToList();
         bool column = of.Column(), last = at >= placed.Count;

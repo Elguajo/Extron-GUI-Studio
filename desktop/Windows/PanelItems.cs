@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using Extron.Studio.Core;
 using Extron.Studio.Core.Panels;
 
 namespace Extron.Studio.Windows;
@@ -11,6 +12,17 @@ namespace Extron.Studio.Windows;
 // The picture and the name of what may stand on the Control Panel, the toolbar and the properties panel.
 internal static class PanelItems
 {
+    // The pictures of a control's kind and of a screen, for the lists and the inspector's head
+    public static string IconOfKind(string kind) => "Icon" + (ControlCatalog.Find(kind)?.Title ?? "Unknown");
+    public static string IconOfScreen(string kind) => kind switch
+    {
+        "start" => "IconHome",
+        "popups" => "IconGroup",
+        "popup" => "IconPopup",
+        "offline" => "IconOffline",
+        _ => "IconPage"
+    };
+
     // The pictures that are not called after their item
     private static readonly Dictionary<string, string> IconNames = new()
     {

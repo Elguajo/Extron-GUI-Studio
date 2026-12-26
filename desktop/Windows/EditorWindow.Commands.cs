@@ -30,6 +30,9 @@ public partial class EditorWindow
         const ModifierKeys ctrl = ModifierKeys.Control, alt = ModifierKeys.Alt, shift = ModifierKeys.Shift;
         var alignment = AlignmentCommands.Create(() => Open() && session.CanAlign,
             (direction, toScreen) => CommitGeometry(() => session.AlignSelection(direction, toScreen)));
+        var spacing = SpacingCommands.Create(() => Open() && session.CanSpace, axis => CommitGeometry(() => session.SpaceSelection(axis)),
+            (axis, by) => Open() && session.CanStepGaps(axis, by), (axis, by) => CommitGeometry(() => session.StepSelectionGaps(axis, by)),
+            axis => CommitGeometry(() => session.RemoveSelectionGaps(axis)));
 
         bool Always() => true;
         bool Open() => !WelcomeOpen;
@@ -42,11 +45,6 @@ public partial class EditorWindow
         // In Logic the same keys are the links' (05-084)
         bool Linking() => Open() && session.CanLink;
         string Named(string layers, string links) => Loc.T(session?.CanLink == true ? links : layers);
-        Command Spaced(LayerAxis axis, Key key) => new("Space" + axis, () => Space(axis), () => Open() && session.CanSpace, new Shortcut(key, ctrl | alt));
-        // GUI Designer's Align Page and Horizontal, Vertical Spacing (05-057)
-        Command Wider(LayerAxis axis) => new("GapMore" + axis, () => StepGaps(axis, 1), () => Open() && session.CanStepGaps(axis, 1));
-        Command Closer(LayerAxis axis) => new("GapLess" + axis, () => StepGaps(axis, -1), () => Open() && session.CanStepGaps(axis, -1));
-        Command Touching(LayerAxis axis) => new("GapNone" + axis, () => CommitGeometry(() => session.RemoveSelectionGaps(axis)), () => Open() && session.CanStepGaps(axis, -1));
         // 05-058: the tools of the vertical toolbar
         Command Same(string id, LayerAxis? axis) => new(id, () => CommitGeometry(() => session.MatchSelection(axis)), () => Open() && session.CanMatch);
         Command Tidied(TidyShape shape) => new("Tidy" + shape, () => CommitGeometry(() => session.TidySelection(shape)), () => Open() && session.CanTidy(shape));
@@ -109,10 +107,7 @@ public partial class EditorWindow
                 new CommandMenu("AddMenu", [.. ToolCatalog.All.Where(tool => tool.Mode == EditorMode.Design).Select(tool =>
                     new Command("Add" + tool.Title, () => TakeTool(tool.Name), () => Open() && CanTake(tool)) { Name = () => Loc.T("Kind." + tool.Name) })]),
                 null,
-                alignment.Selection, alignment.Screen,
-                new CommandMenu("GapMenu",
-                    Spaced(LayerAxis.Horizontal, Key.H), Wider(LayerAxis.Horizontal), Closer(LayerAxis.Horizontal), Touching(LayerAxis.Horizontal), null,
-                    Spaced(LayerAxis.Vertical, Key.V), Wider(LayerAxis.Vertical), Closer(LayerAxis.Vertical), Touching(LayerAxis.Vertical)),
+                alignment.Selection, alignment.Screen, spacing,
                 new CommandMenu("GroupSize", Same("SameWidth", LayerAxis.Horizontal), Same("SameHeight", LayerAxis.Vertical), Same("SameSize", null)),
                 new CommandMenu("GroupTidy", Tidied(TidyShape.Row), Tidied(TidyShape.Column), Tidied(TidyShape.Grid)),
                 new CommandMenu("GroupOrder",

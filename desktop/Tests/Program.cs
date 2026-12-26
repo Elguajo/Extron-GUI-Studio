@@ -37,6 +37,7 @@ internal static partial class Program
             CheckSharedCanvas();
             CheckGroupSelection(doc);
             CheckAlignKeys();
+            CheckSpacingCommands();
             CheckArrangePanel();
             CheckToolbar();
             CheckUsualTools();
@@ -126,6 +127,7 @@ internal static partial class Program
         CheckSharedCanvas();
         CheckGroupSelection(doc);
         CheckAlignKeys();
+        CheckSpacingCommands();
         CheckArrangePanel();
         CheckToolbar();
         CheckUsualTools();

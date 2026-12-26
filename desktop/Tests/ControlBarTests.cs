@@ -257,8 +257,13 @@ internal static partial class Program
         Check(w.RectOf("volume").X == 112 && w.Undo(), "control panel: the keys go by the selection");
         Check(!Named("gap", "Equal horizontal").IsEnabled && !Named("gap", "Decrease vertical").IsEnabled && !Named("gap", "Remove vertical").IsEnabled, "control panel: two layers have nothing to share out, overlapping ones come no closer");
         Click(Named("gap", "Increase horizontal"));
+        Check(w.RectOf("volume").X == 331 && w.RectOf("mute").X == 112 && Field("gap", "gapX").Text == "47" && w.Undo() && !w.CanUndo, "control panel: + makes the gap larger, the field beside it follows");
+        // How many steps two clicks are depends on the time between them: CoreTests/ControlBarTests.cs has the clock for it
         Click(Named("gap", "Increase horizontal"));
-        Check(w.RectOf("volume").X == 332 && w.RectOf("mute").X == 112 && Field("gap", "gapX").Text == "48" && w.Undo() && !w.CanUndo, "control panel: + makes the gap larger, the field beside it follows");
+        Click(Named("gap", "Increase horizontal"));
+        Check(w.RectOf("volume").X == 332 && Field("gap", "gapX").Text == "48", "control panel: + once more goes on from there");
+        while (w.CanUndo) w.Undo();
+        Check(w.RectOf("volume").X == 330, "control panel: and undo brings the gap back");
         Click(Named("gap", "Decrease horizontal"));
         Check(w.RectOf("volume").X == 329 && w.Undo(), "control panel: − makes the gap smaller");
         Click(Named("gap", "Remove horizontal"));

@@ -163,9 +163,11 @@ internal static partial class Program
         window.EditKey(System.Windows.Input.Key.Right, System.Windows.Input.ModifierKeys.None);
         window.EditKey(System.Windows.Input.Key.Down, System.Windows.Input.ModifierKeys.Shift);
         Check(w.RectOf("mute") == here with { X = here.X + 1, Y = here.Y + 10 }, "→ moves 1 px, Shift+↓ 10 px");
+        // Two presses are one step or two by the time between them; the session's checks above have the clock for it
+        for (int steps = UndoDepth(w) - before; steps > 0; steps--) window.EditKey(System.Windows.Input.Key.Z, System.Windows.Input.ModifierKeys.Control);
+        Check(w.RectOf("mute") == here && w.Selection == "mute", "Ctrl+Z: the arrows undone, the resize stays");
         window.EditKey(System.Windows.Input.Key.Z, System.Windows.Input.ModifierKeys.Control);
-        window.EditKey(System.Windows.Input.Key.Z, System.Windows.Input.ModifierKeys.Control);
-        Check(w.RectOf("mute") == mute && w.Selection == "mute", "Ctrl+Z twice: the arrows, then the resize undone");
+        Check(w.RectOf("mute") == mute && w.Selection == "mute", "Ctrl+Z again: the resize undone");
         window.EditKey(System.Windows.Input.Key.Y, System.Windows.Input.ModifierKeys.Control);
         Check(w.RectOf("mute") == here, "Ctrl+Y redoes the resize");
         w.SetMode(EditorMode.Logic);

@@ -55,10 +55,18 @@ internal static partial class Program
         Check(screen.RectOf("mute") == new PixelRect(112, 734, 172, 66) && OneStep(screen), "to the screen: one layer");
 
         // 05-057: every gap larger or smaller, 46 px between Mute and Volume at first
-        var gaps = Picked("volume", "mute");
+        // Clicks join by the time between them, so the clock is the test's own (05-097)
+        var clock = new ManualClock();
+        var gaps = new EditorSession(home, clock);
+        gaps.SelectMany(["volume", "mute"]);
         gaps.StepSelectionGaps(LayerAxis.Horizontal, 10);
+        clock.Milliseconds += 1499;
         gaps.StepSelectionGaps(LayerAxis.Horizontal, 1);
         Check(gaps.RectOf("mute").X == 112 && gaps.RectOf("volume") == new PixelRect(341, 230, 440, 40) && gaps.SelectionGap(LayerAxis.Horizontal) == 57 && OneStep(gaps), "gaps: larger, the first layer stays, clicks in a row are one undo step");
+        gaps.StepSelectionGaps(LayerAxis.Horizontal, 1);
+        clock.Milliseconds += 1500;
+        gaps.StepSelectionGaps(LayerAxis.Horizontal, 1);
+        Check(gaps.SelectionGap(LayerAxis.Horizontal) == 59 && gaps.Undo() && gaps.SelectionGap(LayerAxis.Horizontal) == 58 && gaps.Undo() && gaps.SelectionGap(LayerAxis.Horizontal) == 57, "gaps: a click 1.5 s later is a step of its own");
         gaps = Picked("mute", "volume");
         gaps.StepSelectionGaps(LayerAxis.Horizontal, -100);
         Check(gaps.RectOf("volume").X == 284 && !gaps.CanStepGaps(LayerAxis.Horizontal, -1) && gaps.CanStepGaps(LayerAxis.Horizontal, 1) && OneStep(gaps), "gaps: smaller stops where the layers touch");

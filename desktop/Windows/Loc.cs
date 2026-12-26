@@ -562,6 +562,11 @@ public sealed class Loc : INotifyPropertyChanged
     public static IEnumerable<string> Keys => Texts.Keys;
     public static bool Complete(string key) => Texts.TryGetValue(key, out var t) && t.En.Length > 0 && t.Ru.Length > 0;
 
+    // Both languages take the same values: a {1} left out of one would silently drop a name or a number
+    public static bool SameValues(string key) => Texts.TryGetValue(key, out var t) && SameValues(t.En, t.Ru);
+    public static bool SameValues(string one, string other) => Values(one).SetEquals(Values(other));
+    private static HashSet<string> Values(string text) => [.. System.Text.RegularExpressions.Regex.Matches(text, @"\{(\d+)[^{}]*\}").Select(match => match.Groups[1].Value)];
+
     public event PropertyChangedEventHandler? PropertyChanged;
 }
 

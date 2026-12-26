@@ -459,7 +459,8 @@ internal static partial class Program
             screens.SetMode(EditorMode.Logic);
             screens.SelectMany([.. screens.Screen("home").Layers.Where(layer => layer.Kind == "button").Select(layer => layer.Key)]); Shot("10-map-several", all);
             map.ShowPalette(true); map.SearchCommand("volume"); Shot("10-map-find", all); map.ShowPalette(false);
-            map.Hide();  // closing would ask about its changes and wait
+            while (screens.Undo()) { }  // with changes it would ask and wait
+            map.Close();
             window.ShowAbout(true); ((UIElement)window.FindName("AboutLayer")).BeginAnimation(UIElement.OpacityProperty, null); Shot("9-about"); window.ShowAbout(false);
             window.CommandOf("SideTabs").Run(); Shot("8-tabs"); window.CommandOf("SideTabs").Run();
             foreach (string bar in new[] { "LayersBar", "InspectorBar" }) window.CommandOf(bar).Run();

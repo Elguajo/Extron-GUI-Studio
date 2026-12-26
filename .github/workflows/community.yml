@@ -61,6 +61,9 @@ jobs:
         run: dotnet test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release
       - name: Build the MCP server
         run: dotnet build desktop/Mcp -c Release
+      # The smallest size only: that the measurements still run. A shared runner says nothing about speed.
+      - name: Build and start the measurements
+        run: dotnet run --project desktop/Bench -c Release -- 100
       # The runner has no ExporterKit and no GUI Designer: export checks are skipped and reported as SKIP.
       - name: Test the editor
         run: dotnet run --project desktop/Tests -c Release

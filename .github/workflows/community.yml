@@ -23,6 +23,10 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Test the core without WPF
         run: dotnet run --project desktop/CoreTests -c Release
+      - name: Check developer navigation
+        run: |
+          python3 -m unittest discover -s tools -p test_context.py
+          python3 tools/context.py check
   # The Figma plugin is not part of the editor, so it has a job of its own (06-010).
   figma:
     runs-on: ubuntu-latest

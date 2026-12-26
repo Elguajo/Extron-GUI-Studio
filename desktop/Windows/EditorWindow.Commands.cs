@@ -33,6 +33,8 @@ public partial class EditorWindow
         var spacing = SpacingCommands.Create(() => Open() && session.CanSpace, axis => CommitGeometry(() => session.SpaceSelection(axis)),
             (axis, by) => Open() && session.CanStepGaps(axis, by), (axis, by) => CommitGeometry(() => session.StepSelectionGaps(axis, by)),
             axis => CommitGeometry(() => session.RemoveSelectionGaps(axis)));
+        var size = SizeCommands.Create(() => Open() && session.CanMatch, axis => CommitGeometry(() => session.MatchSelection(axis)));
+        var tidy = TidyCommands.Create(shape => Open() && session.CanTidy(shape), shape => CommitGeometry(() => session.TidySelection(shape)));
 
         bool Always() => true;
         bool Open() => !WelcomeOpen;
@@ -45,9 +47,6 @@ public partial class EditorWindow
         // In Logic the same keys are the links' (05-084)
         bool Linking() => Open() && session.CanLink;
         string Named(string layers, string links) => Loc.T(session?.CanLink == true ? links : layers);
-        // 05-058: the tools of the vertical toolbar
-        Command Same(string id, LayerAxis? axis) => new(id, () => CommitGeometry(() => session.MatchSelection(axis)), () => Open() && session.CanMatch);
-        Command Tidied(TidyShape shape) => new("Tidy" + shape, () => CommitGeometry(() => session.TidySelection(shape)), () => Open() && session.CanTidy(shape));
         Command Ordered(string id, bool up, Action run, Key key, ModifierKeys modifiers) => new(id, run, () => Edit() && session.CanReorder(up), new Shortcut(key, modifiers));
         Command Panel(string id, Func<bool> shown, Action<bool> show) => new(id, () => ShowPanel(shown, show), Live) { On = () => !canvasOnly && shown() };
         Command Example(string file) => new("Sample" + NameFrom(file), () => TryOpen(file), Always) { Name = () => NameFrom(file) };
@@ -107,9 +106,7 @@ public partial class EditorWindow
                 new CommandMenu("AddMenu", [.. ToolCatalog.All.Where(tool => tool.Mode == EditorMode.Design).Select(tool =>
                     new Command("Add" + tool.Title, () => TakeTool(tool.Name), () => Open() && CanTake(tool)) { Name = () => Loc.T("Kind." + tool.Name) })]),
                 null,
-                alignment.Selection, alignment.Screen, spacing,
-                new CommandMenu("GroupSize", Same("SameWidth", LayerAxis.Horizontal), Same("SameHeight", LayerAxis.Vertical), Same("SameSize", null)),
-                new CommandMenu("GroupTidy", Tidied(TidyShape.Row), Tidied(TidyShape.Column), Tidied(TidyShape.Grid)),
+                alignment.Selection, alignment.Screen, spacing, size, tidy,
                 new CommandMenu("GroupOrder",
                     Ordered("BringToFront", true, () => session.StackSelection(true), Key.OemCloseBrackets, ctrl | shift),
                     Ordered("BringForward", true, () => session.ReorderSelection(true), Key.OemCloseBrackets, ctrl),

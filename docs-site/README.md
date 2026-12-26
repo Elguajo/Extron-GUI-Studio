@@ -8,6 +8,7 @@ The user manual and the developer guides as a site of their own, published at ht
 | Developer guides | [`docs/development`](../docs/development) |
 | Order of the pages, their short names and leads | [`nav.json`](nav.json) |
 | First page | [`src/pages/index.astro`](src/pages/index.astro), with the text of `docs/manual/README.md` |
+| Changelog | [`src/lib/changelog.mjs`](src/lib/changelog.mjs), made from [`RELEASE_NOTES.md`](../RELEASE_NOTES.md) |
 | Look | [`src/styles/docs.css`](src/styles/docs.css) |
 
 ## Run it
@@ -40,6 +41,10 @@ Four things look richer on the site and stay readable on GitHub:
 
 The build stops when a link leads to a missing file, a page has no lead or the numbers do not match their list.
 
+## The Changelog
+
+It writes itself from `RELEASE_NOTES.md` at every build, so there is no second text to keep up to date. A version appears once its heading has a date instead of `Unreleased`. The page takes the summary paragraph and the topics. It leaves out pictures, rows of links to details, **Checked for this release** and **Every change since**, and links to the full notes. The build stops when a dated version has no link to its GitHub release or no summary.
+
 ## Check the links
 
 ```powershell
@@ -55,4 +60,4 @@ The site can move to its own domain. Build it with `DOCS_SITE` and `DOCS_BASE`, 
 
 ## Credits
 
-The look follows [docs.orchestrator.inc](https://docs.orchestrator.inc/). The styles are adapted from [Agent Orchestrator](https://github.com/OrchestratorInc/agent-orchestrator), Copyright 2026 Untrivial, under the [Apache License 2.0](src/styles/docs.LICENSE.txt). The Geist fonts are under the [SIL Open Font License](src/assets/fonts/OFL.txt).
+The look follows [docs.orchestrator.inc](https://docs.orchestrator.inc/). The styles are adapted from [Agent Orchestrator](https://github.com/OrchestratorInc/agent-orchestrator), Copyright 2026 Untrivial, under the [Apache License 2.0](src/styles/docs.LICENSE.txt). The layout of the Changelog follows [Elaris](https://www.elarisbrowser.com/changelog), with styles of our own. The Geist fonts are under the [SIL Open Font License](src/assets/fonts/OFL.txt).

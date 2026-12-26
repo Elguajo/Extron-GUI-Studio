@@ -4,9 +4,12 @@ import '../styles/docs.css';
 import { ClientRouter } from 'astro:transitions';
 import geist from '../assets/fonts/geist-latin.woff2?url';
 import DocsTree from '../components/Tree.astro';
+import Versions from '../components/Versions.astro';
+import { changelog } from '../lib/changelog.mjs';
 import { repo, url, website } from '../lib/site.mjs';
 import { icons, tabs } from '../lib/docs.mjs';
 const { page, full = false } = Astro.props;
+const sections = [...tabs, changelog];
 const title = (page.href === tabs[0].href ? 'Documentation' : page.title) + ' | Extron GUI Studio Docs';
 const address = new URL(Astro.url.pathname, Astro.site).href;
 const card = website + 'media/studio-social-card.png';
@@ -23,7 +26,7 @@ const card = website + 'media/studio-social-card.png';
     <link rel="preload" as="font" type="font/woff2" href={geist} crossorigin />
     <ClientRouter fallback="swap" />
     <link rel="canonical" href={address} />
-    <link rel="alternate" type="text/markdown" href={page.markdown} />
+    {page.markdown && <link rel="alternate" type="text/markdown" href={page.markdown} />}
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="Extron GUI Studio" />
     <meta property="og:title" content={title} />
@@ -33,7 +36,8 @@ const card = website + 'media/studio-social-card.png';
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       // Before the first paint, so that a dark page does not flash white. Light unless the reader chose otherwise.
-      const theme = () => { try { document.documentElement.classList.toggle('dark', localStorage.getItem('studio-docs-theme') === 'dark'); } catch {} };
+      // "js" lets the Changelog hide what appears on scrolling: without scripts everything stays visible.
+      const theme = () => { document.documentElement.classList.add('js'); try { document.documentElement.classList.toggle('dark', localStorage.getItem('studio-docs-theme') === 'dark'); } catch {} };
       theme();
       document.addEventListener('astro:after-swap', theme);
     </script>
@@ -44,7 +48,7 @@ const card = website + 'media/studio-social-card.png';
       <div class="docs-header-row">
         <a class="docs-logo" href={tabs[0].href}><img src={url('media/studio-logo.png')} alt="" width="24" height="24" /><span>Extron GUI Studio</span><span class="docs-wordmark-section">Docs</span></a>
         <nav class="docs-tabs" aria-label="Sections">
-          {tabs.map((tab) => <a class="docs-tab" href={tab.href} aria-current={tab === page.tab ? 'page' : undefined}>{tab.title}</a>)}
+          {sections.map((tab) => <a class="docs-tab" href={tab.href} aria-current={tab === page.tab ? 'page' : undefined}>{tab.title}</a>)}
         </nav>
         <div class="docs-header-actions">
           <a class="docs-social" href={website} data-astro-reload>Main site <Fragment set:html={icons.out.replace('<svg', '<svg width="14" height="14"')} /></a>
@@ -60,11 +64,11 @@ const card = website + 'media/studio-social-card.png';
 
     <div class="docs-mobile-menu" id="menu" role="dialog" aria-modal="true" aria-label="Sections" hidden>
       <div class="docs-mobile-head">
-        <div>{tabs.map((tab) => <button type="button" class="docs-chip" aria-pressed={tab === page.tab ? 'true' : 'false'} data-tree={tab.id}>{tab.title}</button>)}</div>
+        <div>{sections.map((tab) => <button type="button" class="docs-chip" aria-pressed={tab === page.tab ? 'true' : 'false'} data-tree={tab.id}>{tab.title}</button>)}</div>
         <button type="button" class="docs-icon-button" aria-label="Close menu" id="menu-close"><Fragment set:html={icons.close.replace('<svg', '<svg width="18" height="18"')} /></button>
       </div>
       <div class="docs-mobile-body">
-        {tabs.map((tab) => <nav id={'tree-' + tab.id} aria-label={tab.title} hidden={tab !== page.tab}><DocsTree tab={tab} current={page.href} /></nav>)}
+        {sections.map((tab) => <nav id={'tree-' + tab.id} aria-label={tab.title} hidden={tab !== page.tab}>{tab === changelog ? <Versions /> : <DocsTree tab={tab} current={page.href} />}</nav>)}
         <div class="docs-mobile-foot">
           <button type="button" class="docs-icon-button" aria-label="Switch theme" data-theme><span data-moon><Fragment set:html={icons.moon} /></span><span data-sun><Fragment set:html={icons.sun} /></span></button>
           <a class="docs-social" href={website} data-astro-reload>Main site <Fragment set:html={icons.out.replace('<svg', '<svg width="14" height="14"')} /></a>
@@ -74,7 +78,7 @@ const card = website + 'media/studio-social-card.png';
     </div>
 
     <div class="docs-frame">
-      <aside class="docs-sidebar"><nav class="docs-sidebar-scroll" aria-label={page.tab.title}><DocsTree tab={page.tab} current={page.href} /></nav></aside>
+      <aside class="docs-sidebar"><nav class="docs-sidebar-scroll" aria-label={page.tab.title}>{page.tab === changelog ? <Versions current /> : <DocsTree tab={page.tab} current={page.href} />}</nav></aside>
       <main class="docs-main" id="page">
         <div class="docs-page" data-full={full ? '' : undefined}>
           <article class="docs-article">
@@ -84,9 +88,11 @@ const card = website + 'media/studio-social-card.png';
                 <button type="button" class="docs-dock-field" id="search-open"><Fragment set:html={icons.search.replace('<svg', '<svg class="docs-dock-search-icon"')} /><span class="docs-side-label">Search docs</span><kbd class="docs-kbd docs-dock-kbd"><span>Ctrl</span><span>K</span></kbd></button>
                 <span class="docs-dock-divider"></span>
                 <button type="button" class="docs-dock-icon" aria-label="Switch theme" data-theme><span data-moon><Fragment set:html={icons.moon} /></span><span data-sun><Fragment set:html={icons.sun} /></span></button>
-                <span class="docs-dock-divider"></span>
-                {page.previous ? <a class="docs-dock-icon" href={page.previous.href} aria-label={'Previous page: ' + page.previous.name}><Fragment set:html={icons.left} /></a> : <span class="docs-dock-icon" aria-disabled="true"><Fragment set:html={icons.left} /></span>}
-                {page.next ? <a class="docs-dock-icon" href={page.next.href} aria-label={'Next page: ' + page.next.name}><Fragment set:html={icons.right} /></a> : <span class="docs-dock-icon" aria-disabled="true"><Fragment set:html={icons.right} /></span>}
+                {(page.previous || page.next) && <>
+                  <span class="docs-dock-divider"></span>
+                  {page.previous ? <a class="docs-dock-icon" href={page.previous.href} aria-label={'Previous page: ' + page.previous.name}><Fragment set:html={icons.left} /></a> : <span class="docs-dock-icon" aria-disabled="true"><Fragment set:html={icons.left} /></span>}
+                  {page.next ? <a class="docs-dock-icon" href={page.next.href} aria-label={'Next page: ' + page.next.name}><Fragment set:html={icons.right} /></a> : <span class="docs-dock-icon" aria-disabled="true"><Fragment set:html={icons.right} /></span>}
+                </>}
               </div>
             </div>
           </article>

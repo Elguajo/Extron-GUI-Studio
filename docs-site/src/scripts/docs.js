@@ -65,18 +65,38 @@ function setup(signal) {
   for (const button of $$('[data-copy-code]')) button.addEventListener('click', () =>
     copy($('code', button.closest('figure')).textContent, (text) => { button.setAttribute('aria-label', text); button.title = text; setTimeout(() => { button.setAttribute('aria-label', 'Copy code'); button.title = ''; }, 1600); }));
 
-  // On this page: the last heading that has reached the top of the window
-  const links = $$('.docs-toc-link');
-  if (links.length) {
+  // The link of the last heading that has reached the top of the window
+  function follow(links, show) {
+    if (!links.length) return;
     const heads = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+    let shown = -1;
     const mark = () => {
       const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
       const at = end ? heads.length - 1 : Math.max(0, heads.findLastIndex((head) => head.getBoundingClientRect().top < 160));
-      links.forEach((link, i) => { link.dataset.active = String(i === at); });
+      if (at !== shown) show(links, shown = at);
     };
     addEventListener('scroll', mark, { passive: true, signal });
     addEventListener('resize', mark, { signal });
     mark();
+  }
+  // On this page
+  follow($$('.docs-toc-link'), (links, at) => links.forEach((link, i) => { link.dataset.active = String(i === at); }));
+  // The versions of the Changelog. Their own list scrolls when the version is out of sight, the page never does.
+  for (const list of $$('[data-versions]')) follow($$('a', list), (links, at) => {
+    links.forEach((link, i) => { if (i === at) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current'); });
+    const box = list.parentElement, seen = box.getBoundingClientRect(), row = links[at].getBoundingClientRect();
+    if (row.top < seen.top || row.bottom > seen.bottom) box.scrollTop += row.top - seen.top - (seen.height - row.height) / 2;
+    if (row.left < seen.left || row.right > seen.right) box.scrollLeft += row.left - seen.left - (seen.width - row.width) / 2;
+  });
+
+  // The Changelog appears as you scroll, as the pages of the main site do
+  const hidden = $$('.docs-reveal');
+  if (hidden.length) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { isIntersecting, target } of entries) if (isIntersecting) { target.classList.add('is-visible'); observer.unobserve(target); }
+    }, { threshold: 0.18, rootMargin: '0px 0px -4% 0px' });
+    for (const item of hidden) observer.observe(item);
+    signal.addEventListener('abort', () => observer.disconnect());
   }
 
   // Design, Logic and Try on the first page

@@ -67,7 +67,7 @@ function parts(source) {
   return { title, lead: plain(marked.parseInline(lead[1])), body: body.slice(lead[0].length).replace(links, '') };
 }
 
-function render(body, source) {
+export function render(body, source) {
   const toc = [], used = new Set(), renderer = new marked.Renderer();
   renderer.heading = function ({ tokens, depth, text }) {
     let id = slug(text);
@@ -156,15 +156,17 @@ export const markdown = (source, site) => read(source).replace(/\]\(([^)\s]+)\)/
   return '](' + new URL(to, site).href + ')';
 }).replace(/<!-- .*? -->\n*/g, '');
 
+// The words of a piece of HTML, for the search
+export const words = (html) => plain(html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<\/(p|li|td|th|h\d|pre|span)>/g, ' ')).replace(/\s+/g, ' ').trim();
+
 // What the search looks through: each page and each of its sections
 export function searchIndex() {
   return tabs.flatMap((tab) => tab.pages.map(({ source, name, href, group }) => {
     const { lead, html } = docsPage(source);
     const [intro, ...rest] = html.split(/(?=<h[23] id=)/);
-    const text = (part) => plain(part.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<\/(p|li|td|th|h\d|pre|span)>/g, ' ')).replace(/\s+/g, ' ').trim();
-    return { title: name, href, path: [...new Set([tab.title, group])], sections: [{ text: lead + ' ' + text(intro) }, ...rest.map((part) => {
+    return { title: name, href, path: [...new Set([tab.title, group])], sections: [{ text: lead + ' ' + words(intro) }, ...rest.map((part) => {
       const [heading, id, title] = part.match(/^<h[23] id="([^"]+)">([\s\S]*?)<\/h[23]>/);
-      return { id, title: plain(title), text: text(part.slice(heading.length)) };
+      return { id, title: plain(title), text: words(part.slice(heading.length)) };
     })] };
   }));
 }

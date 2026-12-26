@@ -1,0 +1,41 @@
+---
+// What changed in each version (05-090). The layout follows https://www.elarisbrowser.com/changelog, by the owner's choice.
+import Docs from '../layouts/Docs.astro';
+import Versions from '../components/Versions.astro';
+import { changelog, versions } from '../lib/changelog.mjs';
+import { icons } from '../lib/docs.mjs';
+import { website } from '../lib/site.mjs';
+const page = { ...changelog, tab: changelog, toc: [], lead: 'What’s new in each version of Extron GUI Studio.' };
+---
+<Docs page={page} full>
+  <header class="docs-changelog-intro">
+    <h1 class="docs-reveal">{page.title}</h1>
+    <p class="docs-home-lead docs-reveal" style="--delay: 160ms">{page.lead}</p>
+  </header>
+  <nav class="docs-versions-strip docs-reveal" style="--delay: 240ms" aria-label="Versions"><Versions current /></nav>
+  <div class="docs-changelog">
+    {versions.map(({ id, version, name, date, day, channel, lead, topics, github, notes }, index) => (
+      <article class="docs-release" id={id} data-latest={index === 0 ? '' : undefined}>
+        <header class="docs-release-cover docs-reveal" style={index === 0 ? '--delay: 240ms' : undefined}>
+          <p class="docs-release-meta"><time datetime={date}>{day}</time><span>{channel}</span></p>
+          <h2><a href={'#' + id}>{version}</a></h2>
+          <p class="docs-release-name">{name}</p>
+          <div class="docs-release-actions">
+            {index === 0 && <a class="docs-pill" data-variant="primary" href={website + 'download/'} data-astro-reload><Fragment set:html={icons.download} />Download</a>}
+            <a class="docs-pill" href={github} aria-label={`${version} on GitHub`}><Fragment set:html={icons.github} />View on GitHub</a>
+          </div>
+        </header>
+        <div class="docs-release-body docs-prose">
+          <div class="docs-release-lead docs-reveal" set:html={lead} />
+          {topics.map((topic) => (
+            <section class="docs-release-topic" id={topic.id} aria-labelledby={topic.id + '-title'}>
+              <h3 class="docs-reveal" id={topic.id + '-title'}>{topic.title}</h3>
+              <div class="docs-reveal" style="--delay: 100ms" set:html={topic.html} />
+            </section>
+          ))}
+          <p class="docs-release-notes docs-reveal">Pictures, checks and commits: <a href={notes} data-astro-reload>full notes for {version}</a></p>
+        </div>
+      </article>
+    ))}
+  </div>
+</Docs>

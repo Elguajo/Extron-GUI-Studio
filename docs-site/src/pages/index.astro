@@ -23,7 +23,7 @@ const loop = ['Choose a panel', 'Draw controls', 'Link screens', 'Try it', 'Save
   <div class="docs-full-actions"><PageActions page={page} /></div>
   <div class="docs-prose">
   <div class="docs-home-hero not-prose">
-    <div class="docs-works-with"><span>Runs on</span><Fragment set:html={icons.windows} /><span>Windows x64</span><a class="docs-works-with-more" href={`${website}download/release-notes/${version}/`}>New in {version}</a></div>
+    <div class="docs-works-with"><span>Runs on</span><Fragment set:html={icons.windows} /><span>Windows x64</span><a class="docs-works-with-more" href={url('changelog/')}>New in {version}</a></div>
     <h1 class="docs-home-title">{page.title}</h1>
     <div class="docs-home-lead"><p>{page.lead}</p></div>
     </div>

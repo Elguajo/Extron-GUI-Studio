@@ -55,9 +55,9 @@ A GDL holds whole pixels, so the export rounds the sides and the export window n
 
 ### Checked for this release
 
-The editor passed @@CHECKS@@ checks, and both reference GDL files matched their expected hashes. The new picture comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-114-dev-release-0-5-0.md)
+The editor passed 3,079 checks, and both reference GDL files matched their expected hashes. The new picture comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-114-dev-release-0-5-0.md)
 
-Still open: a second monitor and 150% scaling, Verify and Save and Build in GUI Designer of a project with several pages or with rounded controls, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel.
+Still open: installing over 0.4.2, a second monitor and 150% scaling, Verify and Save and Build in GUI Designer of a project with several pages or with rounded controls, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel.
 
 ## 0.4.2 · Even rows and panel windows · 2026-12-27
 

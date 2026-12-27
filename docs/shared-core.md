@@ -1,3 +1,5 @@
+> **Historical proposal.** Jilo now derives from the full Studio editor. See the [current build and edition guide](../README.md). A separately published library remains a proposal.
+
 # Two products and a shared core
 
 [Русский](shared-core.ru.md) · [Parallel development plan](migration.md)

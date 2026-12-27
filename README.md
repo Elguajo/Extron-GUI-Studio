@@ -5,26 +5,28 @@
   </picture>
 </p>
 
-<p align="center"><strong>Design interactive interfaces on one canvas.</strong></p>
+Jilo is a standalone Windows editor derived from [Extron GUI Studio](https://github.com/Elguajo/Extron-GUI-Studio/tree/d6d57d410b58c763e2b11d1e3f165189489130b9). Design screens, arrange layers, connect buttons in Logic and test navigation in Try. No device selection is required.
 
-Jilo is a design tool in early development. Our first goal is a two-screen prototype you can build and try without choosing a device.
+## Run Jilo
 
-## First prototype
+Use Windows x64, PowerShell and the .NET 10 SDK. The published folder requires .NET Desktop Runtime 10 x64.
 
-1. Draw two screens and place three buttons on the first.
-2. Space the buttons evenly. Undo and redo the change.
-3. Connect a button to the second screen and try the interaction.
-4. Exit the preview, save a copy and reopen it with the link intact.
+```powershell
+.\build.ps1 -Test
+.\artifacts\Jilo\Jilo.exe
+```
 
-This repository currently contains the project plan and branding. There is no runnable Jilo build yet.
+Open **Examples → Restaurant**, choose Logic and start Try. Return to Design and save a copy as a .jilo project. Use Ctrl+N for an empty canvas. The preliminary JSON format retains internal numeric identifiers, integer pixel geometry and the offline screen from Studio. Jilo does not claim SGDL or GDL compatibility.
 
-## Development
+## Build another edition
 
-Jilo develops here. [Extron GUI Studio](https://github.com/Elguajo/Extron-GUI-Studio) continues in its own repository with its own releases. Jilo can explore fractional layout and new design tools independently of Extron panel and GDL constraints.
+```powershell
+.\build.ps1 -Edition JiloForExtron -Test
+.\build.ps1 -Edition JiloForCrestron -Test
+```
 
-We plan to share a versioned geometry library, starting with equal spacing. The library is not available yet. The first Jilo milestone is a device-free canvas with three selectable objects and undo.
+These independent previews share the full editor and have separate executables and settings. They do not implement vendor formats, hardware protocols or deployment. The original Extron GUI Studio remains independent. No vendor endorsement is implied.
 
-| Document | English | Русский |
-| --- | --- | --- |
-| Product boundaries and shared library | [Architecture](docs/shared-core.md) | [Архитектура](docs/shared-core.ru.md) |
-| Parallel work, integration checks and rollback | [Development plan](docs/migration.md) | [План разработки](docs/migration.ru.md) |
+To build another edition, copy [Jilo.json](editions/Jilo.json) under a new alphanumeric name. Change the display name and optionally add a preset such as `{"key":"example-900","label":"Example 900","width":900,"height":600}` to presets. Pass the filename without its extension as -Edition. Preserve keys and dimensions once projects use them.
+
+[Руководство на русском](docs/editions.ru.md) · [Source and credits](docs/UPSTREAM_ATTRIBUTION.md) · [MIT](LICENSE)

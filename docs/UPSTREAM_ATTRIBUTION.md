@@ -1,16 +1,18 @@
 # Upstream attribution
 
+Jilo imports the editor from [Extron GUI Studio by Elguajo and contributors](https://github.com/Elguajo/Extron-GUI-Studio/blob/d6d57d410b58c763e2b11d1e3f165189489130b9/README.md). Its original history and MIT notice are retained. The notes below describe the upstream projects. The documentation site is not shipped with Jilo.
+
 Extron GUI Studio is based on [PopkaStudio 3.4.1](https://github.com/PopaSpinka/PopkaStudio/tree/e2b1371194e19b9e769b7c5d6268d84c04ecf1fa) by PopaSpinka and contributors. The [MIT license](../LICENSE) and the original copyright notice are retained.
 
 On 18.12.2026 the ESP32 firmware, boards, web editor and WASM engine were removed from this repository; they remain at [commit 6b369e8](https://github.com/Elguajo/Extron-GUI-Studio/tree/6b369e8cd4414bb119d4c65382b450206aab61eb). The credits below describe the inherited code, artwork, and dependencies. PopkaStudio's original README also documents the terms applicable to its upstream weather and radio integrations. [Original license notes](https://github.com/PopaSpinka/PopkaStudio/blob/e2b1371194e19b9e769b7c5d6268d84c04ecf1fa/README.md#license)
 
 ## Documentation site
 
-The look of the [documentation site](../docs-site/README.md) follows [docs.orchestrator.inc](https://docs.orchestrator.inc/). Its styles are adapted from [Agent Orchestrator](https://github.com/OrchestratorInc/agent-orchestrator), Copyright 2026 Untrivial, [Apache License 2.0](../docs-site/src/styles/docs.LICENSE.txt). It uses the Geist and Geist Mono fonts by Vercel, [SIL OFL 1.1](../docs-site/src/assets/fonts/OFL.txt).
+The look of the [documentation site](https://github.com/Elguajo/Extron-GUI-Studio/blob/d6d57d410b58c763e2b11d1e3f165189489130b9/docs-site/README.md) follows [docs.orchestrator.inc](https://docs.orchestrator.inc/). Its styles are adapted from [Agent Orchestrator](https://github.com/OrchestratorInc/agent-orchestrator), Copyright 2026 Untrivial, [Apache License 2.0](https://github.com/Elguajo/Extron-GUI-Studio/blob/d6d57d410b58c763e2b11d1e3f165189489130b9/docs-site/src/styles/docs.LICENSE.txt). It uses the Geist and Geist Mono fonts by Vercel, [SIL OFL 1.1](https://github.com/Elguajo/Extron-GUI-Studio/blob/d6d57d410b58c763e2b11d1e3f165189489130b9/docs-site/src/assets/fonts/OFL.txt).
 
 ## Original PopkaStudio credits
 
-![About](screenshots/about.png)
+[Original About screen](https://github.com/Elguajo/Extron-GUI-Studio/blob/d6d57d410b58c763e2b11d1e3f165189489130b9/docs/screenshots/about.png)
 
 Made by **[PopaSpinka](https://github.com/PopaSpinka)** together with **Claude Opus 5.5** (Anthropic) — every screen,
 every spring, every pixel. Thank you, Claude.

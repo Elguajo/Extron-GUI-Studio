@@ -35,7 +35,7 @@ internal static partial class Program
             "a copy runs the original's actions by links of its own");
         Check(Document.Read(linkedCopy.Document.Serialize()).Serialize() == linkedCopy.Document.Serialize(), "copied links survive save and reopen");
 
-        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         var close = audio.DuplicateLayer("close-volume").Document;
         var popup = close.Snapshot()["popups"]![0]!["layers"]!.AsArray();
         Check(popup.Count == 2 && popup[1]!.Id("objectId") == 302 &&
@@ -86,7 +86,7 @@ internal static partial class Program
         var reopened = Document.Read(moved.Serialize());
         Check(SameIds(reopened, home) && JsonNode.DeepEquals(reopened.Snapshot(), moved.Snapshot()),
             "moved and reordered Home reopens with the same keys and IDs");
-        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         var pair = audio.DuplicateLayer("open-audio").Document;
         var arranged = Document.Read(pair.ReorderLayer("open-audio", "open-audio-2", above: true)
             .MoveLayer("open-audio", 10, -5).MoveLayer("close-volume", -4, 6).Serialize());
@@ -132,7 +132,7 @@ internal static partial class Program
         Check(moved.Behavior.Links.SequenceEqual(linked.Behavior!.Links) && moved.Behavior.Issues.Count == 0 &&
             !session.Dispatch("mute", ControlEvent.Press), "links follow the moved layer; Home no longer owns Mute");
 
-        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         var back = Document.Read(audio.MoveLayerToScreen("close-volume", "audio", 1).Serialize());
         var audioPage = back.Snapshot()["pages"]![1]!["layers"]!.AsArray().Select(l => l!["key"]!.GetValue<string>());
         var preview = back.Behavior!.StartPreview();

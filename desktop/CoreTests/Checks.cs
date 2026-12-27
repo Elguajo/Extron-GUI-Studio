@@ -27,7 +27,7 @@ internal static partial class Program
         throw new Exception($"Accepted invalid case: {message}");
     }
 
-    static string ReadHome() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
+    static string ReadHome() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "home-no-envelope.json"));
 
     static void CheckCore(Document doc, string dir)
     {
@@ -38,7 +38,7 @@ internal static partial class Program
         CheckArrangement(doc, dir);
         CheckScreenMove(doc);
         CheckDocumentModel(doc);
-        CheckIntegrations(Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"))), dir);
+        CheckIntegrations(Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json"))), dir);
         CheckHistory(doc);
         CheckStorage(doc, dir);
         CheckVersions(dir);

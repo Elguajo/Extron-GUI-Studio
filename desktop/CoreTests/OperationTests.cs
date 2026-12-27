@@ -9,7 +9,7 @@ internal static partial class Program
 {
     static void CheckOperations()
     {
-        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         (Document Document, EditorSession Session) Editor(string source, string target)
         {
             var session = new EditorSession(audio);

@@ -55,6 +55,7 @@ internal static partial class Program
         var w = window.Session;
         var mute = w.RectOf("mute");
         var from = new Point(mute.X + mute.Width / 2, mute.Y + mute.Height / 2);
+        string untouched = w.Document.Serialize();
         string Position() { var f = (FieldPair)window.InspectorPanel.Sections[0].Rows[0]; return $"{f.LeftValue}, {f.RightValue}"; }
         window.Press(from, ModifierKeys.None);
         window.DragTo(from + new Vector(200, 20), ModifierKeys.Alt);
@@ -66,7 +67,7 @@ internal static partial class Program
             "a modifier alone changes a held drag and its numbers");
         window.EditKey(Key.Escape, ModifierKeys.None);
         window.ChangeModifiers(ModifierKeys.Shift);
-        Check(!window.Gesture && !w.CanUndo && w.Document.Serialize() == home.Serialize(), "without a gesture a modifier does nothing");
+        Check(!window.Gesture && !w.CanUndo && w.Document.Serialize() == untouched, "without a gesture a modifier does nothing");
         window.Close();
 
         // The window's own mouse handler. A test cannot place the mouse, so the view brings each spot under it

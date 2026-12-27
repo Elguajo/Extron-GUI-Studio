@@ -31,7 +31,7 @@ internal static partial class Program
         Check(Document.Create("portrait", "Lectern").Size == new CanvasSize(320, 480),
             "300M Portrait is 320 x 480");
 
-        var linked = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var linked = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         string linkedBefore = linked.Serialize();
         Reject(() => edited.WithStartPage("missing"), "unknown start page");
         Reject(() => linked.WithStartPage("volume"), "popup cannot be the start page");

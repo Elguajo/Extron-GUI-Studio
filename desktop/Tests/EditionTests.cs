@@ -29,6 +29,12 @@ internal static partial class Program
             w.Measure(new System.Windows.Size(1280,800));
             var s = w.Session;
             string original = s.Document.Serialize();
+            // An edition's examples hold what its elements need: every number, or none where it has no rules
+            var rules = ProjectSetup.Current;
+            ProjectSetup.Current = rules with { Numbers = [] };
+            string held = ProjectFile.Peek(file).Serialize();
+            ProjectSetup.Current = rules;
+            Check(held == original && (rules.Numbers.Count > 0) == held.Contains("\"ids\""), "the example has the numbers of its edition " + file);
             Check(w.CommandOf("LogicCommand").Run() && s.Mode == EditorMode.Logic, "Logic " + file);
             Check(w.CommandOf("TryCommand").Run() && s.Trying, "Try");
             Check(w.CommandOf("TryCommand").Run() && !s.Trying && s.Mode == EditorMode.Logic, "return to Logic");

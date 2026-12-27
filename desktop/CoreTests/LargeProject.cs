@@ -7,7 +7,7 @@ internal static partial class Program
 {
     static Document LargeProject(int pages, int perPage)
     {
-        var template = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
+        var template = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "home-no-envelope.json"));
         var layers = JsonNode.Parse(template)!["layers"]!.AsArray();
         var data = Document.Create(new CanvasSize(1280, 800), "Large").Snapshot();
         var list = data["pages"]!.AsArray();

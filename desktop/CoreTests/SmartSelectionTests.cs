@@ -10,7 +10,7 @@ internal static partial class Program
     // Buttons on the first page of Audio, away from its own layers; their keys in the order given
     static (Document Document, List<string> Keys) Buttons(params PixelRect[] rects)
     {
-        var document = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var document = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         var keys = new List<string>();
         foreach (var rect in rects)
         {

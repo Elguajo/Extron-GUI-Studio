@@ -1,8 +1,8 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Agent;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Agent;
+using Jilo.Studio.Core.Panels;
 
 // The first wave of tools for layers (docs/reference/DESIGN_TOOLS.ru.md): the list's drag (05-069), a copy that repeats
 // (05-070), lock and hide (05-071). Home: Card, Title, Mute, Volume from the back to the front.

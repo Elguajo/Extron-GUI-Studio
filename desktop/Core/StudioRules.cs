@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 public readonly record struct PanelSize(int Width, int Height);
 
@@ -17,11 +17,7 @@ internal static partial class StudioRules
     public static readonly string[] Roles = ["normal", "feedback", "pressed"];
 
     // Panel size comes from the profile and is never stored, so a page cannot disagree with its panel (E-017).
-    public static readonly IReadOnlyDictionary<string, PanelSize> Profiles = new Dictionary<string, PanelSize>(StringComparer.Ordinal)
-    {
-        ["tlp-pro-1025m"] = new(1280, 800),
-        ["tlp-pro-300m-portrait"] = new(320, 480),
-    }.AsReadOnly();
+    public static IReadOnlyDictionary<string, PanelSize> Profiles => Edition.Sizes;
 
     [GeneratedRegex("^[a-z][a-z0-9]*([.-][a-z0-9]+)*$")]
     private static partial Regex KeyPattern();

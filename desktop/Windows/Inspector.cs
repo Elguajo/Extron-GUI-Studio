@@ -6,10 +6,10 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows.Media;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // The right card's two tabs, built from the layer's record. Properties after Figma's Design panel: sections with a
 // line between them, a title in sentence case, fields with their key inside, colours as a swatch and a hex.
@@ -178,11 +178,6 @@ public static class Inspector
     public static string GapText(int? gap) => gap is { } pixels ? Num(pixels) : "—";
 
     // The number a program works with; the internal one is a section the user may add (05-079)
-    private static InspectorSection ObjectId(JsonNode? id) => new(PanelSections.ObjectId,
-        [new FieldPair("", Str(id) ?? "—", Wide: true) { LeftName = "Object ID", LeftTip = Loc.T("ObjectIdTip") }]);
-
-    private static ValueRow ObjectIdRow(JsonNode? id) => new("Object ID", Str(id) ?? "—", Tip: Loc.T("ObjectIdTip"));
-
     // Where the layer is, then what ControlCatalog says of its kind, then its IDs
     public static IReadOnlyList<InspectorSection> Design(LayerView layer)
     {
@@ -193,10 +188,6 @@ public static class Inspector
             new("Position", [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: Free("X"), RightProperty: Free("Y"))]),
             new("Layout", [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height), LeftProperty: Free("W"), RightProperty: Free("H"))]),
             .. Sections(ControlCatalog.Find(layer.Kind)?.Card ?? [], data),
-            .. Str(data["controlId"]) is { } control
-                ? [new InspectorSection("Ids", [new FieldPair("Control ID", control, Wide: true, LeftProperty: "controlId") { LeftTip = Loc.T("ControlIdTip") }])]
-                : Array.Empty<InspectorSection>(),
-            ObjectId(data["objectId"])
         ];
     }
 
@@ -275,7 +266,6 @@ public static class Inspector
                 new FieldPair(Loc.T("StartKey"), start, Wide: true),
                 new FieldPair(Loc.T("PagesKey"), Num(pages), Loc.T("PopupsKey"), Num(popups)),
                 new FieldPair("Offline Page", Loc.T(offline ? "On" : "Off"), Wide: true)]),
-            ObjectId(screen.Page["objectId"]),
         ];
     }
 
@@ -283,7 +273,7 @@ public static class Inspector
     {
         var sections = new List<InspectorSection>
         {
-            new("Ids", [ObjectIdRow(screen.Page["objectId"]), new ValueRow("key", screen.Key)]),
+            new("Ids", [new ValueRow("key", screen.Key)]),
         };
         var project = new List<object>();
         project.Add(session.Document.Profile is { } profile ? new ValueRow("profile", profile) : new ValueRow("canvas", $"{session.Size.Width} × {session.Size.Height}"));
@@ -299,8 +289,6 @@ public static class Inspector
     {
         var data = layer.Data;
         var ids = new List<object>();
-        if (Str(data["controlId"]) is { } control) ids.Add(new ValueRow("Control ID", control, Tip: Loc.T("ControlIdTip")));
-        ids.Add(ObjectIdRow(data["objectId"]));
         ids.Add(new ValueRow("key", layer.Key));
         var sections = new List<InspectorSection>
         {

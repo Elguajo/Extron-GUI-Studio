@@ -1,7 +1,7 @@
 {
-  "schema": "extron-studio/1",
+  "schema": "jilo/1",
   "document": {
-    "profile": "tlp-pro-1025m",
+    "profile": "landscape",
     "name": "Room Controls Research",
     "page": {
       "key": "home",

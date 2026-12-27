@@ -1,7 +1,7 @@
 using System.Windows.Input;
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // The gaps between the selected layers: shared out equally, larger, smaller, none (GUI Designer's Horizontal and
 // Vertical Spacing, 05-057)

@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 public sealed partial class StudioDocument
 {

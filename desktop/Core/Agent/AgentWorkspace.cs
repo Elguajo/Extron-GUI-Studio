@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core.Agent;
+namespace Jilo.Studio.Core.Agent;
 
 // The project changed after the agent read it: the agent reads it again and repeats the edit.
 public sealed class AgentConflictException(string project, string expected, string current)
@@ -147,7 +147,7 @@ public sealed class AgentWorkspace(string root) : IDisposable
         if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"'{project}' is outside the project folder.");
         if (!ProjectFile.IsProject(path))
-            throw new InvalidOperationException("A Studio project is a .sgdl or .studio.json file, for example room.sgdl.");
+            throw new InvalidOperationException("A Studio project is a .jilo or .studio.json file, for example room.jilo.");
         return path;
     }
 }

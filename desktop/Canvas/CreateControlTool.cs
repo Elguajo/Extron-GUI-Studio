@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // Button, Label, Shape or Slider drawn on a screen: a drag gives the rect, a click the kind's usual size.
 public sealed class CreateControlTool : ICanvasTool

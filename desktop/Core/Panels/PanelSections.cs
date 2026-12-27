@@ -1,4 +1,4 @@
-namespace Extron.Studio.Core.Panels;
+namespace Jilo.Studio.Core.Panels;
 
 // The sections of the properties panel (05-046): the user puts them in order and takes off those they do not need. What the
 // selection has none of is not shown anyway. A property must not get lost in silence, so what was taken off is written
@@ -14,7 +14,7 @@ public static class PanelSections
 
     // Every section in its usual order: the place, the screen's own, what ControlCatalog says of a kind, the IDs
     public static readonly IReadOnlyList<string> All =
-        ["Position", "Layout", "Spacing", "Background", "Panel", "Project", "Appearance", "States", "Text", "Fill", "Stroke", "Ids", ObjectId, Behavior];
+        ["Position", "Layout", "Spacing", "Background", "Panel", "Project", "Appearance", "States", "Text", "Fill", "Stroke", Behavior];
 
     // Those that stand there until the user changes something
     public static readonly IReadOnlyList<string> Usual = [.. All.Where(section => section != ObjectId)];

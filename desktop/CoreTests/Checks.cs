@@ -1,12 +1,9 @@
 using System.IO;
-using Extron.Studio.Core;
-using Extron.Studio.Export;
+using Jilo.Studio.Core;
 
 // What both test programs share: desktop/CoreTests (the core alone) and desktop/Tests (the full run on Windows).
 internal static partial class Program
 {
-    // 04-013: one build. Checks that need ExporterKit run only where the kit is found; Studio-side checks run everywhere.
-    static readonly bool Kit = ExporterKit.Find(out _) is not null;
 
     // Studio ships SkiaSharp's native library for Windows only, so pictures are compared there. The core's own checks
     // run everywhere: a new check that draws goes behind this flag.
@@ -44,7 +41,6 @@ internal static partial class Program
         CheckHistory(doc);
         CheckStorage(doc, dir);
         CheckVersions(dir);
-        CheckSgdl(dir);
         CheckHistoryMemory();
         CheckSpeed(dir);
         CheckAgent(dir);

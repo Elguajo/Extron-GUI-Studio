@@ -1,8 +1,8 @@
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // How each control kind of Core's ControlCatalog looks, one painter per kind (05-008, step 8). A layer of another kind
 // is drawn as a dashed frame: the document keeps it, Studio cannot show it.

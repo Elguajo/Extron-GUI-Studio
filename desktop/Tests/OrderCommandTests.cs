@@ -1,6 +1,6 @@
 using System.Windows.Input;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Jilo.Studio.Core;
+using Jilo.Studio.Windows;
 
 // 05-014, 05-096: Layer order in the window. The operations are checked in CoreTests/OperationTests.cs.
 internal static partial class Program

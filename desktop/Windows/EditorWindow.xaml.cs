@@ -6,12 +6,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
-using Extron.Studio.Export;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // The editor: one canvas for Design and Logic, Try started from either (decision of 18.12.2026). The canvas is
 // drawn by CanvasRenderer; everything it shows comes from EditorSession, so the window holds no document state.
@@ -72,14 +71,13 @@ public partial class EditorWindow : Window
         fields = new(this);
         FieldEditor.SetCurrent(this, fields);
         InitializeComponent();
+        AboutName.Text = Edition.Name;
         SetupTools();
         SetupCommands();
         SetupKeys();
         IconStyleOptions.ItemsSource = AppIcons.Options;
         Icon = AppIcons.Find(settings.AppIcon).Image;
         IconStyleOptions.SelectedItem = AppIcons.Find(settings.AppIcon);
-        // Export needs no ExporterKit since 05-001: Studio writes the GDL itself; the kit path stays in the
-        // export window for comparison until stage 09.
         Loc.Instance.Language = settings.Language;
         PropertyChangedEventHandler languageChanged = (_, _) => { LabelWindow(); ShowKeys(); };
         Loc.Instance.PropertyChanged += languageChanged;
@@ -942,9 +940,4 @@ public partial class EditorWindow : Window
     public void PickLayer(string key, ModifierKeys modifiers) =>
         layerList.Pick(key, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Control));
 
-    // ---------- Files ----------
-
-    // The session's document, not the file: once the editor gets edit commands, their result is what is exported.
-    private void Export() =>
-        Dialog.ShowOver(this, new ExportWindow(session.Document, tab?.File is null ? tab?.Name + ".studio.json" : path) { Owner = this, Icon = Icon });
 }

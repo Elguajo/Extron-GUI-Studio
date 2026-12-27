@@ -1,13 +1,13 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
 internal static partial class Program
 {
     // 02-006: profile, start page, Offline Page, button states and resource references in Studio/2.
     static void CheckDocumentModel(StudioDocument home)
     {
-        var empty = StudioDocument.Create("tlp-pro-1025m", "Room");
+        var empty = StudioDocument.Create("landscape", "Room");
         var data = empty.Snapshot();
         Check(empty.Size == new PanelSize(1280, 800) && empty.Behavior!.StartPage == "page-1" &&
             data["pages"]!.AsArray().Count == 1 && data["pages"]![0]!["page"]!["name"]!.GetValue<string>() == "Page 1" &&
@@ -28,7 +28,7 @@ internal static partial class Program
             reopened.Snapshot()["offline"]!["enabled"]!.GetValue<bool>() &&
             JsonNode.DeepEquals(reopened.Snapshot(), edited.Snapshot()) && empty.Serialize() == before,
             "start page and Offline Page survive save and reopen");
-        Check(StudioDocument.Create("tlp-pro-300m-portrait", "Lectern").Size == new PanelSize(320, 480),
+        Check(StudioDocument.Create("portrait", "Lectern").Size == new PanelSize(320, 480),
             "300M Portrait is 320 x 480");
 
         var linked = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));

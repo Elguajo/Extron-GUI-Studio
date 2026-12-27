@@ -3,10 +3,10 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // Filling the Control Panel (05-037), the vertical toolbar and the properties panel (05-046), as Illustrator's All Tools and
 // Affinity's Customize Toolbar: a card lists what may stand there. An item is dragged onto the panel, along it or off it;

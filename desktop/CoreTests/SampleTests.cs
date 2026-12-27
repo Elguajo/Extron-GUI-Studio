@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 
 internal static partial class Program
 {

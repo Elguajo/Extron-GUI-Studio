@@ -1,7 +1,7 @@
 using System.Windows.Input;
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // Groups, the lock and hiding (05-071, 05-075, 05-076). They stand in the Layer menu itself, a line between the two.
 // The session is asked for each time: every tab has its own, and the menu is made before the first one.

@@ -1,4 +1,4 @@
-namespace Extron.Studio.Core.Panels;
+namespace Jilo.Studio.Core.Panels;
 
 // What stands on the vertical toolbar (05-046), as in Illustrator: the user fills it and takes tools off. An item is a group
 // of tools (one button, the rest under it) or "command:" with the name of a tool from a group. The other commands of the

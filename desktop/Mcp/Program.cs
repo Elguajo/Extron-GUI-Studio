@@ -2,17 +2,17 @@ using System.ComponentModel;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Agent;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Agent;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
-// Extron GUI Studio over MCP (04-004, docs/research/agents): an agent reads and edits .sgdl and .studio.json projects inside
+// Jilo over MCP (04-004, docs/research/agents): an agent reads and edits .jilo and .studio.json projects inside
 // one folder, with the same core commands as the editor. stdio only: no network port is opened.
-// Usage: Extron.Studio.Mcp.exe [--root <project folder>]; the folder defaults to the current one.
+// Usage: Jilo.Studio.Mcp.exe [--root <project folder>]; the folder defaults to the current one.
 string root = Directory.GetCurrentDirectory();
 for (int i = 0; i < args.Length; i++)
     if (args[i] == "--root" && i + 1 < args.Length) root = args[++i];
@@ -29,7 +29,7 @@ builder.Services.AddSingleton(new AgentWorkspace(root));
 builder.Services
     .AddMcpServer(options =>
     {
-        options.ServerInfo = new() { Name = "extron-gui-studio", Title = "Extron GUI Studio", Version = "0.1.0" };
+        options.ServerInfo = new() { Name = "jilo", Title = "Jilo", Version = "0.1.0" };
         options.ServerInstructions = StudioTools.Instructions;
     })
     .WithStdioServerTransport()
@@ -47,12 +47,12 @@ public static class StudioTools
         get
         {
             var text = new StringBuilder("""
-                Extron GUI Studio projects for Extron TouchLink panels. Work in this order:
+                Jilo projects. Work in this order:
                 1. studio_overview: read the project, its revision, screens, layers (keys, rects, IDs) and links.
                 2. studio_edit with dryRun=true: check what a batch of operations would change.
                 3. studio_edit with dryRun=false and the same revision: the batch is saved as one undo step.
                 4. On a conflict, read studio_overview again: the editor or someone else saved the project.
-                Keys address everything; Object and Control IDs are given by Studio, never set them.
+                Keys address everything; Leave internal identifiers unchanged.
                 Operations (fields as in studio_commands):
                 """);
             foreach (var op in StudioCommands.Operations) text.Append($"\n- {op.Name}: {op.Summary}");
@@ -62,7 +62,7 @@ public static class StudioTools
     }
 
     [McpServerTool(Name = "studio_commands", Title = "Studio edit operations", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("Lists the operations studio_edit accepts, each with a JSON Schema of its fields, and the panel profiles.")]
+    [Description("Lists the operations studio_edit accepts, each with a JSON Schema of its fields, and the canvas presets.")]
     public static string Commands() => Run(() => new JsonObject
     {
         ["operations"] = new JsonArray(StudioCommands.Operations.Select(op => (JsonNode?)new JsonObject
@@ -79,7 +79,7 @@ public static class StudioTools
     [McpServerTool(Name = "studio_overview", Title = "Read a Studio project", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Reads a project: revision, panel size, screens with their layers (key, kind, name, rect [x, y, width, height], Object and Control ID), links and issues.")]
     public static string Overview(AgentWorkspace workspace,
-        [Description("Project path inside the project folder, e.g. room.sgdl or room.studio.json.")] string project) =>
+        [Description("Project path inside the project folder, e.g. room.jilo or room.studio.json.")] string project) =>
         Run(() => workspace.Overview(project));
 
     [McpServerTool(Name = "studio_layer", Title = "Read one layer", ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -92,8 +92,8 @@ public static class StudioTools
     [McpServerTool(Name = "studio_create", Title = "Create a Studio project", Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates a new empty project: one start page, Offline Page off. Never overwrites a file.")]
     public static string Create(AgentWorkspace workspace,
-        [Description("New project path inside the project folder, e.g. rooms/board.sgdl.")] string project,
-        [Description("Panel profile from studio_commands, e.g. tlp-pro-1025m.")] string profile,
+        [Description("New project path inside the project folder, e.g. rooms/board.jilo.")] string project,
+        [Description("Canvas preset from studio_commands, e.g. landscape.")] string profile,
         [Description("Project name.")] string name) =>
         Run(() => workspace.Create(project, profile, name));
 

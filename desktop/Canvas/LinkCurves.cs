@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // Logic: one blue curve per link, as Figma's prototype connections (stage.js computeArcs, arc): out of the side of the
 // button facing the screen it opens, into that screen's ring; a white dot at the button, an arrow at the end. The end

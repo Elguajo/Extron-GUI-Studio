@@ -1,3 +1,4 @@
+using Jilo.Studio.Core;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
@@ -5,10 +6,10 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // The status bar (05-016): the panel, the problems and the saving on the left, the screen, the pointer, the grid and the
 // zoom on the right. What the problems are is StatusModel's, here they get their words and icons.
@@ -20,12 +21,7 @@ public partial class EditorWindow
 
     private string PanelModel => session.Document.Profile is { } profile ? PanelName(profile) : Loc.T("CustomSize");
 
-    private static string PanelName(string profile) => "TLP Pro " + profile switch
-    {
-        "tlp-pro-1025m" => "1025M",
-        "tlp-pro-300m-portrait" => "300M",
-        var other => other
-    };
+    private static string PanelName(string profile) => Edition.PresetName(profile);
 
     private void UpdateStatus()
     {

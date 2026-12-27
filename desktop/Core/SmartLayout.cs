@@ -1,4 +1,4 @@
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 // Rects that already stand evenly: a row, a column or a grid (05-106), what Figma calls a Smart selection. A slot is a
 // place in reading order, line by line. The gaps belong to the places, so whatever is put into the slots keeps them.

@@ -5,12 +5,12 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 using Microsoft.Win32;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 public partial class EditorWindow
 {
@@ -89,12 +89,8 @@ public partial class EditorWindow
         return null;
     }
 
-    // .sgdl unless the person chose or typed the older kind; any other ending is a part of the name
-    public static string TargetName(string file, bool json)
-    {
-        if (json && file.EndsWith(ProjectFile.Extension, StringComparison.OrdinalIgnoreCase)) file = file[..^ProjectFile.Extension.Length];
-        return ProjectFile.IsProject(file) ? file : file + (json ? ".studio.json" : ProjectFile.Extension);
-    }
+    public static string TargetName(string file, bool json) =>
+        file.EndsWith(ProjectFile.Extension, StringComparison.OrdinalIgnoreCase) ? file : file + ProjectFile.Extension;
 
     public void CreateProject(string target, string profile)
     {
@@ -136,7 +132,7 @@ public partial class EditorWindow
         or System.Text.Json.JsonException or IOException or UnauthorizedAccessException or ArgumentException
         or FormatException or OverflowException or NotSupportedException;
 
-    private void Warn(string text) => Dialog.Ask(this, "Extron GUI Studio", text, Loc.T("Ok"));
+    private void Warn(string text) => Dialog.Ask(this, Edition.Name, text, Loc.T("Ok"));
 
     // A project already open is shown as it is, not read again
     public void Open(string file)
@@ -220,7 +216,7 @@ public partial class EditorWindow
 
     private void UpdateCaption(bool refreshPanels = true)
     {
-        if (!WelcomeOpen) Title = $"{(Modified ? "* " : "")}{tab?.FileName} — Extron GUI Studio";
+        if (!WelcomeOpen) Title = $"{(Modified ? "* " : "")}{tab?.FileName} — {Edition.Name}";
         if (refreshPanels)
         {
             ShowTopBar();

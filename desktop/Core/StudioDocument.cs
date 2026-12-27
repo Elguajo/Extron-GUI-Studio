@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 public sealed record LayerCopy(StudioDocument Document, string Key);
 public sealed record LayerCopies(StudioDocument Document, IReadOnlyList<string> Keys);
@@ -12,12 +12,12 @@ public sealed partial class StudioDocument
 {
     // Files of both versions are in use since 20.12.2026: a new top-level field or a new meaning needs the next number
     // and a step that converts the version before it (desktop/CoreTests/Versions).
-    private const string Family = "extron-studio/";
-    private const string Legacy = "extron-studio/1";
-    private const string Interactive = "extron-studio/2";
+    private const string Family = "jilo/";
+    private const string Legacy = "jilo/1";
+    private const string Interactive = "jilo/2";
     // Since 24.12.2026 (05-054): canvas { width, height } stands where version 2 has the profile, the rest is the same.
     // A project with a touch panel is still written as version 2, so the Studios before this one open it.
-    private const string Sized = "extron-studio/3";
+    private const string Sized = "jilo/3";
     public BehaviorGraph? Behavior { get; }
     public PanelSize Size { get; }
     public string Name => frame["name"]!.GetValue<string>();

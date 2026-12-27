@@ -1,10 +1,10 @@
 using System.IO;
 using System.Text.Json;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
-// The application's own settings, not the project's: kept per user in %LOCALAPPDATA%\Extron GUI Studio\settings.json
-// (EXTRON_STUDIO_SETTINGS points elsewhere, for tests). A missing or broken file gives the defaults; a save goes
+// The application's own settings, not the project's: kept per user in %LOCALAPPDATA%\Jilo\settings.json
+// (JILO_SETTINGS points elsewhere, for tests). A missing or broken file gives the defaults; a save goes
 // through a temporary file, so a crash never leaves half a file.
 // X null: the panel is at its own edge. Width null: a side panel's usual one. Wide: the toolbar's two columns. Hidden: the toolbar alone, too.
 // Own: a side panel is in its own window; Place: where that window is or was last.
@@ -38,9 +38,9 @@ public sealed class AppSettings
     public string? LastProject { get; set; }
     public string AppIcon { get; set; } = AppIcons.Default;
 
-    public static string DefaultPath => Environment.GetEnvironmentVariable("EXTRON_STUDIO_SETTINGS") is { Length: > 0 } custom
+    public static string DefaultPath => Environment.GetEnvironmentVariable("JILO_SETTINGS") is { Length: > 0 } custom
         ? custom
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Extron GUI Studio", "settings.json");
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), typeof(AppSettings).Assembly.GetName().Name!, "settings.json");
 
     private static AppSettings? current;
     public static AppSettings Current => current ??= Load(DefaultPath);

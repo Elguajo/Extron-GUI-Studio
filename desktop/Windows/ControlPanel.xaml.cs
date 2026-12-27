@@ -5,11 +5,11 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
-using static Extron.Studio.Windows.PanelItems;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
+using static Jilo.Studio.Windows.PanelItems;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // All that the Control Panel knows of the window around it, beside what both panels ask for (IPanelHost)
 internal interface IControlPanelHost : IPanelHost
@@ -268,12 +268,11 @@ public partial class ControlPanel : Card
         "gap" => GapContent(to),
         "same" => SameContent(to),
         "geometry" => GeometryContent(to),
-        "id" => ValueField(to, "ID", "Control ID", 48, () => "controlId"),
         "order" => IconCommands(to, "BringToFront", "BringForward", "SendBackward", "SendToBack"),
         "behavior" => BehaviorContent(to),
         "connect" => ConnectContent(to),
         "map" => IconCommands(to, "ArrangeScreens"),
-        _ => IdsContent(to)
+        _ => throw new InvalidOperationException("Unknown toolbar section")
     };
 
     private Button BarButton(StackPanel to, object content, Action click)
@@ -561,20 +560,4 @@ public partial class ControlPanel : Card
         return () => Tell(add, Loc.T("Bar.connect"));
     }
 
-    private Action IdsContent(StackPanel to)
-    {
-        string? Id(string field) => session.Selection is null
-            ? (field == "objectId" ? session.Screen(session.ActiveScreen).Page["objectId"]?.ToJsonString() : null) : bar.Text(field);
-        Button Copied(string field) => BarButton(to, "", () => { if (Id(field) is { } id) host.CopyText(id); });
-        var (own, control) = (Copied("objectId"), Copied("controlId"));
-        return () =>
-        {
-            foreach (var (button, field, name) in new[] { (own, "objectId", "Object ID"), (control, "controlId", "Control ID") })
-            {
-                button.Visibility = Id(field) is null ? Visibility.Collapsed : Visibility.Visible;
-                button.Content = $"{name} {Id(field)}";
-                Tell(button, Loc.Format("CopyValueTip", name));
-            }
-        };
-    }
 }

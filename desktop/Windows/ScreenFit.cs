@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // Keeps a window within its screen. 1440 × 900 does not fit a laptop's work area at 125–150 %: the title bar with its
 // buttons went above the screen. A window takes at most the work area less a margin. Its smallest size follows

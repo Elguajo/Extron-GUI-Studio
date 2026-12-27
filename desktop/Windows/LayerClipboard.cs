@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // Where cut and copied layers wait (05-075). The window has Windows' own, so they go to another tab and another Studio.
 public interface ILayerClipboard
@@ -18,7 +18,7 @@ public interface ILayerClipboard
 
 public sealed class WindowsLayerClipboard : ILayerClipboard
 {
-    private const string Format = "ExtronStudio.Layers";
+    private const string Format = "Jilo.Layers";
     private static readonly uint id = (uint)DataFormats.GetDataFormat(Format).Id;
 
     [DllImport("user32.dll")] private static extern bool IsClipboardFormatAvailable(uint format);

@@ -1,6 +1,6 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // Tidy up: a row, a column or a grid of what is selected (05-058)
 internal static class TidyCommands

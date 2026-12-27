@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 public enum EditorMode { Design, Logic }
 public enum ScreenKind { Page, Popup, Offline }

@@ -1,6 +1,6 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // The name of a field pulled to the left or right (05-104), as Photoshop's scrubby sliders: X, Y, W or H of what is
 // selected changes by a pixel for each step of the mouse, whatever the zoom. Shift goes by 10. Several layers change each

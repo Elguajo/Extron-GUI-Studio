@@ -5,7 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 public enum DialogChoice { Cancel, Primary, Secondary }
 

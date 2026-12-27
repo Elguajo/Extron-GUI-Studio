@@ -6,10 +6,10 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // The home page (05-074), as Figma's: a place beside the project tabs and not one of them. The button at the left of the
 // top bar opens it, a tab leads back to its project. On the left the search, what is shown and the starred projects, on
@@ -31,7 +31,7 @@ public partial class EditorWindow
         HomeButton.Click += (_, _) => RunFromMenu(commands["StartScreen"]);
         HomePanels.ItemsSource = StudioDocument.Profiles.Select(panel => Outline(panel.Key, panel.Value, false, true,
             Loc.Format("NewFor", PanelName(panel.Key), Measure(panel.Value)))).ToList();
-        HomeVersion.Text = $"Extron GUI Studio {AppVersion}";
+        HomeVersion.Text = $"{Edition.Name} {AppVersion}";
         (HomeAsList.IsChecked, HomeAsGrid.IsChecked) = (settings.HomeList, !settings.HomeList);
         ShowHomeView();
         HomeSearch.TextChanged += (_, _) => ShowFiles();
@@ -61,7 +61,7 @@ public partial class EditorWindow
         bool fresh = !WelcomeOpen;
         Workspace.Visibility = Visibility.Collapsed;
         WelcomeLayer.Visibility = Visibility.Visible;
-        Title = "Extron GUI Studio";
+        Title = Edition.Name;
         if (fresh)
         {
             HomeSearch.Text = "";

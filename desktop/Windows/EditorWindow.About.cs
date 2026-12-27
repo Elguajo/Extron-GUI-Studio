@@ -1,3 +1,4 @@
+using Jilo.Studio.Core;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
@@ -6,7 +7,7 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // About Studio (05-072): over the editor as Settings, with the icon chosen there. A click on the version copies it for
 // a report; Esc or a click beside it closes.
@@ -54,7 +55,7 @@ public partial class EditorWindow
 
     private void AboutCopyClick(object sender, RoutedEventArgs e)
     {
-        try { PutOnClipboard("Extron GUI Studio " + AppVersion); ShowVersion(copied: true); }
+        try { PutOnClipboard(Edition.Name + " " + AppVersion); ShowVersion(copied: true); }
         catch (ExternalException) // another program holds the clipboard
         {
             ShowVersion(copied: false);

@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
 // 05-019: an edit reads again only what it changed, and a draft is written without the window waiting for it. What is
@@ -465,7 +465,7 @@ internal static partial class Program
     static void CheckLaterDrafts(string dir)
     {
         dir = Directory.CreateDirectory(Path.Combine(dir, "Later")).FullName;
-        string path = Path.Combine(dir, "Room.sgdl");
+        string path = Path.Combine(dir, "Room.jilo");
         var start = LargeProject(pages: 10, perPage: 50);
         var one = start.MoveLayer("p1-l1", 1, 0);
         var two = one.MoveLayer("p1-l1", 1, 0);
@@ -519,7 +519,7 @@ internal static partial class Program
         Check(Drafts().Length == 1, "draft: closing waits for the one under way");
 
         Directory.Delete(dir, true);
-        string gone = Path.Combine(Directory.CreateDirectory(dir).FullName, "Gone.sgdl");
+        string gone = Path.Combine(Directory.CreateDirectory(dir).FullName, "Gone.jilo");
         var lost = ProjectFile.Create(gone, start);
         bool told = false;
         // The draft has no place: a folder has its name

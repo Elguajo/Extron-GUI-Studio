@@ -1,5 +1,5 @@
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 
 // 05-104: two numbers with a sign between them in the fields of pixels
 internal static partial class Program

@@ -1,9 +1,9 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
+using Jilo.Studio.Windows;
 using SkiaSharp;
 
 // 05-106: the pink handles of an even row, and what they do. The arithmetic is checked in CoreTests/SmartSelectionTests.cs.

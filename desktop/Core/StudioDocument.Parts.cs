@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 // How a document is kept (05-019): the layers of every screen in lists of their own and all the rest in one small tree,
 // the frame. An edit makes anew only the layers, the lists and the frame it changes; the other parts are the very same

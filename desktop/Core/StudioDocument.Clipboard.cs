@@ -1,13 +1,13 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 // Layers on the clipboard (05-075): their records as they were, back to front. Origin is the editor they were taken in;
 // Links are the arrows that start at the layers, Screen is where they lay: both for a paste into the same project.
 public sealed class LayerClip
 {
-    private const string Schema = "extron-studio/layers-1";
+    private const string Schema = "jilo/layers-1";
 
     public string Origin { get; }
     internal IReadOnlyList<JsonObject> Layers { get; }

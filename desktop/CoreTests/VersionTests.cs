@@ -1,6 +1,6 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
 // 05-008, step 6, and 05-085, step 11: files of every format version open, and a copy saved by this Studio keeps what they hold.
 internal static partial class Program
@@ -13,8 +13,8 @@ internal static partial class Program
             ("home-no-envelope.json", HomeIds), ("home-studio-1.json", HomeIds),
             ("audio-studio-2.json", AudioIds),
             ("canvas-studio-3.json", AudioIds),
-            // JSON under the .sgdl extension, as releases 0.3.6 to 0.4.0 wrote it; it must open after the container becomes a ZIP
-            ("audio-studio-2.sgdl", AudioIds), ("canvas-studio-3.sgdl", AudioIds), ("groups-studio-2.sgdl", GroupIds)
+            // JSON under the .jilo extension, as releases 0.3.6 to 0.4.0 wrote it; it must open after the container becomes a ZIP
+            ("audio-studio-2.jilo", AudioIds), ("canvas-studio-3.jilo", AudioIds), ("groups-studio-2.jilo", GroupIds)
         };
         string samples = Path.Combine(AppContext.BaseDirectory, "Versions");
         Check(Directory.GetFiles(samples).Select(Path.GetFileName).Order().SequenceEqual(expected.Select(e => e.File).Order()),
@@ -34,27 +34,27 @@ internal static partial class Program
             Check(first == ids && ProjectFile.Open(copy).Use(f => (Holds(f.Saved), f.Saved.Serialize())) == (ids, whole) && File.ReadAllBytes(path).SequenceEqual(bytes),
                 $"{file} opens; its copy keeps IDs, links and every value, the original is untouched");
         }
-        foreach (string file in Directory.GetFiles(samples, "*.sgdl"))
-            Check(File.ReadAllBytes(file)[0] == (byte)'{' && JsonNode.Parse(File.ReadAllText(file))!["schema"]!.ToString().StartsWith("extron-studio/"), $"{Path.GetFileName(file)} is JSON, not a ZIP");
-        var grouped = new EditorSession(ProjectFile.Open(Path.Combine(dir, "copy-groups-studio-2.sgdl")).Use(f => f.Saved)).Screens.SelectMany(screen => screen.Layers).ToList();
+        foreach (string file in Directory.GetFiles(samples, "*.jilo"))
+            Check(File.ReadAllBytes(file)[0] == (byte)'{' && JsonNode.Parse(File.ReadAllText(file))!["schema"]!.ToString().StartsWith("jilo/"), $"{Path.GetFileName(file)} is JSON, not a ZIP");
+        var grouped = new EditorSession(ProjectFile.Open(Path.Combine(dir, "copy-groups-studio-2.jilo")).Use(f => f.Saved)).Screens.SelectMany(screen => screen.Layers).ToList();
         Check(grouped.Count(layer => layer.Group is not null) == 2 && grouped.Count(layer => layer.Locked) == 1 && grouped.Count(layer => layer.Hidden) == 1, "a group, a lock and a hidden layer survive the copy");
 
         // Version 3 is version 2 with a size in place of the touch panel; with one the project is version 2 again
         var sized = StudioDocument.Read(File.ReadAllText(Path.Combine(samples, "canvas-studio-3.json")));
-        var paneled = sized.WithPanel("tlp-pro-1025m");
+        var paneled = sized.WithPanel("landscape");
         Check(sized.Profile is null && sized.Size == new PanelSize(1366, 768) && File.ReadAllText(Path.Combine(dir, "copy-canvas-studio-3.json")) == File.ReadAllText(Path.Combine(samples, "canvas-studio-3.json")).ReplaceLineEndings("\n") &&
             paneled.Serialize() == StudioDocument.Read(File.ReadAllText(Path.Combine(samples, "audio-studio-2.json"))).Serialize(), "a canvas of its own size is version 3, with a touch panel the same project is version 2");
         string text = sized.Serialize();
-        foreach (var (from, to) in new[] { ("1366", "0"), ("1366", "10001"), ("1366", "12.5"), ("\"width\":1366,", ""), ("studio/3", "studio/2"), ("\"canvas\":{", "\"profile\":\"tlp-pro-1025m\",\"canvas\":{") })
+        foreach (var (from, to) in new[] { ("1366", "0"), ("1366", "10001"), ("1366", "12.5"), ("\"width\":1366,", ""), ("jilo/3", "jilo/2"), ("\"canvas\":{", "\"profile\":\"landscape\",\"canvas\":{") })
             Reject(() => StudioDocument.Read(text.Replace(from, to)), $"version 3 with {(to.Length == 0 ? "no width" : to)}");
 
         // A file from a later Studio: said plainly, and left alone
         string newer = Path.Combine(dir, "newer.studio.json");
-        File.WriteAllText(newer, """{"schema":"extron-studio/4","document":{}}""");
+        File.WriteAllText(newer, """{"schema":"jilo/4","document":{}}""");
         string? said = null;
         try { ProjectFile.Open(newer).Dispose(); }
         catch (InvalidDataException ex) { said = ex.Message; }
-        Check(said?.Contains("newer version of Studio") == true && File.ReadAllText(newer).Contains("studio/4"), $"a newer format is refused with the reason ({said})");
+        Check(said?.Contains("newer version of Studio") == true && File.ReadAllText(newer).Contains("jilo/4"), $"a newer format is refused with the reason ({said})");
     }
 
     const string AudioIds = "home=100/- open-audio=101/8101 audio=200/- open-volume=201/8201 volume=300/- close-volume=301/8301 offline=65535/- " +

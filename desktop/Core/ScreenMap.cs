@@ -1,4 +1,4 @@
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 public readonly record struct ScreenPlace(int X, int Y);
 

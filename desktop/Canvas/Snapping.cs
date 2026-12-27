@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // Local panel coordinates. A centre can be a half pixel, but a translation must be integral.
 public readonly record struct EqualGaps(int First, int Second, int Length, int Cross);

@@ -1,7 +1,7 @@
 using System.IO;
 using System.Windows;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 public partial class App : Application
 {

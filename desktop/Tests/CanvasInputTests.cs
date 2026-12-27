@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
+using Jilo.Studio.Windows;
 
 // 05-026: which tool takes a press, and what is under the mouse, decided without a window
 internal static partial class Program

@@ -4,12 +4,12 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 using SkiaSharp;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // A project on the home page (05-074): its card, its line in the list and its row among the starred ones. The name is
 // known at once, what is read from the disk comes later: a project may lie on a network that is slow or away.

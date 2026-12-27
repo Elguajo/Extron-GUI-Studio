@@ -1,8 +1,7 @@
 using System.IO;
 using System.IO.Compression;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Export;
+using Jilo.Studio.Core;
 
 internal static partial class Program
 {
@@ -28,12 +27,6 @@ internal static partial class Program
         var reopened = StudioDocument.Read(second.Document.Serialize());
         Check(Ids(reopened).SequenceEqual(Ids(second.Document)) &&
             JsonNode.DeepEquals(reopened.Snapshot(), second.Document.Snapshot()), "save and reopen keep keys and IDs");
-        if (Kit)
-        {
-        string package = Path.Combine(dir, "duplicate.exui");
-        StudioExporter.ExportExui(copy.Document, package);
-        Check(File.Exists(package), "EXUI/5 accepts the copy");
-        }
         var linked = home.WithLinks([new("mute-home", "mute", ControlEvent.Press, StudioAction.Navigate, "home")]);
         var linkedCopy = linked.DuplicateLayer("mute");
         var graph = linkedCopy.Document.Behavior!;
@@ -64,7 +57,7 @@ internal static partial class Program
                 ["controlId"] = null, ["rect"] = new JsonArray(0, 0, 1, 1)
             });
         }
-        var crowded = StudioDocument.Read(new JsonObject { ["schema"] = "extron-studio/1", ["document"] = full }.ToJsonString());
+        var crowded = StudioDocument.Read(new JsonObject { ["schema"] = "jilo/1", ["document"] = full }.ToJsonString());
         string snapshot = crowded.Serialize();
         Reject(() => crowded.DuplicateLayer("mute"), "Object ID range 1-65535 exhausted");
         Check(crowded.Serialize() == snapshot, "exhausted range leaves the document unchanged");
@@ -94,18 +87,6 @@ internal static partial class Program
         var reopened = StudioDocument.Read(moved.Serialize());
         Check(SameIds(reopened, home) && JsonNode.DeepEquals(reopened.Snapshot(), moved.Snapshot()),
             "moved and reordered Home reopens with the same keys and IDs");
-        if (Kit)
-        {
-        string package = Path.Combine(dir, "arranged.exui");
-        StudioExporter.ExportExui(reopened, package);
-        using (var zip = ZipFile.OpenRead(package))
-        {
-            using var stream = zip.GetEntry("screen.json")!.Open();
-            var controls = JsonNode.Parse(stream)!["elements"]!.AsArray()
-                .Select(e => e!["controlId"]?.GetValue<int>()).Where(id => id != null);
-            Check(controls.SequenceEqual([8102, 8101]), "EXUI/5 accepts the new order");
-        }
-        }
         var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
         var pair = audio.DuplicateLayer("open-audio").Document;
         var arranged = StudioDocument.Read(pair.ReorderLayer("open-audio", "open-audio-2", above: true)
@@ -139,7 +120,7 @@ internal static partial class Program
             ["page"] = new JsonObject { ["key"] = "mixer", ["name"] = "Mixer", ["objectId"] = 300 },
             ["layers"] = new JsonArray()
         });
-        var linked = StudioDocument.Read(new JsonObject { ["schema"] = "extron-studio/2", ["document"] = data }.ToJsonString());
+        var linked = StudioDocument.Read(new JsonObject { ["schema"] = "jilo/2", ["document"] = data }.ToJsonString());
         string before = linked.Serialize();
         var moved = StudioDocument.Read(linked.MoveLayerToScreen("mute", "mixer", 0).Serialize());
         var after = moved.Snapshot();

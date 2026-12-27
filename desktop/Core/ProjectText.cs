@@ -3,7 +3,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 // The text of a project file, stable for Git: two-space indent, LF, an array of numbers or strings on one line. Moving
 // Mute changes only its "rect" line. Written straight as UTF-8: a string for every value took most of a save (05-019).

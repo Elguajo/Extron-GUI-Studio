@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // A new project's canvas drawn on the empty field, as a frame in Figma (05-054): any size in whole pixels. Shift keeps it
 // square, Alt draws it from its middle. A click draws nothing: there is no usual size, the touch panels are the presets.

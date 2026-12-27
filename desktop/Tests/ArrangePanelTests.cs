@@ -3,9 +3,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
-using Extron.Studio.Windows;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
+using Jilo.Studio.Windows;
 
 // 05-014: the arrange panel in a shown window. Its groups run, list and turn over their commands as Illustrator's
 // toolbar groups; the panel docks at either side, comes off and remembers its place (05-041).

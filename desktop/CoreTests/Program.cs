@@ -1,4 +1,4 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
 internal static partial class Program
 {

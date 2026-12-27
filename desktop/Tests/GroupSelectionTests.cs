@@ -1,10 +1,10 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
-using Extron.Studio.Windows;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
+using Jilo.Studio.Windows;
 using SkiaSharp;
 
 // 05-010: several layers at once. Input → expected result as written in docs/history/05-010-group-selection.md.

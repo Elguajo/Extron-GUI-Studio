@@ -1,14 +1,14 @@
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 public sealed record AppIcon(string Name, ImageSource Image);
 
 public static class AppIcons
 {
-    public const string Default = "Outline";
-    private static readonly string[] Names = [Default, "Frost", "Indigo", "Ceramic", "Fluent"];
+    public const string Default = "Jilo";
+    private static readonly string[] Names = [Default];
 
     public static bool IsSupported(string? name) => Names.Contains(name);
 
@@ -19,7 +19,7 @@ public static class AppIcons
 
     private static AppIcon Load(string name)
     {
-        var uri = new Uri($"pack://application:,,,/Extron.Studio;component/Assets/Icons/{name}.ico");
+        var uri = new Uri($"pack://application:,,,/{typeof(AppIcons).Assembly.GetName().Name};component/Assets/Icons/{name}.ico");
         var decoder = BitmapDecoder.Create(uri, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
         var image = decoder.Frames.MaxBy(frame => frame.PixelWidth)!;
         image.Freeze();

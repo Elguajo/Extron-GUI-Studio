@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // A handle of the smart selection: a ring on the object in the slot, or with an axis the bar in the gap behind it. At: view pixels.
 public readonly record struct SmartHandle(SKPoint At, int Slot, LayerAxis? Axis = null);

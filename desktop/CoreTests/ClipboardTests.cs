@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 
 // Cut, copy and paste (05-075) and groups (05-076). Home: Card, Title, Mute, Volume from the back to the front.
 internal static partial class Program
@@ -157,7 +157,7 @@ internal static partial class Program
         string good = clip.Write();
         string Bad(Action<JsonObject> change) { var node = JsonNode.Parse(good)!.AsObject(); change(node); return node.ToJsonString(); }
         var layer = (JsonObject node) => node["layers"]![0]!.AsObject();
-        Check(LayerClip.Read(good) is not null && new[] { null, "", "text", "[]", "{}", good[..^5], Bad(n => n["schema"] = "extron-studio/layers-2"), Bad(n => n["layers"] = new JsonArray()), Bad(n => n.Remove("links")),
+        Check(LayerClip.Read(good) is not null && new[] { null, "", "text", "[]", "{}", good[..^5], Bad(n => n["schema"] = "jilo/layers-2"), Bad(n => n["layers"] = new JsonArray()), Bad(n => n.Remove("links")),
             Bad(n => layer(n)["kind"] = "rocket"), Bad(n => layer(n)["key"] = "A B"), Bad(n => layer(n)["objectId"] = 0), Bad(n => layer(n)["controlId"] = "7"), Bad(n => layer(n)["rect"] = new JsonArray(0, 0, 0, 5)) }
             .All(text => LayerClip.Read(text) is null), "a clipboard with anything else is no clip");
 

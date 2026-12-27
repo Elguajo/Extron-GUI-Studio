@@ -4,10 +4,10 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // A line of Settings › Keys
 public sealed class KeyRow(string id, string name, string path) : INotifyPropertyChanged

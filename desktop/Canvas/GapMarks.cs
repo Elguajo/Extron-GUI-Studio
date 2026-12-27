@@ -1,6 +1,6 @@
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // Two equal gaps while a layer is dragged: a line across each, a tick at both ends and the length in pixels. The ticks
 // and the number keep their size at any zoom.

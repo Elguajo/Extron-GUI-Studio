@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows.Interop;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // Tells the canvas when the graphics card may have dropped its picture: the screen is on again after sleep, or the
 // displays changed. A laptop in Modern Standby turns the screen off without the classic suspend message, so the state

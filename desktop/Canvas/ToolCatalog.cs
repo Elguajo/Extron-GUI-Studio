@@ -1,6 +1,6 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 public delegate ICanvasTool? BeginGesture(EditorSession session, Camera camera, double x, double y);
 

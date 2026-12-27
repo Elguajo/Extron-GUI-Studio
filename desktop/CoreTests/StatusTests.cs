@@ -1,8 +1,8 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Agent;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Agent;
+using Jilo.Studio.Core.Panels;
 
 // The line at the bottom of the window without a window (stage 05).
 internal static partial class Program

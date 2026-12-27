@@ -1,5 +1,5 @@
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
 
 internal static partial class Program
 {

@@ -1,8 +1,8 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Agent;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Agent;
+using Jilo.Studio.Core.Panels;
 
 // 05-008, step 7: the editor's panels without a window. After every action, undo and reopen a panel says what the
 // document's own JSON says.
@@ -38,9 +38,9 @@ internal static partial class Program
         Reject(() => session.Settle("Room"), "blank: there is nothing to save");
         Reject(() => session.ChoosePanel("tlp-pro-999", "Room"), "blank: an unknown panel");
         Check(session.Blank, "blank: a refused panel changes nothing");
-        session.ChoosePanel("tlp-pro-300m-portrait", "New");
+        session.ChoosePanel("portrait", "New");
         Check(!session.Blank && session.CanEdit && session.CanUndo && !session.Edited && session.Size == new PanelSize(320, 480) && told == 1, "blank: the panel makes it a project");
-        Reject(() => session.ChoosePanel("tlp-pro-1025m", "New"), "blank: the panel is chosen once");
+        Reject(() => session.ChoosePanel("landscape", "New"), "blank: the panel is chosen once");
         session.AddScreen(false);
         session.SetMode(EditorMode.Logic);
         Check(session.Edited && session.Undo() && !session.Edited && !session.Blank && session.Undo() && session.Blank && session.Mode == EditorMode.Design && !session.Undo(), "blank: undo goes back to the empty canvas, in Design");
@@ -66,9 +66,9 @@ internal static partial class Program
         Check(session.Size == new PanelSize(760, 500) && new StatusModel(session).Read() is { Warnings: 1 } && session.Undo() && session.Size.Width == 900, "own size: the width is a field, one step back; what no longer fits is a warning");
         Reject(() => card.Apply(card.Begin(EditorSession.CanvasHeight, "500")!, "tall"), "own size: a height in words");
         Reject(() => card.Apply(card.Begin(EditorSession.CanvasHeight, "500")!, "10001"), "own size: a height too large");
-        session.SetPanel("tlp-pro-1025m");
-        Check(session.Document.Profile == "tlp-pro-1025m" && session.Size.Width == 1280 && session.RectOf(key) == new PixelRect(700, 400, 120, 42), "own size: a touch panel takes it over, the controls stay");
-        Reject(() => session.SetPanel("tlp-pro-300m-portrait"), "own size: a touch panel is not changed");
+        session.SetPanel("landscape");
+        Check(session.Document.Profile == "landscape" && session.Size.Width == 1280 && session.RectOf(key) == new PixelRect(700, 400, 120, 42), "own size: a touch panel takes it over, the controls stay");
+        Reject(() => session.SetPanel("portrait"), "own size: a touch panel is not changed");
         Reject(() => session.EditProperty(session.ActiveScreen, EditorSession.CanvasWidth, "500", true), "own size: a touch panel's size is its own");
         Check(session.Undo() && session.Document.Profile is null && session.Undo() && session.Undo() && session.Blank && session.Redo() && session.Size == new PanelSize(900, 500), "own size: undo leads back to the empty canvas");
 
@@ -76,9 +76,9 @@ internal static partial class Program
         var drawn = StudioDocument.Create(new PanelSize(900, 500), "Room");
         var (document, _) = StudioCommands.ApplyAll(drawn, new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 }));
         var overview = StudioCommands.Overview(document);
-        Check(document.Size == new PanelSize(400, 300) && overview["profile"] is null && overview["schema"]!.GetValue<string>() == "extron-studio/3" &&
-            StudioCommands.ApplyAll(document, new JsonArray(new JsonObject { ["op"] = "setPanel", ["profile"] = "tlp-pro-300m-portrait" })).Document.Profile == "tlp-pro-300m-portrait", "own size: the agent sees and changes it");
-        Reject(() => StudioCommands.ApplyAll(StudioDocument.Create("tlp-pro-1025m", "Room"), new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 })), "own size: the agent keeps a touch panel's size");
+        Check(document.Size == new PanelSize(400, 300) && overview["profile"] is null && overview["schema"]!.GetValue<string>() == "jilo/3" &&
+            StudioCommands.ApplyAll(document, new JsonArray(new JsonObject { ["op"] = "setPanel", ["profile"] = "portrait" })).Document.Profile == "portrait", "own size: the agent sees and changes it");
+        Reject(() => StudioCommands.ApplyAll(StudioDocument.Create("landscape", "Room"), new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 })), "own size: the agent keeps a touch panel's size");
     }
 
     // 05-054: the project tabs
@@ -91,11 +91,11 @@ internal static partial class Program
         Check(Ago(9.5) == (AgoUnit.Yesterday, 1) && Ago(33) == (AgoUnit.Yesterday, 1) && Ago(33.5) == (AgoUnit.Days, 2) && Ago(6 * 24) == (AgoUnit.Days, 6) && Ago(7 * 24).Item1 == AgoUnit.Date,
             "home page: yesterday is a day of the calendar, after a week comes the date");
         Check(HomePage.Ago(now.Date.AddMinutes(-10), now.Date.AddMinutes(10)) == (AgoUnit.Minutes, 20), "home page: minutes go on past midnight");
-        string[] files = [@"C:\Hilton\Lobby.sgdl", @"C:\Hilton\Hall audio.sgdl", @"D:\Office\Hall.sgdl", @"c:\hilton\lobby.sgdl"];
-        Check(HomePage.Find("hall", files).Count == 2 && HomePage.Find("hall  hilton", files) is [@"C:\Hilton\Hall audio.sgdl"] && HomePage.Find("hilton", files).Count == 2 && HomePage.Find("bar", files).Count == 0 && HomePage.Find(" ", files).Count == 0,
+        string[] files = [@"C:\Hilton\Lobby.jilo", @"C:\Hilton\Hall audio.jilo", @"D:\Office\Hall.jilo", @"c:\hilton\lobby.jilo"];
+        Check(HomePage.Find("hall", files).Count == 2 && HomePage.Find("hall  hilton", files) is [@"C:\Hilton\Hall audio.jilo"] && HomePage.Find("hilton", files).Count == 2 && HomePage.Find("bar", files).Count == 0 && HomePage.Find(" ", files).Count == 0,
             "home page: every word is looked for in the name and the folder, a file is found once");
-        var kept = HomePage.Remember(Enumerable.Range(0, 30).Select(i => $"{i}.sgdl"), "7.SGDL");
-        Check(kept.Count == HomePage.Kept && kept[0] == "7.SGDL" && kept.Count(one => one.Equals("7.sgdl", StringComparison.OrdinalIgnoreCase)) == 1, "home page: the project opened now comes first, once, and the list has its end");
+        var kept = HomePage.Remember(Enumerable.Range(0, 30).Select(i => $"{i}.jilo"), "7.JILO");
+        Check(kept.Count == HomePage.Kept && kept[0] == "7.JILO" && kept.Count(one => one.Equals("7.jilo", StringComparison.OrdinalIgnoreCase)) == 1, "home page: the project opened now comes first, once, and the list has its end");
         (string Name, DateTime? Edited)[] rooms = [("Room 10", now), ("room 2", now.AddDays(1)), ("Bar", null), ("Room 1", now)];
         string Order(HomeSort sort) => string.Join(", ", HomePage.Arrange(rooms, sort, one => one.Name, one => one.Edited).Select(one => one.Name));
         Check(Order(HomeSort.Opened) == "Room 10, room 2, Bar, Room 1" && Order(HomeSort.Edited) == "room 2, Room 10, Room 1, Bar" && Order(HomeSort.Name) == "Bar, Room 1, room 2, Room 10",

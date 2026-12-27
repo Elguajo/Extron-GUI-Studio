@@ -1,8 +1,8 @@
 using System.IO;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // Cut, copy and paste of layers (05-075). What is pasted where is EditorSession's to say.
 public partial class EditorWindow

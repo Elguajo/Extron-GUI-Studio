@@ -1,4 +1,4 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
 // 05-015: a side panel's own window on the monitors there are
 internal static partial class Program

@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // The Link tool in Logic: an arrow from a button to a page or popup, from every selected button when it starts at one of
 // them (05-084). Released outside the screens it is a loose end, over the button itself nothing. The tool stays selected

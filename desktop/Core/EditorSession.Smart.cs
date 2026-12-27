@@ -1,4 +1,4 @@
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 // ---------- Smart selection (05-106) ----------
 

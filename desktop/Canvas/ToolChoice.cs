@@ -1,6 +1,6 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // The tool the bottom bar has chosen, by its name in ToolCatalog; and the Hand that Space holds over
 // it for a moment, as in Figma (05-027). Which tool the mouse has follows from both, so no tool needs a flag of its own.

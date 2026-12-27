@@ -1,9 +1,9 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
+using Jilo.Studio.Windows;
 using SkiaSharp;
 
 internal static partial class Program
@@ -47,7 +47,7 @@ internal static partial class Program
 
     static void CheckSharedCanvas()
     {
-        var layout = new EditorSession(StudioDocument.Create("tlp-pro-1025m", "Spacing"));
+        var layout = new EditorSession(StudioDocument.Create("landscape", "Spacing"));
         layout.AddLayer("button", new(100, 150, 80, 40));
         layout.AddLayer("button", new(200, 150, 80, 40));
         var start = new PixelRect(400, 350, 80, 40);

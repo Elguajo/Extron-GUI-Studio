@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // One gesture on the canvas, from the press to the release. The window keeps at most one, passes it the pointer in view
 // coordinates and ends it in one place. Commit or Release writes to the session; disposing alone cancels the gesture.

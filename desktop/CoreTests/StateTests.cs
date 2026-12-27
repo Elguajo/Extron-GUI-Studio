@@ -1,6 +1,6 @@
 using System.IO;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
 // 05-079: the state the selected buttons are drawn in while they are edited. A way to look: the document, the history and

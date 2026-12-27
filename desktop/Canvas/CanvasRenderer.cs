@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // The editor's colours on the canvas. Dots: the field's grid. PageLine: round a page, where the field is nearly as light.
 // Halo: under the links, where a dark page would swallow the accent. A transparent one is not drawn.

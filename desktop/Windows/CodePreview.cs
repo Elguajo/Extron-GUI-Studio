@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Media;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // Read-only, syntax-coloured JSON. Drawing formatted text directly avoids creating and laying out a WPF Run
 // for every punctuation mark whenever a different control is selected. Copy is provided by the adjacent button.

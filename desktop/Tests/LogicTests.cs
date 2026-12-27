@@ -2,9 +2,9 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
+using Jilo.Studio.Windows;
 using SkiaSharp;
 
 // 05-084: several buttons, an arrow's line and an arrow let go in the empty
@@ -137,8 +137,8 @@ internal static partial class Program
 
             // The search knows the project
             window.ShowPalette(true);
-            window.SearchCommand("8101");
-            Check(window.FoundCommands is [{ Keys: "ID 8101" } first, ..] && first.Path.EndsWith("Home") && window.PaletteKey(Key.Enter, none) && session.Selection == "open-audio", "search: a Control ID leads to its control");
+            window.SearchCommand("open-audio");
+            Check(window.FoundCommands is [{ Keys: "open-audio" } first, ..] && first.Path.EndsWith("Home") && window.PaletteKey(Key.Enter, none) && session.Selection == "open-audio", "search: a layer key leads to its control");
             window.ShowPalette(true);
             window.SearchCommand("volume");
             Check(window.FoundCommands.First(item => item.Command.Id == "Place") is { Text: "Volume" } && window.PaletteKey(Key.Escape, none), "search: a screen by its name comes before its controls");

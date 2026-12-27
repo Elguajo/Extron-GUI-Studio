@@ -1,6 +1,6 @@
 using System.IO;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 
 // 05-037: what the Control Panel edits and what stands on it, without a window. Input → expected result on Home:
 // Card 800 × 320, Title 390 × 56, Mute 172 × 66 at 112, 218, Volume 440 × 40 at 330, 230 on a 1280 × 800 screen.
@@ -144,14 +144,14 @@ internal static partial class Program
         Check(Shown(Picked()) == "kinds" && Shown(Picked("mute")) == "similar font toscreen order" &&
             Shown(Picked("title")) == "similar fill text font toscreen order" && Shown(Picked("card")) == "similar fill radius toscreen order" &&
             Shown(Picked("volume")) == "similar fill radius range toscreen order", "sections: each kind has its own");
-        Check(ControlBar.Sections(EditorMode.Design).Except(ControlBar.Usual(EditorMode.Design)).SequenceEqual(["geometry", "id"]) && new ControlBarModel(Picked("mute")) is var own && own.Shows("geometry") && own.Shows("id"),
-            "sections: the place, the size and the Control ID stand on the right card, here only when the user puts them");
+        Check(ControlBar.Sections(EditorMode.Design).Except(ControlBar.Usual(EditorMode.Design)).SequenceEqual(["geometry"]) && new ControlBarModel(Picked("mute")) is var own && own.Shows("geometry") && !ControlBar.Sections(EditorMode.Design).Contains("id"),
+            "sections: geometry remains optional, vendor IDs are absent");
         Check(Shown(Picked("mute", "volume")) == "similar align toscreen gap same order" && Shown(Picked("mute", "title")) == "similar font align toscreen gap same order", "sections: different kinds share what both have");
         var logic = Picked("mute");
         logic.SetMode(EditorMode.Logic);
-        Check(Shown(logic) == "behavior connect ids", "sections: a button in Logic");
+        Check(Shown(logic) == "behavior connect", "sections: a button in Logic");
         logic.Select("title");
-        Check(Shown(logic) == "ids", "sections: a label has no behavior");
+        Check(Shown(logic) == "", "sections: a label has no behavior");
 
         // 05-063: nothing selected, the layers of the screen by kind; one step selects all of a kind
         string Kinds(EditorSession s) { var bar = new ControlBarModel(s); return $"{bar.LayerCount}: " + string.Join(" ", bar.Kinds.Select(kind => $"{kind.Kind.Key} {kind.Count}")); }
@@ -227,7 +227,7 @@ internal static partial class Program
         IReadOnlyList<string> Items(EditorMode mode = EditorMode.Design) => ControlBar.Items(saved, mode, id => id is "Undo" or "ExportCommand");
         Check(Items().SequenceEqual(ControlBar.Usual(EditorMode.Design)) && Items(EditorMode.Logic).SequenceEqual(ControlBar.Usual(EditorMode.Logic)), "set: the usual one until it is changed");
         saved["Design"] = ["align", "command:Undo", "gone", "command:Gone", "behavior", "align", "geometry"];
-        Check(string.Join(" ", Items()) == "align command:Undo geometry" && Items(EditorMode.Logic).Count == 4, "set: unknown and repeated items are passed over, Logic keeps its own");
+        Check(string.Join(" ", Items()) == "align command:Undo geometry" && Items(EditorMode.Logic).SequenceEqual(["behavior", "connect", "map"]), "set: unknown and repeated items are passed over, Logic keeps its own");
         saved["Design"] = ["command:Undo", "screen", "align"];
         Check(string.Join(" ", Items()) == "command:Undo kinds align", "set: where the screen's background stood, the kinds stand");
         saved["Design"] = [];
@@ -259,8 +259,8 @@ internal static partial class Program
         Check(Said(PanelSections.Shown([], [])) == usual && PanelSections.Saved(PanelSections.Usual) is { Order.Count: 0, Hidden.Count: 0 }, "panel sections: untouched they are the usual ones and nothing is written down");
         var (order, hidden) = PanelSections.Saved(ControlBar.Without(PanelSections.Usual, "Text"));
         Check(order.Count == 0 && Said(hidden) == "Text" && !Said(PanelSections.Shown(order, hidden)).Contains("Text"), "panel sections: one taken off is written down by name");
-        (order, hidden) = PanelSections.Saved(ControlBar.Place(ControlBar.Without(PanelSections.Usual, "Text"), "Ids", 0));
-        Check(Said(PanelSections.Shown(order, hidden)) == "Ids Position Layout Spacing Background Panel Project Appearance States Fill Stroke Behavior", "panel sections: moved and taken off");
+        (order, hidden) = PanelSections.Saved(ControlBar.Place(ControlBar.Without(PanelSections.Usual, "Text"), "Stroke", 0));
+        Check(Said(PanelSections.Shown(order, hidden)) == "Stroke Position Layout Spacing Background Panel Project Appearance States Fill Behavior", "panel sections: moved and taken off");
         order.Remove("Stroke");  // as if this version had just brought it
         Check(Said(PanelSections.Shown(order, hidden)).EndsWith("Fill Stroke Behavior", StringComparison.Ordinal), "panel sections: a new one shows up beside the one it usually follows");
         Check(Said(PanelSections.Shown(["Behavior", "Gone", "Ids", "Ids"], [])).StartsWith("Ids ", StringComparison.Ordinal) == false && PanelSections.Shown(["Behavior", "Gone", "Ids"], []) is [.., "Behavior"] all && all.Count == PanelSections.Usual.Count,
@@ -268,7 +268,7 @@ internal static partial class Program
         // 05-079: the Object ID is there only for those who asked for it
         Check(!usual.Contains("ObjectId", StringComparison.Ordinal) && !Said(PanelSections.Shown(order, hidden)).Contains("ObjectId", StringComparison.Ordinal), "panel sections: the Object ID is not among the usual ones, nor in an order written down before it came");
         (order, hidden) = PanelSections.Saved(PanelSections.All);
-        Check(Said(PanelSections.Shown(order, hidden)) == Said(PanelSections.All) && hidden.Count == 0, "panel sections: put there, the Object ID stays");
+        Check(Said(PanelSections.Shown(order, hidden)) == Said(PanelSections.All) && hidden.Count == 0, "panel sections: only generic sections remain");
         (order, hidden) = PanelSections.Saved(ControlBar.Without(PanelSections.Shown(order, hidden), "ObjectId"));
         Check(order.Count == 0 && hidden.Count == 0, "panel sections: taken off again, nothing is written down");
         (order, hidden) = PanelSections.Saved([]);

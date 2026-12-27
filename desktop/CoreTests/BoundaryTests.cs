@@ -1,7 +1,6 @@
 using System.Reflection;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Export;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
 
 internal static partial class Program
 {
@@ -13,11 +12,9 @@ internal static partial class Program
         static List<string> Uses(Assembly assembly, params string[] names) =>
             [.. assembly.GetReferencedAssemblies().Select(a => a.Name!).Where(a => names.Any(n => a == n || a.StartsWith(n + ".", StringComparison.Ordinal)))];
 
-        var core = Uses(typeof(StudioDocument).Assembly, [.. window, "SkiaSharp", "Studio", "Extron.Studio"]);
+        var core = Uses(typeof(StudioDocument).Assembly, [.. window, "SkiaSharp", "Studio", "Jilo.Studio"]);
         Check(core.Count == 0, $"Core needs no window, no SkiaSharp and no other Studio module{string.Concat(core.Select(a => " " + a))}");
-        var canvas = Uses(typeof(CanvasRenderer).Assembly, [.. window, "Studio.Export", "Extron.Studio"]);
+        var canvas = Uses(typeof(CanvasRenderer).Assembly, [.. window, "Studio.Export", "Jilo.Studio"]);
         Check(canvas.Count == 0, $"Canvas needs no WPF, no OpenGL and no export{string.Concat(canvas.Select(a => " " + a))}");
-        var export = Uses(typeof(NativeHomeExport).Assembly, [.. window, "SkiaSharp", "Studio.Canvas", "Extron.Studio"]);
-        Check(export.Count == 0, $"Export needs no window and no canvas{string.Concat(export.Select(a => " " + a))}");
     }
 }

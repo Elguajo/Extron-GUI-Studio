@@ -1,4 +1,4 @@
-namespace Extron.Studio.Core.Panels;
+namespace Jilo.Studio.Core.Panels;
 
 public enum InspectorSubject { Layer, Layers, Screen }
 

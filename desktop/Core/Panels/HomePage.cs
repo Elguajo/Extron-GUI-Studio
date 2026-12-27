@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Extron.Studio.Core.Panels;
+namespace Jilo.Studio.Core.Panels;
 
 public enum AgoUnit { Now, Minutes, Hours, Yesterday, Days, Date }
 

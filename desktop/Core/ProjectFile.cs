@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 // The file changed after this window read it: another window or another program saved it.
 public sealed class ProjectConflictException(string path, StudioDocument disk, string revision)
@@ -41,7 +41,7 @@ public sealed class ProjectFile : IDisposable
     private readonly List<RecoveredDraft> recovered;
 
     // A project's own extension (06-007). The text inside is the same as in .studio.json, which stays readable and writable.
-    public const string Extension = ".sgdl";
+    public const string Extension = ".jilo";
     public static bool IsProject(string path) =>
         path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase) || path.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
 
@@ -371,7 +371,7 @@ public sealed class ProjectFile : IDisposable
 
     private static byte[] Encode(StudioDocument document) => ProjectText.Format(document.Envelope());
 
-    // The next .sgdl is planned as a ZIP (docs/format/SGDL_SPEC.ru.md). This Studio tells it from a damaged file and leaves it alone.
+    // The next .jilo is planned as a ZIP (docs/format/SGDL_SPEC.ru.md). This Studio tells it from a damaged file and leaves it alone.
     private static StudioDocument Decode(byte[] bytes) => bytes.AsSpan().StartsWith("PK"u8)
         ? throw new InvalidDataException("This project was saved by a newer Studio. Update Studio to open it.")
         : StudioDocument.Read(Encoding.UTF8.GetString(bytes).TrimStart('﻿'));

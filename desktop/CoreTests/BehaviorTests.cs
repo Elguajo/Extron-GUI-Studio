@@ -1,7 +1,6 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Export;
+using Jilo.Studio.Core;
 
 internal static partial class Program
 {
@@ -38,9 +37,6 @@ internal static partial class Program
         chained.Dispatch("open-audio", ControlEvent.Press);
         Check(chained.Page == "audio" && chained.Popup == "volume", "actions run in link order");
 
-        string output = Path.Combine(dir, "interactive.exui");
-        Reject(() => StudioExporter.ExportExui(document, output), "no lossy interactive export");
-        Check(!File.Exists(output), "interactive output absent");
         Reject(() => document.WithLinks([graph.Links[0], graph.Links[0]]), "duplicate link key");
         var wrong = document.WithLinks([graph.Links[0] with { Target = "volume" }]);
         Check(wrong.Behavior!.Issues.Single().Field == "target", "navigation requires a page");

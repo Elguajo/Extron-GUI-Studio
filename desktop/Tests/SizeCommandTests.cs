@@ -1,5 +1,5 @@
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Jilo.Studio.Core;
+using Jilo.Studio.Windows;
 
 // 05-058, 05-096: Size and Tidy up in the window. The operations are checked in CoreTests/ControlBarTests.cs.
 internal static partial class Program

@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // Move in Logic: a link's arrow taken by its end and let go on another page or popup, as FigJam's connectors (05-017).
 // Anywhere else it goes back: a link always has both ends. A click there selects the arrow, as one on its line (05-084).

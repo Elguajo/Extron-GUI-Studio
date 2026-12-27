@@ -1,7 +1,7 @@
 {
-  "schema": "extron-studio/2",
+  "schema": "jilo/2",
   "document": {
-    "profile": "tlp-pro-1025m",
+    "profile": "landscape",
     "name": "Room audio navigation",
     "startPage": "home",
     "offline": {

@@ -1,9 +1,9 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
+using Jilo.Studio.Windows;
 using SkiaSharp;
 
 // 05-008, step 5: a control and a link are drawn by tools that need no window, and the window ends every gesture in one place.

@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Agent;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Agent;
 
 // 05-008, step 4: the editor and an agent run one operation, so the same request gives the same document.
 internal static partial class Program
@@ -135,7 +135,7 @@ internal static partial class Program
         // A link whose popup is gone keeps its place and may still change its event, in the editor too
         var orphaned = audio.Snapshot();
         orphaned["popups"]!.AsArray().Clear();
-        var broken = StudioDocument.Read(new JsonObject { ["schema"] = "extron-studio/2", ["document"] = orphaned }.ToJsonString());
+        var broken = StudioDocument.Read(new JsonObject { ["schema"] = "jilo/2", ["document"] = orphaned }.ToJsonString());
         var repair = new EditorSession(broken);
         repair.SetMode(EditorMode.Logic);
         repair.EditLink(linkKey, ControlEvent.Release);

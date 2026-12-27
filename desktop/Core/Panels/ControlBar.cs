@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core.Panels;
+namespace Jilo.Studio.Core.Panels;
 
 // What stands on the Control Panel (05-037): sections that follow the selection, as in Illustrator, and commands of the
 // menu the user put there. The user orders them as Affinity's toolbar; Design and Logic have a set each. An item is a
@@ -10,8 +10,8 @@ public static class ControlBar
     public const string CommandPrefix = "command:";
 
     private static readonly string[] Design =
-        ["kinds", "similar", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", "id", "order"];
-    private static readonly string[] Logic = ["behavior", "connect", "map", "ids"];
+        ["kinds", "similar", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", "order"];
+    private static readonly string[] Logic = ["behavior", "connect", "map"];
 
     // The place, the size and the Control ID stand on the right card at all times, so here they are only in the list (05-068)
     private static readonly string[] UsualDesign = [.. Design.Where(section => section is not ("geometry" or "id"))];

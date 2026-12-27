@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>Extron.Studio.Mcp</AssemblyName>
-    <RootNamespace>Extron.Studio.Mcp</RootNamespace>
+    <AssemblyName>Jilo.Studio.Mcp</AssemblyName>
+    <RootNamespace>Jilo.Studio.Mcp</RootNamespace>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
   </PropertyGroup>

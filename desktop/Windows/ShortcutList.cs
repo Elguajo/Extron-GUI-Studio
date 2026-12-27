@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // One key of a combination, and what stands before the next one: "+" inside it, "or" between two, nothing at the end
 public sealed record KeyPart(string Text, string After);

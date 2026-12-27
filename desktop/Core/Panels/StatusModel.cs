@@ -1,6 +1,6 @@
-using Extron.Studio.Core.Agent;
+using Jilo.Studio.Core.Agent;
 
-namespace Extron.Studio.Core.Panels;
+namespace Jilo.Studio.Core.Panels;
 
 public enum ProblemKind { BrokenLink, OutsidePanel, NoWayIn, NoWayOut }
 

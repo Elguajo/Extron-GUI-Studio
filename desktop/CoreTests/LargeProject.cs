@@ -1,6 +1,6 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
 // A project of any size for the memory check and for desktop/Bench
 internal static partial class Program
@@ -9,7 +9,7 @@ internal static partial class Program
     {
         var template = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
         var layers = JsonNode.Parse(template)!["layers"]!.AsArray();
-        var data = StudioDocument.Create("tlp-pro-1025m", "Large").Snapshot();
+        var data = StudioDocument.Create("landscape", "Large").Snapshot();
         var list = data["pages"]!.AsArray();
         list.Clear();
         int objectId = 1, controlId = 1;
@@ -42,5 +42,5 @@ internal static partial class Program
     }
 
     static string Envelope(JsonObject data) =>
-        new JsonObject { ["schema"] = "extron-studio/2", ["document"] = data.DeepClone() }.ToJsonString();
+        new JsonObject { ["schema"] = "jilo/2", ["document"] = data.DeepClone() }.ToJsonString();
 }

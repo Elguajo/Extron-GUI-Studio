@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // A pink bar pulled along its axis: every gap that way becomes the one held, as wide as it was plus the way of the mouse
 // (05-106). The first layer stays. Shift goes by 10 px; at 0 the layers touch and come no closer.

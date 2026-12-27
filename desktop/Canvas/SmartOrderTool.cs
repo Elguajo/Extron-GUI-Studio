@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // A pink ring (05-106). A click marks the object, Shift one more; a drag takes it, or all the marked ones, to another
 // place of the row. Everything stays until the release: a pale copy follows the mouse and a blue line shows the place.

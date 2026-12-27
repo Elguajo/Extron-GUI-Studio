@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Agent;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Agent;
 
 // 04-004: the commands agents use. Input → expected result as written in docs/history/04-004-agent-api.md.
 internal static partial class Program
@@ -90,16 +90,16 @@ internal static partial class Program
             "agent edit from the revision before the editor saved is a conflict");
         Reject(() => workspace.Undo("audio.studio.json"), "agent undo history starts again after an outside save");
 
-        var created = workspace.Create("rooms/board.studio.json", "tlp-pro-1025m", "Board room");
+        var created = workspace.Create("rooms/board.studio.json", "landscape", "Board room");
         workspace.Edit("rooms/board.studio.json", created["revision"]!.GetValue<string>(),
             Ops("""[{"op":"addPage","name":"Audio"},{"op":"setStartPage","page":"$0"},{"op":"setOfflinePage","enabled":true}]"""), dryRun: false);
         var board = StudioDocument.Read(File.ReadAllText(Path.Combine(root, "rooms", "board.studio.json")));
         Check(board.Behavior!.StartPage == "page-2" && board.Snapshot()["offline"]!["enabled"]!.GetValue<bool>(),
             "agent creates a project, adds a page and makes it the start page");
-        Reject(() => workspace.Create("rooms/board.studio.json", "tlp-pro-1025m", "Again"), "agent does not overwrite a project");
-        workspace.Create("rooms/own.sgdl", "tlp-pro-1025m", "Own");
-        Check(workspace.Overview("rooms/own.sgdl")["revision"] is not null && StudioDocument.Read(File.ReadAllText(Path.Combine(root, "rooms", "own.sgdl"))).Name == "Own",
-            "agent creates and reads .sgdl");
-        Reject(() => workspace.Create("rooms/own.gdl", "tlp-pro-1025m", "Own"), "agent does not write a project into a GDL file");
+        Reject(() => workspace.Create("rooms/board.studio.json", "landscape", "Again"), "agent does not overwrite a project");
+        workspace.Create("rooms/own.jilo", "landscape", "Own");
+        Check(workspace.Overview("rooms/own.jilo")["revision"] is not null && StudioDocument.Read(File.ReadAllText(Path.Combine(root, "rooms", "own.jilo"))).Name == "Own",
+            "agent creates and reads .jilo");
+        Reject(() => workspace.Create("rooms/own.gdl", "landscape", "Own"), "agent does not write a project into a GDL file");
     }
 }

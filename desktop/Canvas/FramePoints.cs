@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // The points on the corners of the selection (05-060). They grow with the zoom and as the mouse comes near.
 public static class FramePoints

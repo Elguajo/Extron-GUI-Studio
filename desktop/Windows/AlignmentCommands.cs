@@ -1,7 +1,7 @@
 using System.Windows.Input;
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 internal static class AlignmentCommands
 {

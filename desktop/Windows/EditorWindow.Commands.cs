@@ -4,11 +4,11 @@ using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // The editor's commands and the menu they stand in (05-034): one behind Studio's icon, as Figma's main menu. It always
 // has the same commands: what cannot run now is dimmed.
@@ -19,9 +19,9 @@ public partial class EditorWindow
     private LayerLook? copiedLook;  // kept while the window is open, for every project in it (05-058)
     private bool canvasOnly;  // Ctrl+\: the side panels and the toolbar are away for this run
 
-    private const string Site = "https://elguajo.github.io/Extron-GUI-Studio/";
-    private const string Repository = "https://github.com/Elguajo/Extron-GUI-Studio";
-    private const string Problem = Repository + "/issues/new/choose";
+    private const string Site = "https://github.com/Jilo-App/jilo#readme";
+    private const string Repository = "https://github.com/Jilo-App/jilo";
+    private const string Problem = Repository + "/issues/new";
     private const string License = Repository + "/blob/main/LICENSE";
     private const string Upstream = "https://github.com/PopaSpinka/PopkaStudio";
 
@@ -54,9 +54,6 @@ public partial class EditorWindow
 
         mainMenu = new("MainMenu",
             new Command("FindCommand", () => ShowPalette(true), Always, new Shortcut(Key.K, ctrl)) { WhileTyping = true },
-            null,
-            // What the work is for: seen as soon as the menu opens, not inside File (05-045)
-            new Command("ExportCommand", Export, Chosen, new Shortcut(Key.E, ctrl | alt)),
             null,
             new CommandMenu("FileMenu",
                 new Command("NewCommand", NewCanvas, Always, new Shortcut(Key.N, ctrl)) { WhileTyping = true },

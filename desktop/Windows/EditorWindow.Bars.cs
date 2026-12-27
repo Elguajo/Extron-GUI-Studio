@@ -5,10 +5,10 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHost
 {
@@ -174,7 +174,7 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHos
             back.ToolTip = Loc.T("DockBack");
             AutomationProperties.SetName(back, Loc.T("DockBack") + " · " + Loc.T(bar.Label));
         }
-        if (WindowOf(bar.Card) is { } window && !Behind(bar.Card)) window.Title = $"{Loc.T(bar.Label)} — Extron GUI Studio";
+        if (WindowOf(bar.Card) is { } window && !Behind(bar.Card)) window.Title = $"{Loc.T(bar.Label)} — {Edition.Name}";
         if (bar.Grip is not { } grip) return;
         grip.ToolTip = Loc.T(bar.Fold is null ? "DragBar" : "SideGrip");
         AutomationProperties.SetName(grip, Loc.T(bar.Label));

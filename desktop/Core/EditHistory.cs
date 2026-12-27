@@ -1,6 +1,6 @@
 using System.IO.Compression;
 
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 // Undo and redo like PopkaStudio's state.js: a step is the whole document before an edit. Versions share the parts an
 // edit left alone (StudioDocument.Parts), so a step costs only what was changed in it, and undo goes back to it at once

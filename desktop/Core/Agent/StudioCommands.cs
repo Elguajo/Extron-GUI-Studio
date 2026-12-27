@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core.Agent;
+namespace Jilo.Studio.Core.Agent;
 
 public enum CommandEffect { Edit, Delete }
 
@@ -72,9 +72,9 @@ public static class StudioCommands
                 ("above", "boolean", "true: in front of target; false: behind it."))),
         new("lockLayers", "Locks layers of one screen or unlocks them. A locked layer refuses to be moved or resized; its other fields can change.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("locked", "boolean", "true: lock; false: unlock."))),
-        new("hideLayers", "Hides layers of one screen or shows them again. Only for the work in the editor: a hidden layer is not drawn and not pressed in Try, but it is exported to GDL and visible on the panel.", CommandEffect.Edit,
+        new("hideLayers", "Hides layers of one screen or shows them again. Only for the work in the editor: a hidden layer is not drawn and not pressed in Try.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("hidden", "boolean", "true: hide; false: show."))),
-        new("groupLayers", "Makes two or more layers of one screen a group that is taken together on the canvas. Only for the work in the editor: their order, IDs and the GDL stay as they were.", CommandEffect.Edit,
+        new("groupLayers", "Makes two or more layers of one screen a group that is taken together on the canvas. Only for the work in the editor: their order and keys stay as they were.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField))),
         new("ungroupLayers", "Takes apart every group the given layers belong to; the layers stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField))),

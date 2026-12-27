@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core;
+namespace Jilo.Studio.Core;
 
 // What a property of a control takes when it is edited as text
 public enum PropertyRule { Text, Color, NotNegative, Positive, RangeStart, RangeEnd }

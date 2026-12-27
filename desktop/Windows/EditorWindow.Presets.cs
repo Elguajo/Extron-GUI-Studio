@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
+using Jilo.Studio.Canvas;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // A touch panel in the canvas tool's list. Icon* is its outline to scale in a 20 x 20 square.
 public sealed record PanelPreset(string Profile, string Name, string Size, double IconWidth, double IconHeight, bool Current, bool Can, string Tip);

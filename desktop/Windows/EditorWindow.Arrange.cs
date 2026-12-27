@@ -5,10 +5,10 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Jilo.Studio.Core;
+using Jilo.Studio.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // The vertical toolbar (05-014, 05-046), as Illustrator's: the user fills it and takes tools off, "…" opens the list
 // (EditorWindow.Customize.cs); what stands on it is in Core/Panels/Toolbar.cs. A group shows one command, holding it (or a

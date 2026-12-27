@@ -4,9 +4,9 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // The side panels dock and come off as Illustrator's (05-015): dragged by the head a panel floats over the canvas, near
 // an edge a blue zone shows where it will stand. A double click folds it. Docked

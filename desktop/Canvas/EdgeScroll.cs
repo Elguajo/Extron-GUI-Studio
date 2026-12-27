@@ -1,6 +1,6 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // A gesture held at the edge of the field scrolls it, so a screen outside the window can be reached (05-082).
 public static class EdgeScroll

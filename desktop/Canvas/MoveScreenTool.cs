@@ -1,7 +1,7 @@
-using Extron.Studio.Core;
+using Jilo.Studio.Core;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Jilo.Studio.Canvas;
 
 // Move in Logic: a screen taken by its name and put elsewhere on the map (05-084), as a frame in Figma. The screen stays
 // until the release, a pale one shows where it will stand. Near the line of another screen it takes that line; Alt lets

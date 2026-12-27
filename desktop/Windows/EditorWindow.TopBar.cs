@@ -7,7 +7,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 
-namespace Extron.Studio.Windows;
+namespace Jilo.Studio.Windows;
 
 // A line of the command search: Path is where the command stands in the menu
 public sealed record FoundCommand(Command Command, string Path)
@@ -116,7 +116,7 @@ public partial class EditorWindow
             Header = command.Text, InputGestureText = command.Keys, IsEnabled = command.Can, Style = (Style)FindResource("MenuEntry"),
             IsCheckable = command.On is not null, IsChecked = command.On?.Invoke() == true
         };
-        if (command.Id is "FindCommand" or "ExportCommand") item.Icon = new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = Glyph(command.Id == "FindCommand" ? "IconFind" : "IconExport") }
+        if (command.Id is "FindCommand") item.Icon = new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = Glyph("IconFind") }
             .Themed(System.Windows.Shapes.Shape.StrokeProperty, "Dim");
         AutomationProperties.SetAutomationId(item, command.Id);
         item.Click += (_, _) => RunFromMenu(command);
@@ -187,11 +187,11 @@ public partial class EditorWindow
         bool Fits(params string?[] texts) => words.All(word => texts.Any(text => text?.Contains(word, StringComparison.CurrentCultureIgnoreCase) == true));
         FoundCommand Place(string name, string path, string id, Action show) => new(new Command("Place", () => { show(); FocusScreen(); }, () => true) { Name = () => name, OtherKey = id }, path);
         var screens = session.Screens.Where(screen => Fits(screen.Name)).Select(screen => Place(screen.Name, Loc.T("Screen." + screen.Kind), "", () => { session.Select(null); session.ShowScreen(screen.Key); }));
-        var layers = session.Screens.SelectMany(screen => screen.Layers.Select(layer => (Screen: screen, Layer: layer, Id: layer.Data["controlId"]?.ToJsonString())))
+        var layers = session.Screens.SelectMany(screen => screen.Layers.Select(layer => (Screen: screen, Layer: layer, Id: layer.Key)))
             .Where(item => Fits(item.Layer.Name, item.Id, item.Screen.Name) && !words.All(word => item.Screen.Name.Contains(word, StringComparison.CurrentCultureIgnoreCase)))
             // An exact Control ID first
             .OrderByDescending(item => words.Contains(item.Id))
-            .Select(item => Place(item.Layer.Name, $"{Loc.T("Kind." + item.Layer.Kind)} · {item.Screen.Name}", item.Id is null ? "" : "ID " + item.Id, () => session.Select(item.Layer.Key)));
+            .Select(item => Place(item.Layer.Name, $"{Loc.T("Kind." + item.Layer.Kind)} · {item.Screen.Name}", item.Id, () => session.Select(item.Layer.Key)));
         return [.. screens.Concat(layers).Take(Found)];
     }
 

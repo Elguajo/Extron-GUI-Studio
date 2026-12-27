@@ -102,6 +102,27 @@ internal static partial class Program
         Check(session.Screens[^1] is { Kind: ScreenKind.Offline, Key: "offline" } && session.Undo() && session.Document.Serialize() == before && session.Redo() && session.Screens.Count == 2, "Offline Page: on and off by undo");
         Reject(() => plain.WithProperty("page-1", "name", "offline page", screen: true), "Offline Page name is reserved while there is none");
 
+        // Off and empty, but not as it was made: what it holds stays for later
+        foreach (var (integrations, why) in new[]
+        {
+            ("""{"acme":{"ids":{"place":4321}}}""", "a number of its own"),
+            ("""{"acme":{"ids":{"place":1}},"other":{"note":"keep"}}""", "data of an integration the editor does not know"),
+            ("""{"acme":{"ids":{"place":2},"note":"keep"}}""", "more than the number")
+        })
+        {
+            var numbered = plain.Snapshot();
+            numbered["integrations"] = JsonNode.Parse("""{"acme":{"numbers":{"place":["page"]}}}""");
+            numbered["pages"]![0]!["page"]!["integrations"] = JsonNode.Parse("""{"acme":{"ids":{"place":1000}}}""");
+            var made = Document.Read(Envelope(numbered)).WithOfflinePage(true);
+            Check(made.WithOfflinePage(false).Snapshot()["offline"] is null, "Offline Page: with the number it was given, it leaves nothing");
+            var own1 = made.Snapshot();
+            own1["offline"]!["page"]!["integrations"] = JsonNode.Parse(integrations);
+            var holds = Document.Read(Envelope(own1));
+            var kept1 = Document.Read(holds.WithOfflinePage(false).Serialize());
+            Check(kept1.Snapshot()["offline"] is { } page && !page["enabled"]!.GetValue<bool>() && page["page"]!["integrations"]!.ToJsonString() == integrations &&
+                kept1.WithOfflinePage(true).Serialize() == holds.Serialize(), "Offline Page: switched off, it keeps " + why);
+        }
+
         // Data of two makers, one of them unknown, on the project, a page and a layer
         var data = audio.Snapshot();
         data["integrations"] = new JsonObject { ["acme"] = new JsonObject { ["room"] = "B-12", ["list"] = new JsonArray(1, 2.5, null) } };

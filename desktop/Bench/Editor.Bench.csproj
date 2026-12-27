@@ -9,5 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="../Windows/Editor.Windows.csproj" />
     <Compile Include="../CoreTests/LargeProject.cs" Link="LargeProject.cs" />
+    <Content Include="../CoreTests/Versions/home-no-envelope.json" LinkBase="Versions" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

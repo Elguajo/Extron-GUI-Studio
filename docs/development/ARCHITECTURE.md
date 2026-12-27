@@ -38,11 +38,11 @@ A feature that changes the project file needs its data structure agreed first, a
 
 ## The shared core
 
-Studio and [Jilo](https://github.com/Jilo-App/jilo) are two programs on one editor. [paths.txt](../../tools/shared/paths.txt) lists the shared folders. Lines starting with `!` keep each product's own guides. `BoundaryTests` checks assembly references in Core and Canvas and layer dependencies in Core. The shared reader still understands older Studio projects. Put new Extron rules in Studio.
+Studio and [Jilo](https://github.com/Jilo-App/jilo) are two programs on one editor. [paths.txt](../../tools/shared/paths.txt) lists the shared folders. Lines starting with `!` keep each product's own guides. `BoundaryTests` checks assembly references in Core and Canvas and layer dependencies in Core. It also keeps words of Extron out of them: only `EarlierVersions.cs`, which reads older projects, may name it. Put new Extron rules in Studio. An integration sees what the core makes public, mainly `Document`, `ProjectFile` and `ProjectFormat`.
 
 | Studio's own | Where |
 | --- | --- |
-| Name, icons, links, settings folder, touch panels, which IDs a control has | [editions/ExtronStudio](../../editions/ExtronStudio/edition.json) |
+| Name, icons, links, settings folder, touch panels, which IDs a control has, the Offline Page | [editions/ExtronStudio](../../editions/ExtronStudio/edition.json) |
 | The export command, its window and words that differ from the common ones | [integrations/extron/Window](../../integrations/extron/Window/ExtronIntegration.cs) |
 | The document as GDL needs it, GDL and EXUI | [integrations/extron/Export](../../integrations/extron/Export/GdlSource.cs) |
 | The draft ZIP container | [integrations/extron/Sgdl](../../integrations/extron/Sgdl/SgdlFile.cs) |

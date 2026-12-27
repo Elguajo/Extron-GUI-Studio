@@ -4,9 +4,10 @@
 
 ## 0.5.1 · Extron ID rules · Unreleased
 
-Nothing here is in a release yet, and nothing is built yet.
+This is in the source code and not in a release yet.
 
-- **IDs for new kinds of controls.** When Studio learns a new control, earlier projects give it the right IDs too. The IDs you have stay the same. [Plan](docs/history/05-112-extron-in-shared-core.md)
+- **IDs for new kinds of controls.** When Studio learns a new control, earlier projects give it the right IDs too. The IDs you have stay the same. [Details and tests](docs/history/05-112-extron-in-shared-core.md)
+- **Copying from an old version.** Controls copied in Studio 0.4.2 or earlier can no longer be pasted. Open the project in the new version and copy them there.
 
 ## 0.5.0 · Outline view and safer projects · 2026-12-27
 

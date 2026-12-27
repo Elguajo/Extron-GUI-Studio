@@ -18,6 +18,8 @@ Studio cannot delete pages and popups yet. **Ctrl+Z** takes back one you have ju
 
 Copy and paste work in Design, not in Logic or Try. If the status line says that the clipboard is busy, another program is using it: press the keys again.
 
+Controls copied in Studio 0.4.2 or earlier cannot be pasted into a newer version. Open the project itself in the new version and copy them there.
+
 ## A click selects several controls
 
 They are a [group](design.md#group-controls). Hold **Ctrl** and click to select one of them, or press **Ctrl+Shift+G** to take the group apart.

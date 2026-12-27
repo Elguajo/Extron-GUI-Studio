@@ -14,6 +14,9 @@ Find the current decision and its original record before changing behavior. This
 | Appearance | Both themes follow the Studio design system, dark remains the default for existing installations. Theme is an editor setting. | [Design system](../../desktop/DESIGN.md#светлая-и-тёмная-темы), [05-049](../history/05-049-light-theme.md) |
 | Hidden layers | Hiding is an editor action. The layer is visible in the resulting GDL. | [05-071, owner decision](../history/05-071-lock-hide.md) |
 | Parts of a pixel | The canvas and the project keep hundredths of a pixel. The export rounds the sides to whole pixels for GDL and its window names the controls. | [05-110, owner decision 27.12.2026](../history/05-110-whole-pixels-in-gdl.md) |
+| Extron IDs | The rules of Object ID and Control ID belong to Studio, a project keeps the numbers alone. An issued number never changes, an element that lacks one gets it when the project opens. A person may set a Control ID, nobody sets an Object ID, an agent sets neither. | [05-112, owner decision 27.12.2026](../history/05-112-extron-in-shared-core.md#решения-владельца-от-27122026) |
+| Offline Page | The core has a common special screen, Studio gives its name and meaning. | [05-112](../history/05-112-extron-in-shared-core.md) |
+| Earlier formats | Projects of versions 1 to 3 are read in the shared core, because Jilo's own earlier projects need it too. | [05-112](../history/05-112-extron-in-shared-core.md) |
 | Logic actions | Back and Hide All Popups are deferred pending the owner's decision on the format. | [05-084](../history/05-084-logic-tools.md), [current step](../CURRENT.md) |
 | Documentation | User manual in Markdown under `docs/manual`, published via the separate documentation site. | [Documentation decision](../reference/DOCUMENTATION.ru.md#решение) |
 | Releases | Dev and Stable are the two channels. Promotion requires the regression checks and owner acceptance. | [Governance](../../GOVERNANCE.md#releases) |

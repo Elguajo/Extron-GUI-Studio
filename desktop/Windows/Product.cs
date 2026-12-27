@@ -16,7 +16,7 @@ public sealed record EditionPreset(string Key, string Label, int Width, int Heig
 
 // What makes the common editor one product: editions/<Edition>/edition.json, chosen by the build (docs/editions.ru.md).
 // The core and the canvas do not know it. The MCP server reads the same file.
-public sealed record Product(string Name, string? Channel, string Executable, string AppId, string DataFolder,
+public sealed record Product(string Name, string? Channel, string Executable, string? AppId, string DataFolder,
     EditionLinks Links, IReadOnlyList<EditionPreset> Presets, IReadOnlyList<string> Integrations)
 {
     // The ending of the project files it makes. All endings of the family are opened.
@@ -36,7 +36,7 @@ public sealed record Product(string Name, string? Channel, string Executable, st
     public static Product Read(string json)
     {
         var product = JsonSerializer.Deserialize<Product>(json, Strict) ?? throw new JsonException("An edition needs a description.");
-        foreach (string text in new[] { product.Name, product.Executable, product.AppId, product.DataFolder }) ArgumentException.ThrowIfNullOrWhiteSpace(text);
+        foreach (string text in new[] { product.Name, product.Executable, product.DataFolder, product.AppId ?? product.Name }) ArgumentException.ThrowIfNullOrWhiteSpace(text);
         foreach (string link in new[] { product.Links.Site, product.Links.Repository, product.Links.Issues, product.Links.License })
             if (!link.StartsWith("https://", StringComparison.Ordinal)) throw new JsonException($"'{link}' is not a link.");
         if (!ProjectFile.IsProject("a" + product.Extension)) throw new JsonException($"The editor opens no '{product.Extension}' files.");

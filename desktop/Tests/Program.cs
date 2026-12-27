@@ -1,5 +1,6 @@
 using System.IO;
 using Editor.Core.Model;
+using Editor.Windows;
 
 internal static partial class Program
 {
@@ -62,6 +63,7 @@ internal static partial class Program
     static void Main(string[] args)
     {
         AddIntegration(Parts);
+        _ = Edition.Name;  // as the program does before its first project: it sets what projects are made with
         if (args is ["--list"]) { Console.WriteLine(string.Join("\n", Parts.Keys)); return; }
         Check(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
             System.Runtime.InteropServices.Architecture.X64, "x64 Windows process");

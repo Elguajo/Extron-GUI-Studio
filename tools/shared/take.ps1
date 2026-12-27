@@ -36,6 +36,6 @@ if ($open) {
     $open
     exit 1
 }
-Invoke-Git commit --quiet -m "Take the shared core from $From" | Out-Null
+Invoke-Git commit --quiet -m "Take the shared core from $From ($("$commit".Substring(0, 7)))" | Out-Null
 "Taken from ${From}:"
 Invoke-Git diff --shortstat HEAD~1 HEAD

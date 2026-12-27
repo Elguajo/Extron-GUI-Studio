@@ -2,6 +2,12 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
+## 0.5.1 · Extron ID rules · Unreleased
+
+Nothing here is in a release yet, and nothing is built yet.
+
+- **IDs for new kinds of controls.** When Studio learns a new control, earlier projects give it the right IDs too. The IDs you have stay the same. [Plan](docs/history/05-112-extron-in-shared-core.md)
+
 ## 0.5.0 · Outline view and safer projects · 2026-12-27
 
 **Dev v0.5.0-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.0-preview) · [Build from source](README.md#run-from-source)
@@ -58,6 +64,27 @@ A GDL holds whole pixels, so the export rounds the sides and the export window n
 The editor passed 3,079 checks, and both reference GDL files matched their expected hashes. The new picture comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-114-dev-release-0-5-0.md)
 
 Still open: installing over 0.4.2, a second monitor and 150% scaling, Verify and Save and Build in GUI Designer of a project with several pages or with rounded controls, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel.
+
+### Changes since 0.4.2
+
+The main changes. The [full list](https://github.com/Elguajo/Extron-GUI-Studio/compare/v0.4.2-preview...v0.5.0-preview) has every commit.
+
+| Change | Commit |
+| --- | --- |
+| Outline view | [548150f](https://github.com/Elguajo/Extron-GUI-Studio/commit/548150f) |
+| Repeated and out-of-range IDs are named | [e09e55c](https://github.com/Elguajo/Extron-GUI-Studio/commit/e09e55c) |
+| Studio's own largest IDs, manual pages | [d3b7989](https://github.com/Elguajo/Extron-GUI-Studio/commit/d3b7989) |
+| An AI agent reads projects with parts of a pixel | [05fef48](https://github.com/Elguajo/Extron-GUI-Studio/commit/05fef48) |
+| The export names a Control ID or a page ID out of range | [4440fcd](https://github.com/Elguajo/Extron-GUI-Studio/commit/4440fcd) |
+| The copy of an earlier project is always kept | [7fa05f5](https://github.com/Elguajo/Extron-GUI-Studio/commit/7fa05f5) |
+| The last free ID is given | [415f685](https://github.com/Elguajo/Extron-GUI-Studio/commit/415f685) |
+| An empty Offline Page keeps its ID | [3c74c63](https://github.com/Elguajo/Extron-GUI-Studio/commit/3c74c63) |
+| An open popup covers the page under it in Try | [8561294](https://github.com/Elguajo/Extron-GUI-Studio/commit/8561294) |
+| The export rounds to whole pixels and names the controls | [bcd66bf](https://github.com/Elguajo/Extron-GUI-Studio/commit/bcd66bf) |
+| Places and sizes keep two decimals | [0941374](https://github.com/Elguajo/Extron-GUI-Studio/commit/0941374) |
+| Names of list rows for screen readers | [40cabbf](https://github.com/Elguajo/Extron-GUI-Studio/commit/40cabbf) |
+| MCP commands are called editor_… | [4d07d07](https://github.com/Elguajo/Extron-GUI-Studio/commit/4d07d07) |
+| Studio on the core it shares with Jilo | [27bba4f](https://github.com/Elguajo/Extron-GUI-Studio/commit/27bba4f) |
 
 ## 0.4.2 · Even rows and panel windows · 2026-12-27
 

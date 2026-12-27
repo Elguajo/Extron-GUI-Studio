@@ -7,7 +7,7 @@ import { plain, read, repo, slug, url, website } from './site.mjs';
 const source = 'RELEASE_NOTES.md';
 const links = String.raw`\[[^\]]+\]\([^)]+\)(?: · \[[^\]]+\]\([^)]+\))*`;
 const onlyLinks = new RegExp('^' + links + '$'), linksAtTheEnd = new RegExp(String.raw`(?<=[.!?]\**) ` + links + '$', 'gm');
-const left = /^(Checked for this release|Every change since .+)$/;
+const left = /^(Checked for this release|(?:Every change|Changes) since .+)$/;
 // The paragraphs before the first topic: the installer, its warnings and what was checked. The one that remains is the lead
 const beforeLead = /^(\*\*|\[|!\[|The installer |The Windows editor was checked )/;
 

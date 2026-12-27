@@ -134,7 +134,7 @@ internal static class Integrations
         // Upward from the original, then from the start, so copies stay near it
         private static int Free(HashSet<int> those, int from, string kind)
         {
-            for (int step = 1; step < Largest; step++)
+            for (int step = 1; step <= Largest; step++)
                 if ((from - 1 + step) % Largest + 1 is var id && !those.Contains(id)) return id;
             throw new InvalidOperationException($"No free {kind} in 1–{Largest}.");
         }

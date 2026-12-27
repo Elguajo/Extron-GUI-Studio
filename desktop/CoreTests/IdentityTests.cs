@@ -168,7 +168,7 @@ internal static partial class Program
         var data = document.Snapshot();
         List<JsonObject> screens = document.Behavior is null
             ? [data]
-            : data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Select(s => s!.AsObject()).ToList();
+            : data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Append(data["offline"]).OfType<JsonObject>().ToList();
         var ids = new List<Identity>();
         foreach (var screen in screens)
             foreach (var node in new[] { screen["page"] }.Concat(screen["layers"]!.AsArray()))
@@ -179,10 +179,16 @@ internal static partial class Program
 
     static bool Unique(Document document)
     {
-        var ids = Ids(document);
-        var controls = ids.Where(id => id.ControlId != null).Select(id => id.ControlId).ToList();
-        var objects = ids.Where(id => id.ObjectId != null).Select(id => id.ObjectId).ToList();
-        return ids.Select(id => id.Key).Distinct().Count() == ids.Count &&
-            objects.Distinct().Count() == objects.Count && controls.Distinct().Count() == controls.Count;
+        var data = document.Snapshot();
+        IEnumerable<JsonObject> screens = document.Behavior is null ? [data]
+            : data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Append(data["offline"]).OfType<JsonObject>();
+        var elements = screens.SelectMany(screen => screen["layers"]!.AsArray().Prepend(screen["page"])).Select(node => node!.AsObject()).ToList();
+        // The numbers of every integration, each kind on its own
+        var numbers = (from element in elements
+                       from one in element["integrations"] as JsonObject ?? []
+                       from id in one.Value!["ids"] as JsonObject ?? []
+                       where id.Value is JsonValue value && value.TryGetValue(out int _)
+                       select (one.Key, id.Key, id.Value!.GetValue<int>())).ToList();
+        return elements.Select(element => element["key"]!.GetValue<string>()).Distinct().Count() == elements.Count && numbers.Distinct().Count() == numbers.Count;
     }
 }

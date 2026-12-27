@@ -102,6 +102,27 @@ internal static partial class Program
         Check(session.Screens[^1] is { Kind: ScreenKind.Offline, Key: "offline" } && session.Undo() && session.Document.Serialize() == before && session.Redo() && session.Screens.Count == 2, "Offline Page: on and off by undo");
         Reject(() => plain.WithProperty("page-1", "name", "offline page", screen: true), "Offline Page name is reserved while there is none");
 
+        // Off and empty, but not as it was made: what it holds stays for later
+        foreach (var (integrations, why) in new[]
+        {
+            ("""{"acme":{"ids":{"place":4321}}}""", "a number of its own"),
+            ("""{"acme":{"ids":{"place":1}},"other":{"note":"keep"}}""", "data of an integration the editor does not know"),
+            ("""{"acme":{"ids":{"place":2},"note":"keep"}}""", "more than the number")
+        })
+        {
+            var numbered = plain.Snapshot();
+            numbered["integrations"] = JsonNode.Parse("""{"acme":{"numbers":{"place":["page"]}}}""");
+            numbered["pages"]![0]!["page"]!["integrations"] = JsonNode.Parse("""{"acme":{"ids":{"place":1000}}}""");
+            var made = Document.Read(Envelope(numbered)).WithOfflinePage(true);
+            Check(made.WithOfflinePage(false).Snapshot()["offline"] is null, "Offline Page: with the number it was given, it leaves nothing");
+            var own1 = made.Snapshot();
+            own1["offline"]!["page"]!["integrations"] = JsonNode.Parse(integrations);
+            var holds = Document.Read(Envelope(own1));
+            var kept1 = Document.Read(holds.WithOfflinePage(false).Serialize());
+            Check(kept1.Snapshot()["offline"] is { } page && !page["enabled"]!.GetValue<bool>() && page["page"]!["integrations"]!.ToJsonString() == integrations &&
+                kept1.WithOfflinePage(true).Serialize() == holds.Serialize(), "Offline Page: switched off, it keeps " + why);
+        }
+
         // Data of two makers, one of them unknown, on the project, a page and a layer
         var data = audio.Snapshot();
         data["integrations"] = new JsonObject { ["acme"] = new JsonObject { ["room"] = "B-12", ["list"] = new JsonArray(1, 2.5, null) } };
@@ -137,6 +158,34 @@ internal static partial class Program
             file.Save(file.Saved.WithName("Two"));
             Check(Directory.GetFiles(copies) is [var copy] && Path.GetFileName(copy).StartsWith("Room ") && copy.EndsWith(".studio.json") && File.ReadAllBytes(copy).SequenceEqual(old) &&
                 File.ReadAllText(path).Contains("\"jilo/4\""), "an earlier version: a copy of it is kept before the first save in version 4");
+        }
+        finally { ProjectFile.EarlierFolder = null; }
+
+        // Projects of one name, saved within a second: each has its copy. Two seconds may begin on the way, so several of them.
+        byte[] Earlier(string folder, string name)
+        {
+            string file = Path.Combine(Directory.CreateDirectory(Path.Combine(dir, folder)).FullName, "Hall.json");
+            byte[] bytes = [.. old, .. System.Text.Encoding.UTF8.GetBytes(new string(' ', name.Length))];
+            File.WriteAllBytes(file, bytes);
+            using var project = ProjectFile.Open(file);
+            project.Save(project.Saved.WithName(name));
+            return bytes;
+        }
+        string many = Path.Combine(dir, "Many"), blocked = Path.Combine(dir, "Blocked");
+        try
+        {
+            ProjectFile.EarlierFolder = many;
+            var each = Enumerable.Range(1, 6).Select(n => Earlier("hall" + n, new string('x', n))).ToList();
+            var held = Directory.GetFiles(many).Select(File.ReadAllBytes).ToList();
+            Check(held.Count == 6 && each.All(bytes => held.Any(bytes.SequenceEqual)), $"an earlier version: projects of one name have a copy each ({held.Count} of 6)");
+
+            // A file stands where the folder should be, so the copy goes beside the project
+            File.WriteAllText(blocked, "");
+            ProjectFile.EarlierFolder = blocked;
+            byte[] beside = Earlier("beside", "Beside");
+            var files = Directory.GetFiles(Path.Combine(dir, "beside"));
+            Check(files.Length == 2 && files.Single(file => Path.GetFileName(file) != "Hall.json") is var spare && Path.GetFileName(spare).StartsWith("Hall ") && File.ReadAllBytes(spare).SequenceEqual(beside),
+                "an earlier version: without its folder the copy is kept beside the project");
         }
         finally { ProjectFile.EarlierFolder = null; }
     }

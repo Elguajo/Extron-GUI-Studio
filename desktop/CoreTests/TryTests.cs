@@ -89,6 +89,18 @@ internal static partial class Program
                 session.Layer(label) is null, $"Try from {mode}: the history before it goes on, redo and undo");
         }
 
+        // An open popup covers its page: no finger reaches a slider under it
+        var under = new EditorSession(sample);
+        under.ShowScreen("audio");
+        string covered = under.AddLayer("slider", new PixelRect(900, 700, 200, 40));
+        under.StartTry();
+        var opener = under.RectOf("open-volume");
+        under.TryPress(opener.X + 5, opener.Y + 5);
+        under.TryRelease();
+        under.TryPress(1090, 720);
+        Check(under.TryPopup == "volume" && under.Pressed is null && under.SliderValue(covered) == 0.5, $"Try: a popup takes the finger from the page under it ({under.SliderValue(covered)})");
+        under.TryRelease();
+
         // What is shown decides where a run starts: a popup is not a place to start
         var popup = new EditorSession(sample);
         popup.ShowScreen("volume");

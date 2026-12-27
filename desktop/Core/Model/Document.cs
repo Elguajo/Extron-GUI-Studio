@@ -254,9 +254,22 @@ public sealed partial class Document
             made.Insert(0, "enabled", true);
             draft.PutOffline(Numbered(made, draft));
         }
-        else if (!enabled && draft.Screens[^1] is { Layers.Count: 0 } bare && bare.Page.All(field => field.Key is "key" or "name" or DocumentRules.Place || (field.Key == Integrations.Field && Integrations.RulesOf(frame).Count > 0))) draft.PutOffline(null);
+        else if (!enabled && WithoutBareOffline() is { } without) return without;
         else draft.EditFrame()["offline"]!["enabled"] = enabled;
         return new Document(draft);
+    }
+
+    // The document without its Offline Page, when switching it on again would make the same one. Where it stands on the
+    // field does not count. Anything else it holds, a number of its own or a maker's data, would be lost: null.
+    private Document? WithoutBareOffline()
+    {
+        var draft = new Draft(this);
+        if (draft.Screens[^1] is not { Layers.Count: 0 } screen) return null;
+        var page = screen.Page.DeepClone().AsObject();
+        page.Remove(DocumentRules.Place);
+        draft.PutOffline(null);
+        var without = new Document(draft);
+        return JsonNode.DeepEquals(page, without.WithOfflinePage(true).frame["offline"]!["page"]) ? without : null;
     }
 
     private Draft DraftFor(string operation) => Behavior is not null

@@ -77,17 +77,29 @@ public sealed class ProjectFile : IDisposable
     public static string? EarlierFolder { get; set; }
     private bool earlier;
 
-    // The save is not refused for it: the project itself is converted whole
+    // Without its folder the copy goes beside the project. Nowhere at all: the save fails and the file stays as it is.
     private void KeepEarlier(byte[] bytes)
     {
         if (EarlierFolder is not { } folder) return;
         try
         {
             Directory.CreateDirectory(folder);
-            string name = $"{Title(Path)} {DateTime.Now:yyyy-MM-dd HH-mm-ss}";
-            System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, name + System.IO.Path.GetFileName(Path)[Title(Path).Length..]), bytes);
+            KeepIn(folder, bytes);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { KeepIn(System.IO.Path.GetDirectoryName(Path)!, bytes); }
+    }
+
+    // Never over another copy: projects of one name may be saved within a second, also by two programs
+    private void KeepIn(string folder, byte[] bytes)
+    {
+        string title = Title(Path), ending = System.IO.Path.GetFileName(Path)[title.Length..], name = $"{title} {DateTime.Now:yyyy-MM-dd HH-mm-ss}";
+        for (int i = 1; ; i++)
+        {
+            string target = System.IO.Path.Combine(folder, (i == 1 ? name : $"{name} {i}") + ending);
+            if (System.IO.File.Exists(target)) continue;
+            try { Replace(target, bytes, overwrite: false); return; }
+            catch (IOException) when (System.IO.File.Exists(target)) { }
+        }
     }
 
     // Opening writes nothing to the project: no migration, no "modified" mark.

@@ -32,22 +32,19 @@ public sealed class TryRun
     // A finger down at panel coordinates: a button goes Pressed and runs its Press links, a slider takes the value.
     public void Press(double x, double y)
     {
-        foreach (var screen in Stack())
+        // An open popup covers the page: the finger reaches nothing under it, also beside the popup's controls
+        if (EditorSession.HitTest(Screen(Popup ?? Page), x, y) is not { } key) return;
+        var layer = Layer(key)!;
+        var kind = ControlCatalog.Find(layer.Kind);
+        if (kind is { RunsLinks: true })
         {
-            if (EditorSession.HitTest(screen, x, y) is not { } key) continue;
-            var layer = Layer(key)!;
-            var kind = ControlCatalog.Find(layer.Kind);
-            if (kind is { RunsLinks: true })
-            {
-                Pressed = key;
-                Dispatch(key, ControlEvent.Press);
-            }
-            else if (kind is { SetsValue: true })
-            {
-                Pressed = key;
-                SetSlider(layer, x, y);
-            }
-            break;
+            Pressed = key;
+            Dispatch(key, ControlEvent.Press);
+        }
+        else if (kind is { SetsValue: true })
+        {
+            Pressed = key;
+            SetSlider(layer, x, y);
         }
     }
 
@@ -63,13 +60,6 @@ public sealed class TryRun
     {
         if (Pressed is { } key && ControlCatalog.RunsLinks(Layer(key)?.Kind)) Dispatch(key, ControlEvent.Release);
         Pressed = null;
-    }
-
-    // From the front: the popup over the page.
-    private IEnumerable<ScreenView> Stack()
-    {
-        if (Popup is { } popup) yield return Screen(popup);
-        yield return Screen(Page);
     }
 
     private ScreenView Screen(string key) => screens.First(screen => screen.Key == key);

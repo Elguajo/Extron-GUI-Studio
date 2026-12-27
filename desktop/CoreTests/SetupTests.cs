@@ -36,6 +36,22 @@ internal static partial class Program
         // The Offline Page made and switched off again leaves nothing, although it got a number
         Check(studio.WithOfflinePage(true).Snapshot()["offline"]!["page"]!["integrations"] is not null && studio.WithOfflinePage(true).WithOfflinePage(false).Serialize() == studio.Serialize(), "Offline Page: with a number, it still leaves nothing when it is off");
 
+        // Two numbers of one kind are found whoever's they are, on the Offline Page as well
+        var twice = studio.WithOfflinePage(true).Snapshot();
+        foreach (var (place, id) in new[] { (twice["pages"]![0]!["page"]!, 5), (twice["offline"]!["page"]!, 6) })
+            place["integrations"]!["acme"] = JsonNode.Parse($$$"""{"ids":{"join":{{{id}}}}}""");
+        bool apart = Unique(Document.Read(Envelope(twice)));
+        twice["offline"]!["page"]!["integrations"]!["acme"]!["ids"]!["join"] = 5;
+        Check(apart && !Unique(Document.Read(Envelope(twice))), "numbers used twice are found for any integration");
+
+        // Every number up to the last one is given
+        var full = new Integrations.Numbers(Enumerable.Range(1, 65534).Select(id => new JsonObject { ["integrations"] = new JsonObject { ["acme"] = new JsonObject { ["ids"] = new JsonObject { ["join"] = id } } } }));
+        var rule = new NumberRule("acme", "join", ["button"]);
+        var final = new JsonObject { ["kind"] = "button" };
+        full.Make(final, [rule]);
+        Check(final["integrations"]!["acme"]!["ids"]!["join"]!.GetValue<int>() == 65535, "the last free number is given");
+        Reject(() => full.Make(new JsonObject { ["kind"] = "button" }, [rule]), "a number when all are taken");
+
         // From a project without numbers, and back into one
         var plain = Document.Create("wide", "Plain");
         var bare = plain.AddLayer("page-1", "button", new PixelRect(0, 0, 100, 50));

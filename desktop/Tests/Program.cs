@@ -73,6 +73,15 @@ internal static partial class Program
         _ = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
         // Hexadecimal: the search of the home page looks into the path, and a random name with "do" in it finds everything
         var dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"EditorTests-{Guid.NewGuid():N}"));
+        // A failed check ends the program here. On its way out it would close the windows, and one with changes asks whether
+        // to save them and waits for ever: the reason was seen only after build.ps1 had given up
+        AppDomain.CurrentDomain.UnhandledException += (_, failed) =>
+        {
+            Console.Error.WriteLine($"Unhandled exception. {failed.ExceptionObject}");
+            try { dir.Delete(true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }  // a project is still open
+            Environment.Exit(1);
+        };
         try
         {
             Environment.SetEnvironmentVariable("JILO_SETTINGS", Path.Combine(dir.FullName, "settings.json"));

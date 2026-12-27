@@ -41,8 +41,9 @@ function Test-Parts([string]$exe, [string[]]$parts) {
 
 Push-Location $PSScriptRoot
 try {
-    $catalog = Get-Content -Raw -Encoding UTF8 editions/catalog.json | ConvertFrom-Json
-    if ($catalog.PSObject.Properties.Name -cnotcontains $Edition) { throw "Unknown edition $Edition" }
+    $editions = @(Get-ChildItem editions -Directory | Where-Object { Test-Path "$($_.FullName)/edition.json" } | ForEach-Object Name)
+    if ($editions -cnotcontains $Edition) { throw "Unknown edition $Edition. There are: $($editions -join ', ')" }
+    $product = Get-Content -Raw -Encoding UTF8 "editions/$Edition/edition.json" | ConvertFrom-Json
     $out = Join-Path $PSScriptRoot "artifacts/$Edition"
     dotnet publish desktop/Windows -c Release -r win-x64 --self-contained false -p:PublishReadyToRun=false "-p:Edition=$Edition" -o $out
     if ($LASTEXITCODE) { throw 'Publish failed' }
@@ -59,6 +60,6 @@ try {
             if ($LASTEXITCODE) { throw 'Model tests failed' }
         }
     }
-    Write-Host "Ready: $out/$Edition.exe"
+    Write-Host "Ready: $out/$($product.executable).exe"
 }
 finally { Pop-Location }

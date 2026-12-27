@@ -17,7 +17,11 @@ internal static partial class DocumentRules
     public static readonly string[] Roles = ["normal", "feedback", "pressed"];
 
     // Panel size comes from the preset and is never stored, so a page cannot disagree with its panel (E-017).
-    public static IReadOnlyDictionary<string, CanvasSize> Presets => Edition.Sizes;
+    public static IReadOnlyDictionary<string, CanvasSize> Presets { get; } = new Dictionary<string, CanvasSize>(StringComparer.Ordinal)
+    {
+        // A project keeps the key alone, so a size once given to a key stays
+        ["landscape"] = new(1280, 800), ["portrait"] = new(320, 480), ["wide"] = new(1920, 1080), ["tablet"] = new(1024, 768)
+    }.AsReadOnly();
 
     [GeneratedRegex("^[a-z][a-z0-9]*([.-][a-z0-9]+)*$")]
     private static partial Regex KeyPattern();

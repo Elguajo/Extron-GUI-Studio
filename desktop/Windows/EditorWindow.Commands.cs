@@ -19,10 +19,7 @@ public partial class EditorWindow
     private LayerLook? copiedLook;  // kept while the window is open, for every project in it (05-058)
     private bool canvasOnly;  // Ctrl+\: the side panels and the toolbar are away for this run
 
-    private const string Site = "https://github.com/Jilo-App/jilo#readme";
-    private const string Repository = "https://github.com/Jilo-App/jilo";
-    private const string Problem = Repository + "/issues/new";
-    private const string License = Repository + "/blob/main/LICENSE";
+    private static EditionLinks Links => Edition.Current.Links;
     private const string Upstream = "https://github.com/PopaSpinka/PopkaStudio";
 
     private void SetupCommands()
@@ -144,8 +141,8 @@ public partial class EditorWindow
             new Command("SettingsCommand", OpenSettings, Always, new Shortcut(Key.OemComma, ctrl)) { WhileTyping = true },
             new CommandMenu("HelpMenu",
                 new Command("KeysCommand", ShowShortcuts, Always, new Shortcut(Key.OemQuestion, ctrl)) { WhileTyping = true },
-                new Command("Website", () => Browse(Site), Always),
-                new Command("ReportProblem", () => Browse(Problem), Always)),
+                new Command("Website", () => Browse(Links.Site), Always),
+                new Command("ReportProblem", () => Browse(Links.Issues), Always)),
             // The version is asked for in every report: seen as soon as the menu opens, not inside Help (05-072)
             new Command("About", () => ShowAbout(true), Always));
         commands = mainMenu.All().Select(item => item.Command).Where(command => !command.Id.StartsWith("Recent:", StringComparison.Ordinal))

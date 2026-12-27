@@ -4,13 +4,16 @@
     <OutputType>WinExe</OutputType>
     <PlatformTarget>x64</PlatformTarget>
     <UseWPF>true</UseWPF>
-    <AssemblyName>$(Edition)</AssemblyName>
+    <!-- The product: its name, icon, links and folders stand in editions/<Edition> (docs/editions.ru.md) -->
+    <EditionFolder>$(MSBuildThisFileDirectory)../../editions/$(Edition)/</EditionFolder>
+    <EditionText Condition="Exists('$(EditionFolder)edition.json')">$([System.IO.File]::ReadAllText('$(EditionFolder)edition.json'))</EditionText>
+    <AssemblyName>$([System.Text.RegularExpressions.Regex]::Match($(EditionText), '"executable": "([A-Za-z0-9]+)"').Groups[1].Value)</AssemblyName>
     <RootNamespace>Editor.Windows</RootNamespace>
-    <ApplicationIcon>Assets/Icons/Application.ico</ApplicationIcon>
+    <ApplicationIcon>$(EditionFolder)app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- About shows it; the installer's build passes the release's own -->
     <Version Condition="'$(Version)' == ''">0.1.0-dev</Version>
-    <!-- The installer's build is compiled ahead: Studio starts about a tenth sooner for 8 MB more (05-019) -->
+    <!-- The installer's build is compiled ahead: the editor starts about a tenth sooner for 8 MB more (05-019) -->
     <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
@@ -21,11 +24,16 @@
     <PackageReference Include="OpenTK.GLWpfControl" Version="4.3.6" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Assets/Icons/Application.ico" />
+    <Resource Include="$(EditionFolder)app.ico" Link="Edition/app.ico" />
+    <EmbeddedResource Include="$(EditionFolder)edition.json" LogicalName="edition.json" />
     <ProjectReference Include="../Canvas/Editor.Canvas.csproj" />
     <Content Include="../Samples/Home.json" Link="Samples/Home.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../Samples/Audio.json" Link="Samples/Audio.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../Samples/Restaurant.json" Link="Samples/Restaurant.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../Samples/Boardroom.json" Link="Samples/Boardroom.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="CheckEdition" BeforeTargets="BeforeBuild;CoreCompile">
+    <Error Condition="'$(EditionText)' == ''" Text="Unknown edition $(Edition): there is no editions/$(Edition)/edition.json" />
+    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch($(EditionText), '&quot;integrations&quot;: \[\]'))" Text="The edition $(Edition) asks for an integration, and none is written yet" />
+  </Target>
 </Project>

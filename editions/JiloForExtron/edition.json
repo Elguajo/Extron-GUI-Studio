@@ -1,0 +1,15 @@
+{
+  "name": "Jilo for Extron",
+  "channel": "Preview",
+  "executable": "JiloForExtron",
+  "appId": "Jilo.ForExtron",
+  "dataFolder": "JiloForExtron",
+  "links": {
+    "site": "https://github.com/Jilo-App/jilo#readme",
+    "repository": "https://github.com/Jilo-App/jilo",
+    "issues": "https://github.com/Jilo-App/jilo/issues/new",
+    "license": "https://github.com/Jilo-App/jilo/blob/main/LICENSE"
+  },
+  "presets": [],
+  "integrations": []
+}

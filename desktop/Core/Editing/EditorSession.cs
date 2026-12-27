@@ -189,6 +189,13 @@ public sealed partial class EditorSession
         Commit(history.Apply(d => d.WithPreset(preset)));
     }
 
+    // Or another size of its own
+    public void SetCanvasSize(CanvasSize size)
+    {
+        RequireEdit();
+        Commit(history.Apply(d => d.WithCanvasSize(size)));
+    }
+
     private void Begin(Func<Document> create)
     {
         if (!Blank) throw new InvalidOperationException("The project has its canvas already.");

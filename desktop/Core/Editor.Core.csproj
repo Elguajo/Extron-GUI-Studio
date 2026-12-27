@@ -1,7 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <AssemblyMetadata Include="Edition" Value="$(Edition)" />
-    <EmbeddedResource Include="../../editions/catalog.json" LogicalName="edition.json" />
     <InternalsVisibleTo Include="Editor.Canvas" />
     <InternalsVisibleTo Include="Editor.Core.Tests" />
     <InternalsVisibleTo Include="Editor.Tests" />

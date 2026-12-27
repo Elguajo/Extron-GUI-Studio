@@ -27,6 +27,6 @@ Open **Examples → Restaurant**, choose Logic and start Try. Return to Design a
 
 These independent previews share the full editor and have separate executables and settings. They do not implement vendor formats, hardware protocols or deployment. The original Extron GUI Studio remains independent. No vendor endorsement is implied.
 
-To build another edition, duplicate an entry in [the catalog](editions/catalog.json) under a new alphanumeric key. Change the display name and optionally add a preset such as `{"key":"example-900","label":"Example 900","width":900,"height":600}` to presets. Pass the exact key as -Edition. Preserve keys and dimensions once projects use them.
+An edition is one folder in [editions](editions): a description (`edition.json`) and an icon. To add one, copy `editions/Jilo` under a new name, change its name, executable and data folder, and pass the folder name as -Edition. No C# changes are needed. Canvas sizes of an edition are stored in projects as plain sizes, so every other edition opens them.
 
 [Руководство на русском](docs/editions.ru.md) · [Source and credits](docs/UPSTREAM_ATTRIBUTION.md) · [MIT](LICENSE)

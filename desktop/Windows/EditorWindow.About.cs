@@ -25,7 +25,7 @@ public partial class EditorWindow
         {
             ShowVersion(copied: false);
             FillLinks(AboutCredit, Loc.T("AboutCredit"), ("PopkaStudio", Upstream));
-            FillLinks(AboutLinks, "{0}  ·  {1}  ·  {2}", (Loc.T("AboutSite"), Site), ("GitHub", Repository), (Loc.T("MitLicense"), License));
+            FillLinks(AboutLinks, "{0}  ·  {1}  ·  {2}", (Loc.T("AboutSite"), Links.Site), ("GitHub", Links.Repository), (Loc.T("MitLicense"), Links.License));
         }
         ShowLayer(AboutLayer, AboutScale, show);
         if (show) AboutCard.Focus(); else if (WelcomeOpen) HomeScroll.Focus(); else Surface.Focus();

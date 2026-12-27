@@ -4,7 +4,7 @@ using Editor.Core.Panels;
 
 namespace Editor.Windows;
 
-// The application's own settings, not the project's: kept per user in %LOCALAPPDATA%\Jilo\settings.json
+// The application's own settings, not the project's: kept per user in %LOCALAPPDATA%\<the edition's dataFolder>\settings.json
 // (JILO_SETTINGS points elsewhere, for tests). A missing or broken file gives the defaults; a save goes
 // through a temporary file, so a crash never leaves half a file.
 // X null: the panel is at its own edge. Width null: a side panel's usual one. Wide: the toolbar's two columns. Hidden: the toolbar alone, too.
@@ -41,7 +41,7 @@ public sealed class AppSettings
 
     public static string DefaultPath => Environment.GetEnvironmentVariable("JILO_SETTINGS") is { Length: > 0 } custom
         ? custom
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), typeof(AppSettings).Assembly.GetName().Name!, "settings.json");
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Edition.Current.DataFolder, "settings.json");
 
     private static AppSettings? current;
     public static AppSettings Current => current ??= Load(DefaultPath);

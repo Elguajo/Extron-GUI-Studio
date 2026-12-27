@@ -42,10 +42,10 @@ public partial class EditorWindow
         if (!shown) return;
         bool own = !session.Blank && session.Document.Preset is null;
         PresetNote.Text = Loc.T(session.Blank ? "PanelOrDrawNote" : own ? "OwnSizeNote" : "OnePanelNote");
-        CanvasPreset[] rows = [.. Document.Presets.Select(panel =>
+        CanvasPreset[] rows = [.. Edition.Presets.Select(panel =>
         {
-            bool current = !session.Blank && panel.Key == session.Document.Preset, can = session.Blank || own || current;
-            return Outline(panel.Key, panel.Value, current, can, Loc.T(session.Blank ? "PresetTip" : own ? "PresetOwnTip" : can ? "PresetPageTip" : "PresetOtherTip") + (can ? "" : commands["NewCommand"].Hint));
+            bool current = !session.Blank && panel.Key == Edition.PresetOf(session.Document), can = session.Blank || own || current;
+            return Outline(panel.Key, panel.Size, current, can, Loc.T(session.Blank ? "PresetTip" : current ? "PresetPageTip" : own ? "PresetOwnTip" : "PresetOtherTip") + (can ? "" : commands["NewCommand"].Hint));
         })];
         if (!rows.SequenceEqual(Presets)) PresetRows.ItemsSource = rows;
     }
@@ -53,7 +53,7 @@ public partial class EditorWindow
     private static CanvasPreset Outline(string preset, CanvasSize size, bool current, bool can, string tip)
     {
         double scale = 18.0 / Math.Max(size.Width, size.Height);
-        return new(preset, PresetName(preset), Measure(size), size.Width * scale, size.Height * scale, current, can, tip);
+        return new(preset, Edition.PresetName(preset), Measure(size), size.Width * scale, size.Height * scale, current, can, tip);
     }
 
     private void PresetClick(object sender, RoutedEventArgs e) => TakePreset(((CanvasPreset)((FrameworkElement)sender).DataContext).Key);
@@ -63,16 +63,16 @@ public partial class EditorWindow
     {
         if (session.Blank)
         {
-            session.ChoosePreset(preset, Loc.T("Untitled"));
+            if (Edition.Own(preset) is { } made) session.ChooseCanvas(made.Size, Loc.T("Untitled")); else session.ChoosePreset(preset, Loc.T("Untitled"));
             Fit();
         }
         else if (!session.CanEdit) return;
+        else if (preset == Edition.PresetOf(session.Document)) AddScreen(false);
         else if (session.Document.Preset is null)
         {
-            session.SetPreset(preset);
+            if (Edition.Own(preset) is { } own) session.SetCanvasSize(own.Size); else session.SetPreset(preset);
             if (fitted) Fit();
         }
-        else if (preset == session.Document.Preset) AddScreen(false);
         else return;
         ChooseTool(ToolChoice.Move);
         Surface.Focus();

@@ -1,0 +1,15 @@
+{
+  "name": "Jilo for Crestron",
+  "channel": "Preview",
+  "executable": "JiloForCrestron",
+  "appId": "Jilo.ForCrestron",
+  "dataFolder": "JiloForCrestron",
+  "links": {
+    "site": "https://github.com/Jilo-App/jilo#readme",
+    "repository": "https://github.com/Jilo-App/jilo",
+    "issues": "https://github.com/Jilo-App/jilo/issues/new",
+    "license": "https://github.com/Jilo-App/jilo/blob/main/LICENSE"
+  },
+  "presets": [],
+  "integrations": []
+}

@@ -29,8 +29,8 @@ public partial class EditorWindow
     private void SetupHome()
     {
         HomeButton.Click += (_, _) => RunFromMenu(commands["StartScreen"]);
-        HomePanels.ItemsSource = Document.Presets.Select(panel => Outline(panel.Key, panel.Value, false, true,
-            Loc.Format("NewFor", PresetName(panel.Key), Measure(panel.Value)))).ToList();
+        HomePanels.ItemsSource = Edition.Presets.Select(panel => Outline(panel.Key, panel.Size, false, true,
+            Loc.Format("NewFor", Edition.PresetName(panel.Key), Measure(panel.Size)))).ToList();
         HomeVersion.Text = $"{Edition.Name} {AppVersion}";
         (HomeAsList.IsChecked, HomeAsGrid.IsChecked) = (settings.HomeList, !settings.HomeList);
         ShowHomeView();
@@ -49,8 +49,8 @@ public partial class EditorWindow
     // The language changed
     private void LabelHome()
     {
-        HomePanels.ItemsSource = Document.Presets.Select(panel => Outline(panel.Key, panel.Value, false, true,
-            Loc.Format("NewFor", PresetName(panel.Key), Measure(panel.Value)))).ToList();
+        HomePanels.ItemsSource = Edition.Presets.Select(panel => Outline(panel.Key, panel.Size, false, true,
+            Loc.Format("NewFor", Edition.PresetName(panel.Key), Measure(panel.Size)))).ToList();
         foreach (var file in homeFiles.Values) file.Tell();
         if (WelcomeOpen) ShowFiles();
     }
@@ -120,10 +120,10 @@ public partial class EditorWindow
         AutomationProperties.SetName(HomeSortChoice, Loc.Format("ChoiceSort", HomeSortText.Text));
     }
 
-    private static string PanelChoice(string? panel) => panel is null ? Loc.T("AllPanels") : panel == "" ? Loc.T("OwnSize") : PresetName(panel);
+    private static string PanelChoice(string? panel) => panel is null ? Loc.T("AllPanels") : panel == "" ? Loc.T("OwnSize") : Edition.PresetName(panel);
 
     // Public for the tests
-    public ContextMenu HomePanelMenu() => Choices(HomePanelChoice, [null, .. Document.Presets.Keys, ""], PanelChoice, homePanel, panel => homePanel = panel);
+    public ContextMenu HomePanelMenu() => Choices(HomePanelChoice, [null, .. Edition.Presets.Select(preset => preset.Key), ""], PanelChoice, homePanel, panel => homePanel = panel);
 
     public ContextMenu HomeSortMenu() => Choices(HomeSortChoice, Enum.GetNames<HomeSort>(), sort => Loc.T("Sort" + sort), settings.HomeSort, sort =>
     {
@@ -157,7 +157,7 @@ public partial class EditorWindow
         await Dispatcher.InvokeAsync(() =>
         {
             file.Show(look, TabOf(file.Path)?.Session.Document,
-                document => document.Preset is { } preset ? PresetName(preset) : Measure(document.Size));
+                document => Edition.PresetOf(document) is { } preset ? Edition.PresetName(preset) : Measure(document.Size));
             ArrangeFiles();
         });
     }

@@ -15,7 +15,10 @@ internal static partial class Program
             ("audio-v2.json", AudioIds),
             ("canvas-v3.json", AudioIds),
             // JSON under the .jilo extension, as releases 0.3.6 to 0.4.0 wrote it; it must open after the container becomes a ZIP
-            ("audio-v2.jilo", AudioIds), ("canvas-v3.jilo", AudioIds), ("groups-v2.jilo", GroupIds)
+            ("audio-v2.jilo", AudioIds), ("canvas-v3.jilo", AudioIds), ("groups-v2.jilo", GroupIds),
+            // The same projects as Extron GUI Studio wrote them
+            ("home-studio-no-envelope.json", HomeIds), ("home-studio-1.json", HomeIds), ("audio-studio-2.json", AudioIds), ("canvas-studio-3.json", AudioIds),
+            ("audio-studio-2.sgdl", AudioIds), ("canvas-studio-3.sgdl", AudioIds), ("groups-studio-2.sgdl", GroupIds)
         };
         string samples = Path.Combine(AppContext.BaseDirectory, "Versions");
         Check(Directory.GetFiles(samples).Select(Path.GetFileName).Order().SequenceEqual(expected.Select(e => e.File).Order()),

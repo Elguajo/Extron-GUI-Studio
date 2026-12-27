@@ -42,6 +42,7 @@ internal static partial class Program
         CheckHistory(doc);
         CheckStorage(doc, dir);
         CheckVersions(dir);
+        CheckProjectSetup();
         CheckHistoryMemory();
         CheckSpeed(dir);
         CheckAgent(dir);

@@ -11,12 +11,16 @@ public static class ControlBar
 {
     public const string CommandPrefix = "command:";
 
-    private static readonly string[] Design =
-        ["kinds", "similar", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", "order"];
-    private static readonly string[] Logic = ["behavior", "connect", "map"];
+    // "id" and "ids": the numbers a device maker's format needs, where the program gives them
+    private static string[] Design =>
+        ["kinds", "similar", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", .. EditedNumber is null ? Array.Empty<string>() : ["id"], "order"];
+    private static string[] Logic => ["behavior", "connect", "map", .. ProjectSetup.Current.Numbers.Count == 0 ? Array.Empty<string>() : ["ids"]];
 
-    // The place, the size and the Control ID stand on the right card at all times, so here they are only in the list (05-068)
-    private static readonly string[] UsualDesign = [.. Design.Where(section => section != "geometry")];
+    // The place, the size and the number stand on the right card at all times, so here they are only in the list (05-068)
+    private static string[] UsualDesign => [.. Design.Where(section => section is not ("geometry" or "id"))];
+
+    // The one a person sets
+    public static NumberRule? EditedNumber => ProjectSetup.Current.Numbers.FirstOrDefault(rule => rule.Editable);
 
     // Every section of a mode, all that may be put on the panel
     public static IReadOnlyList<string> Sections(EditorMode mode) => mode == EditorMode.Design ? Design : Logic;
@@ -114,6 +118,7 @@ public sealed class ControlBarModel(EditorSession session)
         "behavior" => layers.Count == 0 || session.LinkSources.Count > 0,
         "connect" => session.LinkSources.Count > 0,
         "map" => layers.Count == 0 && session.Screens.Count > 1,
+        "id" => One && ControlBar.EditedNumber is { } number && Text(number.Path) is not null,
         "ids" => One || layers.Count == 0,
         _ => false
     };
@@ -130,7 +135,7 @@ public sealed class ControlBarModel(EditorSession session)
         "toscreen" => Many ? 10 : 7,
         "geometry" => One ? 5 : 4,
         "font" => One ? 6 : 7,
-        "range" or "same" or "ids" => 5,
+        "range" or "same" or "id" or "ids" => 5,
         "text" => 4,
         "radius" => 3,
         "order" => Many ? 3 : 1,

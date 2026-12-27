@@ -66,14 +66,14 @@ public partial class EditorWindow
     {
         if (session.Blank)
         {
-            if (Edition.Own(preset) is { } made) session.ChooseCanvas(made.Size, Loc.T("Untitled")); else session.ChoosePreset(preset, Loc.T("Untitled"));
+            session.ChoosePreset(preset, Loc.T("Untitled"));
             Fit();
         }
         else if (!session.CanEdit) return;
         else if (preset == Edition.PresetOf(session.Document)) AddScreen(false);
         else if (session.Document.Preset is null)
         {
-            if (Edition.Own(preset) is { } own) session.SetCanvasSize(own.Size); else session.SetPreset(preset);
+            session.SetPreset(preset);
             if (fitted) Fit();
         }
         else return;

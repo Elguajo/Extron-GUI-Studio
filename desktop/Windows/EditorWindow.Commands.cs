@@ -49,9 +49,12 @@ public partial class EditorWindow
         Command Example(string file) => new("Sample" + NameFrom(file), () => TryOpen(file), Always) { Name = () => NameFrom(file) };
         Command File(string id, string file) => new(id, () => TryOpen(file), Always) { Name = () => Path.GetFileName(file) };
 
-        mainMenu = new("MainMenu",
-            new Command("FindCommand", () => ShowPalette(true), Always, new Shortcut(Key.K, ctrl)) { WhileTyping = true },
+        Command[] added = [.. Integration.Current.SelectMany(one => one.Commands(this))];
+        mainMenu = new("MainMenu", [
+            new Command("FindCommand", () => ShowPalette(true), Always, new Shortcut(Key.K, ctrl)) { WhileTyping = true, Icon = "IconFind" },
             null,
+            // What the work is for: seen as soon as the menu opens, not inside File (05-045)
+            .. added.Length > 0 ? [.. added, null] : Array.Empty<Command?>(),
             new CommandMenu("FileMenu",
                 new Command("NewCommand", NewCanvas, Always, new Shortcut(Key.N, ctrl)) { WhileTyping = true },
                 new Command("StartScreen", ShowWelcome, Open),
@@ -144,7 +147,7 @@ public partial class EditorWindow
                 new Command("Website", () => Browse(Links.Site), Always),
                 new Command("ReportProblem", () => Browse(Links.Issues), Always)),
             // The version is asked for in every report: seen as soon as the menu opens, not inside Help (05-072)
-            new Command("About", () => ShowAbout(true), Always));
+            new Command("About", () => ShowAbout(true), Always)]);
         commands = mainMenu.All().Select(item => item.Command).Where(command => !command.Id.StartsWith("Recent:", StringComparison.Ordinal))
             .ToDictionary(command => command.Id);
     }

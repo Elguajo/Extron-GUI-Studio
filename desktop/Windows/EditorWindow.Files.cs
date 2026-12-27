@@ -19,6 +19,8 @@ public partial class EditorWindow
     private bool canResume => tab is not null;
     private readonly DispatcherTimer draftTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private static readonly string Samples = Path.Combine(AppContext.BaseDirectory, "Samples");
+    // The project's file, or the name it would get: a project not saved yet has only that
+    public string ProjectPath => project is null ? tab?.Name + ProjectFile.Extension : path;
     private static readonly string[] SampleFiles = [.. new[] { "Home.json", "Audio.json", "Restaurant.json", "Boardroom.json" }.Select(name => Path.Combine(Samples, name))];
     // New projects not saved to a file yet
     private static string SpareFolder => Path.Combine(Path.GetDirectoryName(AppSettings.DefaultPath)!, "Untitled");

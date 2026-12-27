@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Editor;
 using Editor.Core.Model;
 using Editor.Core.Agent;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,6 +23,8 @@ if (!Directory.Exists(root))
     return 2;
 }
 
+var product = Product.Of(typeof(EditorTools).Assembly);
+ProjectSetup.Current = product.Setup;
 ProjectFile.EarlierFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Editor.Mcp", "Before jilo-4");
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -31,8 +34,8 @@ builder.Services.AddSingleton(new AgentWorkspace(root));
 builder.Services
     .AddMcpServer(options =>
     {
-        options.ServerInfo = new() { Name = "jilo", Title = "Jilo", Version = "0.1.0" };
-        options.ServerInstructions = EditorTools.Instructions;
+        options.ServerInfo = new() { Name = product.DataFolder.Replace(' ', '-').ToLowerInvariant(), Title = product.Name, Version = "0.1.0" };
+        options.ServerInstructions = EditorTools.Instructions(product);
     })
     .WithStdioServerTransport()
     .WithTools([typeof(EditorTools)]);
@@ -44,23 +47,20 @@ public static class EditorTools
 {
     private static readonly Lock Gate = new();
 
-    public static string Instructions
+    public static string Instructions(Product product)
     {
-        get
-        {
-            var text = new StringBuilder("""
-                Jilo projects. Work in this order:
-                1. editor_overview: read the project, its revision, screens, layers (keys, rects) and links.
-                2. editor_edit with dryRun=true: check what a batch of operations would change.
-                3. editor_edit with dryRun=false and the same revision: the batch is saved as one undo step.
-                4. On a conflict, read editor_overview again: the editor or someone else saved the project.
-                Keys address everything. "integrations" holds what a device maker's format needs: leave it as it is.
-                Operations (fields as in editor_commands):
-                """);
-            foreach (var op in EditorCommands.Operations) text.Append($"\n- {op.Name}: {op.Summary}");
-            text.Append("\nIn a batch, \"$N\" in a field or a list means what operation N returned: its key or keys.");
-            return text.ToString();
-        }
+        var text = new StringBuilder($"""
+            {product.Name} projects. Work in this order:
+            1. editor_overview: read the project, its revision, screens, layers (keys, rects) and links.
+            2. editor_edit with dryRun=true: check what a batch of operations would change.
+            3. editor_edit with dryRun=false and the same revision: the batch is saved as one undo step.
+            4. On a conflict, read editor_overview again: the editor or someone else saved the project.
+            Keys address everything. "integrations" holds what a device maker's format needs: leave it as it is.
+            Operations (fields as in editor_commands):
+            """);
+        foreach (var op in EditorCommands.Operations) text.Append($"\n- {op.Name}: {op.Summary}");
+        text.Append("\nIn a batch, \"$N\" in a field or a list means what operation N returned: its key or keys.");
+        return text.ToString();
     }
 
     [McpServerTool(Name = "editor_commands", Title = "Edit operations", ReadOnly = true, Idempotent = true, OpenWorld = false)]

@@ -1,4 +1,5 @@
 using System.IO;
+using Editor;
 using Editor.Core;
 using Editor.Core.Editing;
 using Editor.Core.Model;
@@ -55,25 +56,91 @@ internal static partial class Program
             Check(window.Title == "Test Edition · Beta" && ids.Contains("Wall 900"), "edition: its name in the window, its canvas size on the home page");
             window.NewProject("wall-900");
             var session = window.Session;
-            Check(session.Size == new CanvasSize(900, 600) && session.Document.Preset is null && session.Document.Serialize().Contains("\"canvas\"") && Edition.PresetOf(session.Document) == "wall-900",
-                "edition: its own size is written into the project, not its key");
+            Check(session.Size == new CanvasSize(900, 600) && session.Document.Snapshot()["canvas"]!.ToJsonString() == """{"width":900,"height":600,"preset":"wall-900"}""" && Edition.PresetOf(session.Document) == "wall-900",
+                "edition: its own preset is written into the project with its size");
             window.TakePreset("wall-900");
             Check(session.Screens.Count == 2, "edition: the size taken again adds a page, as a general one");
-            session.SetCanvasSize(new(901, 600));
-            window.TakePreset("wall-900");
-            Check(session.Size.Width == 900 && session.Undo() && session.Size.Width == 901, "edition: another canvas takes the size over, one step back");
             string saved = session.Document.Serialize();
             Edition.Current = built;
-            Check(Document.Read(saved).Serialize() == saved && Edition.PresetOf(Document.Read(saved)) is null, "edition: any other edition opens the project");
+            Check(Document.Read(saved).Serialize() == saved && Document.Read(saved).Preset == "wall-900" && Edition.PresetOf(Document.Read(saved)) is null, "edition: any other edition opens the project and leaves the preset in it");
+            Edition.Current = Product.Read(text);
+            session.Undo();
             session.Undo();
             window.Close();
+            var drawn = new EditorWindow(null);
+            drawn.Session.ChooseCanvas(new(901, 600), "Drawn");
+            drawn.TakePreset("wall-900");
+            Check(drawn.Session.Size.Width == 900 && drawn.Session.Undo() && drawn.Session.Size.Width == 901, "edition: another canvas takes the preset over, one step back");
+            drawn.Session.Undo();
+            drawn.Close();
         }
         finally { Edition.Current = built; }
+        CheckIntegration(text);
 
         static bool Refused(string json)
         {
-            try { Product.Read(json); return false; }
+            var before = Edition.Current;
+            try { Edition.Current = Product.Read(json); Edition.Current = before; return false; }
             catch (Exception ex) when (ex is System.Text.Json.JsonException or ArgumentException or InvalidDataException or InvalidOperationException) { return true; }
         }
+    }
+
+    sealed class ProbeIntegration : IIntegration
+    {
+        public string Name => "probe";
+        public EditorWindow? Ran { get; private set; }
+        public IReadOnlyDictionary<string, (string En, string Ru)> Texts { get; } = new Dictionary<string, (string, string)>();
+        public IEnumerable<Command> Commands(EditorWindow window) =>
+            [new Command("ExportCommand", () => Ran = window, () => !window.WelcomeOpen, new Shortcut(System.Windows.Input.Key.E, System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Alt)) { Name = () => "Export the probe" }];
+    }
+
+    // The place a device maker's format has in the editor: its command, and the numbers it needs, shown and set by hand
+    static void CheckIntegration(string text)
+    {
+        var built = Edition.Current;
+        var probe = new ProbeIntegration();
+        string with = text.Replace("\"integrations\": []", """
+            "integrations": ["probe"], "extension": ".sgdl", "generalPresets": false,
+            "numbers": [{ "integration": "probe", "name": "join", "kinds": ["button"], "label": "Join", "editable": true }, { "integration": "probe", "name": "place", "kinds": ["page", "layer"], "label": "Place" }]
+            """);
+        foreach (var (from, to) in new[] { (".sgdl", ".exe"), ("\"integration\": \"probe\", \"name\": \"join\"", "\"integration\": \"other\", \"name\": \"join\""), ("\"Join\"", "\" \"") })
+        {
+            Check(with.Contains(from), "integration: the example has " + from);
+            try { Product.Read(with.Replace(from, to)); }
+            catch (System.Text.Json.JsonException) { continue; }
+            Check(false, "integration: the edition refuses " + to);
+        }
+        try { Edition.Current = Product.Read(with); Check(false, "integration: one that is not built in is refused"); }
+        catch (System.Text.Json.JsonException) { Check(Edition.Current == built, "integration: one that is not built in is refused"); }
+
+        Integration.All.Add("probe", probe);
+        try
+        {
+            Edition.Current = Product.Read(with);
+            var window = new EditorWindow(null);
+            window.Measure(new System.Windows.Size(1280, 800));
+            var export = window.CommandOf("ExportCommand");
+            Check(!export.Can && window.MainMenu.Entries()[2] == export && window.HomePanelMenu().Items.Count == 3, "integration: its command stands in the menu, the edition offers its own canvas only");
+            window.NewProject("wall-900");
+            var session = window.Session;
+            Check(window.EditKey(System.Windows.Input.Key.E, System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Alt) && probe.Ran == window && window.ProjectPath.EndsWith(".sgdl"), "integration: its key runs it, a new project has the edition's ending");
+
+            string button = session.AddLayer("button", new(10, 10, 200, 80))!;
+            session.Select(button);
+            var layer = session.Layer(button)!;
+            var sections = Inspector.Design(layer);
+            var join = sections.Single(section => section.Key == "Ids").Rows.OfType<FieldPair>().Single();
+            var place = sections.Single(section => section.Key == "ObjectId").Rows.OfType<FieldPair>().Single();
+            Check(join is { LeftKey: "Join", LeftValue: "1", LeftProperty: "integrations.probe.ids.join" } && place is { LeftName: "Place", LeftValue: "2", LeftProperty: null }, "integration: a number a person sets is a field, the other one is only read");
+            Check(Inspector.Code(layer)[0].Rows.OfType<ValueRow>().Select(row => row.Key).SequenceEqual(["Join", "Place", "key"]), "integration: the numbers come first in the code");
+            session.EditProperty(button, join.LeftProperty!, "77");
+            window.ShowPalette(true);
+            window.SearchCommand("77");
+            Check(session.Layer(button)!.Data["integrations"]!["probe"]!["ids"]!["join"]!.GetValue<int>() == 77 && window.FoundCommands.Any(found => found.Command.OtherKey == "77"), "integration: the number is set and found by the search");
+            window.ShowPalette(false);
+            while (session.Undo()) { }
+            window.Close();
+        }
+        finally { (Edition.Current, _) = (built, Integration.All.Remove("probe")); }
     }
 }

@@ -8,4 +8,5 @@ desktop/Mcp
 desktop/Samples
 desktop/Licenses
 desktop/Directory.Build.props
+editions/Jilo
 tools/shared

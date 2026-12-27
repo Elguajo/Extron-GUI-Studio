@@ -273,8 +273,26 @@ public partial class ControlPanel : Card
         "behavior" => BehaviorContent(to),
         "connect" => ConnectContent(to),
         "map" => IconCommands(to, "ArrangeScreens"),
+        "id" when ControlBar.EditedNumber is { } number => ValueField(to, "ID", number.Label, 48, () => number.Path),
+        "ids" => IdsContent(to),
         _ => throw new InvalidOperationException("Unknown toolbar section")
     };
+
+    // The numbers of what is selected, or of the screen: a click copies one
+    private Action IdsContent(StackPanel to)
+    {
+        string? Id(NumberRule rule) => session.Selection is null ? Inspector.At(session.Screen(session.ActiveScreen).Page, rule.Path)?.ToJsonString() : bar.Text(rule.Path);
+        var buttons = ProjectSetup.Current.Numbers.Select(rule => (Rule: rule, Button: BarButton(to, "", () => { if (Id(rule) is { } id) host.CopyText(id); }))).ToList();
+        return () =>
+        {
+            foreach (var (rule, button) in buttons)
+            {
+                button.Visibility = Id(rule) is null ? Visibility.Collapsed : Visibility.Visible;
+                button.Content = $"{rule.Label} {Id(rule)}";
+                Tell(button, Loc.Format("CopyValueTip", rule.Label));
+            }
+        };
+    }
 
     private Button BarButton(StackPanel to, object content, Action click)
     {

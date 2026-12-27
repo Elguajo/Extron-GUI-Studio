@@ -29,7 +29,7 @@ internal static class PanelItems
         ["DuplicateAction"] = "Copy", ["UnlockAll"] = "Unlocked", ["ShowAll"] = "Shown", ["DottedGrid"] = "Dots", ["OfflinePage"] = "Offline", ["MakeStartPage"] = "Home", ["StartScreen"] = "Home", ["CustomizeBar"] = "Customize", ["CustomizeTools"] = "Customize", ["CustomizeSections"] = "Customize",
         ["kinds"] = "SelectAll", ["similar"] = "SelectSimilar", ["fill"] = "Colors", ["text"] = "Label", ["font"] = "FontSize", ["radius"] = "Radius", ["range"] = "Range",
         ["align"] = "AlignLeft", ["toscreen"] = "ScreenHorizontalCenter", ["gap"] = "GapX", ["same"] = "SameWidth", ["geometry"] = "Geometry", ["order"] = "BringToFront",
-        ["behavior"] = "Logic", ["connect"] = "Link", ["map"] = "ArrangeScreens", ["ids"] = "Ids"
+        ["behavior"] = "Logic", ["connect"] = "Link", ["map"] = "ArrangeScreens", ["id"] = "Ids", ["ids"] = "Ids"
     };
 
     // "ExportCommand" has IconExport, "AddButton" the tool's own. Public for the tests: every item has one.

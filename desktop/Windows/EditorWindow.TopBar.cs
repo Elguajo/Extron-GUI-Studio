@@ -1,3 +1,5 @@
+using Editor.Core.Editing;
+using Editor.Core.Panels;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
@@ -114,7 +116,7 @@ public partial class EditorWindow
             Header = command.Text, InputGestureText = command.Keys, IsEnabled = command.Can, Style = (Style)FindResource("MenuEntry"),
             IsCheckable = command.On is not null, IsChecked = command.On?.Invoke() == true
         };
-        if (command.Id is "FindCommand") item.Icon = new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = Glyph("IconFind") }
+        if (command.Icon is { } icon) item.Icon = new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = Glyph(icon) }
             .Themed(System.Windows.Shapes.Shape.StrokeProperty, "Dim");
         AutomationProperties.SetAutomationId(item, command.Id);
         item.Click += (_, _) => RunFromMenu(command);
@@ -185,13 +187,16 @@ public partial class EditorWindow
         bool Fits(params string?[] texts) => words.All(word => texts.Any(text => text?.Contains(word, StringComparison.CurrentCultureIgnoreCase) == true));
         FoundCommand Place(string name, string path, string id, Action show) => new(new Command("Place", () => { show(); FocusScreen(); }, () => true) { Name = () => name, OtherKey = id }, path);
         var screens = session.Screens.Where(screen => Fits(screen.Name)).Select(screen => Place(screen.Name, Loc.T("Screen." + screen.Kind), "", () => { session.Select(null); session.ShowScreen(screen.Key); }));
-        var layers = session.Screens.SelectMany(screen => screen.Layers.Select(layer => (Screen: screen, Layer: layer, Id: layer.Key)))
+        var layers = session.Screens.SelectMany(screen => screen.Layers.Select(layer => (Screen: screen, Layer: layer, Id: NumberOf(layer) ?? layer.Key)))
             .Where(item => Fits(item.Layer.Name, item.Id, item.Screen.Name) && !words.All(word => item.Screen.Name.Contains(word, StringComparison.CurrentCultureIgnoreCase)))
-            // An exact Control ID first
+            // An exact key or number first
             .OrderByDescending(item => words.Contains(item.Id))
             .Select(item => Place(item.Layer.Name, $"{Loc.T("Kind." + item.Layer.Kind)} · {item.Screen.Name}", item.Id, () => session.Select(item.Layer.Key)));
         return [.. screens.Concat(layers).Take(Found)];
     }
+
+    // Where the program gives one, people know a control by its number
+    private static string? NumberOf(LayerView layer) => ControlBar.EditedNumber is { } number ? Inspector.At(layer.Data, number.Path)?.ToJsonString() ?? "" : null;
 
     public void SearchCommand(string text) => PaletteText.Text = text;
 

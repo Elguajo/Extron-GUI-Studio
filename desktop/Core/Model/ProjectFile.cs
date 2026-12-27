@@ -41,9 +41,10 @@ public sealed class ProjectFile : IDisposable
     private readonly List<RecoveredDraft> recovered;
 
     // A project's own extension (06-007). The text inside is the same as in .studio.json, which stays readable and writable.
-    public const string Extension = ".jilo";
-    public static bool IsProject(string path) =>
-        path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase) || path.EndsWith(".json", StringComparison.OrdinalIgnoreCase);
+    public static string Extension => ProjectSetup.Current.Extension;
+    // Every program of the family opens the projects of the others
+    private static readonly string[] Endings = [".jilo", ".sgdl", ".json"];
+    public static bool IsProject(string path) => Endings.Any(ending => path.EndsWith(ending, StringComparison.OrdinalIgnoreCase));
 
     public string Path { get; private set; }
     public string Revision { get; private set; }

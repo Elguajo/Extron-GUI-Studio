@@ -23,6 +23,7 @@ public sealed partial class Document
             ["key"] = key, ["kind"] = kind, ["name"] = $"{title} {n}",
             ["rect"] = Pixels.Write(rect)
         };
+        if (Integrations.RulesOf(frame) is { Count: > 0 } rules) NumbersOf(draft.Screens).Make(layer, rules);
         control.Fill(layer, title, target.Page["background"]?.GetValue<string>());
         target.Insert(target.Layers.Count, layer);
         return new(new Document(draft), key);
@@ -264,12 +265,21 @@ public sealed partial class Document
                 throw new InvalidOperationException("Enter a unique, nonempty screen name or a nonempty layer name.");
             parsed = JsonValue.Create(trimmed);
         }
+        else if (Integrations.IsNumber(parts))
+        {
+            int id = Integrations.Parse(trimmed);
+            if (Elements(screens).Any(other => other["key"]?.GetValue<string>() != key && At(other, parts) is JsonValue taken && taken.TryGetValue(out int its) && its == id))
+                throw new InvalidOperationException($"The number {id} is used already.");
+            parsed = JsonValue.Create(id);
+        }
         else if (screen && field == "background") parsed = Parse(PropertyRule.Color, field, value, node);
         else if (!screen && ControlCatalog.Find(node["kind"]?.GetValue<string>())?.Properties.TryGetValue(field, out var rule) == true)
             parsed = Parse(rule, field, value, node);
         else throw new InvalidOperationException($"Property '{field}' cannot be edited.");
         parent[member] = parsed;
     }
+
+    private static JsonNode? At(JsonNode? node, IEnumerable<string> path) => path.Aggregate(node, (at, part) => (at as JsonObject)?[part]);
 
     // The text a person or an agent gave for one property, as the document keeps it
     private static JsonValue Parse(PropertyRule rule, string field, string value, JsonObject control)

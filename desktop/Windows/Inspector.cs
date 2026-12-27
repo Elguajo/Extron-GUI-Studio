@@ -201,8 +201,24 @@ public static class Inspector
             new("Position", [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: Free("X"), RightProperty: Free("Y"))]),
             new("Layout", [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height), LeftProperty: Free("W"), RightProperty: Free("H"))]),
             .. Sections(ControlCatalog.Find(layer.Kind)?.Card ?? [], data),
+            .. Numbers(data)
         ];
     }
+
+    // The numbers this program gives (ProjectSetup): the one a program works with, then the internal ones, a section the
+    // user may add (05-079)
+    private static IEnumerable<InspectorSection> Numbers(JsonObject data)
+    {
+        foreach (var rule in ProjectSetup.Current.Numbers.OrderByDescending(rule => rule.Editable))
+            if (Str(At(data, rule.Path)) is { } number)
+                yield return rule.Editable ? new(PanelSections.Ids, [new FieldPair(rule.Label, number, Wide: true, LeftProperty: rule.Path) { LeftTip = NumberTip(rule) }])
+                    : new(PanelSections.ObjectId, [new FieldPair("", number, Wide: true) { LeftName = rule.Label, LeftTip = NumberTip(rule) }]);
+    }
+
+    private static IEnumerable<ValueRow> NumberRows(JsonObject data) => ProjectSetup.Current.Numbers.OrderByDescending(rule => rule.Editable)
+        .Select(rule => (Rule: rule, Number: Str(At(data, rule.Path)))).Where(one => one.Number is not null).Select(one => new ValueRow(one.Rule.Label, one.Number!, Tip: NumberTip(one.Rule)));
+
+    private static string? NumberTip(NumberRule rule) => Loc.Complete(rule.Name + "Tip") ? Loc.T(rule.Name + "Tip") : null;
 
     // A described card (05-028) filled from a layer's record. A section without rows is left out.
     public static IEnumerable<InspectorSection> Sections(IReadOnlyList<PropertySection> card, JsonObject data)
@@ -251,7 +267,7 @@ public static class Inspector
         var node => LayerView.Number(node) is { } number ? number > 0 : Color(Str(node)) is not null
     };
 
-    private static JsonNode? At(JsonObject data, string path)
+    public static JsonNode? At(JsonObject data, string path)
     {
         JsonNode? node = data;
         foreach (string part in path.Split('.')) node = (node as JsonObject)?[part];
@@ -279,6 +295,7 @@ public static class Inspector
                 new FieldPair(Loc.T("StartKey"), start, Wide: true),
                 new FieldPair(Loc.T("PagesKey"), Num(pages), Loc.T("PopupsKey"), Num(popups)),
                 new FieldPair("Offline Page", Loc.T(offline ? "On" : "Off"), Wide: true)]),
+            .. Numbers(screen.Page)
         ];
     }
 
@@ -286,7 +303,7 @@ public static class Inspector
     {
         var sections = new List<InspectorSection>
         {
-            new("Ids", [new ValueRow("key", screen.Key)]),
+            new("Ids", [.. NumberRows(screen.Page), new ValueRow("key", screen.Key)]),
         };
         var project = new List<object>();
         project.Add(session.Document.Preset is { } preset ? new ValueRow("profile", preset) : new ValueRow("canvas", $"{session.Size.Width} × {session.Size.Height}"));
@@ -302,6 +319,7 @@ public static class Inspector
     {
         var data = layer.Data;
         var ids = new List<object>();
+        ids.AddRange(NumberRows(data));
         ids.Add(new ValueRow("key", layer.Key));
         var sections = new List<InspectorSection>
         {

@@ -1,4 +1,6 @@
 <Project>
+  <!-- A repository with a product of its own says here which edition it builds unless asked for another -->
+  <Import Project="../edition.props" Condition="Exists('../edition.props')" />
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Edition Condition="'$(Edition)' == ''">Jilo</Edition>

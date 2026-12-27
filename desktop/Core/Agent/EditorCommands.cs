@@ -189,12 +189,12 @@ public static class EditorCommands
             case "setCanvasSize":
                 return (document.WithCanvasSize(new(Number(op, "width"), Number(op, "height"))), Done());
             case "setScreenProperty":
-                return (document.WithProperty(Text(op, "screen"), Text(op, "field"), Text(op, "value"), screen: true), Done());
+                return (document.WithProperty(Text(op, "screen"), Field(op), Text(op, "value"), screen: true), Done());
             case "addControl":
                 var control = document.AddLayer(Text(op, "screen"), Text(op, "kind"), Frame(op));
                 return (control.Document, Done(control.Key));
             case "setProperty":
-                return (document.WithProperty(Text(op, "layer"), Text(op, "field"), Text(op, "value")), Done());
+                return (document.WithProperty(Text(op, "layer"), Field(op), Text(op, "value")), Done());
             case "setRect":
                 return (document.WithRect(Text(op, "layer"), Frame(op)), Done());
             case "moveLayer":
@@ -254,7 +254,7 @@ public static class EditorCommands
             case "copyLook":
                 return (document.WithLook(Texts(op, "layers"), document.LookOf(Text(op, "from"))), Done());
             case "setProperties":
-                return (document.WithProperties(Texts(op, "layers"), Text(op, "field"), Text(op, "value")), Done());
+                return (document.WithProperties(Texts(op, "layers"), Field(op), Text(op, "value")), Done());
             case "distributeLayers":
                 return (document.SpaceLayers(Texts(op, "layers"), Axis(op)), Done());
             case "spaceLayers":
@@ -332,7 +332,7 @@ public static class EditorCommands
         }
         var result = new JsonObject
         {
-            ["name"] = data["name"]?.DeepClone(), ["profile"] = data["profile"]?.DeepClone(),
+            ["name"] = data["name"]?.DeepClone(), ["profile"] = document.Preset,
             ["size"] = new JsonObject { ["width"] = document.Size.Width, ["height"] = document.Size.Height },
             ["schema"] = Document.Schema,
             ["startPage"] = interactive ? document.Behavior!.StartPage : screens[0]!["key"]!.DeepClone(),
@@ -541,6 +541,10 @@ public static class EditorCommands
         JsonNode? Result(string text) => int.TryParse(text.AsSpan(1), out int n) && n >= 0 && n < results.Count ? results[n] : null;
         static InvalidOperationException Missing(string text) => new($"'{text}' must name an earlier operation that returned a key.");
     }
+
+    // A person may set a number of an integration by hand; an agent never does (docs/research/agents, decision 7)
+    private static string Field(JsonObject op) => Text(op, "field") is var field && !field.StartsWith("integrations.", StringComparison.Ordinal) ? field
+        : throw new InvalidOperationException("The numbers of an integration are given by the program.");
 
     private static string Text(JsonObject op, string field) =>
         op[field] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>()

@@ -11,7 +11,7 @@ public sealed class Loc : INotifyPropertyChanged
     public static Loc Instance { get; } = new();
     public static readonly string[] Languages = ["en", "ru"];
 
-    // key → (English, Russian). {0}, {1} are filled by Format, {app} is the edition's name. A group of commands keeps its texts in its own file (05-098).
+    // key → (English, Russian). {0}, {1} are filled by Format, {app} is the edition's name, {ext} the ending of its files. A group of commands keeps its texts in its own file (05-098).
     private static readonly Dictionary<string, (string En, string Ru)> Common = new(StringComparer.Ordinal)
     {
         ["DragBar"] = ("Drag to move · Double-click to reset", "Перетащите панель · Двойной щелчок вернёт её на место"),
@@ -346,7 +346,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["TextHead"] = ("Text", "Текст"),
         ["ColorsHead"] = ("Colors", "Цвета"),
         ["IdsHead"] = ("Key", "Ключ"),
-        ["CodeHead"] = ("Jilo JSON", "Jilo JSON"),
+        ["CodeHead"] = ("{app} JSON", "{app} JSON"),
         ["CopyCodeTip"] = ("Copy the record", "Скопировать запись"),
         ["Copied"] = ("Copied: {0}", "Скопировано: {0}"),
         ["CopyFailed"] = ("The clipboard is busy. Try again.", "Буфер обмена занят. Попробуйте ещё раз."),
@@ -425,8 +425,8 @@ public sealed class Loc : INotifyPropertyChanged
         ["SelectedCount"] = ("{0} · selected: {1}", "{0} · выбрано: {1}"),
         ["PointerTip"] = ("The mouse on the screen under it, in canvas pixels", "Мышь на странице под ней, в пикселях холста"),
         ["TryStatus"] = ("Try · {0} · Esc to leave", "Try · {0} · Esc — выход"),
-        ["Filter"] = ("Jilo project (*.jilo)|*.jilo", "Проект Jilo (*.jilo)|*.jilo"),
-        ["SaveFilter"] = ("Jilo project (*.jilo)|*.jilo", "Проект Jilo (*.jilo)|*.jilo"),
+        ["Filter"] = ("{app} project (*{ext})|*{ext}", "Проект {app} (*{ext})|*{ext}"),
+        ["SaveFilter"] = ("{app} project (*{ext})|*{ext}", "Проект {app} (*{ext})|*{ext}"),
         ["Language"] = ("Language", "Язык"),
         ["Theme"] = ("Theme", "Тема"),
         ["ThemeTip"] = ("Colours of the editor, not of the project", "Цвета редактора, не проекта"),
@@ -458,10 +458,10 @@ public sealed class Loc : INotifyPropertyChanged
         LayerStateCommands.Texts
     ];
 
-    private static readonly Dictionary<string, (string En, string Ru)> Texts = Parts.SelectMany(part => part).DistinctBy(text => text.Key)
+    private static readonly Dictionary<string, (string En, string Ru)> Texts = Integration.Current.SelectMany(one => one.Texts).Concat(Parts.SelectMany(part => part)).DistinctBy(text => text.Key)
         .ToDictionary(text => text.Key, text => (Named(text.Value.En), Named(text.Value.Ru)), StringComparer.Ordinal);
 
-    private static string Named(string text) => text.Replace("{app}", Edition.Current.Name);
+    private static string Named(string text) => text.Replace("{app}", Edition.Current.Name).Replace("{ext}", Edition.Current.Extension);
 
     private string language = "en";
 

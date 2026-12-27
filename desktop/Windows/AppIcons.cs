@@ -7,9 +7,9 @@ public sealed record AppIcon(string Name, ImageSource Image);
 
 public static class AppIcons
 {
-    // Each edition has one icon of its own
-    public static readonly string Default = Edition.Current.Name;
-    private static readonly string[] Names = [Default];
+    // An edition has one icon of its own, or several looks of it (Product.Icons)
+    private static readonly IReadOnlyList<string> Names = Edition.Current.Icons is { Count: > 0 } icons ? icons : [Edition.Current.Name];
+    public static readonly string Default = Names[0];
 
     public static bool IsSupported(string? name) => Names.Contains(name);
 
@@ -20,7 +20,7 @@ public static class AppIcons
 
     private static AppIcon Load(string name)
     {
-        var uri = new Uri($"pack://application:,,,/{typeof(AppIcons).Assembly.GetName().Name};component/Edition/app.ico");
+        var uri = new Uri($"pack://application:,,,/{typeof(AppIcons).Assembly.GetName().Name};component/Edition/{(name == Default ? "app" : $"icons/{name}")}.ico");
         var decoder = BitmapDecoder.Create(uri, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
         var image = decoder.Frames.MaxBy(frame => frame.PixelWidth)!;
         image.Freeze();

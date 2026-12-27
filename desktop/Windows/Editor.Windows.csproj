@@ -7,7 +7,7 @@
     <!-- The product: its name, icon, links and folders stand in editions/<Edition> (docs/editions.ru.md) -->
     <EditionFolder>$(MSBuildThisFileDirectory)../../editions/$(Edition)/</EditionFolder>
     <EditionText Condition="Exists('$(EditionFolder)edition.json')">$([System.IO.File]::ReadAllText('$(EditionFolder)edition.json'))</EditionText>
-    <AssemblyName>$([System.Text.RegularExpressions.Regex]::Match($(EditionText), '"executable": "([A-Za-z0-9]+)"').Groups[1].Value)</AssemblyName>
+    <AssemblyName>$([System.Text.RegularExpressions.Regex]::Match($(EditionText), '"executable": "([A-Za-z0-9.]+)"').Groups[1].Value)</AssemblyName>
     <RootNamespace>Editor.Windows</RootNamespace>
     <ApplicationIcon>$(EditionFolder)app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -27,13 +27,20 @@
     <Resource Include="$(EditionFolder)app.ico" Link="Edition/app.ico" />
     <EmbeddedResource Include="$(EditionFolder)edition.json" LogicalName="edition.json" />
     <ProjectReference Include="../Canvas/Editor.Canvas.csproj" />
-    <Content Include="../Samples/Home.json" Link="Samples/Home.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../Samples/Audio.json" Link="Samples/Audio.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../Samples/Restaurant.json" Link="Samples/Restaurant.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../Samples/Boardroom.json" Link="Samples/Boardroom.json" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="$(EditionFolder)icons/*.ico" LinkBase="Edition/icons" />
+    <!-- The common samples, or the edition's own: Home, Audio, Restaurant and Boardroom -->
+    <Content Include="../Samples/*.json" Condition="!Exists('$(EditionFolder)samples')" LinkBase="Samples" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(EditionFolder)samples/*.json" LinkBase="Samples" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- integrations/<name>/integration.props says what a device maker's format adds: its projects, its window code, its files -->
+  <PropertyGroup>
+    <Integration>$([System.Text.RegularExpressions.Regex]::Match($(EditionText), '"integrations": \["([a-z]+)"\]').Groups[1].Value)</Integration>
+    <IntegrationFolder Condition="'$(Integration)' != ''">$(MSBuildThisFileDirectory)../../integrations/$(Integration)/</IntegrationFolder>
+  </PropertyGroup>
+  <Import Project="$(IntegrationFolder)integration.props" Condition="'$(Integration)' != '' And Exists('$(IntegrationFolder)integration.props')" />
   <Target Name="CheckEdition" BeforeTargets="BeforeBuild;CoreCompile">
     <Error Condition="'$(EditionText)' == ''" Text="Unknown edition $(Edition): there is no editions/$(Edition)/edition.json" />
-    <Error Condition="!$([System.Text.RegularExpressions.Regex]::IsMatch($(EditionText), '&quot;integrations&quot;: \[\]'))" Text="The edition $(Edition) asks for an integration, and none is written yet" />
+    <Error Condition="'$(Integration)' == '' And !$([System.Text.RegularExpressions.Regex]::IsMatch($(EditionText), '&quot;integrations&quot;: \[\]'))" Text="The edition $(Edition) names integrations as one name or none: &quot;integrations&quot;: [&quot;name&quot;]" />
+    <Error Condition="'$(Integration)' != '' And !Exists('$(IntegrationFolder)integration.props')" Text="The edition $(Edition) asks for the integration $(Integration), and there is no integrations/$(Integration)" />
   </Target>
 </Project>

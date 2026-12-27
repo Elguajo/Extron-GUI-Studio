@@ -15,6 +15,8 @@ public sealed partial class Document
     // canvas of its own size in place of a preset. Version 4 (docs/schema-4.ru.md) is all of them: the Offline Page is
     // there once it is needed, and a device maker's numbers stand in "integrations", not on every layer.
     private const string Family = "jilo/";
+    // The editor this one comes from wrote versions 1 to 3 under its own name (EarlierStudio)
+    private const string StudioFamily = "extron-studio/";
     private const int Latest = 4;
     internal const string Schema = "jilo/4";
     // Read from a file of an earlier version, which the next save turns into this one
@@ -22,9 +24,11 @@ public sealed partial class Document
     public BehaviorGraph? Behavior { get; }
     public CanvasSize Size { get; }
     public string Name => frame["name"]!.GetValue<string>();
-    // The touch panel; null while the canvas has a size of its own
-    public string? Preset => frame["profile"]?.GetValue<string>();
-    public static IReadOnlyDictionary<string, CanvasSize> Presets => DocumentRules.Presets;
+    // The touch panel; null while the canvas has a size of its own. It may be one this program does not offer.
+    public string? Preset => (frame["profile"] ?? frame["canvas"]?["preset"])?.GetValue<string>();
+    public static IReadOnlyDictionary<string, CanvasSize> Presets => ProjectSetup.Current.Presets;
+    // A key an edition may give a preset of its own
+    public static bool IsOwnPreset(string? key) => DocumentRules.IsKey(key) && !DocumentRules.Presets.ContainsKey(key!);
     public const int LargestCanvas = DocumentRules.LargestCanvas;
 
     // A whole document from a file or built anew: every rule is checked. The tree becomes this document's.
@@ -32,6 +36,7 @@ public sealed partial class Document
     {
         Size = SizeOf(data);
         Integrations.Check(data);
+        Integrations.CheckRules(data);
         foreach (var screen in ScreensOf(data)) DocumentRules.CheckPage(screen["page"]);
         foreach (var screen in ScreensOf(data))
             foreach (var layer in screen["layers"] as JsonArray ?? [])
@@ -47,21 +52,49 @@ public sealed partial class Document
     // An empty project: one start page, no Offline Page, popups, resources or links.
     public static Document Create(string preset, string name)
     {
-        if (!DocumentRules.Presets.ContainsKey(preset)) throw new InvalidOperationException($"Unknown canvas preset '{preset}'.");
-        if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A project needs a name.");
-        return new Document(Canonical(preset, name, "page-1", new JsonArray(Screen("page-1", "Page 1")), new JsonArray()), true);
+        if (!Presets.TryGetValue(preset, out var size)) throw new InvalidOperationException($"Unknown canvas preset '{preset}'.");
+        return Create(Canvas(preset, size), name);
     }
 
     // The same on a canvas of any size, as a frame drawn in Figma: the touch panel is chosen later or never
-    public static Document Create(CanvasSize size, string name)
+    public static Document Create(CanvasSize size, string name) => Create(Canvas(size), name);
+
+    private static Document Create((string Field, JsonNode Value) canvas, string name)
     {
-        var data = Create(DocumentRules.Presets.Keys.First(), name).Snapshot();
-        data.Remove("profile");
-        data.Insert(0, "canvas", Canvas(size));
-        return new Document(data, true);
+        if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A project needs a name.");
+        return new Document(Canonical(canvas, name, "page-1", new JsonArray(Screen("page-1", "Page 1")), new JsonArray()), true).SetUp();
     }
 
-    private static JsonObject Canvas(CanvasSize size) => new() { ["width"] = size.Width, ["height"] = size.Height };
+    // The field that sets the size. A general preset is its key alone, every program knows its size.
+    private static (string Field, JsonNode Value) Canvas(string preset, CanvasSize size)
+    {
+        if (DocumentRules.Presets.ContainsKey(preset)) return ("profile", preset);
+        var canvas = Canvas(size);
+        canvas.Value["preset"] = preset;
+        return canvas;
+    }
+
+    private static (string Field, JsonNode Value) Canvas(CanvasSize size) => ("canvas", new JsonObject { ["width"] = size.Width, ["height"] = size.Height });
+
+    private static (string Field, JsonNode Value) CanvasOf(JsonObject data) => data["canvas"] is { } canvas ? ("canvas", canvas.DeepClone()) : ("profile", data["profile"]!.DeepClone());
+
+    // The numbers this program gives, for a project that does not know them yet. They depend on the project alone, so
+    // until it is saved every opening gives the same ones.
+    private Document SetUp()
+    {
+        var rules = ProjectSetup.Current.Numbers;
+        if (rules.All(rule => frame[Integrations.Field]?[rule.Integration]?["numbers"] is not null)) return this;
+        var draft = new Draft(this);
+        Integrations.AddRules(draft.EditFrame(), rules);
+        rules = Integrations.RulesOf(draft.Frame);
+        var numbers = NumbersOf(draft.Screens);
+        foreach (var screen in draft.Screens)
+        {
+            numbers.Make(screen.EditPage(), rules);
+            for (int i = 0; i < screen.Layers.Count; i++) numbers.Make(screen.Edit(i), rules);
+        }
+        return new Document(draft) { Converted = Converted };
+    }
 
     private static readonly JsonDocumentOptions Strict = new() { AllowDuplicateProperties = false };
 
@@ -74,19 +107,22 @@ public sealed partial class Document
     {
         var root = json as JsonObject ?? throw new InvalidDataException("Expected a JSON object.");
         int version = 1;  // without an envelope
+        bool studio = false;
         if (root.ContainsKey("schema"))
         {
             string? schema = root["schema"]?.GetValue<string>();
-            if (schema?.StartsWith(Family, StringComparison.Ordinal) != true || root.Count != 2 ||
-                !int.TryParse(schema.AsSpan(Family.Length), System.Globalization.NumberStyles.None, null, out version) || version < 1)
+            studio = schema?.StartsWith(StudioFamily, StringComparison.Ordinal) == true;
+            string family = studio ? StudioFamily : Family;
+            if (schema?.StartsWith(family, StringComparison.Ordinal) != true || root.Count != 2 ||
+                !int.TryParse(schema.AsSpan(family.Length), System.Globalization.NumberStyles.None, null, out version) || version < 1)
                 throw new InvalidDataException("Unsupported document version or envelope.");
-            if (version > Latest)
+            if (version > (studio ? EarlierStudio.Latest : Latest))
                 throw new InvalidDataException($"This project was saved by a newer version of the editor ({schema}). Update the editor to open it; the file was not changed.");
             root = root["document"] as JsonObject ?? throw new InvalidDataException("Missing document.");
         }
         bool latest = version == Latest, interactive = version is 2 or 3 || (latest && root.ContainsKey("pages"));
-        bool sized = version == 3 || (latest && interactive && root.ContainsKey("canvas"));
-        string[] fields = !interactive ? ["profile", "name", "page", "layers"]
+        bool sized = version == 3 || (latest && root.ContainsKey("canvas"));
+        string[] fields = !interactive ? [sized ? "canvas" : "profile", "name", "page", "layers"]
             : [sized ? "canvas" : "profile", "name", "startPage", "pages", "popups", "resources", "links", .. latest ? (string[])[] : ["offline"]];
         string[] optional = !latest ? [] : interactive ? ["offline", Integrations.Field] : [Integrations.Field];
         if (root.Count != fields.Length + optional.Count(root.ContainsKey) || !fields.All(root.ContainsKey) ||
@@ -95,7 +131,8 @@ public sealed partial class Document
             (!sized && string.IsNullOrWhiteSpace(root["profile"]?.GetValue<string>())))
             throw new InvalidDataException("Invalid document fields.");
         if (!latest) Convert(root);
-        return new Document(root, interactive) { Converted = !latest };
+        if (studio || EarlierStudio.Is(root)) EarlierStudio.Convert(root);
+        return new Document(root, interactive) { Converted = !latest }.SetUp();
     }
 
     // Versions 1 to 3 to version 4. What is not as it should be is left for the checks to name.
@@ -124,7 +161,7 @@ public sealed partial class Document
         }
         var updated = Snapshot();
         var screen = new JsonObject { ["page"] = updated["page"]!.DeepClone(), ["layers"] = updated["layers"]!.DeepClone() };
-        var whole = Canonical(updated["profile"]!.GetValue<string>(), updated["name"]!.GetValue<string>(),
+        var whole = Canonical(CanvasOf(updated), updated["name"]!.GetValue<string>(),
             screen["page"]!["key"]!.GetValue<string>(), new JsonArray(screen), BehaviorGraph.Encode(links));
         if (updated[Integrations.Field] is { } kept) whole[Integrations.Field] = kept.DeepClone();
         return new Document(whole, true);
@@ -134,6 +171,13 @@ public sealed partial class Document
     public ScreenAdded AddPage(string name) => AddScreen(name, false);
 
     public ScreenAdded AddPopup(string name) => AddScreen(name, true);
+
+    // A page made anew, with the numbers the project gives
+    private JsonObject Numbered(JsonObject screen, Draft draft)
+    {
+        if (Integrations.RulesOf(frame) is { Count: > 0 } rules) NumbersOf(draft.Screens).Make(screen["page"]!.AsObject(), rules);
+        return screen;
+    }
 
     private ScreenAdded AddScreen(string name, bool popup)
     {
@@ -145,7 +189,7 @@ public sealed partial class Document
         ReserveLinkEnds(keys);
         string prefix = popup ? "popup" : "page";
         string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"{prefix}-{n}").First(k => !keys.Contains(k));
-        draft.AddScreen(Screen(key, name), popup);
+        draft.AddScreen(Numbered(Screen(key, name), draft), popup);
         return new(new Document(draft), key);
     }
 
@@ -163,10 +207,11 @@ public sealed partial class Document
     public Document WithPreset(string preset)
     {
         var draft = DraftFor(nameof(WithPreset));
-        if (!DocumentRules.Presets.ContainsKey(preset)) throw new InvalidOperationException($"Unknown canvas preset '{preset}'.");
+        if (!Presets.TryGetValue(preset, out var size)) throw new InvalidOperationException($"Unknown canvas preset '{preset}'.");
         if (Preset is not null) throw new InvalidOperationException("The project has its canvas preset already.");
         draft.EditFrame().Remove("canvas");
-        draft.EditFrame().Insert(0, "profile", preset);
+        var (field, value) = Canvas(preset, size);
+        draft.EditFrame().Insert(0, field, value);
         return new Document(draft);
     }
 
@@ -174,7 +219,7 @@ public sealed partial class Document
     {
         var draft = DraftFor(nameof(WithCanvasSize));
         if (Preset is not null) throw new InvalidOperationException("The canvas preset sets the size of this canvas.");
-        draft.EditFrame()["canvas"] = Canvas(size);
+        draft.EditFrame()["canvas"] = Canvas(size).Value;
         return new Document(draft);
     }
 
@@ -207,9 +252,9 @@ public sealed partial class Document
             ReserveLinkEnds(keys);
             var made = Screen(Enumerable.Range(1, int.MaxValue - 1).Select(n => n == 1 ? "offline" : $"offline-{n}").First(k => !keys.Contains(k)), DocumentRules.OfflineName);
             made.Insert(0, "enabled", true);
-            draft.PutOffline(made);
+            draft.PutOffline(Numbered(made, draft));
         }
-        else if (!enabled && draft.Screens[^1] is { Layers.Count: 0 } bare && bare.Page.All(field => field.Key is "key" or "name" or DocumentRules.Place)) draft.PutOffline(null);
+        else if (!enabled && draft.Screens[^1] is { Layers.Count: 0 } bare && bare.Page.All(field => field.Key is "key" or "name" or DocumentRules.Place || (field.Key == Integrations.Field && Integrations.RulesOf(frame).Count > 0))) draft.PutOffline(null);
         else draft.EditFrame()["offline"]!["enabled"] = enabled;
         return new Document(draft);
     }
@@ -218,9 +263,9 @@ public sealed partial class Document
         ? new Draft(this)
         : throw new InvalidOperationException($"{operation} needs a document with pages (version 2).");
 
-    private static JsonObject Canonical(string preset, string name, string startPage, JsonArray pages, JsonArray links) => new()
+    private static JsonObject Canonical((string Field, JsonNode Value) canvas, string name, string startPage, JsonArray pages, JsonArray links) => new()
     {
-        ["profile"] = preset, ["name"] = name, ["startPage"] = startPage,
+        [canvas.Field] = canvas.Value, ["name"] = name, ["startPage"] = startPage,
         ["pages"] = pages, ["popups"] = new JsonArray(), ["resources"] = new JsonArray(), ["links"] = links
     };
 

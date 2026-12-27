@@ -65,6 +65,11 @@ internal static partial class DocumentRules
         if (layer.ContainsKey(Group) && !IsKey(GroupOf(layer))) throw new InvalidDataException($"'{Group}' of layer '{layer["key"]}' is not a key.");
     }
 
+    [GeneratedRegex("^[A-Za-z][A-Za-z0-9]{0,99}$")]
+    private static partial Regex NamePattern();
+
+    public static bool IsName(string value) => NamePattern().IsMatch(value);
+
     public static bool IsKey(string? value) => value is { Length: <= 100 } && KeyPattern().IsMatch(value);
 
     public static CanvasSize Preset(string? preset) =>
@@ -72,11 +77,11 @@ internal static partial class DocumentRules
             ? size
             : throw new InvalidDataException($"Unknown canvas preset '{preset}'.");
 
-    // A canvas of its own size, for a project that has no touch panel (yet)
+    // A canvas of its own size: drawn, or a preset only some editions offer, whose key then stands beside the size
     public const int LargestCanvas = 10000;
 
     public static CanvasSize Canvas(JsonNode? canvas) =>
-        canvas is JsonObject { Count: 2 } size && Pixels(size["width"]) is { } width && Pixels(size["height"]) is { } height
+        canvas is JsonObject size && size.Count == (size.ContainsKey("preset") ? 3 : 2) && (!size.ContainsKey("preset") || IsKey(Text(size, "preset"))) && Pixels(size["width"]) is { } width && Pixels(size["height"]) is { } height
             ? new(width, height)
             : throw new InvalidDataException($"The canvas needs a width and a height from 1 to {LargestCanvas} pixels.");
 

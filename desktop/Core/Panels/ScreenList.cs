@@ -3,8 +3,8 @@ using Editor.Core.Model;
 
 namespace Editor.Core.Panels;
 
-// Screens as PopkaStudio's tree: the pages, the popups in a group behind a twist, the Offline Page when it is on.
-// Row kinds: start (the start page), page, popups (the group), popup, offline.
+// Screens as PopkaStudio's tree: the pages, the popups in a group behind a twist, the special one (SpecialScreen) when it is on.
+// Row kinds: start (the start page), page, popups (the group), popup, special.
 public sealed class ScreenList(EditorSession session, bool popupsOpen = true)
 {
     private IReadOnlyList<PanelRow> rows = [];
@@ -24,7 +24,7 @@ public sealed class ScreenList(EditorSession session, bool popupsOpen = true)
             now.Add(new PanelRow(null, "Popup", "popups", 0, false, PopupsOpen));
             if (PopupsOpen) now.AddRange(Of(ScreenKind.Popup).Select(screen => Row(screen, "popup", 1)));
         }
-        now.AddRange(Of(ScreenKind.Offline).Select(screen => Row(screen, "offline")));
+        now.AddRange(Of(ScreenKind.Special).Select(screen => Row(screen, "special")));
         return rows = PanelRow.Keep(rows, now);
     }
 
@@ -38,6 +38,6 @@ public sealed class ScreenList(EditorSession session, bool popupsOpen = true)
     }
 
     public bool CanStart(string key) => session.CanEdit && session.Screen(key).Kind == ScreenKind.Page && !session.IsStart(key);
-    public bool CanRename(string key) => session.CanEdit && session.Screen(key).Kind != ScreenKind.Offline;
-    public bool OfflineOn => session.Screens.Any(screen => screen.Kind == ScreenKind.Offline);
+    public bool CanRename(string key) => session.CanEdit && session.Screen(key).Kind != ScreenKind.Special;
+    public bool SpecialOn => session.Screens.Any(screen => screen.Kind == ScreenKind.Special);
 }

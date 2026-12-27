@@ -53,7 +53,7 @@ public sealed partial class EditorSession
     public void CreateLinks(IReadOnlyCollection<string> sources, string target)
     {
         RequireSources(sources);
-        if (Screen(target).Kind == ScreenKind.Offline) throw NoLink();
+        if (Screen(target).Kind == ScreenKind.Special) throw NoLink();
         Give(sources, Document, [(ControlEvent.Press, Screen(target).Kind == ScreenKind.Popup ? LinkAction.ShowPopup : LinkAction.Navigate, target)]);
     }
 

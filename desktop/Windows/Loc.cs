@@ -268,8 +268,8 @@ public sealed class Loc : INotifyPropertyChanged
         ["TwoColumns"] = ("Two columns", "Две колонки"),
         ["OneColumn"] = ("One column", "Одна колонка"),
         ["MakeStartPage"] = ("Make start page", "Сделать стартовой"),
-        ["EnableOffline"] = ("Enable Offline Page", "Включить Offline Page"),
-        ["DisableOffline"] = ("Disable Offline Page", "Выключить Offline Page"),
+        ["EnableSpecial"] = ("Enable {0}", "Включить {0}"),
+        ["DisableSpecial"] = ("Disable {0}", "Выключить {0}"),
         ["ShowPopup"] = ("Show popup", "Показать popup"),
         ["HidePopup"] = ("Hide popup", "Скрыть popup"),
         ["InvalidProperty"] = ("Invalid property", "Недопустимое значение"),
@@ -333,7 +333,8 @@ public sealed class Loc : INotifyPropertyChanged
         ["LayersHead"] = ("Layers", "Слои"),
         ["Split"] = ("Screens and layers", "Экраны и слои"),
         ["PanelHead"] = ("Canvas", "Холст"),
-        ["PanelButtonTip"] = ("{0} · {1} × {2}. Start page and Offline Page", "{0} · {1} × {2}. Стартовая страница и Offline Page"),
+        ["PanelButtonTip"] = ("{0} · {1} × {2}. Start page", "{0} · {1} × {2}. Стартовая страница"),
+        ["PanelButtonTipSpecial"] = ("{0} · {1} × {2}. Start page and {3}", "{0} · {1} × {2}. Стартовая страница и {3}"),
         ["PositionHead"] = ("Position", "Положение"),
         ["SpacingHead"] = ("Gaps", "Промежутки"),
         ["GapXKey"] = ("Across", "По гориз."),
@@ -392,7 +393,6 @@ public sealed class Loc : INotifyPropertyChanged
         ["NothingOpens"] = ("No links lead here yet. Links are drawn in Logic.", "Сюда пока не ведёт ни одна связь. Связи проводятся в Logic."),
         ["Screen.Page"] = ("Page", "Страница"),
         ["Screen.Popup"] = ("Popup", "Popup"),
-        ["Screen.Offline"] = ("Offline Page", "Offline Page"),
         ["StartPageNote"] = ("start page", "стартовая"),
         ["BackgroundHead"] = ("Background", "Фон"),
         ["DefaultBackgroundTip"] = ("White by default", "По умолчанию белый"),
@@ -484,6 +484,9 @@ public sealed class Loc : INotifyPropertyChanged
     public string this[string key] => Texts.TryGetValue(key, out var text) ? (language == "ru" ? text.Ru : text.En) : key;
 
     public static string T(string key) => Instance[key];
+    // What a screen is. The special one is called what it is.
+    public static string Of(Editor.Core.Editing.ScreenView screen) => screen.Kind == Editor.Core.Model.ScreenKind.Special ? screen.Name : T("Screen." + screen.Kind);
+
     public static string Format(string key, params object[] args) => string.Format(Instance[key], args);
     public static IEnumerable<string> Keys => Texts.Keys;
     // Keys that two files give: the first one wins, so the tests name them

@@ -101,7 +101,7 @@ internal static partial class Program
         Check(session.SelectionBounds!.Value.Y - new EditorSession(home).RectOf("title").Y == 2 * 212, "a group repeats its way too");
         double home_X(string key) => new EditorSession(home).RectOf(key).X;
 
-        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         session = new EditorSession(audio);
         session.Select("open-audio");
         var there = session.RectOf("open-audio") with { X = 700 };
@@ -175,7 +175,7 @@ internal static partial class Program
         Check(string.Join(" ", new EditorSession(panel).Screens[0].Layers.Select(layer => layer.Key)) == "card title mute volume" && !panel.Serialize().Contains("\"locked\"") && !panel.Serialize().Contains("\"hidden\"") &&
             ReferenceEquals(home.ForPanel(), home), "for a panel: every layer, the hidden one too, without the marks of the editor; without them the document itself");
 
-        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         var linked = audio.HideLayers(["open-audio"], true);
         Check(linked.Behavior!.Links.Count == audio.Behavior!.Links.Count && linked.ForPanel().Serialize() == audio.Serialize(),
             "for a panel: a hidden button keeps its links");

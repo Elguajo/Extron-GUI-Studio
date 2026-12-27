@@ -92,14 +92,14 @@ public partial class EditorWindow
                 new Command("SelectSimilar", () => session.SelectSimilar(), () => Edit() && session.Similar.Count > session.Selected.Count),
                 new Command("Deselect", () => session.Select(null), () => Live() && session.Selection is not null) { OtherKey = "Esc" }),
             new CommandMenu("ScreenMenu",
+            [
                 new Command("NewPage", () => AddScreen(false), Edit),
                 new Command("NewPopup", () => AddScreen(true), Edit),
                 null,
                 new Command("RenameScreen", () => { session.Select(null); Rename(); }, () => Edit() && screenList.CanRename(session.ActiveScreen)) { Name = () => Loc.T("RenameAction") },
                 new Command("MakeStartPage", () => session.SetStartPage(), () => Edit() && screenList.CanStart(session.ActiveScreen)),
                 new Command("ArrangeScreens", () => { session.ArrangeScreens(); Fit(); }, () => Linking() && session.Screens.Count > 1),
-                null,
-                new Command("OfflinePage", () => session.ToggleOfflinePage(), Edit) { Name = () => "Offline Page", On = () => screenList.OfflineOn }),
+                .. ProjectSetup.Current.Special is { } special ? [null, new Command(special.Id, () => session.ToggleSpecialScreen(), Edit) { Name = () => special.Name, On = () => screenList.SpecialOn }] : Array.Empty<Command?>()]),
             new CommandMenu("LayerMenu",
             [
                 new CommandMenu("AddMenu", [.. ToolCatalog.All.Where(tool => tool.Mode == EditorMode.Design).Select(tool =>

@@ -282,7 +282,7 @@ public static class Inspector
         var background = Color(screen.Background ?? "#FFFFFF")!;
         if (screen.Background is null) background = background with { Tip = Loc.T("DefaultBackgroundTip") };
         int pages = session.Screens.Count(s => s.Kind == ScreenKind.Page), popups = session.Screens.Count(s => s.Kind == ScreenKind.Popup);
-        bool offline = session.Screens.Any(s => s.Kind == ScreenKind.Offline);
+        bool special = session.Screens.Any(s => s.Kind == ScreenKind.Special);
         string start = session.StartPage is { } key ? session.Screens.FirstOrDefault(s => s.Key == key)?.Name ?? key : session.Screens[0].Name;
         return
         [
@@ -294,7 +294,7 @@ public static class Inspector
             new("Project", [
                 new FieldPair(Loc.T("StartKey"), start, Wide: true),
                 new FieldPair(Loc.T("PagesKey"), Num(pages), Loc.T("PopupsKey"), Num(popups)),
-                new FieldPair("Offline Page", Loc.T(offline ? "On" : "Off"), Wide: true)]),
+                .. session.Document.SpecialName is { } name ? [new FieldPair(name, Loc.T(special ? "On" : "Off"), Wide: true)] : Array.Empty<FieldPair>()]),
             .. Numbers(screen.Page)
         ];
     }

@@ -110,7 +110,7 @@ internal static partial class Program
         Check(history.Current == before && history.CanRedo, "edit without change adds no step");
 
         // Arrows: create, retarget and delete are one step each.
-        var audioDoc = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audioDoc = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         var arrows = new EditHistory(audioDoc, clock);
         var back = new VisualLink("back-home", "open-volume", ControlEvent.Release, LinkAction.Navigate, "home");
         var created = arrows.Apply(d => d.WithLinks([.. d.Behavior!.Links, back]));

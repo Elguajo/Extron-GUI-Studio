@@ -22,7 +22,13 @@ public static class EditorCommands
     private static readonly string Kinds = string.Join(", ", ControlCatalog.All.SkipLast(1).Select(kind => kind.Key)) + " or " + ControlCatalog.All[^1].Key;
     private const string Value = "The new value as text: words, a whole number or a colour #RRGGBB or #AARRGGBB.";
 
-    public static readonly IReadOnlyList<CommandInfo> Operations =
+    // With the special screen of a program that makes one, beside the start page
+    public static IReadOnlyList<CommandInfo> Operations => ProjectSetup.Current.Special is not { } special ? Common
+        : [.. Common.TakeWhile(op => op.Name != "setPreset"),
+            new(special.Operation, $"Switches the {special.Name} on or off.", CommandEffect.Edit, Schema(("enabled", "boolean", special.Meaning))),
+            .. Common.SkipWhile(op => op.Name != "setPreset")];
+
+    private static readonly IReadOnlyList<CommandInfo> Common =
     [
         new("addPage", "Adds a page at the end with the next free key. Result: key.", CommandEffect.Edit,
             Schema(("name", "string", "The page name, unique among screens."))),
@@ -30,8 +36,6 @@ public static class EditorCommands
             Schema(("name", "string", "The popup name, unique among screens."))),
         new("setStartPage", "Makes a page the start page, the one the project opens on.", CommandEffect.Edit,
             Schema(("page", "string", "A page key (not a popup)."))),
-        new("setOfflinePage", "Switches the Offline Page on or off.", CommandEffect.Edit,
-            Schema(("enabled", "boolean", "Whether the panel shows the Offline Page when it loses the controller."))),
         new("setPreset", "Gives a project with a canvas of its own size (preset null) a canvas preset; rects stay as they are.", CommandEffect.Edit,
             Schema(("profile", "string", "A preset editor_commands lists."))),
         new("setCanvasSize", "Changes the size of a canvas that has no preset (preset null).", CommandEffect.Edit,
@@ -183,8 +187,8 @@ public static class EditorCommands
                 return (popup.Document, Done(popup.Key));
             case "setStartPage":
                 return (document.WithStartPage(Text(op, "page")), Done());
-            case "setOfflinePage":
-                return (document.WithOfflinePage(Flag(op, "enabled")), Done());
+            case var special when special == ProjectSetup.Current.Special?.Operation:
+                return (document.WithSpecialScreen(Flag(op, "enabled")), Done());
             case "setPreset":
                 return (document.WithPreset(Text(op, "profile")), Done());
             case "setCanvasSize":
@@ -341,7 +345,7 @@ public static class EditorCommands
             ["links"] = interactive ? BehaviorGraph.Encode(document.Behavior!.Links) : new JsonArray(),
             ["issues"] = Check(document)
         };
-        if (interactive) result["offlinePage"] = OfflineOn(data);
+        if (interactive && SpecialField(data) is { } field) result[field] = SpecialOn(data);
         return result;
     }
 
@@ -369,7 +373,7 @@ public static class EditorCommands
             issues.Add(new JsonObject
             {
                 ["severity"] = "info",
-                ["message"] = "Single-screen document: pages, the start page, the Offline Page and links need a document with pages."
+                ["message"] = $"Single-screen document: pages, the start page, {(document.SpecialName is { } special ? $"the {special} " : "")}and links need a document with pages."
             });
         foreach (var (screen, _) in Screens(document.Snapshot()))
             foreach (var layer in screen["layers"]!.AsArray())
@@ -455,7 +459,7 @@ public static class EditorCommands
                 changes.Add(Change("screenMoved", key, $"Screen '{key}' stands at [{place.X},{place.Y}] on the canvas."));
         if (!JsonNode.DeepEquals(a["startPage"], b["startPage"]))
             changes.Add(Change("startPage", b["startPage"]?.GetValue<string>() ?? "", $"Start page is now '{b["startPage"]}'."));
-        if (OfflineOn(a) != OfflineOn(b)) changes.Add(Change("offlinePage", "offline", $"Offline Page {(OfflineOn(b) ? "on" : "off")}."));
+        if (SpecialOn(a) != SpecialOn(b)) changes.Add(Change(SpecialField(a) ?? SpecialField(b)!, DocumentRules.Special, $"{after.SpecialName ?? before.SpecialName} {(SpecialOn(b) ? "on" : "off")}."));
         return changes;
     }
 
@@ -469,7 +473,10 @@ public static class EditorCommands
         return change;
     }
 
-    private static bool OfflineOn(JsonObject data) => data["offline"]?["enabled"]?.GetValue<bool>() == true;
+    // What the special screen is called here: null where there is none and the program makes none
+    private static string? SpecialField(JsonObject data) => ProjectSetup.Current.Special?.Field ?? (data.ContainsKey(DocumentRules.Special) ? "specialScreen" : null);
+
+    private static bool SpecialOn(JsonObject data) => data[DocumentRules.Special]?["enabled"]?.GetValue<bool>() == true;
 
     private static IEnumerable<(JsonObject Screen, string Kind)> Screens(JsonObject data)
     {
@@ -480,7 +487,7 @@ public static class EditorCommands
         }
         foreach (var page in data["pages"]!.AsArray()) yield return (page!.AsObject(), "page");
         foreach (var popup in data["popups"]!.AsArray()) yield return (popup!.AsObject(), "popup");
-        if (data["offline"] is JsonObject offline) yield return (offline, "offline");
+        if (data[DocumentRules.Special] is JsonObject special) yield return (special, DocumentRules.Special);
     }
 
     private static Dictionary<string, (string Screen, JsonObject Layer)> Layers(JsonObject data) =>
@@ -550,8 +557,8 @@ public static class EditorCommands
     }
 
     // A person may set a number of an integration by hand; an agent never does (docs/research/agents, decision 7)
-    private static string Field(JsonObject op) => Text(op, "field") is var field && !field.StartsWith("integrations.", StringComparison.Ordinal) ? field
-        : throw new InvalidOperationException("The numbers of an integration are given by the program.");
+    private static string Field(JsonObject op) => Text(op, "field") is var field && (!Integrations.IsOwn(field) || Integrations.MaySet(field, agent: true)) ? field
+        : throw new InvalidOperationException(Integrations.GivenByProgram);
 
     private static string Text(JsonObject op, string field) =>
         op[field] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>()

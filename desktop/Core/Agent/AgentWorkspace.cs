@@ -25,6 +25,7 @@ public sealed class AgentWorkspace(string root) : IDisposable
     public JsonObject Create(string project, string preset, string name)
     {
         string path = Resolve(project);
+        if (!ProjectFile.IsNewProject(path)) throw new InvalidOperationException($"A new project is a {ProjectFile.Extension} file, for example room{ProjectFile.Extension}.");
         if (System.IO.File.Exists(path)) throw new InvalidOperationException($"'{project}' already exists.");
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
         var file = ProjectFile.Create(path, Document.Create(preset, name));
@@ -149,7 +150,7 @@ public sealed class AgentWorkspace(string root) : IDisposable
         if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"'{project}' is outside the project folder.");
         if (!ProjectFile.IsProject(path))
-            throw new InvalidOperationException($"A project is a {ProjectFile.Extension} or .studio.json file, for example room{ProjectFile.Extension}.");
+            throw new InvalidOperationException($"'{project}' is not a project. A project is a {ProjectFile.Extension} file, for example room{ProjectFile.Extension}.");
         return path;
     }
 }

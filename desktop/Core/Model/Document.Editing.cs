@@ -23,7 +23,7 @@ public sealed partial class Document
             ["key"] = key, ["kind"] = kind, ["name"] = $"{title} {n}",
             ["rect"] = Pixels.Write(rect)
         };
-        if (Integrations.RulesOf(frame) is { Count: > 0 } rules) NumbersOf(draft.Screens).Make(layer, rules);
+        if (Integrations.Lacks(layer)) NumbersOf(draft.Screens).Make(layer);
         control.Fill(layer, title, target.Page["background"]?.GetValue<string>());
         target.Insert(target.Layers.Count, layer);
         return new(new Document(draft), key);
@@ -260,14 +260,14 @@ public sealed partial class Document
         JsonNode parsed;
         if (field == "name")
         {
-            if (trimmed.Length == 0 || (screen && (node["name"]?.GetValue<string>() == DocumentRules.OfflineName || DocumentRules.IsOfflineName(trimmed) ||
+            if (trimmed.Length == 0 || (screen && (key == draft.Frame[DocumentRules.Special]?["page"]?["key"]?.GetValue<string>() || DocumentRules.IsSpecialName(trimmed) ||
                 screens.Any(s => s.Key != key && string.Equals(s.Page["name"]?.GetValue<string>(), trimmed, StringComparison.OrdinalIgnoreCase)))))
                 throw new InvalidOperationException("Enter a unique, nonempty screen name or a nonempty layer name.");
             parsed = JsonValue.Create(trimmed);
         }
-        else if (Integrations.IsNumber(parts))
+        else if (Integrations.IsOwn(field))
         {
-            int id = Integrations.Parse(trimmed);
+            int id = Integrations.Parse(trimmed, field, node);
             if (Elements(screens).Any(other => other["key"]?.GetValue<string>() != key && At(other, parts) is JsonValue taken && taken.TryGetValue(out int its) && its == id))
                 throw new InvalidOperationException($"The number {id} is used already.");
             parsed = JsonValue.Create(id);

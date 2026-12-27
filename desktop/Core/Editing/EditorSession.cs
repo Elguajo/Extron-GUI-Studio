@@ -713,11 +713,11 @@ public sealed partial class EditorSession
         Commit(history.Apply(_ => document.WithStartPage(ActiveScreen)));
     }
 
-    public void ToggleOfflinePage()
+    public void ToggleSpecialScreen()
     {
         RequireEdit();
         var document = Document.Behavior is null ? Document.WithLinks([]) : Document;
-        Commit(history.Apply(_ => document.WithOfflinePage(!Screens.Any(s => s.Kind == ScreenKind.Offline))));
+        Commit(history.Apply(_ => document.WithSpecialScreen(!Screens.Any(s => s.Kind == ScreenKind.Special))));
     }
 
     // The arrow keys: 1 px, with Shift 10 px (PopkaStudio main.js); presses in a row are one step.
@@ -786,7 +786,7 @@ public sealed partial class EditorSession
     public string? Pressed => run?.Pressed;
     public double SliderValue(string key) => run?.SliderValue(key) ?? TryRun.Untouched;
 
-    // Try starts on the page shown (a popup or the Offline Page: on the start page), as PopkaStudio runs the screen
+    // Try starts on the page shown (a popup or the special screen: on the start page), as PopkaStudio runs the screen
     // that Edit has in place. The run has its own state (TryRun); here it only starts, ends and is told of the finger.
     public void StartTry()
     {
@@ -837,9 +837,9 @@ public sealed partial class EditorSession
         var parts = document.Parts.ToList();
         if (document.Behavior is null) return [ReadScreen(parts[0].Screen, parts[0].Layers, ScreenKind.Page, before, known, geometryOnly)];
         int pages = document.PageCount;
-        // Of all screens the Offline Page alone can be on or off
+        // Of all screens the special one alone can be on or off
         return [.. parts.Where(part => part.Screen["enabled"]?.GetValue<bool>() != false).Select((part, i) => ReadScreen(part.Screen, part.Layers,
-            part.Screen.ContainsKey("enabled") ? ScreenKind.Offline : i < pages ? ScreenKind.Page : ScreenKind.Popup, before, known, geometryOnly))];
+            part.Screen.ContainsKey("enabled") ? ScreenKind.Special : i < pages ? ScreenKind.Page : ScreenKind.Popup, before, known, geometryOnly))];
     }
 
     private static ScreenView ReadScreen(JsonObject screen, IReadOnlyList<JsonObject> source, ScreenKind kind, IReadOnlyList<ScreenView> before,

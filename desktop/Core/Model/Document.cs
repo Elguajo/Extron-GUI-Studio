@@ -12,11 +12,9 @@ public sealed partial class Document
 {
     // Files of every version are in use: a new top-level field or a new meaning needs the next number and a step that
     // converts the versions before it (desktop/CoreTests/Versions). Version 1 is one screen, 2 has pages and links, 3 a
-    // canvas of its own size in place of a preset. Version 4 (docs/schema-4.ru.md) is all of them: the Offline Page is
-    // there once it is needed, and a device maker's numbers stand in "integrations", not on every layer.
+    // canvas of its own size in place of a preset. Version 4 (docs/schema-4.ru.md) is all of them: the special
+    // screen is there once it is needed, and a device maker's numbers stand in "integrations", not on every layer.
     private const string Family = "jilo/";
-    // The editor this one comes from wrote versions 1 to 3 under its own name (EarlierStudio)
-    private const string StudioFamily = "extron-studio/";
     private const int Latest = 4;
     internal const string Schema = "jilo/4";
     // Read from a file of an earlier version, which the next save turns into this one
@@ -36,7 +34,6 @@ public sealed partial class Document
     {
         Size = SizeOf(data);
         Integrations.Check(data);
-        Integrations.CheckRules(data);
         foreach (var screen in ScreensOf(data)) DocumentRules.CheckPage(screen["page"]);
         foreach (var screen in ScreensOf(data))
             foreach (var layer in screen["layers"] as JsonArray ?? [])
@@ -49,7 +46,7 @@ public sealed partial class Document
         (frame, layers) = Split(data);
     }
 
-    // An empty project: one start page, no Offline Page, popups, resources or links.
+    // An empty project: one start page, no special screen, popups, resources or links.
     public static Document Create(string preset, string name)
     {
         if (!Presets.TryGetValue(preset, out var size)) throw new InvalidOperationException($"Unknown canvas preset '{preset}'.");
@@ -78,20 +75,18 @@ public sealed partial class Document
 
     private static (string Field, JsonNode Value) CanvasOf(JsonObject data) => data["canvas"] is { } canvas ? ("canvas", canvas.DeepClone()) : ("profile", data["profile"]!.DeepClone());
 
-    // The numbers this program gives, for a project that does not know them yet. They depend on the project alone, so
-    // until it is saved every opening gives the same ones.
+    // The numbers this program gives, for the elements that have none yet: of a program without them, or of a kind that
+    // got them later. They depend on the project alone, so until it is saved every opening gives the same ones.
     private Document SetUp()
     {
-        var rules = ProjectSetup.Current.Numbers;
-        if (rules.All(rule => frame[Integrations.Field]?[rule.Integration]?["numbers"] is not null)) return this;
         var draft = new Draft(this);
-        Integrations.AddRules(draft.EditFrame(), rules);
-        rules = Integrations.RulesOf(draft.Frame);
+        if (!Elements(draft.Screens).Any(Integrations.Lacks)) return this;
         var numbers = NumbersOf(draft.Screens);
         foreach (var screen in draft.Screens)
         {
-            numbers.Make(screen.EditPage(), rules);
-            for (int i = 0; i < screen.Layers.Count; i++) numbers.Make(screen.Edit(i), rules);
+            if (Integrations.Lacks(screen.Page)) numbers.Make(screen.EditPage());
+            for (int i = 0; i < screen.Layers.Count; i++)
+                if (Integrations.Lacks(screen.Layers[i])) numbers.Make(screen.Edit(i));
         }
         return new Document(draft) { Converted = Converted };
     }
@@ -107,49 +102,32 @@ public sealed partial class Document
     {
         var root = json as JsonObject ?? throw new InvalidDataException("Expected a JSON object.");
         int version = 1;  // without an envelope
-        bool studio = false;
         if (root.ContainsKey("schema"))
         {
             string? schema = root["schema"]?.GetValue<string>();
-            studio = schema?.StartsWith(StudioFamily, StringComparison.Ordinal) == true;
-            string family = studio ? StudioFamily : Family;
+            bool studio = schema?.StartsWith(EarlierVersions.StudioFamily, StringComparison.Ordinal) == true;
+            string family = studio ? EarlierVersions.StudioFamily : Family;
             if (schema?.StartsWith(family, StringComparison.Ordinal) != true || root.Count != 2 ||
                 !int.TryParse(schema.AsSpan(family.Length), System.Globalization.NumberStyles.None, null, out version) || version < 1)
                 throw new InvalidDataException("Unsupported document version or envelope.");
-            if (version > (studio ? EarlierStudio.Latest : Latest))
+            if (version > (studio ? EarlierVersions.StudioLatest : Latest))
                 throw new InvalidDataException($"This project was saved by a newer version of the editor ({schema}). Update the editor to open it; the file was not changed.");
             root = root["document"] as JsonObject ?? throw new InvalidDataException("Missing document.");
         }
         bool latest = version == Latest, interactive = version is 2 or 3 || (latest && root.ContainsKey("pages"));
         bool sized = version == 3 || (latest && root.ContainsKey("canvas"));
         string[] fields = !interactive ? [sized ? "canvas" : "profile", "name", "page", "layers"]
-            : [sized ? "canvas" : "profile", "name", "startPage", "pages", "popups", "resources", "links", .. latest ? (string[])[] : ["offline"]];
-        string[] optional = !latest ? [] : interactive ? ["offline", Integrations.Field] : [Integrations.Field];
+            : [sized ? "canvas" : "profile", "name", "startPage", "pages", "popups", "resources", "links", .. latest ? (string[])[] : [DocumentRules.Special]];
+        string[] optional = !latest ? [] : interactive ? [DocumentRules.Special, Integrations.Field] : [Integrations.Field];
         if (root.Count != fields.Length + optional.Count(root.ContainsKey) || !fields.All(root.ContainsKey) ||
             (!interactive && (root["page"] is not JsonObject || root["layers"] is not JsonArray)) ||
             string.IsNullOrWhiteSpace(root["name"]?.GetValue<string>()) ||
             (!sized && string.IsNullOrWhiteSpace(root["profile"]?.GetValue<string>())))
             throw new InvalidDataException("Invalid document fields.");
-        if (!latest) Convert(root);
-        if (studio || EarlierStudio.Is(root)) EarlierStudio.Convert(root);
+        if (!latest) EarlierVersions.Convert(root);
+        EarlierVersions.DropRules(root);
         return new Document(root, interactive) { Converted = !latest }.SetUp();
     }
-
-    // Versions 1 to 3 to version 4. What is not as it should be is left for the checks to name.
-    private static void Convert(JsonObject root)
-    {
-        IEnumerable<JsonNode?> screens = root.ContainsKey("page") ? [root] : [.. root["pages"] as JsonArray ?? [], .. root["popups"] as JsonArray ?? [], root["offline"]];
-        foreach (var screen in screens.OfType<JsonObject>())
-            foreach (var element in (screen["layers"] as JsonArray ?? []).Prepend(screen["page"]).OfType<JsonObject>()) Integrations.Adopt(element);
-        // Every project had the Offline Page. One that is off, empty and as it was made says nothing.
-        if (root["offline"] is JsonObject offline && offline["enabled"]?.GetValueKind() == JsonValueKind.False && offline["layers"] is JsonArray { Count: 0 } &&
-            offline["page"] is JsonObject page && Text(page, "name") == DocumentRules.OfflineName &&
-            page.All(field => field.Key is "key" or "name" || (field.Key == Integrations.Field && JsonNode.DeepEquals(field.Value, MadeOffline))))
-            root.Remove("offline");
-    }
-
-    // The number the Offline Page of every new project had
-    private static readonly JsonObject MadeOffline = JsonNode.Parse("""{ "extron": { "ids": { "objectId": 65535 } } }""")!.AsObject();
 
     public Document WithLinks(IEnumerable<VisualLink> links)
     {
@@ -172,10 +150,10 @@ public sealed partial class Document
 
     public ScreenAdded AddPopup(string name) => AddScreen(name, true);
 
-    // A page made anew, with the numbers the project gives
-    private JsonObject Numbered(JsonObject screen, Draft draft)
+    // A page made anew, with its numbers
+    private static JsonObject Numbered(JsonObject screen, Draft draft)
     {
-        if (Integrations.RulesOf(frame) is { Count: > 0 } rules) NumbersOf(draft.Screens).Make(screen["page"]!.AsObject(), rules);
+        if (screen["page"]!.AsObject() is var page && Integrations.Lacks(page)) NumbersOf(draft.Screens).Make(page);
         return screen;
     }
 
@@ -183,7 +161,7 @@ public sealed partial class Document
     {
         var draft = DraftFor(popup ? nameof(AddPopup) : nameof(AddPage));
         if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A page needs a name.");
-        if (DocumentRules.IsOfflineName(name) || draft.Screens.Any(screen => string.Equals(screen.Page["name"]?.GetValue<string>(), name, StringComparison.OrdinalIgnoreCase)))
+        if (DocumentRules.IsSpecialName(name) || draft.Screens.Any(screen => string.Equals(screen.Page["name"]?.GetValue<string>(), name, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"Screen name '{name}' is already used.");
         var keys = KeysOf(draft.Screens);
         ReserveLinkEnds(keys);
@@ -193,7 +171,7 @@ public sealed partial class Document
         return new(new Document(draft), key);
     }
 
-    // Only a page can start the panel: not a popup and not the Offline Page.
+    // Only a page can start the panel: not a popup and not the special screen.
     public Document WithStartPage(string key)
     {
         var draft = DraftFor(nameof(WithStartPage));
@@ -242,34 +220,40 @@ public sealed partial class Document
     }
 
     // What a panel shows when it loses its controller. Switched off, a page with something on it is kept for later.
-    public Document WithOfflinePage(bool enabled)
+    // How the special screen is called: null where there is none and the program makes none
+    public string? SpecialName => ProjectSetup.Current.Special?.Name ?? frame[DocumentRules.Special]?["page"]?["name"]?.GetValue<string>();
+
+    public Document WithSpecialScreen(bool enabled)
     {
-        var draft = DraftFor(nameof(WithOfflinePage));
-        if (frame["offline"] is null)
+        var draft = DraftFor(nameof(WithSpecialScreen));
+        if (frame[DocumentRules.Special] is null)
         {
             if (!enabled) return this;
+            var special = ProjectSetup.Current.Special ?? throw new InvalidOperationException("This program makes no such screen.");
             var keys = KeysOf(draft.Screens);
             ReserveLinkEnds(keys);
-            var made = Screen(Enumerable.Range(1, int.MaxValue - 1).Select(n => n == 1 ? "offline" : $"offline-{n}").First(k => !keys.Contains(k)), DocumentRules.OfflineName);
+            var made = Screen(Enumerable.Range(1, int.MaxValue - 1).Select(n => n == 1 ? DocumentRules.Special : $"{DocumentRules.Special}-{n}").First(k => !keys.Contains(k)), special.Name);
             made.Insert(0, "enabled", true);
-            draft.PutOffline(Numbered(made, draft));
+            draft.PutSpecial(Numbered(made, draft));
         }
-        else if (!enabled && WithoutBareOffline() is { } without) return without;
-        else draft.EditFrame()["offline"]!["enabled"] = enabled;
+        else if (!enabled && WithoutBareSpecial() is { } without) return without;
+        else draft.EditFrame()[DocumentRules.Special]!["enabled"] = enabled;
         return new Document(draft);
     }
 
-    // The document without its Offline Page, when switching it on again would make the same one. Where it stands on the
+    // The document without its special screen, when switching it on again would make the same one. Where it stands on the
     // field does not count. Anything else it holds, a number of its own or a maker's data, would be lost: null.
-    private Document? WithoutBareOffline()
+    private Document? WithoutBareSpecial()
     {
         var draft = new Draft(this);
         if (draft.Screens[^1] is not { Layers.Count: 0 } screen) return null;
         var page = screen.Page.DeepClone().AsObject();
         page.Remove(DocumentRules.Place);
-        draft.PutOffline(null);
+        draft.PutSpecial(null);
         var without = new Document(draft);
-        return JsonNode.DeepEquals(page, without.WithOfflinePage(true).frame["offline"]!["page"]) ? without : null;
+        // A program that makes none cannot make it again, so only one with nothing of its own goes
+        if (ProjectSetup.Current.Special is null) return page.Count == 2 ? without : null;
+        return JsonNode.DeepEquals(page, without.WithSpecialScreen(true).frame[DocumentRules.Special]!["page"]) ? without : null;
     }
 
     private Draft DraftFor(string operation) => Behavior is not null
@@ -304,13 +288,13 @@ public sealed partial class Document
 
     private static Integrations.Numbers NumbersOf(IEnumerable<DraftScreen> screens) => new(Elements(screens));
 
-    // A page and a popup are both "page" to the rules. The Offline Page is there while it is switched off as well.
+    // A page and a popup are both "page" to the rules. The special screen is there while it is switched off as well.
     public IReadOnlyList<WrongNumber> WrongNumbers() => Integrations.Wrong(Parts.SelectMany(part =>
     {
         var page = part.Screen["page"]!.AsObject();
         string key = Text(page, "key") ?? "";
         return part.Layers.Select(layer => (key, Text(layer, "key"), Text(layer, "kind"), layer))
-            .Prepend((key, null, ReferenceEquals(part.Screen, frame["offline"]) ? null : "page", page));
+            .Prepend((key, null, ReferenceEquals(part.Screen, frame[DocumentRules.Special]) ? null : "page", page));
     }));
 
     private static IEnumerable<JsonObject> Elements(IEnumerable<DraftScreen> screens) => screens.SelectMany(screen => screen.Layers.Prepend(screen.Page));

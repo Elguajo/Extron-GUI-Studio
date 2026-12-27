@@ -37,7 +37,7 @@ internal static partial class Program
         Reject(() => window.Open(file + ".missing"), "missing project does not open");
         Check(window.Session.Document.Serialize() == saved, "failed open keeps the current document");
         using (var other = ProjectFile.Open(file))
-            other.Save(other.Saved.WithOfflinePage(true));
+            other.Save(other.Saved.WithName("Changed elsewhere"));
         window.Session.AddScreen(false);
         Reject(() => window.SaveProject(), "a second writer cannot be overwritten by the editor");
         Reject(() => window.SaveProject(file), "save as never overwrites an existing file");
@@ -48,7 +48,7 @@ internal static partial class Program
             "save as switches the active file after a conflict");
         window.Close();
 
-        using (var crashed = ProjectFile.Open(copy)) crashed.KeepDraft(crashed.Saved.WithOfflinePage(true));
+        using (var crashed = ProjectFile.Open(copy)) crashed.KeepDraft(crashed.Saved.WithName("Changed elsewhere"));
         File.AppendAllText(copy, " ");
         var recovery = new EditorWindow(copy);
         var draft = recovery.Recovered.Single();

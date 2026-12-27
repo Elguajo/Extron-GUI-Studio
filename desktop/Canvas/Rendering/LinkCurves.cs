@@ -66,7 +66,7 @@ public static class LinkCurves
 
     // The page or popup an arrow from this button gets when let go here. Not over the button itself: that was a click.
     public static string? TargetAt(EditorSession session, Camera camera, string source, double x, double y) =>
-        SceneLayout.Hit(session, camera, x, y) is { } at && at.Screen.Kind != ScreenKind.Offline &&
+        SceneLayout.Hit(session, camera, x, y) is { } at && at.Screen.Kind != ScreenKind.Special &&
         EditorSession.HitTest(at.Screen, at.X, at.Y) != source ? at.Screen.Key : null;
 
     internal static void Draw(SKCanvas canvas, EditorSession session, Camera camera, IReadOnlyList<Placed> placed, string? hot, string? pulled)

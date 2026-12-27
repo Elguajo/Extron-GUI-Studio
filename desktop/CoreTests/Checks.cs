@@ -27,18 +27,30 @@ internal static partial class Program
         throw new Exception($"Accepted invalid case: {message}");
     }
 
-    static string ReadHome() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
+    static string ReadHome() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "home-no-envelope.json"));
 
     static void CheckCore(Document doc, string dir)
     {
         CheckBoundaries();
+        CheckNoSpecialScreen();
+        // The rest runs as in a program that has one: what it does then is all of what the core can
+        var usual = ProjectSetup.Current;
+        ProjectSetup.Current = usual with { Special = OfflinePage };
+        try { CheckAll(doc, dir); }
+        finally { ProjectSetup.Current = usual; }
+    }
+
+    static readonly SpecialScreen OfflinePage = new("OfflinePage", "Offline Page", "Whether the panel shows the Offline Page when it loses the controller.");
+
+    static void CheckAll(Document doc, string dir)
+    {
         CheckBehavior(doc, dir);
         CheckRestaurant();
         CheckIdentities(doc, dir);
         CheckArrangement(doc, dir);
         CheckScreenMove(doc);
         CheckDocumentModel(doc);
-        CheckIntegrations(Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"))), dir);
+        CheckIntegrations(Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json"))), dir);
         CheckHistory(doc);
         CheckStorage(doc, dir);
         CheckVersions(dir);

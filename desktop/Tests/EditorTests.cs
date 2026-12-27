@@ -237,7 +237,7 @@ internal static partial class Program
         window.Session.SetMode(EditorMode.Logic);
         var values = window.InspectorPanel.CodeValues.SelectMany(s => s.Rows).OfType<ValueRow>().ToList();
         Check(propertiesInDesign && window.InspectorPanel.CodeShown && window.Session.Selection == "mute" && values is [{ Key: "key", Value: "mute" }, ..] && values.Any(v => v.Value == "#9E223D") &&
-            window.InspectorPanel.Code.Contains("\"controlId\": 8101") && window.InspectorPanel.Code.Contains("[112, 218, 172, 66]"),
+            window.InspectorPanel.Code.Contains("\"key\": \"mute\"") && window.InspectorPanel.Code.Contains("[112, 218, 172, 66]"),
             "Logic shows code: the key first, the feedback fill and the record with its rect on one line; Design shows properties");
         LayoutInspector();
         var codeView = (CodePreview)window.InspectorPanel.FindName("CodeText");
@@ -249,7 +249,7 @@ internal static partial class Program
             "the visible formatted JSON and copy buttons use the selected layer's values");
         window.Session.Select("volume");
         LayoutInspector();
-        Check(codeView.Text == window.InspectorPanel.Code && codeView.Text.Contains("\"controlId\": 8102") &&
+        Check(codeView.Text == window.InspectorPanel.Code && codeView.Text.Contains("\"key\": \"volume\"") &&
             Descendants<System.Windows.Controls.Button>(ActiveView(codeHost)).Any(button => button.DataContext is ValueRow row && row.Value == "volume"),
             "the Logic preview and copy rows follow a different selection");
         window.Session.Select("mute");

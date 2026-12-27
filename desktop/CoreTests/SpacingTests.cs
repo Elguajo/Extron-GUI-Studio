@@ -85,7 +85,7 @@ internal static partial class Program
         Reject(() => session.SpaceSelection(LayerAxis.Horizontal), "equal gaps in Logic");
 
         // Links and IDs follow the layers; a saved copy reopens the same and the original file is untouched
-        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         string dir = Directory.CreateDirectory(Path.Combine(root, "space")).FullName;
         string original = Path.Combine(dir, "Audio.studio.json"), copy = Path.Combine(dir, "Audio copy.studio.json");
         using (ProjectFile.Create(original, audio)) { }

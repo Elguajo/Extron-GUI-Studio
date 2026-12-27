@@ -4,7 +4,6 @@
   "page": {
     "key": "home",
     "name": "Home",
-    "objectId": 100,
     "background": "#122036"
   },
   "layers": [
@@ -12,8 +11,6 @@
       "key": "card",
       "kind": "shape",
       "name": "Card",
-      "objectId": 101,
-      "controlId": null,
       "rect": [
         72,
         64,
@@ -32,8 +29,6 @@
       "key": "title",
       "kind": "label",
       "name": "Title",
-      "objectId": 102,
-      "controlId": null,
       "rect": [
         112,
         108,
@@ -53,8 +48,6 @@
       "key": "mute",
       "kind": "button",
       "name": "Mute",
-      "objectId": 103,
-      "controlId": 8101,
       "rect": [
         112,
         218,
@@ -94,8 +87,6 @@
       "key": "volume",
       "kind": "slider",
       "name": "Volume",
-      "objectId": 104,
-      "controlId": 8102,
       "rect": [
         330,
         230,

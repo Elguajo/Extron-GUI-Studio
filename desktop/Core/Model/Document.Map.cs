@@ -17,8 +17,8 @@ public sealed partial class Document
         return shown.Zip(ScreenMap.Places([.. shown.Select(screen => PlaceOf(screen.Page))], Size)).ToDictionary(pair => pair.First.Key, pair => pair.Second, StringComparer.Ordinal);
     }
 
-    // The Offline Page stands on the canvas while it is on
-    private List<DraftScreen> Shown(Draft draft) => frame["offline"]?["enabled"]?.GetValue<bool>() == false ? [.. draft.Screens.SkipLast(1)] : [.. draft.Screens];
+    // The special screen stands on the canvas while it is on
+    private List<DraftScreen> Shown(Draft draft) => frame[DocumentRules.Special]?["enabled"]?.GetValue<bool>() == false ? [.. draft.Screens.SkipLast(1)] : [.. draft.Screens];
 
     // One screen moves, the others stay where they are seen. Where it would run into another it stands beside it.
     public Document PlaceScreen(string key, int x, int y)
@@ -43,7 +43,7 @@ public sealed partial class Document
     private List<FlowScreen> FlowScreens(List<DraftScreen> shown)
     {
         int pages = Behavior is null ? 1 : PageCount, popups = Behavior is null ? 0 : frame["popups"]!.AsArray().Count;
-        return [.. shown.Select((screen, i) => new FlowScreen(screen.Key, i < pages ? ScreenKind.Page : i < pages + popups ? ScreenKind.Popup : ScreenKind.Offline,
+        return [.. shown.Select((screen, i) => new FlowScreen(screen.Key, i < pages ? ScreenKind.Page : i < pages + popups ? ScreenKind.Popup : ScreenKind.Special,
             [.. screen.Layers.Where(layer => ControlCatalog.RunsLinks(layer["kind"]?.GetValue<string>())).OrderBy(layer => Side(layer, 1)).ThenBy(layer => Side(layer, 0)).Select(LayerClip.KeyOf)]))];
     }
 

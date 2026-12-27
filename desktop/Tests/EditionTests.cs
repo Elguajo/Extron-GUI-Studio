@@ -29,6 +29,12 @@ internal static partial class Program
             w.Measure(new System.Windows.Size(1280,800));
             var s = w.Session;
             string original = s.Document.Serialize();
+            // An edition's examples hold what its elements need: every number, or none where it has no rules
+            var rules = ProjectSetup.Current;
+            ProjectSetup.Current = rules with { Numbers = [] };
+            string held = ProjectFile.Peek(file).Serialize();
+            ProjectSetup.Current = rules;
+            Check(held == original && (rules.Numbers.Count > 0) == held.Contains("\"ids\""), "the example has the numbers of its edition " + file);
             Check(w.CommandOf("LogicCommand").Run() && s.Mode == EditorMode.Logic, "Logic " + file);
             Check(w.CommandOf("TryCommand").Run() && s.Trying, "Try");
             Check(w.CommandOf("TryCommand").Run() && !s.Trying && s.Mode == EditorMode.Logic, "return to Logic");
@@ -109,10 +115,10 @@ internal static partial class Program
         var built = Edition.Current;
         var probe = new ProbeIntegration();
         string with = text.Replace("\"integrations\": []", """
-            "integrations": ["probe"], "extension": ".sgdl", "generalPresets": false,
+            "integrations": ["probe"], "extension": ".sgdl", "generalPresets": false, "specialScreen": { "id": "AwayPage", "name": "Away Page", "meaning": "Whether it is shown." },
             "numbers": [{ "integration": "probe", "name": "join", "kinds": ["button"], "label": "Join", "editable": true }, { "integration": "probe", "name": "place", "kinds": ["page", "layer"], "label": "Place" }]
             """);
-        foreach (var (from, to) in new[] { (".sgdl", ".exe"), ("\"integration\": \"probe\", \"name\": \"join\"", "\"integration\": \"other\", \"name\": \"join\""), ("\"Join\"", "\" \"") })
+        foreach (var (from, to) in new[] { (".sgdl", ".exe"), ("\"integration\": \"probe\", \"name\": \"join\"", "\"integration\": \"other\", \"name\": \"join\""), ("\"Join\"", "\" \""), ("\"AwayPage\"", "\"away 1\""), ("\"Away Page\"", "\" \"") })
         {
             Check(with.Contains(from), "integration: the example has " + from);
             try { Product.Read(with.Replace(from, to)); }
@@ -134,6 +140,11 @@ internal static partial class Program
             var session = window.Session;
             Check(window.EditKey(System.Windows.Input.Key.E, System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Alt) && probe.Ran == window && window.ProjectPath.EndsWith(".sgdl"), "integration: its key runs it, a new project has the edition's ending");
 
+            var away = window.CommandOf("AwayPage");
+            bool on = away.Run() && away.On!() && session.Screens[^1] is { Kind: ScreenKind.Special, Name: "Away Page" };
+            var said = Inspector.ScreenDesign(session, session.Screens[0], "").SelectMany(section => section.Rows).OfType<FieldPair>();
+            Check(on && PanelItems.IconOf(Editor.Core.Panels.ControlBar.CommandPrefix + "AwayPage") == "IconSpecial" && said.Any(row => row.LeftKey == "Away Page") && session.Undo(),
+                "integration: the special screen has the name the edition gives, in the menu and in the inspector");
             string button = session.AddLayer("button", new(10, 10, 200, 80))!;
             session.Select(button);
             var layer = session.Layer(button)!;

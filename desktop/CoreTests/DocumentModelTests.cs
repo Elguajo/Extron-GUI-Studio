@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json.Nodes;
+using Editor.Core.Agent;
 using Editor.Core.Editing;
 using Editor.Core.Model;
 
@@ -20,7 +21,7 @@ internal static partial class Program
 
         string before = empty.Serialize();
         var audio = empty.AddPage("Audio");
-        var edited = audio.Document.WithStartPage(audio.Key).WithOfflinePage(true);
+        var edited = audio.Document.WithStartPage(audio.Key).WithSpecialScreen(true);
         var reopened = Document.Read(edited.Serialize());
         var pages = reopened.Snapshot()["pages"]!.AsArray();
         Check(audio.Key == "page-2" && pages.Count == 2 && pages[1]!["page"]!.FindId("objectId") is null &&
@@ -31,7 +32,7 @@ internal static partial class Program
         Check(Document.Create("portrait", "Lectern").Size == new CanvasSize(320, 480),
             "300M Portrait is 320 x 480");
 
-        var linked = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var linked = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         string linkedBefore = linked.Serialize();
         Reject(() => edited.WithStartPage("missing"), "unknown start page");
         Reject(() => linked.WithStartPage("volume"), "popup cannot be the start page");
@@ -87,41 +88,77 @@ internal static partial class Program
         RejectEdit(upgraded, d => d["pages"]![0]!["page"]!["name"] = "Offline Page", "screen names are unique");
     }
 
+    // A program that makes no special screen says nothing of one, and keeps the one a project came with (05-112, C4)
+    static void CheckNoSpecialScreen()
+    {
+        var usual = ProjectSetup.Current;
+        ProjectSetup.Current = usual with { Special = null };
+        try
+        {
+            var plain = Document.Create("landscape", "Plain");
+            Check(plain.SpecialName is null && !EditorCommands.Operations.Any(op => op.Name.Contains("Offline") || op.Summary.Contains("Offline")) && !EditorCommands.Overview(plain).ToJsonString().Contains("offline", StringComparison.OrdinalIgnoreCase),
+                "no special screen: neither a project nor the agent knows of one");
+            Reject(() => plain.WithSpecialScreen(true), "a special screen in a program that makes none");
+            Reject(() => EditorCommands.ApplyAll(plain, new JsonArray(new JsonObject { ["op"] = "setOfflinePage", ["enabled"] = true })), "an agent has no operation for it");
+            Check(plain.AddPage("Offline Page").Document.WithSpecialScreen(false).Behavior!.Issues.Count == 0, "no special screen: its name is as free as any");
+
+            // One that came with a project of an earlier version
+            var old = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")))!;
+            old["document"]!["offline"]!["enabled"] = true;
+            var kept = Document.Read(old.ToJsonString());
+            var session = new EditorSession(kept);
+            Check(kept.SpecialName == "Offline Page" && session.Screens[^1] is { Kind: ScreenKind.Special, Name: "Offline Page" } && Document.Read(kept.Serialize()).Serialize() == kept.Serialize() &&
+                EditorCommands.Overview(kept)["specialScreen"]!.GetValue<bool>(), "no special screen: the one of an old project is shown and saved");
+            Reject(() => kept.AddPage("Offline Page"), "a second screen with its name");
+            Reject(() => kept.WithProperty("offline", "name", "Away", screen: true), "another name for it");
+            session.ToggleSpecialScreen();
+            Check(session.Screens.All(screen => screen.Kind != ScreenKind.Special) && session.Document.Snapshot()["offline"]!["page"]!.FindId("objectId") == 65535, "no special screen: switched off, it stays in the project with its number");
+            session.ToggleSpecialScreen();
+            Check(session.Document.Serialize() == kept.Serialize() && session.Undo() && session.Undo() && session.Document.Serialize() == kept.Serialize(), "no special screen: and is switched on again");
+        }
+        finally { ProjectSetup.Current = usual; }
+    }
+
     // docs/schema-4.ru.md: the Offline Page is there once it is asked for, a device maker's data goes along unread
     static void CheckIntegrations(Document audio, string root)
     {
         var plain = Document.Create("landscape", "Room");
-        var on = plain.WithOfflinePage(true);
+        var on = plain.WithSpecialScreen(true);
         var filled = on.AddLayer("offline", "label", new PixelRect(10, 10, 200, 40)).Document;
-        var off = Document.Read(filled.WithOfflinePage(false).Serialize());
-        Check(plain.WithOfflinePage(false).Serialize() == plain.Serialize() && on.WithOfflinePage(false).Serialize() == plain.Serialize(), "Offline Page: empty and off, it leaves nothing in the project");
-        Check(off.Snapshot()["offline"]!["layers"]!.AsArray().Count == 1 && off.WithOfflinePage(true).Serialize() == filled.Serialize(), "Offline Page: switched off with a layer on it, it comes back whole");
+        var off = Document.Read(filled.WithSpecialScreen(false).Serialize());
+        Check(plain.WithSpecialScreen(false).Serialize() == plain.Serialize() && on.WithSpecialScreen(false).Serialize() == plain.Serialize(), "Offline Page: empty and off, it leaves nothing in the project");
+        Check(off.Snapshot()["offline"]!["layers"]!.AsArray().Count == 1 && off.WithSpecialScreen(true).Serialize() == filled.Serialize(), "Offline Page: switched off with a layer on it, it comes back whole");
         var session = new EditorSession(plain);
         string before = session.Document.Serialize();
-        session.ToggleOfflinePage();
-        Check(session.Screens[^1] is { Kind: ScreenKind.Offline, Key: "offline" } && session.Undo() && session.Document.Serialize() == before && session.Redo() && session.Screens.Count == 2, "Offline Page: on and off by undo");
+        session.ToggleSpecialScreen();
+        Check(session.Screens[^1] is { Kind: ScreenKind.Special, Key: "offline" } && session.Undo() && session.Document.Serialize() == before && session.Redo() && session.Screens.Count == 2, "Offline Page: on and off by undo");
         Reject(() => plain.WithProperty("page-1", "name", "offline page", screen: true), "Offline Page name is reserved while there is none");
 
         // Off and empty, but not as it was made: what it holds stays for later
-        foreach (var (integrations, why) in new[]
+        var usual = ProjectSetup.Current;
+        ProjectSetup.Current = usual with { Numbers = [new("acme", "place", ["page"])] };
+        try
         {
-            ("""{"acme":{"ids":{"place":4321}}}""", "a number of its own"),
-            ("""{"acme":{"ids":{"place":1}},"other":{"note":"keep"}}""", "data of an integration the editor does not know"),
-            ("""{"acme":{"ids":{"place":2},"note":"keep"}}""", "more than the number")
-        })
-        {
-            var numbered = plain.Snapshot();
-            numbered["integrations"] = JsonNode.Parse("""{"acme":{"numbers":{"place":["page"]}}}""");
-            numbered["pages"]![0]!["page"]!["integrations"] = JsonNode.Parse("""{"acme":{"ids":{"place":1000}}}""");
-            var made = Document.Read(Envelope(numbered)).WithOfflinePage(true);
-            Check(made.WithOfflinePage(false).Snapshot()["offline"] is null, "Offline Page: with the number it was given, it leaves nothing");
-            var own1 = made.Snapshot();
-            own1["offline"]!["page"]!["integrations"] = JsonNode.Parse(integrations);
-            var holds = Document.Read(Envelope(own1));
-            var kept1 = Document.Read(holds.WithOfflinePage(false).Serialize());
-            Check(kept1.Snapshot()["offline"] is { } page && !page["enabled"]!.GetValue<bool>() && page["page"]!["integrations"]!.ToJsonString() == integrations &&
-                kept1.WithOfflinePage(true).Serialize() == holds.Serialize(), "Offline Page: switched off, it keeps " + why);
+            foreach (var (integrations, why) in new[]
+            {
+                ("""{"acme":{"ids":{"place":4321}}}""", "a number of its own"),
+                ("""{"acme":{"ids":{"place":1}},"other":{"note":"keep"}}""", "data of an integration the editor does not know"),
+                ("""{"acme":{"ids":{"place":2},"note":"keep"}}""", "more than the number")
+            })
+            {
+                var numbered = plain.Snapshot();
+                numbered["pages"]![0]!["page"]!["integrations"] = JsonNode.Parse("""{"acme":{"ids":{"place":1000}}}""");
+                var made = Document.Read(Envelope(numbered)).WithSpecialScreen(true);
+                Check(made.Snapshot()["offline"]!["page"]!["integrations"]!.ToJsonString() == """{"acme":{"ids":{"place":1}}}""" && made.WithSpecialScreen(false).Snapshot()["offline"] is null, "Offline Page: with the number it was given, it leaves nothing");
+                var own1 = made.Snapshot();
+                own1["offline"]!["page"]!["integrations"] = JsonNode.Parse(integrations);
+                var holds = Document.Read(Envelope(own1));
+                var kept1 = Document.Read(holds.WithSpecialScreen(false).Serialize());
+                Check(kept1.Snapshot()["offline"] is { } page && !page["enabled"]!.GetValue<bool>() && page["page"]!["integrations"]!.ToJsonString() == integrations &&
+                    kept1.WithSpecialScreen(true).Serialize() == holds.Serialize(), "Offline Page: switched off, it keeps " + why);
+            }
         }
+        finally { ProjectSetup.Current = usual; }
 
         // Data of two makers, one of them unknown, on the project, a page and a layer
         var data = audio.Snapshot();

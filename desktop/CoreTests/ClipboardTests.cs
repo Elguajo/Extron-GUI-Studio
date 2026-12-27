@@ -7,7 +7,7 @@ using Editor.Core.Panels;
 // Cut, copy and paste (05-075) and groups (05-076). Home: Card, Title, Mute, Volume from the back to the front.
 internal static partial class Program
 {
-    static Document AudioSample() => Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+    static Document AudioSample() => Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
     // The sample's second page is a dead end; here Close leads home, so nothing is to be warned of
     static Document AudioWithWayBack() => AudioSample().AddLink("close-volume", ControlEvent.Release, LinkAction.Navigate, "home").Document;
     static (int Object, int? Control) Ids(EditorSession session, string key) =>

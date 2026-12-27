@@ -1,24 +1,14 @@
 {
-  "schema": "jilo/2",
+  "schema": "jilo/4",
   "document": {
     "profile": "landscape",
     "name": "Restaurant",
     "startPage": "home",
-    "offline": {
-      "enabled": false,
-      "page": {
-        "key": "offline",
-        "name": "Offline Page",
-        "objectId": 65535
-      },
-      "layers": []
-    },
     "pages": [
       {
         "page": {
           "key": "home",
           "name": "Home",
-          "objectId": 127,
           "background": "#111315"
         },
         "layers": [
@@ -26,8 +16,6 @@
             "key": "home-brand",
             "kind": "label",
             "name": "Brand",
-            "objectId": 101,
-            "controlId": null,
             "rect": [
               44,
               20,
@@ -47,8 +35,6 @@
             "key": "home-brand-line",
             "kind": "shape",
             "name": "Brand line",
-            "objectId": 102,
-            "controlId": null,
             "rect": [
               310,
               20,
@@ -67,8 +53,6 @@
             "key": "home-section",
             "kind": "label",
             "name": "Section",
-            "objectId": 103,
-            "controlId": null,
             "rect": [
               340,
               20,
@@ -88,8 +72,6 @@
             "key": "home-head-line",
             "kind": "shape",
             "name": "Head line",
-            "objectId": 104,
-            "controlId": null,
             "rect": [
               0,
               87,
@@ -108,8 +90,6 @@
             "key": "home-foot-line",
             "kind": "shape",
             "name": "Foot line",
-            "objectId": 105,
-            "controlId": null,
             "rect": [
               0,
               716,
@@ -128,8 +108,6 @@
             "key": "home-clock",
             "kind": "label",
             "name": "Clock",
-            "objectId": 106,
-            "controlId": null,
             "rect": [
               44,
               736,
@@ -149,8 +127,6 @@
             "key": "home-note",
             "kind": "label",
             "name": "Status",
-            "objectId": 107,
-            "controlId": null,
             "rect": [
               936,
               736,
@@ -170,8 +146,6 @@
             "key": "home-title",
             "kind": "label",
             "name": "Title",
-            "objectId": 108,
-            "controlId": null,
             "rect": [
               58,
               108,
@@ -191,8 +165,6 @@
             "key": "home-hint",
             "kind": "label",
             "name": "Hint",
-            "objectId": 109,
-            "controlId": null,
             "rect": [
               58,
               164,
@@ -212,8 +184,6 @@
             "key": "video-card",
             "kind": "shape",
             "name": "Video wall card",
-            "objectId": 110,
-            "controlId": null,
             "rect": [
               62,
               247,
@@ -232,8 +202,6 @@
             "key": "video-screen",
             "kind": "shape",
             "name": "Monitor",
-            "objectId": 111,
-            "controlId": null,
             "rect": [
               181,
               330,
@@ -252,8 +220,6 @@
             "key": "video-stand",
             "kind": "shape",
             "name": "Stand",
-            "objectId": 112,
-            "controlId": null,
             "rect": [
               219,
               432,
@@ -272,8 +238,6 @@
             "key": "open-video",
             "kind": "button",
             "name": "Video wall",
-            "objectId": 113,
-            "controlId": 8101,
             "rect": [
               62,
               247,
@@ -316,8 +280,6 @@
             "key": "audio-card",
             "kind": "shape",
             "name": "Audio card",
-            "objectId": 114,
-            "controlId": null,
             "rect": [
               457,
               247,
@@ -336,8 +298,6 @@
             "key": "audio-bar-1",
             "kind": "shape",
             "name": "Level 1",
-            "objectId": 115,
-            "controlId": null,
             "rect": [
               570,
               368,
@@ -356,8 +316,6 @@
             "key": "audio-bar-2",
             "kind": "shape",
             "name": "Level 2",
-            "objectId": 116,
-            "controlId": null,
             "rect": [
               600,
               348,
@@ -376,8 +334,6 @@
             "key": "audio-bar-3",
             "kind": "shape",
             "name": "Level 3",
-            "objectId": 117,
-            "controlId": null,
             "rect": [
               630,
               330,
@@ -396,8 +352,6 @@
             "key": "audio-bar-4",
             "kind": "shape",
             "name": "Level 4",
-            "objectId": 118,
-            "controlId": null,
             "rect": [
               660,
               356,
@@ -416,8 +370,6 @@
             "key": "audio-bar-5",
             "kind": "shape",
             "name": "Level 5",
-            "objectId": 119,
-            "controlId": null,
             "rect": [
               690,
               340,
@@ -436,8 +388,6 @@
             "key": "open-audio",
             "kind": "button",
             "name": "Audio",
-            "objectId": 120,
-            "controlId": 8102,
             "rect": [
               457,
               247,
@@ -480,8 +430,6 @@
             "key": "scenes-card",
             "kind": "shape",
             "name": "Scenes card",
-            "objectId": 121,
-            "controlId": null,
             "rect": [
               852,
               247,
@@ -500,8 +448,6 @@
             "key": "scenes-sheet-1",
             "kind": "shape",
             "name": "Sheet 1",
-            "objectId": 122,
-            "controlId": null,
             "rect": [
               959,
               362,
@@ -520,8 +466,6 @@
             "key": "scenes-sheet-2",
             "kind": "shape",
             "name": "Sheet 2",
-            "objectId": 123,
-            "controlId": null,
             "rect": [
               979,
               344,
@@ -540,8 +484,6 @@
             "key": "scenes-sheet-3",
             "kind": "shape",
             "name": "Sheet 3",
-            "objectId": 124,
-            "controlId": null,
             "rect": [
               999,
               326,
@@ -560,8 +502,6 @@
             "key": "scenes-dot",
             "kind": "shape",
             "name": "Play",
-            "objectId": 125,
-            "controlId": null,
             "rect": [
               1039,
               350,
@@ -580,8 +520,6 @@
             "key": "open-scenes",
             "kind": "button",
             "name": "Scenes",
-            "objectId": 126,
-            "controlId": 8103,
             "rect": [
               852,
               247,
@@ -626,7 +564,6 @@
         "page": {
           "key": "hall",
           "name": "Hall audio",
-          "objectId": 156,
           "background": "#111315"
         },
         "layers": [
@@ -634,8 +571,6 @@
             "key": "hall-brand",
             "kind": "label",
             "name": "Brand",
-            "objectId": 128,
-            "controlId": null,
             "rect": [
               44,
               20,
@@ -655,8 +590,6 @@
             "key": "hall-brand-line",
             "kind": "shape",
             "name": "Brand line",
-            "objectId": 129,
-            "controlId": null,
             "rect": [
               310,
               20,
@@ -675,8 +608,6 @@
             "key": "hall-section",
             "kind": "label",
             "name": "Section",
-            "objectId": 130,
-            "controlId": null,
             "rect": [
               340,
               20,
@@ -696,8 +627,6 @@
             "key": "hall-head-line",
             "kind": "shape",
             "name": "Head line",
-            "objectId": 131,
-            "controlId": null,
             "rect": [
               0,
               87,
@@ -716,8 +645,6 @@
             "key": "hall-main",
             "kind": "button",
             "name": "Main",
-            "objectId": 132,
-            "controlId": 8104,
             "rect": [
               1102,
               16,
@@ -760,8 +687,6 @@
             "key": "hall-side-line",
             "kind": "shape",
             "name": "Side line",
-            "objectId": 133,
-            "controlId": null,
             "rect": [
               310,
               88,
@@ -780,8 +705,6 @@
             "key": "hall-zones",
             "kind": "label",
             "name": "Zones",
-            "objectId": 134,
-            "controlId": null,
             "rect": [
               28,
               104,
@@ -801,8 +724,6 @@
             "key": "hall-to-hall",
             "kind": "button",
             "name": "Hall",
-            "objectId": 135,
-            "controlId": 8105,
             "rect": [
               24,
               160,
@@ -845,8 +766,6 @@
             "key": "hall-to-terrace",
             "kind": "button",
             "name": "Terrace",
-            "objectId": 136,
-            "controlId": 8106,
             "rect": [
               24,
               288,
@@ -889,8 +808,6 @@
             "key": "hall-clock",
             "kind": "label",
             "name": "Clock",
-            "objectId": 137,
-            "controlId": null,
             "rect": [
               28,
               740,
@@ -910,8 +827,6 @@
             "key": "hall-panel",
             "kind": "shape",
             "name": "Panel",
-            "objectId": 138,
-            "controlId": null,
             "rect": [
               332,
               108,
@@ -930,8 +845,6 @@
             "key": "hall-title",
             "kind": "label",
             "name": "Title",
-            "objectId": 139,
-            "controlId": null,
             "rect": [
               352,
               120,
@@ -951,8 +864,6 @@
             "key": "hall-hint",
             "kind": "label",
             "name": "Hint",
-            "objectId": 140,
-            "controlId": null,
             "rect": [
               352,
               170,
@@ -972,8 +883,6 @@
             "key": "hall-source-1",
             "kind": "button",
             "name": "Dinner jazz",
-            "objectId": 141,
-            "controlId": 8107,
             "rect": [
               354,
               216,
@@ -1016,8 +925,6 @@
             "key": "hall-source-2",
             "kind": "button",
             "name": "Radio",
-            "objectId": 142,
-            "controlId": 8108,
             "rect": [
               578,
               216,
@@ -1060,8 +967,6 @@
             "key": "hall-source-3",
             "kind": "button",
             "name": "Stage mics",
-            "objectId": 143,
-            "controlId": 8109,
             "rect": [
               802,
               216,
@@ -1104,8 +1009,6 @@
             "key": "hall-source-4",
             "kind": "button",
             "name": "TV sound",
-            "objectId": 144,
-            "controlId": 8110,
             "rect": [
               1026,
               216,
@@ -1148,8 +1051,6 @@
             "key": "hall-source-5",
             "kind": "button",
             "name": "Piano",
-            "objectId": 145,
-            "controlId": 8111,
             "rect": [
               354,
               388,
@@ -1192,8 +1093,6 @@
             "key": "hall-source-6",
             "kind": "button",
             "name": "Bluetooth",
-            "objectId": 146,
-            "controlId": 8112,
             "rect": [
               578,
               388,
@@ -1236,8 +1135,6 @@
             "key": "hall-source-7",
             "kind": "button",
             "name": "DJ booth",
-            "objectId": 147,
-            "controlId": 8113,
             "rect": [
               802,
               388,
@@ -1280,8 +1177,6 @@
             "key": "hall-source-8",
             "kind": "button",
             "name": "Silence",
-            "objectId": 148,
-            "controlId": 8114,
             "rect": [
               1026,
               388,
@@ -1324,8 +1219,6 @@
             "key": "hall-volume-line",
             "kind": "shape",
             "name": "Volume line",
-            "objectId": 149,
-            "controlId": null,
             "rect": [
               354,
               584,
@@ -1344,8 +1237,6 @@
             "key": "hall-volume-title",
             "kind": "label",
             "name": "Volume title",
-            "objectId": 150,
-            "controlId": null,
             "rect": [
               352,
               604,
@@ -1365,8 +1256,6 @@
             "key": "hall-down",
             "kind": "button",
             "name": "Quieter",
-            "objectId": 151,
-            "controlId": 8115,
             "rect": [
               354,
               672,
@@ -1409,8 +1298,6 @@
             "key": "hall-volume",
             "kind": "slider",
             "name": "Volume",
-            "objectId": 152,
-            "controlId": 8116,
             "rect": [
               450,
               688,
@@ -1435,8 +1322,6 @@
             "key": "hall-up",
             "kind": "button",
             "name": "Louder",
-            "objectId": 153,
-            "controlId": 8117,
             "rect": [
               844,
               672,
@@ -1479,8 +1364,6 @@
             "key": "hall-level",
             "kind": "label",
             "name": "Level",
-            "objectId": 154,
-            "controlId": null,
             "rect": [
               932,
               676,
@@ -1500,8 +1383,6 @@
             "key": "hall-mute",
             "kind": "button",
             "name": "Mute",
-            "objectId": 155,
-            "controlId": 8118,
             "rect": [
               1052,
               672,
@@ -1546,7 +1427,6 @@
         "page": {
           "key": "terrace",
           "name": "Terrace audio",
-          "objectId": 185,
           "background": "#111315"
         },
         "layers": [
@@ -1554,8 +1434,6 @@
             "key": "terrace-brand",
             "kind": "label",
             "name": "Brand",
-            "objectId": 157,
-            "controlId": null,
             "rect": [
               44,
               20,
@@ -1575,8 +1453,6 @@
             "key": "terrace-brand-line",
             "kind": "shape",
             "name": "Brand line",
-            "objectId": 158,
-            "controlId": null,
             "rect": [
               310,
               20,
@@ -1595,8 +1471,6 @@
             "key": "terrace-section",
             "kind": "label",
             "name": "Section",
-            "objectId": 159,
-            "controlId": null,
             "rect": [
               340,
               20,
@@ -1616,8 +1490,6 @@
             "key": "terrace-head-line",
             "kind": "shape",
             "name": "Head line",
-            "objectId": 160,
-            "controlId": null,
             "rect": [
               0,
               87,
@@ -1636,8 +1508,6 @@
             "key": "terrace-main",
             "kind": "button",
             "name": "Main",
-            "objectId": 161,
-            "controlId": 8119,
             "rect": [
               1102,
               16,
@@ -1680,8 +1550,6 @@
             "key": "terrace-side-line",
             "kind": "shape",
             "name": "Side line",
-            "objectId": 162,
-            "controlId": null,
             "rect": [
               310,
               88,
@@ -1700,8 +1568,6 @@
             "key": "terrace-zones",
             "kind": "label",
             "name": "Zones",
-            "objectId": 163,
-            "controlId": null,
             "rect": [
               28,
               104,
@@ -1721,8 +1587,6 @@
             "key": "terrace-to-hall",
             "kind": "button",
             "name": "Hall",
-            "objectId": 164,
-            "controlId": 8120,
             "rect": [
               24,
               160,
@@ -1765,8 +1629,6 @@
             "key": "terrace-to-terrace",
             "kind": "button",
             "name": "Terrace",
-            "objectId": 165,
-            "controlId": 8121,
             "rect": [
               24,
               288,
@@ -1809,8 +1671,6 @@
             "key": "terrace-clock",
             "kind": "label",
             "name": "Clock",
-            "objectId": 166,
-            "controlId": null,
             "rect": [
               28,
               740,
@@ -1830,8 +1690,6 @@
             "key": "terrace-panel",
             "kind": "shape",
             "name": "Panel",
-            "objectId": 167,
-            "controlId": null,
             "rect": [
               332,
               108,
@@ -1850,8 +1708,6 @@
             "key": "terrace-title",
             "kind": "label",
             "name": "Title",
-            "objectId": 168,
-            "controlId": null,
             "rect": [
               352,
               120,
@@ -1871,8 +1727,6 @@
             "key": "terrace-hint",
             "kind": "label",
             "name": "Hint",
-            "objectId": 169,
-            "controlId": null,
             "rect": [
               352,
               170,
@@ -1892,8 +1746,6 @@
             "key": "terrace-source-1",
             "kind": "button",
             "name": "Dinner jazz",
-            "objectId": 170,
-            "controlId": 8122,
             "rect": [
               354,
               216,
@@ -1936,8 +1788,6 @@
             "key": "terrace-source-2",
             "kind": "button",
             "name": "Radio",
-            "objectId": 171,
-            "controlId": 8123,
             "rect": [
               578,
               216,
@@ -1980,8 +1830,6 @@
             "key": "terrace-source-3",
             "kind": "button",
             "name": "Acoustic",
-            "objectId": 172,
-            "controlId": 8124,
             "rect": [
               802,
               216,
@@ -2024,8 +1872,6 @@
             "key": "terrace-source-4",
             "kind": "button",
             "name": "TV sound",
-            "objectId": 173,
-            "controlId": 8125,
             "rect": [
               1026,
               216,
@@ -2068,8 +1914,6 @@
             "key": "terrace-source-5",
             "kind": "button",
             "name": "Lounge",
-            "objectId": 174,
-            "controlId": 8126,
             "rect": [
               354,
               388,
@@ -2112,8 +1956,6 @@
             "key": "terrace-source-6",
             "kind": "button",
             "name": "Bluetooth",
-            "objectId": 175,
-            "controlId": 8127,
             "rect": [
               578,
               388,
@@ -2156,8 +1998,6 @@
             "key": "terrace-source-7",
             "kind": "button",
             "name": "Hall audio",
-            "objectId": 176,
-            "controlId": 8128,
             "rect": [
               802,
               388,
@@ -2200,8 +2040,6 @@
             "key": "terrace-source-8",
             "kind": "button",
             "name": "Silence",
-            "objectId": 177,
-            "controlId": 8129,
             "rect": [
               1026,
               388,
@@ -2244,8 +2082,6 @@
             "key": "terrace-volume-line",
             "kind": "shape",
             "name": "Volume line",
-            "objectId": 178,
-            "controlId": null,
             "rect": [
               354,
               584,
@@ -2264,8 +2100,6 @@
             "key": "terrace-volume-title",
             "kind": "label",
             "name": "Volume title",
-            "objectId": 179,
-            "controlId": null,
             "rect": [
               352,
               604,
@@ -2285,8 +2119,6 @@
             "key": "terrace-down",
             "kind": "button",
             "name": "Quieter",
-            "objectId": 180,
-            "controlId": 8130,
             "rect": [
               354,
               672,
@@ -2329,8 +2161,6 @@
             "key": "terrace-volume",
             "kind": "slider",
             "name": "Volume",
-            "objectId": 181,
-            "controlId": 8131,
             "rect": [
               450,
               688,
@@ -2355,8 +2185,6 @@
             "key": "terrace-up",
             "kind": "button",
             "name": "Louder",
-            "objectId": 182,
-            "controlId": 8132,
             "rect": [
               844,
               672,
@@ -2399,8 +2227,6 @@
             "key": "terrace-level",
             "kind": "label",
             "name": "Level",
-            "objectId": 183,
-            "controlId": null,
             "rect": [
               932,
               676,
@@ -2420,8 +2246,6 @@
             "key": "terrace-mute",
             "kind": "button",
             "name": "Mute",
-            "objectId": 184,
-            "controlId": 8133,
             "rect": [
               1052,
               672,
@@ -2466,7 +2290,6 @@
         "page": {
           "key": "wall",
           "name": "Video wall",
-          "objectId": 216,
           "background": "#111315"
         },
         "layers": [
@@ -2474,8 +2297,6 @@
             "key": "wall-brand",
             "kind": "label",
             "name": "Brand",
-            "objectId": 186,
-            "controlId": null,
             "rect": [
               44,
               20,
@@ -2495,8 +2316,6 @@
             "key": "wall-brand-line",
             "kind": "shape",
             "name": "Brand line",
-            "objectId": 187,
-            "controlId": null,
             "rect": [
               310,
               20,
@@ -2515,8 +2334,6 @@
             "key": "wall-section",
             "kind": "label",
             "name": "Section",
-            "objectId": 188,
-            "controlId": null,
             "rect": [
               340,
               20,
@@ -2536,8 +2353,6 @@
             "key": "wall-head-line",
             "kind": "shape",
             "name": "Head line",
-            "objectId": 189,
-            "controlId": null,
             "rect": [
               0,
               87,
@@ -2556,8 +2371,6 @@
             "key": "wall-main",
             "kind": "button",
             "name": "Main",
-            "objectId": 190,
-            "controlId": 8134,
             "rect": [
               1102,
               16,
@@ -2600,8 +2413,6 @@
             "key": "wall-foot-line",
             "kind": "shape",
             "name": "Foot line",
-            "objectId": 191,
-            "controlId": null,
             "rect": [
               0,
               716,
@@ -2620,8 +2431,6 @@
             "key": "wall-clock",
             "kind": "label",
             "name": "Clock",
-            "objectId": 192,
-            "controlId": null,
             "rect": [
               44,
               736,
@@ -2641,8 +2450,6 @@
             "key": "wall-note",
             "kind": "label",
             "name": "Status",
-            "objectId": 193,
-            "controlId": null,
             "rect": [
               936,
               736,
@@ -2662,8 +2469,6 @@
             "key": "wall-1",
             "kind": "button",
             "name": "Bar wall",
-            "objectId": 194,
-            "controlId": 8135,
             "rect": [
               52,
               106,
@@ -2706,8 +2511,6 @@
             "key": "wall-2",
             "kind": "button",
             "name": "Hall wall",
-            "objectId": 195,
-            "controlId": 8136,
             "rect": [
               276,
               106,
@@ -2750,8 +2553,6 @@
             "key": "wall-title",
             "kind": "label",
             "name": "Title",
-            "objectId": 196,
-            "controlId": null,
             "rect": [
               48,
               196,
@@ -2771,8 +2572,6 @@
             "key": "wall-modes",
             "kind": "shape",
             "name": "Layouts",
-            "objectId": 197,
-            "controlId": null,
             "rect": [
               836,
               196,
@@ -2791,8 +2590,6 @@
             "key": "wall-mode-full",
             "kind": "button",
             "name": "Full",
-            "objectId": 198,
-            "controlId": 8137,
             "rect": [
               840,
               200,
@@ -2835,8 +2632,6 @@
             "key": "wall-mode-split",
             "kind": "button",
             "name": "Split",
-            "objectId": 199,
-            "controlId": 8138,
             "rect": [
               972,
               200,
@@ -2879,8 +2674,6 @@
             "key": "wall-mode-grid",
             "kind": "button",
             "name": "Grid",
-            "objectId": 200,
-            "controlId": 8139,
             "rect": [
               1104,
               200,
@@ -2923,8 +2716,6 @@
             "key": "wall-left",
             "kind": "shape",
             "name": "Left half",
-            "objectId": 201,
-            "controlId": null,
             "rect": [
               52,
               284,
@@ -2943,8 +2734,6 @@
             "key": "wall-tile-1",
             "kind": "shape",
             "name": "Display 1",
-            "objectId": 202,
-            "controlId": null,
             "rect": [
               52,
               284,
@@ -2963,8 +2752,6 @@
             "key": "wall-tile-2",
             "kind": "shape",
             "name": "Display 2",
-            "objectId": 203,
-            "controlId": null,
             "rect": [
               348,
               284,
@@ -2983,8 +2770,6 @@
             "key": "wall-tile-3",
             "kind": "shape",
             "name": "Display 3",
-            "objectId": 204,
-            "controlId": null,
             "rect": [
               52,
               456,
@@ -3003,8 +2788,6 @@
             "key": "wall-tile-4",
             "kind": "shape",
             "name": "Display 4",
-            "objectId": 205,
-            "controlId": null,
             "rect": [
               348,
               456,
@@ -3023,8 +2806,6 @@
             "key": "wall-left-input",
             "kind": "label",
             "name": "Left input",
-            "objectId": 206,
-            "controlId": null,
             "rect": [
               148,
               356,
@@ -3044,8 +2825,6 @@
             "key": "wall-left-choose",
             "kind": "button",
             "name": "Choose left",
-            "objectId": 207,
-            "controlId": 8140,
             "rect": [
               238,
               452,
@@ -3088,8 +2867,6 @@
             "key": "wall-right",
             "kind": "shape",
             "name": "Right half",
-            "objectId": 208,
-            "controlId": null,
             "rect": [
               648,
               284,
@@ -3108,8 +2885,6 @@
             "key": "wall-tile-5",
             "kind": "shape",
             "name": "Display 5",
-            "objectId": 209,
-            "controlId": null,
             "rect": [
               648,
               284,
@@ -3128,8 +2903,6 @@
             "key": "wall-tile-6",
             "kind": "shape",
             "name": "Display 6",
-            "objectId": 210,
-            "controlId": null,
             "rect": [
               944,
               284,
@@ -3148,8 +2921,6 @@
             "key": "wall-tile-7",
             "kind": "shape",
             "name": "Display 7",
-            "objectId": 211,
-            "controlId": null,
             "rect": [
               648,
               456,
@@ -3168,8 +2939,6 @@
             "key": "wall-tile-8",
             "kind": "shape",
             "name": "Display 8",
-            "objectId": 212,
-            "controlId": null,
             "rect": [
               944,
               456,
@@ -3188,8 +2957,6 @@
             "key": "wall-right-input",
             "kind": "label",
             "name": "Right input",
-            "objectId": 213,
-            "controlId": null,
             "rect": [
               744,
               356,
@@ -3209,8 +2976,6 @@
             "key": "wall-right-choose",
             "kind": "button",
             "name": "Choose right",
-            "objectId": 214,
-            "controlId": 8141,
             "rect": [
               834,
               452,
@@ -3253,8 +3018,6 @@
             "key": "wall-hint",
             "kind": "label",
             "name": "Hint",
-            "objectId": 215,
-            "controlId": null,
             "rect": [
               340,
               652,
@@ -3276,7 +3039,6 @@
         "page": {
           "key": "scenes",
           "name": "Scenes",
-          "objectId": 238,
           "background": "#111315"
         },
         "layers": [
@@ -3284,8 +3046,6 @@
             "key": "scenes-brand",
             "kind": "label",
             "name": "Brand",
-            "objectId": 217,
-            "controlId": null,
             "rect": [
               44,
               20,
@@ -3305,8 +3065,6 @@
             "key": "scenes-brand-line",
             "kind": "shape",
             "name": "Brand line",
-            "objectId": 218,
-            "controlId": null,
             "rect": [
               310,
               20,
@@ -3325,8 +3083,6 @@
             "key": "scenes-section",
             "kind": "label",
             "name": "Section",
-            "objectId": 219,
-            "controlId": null,
             "rect": [
               340,
               20,
@@ -3346,8 +3102,6 @@
             "key": "scenes-head-line",
             "kind": "shape",
             "name": "Head line",
-            "objectId": 220,
-            "controlId": null,
             "rect": [
               0,
               87,
@@ -3366,8 +3120,6 @@
             "key": "scenes-main",
             "kind": "button",
             "name": "Main",
-            "objectId": 221,
-            "controlId": 8142,
             "rect": [
               1102,
               16,
@@ -3410,8 +3162,6 @@
             "key": "scenes-foot-line",
             "kind": "shape",
             "name": "Foot line",
-            "objectId": 222,
-            "controlId": null,
             "rect": [
               0,
               716,
@@ -3430,8 +3180,6 @@
             "key": "scenes-clock",
             "kind": "label",
             "name": "Clock",
-            "objectId": 223,
-            "controlId": null,
             "rect": [
               44,
               736,
@@ -3451,8 +3199,6 @@
             "key": "scenes-note",
             "kind": "label",
             "name": "Status",
-            "objectId": 224,
-            "controlId": null,
             "rect": [
               936,
               736,
@@ -3472,8 +3218,6 @@
             "key": "scenes-title",
             "kind": "label",
             "name": "Title",
-            "objectId": 225,
-            "controlId": null,
             "rect": [
               58,
               108,
@@ -3493,8 +3237,6 @@
             "key": "scenes-hint",
             "kind": "label",
             "name": "Hint",
-            "objectId": 226,
-            "controlId": null,
             "rect": [
               58,
               164,
@@ -3514,8 +3256,6 @@
             "key": "scene-1",
             "kind": "button",
             "name": "Morning",
-            "objectId": 227,
-            "controlId": 8143,
             "rect": [
               62,
               232,
@@ -3558,8 +3298,6 @@
             "key": "scene-1-mark",
             "kind": "shape",
             "name": "Morning mark",
-            "objectId": 228,
-            "controlId": null,
             "rect": [
               90,
               260,
@@ -3578,8 +3316,6 @@
             "key": "scene-2",
             "kind": "button",
             "name": "Lunch",
-            "objectId": 229,
-            "controlId": 8144,
             "rect": [
               457,
               232,
@@ -3622,8 +3358,6 @@
             "key": "scene-2-mark",
             "kind": "shape",
             "name": "Lunch mark",
-            "objectId": 230,
-            "controlId": null,
             "rect": [
               485,
               260,
@@ -3642,8 +3376,6 @@
             "key": "scene-3",
             "kind": "button",
             "name": "Dinner",
-            "objectId": 231,
-            "controlId": 8145,
             "rect": [
               852,
               232,
@@ -3686,8 +3418,6 @@
             "key": "scene-4",
             "kind": "button",
             "name": "Live music",
-            "objectId": 232,
-            "controlId": 8146,
             "rect": [
               62,
               464,
@@ -3730,8 +3460,6 @@
             "key": "scene-4-mark",
             "kind": "shape",
             "name": "Live music mark",
-            "objectId": 233,
-            "controlId": null,
             "rect": [
               90,
               492,
@@ -3750,8 +3478,6 @@
             "key": "scene-5",
             "kind": "button",
             "name": "Match night",
-            "objectId": 234,
-            "controlId": 8147,
             "rect": [
               457,
               464,
@@ -3794,8 +3520,6 @@
             "key": "scene-5-mark",
             "kind": "shape",
             "name": "Match night mark",
-            "objectId": 235,
-            "controlId": null,
             "rect": [
               485,
               492,
@@ -3814,8 +3538,6 @@
             "key": "scene-6",
             "kind": "button",
             "name": "Closing",
-            "objectId": 236,
-            "controlId": 8148,
             "rect": [
               852,
               464,
@@ -3858,8 +3580,6 @@
             "key": "scene-6-mark",
             "kind": "shape",
             "name": "Closing mark",
-            "objectId": 237,
-            "controlId": null,
             "rect": [
               880,
               492,
@@ -3882,7 +3602,6 @@
         "page": {
           "key": "inputs",
           "name": "Choose input",
-          "objectId": 276,
           "background": "#111315"
         },
         "layers": [
@@ -3890,8 +3609,6 @@
             "key": "inputs-scrim",
             "kind": "shape",
             "name": "Scrim",
-            "objectId": 239,
-            "controlId": null,
             "rect": [
               0,
               0,
@@ -3910,8 +3627,6 @@
             "key": "inputs-card",
             "kind": "shape",
             "name": "Card",
-            "objectId": 240,
-            "controlId": null,
             "rect": [
               63,
               138,
@@ -3930,8 +3645,6 @@
             "key": "inputs-title",
             "kind": "label",
             "name": "Title",
-            "objectId": 241,
-            "controlId": null,
             "rect": [
               104,
               160,
@@ -3951,8 +3664,6 @@
             "key": "inputs-hint",
             "kind": "label",
             "name": "Hint",
-            "objectId": 242,
-            "controlId": null,
             "rect": [
               104,
               212,
@@ -3972,8 +3683,6 @@
             "key": "inputs-close",
             "kind": "button",
             "name": "Close",
-            "objectId": 243,
-            "controlId": 8149,
             "rect": [
               1126,
               154,
@@ -4016,8 +3725,6 @@
             "key": "input-1-card",
             "kind": "shape",
             "name": "Bar TV card",
-            "objectId": 244,
-            "controlId": null,
             "rect": [
               104,
               266,
@@ -4036,8 +3743,6 @@
             "key": "input-1-screen",
             "kind": "shape",
             "name": "Monitor",
-            "objectId": 245,
-            "controlId": null,
             "rect": [
               193,
               294,
@@ -4056,8 +3761,6 @@
             "key": "input-1-stand",
             "kind": "shape",
             "name": "Stand",
-            "objectId": 246,
-            "controlId": null,
             "rect": [
               216,
               356,
@@ -4076,8 +3779,6 @@
             "key": "input-1",
             "kind": "button",
             "name": "Bar TV",
-            "objectId": 247,
-            "controlId": 8150,
             "rect": [
               104,
               266,
@@ -4120,8 +3821,6 @@
             "key": "input-2-card",
             "kind": "shape",
             "name": "Menu board card",
-            "objectId": 248,
-            "controlId": null,
             "rect": [
               376,
               266,
@@ -4140,8 +3839,6 @@
             "key": "input-2-screen",
             "kind": "shape",
             "name": "Monitor",
-            "objectId": 249,
-            "controlId": null,
             "rect": [
               465,
               294,
@@ -4160,8 +3857,6 @@
             "key": "input-2-stand",
             "kind": "shape",
             "name": "Stand",
-            "objectId": 250,
-            "controlId": null,
             "rect": [
               488,
               356,
@@ -4180,8 +3875,6 @@
             "key": "input-2",
             "kind": "button",
             "name": "Menu board",
-            "objectId": 251,
-            "controlId": 8151,
             "rect": [
               376,
               266,
@@ -4224,8 +3917,6 @@
             "key": "input-3-card",
             "kind": "shape",
             "name": "Match card",
-            "objectId": 252,
-            "controlId": null,
             "rect": [
               648,
               266,
@@ -4244,8 +3935,6 @@
             "key": "input-3-screen",
             "kind": "shape",
             "name": "Monitor",
-            "objectId": 253,
-            "controlId": null,
             "rect": [
               737,
               294,
@@ -4264,8 +3953,6 @@
             "key": "input-3-stand",
             "kind": "shape",
             "name": "Stand",
-            "objectId": 254,
-            "controlId": null,
             "rect": [
               760,
               356,
@@ -4284,8 +3971,6 @@
             "key": "input-3",
             "kind": "button",
             "name": "Match",
-            "objectId": 255,
-            "controlId": 8152,
             "rect": [
               648,
               266,
@@ -4328,8 +4013,6 @@
             "key": "input-4-card",
             "kind": "shape",
             "name": "Laptop card",
-            "objectId": 256,
-            "controlId": null,
             "rect": [
               920,
               266,
@@ -4348,8 +4031,6 @@
             "key": "input-4-screen",
             "kind": "shape",
             "name": "Monitor",
-            "objectId": 257,
-            "controlId": null,
             "rect": [
               1009,
               294,
@@ -4368,8 +4049,6 @@
             "key": "input-4-stand",
             "kind": "shape",
             "name": "Stand",
-            "objectId": 258,
-            "controlId": null,
             "rect": [
               1032,
               356,
@@ -4388,8 +4067,6 @@
             "key": "input-4",
             "kind": "button",
             "name": "Laptop",
-            "objectId": 259,
-            "controlId": 8153,
             "rect": [
               920,
               266,
@@ -4432,8 +4109,6 @@
             "key": "input-5-card",
             "kind": "shape",
             "name": "Camera card",
-            "objectId": 260,
-            "controlId": null,
             "rect": [
               104,
               452,
@@ -4452,8 +4127,6 @@
             "key": "input-5-screen",
             "kind": "shape",
             "name": "Monitor",
-            "objectId": 261,
-            "controlId": null,
             "rect": [
               193,
               480,
@@ -4472,8 +4145,6 @@
             "key": "input-5-stand",
             "kind": "shape",
             "name": "Stand",
-            "objectId": 262,
-            "controlId": null,
             "rect": [
               216,
               542,
@@ -4492,8 +4163,6 @@
             "key": "input-5",
             "kind": "button",
             "name": "Camera",
-            "objectId": 263,
-            "controlId": 8154,
             "rect": [
               104,
               452,
@@ -4536,8 +4205,6 @@
             "key": "input-6-card",
             "kind": "shape",
             "name": "Signage card",
-            "objectId": 264,
-            "controlId": null,
             "rect": [
               376,
               452,
@@ -4556,8 +4223,6 @@
             "key": "input-6-screen",
             "kind": "shape",
             "name": "Monitor",
-            "objectId": 265,
-            "controlId": null,
             "rect": [
               465,
               480,
@@ -4576,8 +4241,6 @@
             "key": "input-6-stand",
             "kind": "shape",
             "name": "Stand",
-            "objectId": 266,
-            "controlId": null,
             "rect": [
               488,
               542,
@@ -4596,8 +4259,6 @@
             "key": "input-6",
             "kind": "button",
             "name": "Signage",
-            "objectId": 267,
-            "controlId": 8155,
             "rect": [
               376,
               452,
@@ -4640,8 +4301,6 @@
             "key": "input-7-card",
             "kind": "shape",
             "name": "Stage card",
-            "objectId": 268,
-            "controlId": null,
             "rect": [
               648,
               452,
@@ -4660,8 +4319,6 @@
             "key": "input-7-screen",
             "kind": "shape",
             "name": "Monitor",
-            "objectId": 269,
-            "controlId": null,
             "rect": [
               737,
               480,
@@ -4680,8 +4337,6 @@
             "key": "input-7-stand",
             "kind": "shape",
             "name": "Stand",
-            "objectId": 270,
-            "controlId": null,
             "rect": [
               760,
               542,
@@ -4700,8 +4355,6 @@
             "key": "input-7",
             "kind": "button",
             "name": "Stage",
-            "objectId": 271,
-            "controlId": 8156,
             "rect": [
               648,
               452,
@@ -4744,8 +4397,6 @@
             "key": "input-8-card",
             "kind": "shape",
             "name": "Guest HDMI card",
-            "objectId": 272,
-            "controlId": null,
             "rect": [
               920,
               452,
@@ -4764,8 +4415,6 @@
             "key": "input-8-screen",
             "kind": "shape",
             "name": "Monitor",
-            "objectId": 273,
-            "controlId": null,
             "rect": [
               1009,
               480,
@@ -4784,8 +4433,6 @@
             "key": "input-8-stand",
             "kind": "shape",
             "name": "Stand",
-            "objectId": 274,
-            "controlId": null,
             "rect": [
               1032,
               542,
@@ -4804,8 +4451,6 @@
             "key": "input-8",
             "kind": "button",
             "name": "Guest HDMI",
-            "objectId": 275,
-            "controlId": 8157,
             "rect": [
               920,
               452,

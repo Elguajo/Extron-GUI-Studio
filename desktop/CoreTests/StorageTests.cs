@@ -169,7 +169,7 @@ internal static partial class Program
         }
 
         // version 2 with links round-trips through the file.
-        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         string audioPath = Path.Combine(dir, "Audio.studio.json");
         using (ProjectFile.Create(audioPath, audio)) { }
         Check(ProjectFile.Open(audioPath).Use(f => f.Saved.Serialize()) == audio.Serialize(), "version 2 with links survives the file");

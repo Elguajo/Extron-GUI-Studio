@@ -101,7 +101,8 @@ public partial class EditorWindow
         var menu = Menu(PanelButton);
         menu.Placement = PlacementMode.Top;
         Item(menu, "MakeStartPage");
-        Item(menu, Loc.T(screenList.OfflineOn ? "DisableOffline" : "EnableOffline"), session.ToggleOfflinePage);
+        // Also in a program that makes none, for a project that came with one
+        if (session.Document.SpecialName is { } special) Item(menu, Loc.Format(screenList.SpecialOn ? "DisableSpecial" : "EnableSpecial", special), session.ToggleSpecialScreen);
         return menu;
     }
 

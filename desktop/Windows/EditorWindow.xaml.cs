@@ -206,7 +206,8 @@ public partial class EditorWindow : Window
         TryButton.Content = Loc.T(session.Trying ? "Stop" : "Try");
         if (sidesTrying != session.Trying) PlaceSides();
 
-        PanelButton.ToolTip = session.Blank ? Loc.T("NoPanel") : Loc.Format("PanelButtonTip", PanelModel, session.Size.Width, session.Size.Height);
+        PanelButton.ToolTip = session.Blank ? Loc.T("NoPanel") : session.Document.SpecialName is { } special
+            ? Loc.Format("PanelButtonTipSpecial", PanelModel, session.Size.Width, session.Size.Height, special) : Loc.Format("PanelButtonTip", PanelModel, session.Size.Width, session.Size.Height);
         ShowRows(ScreenRows, screenList.Rows(), ScreenIcon);
         LayersTitle.Text = layerList.Title;
         LayersDot.Visibility = LayersTitle.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;

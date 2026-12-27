@@ -293,7 +293,7 @@ internal static partial class Program
     // Versions of the document share what an edit left alone, so an edit must never reach an earlier one
     static void CheckSharedVersions()
     {
-        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         var page = audio.Behavior!.StartPage;
         (string Name, Func<Document, Document> Do)[] edits =
         [
@@ -318,7 +318,7 @@ internal static partial class Program
             ("a popup", d => d.AddPopup("Sources").Document),
             ("a link", d => d.AddLink("open-audio-2", ControlEvent.Press, LinkAction.Navigate, page).Document),
             ("a deleted link's button", d => d.DeleteLayer("open-audio")),
-            ("the Offline Page", d => d.WithOfflinePage(true)),
+            ("the Offline Page", d => d.WithSpecialScreen(true)),
             ("the start page", d => d.WithStartPage("audio")),
             ("a name", d => d.WithName("Other")),
             ("the panel's view", d => d.ForPanel()),
@@ -435,7 +435,7 @@ internal static partial class Program
             ("delete", () => { session.Select("p2-l6"); session.DeleteSelection(); }),
             ("a popup", () => session.AddScreen(popup: true)),
             ("a new layer", () => session.AddLayer("button", new(10, 10, 100, 50))),
-            ("the Offline Page", () => session.ToggleOfflinePage()),
+            ("the Offline Page", () => session.ToggleSpecialScreen()),
         ];
         var wrong = new List<string>();
         foreach (var (name, act) in steps) { act(); if (!Whole()) wrong.Add(name); }

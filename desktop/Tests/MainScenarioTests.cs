@@ -12,7 +12,7 @@ internal static partial class Program
 {
     static void CheckMainScenario(Document home, string dir)
     {
-        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
+        string sample = Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json");
         string file = Path.Combine(dir, "Scenario.studio.json");
         File.Copy(sample, file);
         var window = new EditorWindow(file) { View = new Camera(1, 0, 0) };

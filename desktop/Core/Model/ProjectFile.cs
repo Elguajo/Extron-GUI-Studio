@@ -42,9 +42,11 @@ public sealed class ProjectFile : IDisposable
 
     // A project's own extension (06-007). The text inside is the same as in .studio.json, which stays readable and writable.
     public static string Extension => ProjectSetup.Current.Extension;
-    // Every program of the family opens the projects of the others
-    private static readonly string[] Endings = [".jilo", ".sgdl", ".json"];
-    public static bool IsProject(string path) => Endings.Any(ending => path.EndsWith(ending, StringComparison.OrdinalIgnoreCase));
+    // What is opened and saved in place, and what a new project may be called, are two lists: earlier versions wrote
+    // files this program makes no more of.
+    private static readonly string[] Opened = [".jilo", ".sgdl", ".json"];
+    public static bool IsProject(string path) => Opened.Any(ending => path.EndsWith(ending, StringComparison.OrdinalIgnoreCase));
+    public static bool IsNewProject(string path) => path.EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
 
     public string Path { get; private set; }
     public string Revision { get; private set; }
@@ -358,7 +360,8 @@ public sealed class ProjectFile : IDisposable
     }
 
     // Editor windows are separate processes, so the check and the replace hold a lock file rather than a thread lock.
-    internal static FileStream Lock(string path)
+    // Public with Replace and Hash: a format of another maker is kept with the same care.
+    public static FileStream Lock(string path)
     {
         string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, $".{System.IO.Path.GetFileName(path)}.lock");
         var until = DateTime.UtcNow + LockWait;
@@ -378,7 +381,7 @@ public sealed class ProjectFile : IDisposable
 
     // Like PopkaStudio's write_project: a temporary file in the same folder, then os.replace. A failure leaves the
     // old file as it was and removes the temporary one. The check gets the closed temporary file before it takes the place.
-    internal static void Replace(string target, byte[] bytes, bool overwrite, Action<string>? check = null)
+    public static void Replace(string target, byte[] bytes, bool overwrite, Action<string>? check = null)
     {
         string temp = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(target)!,
             $".{System.IO.Path.GetFileName(target)}.{Guid.NewGuid():N}.tmp");
@@ -402,7 +405,7 @@ public sealed class ProjectFile : IDisposable
         }
     }
 
-    internal static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
+    public static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
     private static byte[] Encode(Document document) => ProjectText.Format(document.Envelope());
 

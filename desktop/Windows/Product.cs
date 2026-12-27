@@ -25,6 +25,8 @@ public sealed record Product(string Name, string? Channel, string Executable, st
     public bool GeneralPresets { get; init; } = true;
     // The numbers every new element gets for a device maker's format
     public IReadOnlyList<NumberRule> Numbers { get; init; } = [];
+    // The screen its maker's device shows by itself, if it has one
+    public SpecialScreen? SpecialScreen { get; init; }
     // The looks of the program's icon a person may choose from, icons/<name>.ico. The first one is app.ico.
     public IReadOnlyList<string> Icons { get; init; } = [];
 
@@ -51,6 +53,8 @@ public sealed record Product(string Name, string? Channel, string Executable, st
         foreach (var number in product.Numbers)
             if (!product.Integrations.Contains(number.Integration) || string.IsNullOrWhiteSpace(number.Name) || string.IsNullOrWhiteSpace(number.Label) || number.Kinds.Count == 0)
                 throw new JsonException($"The number '{number.Name}' belongs to an integration of the edition and has a label and kinds.");
+        if (product.SpecialScreen is { } special && (special.Id is not [>= 'A' and <= 'Z', ..] || !special.Id.All(char.IsAsciiLetter) || string.IsNullOrWhiteSpace(special.Name) || string.IsNullOrWhiteSpace(special.Meaning)))
+            throw new JsonException("The special screen has an id of letters, a name and a meaning.");
         return product;
     }
 
@@ -64,7 +68,7 @@ public sealed record Product(string Name, string? Channel, string Executable, st
     [JsonIgnore]
     public ProjectSetup Setup => new()
     {
-        Extension = Extension, Numbers = Numbers,
+        Extension = Extension, Numbers = Numbers, Special = SpecialScreen,
         Presets = (GeneralPresets ? new ProjectSetup().Presets : new Dictionary<string, CanvasSize>())
             .Concat(Presets.Select(preset => KeyValuePair.Create(preset.Key, preset.Size))).ToDictionary(StringComparer.Ordinal)
     };

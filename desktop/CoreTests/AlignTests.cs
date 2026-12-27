@@ -103,7 +103,7 @@ internal static partial class Program
             "one layer: each alignment is its own undo step");
 
         // Where it is not allowed: nothing selected, Logic, Try, layers of two screens, an unknown layer
-        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json")));
         var a = new EditorSession(audio);
         a.AlignSelection(LayerAlign.Left);
         Check(!a.CanAlign && !a.CanUndo, "nothing selected: alignment is off and does nothing");

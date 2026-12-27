@@ -93,7 +93,7 @@ public static class EditorTools
         Run(() => workspace.Layer(project, key));
 
     [McpServerTool(Name = "editor_create", Title = "Create a project", Destructive = false, Idempotent = false, OpenWorld = false)]
-    [Description("Creates a new empty project: one start page, Offline Page off. Never overwrites a file.")]
+    [Description("Creates a new empty project: one start page and nothing on it. Never overwrites a file.")]
     public static string Create(AgentWorkspace workspace,
         [Description("New project path inside the project folder, with the ending the server's instructions name.")] string project,
         [Description("Canvas preset from editor_commands.")] string profile,

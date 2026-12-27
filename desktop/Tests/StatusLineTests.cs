@@ -46,9 +46,16 @@ internal static partial class Program
         var model = Part<Button>("PanelButton");
         var models = window.PanelMenu();
         Check(model.IsEnabled && ((string)model.ToolTip).StartsWith("Landscape", StringComparison.Ordinal) && models.PlacementTarget == model &&
-            models.Items.Cast<MenuItem>().Select(entry => (string)entry.Header).SequenceEqual(["Make start page", "Enable Offline Page"]), "status bar: the model opens the start page and Offline Page");
+            models.Items.Cast<MenuItem>().Select(entry => (string)entry.Header).SequenceEqual(["Make start page"]) && !((string)model.ToolTip).Contains("Offline"), "status bar: the model opens the start page");
+        // A program with a special screen calls it by its name; without one it is offered for a project that came with it
+        var built = Edition.Current;
+        Edition.Current = built with { SpecialScreen = OfflinePage };
+        models = window.PanelMenu();
+        Check(models.Items.Cast<MenuItem>().Select(entry => (string)entry.Header).SequenceEqual(["Make start page", "Enable Offline Page"]), "status bar: and the special screen where there is one");
         models.Items.Cast<MenuItem>().Last().RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-        Check((string)window.PanelMenu().Items.Cast<MenuItem>().Last().Header == "Disable Offline Page" && session.Undo(), "status bar: Offline Page is turned on there");
+        Check((string)window.PanelMenu().Items.Cast<MenuItem>().Last().Header == "Disable Offline Page", "status bar: the special screen is turned on there");
+        Edition.Current = built;
+        Check((string)window.PanelMenu().Items.Cast<MenuItem>().Last().Header == "Disable Offline Page" && session.Undo() && window.PanelMenu().Items.Count == 1, "status bar: a project that has one can switch it off in any program");
         session.Select("open-audio");
         var rect = session.RectOf("open-audio");
         session.SetRect("open-audio", rect with { X = 0 });

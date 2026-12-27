@@ -66,6 +66,14 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
+      - name: Test shared-core merge
+        if: matrix.edition == 'Jilo'
+        shell: pwsh
+        run: pwsh -NoProfile -File ./tools/shared/take.tests.ps1
+      - name: Test shared-core comparison
+        if: matrix.edition == 'Jilo'
+        shell: pwsh
+        run: pwsh -NoProfile -File ./tools/shared/compare.tests.ps1
       - name: Publish and test the edition
         shell: pwsh
         env:

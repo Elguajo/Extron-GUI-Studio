@@ -33,11 +33,14 @@ internal static partial class Program
             Check(w.CommandOf("TryCommand").Run() && s.Trying, "Try");
             Check(w.CommandOf("TryCommand").Run() && !s.Trying && s.Mode == EditorMode.Logic, "return to Logic");
             Check(w.CommandOf("DesignCommand").Run() && s.Mode == EditorMode.Design && original == s.Document.Serialize(), "Design unchanged");
-            string path = Path.Combine(dir, Path.GetFileName(file) + ".jilo");
-            using (ProjectFile.Create(path, s.Document)) { }
-            using (var copy = ProjectFile.Open(path))
-                Check(copy.Saved.Serialize() == original, "Jilo copy and reopen " + file);
+            byte[] source = File.ReadAllBytes(file);
+            string path = EditorWindow.TargetName(Path.Combine(dir, Path.GetFileName(file)), json: false);
+            w.SaveProject(path);
+            Check(Path.GetExtension(path) == Edition.Current.Extension && w.ProjectPath == path, "copy uses the edition's extension");
             w.Close();
+            var copy = new EditorWindow(path);
+            Check(copy.Session.Document.Serialize() == original && File.ReadAllBytes(file).SequenceEqual(source), "copy and reopen " + file);
+            copy.Close();
         }
     }
 

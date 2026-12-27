@@ -53,7 +53,15 @@ try {
         dotnet build desktop/Tests -c Release "-p:Edition=$Edition"
         if ($LASTEXITCODE) { throw 'Test build failed' }
         $exe = (Resolve-Path "desktop/Tests/bin/$Edition/Release/net10.0-windows/Editor.Tests.exe").Path
-        $parts = if ($Edition -eq 'Jilo') { & $exe --list } else { '--smoke' }
+        $parts = @('--smoke')
+        if ($Edition -eq 'Jilo') {
+            $parts = @(& $exe --list)
+            if ($LASTEXITCODE -ne 0) { throw "Listing window tests failed with exit code $LASTEXITCODE" }
+            if ($parts.Count -eq 0 -or @($parts | Where-Object { $_ -notmatch '^--[a-z][a-z0-9-]*$' }).Count -gt 0 -or
+                @($parts | Select-Object -Unique).Count -ne $parts.Count) {
+                throw 'The window test list is empty or invalid'
+            }
+        }
         Test-Parts $exe @($parts)
         if ($Edition -eq 'Jilo') {
             dotnet run --project desktop/CoreTests -c Release

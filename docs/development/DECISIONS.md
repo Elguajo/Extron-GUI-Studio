@@ -13,6 +13,7 @@ Find the current decision and its original record before changing behavior. This
 | History storage | Document versions share unchanged layers. | [05-019](../history/05-019-performance.md) |
 | Appearance | Both themes follow the Studio design system, dark remains the default for existing installations. Theme is an editor setting. | [Design system](../../desktop/DESIGN.md#светлая-и-тёмная-темы), [05-049](../history/05-049-light-theme.md) |
 | Hidden layers | Hiding is an editor action. The layer is visible in the resulting GDL. | [05-071, owner decision](../history/05-071-lock-hide.md) |
+| Parts of a pixel | The canvas and the project keep hundredths of a pixel. The export rounds the sides to whole pixels for GDL and its window names the controls. | [05-110, owner decision 27.12.2026](../history/05-110-whole-pixels-in-gdl.md) |
 | Logic actions | Back and Hide All Popups are deferred pending the owner's decision on the format. | [05-084](../history/05-084-logic-tools.md), [current step](../CURRENT.md) |
 | Documentation | User manual in Markdown under `docs/manual`, published via the separate documentation site. | [Documentation decision](../reference/DOCUMENTATION.ru.md#решение) |
 | Releases | Dev and Stable are the two channels. Promotion requires the regression checks and owner acceptance. | [Governance](../../GOVERNANCE.md#releases) |

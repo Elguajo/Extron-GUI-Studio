@@ -84,4 +84,5 @@ Check [ClipboardTests.cs (Core)](../../desktop/CoreTests/ClipboardTests.cs) and 
 ### export
 
 Native GDL export enters from [ExportWindow.xaml.cs](../../integrations/extron/Window/ExportWindow.xaml.cs) through `NativeHomeExport.ExportGdl` and `ToSpec` in [NativeHomeExport.cs](../../integrations/extron/Export/NativeHomeExport.cs) using the [GDL library](../../lib/ExtronStudio.GDL).
+Both exports read the document through [GdlSource.cs](../../integrations/extron/Export/GdlSource.cs), which also rounds parts of a pixel. A new refusal in `ToSpec` needs its words as `Refuse.<Reason>` in [ExtronTexts.cs](../../integrations/extron/Window/ExtronTexts.cs), a new note belongs in `ExportWindow.Check`.
 Check [NativeExportTests.cs](../../integrations/extron/Tests/NativeExportTests.cs), library tests and manual GUI Designer Verify / Save and Build according to [TESTING.md](TESTING.md).

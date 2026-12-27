@@ -24,7 +24,7 @@ Controls snap to the edges and centers of the screen and of their neighbors. Equ
 - Start to drag, then hold **Alt** to switch snapping off. Held before the drag, **Alt** makes a copy.
 - **Arrow keys** move the selection by 1 pixel, with **Shift** by 10.
 - Type exact numbers under **Position** and **Layout** in the inspector.
-- Let Studio count: type `1280/4` in **W** and press **Enter** to get 320. The signs are `+`, `-`, `*` and `/`, one in a field. If the result is not a whole number of pixels, Studio names the two nearest ones and changes nothing.
+- Let Studio count: type `1280/4` in **W** and press **Enter** to get 320. The signs are `+`, `-`, `*` and `/`, one in a field. Studio keeps two decimals: `100/3` gives 33.33. A GDL holds whole pixels, so [the export rounds](export.md#parts-of-a-pixel) such a control.
 - Drag the letter **X**, **Y**, **W** or **H** to the right or left to change the value, one pixel for each step of the mouse. **Shift** goes by 10, **Esc** cancels. With several controls selected, all of them change by the same amount.
 
 ## Work with several controls

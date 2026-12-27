@@ -28,7 +28,8 @@ public sealed class NativeExportRefusedException(string reason, IReadOnlyList<st
 /// buttons and sliders in any number and order. The Export button uses it (05-001).
 /// ProjectSpec skips JSON members it does not know, so every member is checked here first: a value the generator
 /// would drop or replace is refused instead of being lost silently. Links are the exception: no GDL holds any, so
-/// they do not stop the export and <see cref="Links"/> lists them for the programmer.
+/// they do not stop the export and <see cref="Links"/> lists them for the programmer. Parts of a pixel are rounded
+/// (<see cref="GdlSource"/>) and <see cref="Rounded"/> names the controls.
 /// </summary>
 public static class NativeHomeExport
 {
@@ -147,6 +148,17 @@ public static class NativeHomeExport
             var (page, layer) = controls[link.Source];
             return new LinkToProgram(page, layer["name"]!.GetValue<string>(), layer["controlId"]?.GetValue<int>() ?? 0, link.Event, names[link.Target]);
         })];
+    }
+
+    /// <summary>The controls whose place or size a GDL gets rounded to whole pixels, with their page if there are several.</summary>
+    public static IReadOnlyList<string> Rounded(Document document)
+    {
+        var data = document.Snapshot();
+        var screens = document.Behavior is null ? [data] : data["pages"]!.AsArray().Select(screen => screen!.AsObject()).ToList();
+        return [.. from screen in screens
+                   from layer in screen["layers"]!.AsArray().OfType<JsonObject>()
+                   where GdlSource.Fraction(layer) is not null
+                   select screens.Count == 1 ? $"{layer["name"]}" : $"{screen["page"]!["name"]} · {layer["name"]}"];
     }
 
     /// <summary>The GDL bytes. A new project id unless <paramref name="projectId"/> is given, as GUI Designer does on Save As.</summary>

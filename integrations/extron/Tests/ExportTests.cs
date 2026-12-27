@@ -67,6 +67,15 @@ internal static partial class Program
             var controls = JsonNode.Parse(stream)!["elements"]!.AsArray().Select(e => e!["controlId"]?.GetValue<int>()).Where(id => id is not null);
             Check(controls.SequenceEqual([8102, 8101, 8103]), "EXUI/5 accepts a copy and a new order");
         }
+        // 05-110: the package gets whole pixels too, and the window says so
+        string source = Path.Combine(dir, "half.json"), halfPackage = Path.Combine(dir, "half.exui");
+        File.WriteAllText(source, doc.WithRect("mute", new(589.5, 100, 101, 50)).Serialize());
+        string status = Extron.Studio.ExportWindow.Export(source, halfPackage, "", gdl: false);
+        using (var zip = ZipFile.OpenRead(halfPackage))
+        {
+            using var stream = zip.GetEntry("screen.json")!.Open();
+            Check(JsonNode.Parse(stream)!["elements"]![2]!["rect"]!.ToJsonString() == "[590,100,101,50]" && status.Contains("whole pixels") && status.EndsWith("Mute."), $"EXUI/5 has whole pixels: {status}");
+        }
         // The kit has no pages: links are not left out quietly
         string interactive = Path.Combine(dir, "interactive.exui");
         Reject(() => StudioExporter.ExportExui(Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"))), interactive), "no lossy interactive export");

@@ -79,6 +79,8 @@ internal static class ExtronTexts
         ["NativeLinkRelease"] = ("{0} · {1} · Control ID {2} · release → page {3}", "{0} · {1} · Control ID {2} · отпускание → страница {3}"),
         ["NativeHidden"] = ("Hidden layers will be visible on the panel: {0}. Delete them if the panel does not need them.",
             "Скрытые слои на панели будут видны: {0}. Если они там не нужны, удалите их."),
+        ["NativeRounded"] = ("A GDL holds whole pixels. The export rounds the place and size of these controls, the project keeps its own: {0}.",
+            "GDL хранит целые пиксели. Экспорт округлит положение и размер этих контролов, в проекте они не изменятся: {0}."),
         ["NativeRefused"] = ("Export stopped, nothing was written. {0}", "Экспорт остановлен, ничего не записано. {0}"),
         ["NativeSaved"] = ("GDL written and read back: {0} controls.\n{1}\nProject {2}. Open it in GUI Designer for Verify and Save and Build.",
             "GDL записан и прочитан обратно, контролов: {0}.\n{1}\nПроект {2}. Откройте его в GUI Designer для Verify и Save and Build."),

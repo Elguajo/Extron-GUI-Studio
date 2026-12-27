@@ -100,7 +100,6 @@ internal static partial class Program
         Refuse(Edited(d => d["layers"]![2]!["integrations"]!["extron"]!["ids"]!.AsObject().Remove("controlId")), "button without Control ID");
         Refuse(Edited(d => d["layers"] = new JsonArray()), "empty page");
         // What the project may have since version 4
-        Refuse(home.WithRect("mute", new PixelRect(112.5, 218, 172, 66)), "half a pixel");
         Refuse(Edited(d => d["layers"]![2]!["integrations"]!["extron"]!["font"] = "own"), "data of Extron the export does not know");
         Check(NativeHomeExport.CreateFile(Edited(d => d["layers"]![2]!["integrations"]!["acme"] = new JsonObject { ["join"] = 7 }), FixedId).AsSpan().SequenceEqual(baseFile), "the data of another maker does not change the GDL");
         Refuse(Edited(d => d["layers"]![0]!["kind"] = "image"), "unknown control kind");
@@ -119,8 +118,39 @@ internal static partial class Program
         Check(Directory.Exists(busy) && Directory.GetFiles(dir, "*.tmp").Length == 0, "no temporary file left");
 
         SaveEvidence(home, moved, renamed);
+        RunWholePixels(home);
         RunNativePages(Directory.CreateDirectory(Path.Combine(dir, "pages")).FullName);
         RunNativeLayouts(home, Directory.CreateDirectory(Path.Combine(dir, "layouts")).FullName, Edited);
+    }
+
+    // 05-110: the canvas keeps hundredths of a pixel, a GDL whole ones. The sides are rounded, not the lengths.
+    static void RunWholePixels(Document home)
+    {
+        int[] Written(Document document, string name) => Controls(NativeHomeExport.CreateFile(document, FixedId)).Single(c => c.Name == name).Rect;
+        Document With(params (string Key, PixelRect Rect)[] rects) => rects.Aggregate(home, (document, one) => document.WithRect(one.Key, one.Rect));
+
+        var half = With(("mute", new(589.5, 100, 101, 50)));
+        string before = half.Serialize();
+        Check(Written(half, "Mute").SequenceEqual([590, 100, 101, 50]) && half.Serialize() == before && before.Contains("589.5"),
+            "whole pixels: a control in the middle of the screen keeps its size, the project keeps its half");
+        Check(Controls(NativeHomeExport.CreateFile(half, FixedId)).All(c => c.CopiesAgree), "whole pixels: all four copies of the geometry agree");
+        var row = With(("card", new(0, 0, 33.33, 50)), ("title", new(33.33, 0, 33.33, 50)), ("mute", new(66.66, 0, 33.34, 50)));
+        Check(Written(row, "Card").SequenceEqual([0, 0, 33, 50]) && Written(row, "Title").SequenceEqual([33, 0, 34, 50]) && Written(row, "Mute").SequenceEqual([67, 0, 33, 50]),
+            "whole pixels: controls that touch still touch, the row keeps its ends");
+        Check(Written(With(("mute", new(1180.4, 100, 100, 50))), "Mute").SequenceEqual([1180, 100, 100, 50]), "whole pixels: what rounds into the page is on the page");
+        Reject(() => NativeHomeExport.CreateFile(With(("mute", new(1180.5, 100, 100, 50)))), "a control that rounds out of the page");
+
+        // The window says it before the file is written, in both languages, and only when it is so
+        var (ready, text) = ExportWindow.Check(half);
+        Check(ready && text.Contains("whole pixels") && text.EndsWith("Mute.") && !ExportWindow.Check(home).Text.Contains("whole pixels"), $"whole pixels: the window names the control: {text}");
+        Loc.Instance.Language = "ru";
+        try { Check(ExportWindow.Check(row) is (true, var said) && said.Contains("целые пиксели") && said.EndsWith("Card, Title, Mute."), "whole pixels: in Russian too"); }
+        finally { Loc.Instance.Language = "en"; }
+        var pages = home.WithLinks([]).AddPage("Audio");
+        var (far, button) = pages.Document.AddLayer(pages.Key, "button", new(10.5, 10, 100, 50));
+        Check(ExportWindow.Check(far).Text.Contains("Audio · "), "whole pixels: with several pages the page is named");
+        var off = home.WithLinks([]).WithOfflinePage(true).AddLayer("offline", "label", new(0.5, 0, 300, 60)).Document.WithOfflinePage(false);
+        Check(ExportWindow.Check(off) is (true, var quiet) && !quiet.Contains("whole pixels"), "whole pixels: a page that is not exported is not named");
     }
 
     // 06-011: a project begun in Studio, as the user makes it: pages, their controls and the links between them.

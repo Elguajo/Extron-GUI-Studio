@@ -34,6 +34,10 @@ In a finished system the program on the processor switches the pages. After the 
 
 Studio writes the GDL itself. It needs neither GUI Designer nor ExporterKit, and it never writes over an existing file.
 
+### Parts of a pixel
+
+A GDL holds whole pixels, while a control in Studio can stand at 589.5. The export rounds the sides of such a control, so controls that touch still touch and a whole width or height stays the same. A control with a fractional size may come out a pixel wider or narrower than its twin. The dialog names these controls before you save. The project keeps its own numbers.
+
 ## If the export stops
 
 Studio writes no file rather than one with something missing. The dialog names the control and the reason.

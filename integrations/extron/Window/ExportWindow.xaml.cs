@@ -67,10 +67,17 @@ public partial class ExportWindow : Window
             // Switched off, the Offline Page is never on the panel, but its controls are the user's work
             if (document.Behavior is not null && document.Snapshot()["offline"]?["layers"] is { } offline && offline.AsArray().Count > 0) ready += "\n" + Loc.T("NativeOfflineOff");
             var hidden = new EditorSession(document).Screens.SelectMany(screen => screen.Layers).Where(layer => layer.Hidden).Select(layer => layer.Name).ToList();
-            return (true, hidden.Count == 0 ? ready : ready + "\n" + Loc.Format("NativeHidden", string.Join(", ", hidden.Take(5)) + (hidden.Count > 5 ? $" + {hidden.Count - 5}" : "")));
+            if (hidden.Count > 0) ready += "\n" + Loc.Format("NativeHidden", Names(hidden));
+            return (true, ready + Rounded(document));
         }
         catch (NativeExportRefusedException refusal) { return (false, Loc.Format("NativeRefused", Explain(refusal))); }
     }
+
+    // The first five, then how many more
+    private static string Names(IReadOnlyList<string> all) => string.Join(", ", all.Take(5)) + (all.Count > 5 ? $" + {all.Count - 5}" : "");
+
+    private static string Rounded(Document document) =>
+        NativeHomeExport.Rounded(document) is { Count: > 0 } names ? "\n" + Loc.Format("NativeRounded", Names(names)) : "";
 
     /// <summary>The refusal in the interface language; the English message where no text is known.</summary>
     public static string Explain(NativeExportRefusedException refusal)
@@ -188,15 +195,15 @@ public partial class ExportWindow : Window
 
     internal static string Export(string source, string output, string registry, bool gdl)
     {
+        // A package has whole pixels already
+        var project = gdl && source.EndsWith(".exui", StringComparison.OrdinalIgnoreCase) ? null : Document.Read(File.ReadAllText(source));
         if (!gdl)
         {
-            StudioExporter.ExportExui(Document.Read(File.ReadAllText(source)), output);
-            return Loc.Format("ExuiSaved", output);
+            StudioExporter.ExportExui(project!, output);
+            return Loc.Format("ExuiSaved", output) + Rounded(project!);
         }
-        var result = source.EndsWith(".exui", StringComparison.OrdinalIgnoreCase)
-            ? StudioExporter.ConvertExui(source, output, registry)
-            : StudioExporter.ExportGdl(Document.Read(File.ReadAllText(source)), output, registry);
-        return Loc.Format("GdlSaved", result.Profile, result.Checks, result.Path);
+        var result = project is null ? StudioExporter.ConvertExui(source, output, registry) : StudioExporter.ExportGdl(project, output, registry);
+        return Loc.Format("GdlSaved", result.Profile, result.Checks, result.Path) + (project is null ? "" : Rounded(project));
     }
 
     // As the app's other cards, it can be moved aside to see the project

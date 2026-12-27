@@ -7,7 +7,7 @@ Studio does not replace GUI Designer yet. It gives you a faster way to draw, lin
 ## What stays the same
 
 - **Object ID and Control ID** keep their meaning. The control system still addresses a button by its Control ID.
-- **Panel pixels.** Positions and sizes are the same whole pixels.
+- **Panel pixels.** Positions and sizes use the same pixels. Studio also keeps parts of a pixel, and [the export rounds them](export.md#parts-of-a-pixel).
 - **Verify** and **Save and Build** stay in GUI Designer. Studio writes the `.gdl` that you open there.
 
 ## What works differently

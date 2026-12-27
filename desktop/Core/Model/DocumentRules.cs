@@ -14,7 +14,6 @@ internal static partial class DocumentRules
     // Where the special screen (SpecialScreen) stands in a project. The word is version 2's.
     public const string Special = "offline";
     // Kept for it whether there is one or not, or switching it on could fail
-    // Kept for the special screen while there is none
     public static bool IsSpecialName(string name) => string.Equals(name, ProjectSetup.Current.Special?.Name, StringComparison.OrdinalIgnoreCase);
     public static readonly string[] Roles = ["normal", "feedback", "pressed"];
 

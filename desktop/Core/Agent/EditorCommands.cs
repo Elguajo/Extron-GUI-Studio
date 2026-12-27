@@ -380,7 +380,7 @@ public static class EditorCommands
             {
                 if (layer?["rect"] is not JsonArray { Count: 4 } r) continue;
                 int x = r[0]!.GetValue<int>(), y = r[1]!.GetValue<int>(), w = r[2]!.GetValue<int>(), h = r[3]!.GetValue<int>();
-                if (Outside(new(x, y, w, h), document.Size))
+                if (LayerGeometry.Outside(new(x, y, w, h), document.Size))
                     issues.Add(new JsonObject
                     {
                         ["severity"] = "warning", ["layer"] = layer["key"]!.DeepClone(), ["field"] = "rect",
@@ -395,10 +395,6 @@ public static class EditorCommands
             });
         return issues;
     }
-
-    // The rule alone: the status bar asks it of every layer after every edit
-    internal static bool Outside(PixelRect rect, CanvasSize size) =>
-        rect.X < 0 || rect.Y < 0 || rect.X + rect.Width > size.Width || rect.Y + rect.Height > size.Height;
 
     // What a batch changes, for a dry run and for the answer after it applied: layers added, removed, moved,
     // changed; screens; links; start page. Keys, not positions in arrays, tell old from new.

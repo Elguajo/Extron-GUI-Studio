@@ -1,6 +1,5 @@
 using Editor.Core.Editing;
 using Editor.Core.Model;
-using Editor.Core.Agent;
 
 namespace Editor.Core.Panels;
 
@@ -22,7 +21,7 @@ public sealed record StatusState(string ScreenName, int Selected, IReadOnlyList<
 }
 
 // The line at the bottom of the window. The problems follow the agent's check (EditorCommands.Check): the same broken links,
-// the same rule for the panel's edge and the same way through the screens, so the window and the agent agree (StatusTests compares them).
+// the same rule for the canvas's edge and the same way through the screens, so the window and the agent agree (StatusTests compares them).
 // The agent also checks an Offline Page that is switched off; the window has no such screen to lead to.
 public sealed class StatusModel(EditorSession session)
 {
@@ -69,7 +68,7 @@ public sealed class StatusModel(EditorSession session)
         }
         foreach (var screen in session.Screens)
             foreach (var layer in screen.Layers)
-                if (EditorCommands.Outside(layer.Rect, session.Size))
+                if (LayerGeometry.Outside(layer.Rect, session.Size))
                     found.Add(new(false, ProblemKind.OutsideCanvas, "rect", screen.Key, screen.Name, layer.Key, layer.Name));
         if (session.Document.Behavior is { } graph)
             foreach (var (key, problem) in new ScreenFlow([.. session.Screens.Select(screen => new FlowScreen(screen.Key, screen.Kind,

@@ -38,6 +38,10 @@ public static class LayerGeometry
         return bounds;
     }
 
+    // The rule alone: the status bar asks it of every layer after every edit, the agent's check of every layer it reads
+    internal static bool Outside(PixelRect rect, CanvasSize size) =>
+        rect.X < 0 || rect.Y < 0 || rect.X + rect.Width > size.Width || rect.Y + rect.Height > size.Height;
+
     private static int Round(double value) => (int)Math.Round(value, MidpointRounding.AwayFromZero);
 
     // A layer put against one side or the centre line of a frame; its size and the other axis stay. A centre that

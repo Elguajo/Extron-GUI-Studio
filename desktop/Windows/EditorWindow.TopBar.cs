@@ -191,7 +191,7 @@ public partial class EditorWindow
             .Where(item => Fits(item.Layer.Name, item.Id, item.Screen.Name) && !words.All(word => item.Screen.Name.Contains(word, StringComparison.CurrentCultureIgnoreCase)))
             // An exact key or number first
             .OrderByDescending(item => words.Contains(item.Id))
-            .Select(item => Place(item.Layer.Name, $"{Loc.T("Kind." + item.Layer.Kind)} · {item.Screen.Name}", item.Id, () => session.Select(item.Layer.Key)));
+            .Select(item => Place(item.Layer.Name, $"{Loc.T("Kind." + item.Layer.Kind)} · {item.Screen.Name}", ControlBar.EditedNumber is null || item.Id == "" ? item.Id : "ID " + item.Id, () => session.Select(item.Layer.Key)));
         return [.. screens.Concat(layers).Take(Found)];
     }
 

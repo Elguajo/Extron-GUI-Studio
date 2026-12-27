@@ -142,7 +142,7 @@ internal static partial class Program
             session.EditProperty(button, join.LeftProperty!, "77");
             window.ShowPalette(true);
             window.SearchCommand("77");
-            Check(session.Layer(button)!.Data["integrations"]!["probe"]!["ids"]!["join"]!.GetValue<int>() == 77 && window.FoundCommands.Any(found => found.Command.OtherKey == "77"), "integration: the number is set and found by the search");
+            Check(session.Layer(button)!.Data["integrations"]!["probe"]!["ids"]!["join"]!.GetValue<int>() == 77 && window.FoundCommands.Any(found => found.Keys == "ID 77"), "integration: the number is set and found by the search");
             window.ShowPalette(false);
             while (session.Undo()) { }
             window.Close();

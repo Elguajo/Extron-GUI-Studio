@@ -38,6 +38,7 @@ internal static class GdlSource
             {
                 foreach (string mark in Marks) layer.Remove(mark);
                 Lift(layer);
+                layer.TryAdd("controlId", null);  // EXUI/5 and the GDL library expect the field on every layer
             }
         }
         return data;

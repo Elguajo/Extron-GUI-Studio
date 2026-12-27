@@ -98,6 +98,19 @@ internal static partial class Program
         Refuse(home.MoveLayer("volume", 900, 0), "control outside the page");
         Refuse(Edited(d => d["layers"]!.AsArray().Add(d["layers"]![2]!.DeepClone())), "second button with the same key and IDs");
         Refuse(Edited(d => d["layers"]![2]!["integrations"]!["extron"]!["ids"]!.AsObject().Remove("controlId")), "button without Control ID");
+        // 05-112: a project opens with any number. A GDL has 16 bits for a Control ID and for the start page, where 65535
+        // is the Offline Page. The Object ID of a control has 64, so a large one is written.
+        Document Numbered(int at, string number, int id) => Edited(d => (at < 0 ? d["page"]! : d["layers"]![at]!)["integrations"]!["extron"]!["ids"]![number] = id);
+        foreach (int id in new[] { -1, 0, 65536, 70000 })
+        {
+            Refuse(Numbered(2, "controlId", id), $"Control ID {id}");
+            if (id <= 0) Refuse(Numbered(2, "objectId", id), $"Object ID {id} of a control");
+            Refuse(Numbered(-1, "objectId", id), $"Object ID {id} of a page");
+        }
+        Refuse(Numbered(-1, "objectId", 65535), "the Object ID of the Offline Page on another page");
+        Check(Controls(NativeHomeExport.CreateFile(Numbered(2, "controlId", 65535), FixedId)).Single(c => c.Name == "Mute").ControlId == 65535, "the largest Control ID is written");
+        Check(NativeHomeExport.CreateFile(Numbered(-1, "objectId", 65534), FixedId).Length > 0, "the largest Object ID of a page is written");
+        Check(Controls(NativeHomeExport.CreateFile(Numbered(2, "objectId", 70000), FixedId)).Single(c => c.Name == "Mute").ObjectId == 70000, "a large Object ID of a control is written");
         Refuse(Edited(d => d["layers"] = new JsonArray()), "empty page");
         // What the project may have since version 4
         Refuse(Edited(d => d["layers"]![2]!["integrations"]!["extron"]!["font"] = "own"), "data of Extron the export does not know");
@@ -295,6 +308,8 @@ internal static partial class Program
             Refused(twoMutes.MoveLayer("mute-2", 0, 600), "Mute copy: [124, 830, 172 × 66] выходит за пределы страницы", "copy moved off the page");
             Refused(edited(d => d["layers"]![3]!["integrations"]!["extron"]!["ids"]!["controlId"] = 8101), "Volume: Control ID 8101 уже занят", "duplicate Control ID");
             Refused(edited(d => d["layers"]![2]!["integrations"]!["extron"]!["ids"]!.AsObject().Remove("controlId")), "Mute: кнопке и ползунку нужен Control ID", "button without Control ID");
+            Refused(edited(d => d["layers"]![2]!["integrations"]!["extron"]!["ids"]!["controlId"] = 70000), "Mute: Control ID должен быть целым числом от 1 до 65535, а сейчас 70000", "Control ID out of range");
+            Refused(edited(d => d["page"]!["integrations"]!["extron"]!["ids"]!["objectId"] = 65535), "Home: Object ID должен быть целым числом от 1 до 65534, а сейчас 65535", "Object ID of the Offline Page");
             var linked = home.WithLinks([new("back", "mute", ControlEvent.Press, LinkAction.Navigate, "home")]);
             Refused(linked.AddPopup("Confirm").Document, "Popup пока не экспортируются: Confirm", "a popup");
             Refused(linked.WithOfflinePage(true), "Offline Page пока не экспортируется", "an Offline Page");

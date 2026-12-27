@@ -98,7 +98,7 @@ public static class NativeHomeExport
         foreach (var (page, _) in screens)
         {
             Only(page, Name(page), ["key", "name", "objectId", "background"]);
-            if (!objectIds.Add(Id(page, "objectId", Name(page))))
+            if (!objectIds.Add(Id(page, "objectId", Name(page), LargestPage)))
                 throw Refused("ObjectIdTwice", $"{Name(page)}: Object ID {page["objectId"]} is used twice.", Name(page), page["objectId"]!.ToString());
         }
         foreach (var (page, layer) in screens.SelectMany(screen => screen.Layers.Select(layer => (screen.Page, layer))))
@@ -120,7 +120,7 @@ public static class NativeHomeExport
                         name, path, At(layer, path)?.ToString() ?? "—", value.ToString());
             if (!objectIds.Add(Id(layer, "objectId", name)))
                 throw Refused("ObjectIdTwice", $"{name}: Object ID {layer["objectId"]} is used twice.", name, layer["objectId"]!.ToString());
-            if (layer["controlId"] is JsonValue && !controlIds.Add(Id(layer, "controlId", name)))
+            if (layer["controlId"] is JsonValue && !controlIds.Add(Id(layer, "controlId", name, LargestControl)))
                 throw Refused("ControlIdTwice", $"{name}: Control ID {layer["controlId"]} is used twice.", name, layer["controlId"]!.ToString());
             if (Addressed.Contains(kind) && layer["controlId"] is null)
                 throw Refused("NoControlId", $"{name}: a {kind} needs a Control ID; without it the processor cannot address it.", name);
@@ -232,11 +232,15 @@ public static class NativeHomeExport
         return current;
     }
 
-    static int Id(JsonObject node, string member, string owner)
+    // A GDL has 16 bits for a Control ID and for the start page, and 65535 is its Offline Page. The Object ID of a control has 64.
+    const int LargestControl = 65535, LargestPage = 65534;
+
+    static int Id(JsonObject node, string member, string owner, int largest = int.MaxValue)
     {
-        if (node[member] is not JsonValue value || !value.TryGetValue<int>(out var id) || id <= 0)
-            throw Refused("BadId", $"{owner}: {member} must be a positive whole number.", owner, member == "objectId" ? "Object ID" : "Control ID");
-        return id;
+        string label = member == "objectId" ? "Object ID" : "Control ID";
+        if (node[member] is JsonValue value && value.TryGetValue<int>(out var id) && id > 0)
+            return id <= largest ? id : throw Refused("IdRange", $"{owner}: {label} must be a whole number from 1 to {largest}, and it is {id}.", owner, label, $"{largest}", $"{id}");
+        throw Refused("BadId", $"{owner}: {member} must be a positive whole number.", owner, label);
     }
 
     static void Rect(JsonObject layer, string name)

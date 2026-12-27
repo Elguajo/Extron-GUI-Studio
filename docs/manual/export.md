@@ -47,6 +47,7 @@ Studio writes no file rather than one with something missing. The dialog names t
 | The canvas has its own size | Choose a touch panel first with **F** |
 | The project has a popup | Not supported yet. The dialog names the popups |
 | The Offline Page is switched on | Switch it off to export the other pages |
+| A Control ID is not from 1 to 65535 | Select the control and type a free number under **ID** |
 | No page has a control | Add at least one |
 | Another panel than TLP Pro 1025M | Not supported yet |
 | A shape has an outline | Set its weight to 0 and its color to `00000000` on the Control Panel |

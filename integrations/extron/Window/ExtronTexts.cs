@@ -103,6 +103,7 @@ internal static class ExtronTexts
         ["Refuse.NoControlId"] = ("{0}: a button or slider needs a Control ID, otherwise the processor cannot address it.",
             "{0}: кнопке и ползунку нужен Control ID, иначе процессор не сможет к ним обратиться."),
         ["Refuse.BadId"] = ("{0}: {1} must be a positive whole number.", "{0}: {1} должен быть целым положительным числом."),
+        ["Refuse.IdRange"] = ("{0}: {1} must be a whole number from 1 to {2}, and it is {3}.", "{0}: {1} должен быть целым числом от 1 до {2}, а сейчас {3}."),
         ["Refuse.BadRect"] = ("{0}: position and size must be four whole numbers.", "{0}: положение и размер должны быть четырьмя целыми числами."),
         ["Refuse.Outside"] = ("{0}: [{1}] goes beyond the 1280 × 800 page.", "{0}: [{1}] выходит за пределы страницы 1280 × 800."),
         ["Refuse.Invalid"] = ("The page data does not fit GDL: {0}", "Данные страницы не подходят для GDL: {0}"),

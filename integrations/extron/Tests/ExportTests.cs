@@ -57,6 +57,10 @@ internal static partial class Program
         string bad = Path.Combine(dir, "bad.exui");
         Reject(() => StudioExporter.ExportExui(Document.Read(Envelope(invalid)), bad), "duplicate ID");
         Check(!File.Exists(bad), "rejected package not published");
+        // 05-112: the kit has the same range
+        invalid["layers"]![3]!["integrations"]!["extron"]!["ids"]!["controlId"] = 70000;
+        Reject(() => StudioExporter.ExportExui(Document.Read(Envelope(invalid)), bad), "Control ID out of range");
+        Check(!File.Exists(bad), "a package with a wrong Control ID is not published");
         // Copied and put in another order, a layer still goes out, its place in the package follows the order
         var arranged = Document.Read(doc.DuplicateLayer("mute").Document.ReorderLayer("volume", "mute", above: false).Serialize());
         string order = Path.Combine(dir, "arranged.exui");

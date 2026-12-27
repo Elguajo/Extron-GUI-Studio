@@ -27,6 +27,7 @@ internal sealed class InspectorSectionSlot : INotifyPropertyChanged
 {
     public string Title { get; private set; } = "";
     public ObservableCollection<InspectorRowSlot> Rows { get; } = [];
+    public override string ToString() => Title;  // for a screen reader, as the slot's row below
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public void Update(InspectorSection section)
@@ -48,6 +49,14 @@ internal sealed class InspectorSectionSlot : INotifyPropertyChanged
 internal sealed class InspectorRowSlot(object value) : INotifyPropertyChanged
 {
     private object current = value;
+    // The slot is reused, so what a screen reader says is asked of the row it holds now: the labels on its fields
+    public override string ToString() => current switch
+    {
+        FieldPair field => field.RightKey is null ? field.LeftName : $"{field.LeftName}, {field.RightKey}",
+        ColorRow color => color.Label ?? color.First.Tip,
+        ValueRow line => line.Key,
+        _ => ""
+    };
     public object Value
     {
         get => current;
@@ -145,7 +154,10 @@ public sealed record ValueRow(string Key, string Value, Brush? Swatch = null, st
 public enum CodeKind { Plain, Key, Text, Number, Literal }
 
 // A behaviour row: what it says, and the layer a click selects (a link into this screen) or null (the button's own)
-public sealed record BehaviorRow(string Text, string? Source = null, string? LinkKey = null);
+public sealed record BehaviorRow(string Text, string? Source = null, string? LinkKey = null)
+{
+    public override string ToString() => Text;  // said by a screen reader instead of the record's dump
+}
 
 public static class Inspector
 {

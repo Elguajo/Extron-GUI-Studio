@@ -51,7 +51,8 @@ internal static partial class Program
         ["--keys"] = (_, dir) => CheckKeys(dir),
         ["--shortcuts"] = (_, dir) => CheckShortcuts(dir),
         ["--theme"] = (_, dir) => { CheckThemes(dir); CheckCards(); },
-        ["--dpi"] = (_, _) => { CheckDpi(); CheckCanvasLoss(); }
+        ["--dpi"] = (_, _) => { CheckDpi(); CheckCanvasLoss(); },
+        ["--names"] = (_, _) => CheckAutomationNames()
     };
 
     [STAThread]

@@ -37,6 +37,8 @@ public sealed class SideRow(PanelRow row, System.Windows.Media.Geometry icon) : 
     public Thickness Indent => new(8 + Row.Level * 20, 0, 4, 0);
     public Visibility TwistVisibility => Row.Open is null ? Visibility.Collapsed : Visibility.Visible;
     public double TwistAngle => Row.Open == false ? -90 : 0;
+    // What a screen reader says for the row: the list asks each item for it. The house on the start page has no words.
+    public override string ToString() => Row.Kind == "start" ? $"{Name}, {Loc.T("StartPageNote")}" : Name;
 }
 
 public partial class EditorWindow : Window

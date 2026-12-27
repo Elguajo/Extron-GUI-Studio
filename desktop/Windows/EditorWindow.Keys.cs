@@ -18,6 +18,7 @@ public sealed class KeyRow(string id, string name, string path) : INotifyPropert
     public bool Changed => shown.Changed;
     public bool Recording => shown.Recording;
     public string Spoken => $"{name}, {path}: {Keys}";
+    public override string ToString() => Spoken;  // the list of keys asks for it
 
     public void Show(string keys, bool changed, bool recording)
     {

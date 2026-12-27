@@ -6,7 +6,10 @@ using Editor.Core.Model;
 namespace Editor.Windows;
 
 // A touch panel in the canvas tool's list. Icon* is its outline to scale in a 20 x 20 square.
-public sealed record CanvasPreset(string Key, string Name, string Size, double IconWidth, double IconHeight, bool Current, bool Can, string Tip);
+public sealed record CanvasPreset(string Key, string Name, string Size, double IconWidth, double IconHeight, bool Current, bool Can, string Tip)
+{
+    public override string ToString() => Name;  // said by a screen reader instead of the record's dump
+}
 
 // The canvas tool (05-054), as Figma's Frame: a new project is an empty canvas, and the right panel offers the touch
 // panels. One click gives the canvas its panel and first page, a drag on the field draws one of any size. All pages of a

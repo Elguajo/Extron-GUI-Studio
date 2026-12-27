@@ -25,6 +25,7 @@ public sealed class HomeFile(string path, string name, bool sample) : INotifyPro
     public bool Sample { get; } = sample;
     public string Folder => Sample ? "" : System.IO.Path.GetDirectoryName(Path) ?? "";
     public string Tip => Sample ? Name : Path;
+    public override string ToString() => Name;  // the lists of projects ask for it
 
     // null: not read yet, or it cannot be read
     public ImageSource? Picture { get; private set; }

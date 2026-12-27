@@ -1,7 +1,11 @@
 namespace Editor.Windows;
 
 // One key of a combination, and what stands before the next one: "+" inside it, "or" between two, nothing at the end
-public sealed record KeyPart(string Text, string After);
+public sealed record KeyPart(string Text, string After)
+{
+    // A screen reader says the key and the sign after it, not the record's dump
+    public override string ToString() => After.Length == 0 ? Text : $"{Text} {After}";
+}
 
 // A line of the shortcuts window (05-073). Keys: every way to do the same, each as its keys in order.
 public sealed class ShortcutRow(string name, string group, IReadOnlyList<IReadOnlyList<string>> keys, bool changed = false)

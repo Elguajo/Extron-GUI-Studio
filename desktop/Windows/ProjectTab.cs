@@ -57,6 +57,7 @@ public sealed class ProjectTab : INotifyPropertyChanged
     public string Tip => File?.Path ?? Loc.Format("UntitledTip", Name);
     // What a screen reader says: the dot has no words
     public string Spoken => Modified ? Loc.Format("UnsavedTab", Name) : Name;
+    public override string ToString() => Spoken;  // the row of tabs asks for it
 
     public bool Current { get => current; internal set => Set(ref current, value); }
     public bool Modified { get => modified; internal set { if (Set(ref modified, value)) Tell(nameof(Spoken)); } }

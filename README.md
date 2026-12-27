@@ -22,4 +22,9 @@ This repository currently contains the project plan and branding. There is no ru
 
 Jilo and [Extron GUI Studio](https://github.com/Elguajo/Extron-GUI-Studio) will ship independently. We plan to share editing operations, starting with spacing. Extron panel profiles and GDL compatibility stay in Extron GUI Studio.
 
-Read the shared core proposal in [English](docs/shared-core.md) or [Russian](docs/shared-core.ru.md).
+The target is one repository with two independent builds. Migration has not started. Extron GUI Studio development continues in its current repository.
+
+| Document | English | Русский |
+| --- | --- | --- |
+| Repository structure and module ownership | [Architecture](docs/shared-core.md) | [Архитектура](docs/shared-core.ru.md) |
+| Migration steps, acceptance checks and recovery | [Migration plan](docs/migration.md) | [План перехода](docs/migration.ru.md) |

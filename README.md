@@ -20,11 +20,11 @@ This repository currently contains the project plan and branding. There is no ru
 
 ## Development
 
-Jilo and [Extron GUI Studio](https://github.com/Elguajo/Extron-GUI-Studio) will ship independently. We plan to share editing operations, starting with spacing. Extron panel profiles and GDL compatibility stay in Extron GUI Studio.
+Jilo develops here. [Extron GUI Studio](https://github.com/Elguajo/Extron-GUI-Studio) continues in its own repository with its own releases. Jilo can explore fractional layout and new design tools independently of Extron panel and GDL constraints.
 
-The target is one repository with two independent builds. Migration has not started. Extron GUI Studio development continues in its current repository.
+We plan to share a versioned geometry library, starting with equal spacing. The library is not available yet. The first Jilo milestone is a device-free canvas with three selectable objects and undo.
 
 | Document | English | Русский |
 | --- | --- | --- |
-| Repository structure and module ownership | [Architecture](docs/shared-core.md) | [Архитектура](docs/shared-core.ru.md) |
-| Migration steps, acceptance checks and recovery | [Migration plan](docs/migration.md) | [План перехода](docs/migration.ru.md) |
+| Product boundaries and shared library | [Architecture](docs/shared-core.md) | [Архитектура](docs/shared-core.ru.md) |
+| Parallel work, integration checks and rollback | [Development plan](docs/migration.md) | [План разработки](docs/migration.ru.md) |

@@ -1,0 +1,41 @@
+<#
+Takes the work of a sister repository into this one (docs/shared-core.ru.md): the folders of paths.txt are merged as Git
+does, everything else stays as it is here. One local commit, nothing is pushed.
+
+  git remote add studio https://github.com/Elguajo/Extron-GUI-Studio.git     # once
+  ./tools/shared/take.ps1 studio/main
+#>
+param([Parameter(Mandatory)][string]$From)
+$ErrorActionPreference = 'Stop'
+Set-Location (git rev-parse --show-toplevel)
+
+function Invoke-Git {
+    $said = & git -c core.safecrlf=false @args 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' '): $said" }
+    $said
+}
+
+if (Invoke-Git status --porcelain) { throw 'Commit or put aside your changes first: the merge must start from a clean tree.' }
+$commit = Invoke-Git rev-parse --verify "$From^{commit}"
+if (-not (git merge-base HEAD $commit)) { throw "$From has no common history with this repository." }
+git merge-base --is-ancestor $commit HEAD
+if ($LASTEXITCODE -eq 0) { "Everything of $From is here already."; exit }
+
+$others = @('--', '.') + (Get-Content (Join-Path $PSScriptRoot paths.txt) | Where-Object { $_ } | ForEach-Object { ":(exclude)$_" })
+# A conflict ends it with an error too; those in the shared folders are left to resolve
+& git -c core.safecrlf=false merge --no-commit --no-ff --quiet $commit 2>&1 | Out-Null
+if (-not (Test-Path (Invoke-Git rev-parse --git-path MERGE_HEAD))) { throw "The merge of $From did not start." }
+# The tree was clean, so what differs outside the shared folders came with the merge
+Invoke-Git reset --quiet HEAD @others | Out-Null
+if (Invoke-Git diff --name-only @others) { Invoke-Git checkout --quiet @others | Out-Null }
+Invoke-Git clean -fdq @others | Out-Null
+
+$open = @(Invoke-Git diff --name-only --diff-filter=U)
+if ($open) {
+    "Conflicts to resolve, then git commit (or git merge --abort):"
+    $open
+    exit 1
+}
+Invoke-Git commit --quiet -m "Take the shared core from $From" | Out-Null
+"Taken from ${From}:"
+Invoke-Git diff --shortstat HEAD~1 HEAD

@@ -15,30 +15,13 @@ public sealed record WrongNumber(string Screen, string? Layer, string Path, stri
 internal static class Integrations
 {
     public const string Field = "integrations";
-    private const string Ids = "ids", Rules = "numbers";
+    public const string Ids = "ids";
     private const int Largest = 65535;
-
-    // The numbers stood on the elements themselves in versions 1 to 3, for one maker alone
-    public const string Earlier = "extron";
-    private static readonly string[] EarlierIds = ["objectId", "controlId"];
 
     public static void Check(JsonObject element)
     {
         if (element.TryGetPropertyValue(Field, out var all) && !(all is JsonObject named && named.All(one => DocumentRules.IsKey(one.Key) && one.Value is JsonObject)))
             throw new InvalidDataException($"'{Field}' holds an object for each integration.");
-    }
-
-    // Version 4 kept the rules in the project until 0.5.0. This program goes by its own, so what is written of them there
-    // is dropped; those of an integration it does not know stay, as everything of it does.
-    public static void DropRules(JsonObject project, IEnumerable<NumberRule> own)
-    {
-        if (project[Field] is not JsonObject all) return;
-        foreach (string name in own.Select(rule => rule.Integration).Distinct())
-        {
-            if (all[name] is not JsonObject one || !one.Remove(Rules)) continue;
-            if (one.Count == 0) all.Remove(name);
-        }
-        if (all.Count == 0) project.Remove(Field);
     }
 
     // Whether a field is a maker's data, and who may set it: a person the numbers whose rule says so, an agent none
@@ -56,19 +39,6 @@ internal static class Integrations
     }
 
     public const string GivenByProgram = "This number is given by the program.";
-
-    // A page or a layer of an earlier version
-    public static void Adopt(JsonObject element)
-    {
-        var ids = new JsonObject();
-        foreach (string field in EarlierIds)
-        {
-            var id = element[field];
-            element.Remove(field);
-            if (id is not null) ids[field] = id;
-        }
-        if (ids.Count > 0) element[Field] = new JsonObject { [Earlier] = new JsonObject { [Ids] = ids } };
-    }
 
     private static IEnumerable<(string Name, JsonObject Ids)> Of(JsonObject element)
     {

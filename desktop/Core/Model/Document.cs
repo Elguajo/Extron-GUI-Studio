@@ -15,8 +15,6 @@ public sealed partial class Document
     // canvas of its own size in place of a preset. Version 4 (docs/schema-4.ru.md) is all of them: the Offline Page is
     // there once it is needed, and a device maker's numbers stand in "integrations", not on every layer.
     private const string Family = "jilo/";
-    // The editor this one comes from wrote versions 1 to 3 under its own name (EarlierStudio)
-    private const string StudioFamily = "extron-studio/";
     private const int Latest = 4;
     internal const string Schema = "jilo/4";
     // Read from a file of an earlier version, which the next save turns into this one
@@ -104,16 +102,15 @@ public sealed partial class Document
     {
         var root = json as JsonObject ?? throw new InvalidDataException("Expected a JSON object.");
         int version = 1;  // without an envelope
-        bool studio = false;
         if (root.ContainsKey("schema"))
         {
             string? schema = root["schema"]?.GetValue<string>();
-            studio = schema?.StartsWith(StudioFamily, StringComparison.Ordinal) == true;
-            string family = studio ? StudioFamily : Family;
+            bool studio = schema?.StartsWith(EarlierVersions.StudioFamily, StringComparison.Ordinal) == true;
+            string family = studio ? EarlierVersions.StudioFamily : Family;
             if (schema?.StartsWith(family, StringComparison.Ordinal) != true || root.Count != 2 ||
                 !int.TryParse(schema.AsSpan(family.Length), System.Globalization.NumberStyles.None, null, out version) || version < 1)
                 throw new InvalidDataException("Unsupported document version or envelope.");
-            if (version > (studio ? EarlierStudio.Latest : Latest))
+            if (version > (studio ? EarlierVersions.StudioLatest : Latest))
                 throw new InvalidDataException($"This project was saved by a newer version of the editor ({schema}). Update the editor to open it; the file was not changed.");
             root = root["document"] as JsonObject ?? throw new InvalidDataException("Missing document.");
         }
@@ -127,27 +124,10 @@ public sealed partial class Document
             string.IsNullOrWhiteSpace(root["name"]?.GetValue<string>()) ||
             (!sized && string.IsNullOrWhiteSpace(root["profile"]?.GetValue<string>())))
             throw new InvalidDataException("Invalid document fields.");
-        if (!latest) Convert(root);
-        if (studio || EarlierStudio.Is(root)) EarlierStudio.Convert(root);
-        Integrations.DropRules(root, ProjectSetup.Current.Numbers);
+        if (!latest) EarlierVersions.Convert(root);
+        EarlierVersions.DropRules(root);
         return new Document(root, interactive) { Converted = !latest }.SetUp();
     }
-
-    // Versions 1 to 3 to version 4. What is not as it should be is left for the checks to name.
-    private static void Convert(JsonObject root)
-    {
-        IEnumerable<JsonNode?> screens = root.ContainsKey("page") ? [root] : [.. root["pages"] as JsonArray ?? [], .. root["popups"] as JsonArray ?? [], root["offline"]];
-        foreach (var screen in screens.OfType<JsonObject>())
-            foreach (var element in (screen["layers"] as JsonArray ?? []).Prepend(screen["page"]).OfType<JsonObject>()) Integrations.Adopt(element);
-        // Every project had the Offline Page. One that is off, empty and as it was made says nothing.
-        if (root["offline"] is JsonObject offline && offline["enabled"]?.GetValueKind() == JsonValueKind.False && offline["layers"] is JsonArray { Count: 0 } &&
-            offline["page"] is JsonObject page && Text(page, "name") == DocumentRules.OfflineName &&
-            page.All(field => field.Key is "key" or "name" || (field.Key == Integrations.Field && JsonNode.DeepEquals(field.Value, MadeOffline))))
-            root.Remove("offline");
-    }
-
-    // The number the Offline Page of every new project had
-    private static readonly JsonObject MadeOffline = JsonNode.Parse("""{ "extron": { "ids": { "objectId": 65535 } } }""")!.AsObject();
 
     public Document WithLinks(IEnumerable<VisualLink> links)
     {

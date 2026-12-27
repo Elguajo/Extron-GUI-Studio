@@ -184,9 +184,9 @@ internal static partial class Program
         Check(plain.Snapshot()["integrations"] is null && bare.Document.Snapshot()["pages"]![0]!["layers"]![0]!["integrations"] is null, "without a setup a project has no numbers");
         var taken = JsonNode.Parse(File.ReadAllText(Path.Combine(samples, "audio-studio-2.json")))!["document"]!["pages"]![0]!["layers"]![0]!.DeepClone();
         string clip = new JsonObject { ["schema"] = "extron-studio/layers-1", ["origin"] = "", ["screen"] = "home", ["layers"] = new JsonArray(taken), ["links"] = new JsonArray() }.ToJsonString();
-        var fromStudio = studio.PasteLayers(LayerClip.Read(clip)!, ["home"]).Document;
+        var fromStudio = studio.PasteLayers(LayerClip.Read(studio.TakeLayers(["open-audio"], "").Write())!, ["home"]).Document;
         Check(Unique(fromStudio) && fromStudio.Snapshot()["pages"]![0]!["layers"]!.AsArray()[^1]!["integrations"]!.ToJsonString() == """{"extron":{"ids":{"objectId":102,"controlId":8102}}}""" &&
-            LayerClip.Read(clip.Replace("extron-studio/", "other/")) is null, "layers copied in an earlier Studio are pasted, those of another program are not");
+            new[] { "extron-studio/layers-1", "jilo/layers-1", "other/layers-2" }.All(schema => LayerClip.Read(clip.Replace("extron-studio/layers-1", schema)) is null), "layers copied in this version are pasted, those of an earlier one or of another program are not");
     }
 
     static void CheckOtherEdition(Document studio, string samples)

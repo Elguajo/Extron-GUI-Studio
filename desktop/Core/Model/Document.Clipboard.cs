@@ -8,8 +8,6 @@ namespace Editor.Core.Model;
 public sealed class LayerClip
 {
     private const string Schema = "jilo/layers-2";
-    // From an editor that wrote version 3 of a project and earlier ones: the numbers stand on the layers
-    private const string Earlier = "jilo/layers-1", EarlierStudio = "extron-studio/layers-1";
 
     public string Origin { get; }
     internal IReadOnlyList<JsonObject> Layers { get; }
@@ -46,10 +44,8 @@ public sealed class LayerClip
         try
         {
             if (JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) is not JsonObject root) return null;
-            string? schema = root["schema"]?.GetValue<string>();
-            if (schema is not (Schema or Earlier or EarlierStudio)) return null;
-            if (schema != Schema)
-                foreach (var layer in root["layers"]!.AsArray()) Integrations.Adopt(layer!.AsObject());
+            // Of this version alone: a project is kept for years, the clipboard for a minute (05-112, B5)
+            if (root["schema"]?.GetValue<string>() != Schema) return null;
             return new(root["origin"]!.GetValue<string>(), root["layers"]!.AsArray().Select(layer => layer!.AsObject()), root["links"]!.AsArray().Select(link => link!.AsObject()),
                 root["screen"]?.GetValue<string>());
         }

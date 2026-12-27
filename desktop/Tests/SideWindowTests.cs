@@ -115,8 +115,9 @@ internal static partial class Program
             Settle();
             Check(visible == seen && own.IsVisible && On(own) == at, $"own window: {name} ({visible})");
         }
-        Cover(new(wide / 2, tall / 2), false, "on the Studio window it makes room for Settings, then is back");
         Cover(new(wide + 60, 200), true, "beside the Studio window Settings leaves it in sight");
+        // From here on it stands on the Studio window: on a small screen the places beside it are off the monitor
+        Cover(new(wide / 2, tall / 2), false, "on the Studio window it makes room for Settings, then is back");
         moved = On(own);
         window.CommandOf("InspectorBar").Run();
         Settle();

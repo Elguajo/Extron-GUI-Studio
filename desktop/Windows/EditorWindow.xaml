@@ -773,6 +773,7 @@
   <GeometryGroup x:Key="IconZoomOut"><EllipseGeometry Center="7,7" RadiusX="4.5" RadiusY="4.5"/><PathGeometry Figures="M10.3,10.3 L14,14 M5,7 H9"/></GeometryGroup>
   <GeometryGroup x:Key="IconFit"><PathGeometry Figures="M2.5,6 V2.5 H6 M10,2.5 H13.5 V6 M13.5,10 V13.5 H10 M6,13.5 H2.5 V10"/></GeometryGroup>
   <GeometryGroup x:Key="IconZoomFull"><PathGeometry Figures="M3,5 L4.5,4 V12 M11.5,5 L13,4 V12 M8,6.5 V6.51 M8,9.5 V9.51"/></GeometryGroup>
+  <GeometryGroup x:Key="IconOutlineView"><PathGeometry Figures="M2.5,2.5 H10.5 V10.5 H2.5 Z M5.5,5.5 H13.5 V13.5 H5.5 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconHoverOutline"><PathGeometry Figures="M13.5,6.5 V2.5 H2.5 V12 H6 M8,7.5 L13.5,10 L11,11 L10,13.5 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconLayersBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M6,3 V13"/></GeometryGroup>
   <GeometryGroup x:Key="IconInspectorBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M10,3 V13"/></GeometryGroup>

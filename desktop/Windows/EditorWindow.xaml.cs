@@ -287,7 +287,7 @@ public partial class EditorWindow : Window
         var near = ActiveTool == ToolChoice.Move && (tool is null or MoveResizeTool) && panFrom is null ? pointer : null;
         pointsNear = near is { } at && HandlesNear(at);
         CanvasRenderer.Draw(canvas, session, camera, tool, settings.HoverOutline ? hover : null, settings.DottedGrid, hoverLink,
-            near is { } mouse ? new((float)mouse.X, (float)mouse.Y) : null);
+            near is { } mouse ? new((float)mouse.X, (float)mouse.Y) : null, outlines);
         looseTool?.DrawOver(canvas, camera);
     }
 

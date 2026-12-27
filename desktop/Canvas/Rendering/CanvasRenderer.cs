@@ -179,22 +179,26 @@ public static class CanvasRenderer
 
     // The canvas with the gesture under way, whichever tool it is: the tool says what it changes and draws the rest over.
     public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, ICanvasTool? tool, string? hover, bool dots, string? linkEnd,
-        SKPoint? pointer = null)
+        SKPoint? pointer = null, bool outlines = false)
     {
-        Draw(canvas, session, camera, hover, dots, tool?.Preview, linkEnd, tool?.PulledLink, frames: tool?.HidesFrames != true, pointer);
+        Draw(canvas, session, camera, hover, dots, tool?.Preview, linkEnd, tool?.PulledLink, frames: tool?.HidesFrames != true, pointer, outlines);
         tool?.DrawOver(canvas, camera);
     }
 
     // linkEnd: the link whose end is under the mouse. pulledLink: its end is being dragged, so its tool draws it.
     // frames: the hover and selection frames. pointer: the mouse when it can take a corner of the selection.
     // dots: PopkaStudio's field (studio.css .viewport): a 1 px dot every 18 px, white at 5.5 %, fixed to the window.
+    // outlines: Design shows the edges of the layers alone (OutlineView). Logic and Try always look as they are.
     public static void Draw(SKCanvas canvas, EditorSession session, Camera camera, string? hover, bool dots = false,
-        DragPreview? drag = null, string? linkEnd = null, string? pulledLink = null, bool frames = true, SKPoint? pointer = null)
+        DragPreview? drag = null, string? linkEnd = null, string? pulledLink = null, bool frames = true, SKPoint? pointer = null,
+        bool outlines = false)
     {
         DrawField(canvas, dots);
         var placed = SceneLayout.Place(session);
         var size = session.Size;
         bool logic = session.Mode == EditorMode.Logic && !session.Trying;
+        outlines &= session.Mode == EditorMode.Design && !session.Trying;
+        float pixels = canvas.TotalMatrix.ScaleX;
         foreach (var p in placed)
         {
             var origin = camera.ToView(p.X, p.Y);
@@ -221,7 +225,8 @@ public static class CanvasRenderer
                 canvas.Translate(origin.X, origin.Y);
                 canvas.Scale((float)camera.Scale);
                 bool touchedByDrag = drag is not null && (ReferenceEquals(drag.Screen, p.Screen) || ReferenceEquals(drag.Target, p.Screen));
-                if (!logic && !session.Trying && !touchedByDrag && p.Screen.Layers.Count >= 256 &&
+                if (outlines) OutlineView.DrawScreen(canvas, p.Screen, size, drag, pixels);
+                else if (!logic && !session.Trying && !touchedByDrag && p.Screen.Layers.Count >= 256 &&
                     session.ShownState == "normal" && (ParseColor(p.Screen.Background) ?? Palette.Page).Alpha == 255)
                     DrawStablePage(canvas, session, p.Screen, size);
                 else DrawScreen(canvas, session, p.Screen, size, drag);
@@ -242,7 +247,7 @@ public static class CanvasRenderer
                 canvas.Save();
                 canvas.Translate(at.X, at.Y);
                 canvas.Scale((float)camera.Scale);
-                drag.DrawMoving(canvas, session);
+                if (outlines) OutlineView.DrawMoving(canvas, drag, pixels); else drag.DrawMoving(canvas, session);
                 canvas.Restore();
             }
             drag.Guides.Draw(canvas, camera, target);

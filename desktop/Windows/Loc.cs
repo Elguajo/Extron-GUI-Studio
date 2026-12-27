@@ -436,6 +436,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["ThemeLight"] = ("Light", "Светлая"),
         ["DottedGrid"] = ("Dotted grid", "Точечная сетка"),
         ["DottedGridTip"] = ("Dots on the field around the screens", "Точки на поле вокруг экранов"),
+        ["OutlineView"] = ("Outline view", "Контурный вид"),
         ["HoverOutline"] = ("Outline on hover", "Рамка при наведении"),
         ["HoverOutlineTip"] = ("A thin frame round the layer under the mouse, on the canvas or in the list", "Тонкая рамка вокруг слоя под мышью, на холсте или в списке"),
         ["ReopenLast"] = ("Open the last project", "Открывать последний проект"),

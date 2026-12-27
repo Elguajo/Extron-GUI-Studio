@@ -22,6 +22,8 @@ if (!Directory.Exists(root))
     return 2;
 }
 
+ProjectFile.EarlierFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Editor.Mcp", "Before jilo-4");
+
 var builder = Host.CreateApplicationBuilder(args);
 // stdout carries the protocol, so every log line goes to stderr.
 builder.Logging.AddConsole(options => options.LogToStandardErrorThreshold = LogLevel.Trace);
@@ -48,11 +50,11 @@ public static class EditorTools
         {
             var text = new StringBuilder("""
                 Jilo projects. Work in this order:
-                1. editor_overview: read the project, its revision, screens, layers (keys, rects, IDs) and links.
+                1. editor_overview: read the project, its revision, screens, layers (keys, rects) and links.
                 2. editor_edit with dryRun=true: check what a batch of operations would change.
                 3. editor_edit with dryRun=false and the same revision: the batch is saved as one undo step.
                 4. On a conflict, read editor_overview again: the editor or someone else saved the project.
-                Keys address everything; Leave internal identifiers unchanged.
+                Keys address everything. "integrations" holds what a device maker's format needs: leave it as it is.
                 Operations (fields as in editor_commands):
                 """);
             foreach (var op in EditorCommands.Operations) text.Append($"\n- {op.Name}: {op.Summary}");
@@ -77,7 +79,7 @@ public static class EditorTools
     });
 
     [McpServerTool(Name = "editor_overview", Title = "Read a project", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("Reads a project: revision, canvas size, screens with their layers (key, kind, name, rect [x, y, width, height], Object and Control ID), links and issues.")]
+    [Description("Reads a project: revision, canvas size, screens with their layers (key, kind, name, rect [x, y, width, height]), links and issues.")]
     public static string Overview(AgentWorkspace workspace,
         [Description("Project path inside the project folder, e.g. room.jilo or room.studio.json.")] string project) =>
         Run(() => workspace.Overview(project));

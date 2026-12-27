@@ -122,7 +122,7 @@ internal static partial class Program
         fresh.GiveLook(look);
         var got = fresh.Layer("mute")!.Data;
         Check(got["states"]!["normal"]!["fill"]!.GetValue<string>() == "#112233" && got["font"]!["size"]!.GetValue<int>() == 31 && got["states"]!["normal"]!["text"]!.GetValue<string>() == "Mute" &&
-            got["controlId"]!.GetValue<int>() == 8101 && fresh.RectOf("mute") == new PixelRect(112, 218, 172, 66) && OneStep(fresh), "look: colours and font arrive, text, ID and place stay, one undo step");
+            got.Id("controlId") == 8101 && fresh.RectOf("mute") == new PixelRect(112, 218, 172, 66) && OneStep(fresh), "look: colours and font arrive, text, ID and place stay, one undo step");
         fresh = Picked("title", "card", "volume");
         string slider = fresh.Layer("volume")!.Data.ToJsonString(), shapeOf = fresh.Layer("card")!.Data.ToJsonString();
         fresh.GiveLook(look);
@@ -216,7 +216,7 @@ internal static partial class Program
         // Shared values and the project's colours
         var several = new ControlBarModel(Picked("mute", "volume"));
         Check(several.Text("X") is null && several.SharedKind is null && new ControlBarModel(Picked("mute")).Text("states.feedback.fill") == "#9E223D" &&
-            new ControlBarModel(Picked("volume")).Text("controlId") == "8102", "values: one layer's own, nothing where layers differ");
+            new ControlBarModel(Picked("volume")).Text("name") == "Volume", "values: one layer's own, nothing where layers differ");
         Check(string.Join(" ", new ControlBarModel(Picked("volume")).Colors().Select(color => color.Word)) == "LevelKey TrackKey ThumbKey" &&
             string.Join(" ", new ControlBarModel(Picked("title")).Colors().Select(color => color.Path)) == "textColor" && new ControlBarModel(Picked("mute")).Colors().Count == 0, "values: the colours of a kind come from the catalog");
         var colors = several.ProjectColors();

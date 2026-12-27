@@ -77,7 +77,7 @@ internal static partial class Program
         {
             var file = JsonNode.Parse(document.Serialize())!;
             var data = file["document"]!;
-            var pages = data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Append(data["offline"]).Select(one => one!["page"]!);
+            var pages = data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Append(data["offline"]).Where(one => one is not null).Select(one => one!["page"]!);
             pages.First(page => (string)page["key"]! == screen)["name"] = "MWMWMWMWMW";
             return Document.Read(file.ToJsonString());
         }

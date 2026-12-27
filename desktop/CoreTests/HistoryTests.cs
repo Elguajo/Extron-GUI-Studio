@@ -31,7 +31,7 @@ internal static partial class Program
             "undo brings Volume back with 104/8102 in its place");
         var volume = Layer(history.Current, "volume");
         Check(PageKeys(history.Current).SequenceEqual(["card", "title", "mute", "volume"]) &&
-            volume["objectId"]!.GetValue<int>() == 104 && volume["controlId"]!.GetValue<int>() == 8102,
+            volume.Id("objectId") == 104 && volume.Id("controlId") == 8102,
             "Volume is fourth again as 104/8102");
         Check(history.Redo() && history.Current.Serialize() == deleted.Serialize() && history.Undo(),
             "redo deletes Volume again, undo restores it");
@@ -62,8 +62,8 @@ internal static partial class Program
         Check(Rect(dragged, "mute").SequenceEqual([127, 224, 172, 66]), "drag moves Mute by 15,6");
         Check(history.Undo() && history.Current.Serialize() == original && !history.CanUndo, "one undo for the whole drag");
         Check(history.Redo() && history.Current.Serialize() == dragged.Serialize() &&
-            Layer(history.Current, "mute")["objectId"]!.GetValue<int>() == 103 &&
-            Layer(history.Current, "mute")["controlId"]!.GetValue<int>() == 8101, "redo restores the drag with 103/8101");
+            Layer(history.Current, "mute").Id("objectId") == 103 &&
+            Layer(history.Current, "mute").Id("controlId") == 8101, "redo restores the drag with 103/8101");
         history.BeginGesture();
         history.Apply(d => d.MoveLayer("mute", 4, 0));
         history.Apply(d => d.MoveLayer("mute", -4, 0));
@@ -87,7 +87,7 @@ internal static partial class Program
         Check(history.Undo() && history.Current.Serialize() == dragged.Serialize(), "A, Au, Aud are one step");
         Check(history.Redo() && history.Redo() && history.Current.Serialize() == audio && !history.CanRedo &&
             JsonNode.DeepEquals(Layer(history.Current, "mute")["states"]!["normal"], Layer(dragged, "mute")["states"]!["normal"]) &&
-            Layer(history.Current, "mute")["controlId"]!.GetValue<int>() == 8101, "redo restores the states with 8101");
+            Layer(history.Current, "mute").Id("controlId") == 8101, "redo restores the states with 8101");
         history.Undo();
         Typed("Muted!");
         Check(!history.CanRedo, "a new edit clears redo");
@@ -141,8 +141,8 @@ internal static partial class Program
             !homeLayersAfterMove.Contains("open-audio") &&
             audioLayersAfterMove.SequenceEqual(["open-volume", "open-audio"]) &&
             allMovedLayers[0]!["key"]!.GetValue<string>() == "open-audio" &&
-            allMovedLayers[0]!["objectId"]!.GetValue<int>() == 101 &&
-            allMovedLayers[0]!["controlId"]!.GetValue<int>() == 8101 &&
+            allMovedLayers[0]!.Id("objectId") == 101 &&
+            allMovedLayers[0]!.Id("controlId") == 8101 &&
             movedLink.Source == "open-audio" &&
             movedLink.Target == "audio" &&
             movedDoc.Behavior.Issues.Count == 0,

@@ -78,7 +78,7 @@ internal static partial class Program
         session.DuplicateSelection();
         var row = session.Screens[0].Layers.Where(layer => layer.Kind == "button").ToList();
         Check(row.Select(layer => layer.X - mute.X).SequenceEqual([0, 100, 200, 300]) && row.All(layer => layer.Y == mute.Y), "Ctrl+D after the drag goes on by the same 100 px");
-        Check(row.Select(layer => layer.Data["controlId"]!.GetValue<int>()).Distinct().Count() == 4 && row.Select(layer => layer.Data["objectId"]!.GetValue<int>()).Distinct().Count() == 4,
+        Check(row.Select(layer => layer.Data.Id("controlId")).Distinct().Count() == 4 && row.Select(layer => layer.Data.Id("objectId")).Distinct().Count() == 4,
             "every copy has a Control ID and an Object ID of its own");
 
         // The copy moved by hand or by the arrows: its whole way from the original counts

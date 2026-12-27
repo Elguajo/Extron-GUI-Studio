@@ -38,9 +38,14 @@ internal static partial class Program
             });
         }
         data["startPage"] = "p1";
-        return Document.Read(Envelope(data));
+        // The sample's layers are of an earlier version, so the project is too
+        data["offline"] = new JsonObject
+        {
+            ["enabled"] = false, ["page"] = new JsonObject { ["key"] = "offline", ["name"] = "Offline Page", ["objectId"] = 65535 }, ["layers"] = new JsonArray()
+        };
+        return Document.Read(Envelope(data, "jilo/2"));
     }
 
-    static string Envelope(JsonObject data) =>
-        new JsonObject { ["schema"] = "jilo/2", ["document"] = data.DeepClone() }.ToJsonString();
+    static string Envelope(JsonObject data, string schema = "jilo/4") =>
+        new JsonObject { ["schema"] = schema, ["document"] = data.DeepClone() }.ToJsonString();
 }

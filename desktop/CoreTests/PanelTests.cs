@@ -77,7 +77,7 @@ internal static partial class Program
         var drawn = Document.Create(new CanvasSize(900, 500), "Room");
         var (document, _) = EditorCommands.ApplyAll(drawn, new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 }));
         var overview = EditorCommands.Overview(document);
-        Check(document.Size == new CanvasSize(400, 300) && overview["profile"] is null && overview["schema"]!.GetValue<string>() == "jilo/3" &&
+        Check(document.Size == new CanvasSize(400, 300) && overview["profile"] is null && overview["schema"]!.GetValue<string>() == "jilo/4" &&
             EditorCommands.ApplyAll(document, new JsonArray(new JsonObject { ["op"] = "setPreset", ["profile"] = "portrait" })).Document.Preset == "portrait", "own size: the agent sees and changes it");
         Reject(() => EditorCommands.ApplyAll(Document.Create("landscape", "Room"), new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 })), "own size: the agent keeps a touch panel's size");
     }
@@ -130,7 +130,7 @@ internal static partial class Program
         {
             var state = panel.Read();
             var data = s.Document.Snapshot();
-            var screens = data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Append(data["offline"]).ToList();
+            var screens = data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Append(data["offline"]).Where(screen => screen is not null).ToList();
             var screen = screens.Single(n => (string)n!["page"]!["key"]! == s.ActiveScreen)!;
             if (!JsonNode.DeepEquals(state.Screen.Page, screen["page"])) return false;
             var layers = screen["layers"]!.AsArray().Where(l => s.Selected.Contains((string)l!["key"]!)).ToList();
@@ -210,7 +210,7 @@ internal static partial class Program
                 expected.Add((null, "Popup", "popups", 0, false));
                 if (panel.PopupsOpen) expected.AddRange(popups.Select(n => Row(n, "popup", 1)));
             }
-            if ((bool)data["offline"]!["enabled"]!) expected.Add(Row(data["offline"], "offline"));
+            if ((bool?)data["offline"]?["enabled"] == true) expected.Add(Row(data["offline"], "offline"));
             return panel.Rows().Select(r => (r.Key, r.Name, r.Kind, r.Level, r.Selected)).SequenceEqual(expected);
         }
 

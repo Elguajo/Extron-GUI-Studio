@@ -12,7 +12,7 @@ public sealed partial class Document
         var control = ControlCatalog.Get(kind);
         var draft = new Draft(this);
         var target = draft.Screen(screenKey);
-        var (keys, objects, controls) = Identities(draft.Screens);
+        var keys = KeysOf(draft.Screens);
         ReserveLinkEnds(keys);
         foreach (var link in Behavior?.Links ?? []) keys.Add(link.Key);
         int n = Enumerable.Range(1, int.MaxValue - 1).First(n => !keys.Contains($"{kind}-{n}"));
@@ -21,8 +21,6 @@ public sealed partial class Document
         var layer = new JsonObject
         {
             ["key"] = key, ["kind"] = kind, ["name"] = $"{title} {n}",
-            ["objectId"] = FirstAvailable(objects, "Object ID"),
-            ["controlId"] = control.NeedsControlId ? JsonValue.Create(FirstAvailable(controls, "Control ID")) : null,
             ["rect"] = new JsonArray(rect.X, rect.Y, rect.Width, rect.Height)
         };
         control.Fill(layer, title, target.Page["background"]?.GetValue<string>());
@@ -37,7 +35,7 @@ public sealed partial class Document
         var graph = Behavior ?? throw new InvalidOperationException($"{nameof(AddLink)} needs a document with pages (version 2).");
         if (graph.FindEquivalentLink(source, trigger, action, target) is { } same)
             return new(this, same.Key);
-        var (taken, _, _) = Identities(new Draft(this).Screens);
+        var taken = KeysOf(new Draft(this).Screens);
         foreach (var link in graph.Links) taken.Add(link.Key);
         string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"link-{n}").First(k => !taken.Contains(k));
         var updated = WithLinks([.. graph.Links, new VisualLink(key, source, trigger, action, target)]);
@@ -83,9 +81,6 @@ public sealed partial class Document
     private static InvalidOperationException Unfit(LinkIssue issue, LinkAction action) => new(issue.Field == "source"
         ? $"'{issue.MissingOrInvalidKey}' is not a button."
         : $"'{issue.MissingOrInvalidKey}' is not a {(action == LinkAction.Navigate ? "page" : "popup")}.");
-
-    private static int FirstAvailable(HashSet<int> used, string field) => Enumerable.Range(1, 65535).FirstOrDefault(n => !used.Contains(n)) is int id && id > 0
-        ? id : throw new InvalidOperationException($"No free {field} in 1–65535.");
 
     // The inspector edits known fields of a layer or screen, preserving keys and unrelated native data.
     public Document WithProperty(string key, string field, string value, bool screen = false)
@@ -264,17 +259,10 @@ public sealed partial class Document
         JsonNode parsed;
         if (field == "name")
         {
-            if (trimmed.Length == 0 || (screen && (node["name"]?.GetValue<string>() == DocumentRules.OfflineName ||
+            if (trimmed.Length == 0 || (screen && (node["name"]?.GetValue<string>() == DocumentRules.OfflineName || DocumentRules.IsOfflineName(trimmed) ||
                 screens.Any(s => s.Key != key && string.Equals(s.Page["name"]?.GetValue<string>(), trimmed, StringComparison.OrdinalIgnoreCase)))))
                 throw new InvalidOperationException("Enter a unique, nonempty screen name or a nonempty layer name.");
             parsed = JsonValue.Create(trimmed);
-        }
-        else if (!screen && field == "controlId")
-        {
-            if (node[member] is null || !int.TryParse(trimmed, out int id) || id is < 1 or > 65535 ||
-                screens.SelectMany(s => s.Layers).Any(l => l["key"]?.GetValue<string>() != key && l[member]?.GetValue<int>() == id))
-                throw new InvalidOperationException("Enter an unused Control ID from 1 to 65535.");
-            parsed = JsonValue.Create(id);
         }
         else if (screen && field == "background") parsed = Parse(PropertyRule.Color, field, value, node);
         else if (!screen && ControlCatalog.Find(node["kind"]?.GetValue<string>())?.Properties.TryGetValue(field, out var rule) == true)

@@ -1,6 +1,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
+using Editor.Core.Model;
 
 namespace Editor.Windows;
 
@@ -11,6 +12,7 @@ public partial class App : Application
         base.OnStartup(e);
         // One button on the taskbar for an edition, wherever its folder lies
         _ = SetCurrentProcessExplicitAppUserModelID(Edition.Current.AppId);
+        ProjectFile.EarlierFolder = Path.Combine(Path.GetDirectoryName(AppSettings.DefaultPath)!, "Before jilo-4");
         // A command-line project takes precedence over startup preferences.
         var settings = AppSettings.Current;
         string? file = e.Args.Length > 0 ? e.Args[0]

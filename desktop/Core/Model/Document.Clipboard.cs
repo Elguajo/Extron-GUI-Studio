@@ -7,7 +7,9 @@ namespace Editor.Core.Model;
 // Links are the arrows that start at the layers, Screen is where they lay: both for a paste into the same project.
 public sealed class LayerClip
 {
-    private const string Schema = "jilo/layers-1";
+    private const string Schema = "jilo/layers-2";
+    // From an editor that wrote version 3 of a project and earlier ones: the numbers stand on the layers
+    private const string Earlier = "jilo/layers-1";
 
     public string Origin { get; }
     internal IReadOnlyList<JsonObject> Layers { get; }
@@ -44,8 +46,11 @@ public sealed class LayerClip
         if (string.IsNullOrWhiteSpace(text)) return null;
         try
         {
-            if (JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) is not JsonObject root ||
-                root["schema"]?.GetValue<string>() != Schema) return null;
+            if (JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) is not JsonObject root) return null;
+            string? schema = root["schema"]?.GetValue<string>();
+            if (schema is not (Schema or Earlier)) return null;
+            if (schema == Earlier)
+                foreach (var layer in root["layers"]!.AsArray()) Integrations.Adopt(layer!.AsObject());
             return new(root["origin"]!.GetValue<string>(), root["layers"]!.AsArray().Select(layer => layer!.AsObject()), root["links"]!.AsArray().Select(link => link!.AsObject()),
                 root["screen"]?.GetValue<string>());
         }
@@ -55,11 +60,8 @@ public sealed class LayerClip
     private static bool Sound(JsonObject layer) =>
         layer["key"] is JsonValue key && key.TryGetValue(out string? name) && DocumentRules.IsKey(name) &&
         layer["kind"] is JsonValue kind && kind.TryGetValue(out string? type) && ControlCatalog.Find(type) is not null &&
-        Id(layer["objectId"]) && (layer["controlId"] is null || Id(layer["controlId"])) &&
         layer["rect"] is JsonArray { Count: 4 } rect && rect.All(side => side is JsonValue value && value.TryGetValue(out int _)) &&
         rect[2]!.GetValue<int>() > 0 && rect[3]!.GetValue<int>() > 0;
-
-    private static bool Id(JsonNode? node) => node is JsonValue value && value.TryGetValue(out int id) && id is >= 1 and <= 65535;
 }
 
 public sealed partial class Document
@@ -77,7 +79,7 @@ public sealed partial class Document
     private static void GiveLinks(Draft draft, IReadOnlyList<JsonObject> links, string? from, IEnumerable<(string Original, string Copy, string Screen)> copies)
     {
         if (links.Count == 0 || draft.Frame["links"] is null) return;
-        var keys = Identities(draft.Screens).Keys;
+        var keys = KeysOf(draft.Screens);
         foreach (var link in draft.Frame["links"]!.AsArray()) keys.Add(link!["key"]!.GetValue<string>());
         var popups = draft.Frame["popups"]!.AsArray().Select(popup => popup!["page"]!["key"]!.GetValue<string>()).ToHashSet(StringComparer.Ordinal);
         var screens = draft.Screens.Select(screen => screen.Key).ToHashSet(StringComparer.Ordinal);
@@ -99,8 +101,8 @@ public sealed partial class Document
             }
     }
 
-    // The clip's layers in front on each of the screens, dx, dy from where they were. A layer keeps its key, Object ID and
-    // Control ID while they are free, as GUI Designer's "keep IDs the same", and takes the next free ones otherwise. So
+    // The clip's layers in front on each of the screens, dx, dy from where they were. A layer keeps its key and
+    // numbers while they are free, as GUI Designer's "keep IDs the same", and takes the next free ones otherwise. So
     // cut layers come back as they were, and a second paste of them, or a copy beside the original, gets its own.
     // home: the clip was taken in this project, so its links know their screens and every pasted button gets them.
     public LayerCopies PasteLayers(LayerClip clip, IReadOnlyCollection<string> screenKeys, int dx = 0, int dy = 0, bool home = false)
@@ -108,7 +110,8 @@ public sealed partial class Document
         if (screenKeys.Count == 0) throw new InvalidOperationException("No screens are given.");
         var draft = new Draft(this);
         var screens = draft.Screens;
-        var (keys, objects, controls) = Identities(screens);
+        var keys = KeysOf(screens);
+        var numbers = NumbersOf(screens);
         ReserveLinkEnds(keys);
         foreach (var link in Behavior?.Links ?? []) keys.Add(link.Key);
         foreach (var link in clip.Links) keys.Add(link["key"]!.GetValue<string>());  // these come back with their layers
@@ -126,8 +129,7 @@ public sealed partial class Document
                 string key = LayerClip.KeyOf(copy);
                 if (!keys.Add(key)) keys.Add(key = Enumerable.Range(2, int.MaxValue - 2).Select(n => $"{LayerClip.KeyOf(original)}-{n}").First(k => !keys.Contains(k)));
                 copy["key"] = key;
-                copy["objectId"] = Own(objects, copy["objectId"]!, "Object ID");
-                if (copy["controlId"] is { } control) copy["controlId"] = Own(controls, control, "Control ID");
+                numbers.Give(copy, keep: true);
                 copy.Remove(DocumentRules.Locked);  // as a duplicate: pasted to be put somewhere
                 var rect = LayerClip.RectOf(copy);
                 copy["rect"] = new JsonArray(checked(rect.X + dx), checked(rect.Y + dy), rect.Width, rect.Height);
@@ -143,14 +145,6 @@ public sealed partial class Document
         }
         if (home) GiveLinks(draft, clip.Links, clip.Screen, pasted);
         return new(new Document(draft), made);
-
-        static int Own(HashSet<int> used, JsonNode original, string field)
-        {
-            int id = original.GetValue<int>();
-            if (used.Add(id)) return id;
-            used.Add(id = Allocate(used, original, field));
-            return id;
-        }
     }
 
     // ---------- Groups (05-076) ----------

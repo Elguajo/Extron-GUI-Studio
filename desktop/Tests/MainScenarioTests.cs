@@ -51,7 +51,7 @@ internal static partial class Program
         window.Open(file);
         var session = window.Session;
         Check(session.Document.Serialize() == saved && !window.Modified && session.RectOf("open-audio") == moved &&
-            (int)session.Layer("open-audio")!.Data["objectId"]! == 101 && (int)session.Layer("open-audio")!.Data["controlId"]! == 8101 &&
+            session.Layer("open-audio")!.Data.Id("objectId") == 101 && session.Layer("open-audio")!.Data.Id("controlId") == 8101 &&
             session.Document.Behavior!.Links.Count == 4 && session.Document.Behavior.Links.Take(3).SequenceEqual(original.Behavior!.Links),
             "main scenario: save and reopen keep the move, IDs and links");
 

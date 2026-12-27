@@ -57,8 +57,8 @@ internal static partial class Program
         var made = copies.Select(key => s.Layer(key)!).ToList();
         Check(Order(s, "home").SequenceEqual(["card", "title", "mute", "volume", "mute-2", "volume-2"]) && s.Selection == "mute-2" &&
             s.RectOf("mute-2") == By(mute, 12, 12) &&
-            s.Screen("home").Layers.Select(l => (int)l.Data["objectId"]!).Distinct().Count() == 6 &&
-            s.Screen("home").Layers.Where(l => l.Data["controlId"] is not null).Select(l => (int)l.Data["controlId"]!).Distinct().Count() == 4,
+            s.Screen("home").Layers.Select(l => l.Data.Id("objectId")).Distinct().Count() == 6 &&
+            s.Screen("home").Layers.Where(l => l.Data.FindId("controlId") is not null).Select(l => l.Data.Id("controlId")).Distinct().Count() == 4,
             "copies lie above the group in its order, with their own IDs, and become the selection");
         Check(s.Undo() && !s.CanUndo && s.Selection is null && s.Document.Serialize() == untouched, "one undo removes both copies");
         s.SelectMany(["card", "volume"]);

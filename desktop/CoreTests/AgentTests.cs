@@ -43,12 +43,12 @@ internal static partial class Program
 
         var copy = EditorCommands.ApplyAll(audio, Ops("""[{"op":"duplicateLayer","layer":"open-audio"}]"""));
         var added = EditorCommands.Describe(audio, copy.Document)[0]!;
-        Check(added["change"]!.GetValue<string>() == "layerAdded" && added["controlId"]!.GetValue<int>() != 8101,
+        Check(added["change"]!.GetValue<string>() == "layerAdded" && added.Id("controlId") is not 8101,
             "agent copy gets a new Control ID from the core");
         var overview = EditorCommands.Overview(audio);
-        Check(overview["screens"]!.AsArray().Count == 4 && overview["links"]!.AsArray().Count == 3 &&
+        Check(overview["screens"]!.AsArray().Count == 3 && overview["links"]!.AsArray().Count == 3 &&
             overview["issues"]!.AsArray() is [{ } dead] && (string)dead["screen"]! == "audio" && (string)dead["severity"]! == "warning" && overview["size"]!["width"]!.GetValue<int>() == audio.Size.Width,
-            "agent overview: four screens, three links, a warning of the page with no way on");
+            "agent overview: three screens, three links, a warning of the page with no way on");
         var outside = EditorCommands.ApplyAll(audio, Ops("""[{"op":"placeLayer","layer":"open-audio","x":-5,"y":0}]""")).Document;
         Check(EditorCommands.Check(outside).Any(i => i!["layer"]?.GetValue<string>() == "open-audio"),
             "agent check warns about a layer outside the panel");

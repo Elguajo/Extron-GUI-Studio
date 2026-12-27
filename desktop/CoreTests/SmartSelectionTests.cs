@@ -78,11 +78,11 @@ internal static partial class Program
         void Edit(string name, Action<EditorSession> act, params int[] xs)
         {
             var s = Row();
-            var ids = keys.ToDictionary(key => key, key => (s.Layer(key)!.Data["objectId"]!.ToJsonString(), s.Layer(key)!.Data["controlId"]!.ToJsonString()));
+            var ids = keys.ToDictionary(key => key, key => (s.Layer(key)!.Data.FindId("objectId").ToString(), s.Layer(key)!.Data.FindId("controlId").ToString()));
             string order = string.Join(",", s.Screen("home").Layers.Select(layer => layer.Key));
             act(s);
             string after = s.Document.Serialize();
-            Check(Xs(s).SequenceEqual(xs) && keys.All(key => ids[key] == (s.Layer(key)!.Data["objectId"]!.ToJsonString(), s.Layer(key)!.Data["controlId"]!.ToJsonString())) &&
+            Check(Xs(s).SequenceEqual(xs) && keys.All(key => ids[key] == (s.Layer(key)!.Data.FindId("objectId").ToString(), s.Layer(key)!.Data.FindId("controlId").ToString())) &&
                 order == string.Join(",", s.Screen("home").Layers.Select(layer => layer.Key)) && s.Smart is not null && s.Selected.Count == 4, name + ": IDs, stacking and selection stay");
             Check(s.Undo() && !s.CanUndo && s.Document.Serialize() == untouched && s.Redo() && s.Document.Serialize() == after, name + ": one undo step");
         }
@@ -118,7 +118,7 @@ internal static partial class Program
         marks.DuplicateSelection();
         string copy = marks.Marked.Single();
         Check(Xs(marks).SequenceEqual([40, 160, 400, 520]) && marks.RectOf(copy).X == 280 && marks.Selected.Count == 5 &&
-            marks.Screens.SelectMany(screen => screen.Layers).Select(layer => layer.Data["objectId"]!.GetValue<int>()).GroupBy(id => id).All(group => group.Count() == 1), "copy a marked one: right after the original, IDs of its own, the rest make room");
+            marks.Screens.SelectMany(screen => screen.Layers).Select(layer => layer.Key).GroupBy(key => key).All(group => group.Count() == 1), "copy a marked one: right after the original, IDs of its own, the rest make room");
         Check(marks.Undo() && !marks.CanUndo && marks.Document.Serialize() == untouched, "copy a marked one: one undo step");
         marks.SelectMany(keys);
         marks.Mark([keys[0], keys[3]]);
@@ -235,7 +235,7 @@ internal static partial class Program
         var (loose, parts) = Buttons([.. ButtonRow(3, 20), new(290, 610, 20, 20)]);
         var grouped = new EditorSession(loose.GroupLayers([parts[2], parts[3]]));
         grouped.SelectMany(parts);
-        List<string?> Ids() => [.. parts.Select(key => grouped.Layer(key)!.Data["objectId"]?.ToJsonString())];
+        List<string?> Ids() => [.. parts.Select(key => grouped.Layer(key)!.Data.FindId("objectId")?.ToString())];
         var ids = Ids();
         grouped.Mark([parts[2], parts[3]]);
         grouped.ResizeSmart(parts[2], new(280, 600, 200, 100));

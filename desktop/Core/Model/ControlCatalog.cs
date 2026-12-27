@@ -46,7 +46,6 @@ public sealed record ControlKind(string Key, int Width, int Height, IReadOnlyLis
     // The letter that chooses its tool in Design
     public required char Shortcut { get; init; }
     // GDL: the processor addresses it by a Control ID
-    public bool NeedsControlId { get; init; }
     // Normal, Feedback and Pressed, each with its own text and colours
     public bool HasStates { get; init; }
     // A finger on it presses it and runs its links
@@ -95,7 +94,7 @@ public static class ControlCatalog
         TextSection("states.normal.textAlign")
     ])
     {
-        Shortcut = 'B', NeedsControlId = true, HasStates = true, RunsLinks = true,
+        Shortcut = 'B', HasStates = true, RunsLinks = true,
         Fill = (layer, title, _) =>
         {
             JsonObject State(string name, string fill) => new()
@@ -153,7 +152,7 @@ public static class ControlCatalog
         new("Appearance", new PropertyRow(new("native.radius", "Radius", PropertyRule.NotNegative))) { Hidden = true }
     ])
     {
-        Shortcut = 'S', NeedsControlId = true, SetsValue = true,
+        Shortcut = 'S', SetsValue = true,
         Fill = (layer, _, _) =>
         {
             layer["orientation"] = "left-to-right";

@@ -55,6 +55,7 @@ public sealed class ProjectFile : IDisposable
         draftDirectory = draftFolder ?? System.IO.Path.GetDirectoryName(path)!;
         Path = path;
         Saved = saved;
+        earlier = saved.Converted;
         Revision = revision;
         // Held while the window is open; the system removes it when the process ends, even in a crash.
         owner = new FileStream(Side(id, "owner"), FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose);
@@ -68,6 +69,24 @@ public sealed class ProjectFile : IDisposable
         byte[] bytes = Encode(document);
         using (Lock(path)) Replace(path, bytes, overwrite: false);
         return new ProjectFile(path, document, Hash(bytes));
+    }
+
+    // Where a file of an earlier version is copied before the first save in this one: versions of the editor before it
+    // cannot open the project any more. Each program names its own folder.
+    public static string? EarlierFolder { get; set; }
+    private bool earlier;
+
+    // The save is not refused for it: the project itself is converted whole
+    private void KeepEarlier(byte[] bytes)
+    {
+        if (EarlierFolder is not { } folder) return;
+        try
+        {
+            Directory.CreateDirectory(folder);
+            string name = $"{Title(Path)} {DateTime.Now:yyyy-MM-dd HH-mm-ss}";
+            System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, name + System.IO.Path.GetFileName(Path)[Title(Path).Length..]), bytes);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
     // Opening writes nothing to the project: no migration, no "modified" mark.
@@ -203,6 +222,7 @@ public sealed class ProjectFile : IDisposable
                     : throw new IOException($"'{System.IO.Path.GetFileName(Path)}' is gone.");
                 string revision = Hash(disk);
                 if (revision != Revision) throw new ProjectConflictException(Path, Decode(disk), revision);
+                if (earlier) KeepEarlier(disk);
                 Replace(Path, bytes, overwrite: true);
             }
         }
@@ -212,6 +232,7 @@ public sealed class ProjectFile : IDisposable
             throw;
         }
         Saved = current;
+        earlier = false;
         Revision = Hash(bytes);
         DropDraft();
     }

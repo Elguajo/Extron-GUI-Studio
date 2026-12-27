@@ -146,5 +146,5 @@ internal static partial class Program
 
     // Every layer's key, Object ID and Control ID in document order
     static List<string> Identities(EditorSession session) => [.. session.Screens.SelectMany(screen => screen.Layers)
-        .Select(layer => $"{layer.Key}:{layer.Data["objectId"]}:{layer.Data["controlId"]}")];
+        .Select(layer => $"{layer.Key}:{layer.Data.FindId("objectId")}:{layer.Data.FindId("controlId")}")];
 }

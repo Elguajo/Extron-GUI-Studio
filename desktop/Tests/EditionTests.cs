@@ -55,7 +55,7 @@ internal static partial class Program
             Check(window.Title == "Test Edition · Beta" && ids.Contains("Wall 900"), "edition: its name in the window, its canvas size on the home page");
             window.NewProject("wall-900");
             var session = window.Session;
-            Check(session.Size == new CanvasSize(900, 600) && session.Document.Preset is null && session.Document.Serialize().Contains("\"jilo/3\"") && Edition.PresetOf(session.Document) == "wall-900",
+            Check(session.Size == new CanvasSize(900, 600) && session.Document.Preset is null && session.Document.Serialize().Contains("\"canvas\"") && Edition.PresetOf(session.Document) == "wall-900",
                 "edition: its own size is written into the project, not its key");
             window.TakePreset("wall-900");
             Check(session.Screens.Count == 2, "edition: the size taken again adds a page, as a general one");

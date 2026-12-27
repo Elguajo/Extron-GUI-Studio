@@ -29,9 +29,9 @@ internal static partial class Program
         Check(!session.CanUndo, "a field: the same number writes nothing");
         foreach (string bad in new[] { "172/0", "5/2", "10-20", "2147483647+1" })
             Reject(() => Type("W", bad), $"a field: {bad} in W is refused");
-        string id = session.Layer("mute")!.Data["controlId"]!.ToString();
+        string id = session.Layer("mute")!.Data.Id("controlId").ToString();
         Reject(() => Type("controlId", "8100+1"), "a field: a Control ID is not reckoned");
-        Check(session.Layer("mute")!.Data["controlId"]!.ToString() == id && !session.CanUndo, "a field: nothing refused is written");
+        Check(session.Layer("mute")!.Data.Id("controlId").ToString() == id && !session.CanUndo, "a field: nothing refused is written");
         Type("name", "1+1");
         Check(session.Layer("mute")!.Name == "1+1", "a field: a name stays as typed");
 

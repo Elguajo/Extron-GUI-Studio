@@ -16,7 +16,7 @@ public static class ControlBar
     private static readonly string[] Logic = ["behavior", "connect", "map"];
 
     // The place, the size and the Control ID stand on the right card at all times, so here they are only in the list (05-068)
-    private static readonly string[] UsualDesign = [.. Design.Where(section => section is not ("geometry" or "id"))];
+    private static readonly string[] UsualDesign = [.. Design.Where(section => section != "geometry")];
 
     // Every section of a mode, all that may be put on the panel
     public static IReadOnlyList<string> Sections(EditorMode mode) => mode == EditorMode.Design ? Design : Logic;
@@ -111,7 +111,6 @@ public sealed class ControlBarModel(EditorSession session)
         "range" => Has("min") && Has("max"),
         "similar" or "toscreen" or "geometry" or "order" => layers.Count > 0,
         "align" or "gap" or "same" => Many,
-        "id" => One && Text("controlId") is not null,
         "behavior" => layers.Count == 0 || session.LinkSources.Count > 0,
         "connect" => session.LinkSources.Count > 0,
         "map" => layers.Count == 0 && session.Screens.Count > 1,
@@ -131,7 +130,7 @@ public sealed class ControlBarModel(EditorSession session)
         "toscreen" => Many ? 10 : 7,
         "geometry" => One ? 5 : 4,
         "font" => One ? 6 : 7,
-        "range" or "same" or "id" or "ids" => 5,
+        "range" or "same" or "ids" => 5,
         "text" => 4,
         "radius" => 3,
         "order" => Many ? 3 : 1,

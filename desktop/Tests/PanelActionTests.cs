@@ -17,9 +17,8 @@ internal static partial class Program
                 $"add {kind} selects the new front layer");
         }
         var newLayers = session.Screen("home").Layers;
-        Check(newLayers.Select(l => (int)l.Data["objectId"]!).Distinct().Count() == newLayers.Count &&
-            newLayers.Where(l => l.Data["controlId"] is not null).Select(l => (int)l.Data["controlId"]!).Distinct().Count() == 4,
-            "creation keeps unique Object IDs and Control IDs");
+        Check(string.Join(" ", newLayers.Select(l => $"{l.Data.FindId("objectId")}/{l.Data.FindId("controlId")}")) == "101/ 102/ 103/8101 104/8102 / / / /",
+            "a new control has no device numbers, the project's own layers keep theirs");
         Check(session.Document.Behavior is null && Document.Read(session.Document.Serialize()).Serialize() == session.Document.Serialize(), "new basic controls are saved and read back");
         session.Select("mute");
         var rect = session.RectOf("mute");

@@ -136,7 +136,7 @@ internal static partial class Program
         // A link whose popup is gone keeps its place and may still change its event, in the editor too
         var orphaned = audio.Snapshot();
         orphaned["popups"]!.AsArray().Clear();
-        var broken = Document.Read(new JsonObject { ["schema"] = "jilo/2", ["document"] = orphaned }.ToJsonString());
+        var broken = Document.Read(new JsonObject { ["schema"] = "jilo/4", ["document"] = orphaned }.ToJsonString());
         var repair = new EditorSession(broken);
         repair.SetMode(EditorMode.Logic);
         repair.EditLink(linkKey, ControlEvent.Release);

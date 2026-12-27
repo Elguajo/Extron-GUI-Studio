@@ -38,6 +38,7 @@ internal static partial class Program
         CheckArrangement(doc, dir);
         CheckScreenMove(doc);
         CheckDocumentModel(doc);
+        CheckIntegrations(Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"))), dir);
         CheckHistory(doc);
         CheckStorage(doc, dir);
         CheckVersions(dir);

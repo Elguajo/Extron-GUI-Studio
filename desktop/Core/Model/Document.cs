@@ -10,20 +10,20 @@ public sealed record LinkAdded(Document Document, string Key);
 
 public sealed partial class Document
 {
-    // Files of both versions are in use since 20.12.2026: a new top-level field or a new meaning needs the next number
-    // and a step that converts the version before it (desktop/CoreTests/Versions).
+    // Files of every version are in use: a new top-level field or a new meaning needs the next number and a step that
+    // converts the versions before it (desktop/CoreTests/Versions). Version 1 is one screen, 2 has pages and links, 3 a
+    // canvas of its own size in place of a preset. Version 4 (docs/schema-4.ru.md) is all of them: the Offline Page is
+    // there once it is needed, and a device maker's numbers stand in "integrations", not on every layer.
     private const string Family = "jilo/";
-    private const string Legacy = "jilo/1";
-    private const string Interactive = "jilo/2";
-    // Since 24.12.2026 (05-054): canvas { width, height } stands where version 2 has the preset, the rest is the same.
-    // A project with a touch panel is still written as version 2, so editors before this one open it.
-    private const string Sized = "jilo/3";
+    private const int Latest = 4;
+    internal const string Schema = "jilo/4";
+    // Read from a file of an earlier version, which the next save turns into this one
+    internal bool Converted { get; private init; }
     public BehaviorGraph? Behavior { get; }
     public CanvasSize Size { get; }
     public string Name => frame["name"]!.GetValue<string>();
     // The touch panel; null while the canvas has a size of its own
     public string? Preset => frame["profile"]?.GetValue<string>();
-    internal string Schema => Behavior is null ? Legacy : Preset is null ? Sized : Interactive;
     public static IReadOnlyDictionary<string, CanvasSize> Presets => DocumentRules.Presets;
     public const int LargestCanvas = DocumentRules.LargestCanvas;
 
@@ -31,7 +31,8 @@ public sealed partial class Document
     private Document(JsonObject data, bool interactive)
     {
         Size = SizeOf(data);
-        foreach (var screen in ScreensOf(data)) DocumentRules.CheckPlace(screen["page"]);
+        Integrations.Check(data);
+        foreach (var screen in ScreensOf(data)) DocumentRules.CheckPage(screen["page"]);
         foreach (var screen in ScreensOf(data))
             foreach (var layer in screen["layers"] as JsonArray ?? [])
                 if (layer is JsonObject one) DocumentRules.CheckFlags(one);
@@ -43,13 +44,12 @@ public sealed partial class Document
         (frame, layers) = Split(data);
     }
 
-    // An empty project: one start page, the Offline Page switched off, no popups, resources or links.
+    // An empty project: one start page, no Offline Page, popups, resources or links.
     public static Document Create(string preset, string name)
     {
         if (!DocumentRules.Presets.ContainsKey(preset)) throw new InvalidOperationException($"Unknown canvas preset '{preset}'.");
         if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A project needs a name.");
-        return new Document(Canonical(preset, name, "page-1", Offline("offline", DocumentRules.OfflineObjectId),
-            new JsonArray(Screen("page-1", "Page 1", 1)), new JsonArray(), new JsonArray(), new JsonArray()), true);
+        return new Document(Canonical(preset, name, "page-1", new JsonArray(Screen("page-1", "Page 1")), new JsonArray()), true);
     }
 
     // The same on a canvas of any size, as a frame drawn in Figma: the touch panel is chosen later or never
@@ -73,29 +73,46 @@ public sealed partial class Document
     private static Document Read(JsonNode? json)
     {
         var root = json as JsonObject ?? throw new InvalidDataException("Expected a JSON object.");
-        bool interactive = false, sized = false;
+        int version = 1;  // without an envelope
         if (root.ContainsKey("schema"))
         {
             string? schema = root["schema"]?.GetValue<string>();
-            if (schema is not null && schema.StartsWith(Family, StringComparison.Ordinal) &&
-                int.TryParse(schema.AsSpan(Family.Length), System.Globalization.NumberStyles.None, null, out int version) && version > 3)
-                throw new InvalidDataException($"This project was saved by a newer version of the editor ({schema}). Update the editor to open it; the file was not changed.");
-            if (schema is not (Legacy or Interactive or Sized) || root.Count != 2)
+            if (schema?.StartsWith(Family, StringComparison.Ordinal) != true || root.Count != 2 ||
+                !int.TryParse(schema.AsSpan(Family.Length), System.Globalization.NumberStyles.None, null, out version) || version < 1)
                 throw new InvalidDataException("Unsupported document version or envelope.");
-            sized = schema == Sized;
-            interactive = sized || schema == Interactive;
+            if (version > Latest)
+                throw new InvalidDataException($"This project was saved by a newer version of the editor ({schema}). Update the editor to open it; the file was not changed.");
             root = root["document"] as JsonObject ?? throw new InvalidDataException("Missing document.");
         }
-        string[] fields = interactive
-            ? [sized ? "canvas" : "profile", "name", "startPage", "offline", "pages", "popups", "resources", "links"]
-            : ["profile", "name", "page", "layers"];
-        if (root.Count != fields.Length || !fields.All(root.ContainsKey) ||
+        bool latest = version == Latest, interactive = version is 2 or 3 || (latest && root.ContainsKey("pages"));
+        bool sized = version == 3 || (latest && interactive && root.ContainsKey("canvas"));
+        string[] fields = !interactive ? ["profile", "name", "page", "layers"]
+            : [sized ? "canvas" : "profile", "name", "startPage", "pages", "popups", "resources", "links", .. latest ? (string[])[] : ["offline"]];
+        string[] optional = !latest ? [] : interactive ? ["offline", Integrations.Field] : [Integrations.Field];
+        if (root.Count != fields.Length + optional.Count(root.ContainsKey) || !fields.All(root.ContainsKey) ||
             (!interactive && (root["page"] is not JsonObject || root["layers"] is not JsonArray)) ||
             string.IsNullOrWhiteSpace(root["name"]?.GetValue<string>()) ||
             (!sized && string.IsNullOrWhiteSpace(root["profile"]?.GetValue<string>())))
             throw new InvalidDataException("Invalid document fields.");
-        return new Document(root, interactive);
+        if (!latest) Convert(root);
+        return new Document(root, interactive) { Converted = !latest };
     }
+
+    // Versions 1 to 3 to version 4. What is not as it should be is left for the checks to name.
+    private static void Convert(JsonObject root)
+    {
+        IEnumerable<JsonNode?> screens = root.ContainsKey("page") ? [root] : [.. root["pages"] as JsonArray ?? [], .. root["popups"] as JsonArray ?? [], root["offline"]];
+        foreach (var screen in screens.OfType<JsonObject>())
+            foreach (var element in (screen["layers"] as JsonArray ?? []).Prepend(screen["page"]).OfType<JsonObject>()) Integrations.Adopt(element);
+        // Every project had the Offline Page. One that is off, empty and as it was made says nothing.
+        if (root["offline"] is JsonObject offline && offline["enabled"]?.GetValueKind() == JsonValueKind.False && offline["layers"] is JsonArray { Count: 0 } &&
+            offline["page"] is JsonObject page && Text(page, "name") == DocumentRules.OfflineName &&
+            page.All(field => field.Key is "key" or "name" || (field.Key == Integrations.Field && JsonNode.DeepEquals(field.Value, MadeOffline))))
+            root.Remove("offline");
+    }
+
+    // The number the Offline Page of every new project had
+    private static readonly JsonObject MadeOffline = JsonNode.Parse("""{ "extron": { "ids": { "objectId": 65535 } } }""")!.AsObject();
 
     public Document WithLinks(IEnumerable<VisualLink> links)
     {
@@ -106,16 +123,14 @@ public sealed partial class Document
             return new Document(draft);
         }
         var updated = Snapshot();
-        var (keys, objects, _) = Identities(new Draft(this).Screens);
-        string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => n == 1 ? "offline" : $"offline-{n}").First(k => !keys.Contains(k));
-        int id = Enumerable.Range(1, DocumentRules.OfflineObjectId).Select(n => DocumentRules.OfflineObjectId + 1 - n).First(n => !objects.Contains(n));
         var screen = new JsonObject { ["page"] = updated["page"]!.DeepClone(), ["layers"] = updated["layers"]!.DeepClone() };
-        return new Document(Canonical(updated["profile"]!.GetValue<string>(), updated["name"]!.GetValue<string>(),
-            screen["page"]!["key"]!.GetValue<string>(), Offline(key, id), new JsonArray(screen), new JsonArray(),
-            new JsonArray(), BehaviorGraph.Encode(links)), true);
+        var whole = Canonical(updated["profile"]!.GetValue<string>(), updated["name"]!.GetValue<string>(),
+            screen["page"]!["key"]!.GetValue<string>(), new JsonArray(screen), BehaviorGraph.Encode(links));
+        if (updated[Integrations.Field] is { } kept) whole[Integrations.Field] = kept.DeepClone();
+        return new Document(whole, true);
     }
 
-    // A new page goes last with the next free key page-N and the next free Object ID after the last page.
+    // A new page goes last with the next free key page-N.
     public ScreenAdded AddPage(string name) => AddScreen(name, false);
 
     public ScreenAdded AddPopup(string name) => AddScreen(name, true);
@@ -124,14 +139,13 @@ public sealed partial class Document
     {
         var draft = DraftFor(popup ? nameof(AddPopup) : nameof(AddPage));
         if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A page needs a name.");
-        if (draft.Screens.Any(screen => string.Equals(screen.Page["name"]?.GetValue<string>(), name, StringComparison.OrdinalIgnoreCase)))
+        if (DocumentRules.IsOfflineName(name) || draft.Screens.Any(screen => string.Equals(screen.Page["name"]?.GetValue<string>(), name, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"Screen name '{name}' is already used.");
-        var (keys, objects, _) = Identities(draft.Screens);
+        var keys = KeysOf(draft.Screens);
         ReserveLinkEnds(keys);
         string prefix = popup ? "popup" : "page";
         string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"{prefix}-{n}").First(k => !keys.Contains(k));
-        int id = Allocate(objects, frame["pages"]!.AsArray()[^1]!["page"]!["objectId"], "Object ID");
-        draft.AddScreen(Screen(key, name, id), popup);
+        draft.AddScreen(Screen(key, name), popup);
         return new(new Document(draft), key);
     }
 
@@ -182,11 +196,21 @@ public sealed partial class Document
         };
     }
 
-    // GDL enableOfflineField: the panel shows the Offline Page when it loses the controller.
+    // What a panel shows when it loses its controller. Switched off, a page with something on it is kept for later.
     public Document WithOfflinePage(bool enabled)
     {
         var draft = DraftFor(nameof(WithOfflinePage));
-        draft.EditFrame()["offline"]!["enabled"] = enabled;
+        if (frame["offline"] is null)
+        {
+            if (!enabled) return this;
+            var keys = KeysOf(draft.Screens);
+            ReserveLinkEnds(keys);
+            var made = Screen(Enumerable.Range(1, int.MaxValue - 1).Select(n => n == 1 ? "offline" : $"offline-{n}").First(k => !keys.Contains(k)), DocumentRules.OfflineName);
+            made.Insert(0, "enabled", true);
+            draft.PutOffline(made);
+        }
+        else if (!enabled && draft.Screens[^1] is { Layers.Count: 0 } bare && bare.Page.All(field => field.Key is "key" or "name" or DocumentRules.Place)) draft.PutOffline(null);
+        else draft.EditFrame()["offline"]!["enabled"] = enabled;
         return new Document(draft);
     }
 
@@ -194,24 +218,17 @@ public sealed partial class Document
         ? new Draft(this)
         : throw new InvalidOperationException($"{operation} needs a document with pages (version 2).");
 
-    private static JsonObject Canonical(string preset, string name, string startPage, JsonObject offline,
-        JsonArray pages, JsonArray popups, JsonArray resources, JsonArray links) => new()
+    private static JsonObject Canonical(string preset, string name, string startPage, JsonArray pages, JsonArray links) => new()
     {
-        ["profile"] = preset, ["name"] = name, ["startPage"] = startPage, ["offline"] = offline,
-        ["pages"] = pages, ["popups"] = popups, ["resources"] = resources, ["links"] = links
+        ["profile"] = preset, ["name"] = name, ["startPage"] = startPage,
+        ["pages"] = pages, ["popups"] = new JsonArray(), ["resources"] = new JsonArray(), ["links"] = links
     };
 
-    private static JsonObject Screen(string key, string name, int objectId) => new()
+    private static JsonObject Screen(string key, string name) => new()
     {
-        ["page"] = new JsonObject { ["key"] = key, ["name"] = name, ["objectId"] = objectId },
+        ["page"] = new JsonObject { ["key"] = key, ["name"] = name },
         ["layers"] = new JsonArray()
     };
-
-    private static JsonObject Offline(string key, int objectId)
-    {
-        var screen = Screen(key, DocumentRules.OfflineName, objectId);
-        return new JsonObject { ["enabled"] = false, ["page"] = screen["page"]!.DeepClone(), ["layers"] = new JsonArray() };
-    }
 
     // A link that lost its end keeps the key for repair, so a new page or copy must not take that key over:
     // the link would silently start working with another element.
@@ -224,19 +241,12 @@ public sealed partial class Document
         }
     }
 
-    private static (HashSet<string> Keys, HashSet<int> Objects, HashSet<int> Controls) Identities(IEnumerable<DraftScreen> screens)
-    {
-        var keys = new HashSet<string>(StringComparer.Ordinal);
-        var objects = new HashSet<int>();
-        var controls = new HashSet<int>();
-        foreach (var node in screens.SelectMany(screen => screen.Layers.Prepend(screen.Page)))
-        {
-            if (node["key"]?.GetValue<string>() is { } id) keys.Add(id);
-            if (node["objectId"] is JsonValue objectId) objects.Add(objectId.GetValue<int>());
-            if (node["controlId"] is JsonValue controlId) controls.Add(controlId.GetValue<int>());
-        }
-        return (keys, objects, controls);
-    }
+    private static HashSet<string> KeysOf(IEnumerable<DraftScreen> screens) =>
+        Elements(screens).Select(element => element["key"]?.GetValue<string>()).OfType<string>().ToHashSet(StringComparer.Ordinal);
+
+    private static Integrations.Numbers NumbersOf(IEnumerable<DraftScreen> screens) => new(Elements(screens));
+
+    private static IEnumerable<JsonObject> Elements(IEnumerable<DraftScreen> screens) => screens.SelectMany(screen => screen.Layers.Prepend(screen.Page));
 
     public const int CopyShift = 12;
 
@@ -256,7 +266,8 @@ public sealed partial class Document
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
-        var (keys, objects, controls) = Identities(draft.Screens);
+        var keys = KeysOf(draft.Screens);
+        var numbers = NumbersOf(draft.Screens);
         ReserveLinkEnds(keys);
 
         var copies = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -271,16 +282,8 @@ public sealed partial class Document
             keys.Add(copyKey);
             copy["key"] = copyKey;
             copy["name"] = $"{copy["name"]?.GetValue<string>()} copy";
-            int objectId = Allocate(objects, copy["objectId"], "Object ID");
-            objects.Add(objectId);
-            copy["objectId"] = objectId;
+            numbers.Give(copy);
             copy.Remove(DocumentRules.Locked);  // a copy is made to be put somewhere
-            if (copy["controlId"] is not null)
-            {
-                int controlId = Allocate(controls, copy["controlId"], "Control ID");
-                controls.Add(controlId);
-                copy["controlId"] = controlId;
-            }
             if (copy["rect"] is JsonArray { Count: 4 } rect)
             {
                 rect[0] = checked(rect[0]!.GetValue<int>() + dx);
@@ -563,18 +566,5 @@ public sealed partial class Document
         foreach (var key in wanted)
             if (FindLayer(screens, key).Screen != owner) throw new InvalidOperationException($"Layer '{key}' is on another screen.");
         throw new InvalidDataException("Layer keys are not unique.");
-    }
-
-    // EXUI/5 addresses IDs 1–65535. Search upward from the original, then wrap, so copies stay near it.
-    private static int Allocate(HashSet<int> used, JsonNode? original, string field)
-    {
-        const int Max = 65535;
-        int start = original?.GetValue<int>() ?? throw new InvalidDataException($"Layer has no {field}.");
-        for (int step = 1; step < Max; step++)
-        {
-            int id = (start - 1 + step) % Max + 1;
-            if (!used.Contains(id)) return id;
-        }
-        throw new InvalidOperationException($"No free {field} in 1–{Max}.");
     }
 }

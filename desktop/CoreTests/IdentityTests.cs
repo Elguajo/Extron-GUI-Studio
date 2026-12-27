@@ -15,7 +15,7 @@ internal static partial class Program
         Check(home.Serialize() == before && layers.Count == 5 && copy.Key == "mute-2" &&
             mute["key"]!.GetValue<string>() == copy.Key && mute["name"]!.GetValue<string>() == "Mute copy",
             "Mute copy gets a new key next to the original");
-        Check(mute["objectId"]!.GetValue<int>() == 105 && mute["controlId"]!.GetValue<int>() == 8103,
+        Check(mute.Id("objectId") == 105 && mute.Id("controlId") == 8103,
             "Mute copy skips Volume Object ID 104 and Control ID 8102");
         Check(JsonNode.DeepEquals(layers[2], source[2]) && JsonNode.DeepEquals(layers[4], source[3]) &&
             JsonNode.DeepEquals(mute["states"], source[2]!["states"]), "Mute and Volume keep their identity");
@@ -38,8 +38,8 @@ internal static partial class Program
         var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var close = audio.DuplicateLayer("close-volume").Document;
         var popup = close.Snapshot()["popups"]![0]!["layers"]!.AsArray();
-        Check(popup.Count == 2 && popup[1]!["objectId"]!.GetValue<int>() == 302 &&
-            popup[1]!["controlId"]!.GetValue<int>() == 8302 && Unique(close) &&
+        Check(popup.Count == 2 && popup[1]!.Id("objectId") == 302 &&
+            popup[1]!.Id("controlId") == 8302 && Unique(close) &&
             close.Behavior!.Links.Count == audio.Behavior!.Links.Count + 1 &&
             close.Behavior.Links[^1] is { Source: "close-volume-2", Action: LinkAction.HidePopup, Target: "volume" }, "popup copy stays in its popup and closes it");
 
@@ -116,10 +116,10 @@ internal static partial class Program
         var data = home.WithLinks([new("mute-home", "mute", ControlEvent.Press, LinkAction.Navigate, "home")]).Snapshot();
         data["popups"]!.AsArray().Add(new JsonObject
         {
-            ["page"] = new JsonObject { ["key"] = "mixer", ["name"] = "Mixer", ["objectId"] = 300 },
+            ["page"] = new JsonObject { ["key"] = "mixer", ["name"] = "Mixer" },
             ["layers"] = new JsonArray()
         });
-        var linked = Document.Read(new JsonObject { ["schema"] = "jilo/2", ["document"] = data }.ToJsonString());
+        var linked = Document.Read(new JsonObject { ["schema"] = "jilo/4", ["document"] = data }.ToJsonString());
         string before = linked.Serialize();
         var moved = Document.Read(linked.MoveLayerToScreen("mute", "mixer", 0).Serialize());
         var after = moved.Snapshot();
@@ -161,7 +161,7 @@ internal static partial class Program
         Ids(left).OrderBy(id => id.Key, StringComparer.Ordinal)
             .SequenceEqual(Ids(right).OrderBy(id => id.Key, StringComparer.Ordinal));
 
-    sealed record Identity(string Key, int ObjectId, int? ControlId);
+    sealed record Identity(string Key, int? ObjectId, int? ControlId);
 
     static List<Identity> Ids(Document document)
     {
@@ -172,8 +172,8 @@ internal static partial class Program
         var ids = new List<Identity>();
         foreach (var screen in screens)
             foreach (var node in new[] { screen["page"] }.Concat(screen["layers"]!.AsArray()))
-                ids.Add(new(node!["key"]!.GetValue<string>(), node["objectId"]!.GetValue<int>(),
-                    node["controlId"]?.GetValue<int>()));
+                ids.Add(new(node!["key"]!.GetValue<string>(), node.FindId("objectId"),
+                    node.FindId("controlId")));
         return ids;
     }
 
@@ -181,7 +181,8 @@ internal static partial class Program
     {
         var ids = Ids(document);
         var controls = ids.Where(id => id.ControlId != null).Select(id => id.ControlId).ToList();
+        var objects = ids.Where(id => id.ObjectId != null).Select(id => id.ObjectId).ToList();
         return ids.Select(id => id.Key).Distinct().Count() == ids.Count &&
-            ids.Select(id => id.ObjectId).Distinct().Count() == ids.Count && controls.Distinct().Count() == controls.Count;
+            objects.Distinct().Count() == objects.Count && controls.Distinct().Count() == controls.Count;
     }
 }

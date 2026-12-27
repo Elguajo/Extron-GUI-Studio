@@ -37,7 +37,7 @@ public static class EditorCommands
             Schema(("width", "integer", $"1 to {DocumentRules.LargestCanvas} pixels."), ("height", "integer", $"1 to {DocumentRules.LargestCanvas} pixels."))),
         new("setScreenProperty", "Renames a page or popup or sets a screen's background.", CommandEffect.Edit,
             Schema(("screen", "string", "The page or popup key."), ("field", "string", "name or background."), ("value", "string", Value))),
-        new("addControl", $"Adds a {Kinds} in front of a screen's layers; the editor gives its key, Object ID and Control ID. Result: key.", CommandEffect.Edit,
+        new("addControl", $"Adds a {Kinds} in front of a screen's layers; the editor gives its key. Result: key.", CommandEffect.Edit,
             Schema(("screen", "string", "The page or popup key."), ("kind", "string", Kinds + "."),
                 ("x", "integer", "Left edge in pixels."), ("y", "integer", "Top edge in pixels."),
                 ("width", "integer", "At least 1."), ("height", "integer", "At least 1."))),
@@ -194,8 +194,6 @@ public static class EditorCommands
                 var control = document.AddLayer(Text(op, "screen"), Text(op, "kind"), Frame(op));
                 return (control.Document, Done(control.Key));
             case "setProperty":
-                // The inspector may set a Control ID by hand; an agent never does (docs/research/agents, decision 7)
-                if (Text(op, "field") is "controlId" or "objectId") throw new InvalidOperationException("Object and Control IDs are given by the editor.");
                 return (document.WithProperty(Text(op, "layer"), Text(op, "field"), Text(op, "value")), Done());
             case "setRect":
                 return (document.WithRect(Text(op, "layer"), Frame(op)), Done());
@@ -256,7 +254,6 @@ public static class EditorCommands
             case "copyLook":
                 return (document.WithLook(Texts(op, "layers"), document.LookOf(Text(op, "from"))), Done());
             case "setProperties":
-                if (Text(op, "field") is "controlId" or "objectId") throw new InvalidOperationException("Object and Control IDs are given by the editor.");
                 return (document.WithProperties(Texts(op, "layers"), Text(op, "field"), Text(op, "value")), Done());
             case "distributeLayers":
                 return (document.SpaceLayers(Texts(op, "layers"), Axis(op)), Done());
@@ -321,31 +318,29 @@ public static class EditorCommands
                 var item = new JsonObject
                 {
                     ["key"] = layer!["key"]?.DeepClone(), ["kind"] = layer["kind"]?.DeepClone(),
-                    ["name"] = layer["name"]?.DeepClone(), ["rect"] = layer["rect"]?.DeepClone(),
-                    ["objectId"] = layer["objectId"]?.DeepClone()
+                    ["name"] = layer["name"]?.DeepClone(), ["rect"] = layer["rect"]?.DeepClone()
                 };
-                if (layer["controlId"] is { } control) item["controlId"] = control.DeepClone();
+                if (layer[Integrations.Field] is { } kept) item[Integrations.Field] = kept.DeepClone();
                 foreach (string flag in new[] { DocumentRules.Locked, DocumentRules.Hidden }) if (DocumentRules.Is(layer, flag)) item[flag] = true;
                 if (DocumentRules.GroupOf(layer) is { } group) item["group"] = group;
                 layers.Add(item);
             }
             screens.Add(new JsonObject
             {
-                ["key"] = page["key"]?.DeepClone(), ["name"] = page["name"]?.DeepClone(), ["kind"] = kind,
-                ["objectId"] = page["objectId"]?.DeepClone(), ["layers"] = layers
+                ["key"] = page["key"]?.DeepClone(), ["name"] = page["name"]?.DeepClone(), ["kind"] = kind, ["layers"] = layers
             });
         }
         var result = new JsonObject
         {
             ["name"] = data["name"]?.DeepClone(), ["profile"] = data["profile"]?.DeepClone(),
             ["size"] = new JsonObject { ["width"] = document.Size.Width, ["height"] = document.Size.Height },
-            ["schema"] = document.Schema,
+            ["schema"] = Document.Schema,
             ["startPage"] = interactive ? document.Behavior!.StartPage : screens[0]!["key"]!.DeepClone(),
             ["screens"] = screens,
             ["links"] = interactive ? BehaviorGraph.Encode(document.Behavior!.Links) : new JsonArray(),
             ["issues"] = Check(document)
         };
-        if (interactive) result["offlinePage"] = data["offline"]!["enabled"]!.DeepClone();
+        if (interactive) result["offlinePage"] = OfflineOn(data);
         return result;
     }
 
@@ -373,7 +368,7 @@ public static class EditorCommands
             issues.Add(new JsonObject
             {
                 ["severity"] = "info",
-                ["message"] = "Single-screen version 1 document: pages, the start page, the Offline Page and links need version 2."
+                ["message"] = "Single-screen document: pages, the start page, the Offline Page and links need a document with pages."
             });
         foreach (var (screen, _) in Screens(document.Snapshot()))
             foreach (var layer in screen["layers"]!.AsArray())
@@ -416,8 +411,7 @@ public static class EditorCommands
         {
             if (!oldLayers.TryGetValue(key, out var old))
             {
-                changes.Add(Change("layerAdded", key, $"Layer '{key}' added on '{screen}' at {layer["rect"]?.ToJsonString()}.",
-                    ("objectId", layer["objectId"]), ("controlId", layer["controlId"])));
+                changes.Add(Change("layerAdded", key, $"Layer '{key}' added on '{screen}' at {layer["rect"]?.ToJsonString()}.", (Integrations.Field, layer[Integrations.Field])));
                 continue;
             }
             if (old.Screen != screen) changes.Add(Change("layerMovedToScreen", key, $"Layer '{key}' moved from '{old.Screen}' to '{screen}'."));
@@ -454,8 +448,7 @@ public static class EditorCommands
                 changes.Add(Change("screenMoved", key, $"Screen '{key}' stands at [{place.X},{place.Y}] on the canvas."));
         if (!JsonNode.DeepEquals(a["startPage"], b["startPage"]))
             changes.Add(Change("startPage", b["startPage"]?.GetValue<string>() ?? "", $"Start page is now '{b["startPage"]}'."));
-        if (!JsonNode.DeepEquals(a["offline"]?["enabled"], b["offline"]?["enabled"]))
-            changes.Add(Change("offlinePage", "offline", $"Offline Page {(b["offline"]!["enabled"]!.GetValue<bool>() ? "on" : "off")}."));
+        if (OfflineOn(a) != OfflineOn(b)) changes.Add(Change("offlinePage", "offline", $"Offline Page {(OfflineOn(b) ? "on" : "off")}."));
         return changes;
     }
 
@@ -469,6 +462,8 @@ public static class EditorCommands
         return change;
     }
 
+    private static bool OfflineOn(JsonObject data) => data["offline"]?["enabled"]?.GetValue<bool>() == true;
+
     private static IEnumerable<(JsonObject Screen, string Kind)> Screens(JsonObject data)
     {
         if (!data.ContainsKey("pages"))
@@ -478,7 +473,7 @@ public static class EditorCommands
         }
         foreach (var page in data["pages"]!.AsArray()) yield return (page!.AsObject(), "page");
         foreach (var popup in data["popups"]!.AsArray()) yield return (popup!.AsObject(), "popup");
-        yield return (data["offline"]!.AsObject(), "offline");
+        if (data["offline"] is JsonObject offline) yield return (offline, "offline");
     }
 
     private static Dictionary<string, (string Screen, JsonObject Layer)> Layers(JsonObject data) =>

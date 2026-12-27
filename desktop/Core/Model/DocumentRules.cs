@@ -12,8 +12,8 @@ public readonly record struct CanvasSize(int Width, int Height);
 internal static partial class DocumentRules
 {
     public const string OfflineName = "Offline Page";
-    // The donor Offline popup has Object ID 65535 in GDL (exporter EXUI v2); a new document keeps it there.
-    public const int OfflineObjectId = 65535;
+    // Kept for it whether there is one or not, or switching it on could fail
+    public static bool IsOfflineName(string name) => string.Equals(name, OfflineName, StringComparison.OrdinalIgnoreCase);
     public static readonly string[] Roles = ["normal", "feedback", "pressed"];
 
     // Panel size comes from the preset and is never stored, so a page cannot disagree with its panel (E-017).
@@ -50,8 +50,15 @@ internal static partial class DocumentRules
 
     public static bool Is(JsonNode? layer, string flag) => layer?[flag] is JsonValue value && value.GetValueKind() == JsonValueKind.True;
 
+    public static void CheckPage(JsonNode? page)
+    {
+        CheckPlace(page);
+        if (page is JsonObject one) Integrations.Check(one);
+    }
+
     public static void CheckFlags(JsonObject layer)
     {
+        Integrations.Check(layer);
         foreach (string flag in (ReadOnlySpan<string>)[Locked, Hidden])
             if (layer.TryGetPropertyValue(flag, out var value) && value?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
                 throw new InvalidDataException($"'{flag}' of layer '{layer["key"]}' is not true or false.");
@@ -86,15 +93,18 @@ internal static partial class DocumentRules
     {
         if (document["pages"] is not JsonArray || document["popups"] is not JsonArray)
             throw new InvalidDataException("Expected pages and popups arrays.");
-        if (document["offline"] is not JsonObject { Count: 3 } offline || offline["page"] is not JsonObject page ||
-            offline["layers"] is not JsonArray || offline["enabled"]?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
-            throw new InvalidDataException("Expected offline with enabled, page and layers.");
-        if (Text(page, "name") != OfflineName) throw new InvalidDataException($"The offline screen is named '{OfflineName}'.");
-
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var screen in Screens(document))
+        if (document.ContainsKey("offline"))
         {
-            string? name = Text(screen["page"], "name");
+            if (document["offline"] is not JsonObject { Count: 3 } offline || offline["page"] is not JsonObject page ||
+                offline["layers"] is not JsonArray || offline["enabled"]?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
+                throw new InvalidDataException("Expected offline with enabled, page and layers.");
+            if (Text(page, "name") != OfflineName) throw new InvalidDataException($"The offline screen is named '{OfflineName}'.");
+        }
+
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { OfflineName };
+        foreach (var screen in document["pages"]!.AsArray().Concat(document["popups"]!.AsArray()))
+        {
+            string? name = Text(screen is JsonObject one ? one["page"] : null, "name");
             if (string.IsNullOrWhiteSpace(name) || !names.Add(name))
                 throw new InvalidDataException($"Missing or duplicate screen name '{name}'.");
         }
@@ -141,9 +151,9 @@ internal static partial class DocumentRules
         }
     }
 
-    // Pages, popups and the Offline Page; each has page and layers.
+    // Pages, popups and the Offline Page, if there is one; each has page and layers.
     public static List<JsonObject> Screens(JsonObject document) =>
-        document["pages"]!.AsArray().Concat(document["popups"]!.AsArray()).Append(document["offline"])
+        document["pages"]!.AsArray().Concat(document["popups"]!.AsArray()).Concat(document.ContainsKey("offline") ? [document["offline"]] : [])
             .Select(screen => screen as JsonObject ?? throw new InvalidDataException("Expected screen object."))
             .ToList();
 

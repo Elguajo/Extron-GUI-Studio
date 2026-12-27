@@ -142,7 +142,7 @@ internal static partial class Program
         window.DragTo(new Point(offset + 320, 300), ModifierKeys.Alt);
         window.EndDrag();
         Check(session.ActiveScreen == "audio" && session.RectOf("open-audio") == new PixelRect(302, 288, 172, 66) &&
-            session.BehaviorOf("open-audio").Count > 0 && (int)session.Layer("open-audio")!.Data["objectId"]! == 101,
+            session.BehaviorOf("open-audio").Count > 0 && session.Layer("open-audio")!.Data.Id("objectId") == 101,
             "moving to another page preserves identity, links and pointer offset");
         Check(session.Undo() && !session.CanUndo && session.ActiveScreen == "home" && session.Document.Serialize() == before,
             "one undo restores screen, order and geometry");

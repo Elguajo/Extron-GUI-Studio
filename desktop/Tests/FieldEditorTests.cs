@@ -59,8 +59,8 @@ internal static partial class Program
         Leave();
         Check(host.Renewed == 1 && session.Undo() && Name() == before && !session.CanUndo, "a field: Enter and leaving are one step of undo");
 
-        box.Tag = "controlId";
-        box.Text = session.Layer("mute")!.Data["controlId"]!.ToString();
+        box.Tag = "font.size";
+        box.Text = session.Layer("mute")!.Data["font"]!["size"]!.ToString();
         string number = box.Text;
         Enter();
         box.Text = "0";
@@ -81,8 +81,8 @@ internal static partial class Program
         bool returned = Press(Key.Escape) && box.Text == before;
         name.UpdateValues("Undone", null!);
         Check(returned && box.Text == "Undone", "a field: after Esc it still follows its value");
-        var id = new FieldPair("controlId", number);
-        Bind(id, "controlId");
+        var id = new FieldPair("font.size", number);
+        Bind(id, "font.size");
         box.SetCurrentValue(TextBox.TextProperty, "0");
         Leave();
         returned = box.Text == number;

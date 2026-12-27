@@ -11,7 +11,7 @@ internal static partial class Program
     // The sample's second page is a dead end; here Close leads home, so nothing is to be warned of
     static Document AudioWithWayBack() => AudioSample().AddLink("close-volume", ControlEvent.Release, LinkAction.Navigate, "home").Document;
     static (int Object, int? Control) Ids(EditorSession session, string key) =>
-        (session.Layer(key)!.Data["objectId"]!.GetValue<int>(), session.Layer(key)!.Data["controlId"]?.GetValue<int>());
+        (session.Layer(key)!.Data.Id("objectId"), session.Layer(key)!.Data.FindId("controlId"));
 
     // 05-084: a menu is linked once and copied to every page
     static void CheckCopiedLinks(Document audio)
@@ -143,7 +143,7 @@ internal static partial class Program
         string before = session.Document.Serialize();
         Check(session.PasteOnPages(clip) && session.Screen("home").Layers.Count == 1 && session.Screen("audio").Layers.Count == 2 && session.Screen("page-1").Layers.Count == 1 && session.Screen("volume").Layers.Count == 1,
             "paste on all pages: not on the popup and not over the original");
-        Check(session.Screens.SelectMany(screen => screen.Layers).Select(layer => layer.Data["controlId"]!.GetValue<int>()).Distinct().Count() == 5 && session.Undo() && session.Document.Serialize() == before, "paste on all pages: Control IDs of their own, one undo step");
+        Check(session.Screens.SelectMany(screen => screen.Layers).Select(layer => layer.Data.Id("controlId")).Distinct().Count() == 5 && session.Undo() && session.Document.Serialize() == before, "paste on all pages: Control IDs of their own, one undo step");
         clip = Cut("open-audio");
         session.PasteOnPages(clip);
         Check(session.Screen("home").Layers.Count == 1 && Ids(session, "open-audio") == ids && session.OwnerOf("open-audio")!.Key == "home" && session.Selection == "open-audio", "cut, paste on all pages: the page shown keeps the IDs");
@@ -158,8 +158,8 @@ internal static partial class Program
         string good = clip.Write();
         string Bad(Action<JsonObject> change) { var node = JsonNode.Parse(good)!.AsObject(); change(node); return node.ToJsonString(); }
         var layer = (JsonObject node) => node["layers"]![0]!.AsObject();
-        Check(LayerClip.Read(good) is not null && new[] { null, "", "text", "[]", "{}", good[..^5], Bad(n => n["schema"] = "jilo/layers-2"), Bad(n => n["layers"] = new JsonArray()), Bad(n => n.Remove("links")),
-            Bad(n => layer(n)["kind"] = "rocket"), Bad(n => layer(n)["key"] = "A B"), Bad(n => layer(n)["objectId"] = 0), Bad(n => layer(n)["controlId"] = "7"), Bad(n => layer(n)["rect"] = new JsonArray(0, 0, 0, 5)) }
+        Check(LayerClip.Read(good) is not null && new[] { null, "", "text", "[]", "{}", good[..^5], Bad(n => n["schema"] = "jilo/layers-3"), Bad(n => n["layers"] = new JsonArray()), Bad(n => n.Remove("links")),
+            Bad(n => layer(n)["kind"] = "rocket"), Bad(n => layer(n)["key"] = "A B"), Bad(n => layer(n).Remove("key")), Bad(n => layer(n)["rect"] = "0 0 5 5"), Bad(n => layer(n)["rect"] = new JsonArray(0, 0, 0, 5)) }
             .All(text => LayerClip.Read(text) is null), "a clipboard with anything else is no clip");
 
         // Everything back at once

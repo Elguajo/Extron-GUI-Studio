@@ -36,7 +36,7 @@ public sealed partial class Document
     private static CanvasSize SizeOf(JsonObject frame) =>
         frame["canvas"] is { } canvas ? DocumentRules.Canvas(canvas) : DocumentRules.Preset(frame["profile"]?.GetValue<string>());
 
-    // Pages, popups and the Offline Page. A version 1 document is one screen itself.
+    // Pages, popups and the Offline Page, if there is one. A document without pages is one screen itself.
     private static List<JsonObject> ScreensOf(JsonObject root) => root.ContainsKey("pages") ? DocumentRules.Screens(root) : [root];
 
     private static (JsonObject Frame, JsonObject[][] Layers) Split(JsonObject whole)
@@ -162,6 +162,15 @@ public sealed partial class Document
             int pages = root["pages"]!.AsArray().Count, popups = root["popups"]!.AsArray().Count;
             root[popup ? "popups" : "pages"]!.AsArray().Add(screen);
             screens.Insert(popup ? pages + popups : pages, new DraftScreen(this, []));
+            nodes = ScreensOf(root);
+        }
+
+        // The Offline Page, the last of the screens, comes or, for null, goes
+        public void PutOffline(JsonObject? screen)
+        {
+            var root = EditFrame();
+            if (screen is null) { root.Remove("offline"); screens.RemoveAt(screens.Count - 1); }
+            else { root["offline"] = screen; screens.Add(new DraftScreen(this, [])); }
             nodes = ScreensOf(root);
         }
     }

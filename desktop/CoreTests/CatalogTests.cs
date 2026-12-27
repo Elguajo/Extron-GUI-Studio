@@ -24,7 +24,7 @@ internal static partial class Program
             var data = session.Layer(key)!.Data;
             // Only what a new control leaves out may be missing: a button has no corner radius until it gets one
             var missing = kind.Properties.Keys.Where(path => path.Split('.').Aggregate((JsonNode?)data, (node, part) => (node as JsonObject)?[part]) is null).ToList();
-            Check((data["controlId"] is not null) == kind.NeedsControlId && (data["states"] is not null) == kind.HasStates &&
+            Check(!data.AsObject().ContainsKey("integrations") && !data.AsObject().ContainsKey("objectId") && (data["states"] is not null) == kind.HasStates &&
                 missing.SequenceEqual(kind.Key == "button" ? ["native.radius"] : Array.Empty<string>()),
                 $"catalog: a new {kind.Key} has what its rules say");
             session.SetMode(EditorMode.Logic);

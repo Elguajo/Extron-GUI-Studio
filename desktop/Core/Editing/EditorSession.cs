@@ -96,7 +96,7 @@ internal sealed class Appearance
 
 public sealed record BehaviorStep(ControlEvent Event, LinkAction Action, string Target);
 
-// Page is the screen's own record (key, name, objectId, background), cloned as a layer's Data is.
+// Page is the screen's own record (key, name, background), cloned as a layer's Data is.
 public sealed record ScreenView(string Key, string Name, ScreenKind Kind, string? Background, IReadOnlyList<LayerView> Layers, JsonObject Page)
 {
     // The document's own list of the layers, as a layer's Source
@@ -837,10 +837,9 @@ public sealed partial class EditorSession
         var parts = document.Parts.ToList();
         if (document.Behavior is null) return [ReadScreen(parts[0].Screen, parts[0].Layers, ScreenKind.Page, before, known, geometryOnly)];
         int pages = document.PageCount;
-        var screens = parts.SkipLast(1).Select((part, i) => ReadScreen(part.Screen, part.Layers, i < pages ? ScreenKind.Page : ScreenKind.Popup, before, known, geometryOnly)).ToList();
-        if (parts[^1].Screen["enabled"]?.GetValue<bool>() == true)
-            screens.Add(ReadScreen(parts[^1].Screen, parts[^1].Layers, ScreenKind.Offline, before, known, geometryOnly));
-        return screens;
+        // Of all screens the Offline Page alone can be on or off
+        return [.. parts.Where(part => part.Screen["enabled"]?.GetValue<bool>() != false).Select((part, i) => ReadScreen(part.Screen, part.Layers,
+            part.Screen.ContainsKey("enabled") ? ScreenKind.Offline : i < pages ? ScreenKind.Page : ScreenKind.Popup, before, known, geometryOnly))];
     }
 
     private static ScreenView ReadScreen(JsonObject screen, IReadOnlyList<JsonObject> source, ScreenKind kind, IReadOnlyList<ScreenView> before,

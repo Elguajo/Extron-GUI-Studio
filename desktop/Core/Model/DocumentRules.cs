@@ -7,13 +7,15 @@ namespace Editor.Core.Model;
 public readonly record struct CanvasSize(int Width, int Height);
 
 // What a version 2 document must satisfy before it is used. The rules mirror the GDL format checked in
-// GUI Designer (EXUI v1/v2 of the exporter, E-016): known preset, Offline Page as its own screen,
+// GUI Designer (EXUI v1/v2 of the exporter, E-016): known preset, the special screen on its own,
 // unique screen names, three button states and resources declared once and referenced by key.
 internal static partial class DocumentRules
 {
-    public const string OfflineName = "Offline Page";
+    // Where the special screen (SpecialScreen) stands in a project. The word is version 2's.
+    public const string Special = "offline";
     // Kept for it whether there is one or not, or switching it on could fail
-    public static bool IsOfflineName(string name) => string.Equals(name, OfflineName, StringComparison.OrdinalIgnoreCase);
+    // Kept for the special screen while there is none
+    public static bool IsSpecialName(string name) => string.Equals(name, ProjectSetup.Current.Special?.Name, StringComparison.OrdinalIgnoreCase);
     public static readonly string[] Roles = ["normal", "feedback", "pressed"];
 
     // Panel size comes from the preset and is never stored, so a page cannot disagree with its panel (E-017).
@@ -98,15 +100,19 @@ internal static partial class DocumentRules
     {
         if (document["pages"] is not JsonArray || document["popups"] is not JsonArray)
             throw new InvalidDataException("Expected pages and popups arrays.");
-        if (document.ContainsKey("offline"))
+        // The special screen has the name the program gives it. A program that makes none takes the project's.
+        string? special = ProjectSetup.Current.Special?.Name;
+        if (document.ContainsKey(Special))
         {
-            if (document["offline"] is not JsonObject { Count: 3 } offline || offline["page"] is not JsonObject page ||
-                offline["layers"] is not JsonArray || offline["enabled"]?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
-                throw new InvalidDataException("Expected offline with enabled, page and layers.");
-            if (Text(page, "name") != OfflineName) throw new InvalidDataException($"The offline screen is named '{OfflineName}'.");
+            if (document[Special] is not JsonObject { Count: 3 } own || own["page"] is not JsonObject page ||
+                own["layers"] is not JsonArray || own["enabled"]?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
+                throw new InvalidDataException($"Expected {Special} with enabled, page and layers.");
+            string? called = Text(page, "name");
+            if (string.IsNullOrWhiteSpace(called) || (special ??= called) != called) throw new InvalidDataException($"The screen in {Special} is named '{special}'.");
         }
 
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { OfflineName };
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (special is not null) names.Add(special);
         foreach (var screen in document["pages"]!.AsArray().Concat(document["popups"]!.AsArray()))
         {
             string? name = Text(screen is JsonObject one ? one["page"] : null, "name");
@@ -156,9 +162,9 @@ internal static partial class DocumentRules
         }
     }
 
-    // Pages, popups and the Offline Page, if there is one; each has page and layers.
+    // Pages, popups and the special screen, if there is one; each has page and layers.
     public static List<JsonObject> Screens(JsonObject document) =>
-        document["pages"]!.AsArray().Concat(document["popups"]!.AsArray()).Concat(document.ContainsKey("offline") ? [document["offline"]] : [])
+        document["pages"]!.AsArray().Concat(document["popups"]!.AsArray()).Concat(document.ContainsKey(Special) ? [document[Special]] : [])
             .Select(screen => screen as JsonObject ?? throw new InvalidDataException("Expected screen object."))
             .ToList();
 

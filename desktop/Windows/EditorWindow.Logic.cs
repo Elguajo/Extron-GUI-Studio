@@ -42,7 +42,7 @@ public partial class EditorWindow
         Item(menu, Loc.T("NewPage"), () => session.CreateLinksToNew(sources, popup: false));
         Item(menu, Loc.T("NewPopup"), () => session.CreateLinksToNew(sources, popup: true));
         menu.Items.Add(new Separator { Style = (Style)FindResource("MenuLine") });
-        foreach (var screen in session.Screens.Where(screen => screen.Kind != ScreenKind.Offline))
-            Item(menu, $"{screen.Name} · {Loc.T("Screen." + screen.Kind)}", () => session.CreateLinks(sources, screen.Key));
+        foreach (var screen in session.Screens.Where(screen => screen.Kind != ScreenKind.Special))
+            Item(menu, $"{screen.Name} · {Loc.Of(screen)}", () => session.CreateLinks(sources, screen.Key));
     }
 }

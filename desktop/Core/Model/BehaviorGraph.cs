@@ -35,7 +35,7 @@ public sealed class BehaviorGraph
     internal static JsonArray Encode(IEnumerable<VisualLink> links) =>
         JsonSerializer.SerializeToNode(links, Options)!.AsArray();
 
-    // layers: of each screen, pages, popups and the Offline Page, when data holds none itself (Document.Parts)
+    // layers: of each screen, pages, popups and the special screen, when data holds none itself (Document.Parts)
     internal BehaviorGraph(JsonObject data, IReadOnlyList<IReadOnlyList<JsonObject>>? layers = null)
     {
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);  // of every button
@@ -74,10 +74,10 @@ public sealed class BehaviorGraph
 
         Index("pages", pages);
         Index("popups", popups);
-        // The Offline Page owns its keys and buttons, but no link can navigate to it or show it.
-        if (data["offline"] is JsonObject offline)
+        // The special screen owns its keys and buttons, but no link can navigate to it or show it.
+        if (data[DocumentRules.Special] is JsonObject special)
         {
-            Own(Register(offline["page"]), offline["layers"]!.AsArray());
+            Own(Register(special["page"]), special["layers"]!.AsArray());
         }
         StartPage = data["startPage"]?.GetValue<string>() ?? "";
         if (!pages.Contains(StartPage)) throw new InvalidDataException($"Unknown start page '{StartPage}'.");

@@ -210,12 +210,12 @@ internal static partial class Program
                 expected.Add((null, "Popup", "popups", 0, false));
                 if (panel.PopupsOpen) expected.AddRange(popups.Select(n => Row(n, "popup", 1)));
             }
-            if ((bool?)data["offline"]?["enabled"] == true) expected.Add(Row(data["offline"], "offline"));
+            if ((bool?)data["offline"]?["enabled"] == true) expected.Add(Row(data["offline"], "special"));
             return panel.Rows().Select(r => (r.Key, r.Name, r.Kind, r.Level, r.Selected)).SequenceEqual(expected);
         }
 
         Check(Matches(tree, session) && tree.Rows().Select(r => r.Kind).SequenceEqual(["start", "page", "popups", "popup"]) &&
-            !tree.CanStart("home") && tree.CanStart("audio") && !tree.CanStart("volume") && !tree.OfflineOn,
+            !tree.CanStart("home") && tree.CanStart("audio") && !tree.CanStart("volume") && !tree.SpecialOn,
             "screen list: the start page, a page, the popup in its group; only another page can start");
         var shown = tree.Rows();
         session.ShowScreen("audio");
@@ -234,8 +234,8 @@ internal static partial class Program
         string page = session.ActiveScreen;
         session.SetStartPage();
         session.EditProperty(page, "name", "Lobby", screen: true);
-        session.ToggleOfflinePage();
-        Check(Matches(tree, session) && tree.OfflineOn && tree.Rows().Single(r => r.Kind == "start").Name == "Lobby" &&
+        session.ToggleSpecialScreen();
+        Check(Matches(tree, session) && tree.SpecialOn && tree.Rows().Single(r => r.Kind == "start").Name == "Lobby" &&
             tree.CanRename(page) && !tree.CanRename(tree.Rows()[^1].Key!), "screen list: a new start page, its name and the Offline Page");
         var again = Reopened(project, session);
         var fresh = new ScreenList(again);

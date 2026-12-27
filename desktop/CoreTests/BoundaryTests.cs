@@ -21,6 +21,23 @@ internal static partial class Program
         string canvas = Others(typeof(CanvasRenderer).Assembly, "Editor.Core", "SkiaSharp");
         Check(canvas.Length == 0, $"Canvas needs the core and SkiaSharp alone: no window{canvas}");
         CheckLayers(typeof(Document).Assembly);
+
+        // One device maker's words stand where earlier versions are read and nowhere else (05-112, C3 and C4)
+        var named = new[] { typeof(Document).Assembly, typeof(CanvasRenderer).Assembly }.SelectMany(assembly => assembly.GetTypes()).ToLookup(
+            type => type.FullName!.StartsWith("Editor.Core.Model.EarlierVersions", StringComparison.Ordinal),
+            type => (type.FullName, Said: string.Join(" | ", Texts(type).Where(text => new[] { "extron", "Extron", "Offline Page", "objectId", "controlId", "tlp-" }.Any(text.Contains)))));
+        Check(named[true].Any(one => one.Said.Length > 0) && named[false].All(one => one.Said.Length == 0),
+            $"no device maker is named in the core and the canvas{string.Concat(named[false].Where(one => one.Said.Length > 0).Select(one => $"\n  {one.FullName}: {one.Said}"))}");
+    }
+
+    // The texts a type's code holds
+    static IEnumerable<string> Texts(Type type)
+    {
+        const BindingFlags all = BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+        foreach (var method in type.GetMethods(all).Cast<MethodBase>().Concat(type.GetConstructors(all)))
+            if (method.GetMethodBody()?.GetILAsByteArray() is { } il)
+                foreach (var (code, at) in Codes(il))
+                    if (code.OperandType == OperandType.InlineString) yield return method.Module.ResolveString(BitConverter.ToInt32(il, at));
     }
 
     // Inside the core: the model is under the editing, the editing under the panels, the panels under the agent.
@@ -93,17 +110,25 @@ internal static partial class Program
     // The members and types the instructions of a body point to by their metadata tokens
     static IEnumerable<MemberInfo> Named(MethodBase method, byte[] il)
     {
-        var codes = typeof(OpCodes).GetFields().Select(field => (OpCode)field.GetValue(null)!).ToDictionary(code => (ushort)code.Value);
         var ofType = method.DeclaringType!.IsGenericType ? method.DeclaringType.GetGenericArguments() : null;
         var ofMethod = method.IsGenericMethod ? method.GetGenericArguments() : null;
+        foreach (var (code, at) in Codes(il))
+            if (code.OperandType is OperandType.InlineMethod or OperandType.InlineField or OperandType.InlineType or OperandType.InlineTok)
+                yield return method.Module.ResolveMember(BitConverter.ToInt32(il, at), ofType, ofMethod)!;
+    }
+
+    static readonly Dictionary<ushort, OpCode> OpCodesByValue = typeof(OpCodes).GetFields().Select(field => (OpCode)field.GetValue(null)!).ToDictionary(code => (ushort)code.Value);
+
+    // The instructions of a body, each with the place of its operand
+    static IEnumerable<(OpCode Code, int Operand)> Codes(byte[] il)
+    {
         for (int at = 0; at < il.Length;)
         {
             // Two-byte codes start with 0xFE
             ushort value = il[at++];
             if (value == 0xFE) value = (ushort)(0xFE00 | il[at++]);
-            var code = codes[value];
-            if (code.OperandType is OperandType.InlineMethod or OperandType.InlineField or OperandType.InlineType or OperandType.InlineTok)
-                yield return method.Module.ResolveMember(BitConverter.ToInt32(il, at), ofType, ofMethod)!;
+            var code = OpCodesByValue[value];
+            yield return (code, at);
             at += code.OperandType switch
             {
                 OperandType.InlineNone => 0,

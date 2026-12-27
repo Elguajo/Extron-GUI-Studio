@@ -51,7 +51,7 @@ internal static class Integrations
 
     // The numbers of a project that are used twice or that the format does not take, in the order of the elements. The
     // project opens with them and nothing changes them by itself: a program outside may count on each. Kind is null for
-    // the Offline Page, whose number is the maker's own. How large a number may be says the program (ProjectSetup).
+    // the special screen, whose number is the maker's own. How large a number may be says the program (ProjectSetup).
     public static IReadOnlyList<WrongNumber> Wrong(IEnumerable<(string Screen, string? Layer, string? Kind, JsonObject Element)> elements)
     {
         var all = (from one in elements

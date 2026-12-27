@@ -84,11 +84,11 @@ public partial class InspectorPanel : Border
                 PropsIcon.Data = Glyph(PanelItems.IconOfScreen(state.Screen.Kind switch
                 {
                     ScreenKind.Popup => "popup",
-                    ScreenKind.Offline => "offline",
+                    ScreenKind.Special => "special",
                     _ => state.Start ? "start" : "page",
                 }));
                 PropsTitle.Text = state.Screen.Name;
-                PropsKind.Text = Loc.T("Screen." + state.Screen.Kind) + (state.Start ? " · " + Loc.T("StartPageNote") : "");
+                PropsKind.Text = Loc.Of(state.Screen) + (state.Start ? " · " + Loc.T("StartPageNote") : "");
                 ShowProperties(Inspector.ScreenDesign(session, state.Screen, host.PanelModel));
                 ShowCode(Inspector.ScreenCode(session, state.Screen), Inspector.Json(state.Screen.Page));
                 BehaviorTitle.Text = Loc.T("OpenedByHead");

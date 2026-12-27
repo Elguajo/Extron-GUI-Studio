@@ -1,6 +1,6 @@
 namespace Editor.Core.Model;
 
-public enum ScreenKind { Page, Popup, Offline }
+public enum ScreenKind { Page, Popup, Special }
 
 public readonly record struct ScreenPlace(int X, int Y);
 
@@ -120,7 +120,7 @@ public sealed class ScreenFlow
         }
         foreach (var popup in screens.Where(screen => screen.Kind == ScreenKind.Popup))
             if (!links.Any(link => link.Action == LinkAction.HidePopup && link.Target == popup.Key) && !ways[popup.Key].Any(link => link.Target != popup.Key && link.Action != LinkAction.HidePopup)) stuck.Add(popup.Key);
-        Problems = links.Count == 0 ? [] : [.. screens.Where(screen => screen.Kind != ScreenKind.Offline && (!seen.Contains(screen.Key) || stuck.Contains(screen.Key)))
+        Problems = links.Count == 0 ? [] : [.. screens.Where(screen => screen.Kind != ScreenKind.Special && (!seen.Contains(screen.Key) || stuck.Contains(screen.Key)))
             .Select(screen => (screen.Key, seen.Contains(screen.Key) ? FlowProblem.NoWayOut : FlowProblem.NoWayIn))];
     }
 }

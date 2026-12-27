@@ -127,7 +127,7 @@ public partial class ControlPanel : Card
     {
         ControlWho.Visibility = session.Trying ? Visibility.Visible : Visibility.Collapsed;
         var screen = session.Screen(session.ActiveScreen);
-        (ControlName.Text, ControlKindText.Text) = (screen.Name, Loc.T("Screen." + screen.Kind));
+        (ControlName.Text, ControlKindText.Text) = (screen.Name, Loc.Of(screen));
         ControlName.ToolTip = ControlName.Text;
     }
 

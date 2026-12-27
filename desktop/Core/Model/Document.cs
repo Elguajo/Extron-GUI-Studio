@@ -12,8 +12,8 @@ public sealed partial class Document
 {
     // Files of every version are in use: a new top-level field or a new meaning needs the next number and a step that
     // converts the versions before it (desktop/CoreTests/Versions). Version 1 is one screen, 2 has pages and links, 3 a
-    // canvas of its own size in place of a preset. Version 4 (docs/schema-4.ru.md) is all of them: the Offline Page is
-    // there once it is needed, and a device maker's numbers stand in "integrations", not on every layer.
+    // canvas of its own size in place of a preset. Version 4 (docs/schema-4.ru.md) is all of them: the special
+    // screen is there once it is needed, and a device maker's numbers stand in "integrations", not on every layer.
     private const string Family = "jilo/";
     private const int Latest = 4;
     internal const string Schema = "jilo/4";
@@ -46,7 +46,7 @@ public sealed partial class Document
         (frame, layers) = Split(data);
     }
 
-    // An empty project: one start page, no Offline Page, popups, resources or links.
+    // An empty project: one start page, no special screen, popups, resources or links.
     public static Document Create(string preset, string name)
     {
         if (!Presets.TryGetValue(preset, out var size)) throw new InvalidOperationException($"Unknown canvas preset '{preset}'.");
@@ -117,8 +117,8 @@ public sealed partial class Document
         bool latest = version == Latest, interactive = version is 2 or 3 || (latest && root.ContainsKey("pages"));
         bool sized = version == 3 || (latest && root.ContainsKey("canvas"));
         string[] fields = !interactive ? [sized ? "canvas" : "profile", "name", "page", "layers"]
-            : [sized ? "canvas" : "profile", "name", "startPage", "pages", "popups", "resources", "links", .. latest ? (string[])[] : ["offline"]];
-        string[] optional = !latest ? [] : interactive ? ["offline", Integrations.Field] : [Integrations.Field];
+            : [sized ? "canvas" : "profile", "name", "startPage", "pages", "popups", "resources", "links", .. latest ? (string[])[] : [DocumentRules.Special]];
+        string[] optional = !latest ? [] : interactive ? [DocumentRules.Special, Integrations.Field] : [Integrations.Field];
         if (root.Count != fields.Length + optional.Count(root.ContainsKey) || !fields.All(root.ContainsKey) ||
             (!interactive && (root["page"] is not JsonObject || root["layers"] is not JsonArray)) ||
             string.IsNullOrWhiteSpace(root["name"]?.GetValue<string>()) ||
@@ -161,7 +161,7 @@ public sealed partial class Document
     {
         var draft = DraftFor(popup ? nameof(AddPopup) : nameof(AddPage));
         if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A page needs a name.");
-        if (DocumentRules.IsOfflineName(name) || draft.Screens.Any(screen => string.Equals(screen.Page["name"]?.GetValue<string>(), name, StringComparison.OrdinalIgnoreCase)))
+        if (DocumentRules.IsSpecialName(name) || draft.Screens.Any(screen => string.Equals(screen.Page["name"]?.GetValue<string>(), name, StringComparison.OrdinalIgnoreCase)))
             throw new InvalidOperationException($"Screen name '{name}' is already used.");
         var keys = KeysOf(draft.Screens);
         ReserveLinkEnds(keys);
@@ -171,7 +171,7 @@ public sealed partial class Document
         return new(new Document(draft), key);
     }
 
-    // Only a page can start the panel: not a popup and not the Offline Page.
+    // Only a page can start the panel: not a popup and not the special screen.
     public Document WithStartPage(string key)
     {
         var draft = DraftFor(nameof(WithStartPage));
@@ -220,34 +220,40 @@ public sealed partial class Document
     }
 
     // What a panel shows when it loses its controller. Switched off, a page with something on it is kept for later.
-    public Document WithOfflinePage(bool enabled)
+    // How the special screen is called: null where there is none and the program makes none
+    public string? SpecialName => ProjectSetup.Current.Special?.Name ?? frame[DocumentRules.Special]?["page"]?["name"]?.GetValue<string>();
+
+    public Document WithSpecialScreen(bool enabled)
     {
-        var draft = DraftFor(nameof(WithOfflinePage));
-        if (frame["offline"] is null)
+        var draft = DraftFor(nameof(WithSpecialScreen));
+        if (frame[DocumentRules.Special] is null)
         {
             if (!enabled) return this;
+            var special = ProjectSetup.Current.Special ?? throw new InvalidOperationException("This program makes no such screen.");
             var keys = KeysOf(draft.Screens);
             ReserveLinkEnds(keys);
-            var made = Screen(Enumerable.Range(1, int.MaxValue - 1).Select(n => n == 1 ? "offline" : $"offline-{n}").First(k => !keys.Contains(k)), DocumentRules.OfflineName);
+            var made = Screen(Enumerable.Range(1, int.MaxValue - 1).Select(n => n == 1 ? DocumentRules.Special : $"{DocumentRules.Special}-{n}").First(k => !keys.Contains(k)), special.Name);
             made.Insert(0, "enabled", true);
-            draft.PutOffline(Numbered(made, draft));
+            draft.PutSpecial(Numbered(made, draft));
         }
-        else if (!enabled && WithoutBareOffline() is { } without) return without;
-        else draft.EditFrame()["offline"]!["enabled"] = enabled;
+        else if (!enabled && WithoutBareSpecial() is { } without) return without;
+        else draft.EditFrame()[DocumentRules.Special]!["enabled"] = enabled;
         return new Document(draft);
     }
 
-    // The document without its Offline Page, when switching it on again would make the same one. Where it stands on the
+    // The document without its special screen, when switching it on again would make the same one. Where it stands on the
     // field does not count. Anything else it holds, a number of its own or a maker's data, would be lost: null.
-    private Document? WithoutBareOffline()
+    private Document? WithoutBareSpecial()
     {
         var draft = new Draft(this);
         if (draft.Screens[^1] is not { Layers.Count: 0 } screen) return null;
         var page = screen.Page.DeepClone().AsObject();
         page.Remove(DocumentRules.Place);
-        draft.PutOffline(null);
+        draft.PutSpecial(null);
         var without = new Document(draft);
-        return JsonNode.DeepEquals(page, without.WithOfflinePage(true).frame["offline"]!["page"]) ? without : null;
+        // A program that makes none cannot make it again, so only one with nothing of its own goes
+        if (ProjectSetup.Current.Special is null) return page.Count == 2 ? without : null;
+        return JsonNode.DeepEquals(page, without.WithSpecialScreen(true).frame[DocumentRules.Special]!["page"]) ? without : null;
     }
 
     private Draft DraftFor(string operation) => Behavior is not null
@@ -282,13 +288,13 @@ public sealed partial class Document
 
     private static Integrations.Numbers NumbersOf(IEnumerable<DraftScreen> screens) => new(Elements(screens));
 
-    // A page and a popup are both "page" to the rules. The Offline Page is there while it is switched off as well.
+    // A page and a popup are both "page" to the rules. The special screen is there while it is switched off as well.
     public IReadOnlyList<WrongNumber> WrongNumbers() => Integrations.Wrong(Parts.SelectMany(part =>
     {
         var page = part.Screen["page"]!.AsObject();
         string key = Text(page, "key") ?? "";
         return part.Layers.Select(layer => (key, Text(layer, "key"), Text(layer, "kind"), layer))
-            .Prepend((key, null, ReferenceEquals(part.Screen, frame["offline"]) ? null : "page", page));
+            .Prepend((key, null, ReferenceEquals(part.Screen, frame[DocumentRules.Special]) ? null : "page", page));
     }));
 
     private static IEnumerable<JsonObject> Elements(IEnumerable<DraftScreen> screens) => screens.SelectMany(screen => screen.Layers.Prepend(screen.Page));

@@ -186,7 +186,7 @@ public partial class EditorWindow
         if (WelcomeOpen || session.Blank || session.Trying) return [];
         bool Fits(params string?[] texts) => words.All(word => texts.Any(text => text?.Contains(word, StringComparison.CurrentCultureIgnoreCase) == true));
         FoundCommand Place(string name, string path, string id, Action show) => new(new Command("Place", () => { show(); FocusScreen(); }, () => true) { Name = () => name, OtherKey = id }, path);
-        var screens = session.Screens.Where(screen => Fits(screen.Name)).Select(screen => Place(screen.Name, Loc.T("Screen." + screen.Kind), "", () => { session.Select(null); session.ShowScreen(screen.Key); }));
+        var screens = session.Screens.Where(screen => Fits(screen.Name)).Select(screen => Place(screen.Name, Loc.Of(screen), "", () => { session.Select(null); session.ShowScreen(screen.Key); }));
         var layers = session.Screens.SelectMany(screen => screen.Layers.Select(layer => (Screen: screen, Layer: layer, Id: NumberOf(layer) ?? layer.Key)))
             .Where(item => Fits(item.Layer.Name, item.Id, item.Screen.Name) && !words.All(word => item.Screen.Name.Contains(word, StringComparison.CurrentCultureIgnoreCase)))
             // An exact key or number first

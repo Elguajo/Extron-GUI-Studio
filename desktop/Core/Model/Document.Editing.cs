@@ -260,7 +260,7 @@ public sealed partial class Document
         JsonNode parsed;
         if (field == "name")
         {
-            if (trimmed.Length == 0 || (screen && (node["name"]?.GetValue<string>() == DocumentRules.OfflineName || DocumentRules.IsOfflineName(trimmed) ||
+            if (trimmed.Length == 0 || (screen && (key == draft.Frame[DocumentRules.Special]?["page"]?["key"]?.GetValue<string>() || DocumentRules.IsSpecialName(trimmed) ||
                 screens.Any(s => s.Key != key && string.Equals(s.Page["name"]?.GetValue<string>(), trimmed, StringComparison.OrdinalIgnoreCase)))))
                 throw new InvalidOperationException("Enter a unique, nonempty screen name or a nonempty layer name.");
             parsed = JsonValue.Create(trimmed);

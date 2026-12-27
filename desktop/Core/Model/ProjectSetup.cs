@@ -13,6 +13,18 @@ public sealed record ProjectSetup
     public IReadOnlyDictionary<string, CanvasSize> Presets { get; init; } = DocumentRules.Presets;
 
     public IReadOnlyList<NumberRule> Numbers { get; init; } = [];
+
+    // null: the program makes none. One that came with a project is shown and kept all the same.
+    public SpecialScreen? Special { get; init; }
+}
+
+// The one screen beside the pages and popups that a maker's device shows by itself: no link leads to it. The program says
+// how it is called and what it is for; the core keeps it apart, switches it on and off and holds its name.
+// Id names the program's command, the agent's operation "set<Id>" and what it reads.
+public sealed record SpecialScreen(string Id, string Name, string Meaning)
+{
+    public string Operation => "set" + Id;
+    public string Field => char.ToLowerInvariant(Id[0]) + Id[1..];
 }
 
 // Every element of these kinds gets a number of its own as it is made: "page" is any screen, "layer" any control, the

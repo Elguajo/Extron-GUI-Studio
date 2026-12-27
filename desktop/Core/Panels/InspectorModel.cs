@@ -55,7 +55,7 @@ public sealed class InspectorModel(EditorSession session)
             new BehaviorEntry(session.StepOf(link), Source: link.Source, SourceName: session.Layer(link.Source)?.Name ?? link.Source)).ToList();
         return new(InspectorSubject.Screen, screen, null, 0, null, start, true, here,
             here.Count > 0 ? BehaviorHint.SelectsSource : start ? BehaviorHint.StartOpensFirst : BehaviorHint.NothingOpens,
-            session.CanEdit && screen.Kind != ScreenKind.Offline);
+            session.CanEdit && screen.Kind != ScreenKind.Special);
     }
 
     // ---------- A field ----------

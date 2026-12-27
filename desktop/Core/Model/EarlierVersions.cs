@@ -12,7 +12,7 @@ namespace Editor.Core.Model;
 // Page. Extron's names stand here for that reason alone.
 internal static class EarlierVersions
 {
-    public const string StudioFamily = "extron-studio/";
+    public static readonly string StudioFamily = "extron-studio/";
     public const int StudioLatest = 3;
 
     private const string Maker = "extron", OfflineName = "Offline Page";

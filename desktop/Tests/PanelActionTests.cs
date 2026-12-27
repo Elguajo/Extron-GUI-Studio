@@ -99,9 +99,12 @@ internal static partial class Program
         Is("Audio | Page | Links here: Аудио · Press → Audio | A click selects that button. | name", "a page a button opens");
         session.AddScreen(popup: false);
         Is("Page 1 | Page | Links here:  | No links lead here yet. Links are drawn in Logic. | name", "a page nothing opens");
-        session.ToggleOfflinePage();
+        var built = Edition.Current;
+        Edition.Current = built with { SpecialScreen = OfflinePage };
+        session.ToggleSpecialScreen();
         session.ShowScreen("offline");
-        Is("Offline Page | Offline Page | Links here:  | No links lead here yet. Links are drawn in Logic. | fixed", "the Offline Page");
+        Is("Offline Page | Offline Page | Links here:  | No links lead here yet. Links are drawn in Logic. | fixed", "the special screen, in a program that makes one");
+        Edition.Current = built;
         session.Select("open-volume");
         Is("Громкость | Button · Audio | Behavior: Press → show Volume | A click opens Logic with this button. | name", "a button in Design");
         session.SetMode(EditorMode.Logic);

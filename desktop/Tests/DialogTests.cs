@@ -55,7 +55,7 @@ internal static partial class Program
         Check(!window.IsVisible && File.ReadAllText(file) == disk && Directory.GetFiles(dir, ".Dialogs.*.draft").Length == 0,
             "Don't save closes, keeps the file and drops the draft");
 
-        using (var crashed = ProjectFile.Open(file)) crashed.KeepDraft(crashed.Saved.WithOfflinePage(true));
+        using (var crashed = ProjectFile.Open(file)) crashed.KeepDraft(crashed.Saved.WithName("Changed elsewhere"));
         window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
         window.Show();
         Answer(() => window.Open(file), dialog => Press(dialog, "CancelButton"));
@@ -65,7 +65,7 @@ internal static partial class Program
             "Delete draft removes it");
         window.Close();
 
-        using (var crashed = ProjectFile.Open(file)) crashed.KeepDraft(crashed.Saved.WithOfflinePage(true));
+        using (var crashed = ProjectFile.Open(file)) crashed.KeepDraft(crashed.Saved.WithName("Changed elsewhere"));
         window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
         bool shown = false;
         Answer(() => { window.Start(file); window.Dispatcher.Invoke(() => { }, DispatcherPriority.SystemIdle); }, dialog =>

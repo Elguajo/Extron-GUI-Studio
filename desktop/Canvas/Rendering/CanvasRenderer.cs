@@ -534,7 +534,7 @@ public static class CanvasRenderer
     {
         var font = Font("Segoe UI", true, 12.5f, subpixel: false);
         using var paint = new SKPaint { Color = active ? Palette.NameActive : Palette.NameOther, IsAntialias = true };
-        string name = screen.Kind switch { ScreenKind.Popup => $"{screen.Name} · popup", ScreenKind.Offline => screen.Name, _ => screen.Name };
+        string name = screen.Kind switch { ScreenKind.Popup => $"{screen.Name} · popup", ScreenKind.Special => screen.Name, _ => screen.Name };
         if (font.MeasureText(name) > width)
         {
             float room = width - font.MeasureText("…");

@@ -32,6 +32,18 @@ internal static partial class Program
     static void CheckCore(Document doc, string dir)
     {
         CheckBoundaries();
+        CheckNoSpecialScreen();
+        // The rest runs as in a program that has one: what it does then is all of what the core can
+        var usual = ProjectSetup.Current;
+        ProjectSetup.Current = usual with { Special = OfflinePage };
+        try { CheckAll(doc, dir); }
+        finally { ProjectSetup.Current = usual; }
+    }
+
+    static readonly SpecialScreen OfflinePage = new("OfflinePage", "Offline Page", "Whether the panel shows the Offline Page when it loses the controller.");
+
+    static void CheckAll(Document doc, string dir)
+    {
         CheckBehavior(doc, dir);
         CheckRestaurant();
         CheckIdentities(doc, dir);

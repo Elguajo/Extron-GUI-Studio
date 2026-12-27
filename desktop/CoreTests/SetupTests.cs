@@ -24,7 +24,7 @@ internal static partial class Program
         try
         {
             var built = studio.AddLayer("home", "button", new PixelRect(0, 0, 100, 50));
-            var data = built.Document.AddLayer("home", "button", new PixelRect(0, 60, 100, 50)).Document.WithOfflinePage(true).Snapshot();
+            var data = built.Document.AddLayer("home", "button", new PixelRect(0, 60, 100, 50)).Document.WithSpecialScreen(true).Snapshot();
             var home = data["pages"]![0]!;
             JsonNode Ids(JsonNode element) => element["integrations"]!["extron"]!["ids"]!;
             var (first, second, third) = (home["layers"]![0]!, home["layers"]![1]!, home["layers"]![2]!);
@@ -154,10 +154,10 @@ internal static partial class Program
             Reject(() => EditorCommands.ApplyAll(studio, new JsonArray(new JsonObject { ["op"] = "setProperty", ["layer"] = "open-audio", ["field"] = field, ["value"] = "7" })), "an agent sets no number of a control: " + field);
 
         // The Offline Page made and switched off again leaves nothing, although it got a number
-        Check(studio.WithOfflinePage(true).Snapshot()["offline"]!["page"]!["integrations"] is not null && studio.WithOfflinePage(true).WithOfflinePage(false).Serialize() == studio.Serialize(), "Offline Page: with a number, it still leaves nothing when it is off");
+        Check(studio.WithSpecialScreen(true).Snapshot()["offline"]!["page"]!["integrations"] is not null && studio.WithSpecialScreen(true).WithSpecialScreen(false).Serialize() == studio.Serialize(), "Offline Page: with a number, it still leaves nothing when it is off");
 
         // Two numbers of one kind are found whoever's they are, on the Offline Page as well
-        var twice = studio.WithOfflinePage(true).Snapshot();
+        var twice = studio.WithSpecialScreen(true).Snapshot();
         foreach (var (place, id) in new[] { (twice["pages"]![0]!["page"]!, 5), (twice["offline"]!["page"]!, 6) })
             place["integrations"]!["acme"] = JsonNode.Parse($$$"""{"ids":{"join":{{{id}}}}}""");
         bool apart = Unique(Document.Read(Envelope(twice)));

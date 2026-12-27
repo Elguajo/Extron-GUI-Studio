@@ -23,7 +23,7 @@ public sealed record StatusState(string ScreenName, int Selected, IReadOnlyList<
 
 // The line at the bottom of the window. The problems follow the agent's check (EditorCommands.Check): the same broken links,
 // the same rule for the canvas's edge and the same way through the screens and the same wrong numbers, so the window and the agent agree (StatusTests compares them).
-// The agent also checks an Offline Page that is switched off; the window has no such screen to lead to.
+// The agent also checks a special screen that is switched off; the window has no such screen to lead to.
 public sealed class StatusModel(EditorSession session)
 {
     private Document? checkedDocument;

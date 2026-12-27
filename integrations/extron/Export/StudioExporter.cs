@@ -1,7 +1,7 @@
 using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
+using Editor.Core.Model;
 
 namespace Extron.Studio.Export;
 
@@ -14,7 +14,7 @@ public static class StudioExporter
     // What EXUI/5 carries; a kind added to the catalog is refused until the package and the kit know it
     private static readonly string[] Supported = ["shape", "label", "button", "slider"];
 
-    public static ExportResult ExportGdl(StudioDocument document, string output, string registry)
+    public static ExportResult ExportGdl(Document document, string output, string registry)
     {
         RequireNew(output, ".gdl");
         using var temp = new TemporaryPackage();
@@ -41,7 +41,7 @@ public static class StudioExporter
             report["OutputSha256"]!.GetValue<string>());
     }
 
-    public static void ExportExui(StudioDocument document, string output)
+    public static void ExportExui(Document document, string output)
     {
         RequireNew(output, ".exui");
         using var temp = new TemporaryPackage(Path.GetDirectoryName(Path.GetFullPath(output)));
@@ -57,12 +57,12 @@ public static class StudioExporter
         if (File.Exists(output)) throw new IOException($"The file already exists. Choose a new name. {output}");
     }
 
-    private static void WritePackage(StudioDocument document, string path)
+    private static void WritePackage(Document document, string path)
     {
-        if (document.Profile is null) throw new InvalidDataException("Choose a touch panel first: the canvas has a size of its own.");
+        if (document.Preset is null) throw new InvalidDataException("Choose a touch panel first: the canvas has a size of its own.");
         if (document.Behavior is not null)
             throw new InvalidDataException("Studio/2 projects cannot be exported yet. Keep pages and links in the Studio format.");
-        var data = document.ForPanel().Snapshot();
+        var data = GdlSource.Of(document);
         var elements = data["layers"]!.AsArray();
         foreach (var node in elements)
         {

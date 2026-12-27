@@ -1,0 +1,25 @@
+{
+  "name": "Extron GUI Studio",
+  "channel": null,
+  "executable": "Extron.Studio",
+  "appId": null,
+  "dataFolder": "Extron GUI Studio",
+  "links": {
+    "site": "https://elguajo.github.io/Extron-GUI-Studio/",
+    "repository": "https://github.com/Elguajo/Extron-GUI-Studio",
+    "issues": "https://github.com/Elguajo/Extron-GUI-Studio/issues/new/choose",
+    "license": "https://github.com/Elguajo/Extron-GUI-Studio/blob/main/LICENSE"
+  },
+  "presets": [
+    { "key": "tlp-pro-1025m", "label": "TLP Pro 1025M", "width": 1280, "height": 800 },
+    { "key": "tlp-pro-300m-portrait", "label": "TLP Pro 300M", "width": 320, "height": 480 }
+  ],
+  "integrations": ["extron"],
+  "generalPresets": false,
+  "extension": ".sgdl",
+  "numbers": [
+    { "integration": "extron", "name": "objectId", "kinds": ["page", "layer"], "label": "Object ID" },
+    { "integration": "extron", "name": "controlId", "kinds": ["button", "slider"], "label": "Control ID", "editable": true }
+  ],
+  "icons": ["Outline", "Frost", "Indigo", "Ceramic", "Fluent"]
+}

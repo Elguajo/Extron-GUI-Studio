@@ -1,0 +1,11 @@
+<Project>
+  <!-- What the edition that names "extron" gets in the editor: the GDL export with its window (docs/architecture.ru.md) -->
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Export/Export.csproj" />
+    <Compile Include="$(MSBuildThisFileDirectory)Window/*.cs" LinkBase="Extron" />
+    <!-- In the root, as the editor's own windows: it takes Controls.xaml from there -->
+    <Page Include="$(MSBuildThisFileDirectory)Window/ExportWindow.xaml" Link="ExportWindow.xaml" />
+    <!-- The same file the GDL library and GUI Designer were checked with -->
+    <Content Include="$(MSBuildThisFileDirectory)../../studio/extron/home.json" Link="Samples/Home.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

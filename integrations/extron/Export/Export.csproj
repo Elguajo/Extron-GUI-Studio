@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- No Extron assemblies at build time: ExporterKit is found and run as a separate process (04-013). -->
+  <!-- ExtronStudio.GDL writes GDL without the kit: NativeHomeExport, behind the Export button (04-015, 05-001). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Editor.Integration</AssemblyName>
+    <RootNamespace>Extron.Studio</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../desktop/Core/Editor.Core.csproj" />
+    <ProjectReference Include="../../../lib/ExtronStudio.GDL/src/ExtronStudio.GDL/ExtronStudio.GDL.csproj" />
+    <!-- The .sgdl container (06-008); the editor does not use it yet -->
+    <Compile Include="../Sgdl/*.cs" LinkBase="Sgdl" />
+  </ItemGroup>
+</Project>

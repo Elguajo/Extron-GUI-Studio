@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
+using Editor.Core.Model;
 using ExtronStudio.Gdl;
 using ExtronStudio.Gdl.Generation;
 
@@ -23,7 +23,7 @@ public sealed class NativeExportRefusedException(string reason, IReadOnlyList<st
 }
 
 /// <summary>
-/// The independent GDL path: StudioDocument → ProjectSpec → HomeGenerator.CreateFile, with no ExporterKit, GUI Designer,
+/// The independent GDL path: Document → ProjectSpec → HomeGenerator.CreateFile, with no ExporterKit, GUI Designer,
 /// donor or external process (04-015). Scope is the generator's: pages (06-011) on TLP Pro 1025M with shapes, labels,
 /// buttons and sliders in any number and order. The Export button uses it (05-001).
 /// ProjectSpec skips JSON members it does not know, so every member is checked here first: a value the generator
@@ -34,6 +34,8 @@ public static class NativeHomeExport
 {
     public const string Profile = "tlp-pro-1025m";
     const int Width = 1280, Height = 800;
+    // The processor addresses these by a Control ID
+    static readonly string[] Addressed = ["button", "slider"];
     static readonly string[] Common = ["key", "kind", "name", "objectId", "controlId", "rect"];
     static readonly Dictionary<string, string[]> Members = new()
     {
@@ -59,11 +61,11 @@ public static class NativeHomeExport
     static NativeExportRefusedException Refused(string reason, string message, params string[] args) => new(reason, args, message);
 
     /// <summary>The generator input for <paramref name="document"/>; refuses anything it cannot carry over.</summary>
-    public static ProjectSpec ToSpec(StudioDocument document)
+    public static ProjectSpec ToSpec(Document document)
     {
-        if (document.Profile is null)
+        if (document.Preset is null)
             throw Refused("NoPanel", "The canvas has a size of its own. Choose a touch panel first: a GDL is written for one.");
-        var data = document.ForPanel().Snapshot();
+        var data = GdlSource.Of(document);
         Only(data, "project", document.Behavior is null ? ["profile", "name", "page", "layers"]
             : ["profile", "name", "startPage", "offline", "pages", "popups", "resources", "links"]);
         var profile = data["profile"]?.GetValue<string>() ?? "";
@@ -79,8 +81,9 @@ public static class NativeHomeExport
         {
             if (data["popups"]!.AsArray() is { Count: > 0 } popups)
                 throw Refused("Popups", "Popups cannot be exported yet.", string.Join(", ", popups.Select(p => p!["page"]!["name"]!.ToString())));
-            if (data["offline"]!["enabled"]!.GetValue<bool>()) throw Refused("Offline", "The Offline Page cannot be exported yet.");
-            if (data["resources"]!.AsArray().Count > 0) throw Refused("Lost", "The project's images would be lost.", "project", "resources");
+            // A project that never had an Offline Page has none
+            if (data["offline"]?["enabled"]!.GetValue<bool>() == true) throw Refused("Offline", "The Offline Page cannot be exported yet.");
+            if (data["resources"] is JsonArray { Count: > 0 }) throw Refused("Lost", "The project's images would be lost.", "project", "resources");
         }
 
         var screens = data["pages"]!.AsArray().Select(screen => (
@@ -118,7 +121,7 @@ public static class NativeHomeExport
                 throw Refused("ObjectIdTwice", $"{name}: Object ID {layer["objectId"]} is used twice.", name, layer["objectId"]!.ToString());
             if (layer["controlId"] is JsonValue && !controlIds.Add(Id(layer, "controlId", name)))
                 throw Refused("ControlIdTwice", $"{name}: Control ID {layer["controlId"]} is used twice.", name, layer["controlId"]!.ToString());
-            if (control.NeedsControlId && layer["controlId"] is null)
+            if (Addressed.Contains(kind) && layer["controlId"] is null)
                 throw Refused("NoControlId", $"{name}: a {kind} needs a Control ID; without it the processor cannot address it.", name);
             Rect(layer, name);
         }
@@ -131,10 +134,10 @@ public static class NativeHomeExport
     /// What the program on the processor has to do instead of the project's links, in their order. A link that lost
     /// an end does nothing in Studio either and is left out.
     /// </summary>
-    public static IReadOnlyList<LinkToProgram> Links(StudioDocument document)
+    public static IReadOnlyList<LinkToProgram> Links(Document document)
     {
         if (document.Behavior is not { } behavior) return [];
-        var data = document.Snapshot();
+        var data = GdlSource.Of(document);
         var pages = data["pages"]!.AsArray().Select(screen => screen!.AsObject()).ToList();
         var names = pages.ToDictionary(screen => screen["page"]!["key"]!.GetValue<string>(), screen => screen["page"]!["name"]!.GetValue<string>());
         var controls = pages.SelectMany(screen => screen["layers"]!.AsArray().Select(layer => (Page: screen["page"]!["name"]!.GetValue<string>(), Layer: layer!.AsObject())))
@@ -147,7 +150,7 @@ public static class NativeHomeExport
     }
 
     /// <summary>The GDL bytes. A new project id unless <paramref name="projectId"/> is given, as GUI Designer does on Save As.</summary>
-    public static byte[] CreateFile(StudioDocument document, Guid? projectId = null) => CreateFile(ToSpec(document), projectId);
+    public static byte[] CreateFile(Document document, Guid? projectId = null) => CreateFile(ToSpec(document), projectId);
 
     static byte[] CreateFile(ProjectSpec spec, Guid? projectId)
     {
@@ -162,7 +165,7 @@ public static class NativeHomeExport
     /// Writes a new .gdl: never overwrites, writes a temporary file next to the target, reads it back, then moves it.
     /// On any error no output and no temporary file remain.
     /// </summary>
-    public static NativeExportResult ExportGdl(StudioDocument document, string output, Guid? projectId = null)
+    public static NativeExportResult ExportGdl(Document document, string output, Guid? projectId = null)
     {
         var full = Path.GetFullPath(output);
         if (!Path.GetExtension(full).Equals(".gdl", StringComparison.OrdinalIgnoreCase))

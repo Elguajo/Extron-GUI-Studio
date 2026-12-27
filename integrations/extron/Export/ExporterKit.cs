@@ -53,7 +53,7 @@ public sealed record ExporterKit(string Directory, string Dotnet)
         yield return Path.Combine(AppContext.BaseDirectory, "exporter");
         for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder != null; folder = folder.Parent)
         {
-            if (!File.Exists(Path.Combine(folder.FullName, "desktop", "Windows", "Studio.Windows.csproj"))) continue;
+            if (!File.Exists(Path.Combine(folder.FullName, "integrations", "extron", "integration.props"))) continue;
             yield return Path.GetFullPath(Path.Combine(folder.FullName, "..", "figma-extron-exporter",
                 "output", "releases", "0.8.8", "smoke-kit", "cli"));
             yield break;

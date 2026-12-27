@@ -1,0 +1,1318 @@
+{
+  "schema": "extron-studio/2",
+  "document": {
+    "profile": "tlp-pro-1025m",
+    "name": "Boardroom",
+    "startPage": "home",
+    "offline": {
+      "enabled": false,
+      "page": {
+        "key": "offline",
+        "name": "Offline Page",
+        "objectId": 65535
+      },
+      "layers": []
+    },
+    "pages": [
+      {
+        "page": {
+          "key": "home",
+          "name": "Home",
+          "objectId": 118,
+          "background": "#0E1726"
+        },
+        "layers": [
+          {
+            "key": "room-name",
+            "kind": "label",
+            "name": "Room name",
+            "objectId": 101,
+            "controlId": null,
+            "rect": [48, 36, 620, 60],
+            "text": "Boardroom",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 44,
+              "bold": true
+            }
+          },
+          {
+            "key": "next-meeting",
+            "kind": "label",
+            "name": "Next meeting",
+            "objectId": 102,
+            "controlId": null,
+            "rect": [48, 96, 620, 36],
+            "text": "Next meeting at 11:00",
+            "textColor": "#8FA3BF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": false
+            }
+          },
+          {
+            "key": "end-meeting",
+            "kind": "button",
+            "name": "End meeting",
+            "objectId": 103,
+            "controlId": 8101,
+            "rect": [1000, 48, 232, 72],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "End meeting",
+                "fill": "#A83244",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "End meeting",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "End meeting",
+                "fill": "#7D2433",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "laptop",
+            "kind": "button",
+            "name": "Laptop",
+            "objectId": 104,
+            "controlId": 8102,
+            "rect": [48, 168, 368, 168],
+            "font": {
+              "family": "Arial",
+              "size": 32,
+              "bold": true
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Laptop",
+                "fill": "#2F6BDE",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Laptop",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Laptop",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "wireless",
+            "kind": "button",
+            "name": "Wireless",
+            "objectId": 105,
+            "controlId": 8103,
+            "rect": [456, 168, 368, 168],
+            "font": {
+              "family": "Arial",
+              "size": 32,
+              "bold": true
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Wireless",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Wireless",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Wireless",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "room-pc",
+            "kind": "button",
+            "name": "Room PC",
+            "objectId": 106,
+            "controlId": 8104,
+            "rect": [864, 168, 368, 168],
+            "font": {
+              "family": "Arial",
+              "size": 32,
+              "bold": true
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Room PC",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Room PC",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Room PC",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "volume-card",
+            "kind": "shape",
+            "name": "Volume card",
+            "objectId": 107,
+            "controlId": null,
+            "rect": [48, 376, 776, 168],
+            "fillColor": "#17243A",
+            "native": {
+              "shape": "rectangle",
+              "radius": 18,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "volume-title",
+            "kind": "label",
+            "name": "Volume title",
+            "objectId": 108,
+            "controlId": null,
+            "rect": [80, 392, 300, 48],
+            "text": "Volume",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            }
+          },
+          {
+            "key": "volume",
+            "kind": "slider",
+            "name": "Volume",
+            "objectId": 109,
+            "controlId": 8105,
+            "rect": [96, 464, 488, 40],
+            "orientation": "left-to-right",
+            "min": 0,
+            "max": 100,
+            "fillColor": "#49A6D8",
+            "native": {
+              "trackColor": "#33476A",
+              "trackWidth": 12,
+              "thumbColor": "#F7FAFF",
+              "thumbWidth": 32,
+              "thumbHeight": 32,
+              "thumbType": "ellipse",
+              "radius": 6
+            }
+          },
+          {
+            "key": "mute",
+            "kind": "button",
+            "name": "Mute",
+            "objectId": 110,
+            "controlId": 8106,
+            "rect": [632, 440, 160, 72],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Mute",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Muted",
+                "fill": "#9E223D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Mute",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "display-card",
+            "kind": "shape",
+            "name": "Display card",
+            "objectId": 111,
+            "controlId": null,
+            "rect": [48, 584, 776, 168],
+            "fillColor": "#17243A",
+            "native": {
+              "shape": "rectangle",
+              "radius": 18,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "display-title",
+            "kind": "label",
+            "name": "Display title",
+            "objectId": 112,
+            "controlId": null,
+            "rect": [80, 600, 300, 48],
+            "text": "Display",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            }
+          },
+          {
+            "key": "display-on",
+            "kind": "button",
+            "name": "On",
+            "objectId": 113,
+            "controlId": 8107,
+            "rect": [80, 656, 216, 72],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "On",
+                "fill": "#2F6BDE",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "On",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "On",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "display-off",
+            "kind": "button",
+            "name": "Off",
+            "objectId": 114,
+            "controlId": 8108,
+            "rect": [328, 656, 216, 72],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Off",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Off",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Off",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "display-blank",
+            "kind": "button",
+            "name": "Blank",
+            "objectId": 115,
+            "controlId": 8109,
+            "rect": [576, 656, 216, 72],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Blank",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Blank",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Blank",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "open-audio",
+            "kind": "button",
+            "name": "Audio",
+            "objectId": 116,
+            "controlId": 8110,
+            "rect": [864, 376, 368, 168],
+            "font": {
+              "family": "Arial",
+              "size": 32,
+              "bold": true
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Audio",
+                "fill": "#1F7A72",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Audio",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Audio",
+                "fill": "#155952",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "open-lighting",
+            "kind": "button",
+            "name": "Lighting",
+            "objectId": 117,
+            "controlId": 8111,
+            "rect": [864, 584, 368, 168],
+            "font": {
+              "family": "Arial",
+              "size": 32,
+              "bold": true
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Lighting",
+                "fill": "#1F7A72",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Lighting",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Lighting",
+                "fill": "#155952",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "page": {
+          "key": "audio",
+          "name": "Audio",
+          "objectId": 134,
+          "background": "#0E1726"
+        },
+        "layers": [
+          {
+            "key": "audio-title",
+            "kind": "label",
+            "name": "Audio title",
+            "objectId": 119,
+            "controlId": null,
+            "rect": [48, 36, 620, 60],
+            "text": "Audio",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 44,
+              "bold": true
+            }
+          },
+          {
+            "key": "audio-note",
+            "kind": "label",
+            "name": "Audio note",
+            "objectId": 120,
+            "controlId": null,
+            "rect": [48, 96, 620, 36],
+            "text": "Levels in the boardroom",
+            "textColor": "#8FA3BF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": false
+            }
+          },
+          {
+            "key": "audio-home",
+            "kind": "button",
+            "name": "Back to Home",
+            "objectId": 121,
+            "controlId": 8112,
+            "rect": [1000, 48, 232, 72],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Home",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Home",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Home",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "program-card",
+            "kind": "shape",
+            "name": "Program card",
+            "objectId": 122,
+            "controlId": null,
+            "rect": [48, 168, 1184, 168],
+            "fillColor": "#17243A",
+            "native": {
+              "shape": "rectangle",
+              "radius": 18,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "program-title",
+            "kind": "label",
+            "name": "Program title",
+            "objectId": 123,
+            "controlId": null,
+            "rect": [80, 184, 400, 48],
+            "text": "Program",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            }
+          },
+          {
+            "key": "program-level",
+            "kind": "slider",
+            "name": "Program level",
+            "objectId": 124,
+            "controlId": 8113,
+            "rect": [96, 256, 856, 40],
+            "orientation": "left-to-right",
+            "min": 0,
+            "max": 100,
+            "fillColor": "#49A6D8",
+            "native": {
+              "trackColor": "#33476A",
+              "trackWidth": 12,
+              "thumbColor": "#F7FAFF",
+              "thumbWidth": 32,
+              "thumbHeight": 32,
+              "thumbType": "ellipse",
+              "radius": 6
+            }
+          },
+          {
+            "key": "program-mute",
+            "kind": "button",
+            "name": "Program mute",
+            "objectId": 125,
+            "controlId": 8114,
+            "rect": [1000, 216, 200, 72],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Mute",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Muted",
+                "fill": "#9E223D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Mute",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "mics-card",
+            "kind": "shape",
+            "name": "Microphones card",
+            "objectId": 126,
+            "controlId": null,
+            "rect": [48, 368, 1184, 168],
+            "fillColor": "#17243A",
+            "native": {
+              "shape": "rectangle",
+              "radius": 18,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "mics-title",
+            "kind": "label",
+            "name": "Microphones title",
+            "objectId": 127,
+            "controlId": null,
+            "rect": [80, 384, 400, 48],
+            "text": "Microphones",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            }
+          },
+          {
+            "key": "mics-level",
+            "kind": "slider",
+            "name": "Microphones level",
+            "objectId": 128,
+            "controlId": 8115,
+            "rect": [96, 456, 856, 40],
+            "orientation": "left-to-right",
+            "min": 0,
+            "max": 100,
+            "fillColor": "#49A6D8",
+            "native": {
+              "trackColor": "#33476A",
+              "trackWidth": 12,
+              "thumbColor": "#F7FAFF",
+              "thumbWidth": 32,
+              "thumbHeight": 32,
+              "thumbType": "ellipse",
+              "radius": 6
+            }
+          },
+          {
+            "key": "mics-mute",
+            "kind": "button",
+            "name": "Microphones mute",
+            "objectId": 129,
+            "controlId": 8116,
+            "rect": [1000, 416, 200, 72],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Mute",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Muted",
+                "fill": "#9E223D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Mute",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "far-end-card",
+            "kind": "shape",
+            "name": "Far end card",
+            "objectId": 130,
+            "controlId": null,
+            "rect": [48, 568, 1184, 168],
+            "fillColor": "#17243A",
+            "native": {
+              "shape": "rectangle",
+              "radius": 18,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "far-end-title",
+            "kind": "label",
+            "name": "Far end title",
+            "objectId": 131,
+            "controlId": null,
+            "rect": [80, 584, 400, 48],
+            "text": "Far end",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            }
+          },
+          {
+            "key": "far-end-level",
+            "kind": "slider",
+            "name": "Far end level",
+            "objectId": 132,
+            "controlId": 8117,
+            "rect": [96, 656, 856, 40],
+            "orientation": "left-to-right",
+            "min": 0,
+            "max": 100,
+            "fillColor": "#49A6D8",
+            "native": {
+              "trackColor": "#33476A",
+              "trackWidth": 12,
+              "thumbColor": "#F7FAFF",
+              "thumbWidth": 32,
+              "thumbHeight": 32,
+              "thumbType": "ellipse",
+              "radius": 6
+            }
+          },
+          {
+            "key": "far-end-mute",
+            "kind": "button",
+            "name": "Far end mute",
+            "objectId": 133,
+            "controlId": 8118,
+            "rect": [1000, 616, 200, 72],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Mute",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Muted",
+                "fill": "#9E223D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Mute",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "page": {
+          "key": "lighting",
+          "name": "Lighting",
+          "objectId": 145,
+          "background": "#0E1726"
+        },
+        "layers": [
+          {
+            "key": "lighting-title",
+            "kind": "label",
+            "name": "Lighting title",
+            "objectId": 135,
+            "controlId": null,
+            "rect": [48, 36, 620, 60],
+            "text": "Lighting",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 44,
+              "bold": true
+            }
+          },
+          {
+            "key": "lighting-note",
+            "kind": "label",
+            "name": "Lighting note",
+            "objectId": 136,
+            "controlId": null,
+            "rect": [48, 96, 620, 36],
+            "text": "Choose a scene",
+            "textColor": "#8FA3BF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": false
+            }
+          },
+          {
+            "key": "lighting-home",
+            "kind": "button",
+            "name": "Back to Home",
+            "objectId": 137,
+            "controlId": 8119,
+            "rect": [1000, 48, 232, 72],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Home",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Home",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Home",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "scene-present",
+            "kind": "button",
+            "name": "Present",
+            "objectId": 138,
+            "controlId": 8120,
+            "rect": [48, 168, 572, 168],
+            "font": {
+              "family": "Arial",
+              "size": 32,
+              "bold": true
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Present",
+                "fill": "#2F6BDE",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Present",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Present",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "scene-discuss",
+            "kind": "button",
+            "name": "Discuss",
+            "objectId": 139,
+            "controlId": 8121,
+            "rect": [660, 168, 572, 168],
+            "font": {
+              "family": "Arial",
+              "size": 32,
+              "bold": true
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Discuss",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Discuss",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Discuss",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "scene-video-call",
+            "kind": "button",
+            "name": "Video call",
+            "objectId": 140,
+            "controlId": 8122,
+            "rect": [48, 376, 572, 168],
+            "font": {
+              "family": "Arial",
+              "size": 32,
+              "bold": true
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Video call",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Video call",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Video call",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "scene-all-off",
+            "kind": "button",
+            "name": "All off",
+            "objectId": 141,
+            "controlId": 8123,
+            "rect": [660, 376, 572, 168],
+            "font": {
+              "family": "Arial",
+              "size": 32,
+              "bold": true
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "All off",
+                "fill": "#22365A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "All off",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "All off",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "dimmer-card",
+            "kind": "shape",
+            "name": "Dimmer card",
+            "objectId": 142,
+            "controlId": null,
+            "rect": [48, 584, 1184, 168],
+            "fillColor": "#17243A",
+            "native": {
+              "shape": "rectangle",
+              "radius": 18,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "dimmer-title",
+            "kind": "label",
+            "name": "Dimmer title",
+            "objectId": 143,
+            "controlId": null,
+            "rect": [80, 600, 400, 48],
+            "text": "Brightness",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            }
+          },
+          {
+            "key": "dimmer",
+            "kind": "slider",
+            "name": "Brightness",
+            "objectId": 144,
+            "controlId": 8124,
+            "rect": [96, 672, 1088, 40],
+            "orientation": "left-to-right",
+            "min": 0,
+            "max": 100,
+            "fillColor": "#E3B34B",
+            "native": {
+              "trackColor": "#33476A",
+              "trackWidth": 12,
+              "thumbColor": "#F7FAFF",
+              "thumbWidth": 32,
+              "thumbHeight": 32,
+              "thumbType": "ellipse",
+              "radius": 6
+            }
+          }
+        ]
+      }
+    ],
+    "popups": [
+      {
+        "page": {
+          "key": "end-popup",
+          "name": "End meeting",
+          "objectId": 152,
+          "background": "#0E1726"
+        },
+        "layers": [
+          {
+            "key": "scrim",
+            "kind": "shape",
+            "name": "Scrim",
+            "objectId": 146,
+            "controlId": null,
+            "rect": [0, 0, 1280, 800],
+            "fillColor": "#C0060B14",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "end-card",
+            "kind": "shape",
+            "name": "End card",
+            "objectId": 147,
+            "controlId": null,
+            "rect": [320, 232, 640, 336],
+            "fillColor": "#1D2D49",
+            "native": {
+              "shape": "rectangle",
+              "radius": 24,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "end-title",
+            "kind": "label",
+            "name": "End title",
+            "objectId": 148,
+            "controlId": null,
+            "rect": [352, 264, 576, 64],
+            "text": "End the meeting?",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-center",
+            "font": {
+              "family": "Arial",
+              "size": 36,
+              "bold": true
+            }
+          },
+          {
+            "key": "end-note",
+            "kind": "label",
+            "name": "End note",
+            "objectId": 149,
+            "controlId": null,
+            "rect": [352, 332, 576, 48],
+            "text": "The display and lights will turn off.",
+            "textColor": "#B4C3DA",
+            "textAlign": "middle-center",
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": false
+            }
+          },
+          {
+            "key": "end-cancel",
+            "kind": "button",
+            "name": "Cancel",
+            "objectId": 150,
+            "controlId": 8125,
+            "rect": [360, 440, 264, 88],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": false
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Cancel",
+                "fill": "#33476A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Cancel",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Cancel",
+                "fill": "#3B5780",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "end-confirm",
+            "kind": "button",
+            "name": "End now",
+            "objectId": 151,
+            "controlId": 8126,
+            "rect": [656, 440, 264, 88],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "End now",
+                "fill": "#A83244",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "End now",
+                "fill": "#4C8DFF",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "End now",
+                "fill": "#7D2433",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "resources": [],
+    "links": [
+      {
+        "key": "to-audio",
+        "source": "open-audio",
+        "event": "press",
+        "action": "navigate",
+        "target": "audio"
+      },
+      {
+        "key": "to-lighting",
+        "source": "open-lighting",
+        "event": "press",
+        "action": "navigate",
+        "target": "lighting"
+      },
+      {
+        "key": "ask-end",
+        "source": "end-meeting",
+        "event": "press",
+        "action": "showPopup",
+        "target": "end-popup"
+      },
+      {
+        "key": "audio-to-home",
+        "source": "audio-home",
+        "event": "press",
+        "action": "navigate",
+        "target": "home"
+      },
+      {
+        "key": "lighting-to-home",
+        "source": "lighting-home",
+        "event": "press",
+        "action": "navigate",
+        "target": "home"
+      },
+      {
+        "key": "cancel-end",
+        "source": "end-cancel",
+        "event": "release",
+        "action": "hidePopup",
+        "target": "end-popup"
+      },
+      {
+        "key": "confirm-end",
+        "source": "end-confirm",
+        "event": "release",
+        "action": "hidePopup",
+        "target": "end-popup"
+      }
+    ]
+  }
+}

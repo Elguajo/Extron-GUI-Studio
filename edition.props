@@ -1,0 +1,6 @@
+<Project>
+  <!-- The product of this repository. editions/Jilo is here too: the common checks of the windows run on it. -->
+  <PropertyGroup>
+    <Edition Condition="'$(Edition)' == ''">ExtronStudio</Edition>
+  </PropertyGroup>
+</Project>

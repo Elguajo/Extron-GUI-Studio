@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Tests/*.cs" LinkBase="Extron" />
+    <Content Include="$(MSBuildThisFileDirectory)Tests/Sgdl/*.sgdl;$(MSBuildThisFileDirectory)../../docs/format/SGDL_SPEC.ru.md" LinkBase="Sgdl" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

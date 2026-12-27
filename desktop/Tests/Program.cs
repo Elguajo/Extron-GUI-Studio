@@ -25,15 +25,6 @@ internal static partial class Program
         {
             CheckSharedCanvas();
             CheckGroupSelection(doc);
-            CheckAlignKeys();
-            CheckSpacingCommands();
-            CheckSizeCommands();
-            CheckOrderCommands();
-            CheckLayerStateCommands();
-            CheckArrangePanel();
-            CheckToolbar();
-            CheckUsualTools();
-            CheckPanelSections();
             CheckScreenNames();
             CheckCanvasTools(doc);
             CheckCanvasInput(doc);
@@ -41,12 +32,24 @@ internal static partial class Program
             CheckSmartHandles();
             CheckFieldDragTool();
         },
+        ["--arrange"] = (_, _) =>
+        {
+            CheckAlignKeys();
+            CheckSpacingCommands();
+            CheckSizeCommands();
+            CheckOrderCommands();
+            CheckLayerStateCommands();
+            CheckArrangePanel();
+        },
+        ["--toolbar"] = (_, _) => { CheckToolbar(); CheckUsualTools(); CheckPanelSections(); },
         ["--sides"] = (_, _) => { CheckSidePanels(); CheckSideTabs(); CheckSideWindows(); },
         ["--status"] = (_, dir) => { CheckStatusLine(dir); CheckRowHover(dir); CheckLayerRows(dir); },
-        ["--top"] = (_, dir) => { CheckTopBar(dir); CheckAbout(); CheckTabs(dir); CheckNewCanvas(dir); },
+        ["--top"] = (_, dir) => { CheckTopBar(dir); CheckAbout(); },
+        ["--tabs"] = (_, dir) => { CheckTabs(dir); CheckNewCanvas(dir); },
         ["--home"] = (_, dir) => { CheckHome(dir); CheckHomeFiles(dir); },
         ["--control"] = (_, dir) => { CheckControlBar(dir); CheckFieldDragWindow(); },
-        ["--keys"] = (_, dir) => { CheckKeys(dir); CheckShortcuts(dir); },
+        ["--keys"] = (_, dir) => CheckKeys(dir),
+        ["--shortcuts"] = (_, dir) => CheckShortcuts(dir),
         ["--theme"] = (_, dir) => { CheckThemes(dir); CheckCards(); },
         ["--dpi"] = (_, _) => { CheckDpi(); CheckCanvasLoss(); }
     };

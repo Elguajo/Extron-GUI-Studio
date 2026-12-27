@@ -1,3 +1,4 @@
+using Editor.Core.Editing;
 using Editor.Core.Model;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -374,8 +375,8 @@ public static class EditorCommands
             foreach (var layer in screen["layers"]!.AsArray())
             {
                 if (layer?["rect"] is not JsonArray { Count: 4 } r) continue;
-                int x = r[0]!.GetValue<int>(), y = r[1]!.GetValue<int>(), w = r[2]!.GetValue<int>(), h = r[3]!.GetValue<int>();
-                if (LayerGeometry.Outside(new(x, y, w, h), document.Size))
+                // Hundredths of a pixel are allowed
+                if (r.Select(LayerView.Number).ToArray() is [{ } x, { } y, { } w, { } h] && LayerGeometry.Outside(new(x, y, w, h), document.Size))
                     issues.Add(new JsonObject
                     {
                         ["severity"] = "warning", ["layer"] = layer["key"]!.DeepClone(), ["field"] = "rect",

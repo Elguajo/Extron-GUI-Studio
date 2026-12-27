@@ -931,7 +931,7 @@
     </Setter.Value>
    </Setter>
   </Style>
-  <!-- Studio's icon with the menu under it, as Figma's -->
+  <!-- The editor's icon with the menu under it, as Figma's -->
   <Style x:Key="MenuIcon" TargetType="MenuItem">
    <Setter Property="Template">
     <Setter.Value>
@@ -1213,7 +1213,7 @@
       the top bar. The strips with a line are flat cards, which fill the place under it (05-053). -->
  <Grid x:Name="TopRoot" UseLayoutRounding="True">
   <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
-  <!-- The top bar (05-034), Windows' caption and the menu in one: Studio's icon hides the menu, as Figma's -->
+  <!-- The top bar (05-034), Windows' caption and the menu in one: the editor's icon hides the menu, as Figma's -->
   <local:Card x:Name="TopBar" Flat="True" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
    <Grid>
    <DockPanel LastChildFill="False">

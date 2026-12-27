@@ -59,7 +59,7 @@ public sealed class HomeFile(string path, string name, bool sample) : INotifyPro
         {
             if (!File.Exists(path)) return new(null, null);
             var written = File.GetLastWriteTime(path);
-            // A damaged project or a newer Studio's has no picture; what is wrong with it is said when it is opened
+            // A damaged project or a newer version's has no picture; what is wrong with it is said when it is opened
             try { return new(written, ProjectFile.Peek(path)); }
             catch (Exception ex) when (EditorWindow.FileError(ex)) { return new(written, null); }
         }

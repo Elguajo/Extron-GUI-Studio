@@ -10,7 +10,7 @@ namespace Editor.Windows;
 
 // A project open in the window (05-054): its file, its session with the history and the selection, and the view it was
 // left at. The window works with one at a time, so the others cannot change. A new one has no file until it is saved:
-// it is "Untitled", and its unsaved work is kept in Spare, a file among Studio's own.
+// it is "Untitled", and its unsaved work is kept in Spare, a file among the editor's own.
 public sealed class ProjectTab : INotifyPropertyChanged
 {
     private bool current, modified;
@@ -24,7 +24,7 @@ public sealed class ProjectTab : INotifyPropertyChanged
         Observed = session.Document;
     }
 
-    // number tells several new projects apart; spare: what an ended Studio left of one
+    // number tells several new projects apart; spare: what an ended editor left of one
     internal ProjectTab(EditorSession session, int number, ProjectFile? spare = null)
     {
         (Session, Number, Spare) = (session, number, spare);

@@ -10,7 +10,7 @@ using Editor.Core.Panels;
 
 namespace Editor.Windows;
 
-// The editor's commands and the menu they stand in (05-034): one behind Studio's icon, as Figma's main menu. It always
+// The editor's commands and the menu they stand in (05-034): one behind the editor's icon, as Figma's main menu. It always
 // has the same commands: what cannot run now is dimmed.
 public partial class EditorWindow
 {

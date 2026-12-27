@@ -17,7 +17,7 @@ internal static partial class Program
         var built = audio.AddLayer("home", "button", new(120, 400, 140, 60)).Document.AddLayer("home", "button", new(120, 500, 140, 60)).Document
             .AddLayer("home", "button", new(120, 600, 140, 60)).Document.AddLayer("home", "label", new(300, 400, 140, 60)).Document;
         built = built.LockLayers(["button-1"], true).HideLayers(["button-3"], true);
-        string file = Path.Combine(Path.GetTempPath(), $"StudioLogic-{Guid.NewGuid():N}.studio.json");
+        string file = Path.Combine(Path.GetTempPath(), $"EditorLogic-{Guid.NewGuid():N}.studio.json");
         File.WriteAllText(file, built.Serialize());
         var view = new Camera(.25, 40, 120);
         int step = built.Size.Width + SceneLayout.Gap;

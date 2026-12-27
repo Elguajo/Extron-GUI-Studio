@@ -107,7 +107,7 @@ public partial class EditorWindow
         if (file is not null) TryOpen(file);
     }
 
-    // New projects an ended Studio left unsaved come back as they were, unsaved still
+    // New projects an ended editor left unsaved come back as they were, unsaved still
     public void RestoreUntitled()
     {
         foreach (string file in ProjectFile.Abandoned(SpareFolder))

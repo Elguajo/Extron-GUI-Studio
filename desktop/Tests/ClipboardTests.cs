@@ -47,7 +47,7 @@ internal static partial class Program
         Check(session.OwnerOf("title") is not null && !session.CanUndo && Said() == Loc.T("CopyFailed"), "a busy clipboard: the cut layer stays, the status line says why");
         held.Busy = false;
 
-        // Another tab, and what is no longer Studio's
+        // Another tab, and what is no longer the editor's
         session.Select("mute");
         window.EditKey(Key.C, ctrl);
         string second = Path.Combine(dir, "ClipboardOther.studio.json");

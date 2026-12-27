@@ -10,7 +10,7 @@ using Editor.Windows;
 
 internal static partial class Program
 {
-    // About Studio (05-072)
+    // About the editor (05-072)
     static void CheckAbout()
     {
         var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false };

@@ -8,7 +8,7 @@ using System.Windows.Input;
 
 namespace Editor.Windows;
 
-// About Studio (05-072): over the editor as Settings, with the icon chosen there. A click on the version copies it for
+// About the editor (05-072): over the editor as Settings, with the icon chosen there. A click on the version copies it for
 // a report; Esc or a click beside it closes.
 public partial class EditorWindow
 {

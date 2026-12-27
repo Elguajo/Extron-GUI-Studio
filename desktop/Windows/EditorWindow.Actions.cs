@@ -10,7 +10,7 @@ namespace Editor.Windows;
 public partial class EditorWindow
 {
     private (string Kind, Point From)? controlToolDrag;
-    private const string ControlDragFormat = "Jilo.Studio.ControlKind";
+    private const string ControlDragFormat = "Editor.ControlKind";
 
     private void ControlToolDown(object sender, MouseButtonEventArgs e)
     {

@@ -249,7 +249,7 @@ public partial class EditorWindow
         CustomizeList.Children.Clear();
         foreach (var group in all.Where(item => words.All(word => $"{item.Path} {LabelOf(item.Id)}".Contains(word, StringComparison.CurrentCultureIgnoreCase))).GroupBy(item => item.Path))
         {
-            CustomizeList.Children.Add(new TextBlock { Text = group.Key == "" ? "Studio" : group.Key, FontSize = 12, Margin = new Thickness(8, 8, 0, 4) }.Themed(TextBlock.ForegroundProperty, "Dim"));
+            CustomizeList.Children.Add(new TextBlock { Text = group.Key == "" ? Loc.T("GeneralTab") : group.Key, FontSize = 12, Margin = new Thickness(8, 8, 0, 4) }.Themed(TextBlock.ForegroundProperty, "Dim"));
             foreach (var (id, _) in group)
             {
                 bool on = items.Contains(id);

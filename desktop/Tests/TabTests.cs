@@ -266,7 +266,7 @@ internal static partial class Program
         Check(!window.PresetsShown && window.ActiveTool == "Move" && !window.ToolKey(Key.F, true), "canvas: the tool belongs to Design");
         window.Session.SetMode(EditorMode.Design);
 
-        // Its work is kept among Studio's own files until it has one
+        // Its work is kept among the editor's own files until it has one
         Check(window.Modified && Spares() == 0, "canvas: made pages are unsaved work");
         window.FlushDraft();
         Check(Directory.GetFiles(spares, "*.studio.json").Count(file => !Path.GetFileName(file).StartsWith('.')) == 1, "canvas: a safety copy is kept");
@@ -339,7 +339,7 @@ internal static partial class Program
         Check(Drawn(160, 130, false, false) == new PixelRect(100, 100, 60, 30) && Drawn(40, 70, true, false) == new PixelRect(40, 40, 60, 60) && Drawn(160, 130, false, true) == new PixelRect(40, 70, 120, 60) &&
             Drawn(100, 130, false, false).Width == 1 && Drawn(99999, 130, false, false).Width == 10000, "own size: Shift is square, Alt from the middle, within the limits");
 
-        // Studio ended without closing: the next start brings the work back
+        // The editor ended without closing: the next start brings the work back
         Directory.CreateDirectory(spares);
         var left = Document.Create("portrait", "Untitled").AddPage("Lost").Document;
         ProjectFile.Create(Path.Combine(spares, "lost.studio.json"), left).Dispose();

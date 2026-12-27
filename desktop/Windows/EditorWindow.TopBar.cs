@@ -15,7 +15,7 @@ public sealed record FoundCommand(Command Command, string Path)
     public bool Can { get; } = Command.Can;
 }
 
-// The top bar (05-034) in place of Windows' caption: Studio's icon with the whole menu behind it, as in Figma. Beside it
+// The top bar (05-034) in place of Windows' caption: the editor's icon with the whole menu behind it, as in Figma. Beside it
 // the home page, undo and redo, the panels and settings; the project tabs (EditorWindow.Tabs.cs); the command search and the
 // window's buttons.
 public partial class EditorWindow

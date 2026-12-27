@@ -9,7 +9,7 @@ internal static partial class Program
     {
         var template = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
         var layers = JsonNode.Parse(template)!["layers"]!.AsArray();
-        var data = Document.Create("landscape", "Large").Snapshot();
+        var data = Document.Create(new CanvasSize(1280, 800), "Large").Snapshot();
         var list = data["pages"]!.AsArray();
         list.Clear();
         int objectId = 1, controlId = 1;
@@ -38,12 +38,13 @@ internal static partial class Program
             });
         }
         data["startPage"] = "p1";
+        data.Remove("integrations");  // numbers of an edition: the earlier version has them on the elements
         // The sample's layers are of an earlier version, so the project is too
         data["offline"] = new JsonObject
         {
             ["enabled"] = false, ["page"] = new JsonObject { ["key"] = "offline", ["name"] = "Offline Page", ["objectId"] = 65535 }, ["layers"] = new JsonArray()
         };
-        return Document.Read(Envelope(data, "jilo/2"));
+        return Document.Read(Envelope(data, "jilo/3"));
     }
 
     static string Envelope(JsonObject data, string schema = "jilo/4") =>

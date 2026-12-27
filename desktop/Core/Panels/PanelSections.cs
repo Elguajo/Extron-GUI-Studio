@@ -9,7 +9,7 @@ public static class PanelSections
     public const string Behavior = "Behavior";
 
     // The internal number (05-079): nothing to do with it in Design, so it stands there only once the user puts it there.
-    // The order written down then has it, and an earlier Studio passes over the name.
+    // The order written down then has it, and an earlier version of the editor passes over the name.
     public const string ObjectId = "ObjectId";
 
     // Every section in its usual order: the place, the screen's own, what ControlCatalog says of a kind, the IDs

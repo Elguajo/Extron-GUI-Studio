@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace Editor.Core.Model;
 
 // The screens' places on the canvas (05-084): "place": [x, y] of a screen's page. Only the editor uses it, so a file
-// without it is as before, an earlier Studio shows the row, and no panel gets it (ForPanel).
+// without it is as before, an earlier version of the editor shows the row, and no panel gets it (ForPanel).
 public sealed partial class Document
 {
     public static ScreenPlace? PlaceOf(JsonNode? page) => page?[DocumentRules.Place] is JsonArray { Count: 2 } place ? new(place[0]!.GetValue<int>(), place[1]!.GetValue<int>()) : null;

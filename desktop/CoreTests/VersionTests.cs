@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 using Editor.Core.Editing;
 using Editor.Core.Model;
 
-// 05-008, step 6, and 05-085, step 11: files of every format version open, and a copy saved by this Studio keeps what they hold.
+// 05-008, step 6, and 05-085, step 11: files of every format version open, and a copy saved by this editor keeps what they hold.
 internal static partial class Program
 {
     static void CheckVersions(string root)
@@ -49,13 +49,13 @@ internal static partial class Program
         foreach (var (from, to) in new[] { ("1366", "0"), ("1366", "10001"), ("1366", "12.5"), ("\"width\":1366,", ""), ("jilo/3", "jilo/2"), ("\"canvas\":{", "\"profile\":\"landscape\",\"canvas\":{") })
             Reject(() => Document.Read(text.Replace(from, to)), $"version 3 with {(to.Length == 0 ? "no width" : to)}");
 
-        // A file from a later Studio: said plainly, and left alone
+        // A file from a later editor: said plainly, and left alone
         string newer = Path.Combine(dir, "newer.studio.json");
         File.WriteAllText(newer, """{"schema":"jilo/4","document":{}}""");
         string? said = null;
         try { ProjectFile.Open(newer).Dispose(); }
         catch (InvalidDataException ex) { said = ex.Message; }
-        Check(said?.Contains("newer version of Studio") == true && File.ReadAllText(newer).Contains("jilo/4"), $"a newer format is refused with the reason ({said})");
+        Check(said?.Contains("newer version of the editor") == true && File.ReadAllText(newer).Contains("jilo/4"), $"a newer format is refused with the reason ({said})");
     }
 
     const string AudioIds = "home=100/- open-audio=101/8101 audio=200/- open-volume=201/8201 volume=300/- close-volume=301/8301 offline=65535/- " +

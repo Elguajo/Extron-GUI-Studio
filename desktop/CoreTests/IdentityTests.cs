@@ -95,7 +95,7 @@ internal static partial class Program
         Check(page.Select(l => l!["key"]!.GetValue<string>()).SequenceEqual(["open-audio-2", "open-audio"]) &&
             SameIds(arranged, pair) && arranged.Behavior.Links.SequenceEqual(pair.Behavior!.Links) &&
             arranged.Behavior.Issues.Count == 0 && session.Dispatch("open-audio", ControlEvent.Press) &&
-            session.Page == "audio", "Studio/2 keeps links after move, reorder and reopen");
+            session.Page == "audio", "version 2 keeps links after move, reorder and reopen");
         Check(arranged.Snapshot()["popups"]![0]!["layers"]![0]!["rect"]!.AsArray()
             .Select(v => v!.GetValue<int>()).SequenceEqual([20, 30, 172, 66]), "popup layer moves inside its popup");
 
@@ -142,7 +142,7 @@ internal static partial class Program
             "popup button moves to the Audio page and runs its action there");
         Check(Keys(home.MoveLayerToScreen("mute", "home", 3)).SequenceEqual(["card", "title", "volume", "mute"]) &&
             Keys(home.MoveLayerToScreen("mute", "home", 2)).SequenceEqual(Keys(home)),
-            "Studio/1 index is the final place on its only page");
+            "version 1 index is the final place on its only page");
 
         string audioBefore = audio.Serialize();
         Reject(() => audio.MoveLayerToScreen("missing", "audio", 0), "screen move of unknown layer");

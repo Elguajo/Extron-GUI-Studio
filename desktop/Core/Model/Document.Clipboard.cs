@@ -19,7 +19,7 @@ public sealed class LayerClip
     internal LayerClip(string origin, IEnumerable<JsonObject> layers, IEnumerable<JsonObject> links, string? screen)
     {
         (Origin, Layers, Links, Screen) = (origin, [.. layers], [.. links], screen);
-        if (Layers.Count == 0 || !Layers.All(Sound)) throw new InvalidDataException("These are not layers of Studio.");
+        if (Layers.Count == 0 || !Layers.All(Sound)) throw new InvalidDataException("These are not layers copied in the editor.");
         Bounds = LayerGeometry.Bounds(Layers.Select(RectOf))!.Value;
     }
 
@@ -38,7 +38,7 @@ public sealed class LayerClip
         ["links"] = new JsonArray([.. Links.Select(link => link.DeepClone())])
     }.ToJsonString();
 
-    // Any program can write to the clipboard, so what is not a clip of Studio is null and never reaches a document
+    // Any program can write to the clipboard, so what is not a clip of the editor is null and never reaches a document
     public static LayerClip? Read(string? text)
     {
         if (string.IsNullOrWhiteSpace(text)) return null;

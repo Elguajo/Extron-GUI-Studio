@@ -384,7 +384,7 @@ internal static partial class Program
     static void CheckKeptViews()
     {
         var session = new EditorSession(LargeProject(pages: 4, perPage: 12));
-        // The session against a new one of the same document: every view and, where Studio draws, every pixel
+        // The session against a new one of the same document: every view and, where the editor draws, every pixel
         bool Whole()
         {
             var fresh = new EditorSession(session.Document);

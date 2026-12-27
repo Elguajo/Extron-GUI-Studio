@@ -6,7 +6,7 @@ namespace Editor.Core.Model;
 
 public readonly record struct CanvasSize(int Width, int Height);
 
-// What a Studio/2 document must satisfy before it is used. The rules mirror the GDL format checked in
+// What a version 2 document must satisfy before it is used. The rules mirror the GDL format checked in
 // GUI Designer (EXUI v1/v2 of the exporter, E-016): known preset, Offline Page as its own screen,
 // unique screen names, three button states and resources declared once and referenced by key.
 internal static partial class DocumentRules

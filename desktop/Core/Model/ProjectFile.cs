@@ -25,7 +25,7 @@ public enum NameProblem { None, Empty, Characters, Taken }
 
 // One window's project file, like PopkaStudio's save_project: a save names the revision it was made from and goes
 // through a temporary file and a replace. The revision is the SHA-256 of the file, not a field in it, so moving Mute
-// changes one line, and an edit outside Studio (Git, a text editor) is noticed too. Unlike PopkaStudio, a conflict
+// changes one line, and an edit outside the editor (Git, a text editor) is noticed too. Unlike PopkaStudio, a conflict
 // or a failed write never drops this window's version: it stays in a draft next to the project.
 public sealed class ProjectFile : IDisposable
 {
@@ -122,7 +122,7 @@ public sealed class ProjectFile : IDisposable
     public static void Copy(string path, string target, Document? current = null) =>
         Replace(System.IO.Path.GetFullPath(target), current is null ? System.IO.File.ReadAllBytes(path) : Encode(current), overwrite: false);
 
-    // A project no window of this Studio holds
+    // A project no window of the editor holds
     public static void Rename(string path, string target) => Move(System.IO.Path.GetFullPath(path), System.IO.Path.GetFullPath(target), null);
 
     // The project this window holds, saved or not: only the name of its file changes
@@ -146,7 +146,7 @@ public sealed class ProjectFile : IDisposable
         string folder = System.IO.Path.GetDirectoryName(path)!, prefix = $".{System.IO.Path.GetFileName(path)}.";
         using var held = Lock(path);
         if (Directory.GetFiles(folder, prefix + "*.owner").Any(file => !string.Equals(file, mine, StringComparison.OrdinalIgnoreCase) && Alive(file)))
-            throw new InvalidOperationException($"'{System.IO.Path.GetFileName(path)}' is open in another Studio window. Close it there to rename it.");
+            throw new InvalidOperationException($"'{System.IO.Path.GetFileName(path)}' is open in another editor window. Close it there to rename it.");
         var moves = Directory.GetFiles(folder, prefix + "*.draft").Select(draft => (From: draft, To: Beside(draft, path, target))).Prepend((From: path, To: target)).ToList();
         int done = 0;
         try { for (; done < moves.Count; done++) System.IO.File.Move(moves[done].From, moves[done].To); }
@@ -276,7 +276,7 @@ public sealed class ProjectFile : IDisposable
         System.IO.File.Delete(Path);
     }
 
-    // The projects of a folder that no window holds: what an ended Studio left behind
+    // The projects of a folder that no window holds: what an ended editor left behind
     public static IReadOnlyList<string> Abandoned(string folder) => !Directory.Exists(folder) ? [] :
         [.. Directory.GetFiles(folder, "*.studio.json").Where(file => System.IO.Path.GetFileName(file) is var name && name[0] != '.' &&
             !Directory.GetFiles(folder, $".{name}.*.owner").Any(Alive)).Order(StringComparer.OrdinalIgnoreCase)];
@@ -322,7 +322,7 @@ public sealed class ProjectFile : IDisposable
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return true; }
     }
 
-    // Studio windows are separate processes, so the check and the replace hold a lock file rather than a thread lock.
+    // Editor windows are separate processes, so the check and the replace hold a lock file rather than a thread lock.
     internal static FileStream Lock(string path)
     {
         string file = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, $".{System.IO.Path.GetFileName(path)}.lock");
@@ -371,8 +371,8 @@ public sealed class ProjectFile : IDisposable
 
     private static byte[] Encode(Document document) => ProjectText.Format(document.Envelope());
 
-    // The next .jilo is planned as a ZIP (docs/format/SGDL_SPEC.ru.md). This Studio tells it from a damaged file and leaves it alone.
+    // The next .jilo is planned as a ZIP (docs/format/SGDL_SPEC.ru.md). This editor tells it from a damaged file and leaves it alone.
     private static Document Decode(byte[] bytes) => bytes.AsSpan().StartsWith("PK"u8)
-        ? throw new InvalidDataException("This project was saved by a newer Studio. Update Studio to open it.")
+        ? throw new InvalidDataException("This project was saved by a newer version of the editor. Update the editor to open it.")
         : Document.Read(Encoding.UTF8.GetString(bytes).TrimStart('﻿'));
 }

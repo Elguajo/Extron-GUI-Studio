@@ -119,7 +119,7 @@ internal static partial class Program
         a.Dispose();
         b.Dispose();
 
-        // A file outside Studio changed it (Git, a text editor): the next save is refused too.
+        // A file outside the editor changed it (Git, a text editor): the next save is refused too.
         var c = ProjectFile.Open(path);
         File.WriteAllText(path, File.ReadAllText(path).Replace("Room Audio", "Room Sound"));
         Reject(() => c.Save(c.Saved.MoveLayer("card", 1, 1)), "external change is a conflict");
@@ -168,17 +168,17 @@ internal static partial class Program
             later.DiscardRecovered();
         }
 
-        // Studio/2 with links round-trips through the file.
+        // version 2 with links round-trips through the file.
         var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         string audioPath = Path.Combine(dir, "Audio.studio.json");
         using (ProjectFile.Create(audioPath, audio)) { }
-        Check(ProjectFile.Open(audioPath).Use(f => f.Saved.Serialize()) == audio.Serialize(), "Studio/2 with links survives the file");
+        Check(ProjectFile.Open(audioPath).Use(f => f.Saved.Serialize()) == audio.Serialize(), "version 2 with links survives the file");
         File.WriteAllText(Path.Combine(dir, "Broken.studio.json"), "{\"schema\":\"jilo/99\",\"document\":{}}");
         Reject(() => ProjectFile.Open(Path.Combine(dir, "Broken.studio.json")), "unknown version is not opened");
         string packed = Path.Combine(dir, "Packed.jilo");
         using (var zip = System.IO.Compression.ZipFile.Open(packed, System.IO.Compression.ZipArchiveMode.Create)) zip.CreateEntry("project.json");
         byte[] archive = File.ReadAllBytes(packed);
-        Reject(() => ProjectFile.Open(packed), "a packed .jilo of a later Studio is not opened");
+        Reject(() => ProjectFile.Open(packed), "a packed .jilo of a later editor is not opened");
         Check(File.ReadAllBytes(packed).SequenceEqual(archive), "a packed .jilo is left as it was");
         File.Delete(packed);
     }

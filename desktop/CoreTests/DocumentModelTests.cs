@@ -4,7 +4,7 @@ using Editor.Core.Model;
 
 internal static partial class Program
 {
-    // 02-006: preset, start page, Offline Page, button states and resource references in Studio/2.
+    // 02-006: preset, start page, Offline Page, button states and resource references in version 2.
     static void CheckDocumentModel(Document home)
     {
         var empty = Document.Create("landscape", "Room");
@@ -16,7 +16,7 @@ internal static partial class Program
             data["popups"]!.AsArray().Count == 0 && data["resources"]!.AsArray().Count == 0 &&
             data["links"]!.AsArray().Count == 0, "empty 1025M has one start page, Offline off, 1280 x 800");
         Check(string.Join(",", data.Select(field => field.Key)) == "profile,name,startPage,offline,pages,popups,resources,links",
-            "Studio/2 fields in canonical order");
+            "version 2 fields in canonical order");
 
         string before = empty.Serialize();
         var audio = empty.AddPage("Audio");
@@ -43,7 +43,7 @@ internal static partial class Program
         Check(edited.Serialize() == reopened.Serialize() && linked.Serialize() == linkedBefore,
             "rejected page edits leave documents unchanged");
 
-        // Home in Studio/2: Mute keeps three states, an image resource and a reserved style reference.
+        // Home in version 2: Mute keeps three states, an image resource and a reserved style reference.
         var upgraded = home.WithLinks([]).Snapshot();
         upgraded["resources"]!.AsArray().Add(new JsonObject
         {
@@ -61,10 +61,10 @@ internal static partial class Program
             JsonNode.DeepEquals(homeAgain.Snapshot()["resources"], upgraded["resources"]) &&
             homeAgain.Snapshot()["pages"]![0]!["layers"]!.AsArray().Select(l => l!["key"]!.GetValue<string>())
                 .SequenceEqual(["card", "title", "mute", "volume"]),
-            "Home in Studio/2 keeps layer order, three Mute states, image and style references");
+            "Home in version 2 keeps layer order, three Mute states, image and style references");
 
         RejectEdit(upgraded, d => d["profile"] = "tlp-pro-999", "unknown preset on read");
-        RejectEdit(upgraded, d => d.Remove("offline"), "Studio/2 without Offline Page");
+        RejectEdit(upgraded, d => d.Remove("offline"), "version 2 without Offline Page");
         RejectEdit(upgraded, d => d["offline"]!["enabled"] = "yes", "Offline flag must be true or false");
         RejectEdit(upgraded, d => Mute(d)["states"]!["normal"]!["image"] = "missing", "state image needs a known resource");
         RejectEdit(upgraded, d => d["resources"]!.AsArray().Add(new JsonObject

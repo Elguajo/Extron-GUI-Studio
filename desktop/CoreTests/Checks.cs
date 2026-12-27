@@ -5,7 +5,7 @@ using Editor.Core.Model;
 internal static partial class Program
 {
 
-    // Studio ships SkiaSharp's native library for Windows only, so pictures are compared there. The core's own checks
+    // The editor ships SkiaSharp's native library for Windows only, so pictures are compared there. The core's own checks
     // run everywhere: a new check that draws goes behind this flag.
     static readonly bool Draws = OperatingSystem.IsWindows();
 

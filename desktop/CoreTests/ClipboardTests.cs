@@ -154,7 +154,7 @@ internal static partial class Program
             new EditorSession(spread) is var seen && seen.Screen("audio").Layers.Count == 2 && seen.Screen("volume").Layers.Count == 2 && spread.Behavior!.Links.Count == 5, "copies on other screens from an agent, with their links");
         CheckCopiedLinks(audio);
 
-        // What is not Studio's
+        // What is not the editor's
         string good = clip.Write();
         string Bad(Action<JsonObject> change) { var node = JsonNode.Parse(good)!.AsObject(); change(node); return node.ToJsonString(); }
         var layer = (JsonObject node) => node["layers"]![0]!.AsObject();

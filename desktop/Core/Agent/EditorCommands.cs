@@ -27,31 +27,31 @@ public static class EditorCommands
             Schema(("name", "string", "The page name, unique among screens."))),
         new("addPopup", "Adds a popup with the next free key and Object ID. Result: key.", CommandEffect.Edit,
             Schema(("name", "string", "The popup name, unique among screens."))),
-        new("setStartPage", "Makes a page the one the panel starts on.", CommandEffect.Edit,
+        new("setStartPage", "Makes a page the start page, the one the project opens on.", CommandEffect.Edit,
             Schema(("page", "string", "A page key (not a popup)."))),
         new("setOfflinePage", "Switches the Offline Page on or off.", CommandEffect.Edit,
             Schema(("enabled", "boolean", "Whether the panel shows the Offline Page when it loses the controller."))),
-        new("setPanel", "Gives a project with a canvas of its own size (preset null) its touch panel; rects stay as they are.", CommandEffect.Edit,
+        new("setPanel", "Gives a project with a canvas of its own size (preset null) a canvas preset; rects stay as they are.", CommandEffect.Edit,
             Schema(("profile", "string", "A preset studio_commands lists."))),
-        new("setCanvasSize", "Changes the size of a canvas that has no touch panel (preset null).", CommandEffect.Edit,
+        new("setCanvasSize", "Changes the size of a canvas that has no preset (preset null).", CommandEffect.Edit,
             Schema(("width", "integer", $"1 to {DocumentRules.LargestCanvas} pixels."), ("height", "integer", $"1 to {DocumentRules.LargestCanvas} pixels."))),
         new("setScreenProperty", "Renames a page or popup or sets a screen's background.", CommandEffect.Edit,
             Schema(("screen", "string", "The page or popup key."), ("field", "string", "name or background."), ("value", "string", Value))),
-        new("addControl", $"Adds a {Kinds} in front of a screen's layers; Studio gives its key, Object ID and Control ID. Result: key.", CommandEffect.Edit,
+        new("addControl", $"Adds a {Kinds} in front of a screen's layers; the editor gives its key, Object ID and Control ID. Result: key.", CommandEffect.Edit,
             Schema(("screen", "string", "The page or popup key."), ("kind", "string", Kinds + "."),
-                ("x", "integer", "Left edge in panel pixels."), ("y", "integer", "Top edge in panel pixels."),
+                ("x", "integer", "Left edge in pixels."), ("y", "integer", "Top edge in pixels."),
                 ("width", "integer", "At least 1."), ("height", "integer", "At least 1."))),
         new("setProperty", "Changes one field of a layer. Read the layer first: only fields it has can change; its IDs cannot.", CommandEffect.Edit,
             Schema(("layer", "string", LayerField),
                 ("field", "string", "A path in the layer: name, text, textColor, fillColor, font.size, native.radius, min, max, states.normal.text, states.pressed.fill and alike."),
                 ("value", "string", Value))),
         new("setRect", "Places and resizes a layer.", CommandEffect.Edit,
-            Schema(("layer", "string", LayerField), ("x", "integer", "Left edge in panel pixels."), ("y", "integer", "Top edge in panel pixels."),
+            Schema(("layer", "string", LayerField), ("x", "integer", "Left edge in pixels."), ("y", "integer", "Top edge in pixels."),
                 ("width", "integer", "At least 1."), ("height", "integer", "At least 1."))),
-        new("moveLayer", "Shifts a layer by dx, dy panel pixels.", CommandEffect.Edit,
+        new("moveLayer", "Shifts a layer by dx, dy pixels.", CommandEffect.Edit,
             Schema(("layer", "string", LayerField), ("dx", "integer", "Pixels to the right."), ("dy", "integer", "Pixels down."))),
         new("placeLayer", "Puts a layer's top-left corner at x, y; its size stays.", CommandEffect.Edit,
-            Schema(("layer", "string", LayerField), ("x", "integer", "Left edge in panel pixels."), ("y", "integer", "Top edge in panel pixels."))),
+            Schema(("layer", "string", LayerField), ("x", "integer", "Left edge in pixels."), ("y", "integer", "Top edge in pixels."))),
         new("reorderLayer", "Puts a layer just above or below another layer of the same screen.", CommandEffect.Edit,
             Schema(("layer", "string", LayerField), ("target", "string", "The layer to place it next to."),
                 ("above", "boolean", "true: in front of target; false: behind it."))),
@@ -62,7 +62,7 @@ public static class EditorCommands
             Schema(("layer", "string", LayerField))),
         new("deleteLayer", "Deletes a layer together with the links that start at it.", CommandEffect.Delete,
             Schema(("layer", "string", LayerField))),
-        new("moveLayers", "Shifts several layers of one screen together by dx, dy panel pixels.", CommandEffect.Edit,
+        new("moveLayers", "Shifts several layers of one screen together by dx, dy pixels.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("dx", "integer", "Pixels to the right."), ("dy", "integer", "Pixels down."))),
         new("stepLayers", "Moves several layers of one screen one step forward or backward; the group keeps its own order.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("forward", "boolean", "true: toward the front; false: toward the back."))),
@@ -98,11 +98,11 @@ public static class EditorCommands
         new("distributeLayers", "Gives three or more layers of one screen equal gaps along one axis; their common frame, sizes, order, IDs and links stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."))),
         new("spaceLayers", "Sets the gap between neighbouring layers of one screen along one axis; the first layer stays, the others follow it.", CommandEffect.Edit,
-            Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("gap", "integer", "Pixels between neighbours, 0 up to the panel's size."))),
+            Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("gap", "integer", "Pixels between neighbours, 0 up to the canvas size."))),
         new("stepGaps", "Makes every gap between neighbouring layers of one screen larger or smaller by the same number of pixels; the first layer stays, layers that touch come no closer.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("by", "integer", "Pixels: more than 0 larger, less than 0 smaller."))),
         new("spaceEvenly", "Sets one gap on one axis for layers that stand in an even row, column or grid; the first layer stays. Unlike spaceLayers it keeps a grid a grid.", CommandEffect.Edit,
-            Schema(("layers", "array", EvenField), ("axis", "string", "horizontal or vertical."), ("gap", "integer", "Pixels, 0 up to the panel's size."))),
+            Schema(("layers", "array", EvenField), ("axis", "string", "horizontal or vertical."), ("gap", "integer", "Pixels, 0 up to the canvas size."))),
         new("moveInLayout", "Reorders layers that stand in an even row, column or grid: some of them go before or after another one, the rest make room, the gaps stay.", CommandEffect.Edit,
             Schema(("layers", "array", EvenField), ("moved", "array", "Keys of those to move."), ("target", "string", "The layer they go next to."), ("after", "boolean", "true: behind the target, false: before it."))),
         new("swapInLayout", "Swaps two layers of an even row, column or grid; the gaps stay.", CommandEffect.Edit,
@@ -126,8 +126,8 @@ public static class EditorCommands
         new("editLink", "Changes when a link runs and what it does; its button and target stay.", CommandEffect.Edit,
             Schema(("link", "string", "The link's key."), ("event", "string", "press or release."),
                 ("action", "string", "navigate for a page; showPopup or hidePopup for a popup."))),
-        new("placeScreen", "Puts a page or popup on the editor's canvas; the panel does not see it. The others stay. Where it would run into another screen it stands beside it.", CommandEffect.Edit,
-            Schema(("screen", "string", "The page or popup key."), ("x", "integer", "Left side on the canvas, in panel pixels."), ("y", "integer", "Its top."))),
+        new("placeScreen", "Puts a page or popup on the editor's canvas; it is only for the work in the editor. The others stay. Where it would run into another screen it stands beside it.", CommandEffect.Edit,
+            Schema(("screen", "string", "The page or popup key."), ("x", "integer", "Left side on the editor's canvas, in pixels."), ("y", "integer", "Its top."))),
         new("arrangeScreens", "Lays all screens out on the editor's canvas by their links: the start page on the left, then the pages it leads to, popups under the page that opens them.", CommandEffect.Edit,
             Schema()),
         new("retargetLink", "Leads a link to another page or popup; its key, button and event stay. A page is opened, a popup shown (or still hidden, if the link hid one).", CommandEffect.Edit,
@@ -195,7 +195,7 @@ public static class EditorCommands
                 return (control.Document, Done(control.Key));
             case "setProperty":
                 // The inspector may set a Control ID by hand; an agent never does (docs/research/agents, decision 7)
-                if (Text(op, "field") is "controlId" or "objectId") throw new InvalidOperationException("Object and Control IDs are given by Studio.");
+                if (Text(op, "field") is "controlId" or "objectId") throw new InvalidOperationException("Object and Control IDs are given by the editor.");
                 return (document.WithProperty(Text(op, "layer"), Text(op, "field"), Text(op, "value")), Done());
             case "setRect":
                 return (document.WithRect(Text(op, "layer"), Frame(op)), Done());
@@ -256,7 +256,7 @@ public static class EditorCommands
             case "copyLook":
                 return (document.WithLook(Texts(op, "layers"), document.LookOf(Text(op, "from"))), Done());
             case "setProperties":
-                if (Text(op, "field") is "controlId" or "objectId") throw new InvalidOperationException("Object and Control IDs are given by Studio.");
+                if (Text(op, "field") is "controlId" or "objectId") throw new InvalidOperationException("Object and Control IDs are given by the editor.");
                 return (document.WithProperties(Texts(op, "layers"), Text(op, "field"), Text(op, "value")), Done());
             case "distributeLayers":
                 return (document.SpaceLayers(Texts(op, "layers"), Axis(op)), Done());
@@ -373,7 +373,7 @@ public static class EditorCommands
             issues.Add(new JsonObject
             {
                 ["severity"] = "info",
-                ["message"] = "Single-screen Studio/1 document: pages, the start page, the Offline Page and links need Studio/2."
+                ["message"] = "Single-screen version 1 document: pages, the start page, the Offline Page and links need version 2."
             });
         foreach (var (screen, _) in Screens(document.Snapshot()))
             foreach (var layer in screen["layers"]!.AsArray())
@@ -384,7 +384,7 @@ public static class EditorCommands
                     issues.Add(new JsonObject
                     {
                         ["severity"] = "warning", ["layer"] = layer["key"]!.DeepClone(), ["field"] = "rect",
-                        ["message"] = $"Layer '{layer["key"]}' goes outside the {document.Size.Width} × {document.Size.Height} panel."
+                        ["message"] = $"Layer '{layer["key"]}' goes outside the {document.Size.Width} × {document.Size.Height} canvas."
                     });
             }
         foreach (var (screen, problem) in document.Flow().Problems)

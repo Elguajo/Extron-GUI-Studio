@@ -36,7 +36,7 @@ public sealed partial class Document
     private static CanvasSize SizeOf(JsonObject frame) =>
         frame["canvas"] is { } canvas ? DocumentRules.Canvas(canvas) : DocumentRules.Preset(frame["profile"]?.GetValue<string>());
 
-    // Pages, popups and the Offline Page. A Studio/1 document is one screen itself.
+    // Pages, popups and the Offline Page. A version 1 document is one screen itself.
     private static List<JsonObject> ScreensOf(JsonObject root) => root.ContainsKey("pages") ? DocumentRules.Screens(root) : [root];
 
     private static (JsonObject Frame, JsonObject[][] Layers) Split(JsonObject whole)

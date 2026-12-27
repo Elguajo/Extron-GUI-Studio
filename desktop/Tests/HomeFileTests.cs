@@ -168,7 +168,7 @@ internal static partial class Program
                 Choose(window.FileMenu(Of(small), window), "Rename…");
             }
             Refused();
-            Check(texts is [var text] && text.Contains("open in another Studio window") && File.Exists(small) && Of(small).Name == "room 2", "rename: a project open in another Studio keeps its name");
+            Check(texts is [var text] && text.Contains("open in another editor window") && File.Exists(small) && Of(small).Name == "room 2", "rename: a project open in another editor window keeps its name");
         }
         Name(Of(small), "Rename…", dialog => { Field(dialog).Text = "Room 2"; Press(dialog, "PrimaryButton"); });
         Settle();

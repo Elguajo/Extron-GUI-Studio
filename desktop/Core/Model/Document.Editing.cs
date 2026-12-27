@@ -34,7 +34,7 @@ public sealed partial class Document
     // Loading keeps a link whose end went missing, for repair; a new link needs both ends.
     public LinkAdded AddLink(string source, ControlEvent trigger, LinkAction action, string target)
     {
-        var graph = Behavior ?? throw new InvalidOperationException($"{nameof(AddLink)} needs a Studio/2 document.");
+        var graph = Behavior ?? throw new InvalidOperationException($"{nameof(AddLink)} needs a document with pages (version 2).");
         if (graph.FindEquivalentLink(source, trigger, action, target) is { } same)
             return new(this, same.Key);
         var (taken, _, _) = Identities(new Draft(this).Screens);
@@ -77,7 +77,7 @@ public sealed partial class Document
         return WithLinks(Behavior!.Links.Where(l => l != link));
     }
 
-    private VisualLink Link(string key) => (Behavior ?? throw new InvalidOperationException("Links need a Studio/2 document."))
+    private VisualLink Link(string key) => (Behavior ?? throw new InvalidOperationException("Links need a document with pages (version 2)."))
         .Links.FirstOrDefault(link => link.Key == key) ?? throw new InvalidOperationException($"Unknown link '{key}'.");
 
     private static InvalidOperationException Unfit(LinkIssue issue, LinkAction action) => new(issue.Field == "source"

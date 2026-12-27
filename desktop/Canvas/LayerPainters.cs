@@ -6,7 +6,7 @@ using SkiaSharp;
 namespace Editor.Canvas;
 
 // How each control kind of Core's ControlCatalog looks, one painter per kind (05-008, step 8). A layer of another kind
-// is drawn as a dashed frame: the document keeps it, Studio cannot show it.
+// is drawn as a dashed frame: the document keeps it, the editor cannot show it.
 public static class LayerPainters
 {
     // Live: what Try or the state shown in Design changes in the look, as text. A screen's recorded picture is drawn again when it differs.

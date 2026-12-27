@@ -16,7 +16,7 @@ public sealed partial class Document
     private const string Legacy = "jilo/1";
     private const string Interactive = "jilo/2";
     // Since 24.12.2026 (05-054): canvas { width, height } stands where version 2 has the preset, the rest is the same.
-    // A project with a touch panel is still written as version 2, so the Studios before this one open it.
+    // A project with a touch panel is still written as version 2, so editors before this one open it.
     private const string Sized = "jilo/3";
     public BehaviorGraph? Behavior { get; }
     public CanvasSize Size { get; }
@@ -79,9 +79,9 @@ public sealed partial class Document
             string? schema = root["schema"]?.GetValue<string>();
             if (schema is not null && schema.StartsWith(Family, StringComparison.Ordinal) &&
                 int.TryParse(schema.AsSpan(Family.Length), System.Globalization.NumberStyles.None, null, out int version) && version > 3)
-                throw new InvalidDataException($"This project was saved by a newer version of Studio ({schema}). Update Studio to open it; the file was not changed.");
+                throw new InvalidDataException($"This project was saved by a newer version of the editor ({schema}). Update the editor to open it; the file was not changed.");
             if (schema is not (Legacy or Interactive or Sized) || root.Count != 2)
-                throw new InvalidDataException("Unsupported Studio document version or envelope.");
+                throw new InvalidDataException("Unsupported document version or envelope.");
             sized = schema == Sized;
             interactive = sized || schema == Interactive;
             root = root["document"] as JsonObject ?? throw new InvalidDataException("Missing document.");
@@ -93,7 +93,7 @@ public sealed partial class Document
             (!interactive && (root["page"] is not JsonObject || root["layers"] is not JsonArray)) ||
             string.IsNullOrWhiteSpace(root["name"]?.GetValue<string>()) ||
             (!sized && string.IsNullOrWhiteSpace(root["profile"]?.GetValue<string>())))
-            throw new InvalidDataException("Invalid Studio document fields.");
+            throw new InvalidDataException("Invalid document fields.");
         return new Document(root, interactive);
     }
 
@@ -150,7 +150,7 @@ public sealed partial class Document
     {
         var draft = DraftFor(nameof(WithPreset));
         if (!DocumentRules.Presets.ContainsKey(preset)) throw new InvalidOperationException($"Unknown canvas preset '{preset}'.");
-        if (Preset is not null) throw new InvalidOperationException("The project has its touch panel already.");
+        if (Preset is not null) throw new InvalidOperationException("The project has its canvas preset already.");
         draft.EditFrame().Remove("canvas");
         draft.EditFrame().Insert(0, "profile", preset);
         return new Document(draft);
@@ -159,7 +159,7 @@ public sealed partial class Document
     public Document WithCanvasSize(CanvasSize size)
     {
         var draft = DraftFor(nameof(WithCanvasSize));
-        if (Preset is not null) throw new InvalidOperationException("The touch panel sets the size of this canvas.");
+        if (Preset is not null) throw new InvalidOperationException("The canvas preset sets the size of this canvas.");
         draft.EditFrame()["canvas"] = Canvas(size);
         return new Document(draft);
     }
@@ -192,7 +192,7 @@ public sealed partial class Document
 
     private Draft DraftFor(string operation) => Behavior is not null
         ? new Draft(this)
-        : throw new InvalidOperationException($"{operation} needs a Studio/2 document.");
+        : throw new InvalidOperationException($"{operation} needs a document with pages (version 2).");
 
     private static JsonObject Canonical(string preset, string name, string startPage, JsonObject offline,
         JsonArray pages, JsonArray popups, JsonArray resources, JsonArray links) => new()

@@ -248,7 +248,7 @@ internal static partial class Program
         Check(!tree.CanStart("audio") && !tree.CanRename("audio"), "screen list: Logic changes no screens");
 
         var single = new ScreenList(new EditorSession(Document.Read(ReadHome())));
-        Check(single.Rows().Single() is { Key: "home", Kind: "start", Selected: true }, "screen list: the single page of a Studio/1 project starts the panel");
+        Check(single.Rows().Single() is { Key: "home", Kind: "start", Selected: true }, "screen list: the single page of a version 1 project starts the panel");
     }
 
     static void CheckLayerList(ProjectFile project, Document sample)

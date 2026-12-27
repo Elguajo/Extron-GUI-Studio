@@ -174,7 +174,7 @@ public sealed partial class EditorSession
     }
 
     public static EditorSession Empty(TimeProvider? clock = null) =>
-        new(Document.Create(Document.Presets.Keys.First(), "Studio"), clock) { Blank = true };
+        new(Document.Create(Document.Presets.Keys.First(), "Untitled"), clock) { Blank = true };
 
     // The canvas gets its panel and first page. Undo takes both away again, as Figma's undo a frame.
     public void ChoosePreset(string preset, string name) => Begin(() => Document.Create(preset, name));
@@ -209,7 +209,7 @@ public sealed partial class EditorSession
     // The project got its file: the name is the file's in every step, and there is no way back to the empty canvas.
     public void Settle(string name)
     {
-        if (Blank) throw new InvalidOperationException("A project without a panel has nothing to keep.");
+        if (Blank) throw new InvalidOperationException("An empty canvas has nothing to keep.");
         fromBlank = false;
         first = first.WithName(name);
         history.Rename(name);
@@ -396,7 +396,7 @@ public sealed partial class EditorSession
 
     public string? StartPage => Document.Behavior?.StartPage;
 
-    // A Studio/1 document has one page, and it is the one the panel starts on.
+    // A version 1 document has one page, and it is the one the panel starts on.
     public bool IsStart(string screen) => screen == (StartPage ?? Screens[0].Key);
 
     // ---------- Editing (05-003) ----------

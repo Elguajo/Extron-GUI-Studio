@@ -77,7 +77,7 @@ public static class EditorTools
     });
 
     [McpServerTool(Name = "studio_overview", Title = "Read a Studio project", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("Reads a project: revision, panel size, screens with their layers (key, kind, name, rect [x, y, width, height], Object and Control ID), links and issues.")]
+    [Description("Reads a project: revision, canvas size, screens with their layers (key, kind, name, rect [x, y, width, height], Object and Control ID), links and issues.")]
     public static string Overview(AgentWorkspace workspace,
         [Description("Project path inside the project folder, e.g. room.jilo or room.studio.json.")] string project) =>
         Run(() => workspace.Overview(project));

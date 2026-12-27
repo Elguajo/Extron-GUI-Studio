@@ -59,6 +59,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
+      - name: Test shared-core merge
+        run: pwsh -NoProfile -File ./tools/shared/take.tests.ps1
+      - name: Test shared-core comparison
+        run: pwsh -NoProfile -File ./tools/shared/compare.tests.ps1
       - name: Check the Home reference model
         run: node --test studio/extron/tests/model.test.mjs
       - name: Test the independent GDL library

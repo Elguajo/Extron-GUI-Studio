@@ -15,7 +15,7 @@ Follow **Move Mute** in the Home example.
 
 ## The shared core
 
-Studio and [Jilo](https://github.com/Jilo-App/jilo) are two programs on one editor. [paths.txt](../../tools/shared/paths.txt) lists the shared folders. Nothing in them knows Extron: `BoundaryTests` fails if it does.
+Studio and [Jilo](https://github.com/Jilo-App/jilo) are two programs on one editor. [paths.txt](../../tools/shared/paths.txt) lists the shared folders. Lines starting with `!` keep each product's own guides. `BoundaryTests` checks assembly references in Core and Canvas and layer dependencies in Core. The shared reader still understands older Studio projects. Put new Extron rules in Studio.
 
 | Studio's own | Where |
 | --- | --- |
@@ -33,4 +33,8 @@ git fetch https://github.com/Jilo-App/jilo.git main
 ./tools/shared/take.ps1 FETCH_HEAD
 ```
 
-The script takes the shared folders only and makes one local commit. On a conflict it lists the files and leaves the decision to you.
+Start with a clean checkout and no Git operation in progress. Review changes to the shared path list and moves across its boundary separately. The script takes only shared changes and makes one local merge commit. Resolve shared conflicts and commit, or use `git merge --abort`. After a failed commit, inspect `git status` before retrying.
+
+Compare committed snapshots from two local clones with `./tools/shared/compare.ps1 'D:/DEV/Jilo/jilo'`. Use `-HereRef` and `-OtherRef` to select commits. Exit codes are 0 for equal, 1 for differences and 2 for a failed comparison. Local edits are outside this check. A reverted merge is still in Git history. To restore its changes, review and revert the revert commit.
+
+Run `pwsh -NoProfile -File ./tools/shared/take.tests.ps1` and `pwsh -NoProfile -File ./tools/shared/compare.tests.ps1` to test both commands in temporary repositories.

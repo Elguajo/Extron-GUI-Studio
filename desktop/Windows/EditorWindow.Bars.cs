@@ -16,7 +16,7 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHos
     // The side panels fold, dock and float (EditorWindow.Sides.cs), the bar with the modes only moves. The tools
     // are fixed and need nothing from here.
     private sealed record FloatingBar(Card Card, UIElement Body, Thumb? Grip, DockPanel Header,
-        string Label, double Width, Button? Fold, FrameworkElement? Tabs);
+        string Label, double Width, Button? Fold, FrameworkElement? Tabs, Button? Back);
     private readonly List<FloatingBar> bars = [];
 
     private void SetupBars()
@@ -39,7 +39,8 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHos
         var layout = settings.Panels.GetValueOrDefault(Tabbed && card == RightPanel ? LeftPanel.Name : card.Name) ?? new();
         layout = layout with { Width = settings.Panels.GetValueOrDefault(card.Name)?.Width };
         return card == Bar || card == ArrangeBar ? layout with { Folded = false }
-            : layout.Floating ? layout : new(layout.Folded, Side: layout.Side, Width: layout.Width);
+            : layout.Own ? layout with { Floating = false }
+            : layout.Floating ? layout : new(layout.Folded, Side: layout.Side, Width: layout.Width, Place: layout.Place);
     }
     private bool Folded(Card card) => LayoutOf(card).Folded;
 
@@ -52,13 +53,16 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHos
         var grip = folds ? CreateSideGrip(card) : CreateGrip(card);
         var fold = folds ? CreateFold(card, label) : null;
         var tabs = folds ? CreateSideTabs(card) : null;
-        var bar = new FloatingBar(card, body, grip, header, label, card.Width, fold, tabs);
+        var back = folds ? CreateBack(card) : null;
+        var bar = new FloatingBar(card, body, grip, header, label, card.Width, fold, tabs, back);
         bars.Add(bar);
         if (fold is not null)
         {
             DockPanel.SetDock(fold, Dock.Right);
             header.Children.Add(fold);
             fold.Click += (_, _) => Fold(card, !Folded(card));
+            DockPanel.SetDock(back!, Dock.Right);
+            header.Children.Add(back);
             DockPanel.SetDock(tabs!, Dock.Left);
             header.Children.Add(tabs);
         }
@@ -106,6 +110,17 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHos
         return toggle;
     }
 
+    // Only in the panel's own window, where a window has its close button: the panel goes back to its side
+    private Button CreateBack(Card card)
+    {
+        var icon = new System.Windows.Shapes.Path { Style = (Style)FindResource("Icon"), Data = (Geometry)FindResource("IconDockBack") };
+        var back = new Button { Style = (Style)FindResource("Flat"), Width = 28, Height = 22, Padding = default, Margin = new(0, 2, 0, 0), Content = icon };
+        icon.SetBinding(System.Windows.Shapes.Shape.StrokeProperty, new Binding(nameof(Button.Foreground)) { Source = back });
+        AutomationProperties.SetAutomationId(back, card.Name + "Back");
+        back.Click += (_, _) => DetachSide(card.Name, false);
+        return back;
+    }
+
     private void SetBar(FloatingBar bar, PanelLayout layout)
     {
         Put(bar.Card, layout);
@@ -125,22 +140,24 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHos
     private void DressBar(FloatingBar bar)
     {
         bool folded = Folded(bar.Card);
-        bool headerAbove = bar.Fold is not null && !folded;
+        bool own = Own(bar.Card);
+        bool headerAbove = bar.Fold is not null && (!folded || own);
         DockPanel.SetDock(bar.Header, headerAbove ? Dock.Top : Dock.Left);
-        bar.Header.Height = headerAbove ? Tabbed ? 32 : 24 : double.NaN;
+        bar.Header.Height = headerAbove ? Tabbed && !folded ? 32 : own ? OwnHead : 24 : double.NaN;
         // Docked and folded: Illustrator's narrow column, the button on top; floating and folded: the head alone
-        bool strip = bar.Fold is not null && folded && !Floating(bar.Card);
+        bool strip = bar.Fold is not null && folded && !Floating(bar.Card) && !own;
         if (bar.Fold is { } fold)
         {
             bar.Header.Width = strip ? Strip - 1 : double.NaN;
             DockPanel.SetDock(fold, strip ? Dock.Top : Dock.Right);
             if (bar.Grip is { } dots) (dots.VerticalContentAlignment, dots.Padding) = strip ? (VerticalAlignment.Top, new Thickness(0, 10, 0, 0)) : (VerticalAlignment.Center, default);
+            bar.Back!.Visibility = own ? Visibility.Visible : Visibility.Collapsed;
             bar.Tabs!.Visibility = Tabbed && !folded ? Visibility.Visible : Visibility.Collapsed;
             fold.Height = strip ? 28 : 22;
             fold.Margin = strip ? new Thickness(0, 4, 0, 0) : new Thickness(0, 2, 4, 0);
         }
         bar.Body.Visibility = folded ? Visibility.Collapsed : Visibility.Visible;
-        bar.Card.Width = strip ? Strip : folded ? double.NaN : bar.Fold is null ? bar.Width : SideWidth(bar.Card);
+        bar.Card.Width = own ? double.NaN : strip ? Strip : folded ? double.NaN : bar.Fold is null ? bar.Width : SideWidth(bar.Card);
         LabelBar(bar);
     }
 
@@ -152,6 +169,12 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHos
             fold.ToolTip = tip;
             AutomationProperties.SetName(fold, tip);
         }
+        if (bar.Back is { } back)
+        {
+            back.ToolTip = Loc.T("DockBack");
+            AutomationProperties.SetName(back, Loc.T("DockBack") + " · " + Loc.T(bar.Label));
+        }
+        if (WindowOf(bar.Card) is { } window && !Behind(bar.Card)) window.Title = $"{Loc.T(bar.Label)} — Extron GUI Studio";
         if (bar.Grip is not { } grip) return;
         grip.ToolTip = Loc.T(bar.Fold is null ? "DragBar" : "SideGrip");
         AutomationProperties.SetName(grip, Loc.T(bar.Label));
@@ -251,6 +274,11 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHos
     InspectorModel IFieldHost.Inspector => inspector;
     bool IFieldHost.Refreshing => updating;
     void IFieldHost.LeaveField() => Surface.Focus();
+    void IFieldHost.DragField(string field, TextBox box)
+    {
+        // A refused value was said in a dialog: the button is up again
+        if (Mouse.LeftButton == MouseButtonState.Pressed) PullField(field, box, Pointer(Surface));
+    }
     void IFieldHost.Refuse(string reason) => Dialog.Ask(this, Loc.T("InvalidProperty"), reason, Loc.T("Ok"));
     void IFieldHost.RefreshPanel() => UpdateControlBar();
 

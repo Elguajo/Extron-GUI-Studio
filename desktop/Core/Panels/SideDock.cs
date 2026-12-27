@@ -29,6 +29,11 @@ public static class SideDock
     public static (double X, double Y) Keep(double x, double y, double width, double roomX, double roomY) =>
         (Math.Round(Math.Max(Gap, Math.Min(x, roomX - width - Gap))), Math.Round(Math.Max(Gap, Math.Min(y, roomY - Least - Gap))));
 
+    // Past the window's edge: there the panel gets a window of its own. A little past it still docks, for the mouse overshoots
+    // where another monitor begins.
+    public static bool Out(double x, double y, double left, double top, double right, double bottom) =>
+        x < left - Reach || x > right + Reach || y < top - Reach || y > bottom + Reach;
+
     // The height left under the corner
     public static double Height(double y, double roomY) => Math.Max(Least, roomY - y - Gap);
 }

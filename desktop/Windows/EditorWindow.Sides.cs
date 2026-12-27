@@ -11,7 +11,8 @@ namespace Extron.Studio.Windows;
 // The side panels dock and come off as Illustrator's (05-015): dragged by the head a panel floats over the canvas, near
 // an edge a blue zone shows where it will stand. A double click folds it. Docked
 // it is flush with the edge and takes its width from the field. Let go over the other panel it shares its place, each
-// behind a tab, and the inner edge changes the width (05-062, EditorWindow.SideTabs.cs).
+// behind a tab, and the inner edge changes the width (05-062, EditorWindow.SideTabs.cs). Let go past the window's edge it
+// gets a window of its own (EditorWindow.SideWindows.cs).
 public partial class EditorWindow
 {
     private const double Strip = 36, FloatHeight = 560;
@@ -21,6 +22,8 @@ public partial class EditorWindow
         public bool Onto { get; set; }  // over the other panel: they will share its place
         public bool Moved { get; set; }
         public DockSide? Zone { get; set; }
+        public WindowPlace? Out { get; set; }  // past the window's edge: its own window will stand there
+        public double Scale { get; init; }     // of the panel's own window when the drag began
     }
     private SideDrag? sideDrag;
     private readonly Border dockZone = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
@@ -43,7 +46,7 @@ public partial class EditorWindow
     // What the docked panels take from a side of the workspace. Each width is rounded to the screen's pixels as the layout
     // rounds the panel itself: the sum rounded at once left a pixel of the canvas between two of them (05-053)
     private double Docked(DockSide side, Card? without = null) => SidesHidden ? 0
-        : SidePanels.Where(card => card != without && !Behind(card) && !(Tabbed && without is not null) && !Floating(card) && SideOf(card) == side).Sum(card => Math.Round(SideWidth(card) * PixelScale) / PixelScale);
+        : SidePanels.Where(card => card != without && !Behind(card) && !(Tabbed && without is not null) && !Floating(card) && !Own(card) && SideOf(card) == side).Sum(card => Math.Round(SideWidth(card) * PixelScale) / PixelScale);
 
     private double PixelScale => VisualTreeHelper.GetDpi(this).DpiScaleX;
 
@@ -55,6 +58,7 @@ public partial class EditorWindow
         Panel.SetZIndex(dockZone, 1);
         Workspace.Children.Add(dockZone);
         SetupSideTabs();
+        SetupSideWindows();
         Workspace.SizeChanged += (_, _) => PlaceSides();
         DpiChanged += (_, _) => PlaceSides();
         PlaceSides();
@@ -64,8 +68,8 @@ public partial class EditorWindow
     {
         var grip = new Thumb { Template = (ControlTemplate)FindResource("SideGrip"), Cursor = Cursors.SizeAll, Focusable = false, MinWidth = 22, MinHeight = 24 };
         AutomationProperties.SetAutomationId(grip, card.Name + "Grip");
-        grip.DragStarted += (_, _) => StartSide(card.Name, Mouse.GetPosition(Workspace));
-        grip.DragDelta += (_, _) => DragSide(Mouse.GetPosition(Workspace));
+        grip.DragStarted += (_, _) => StartSide(card.Name, Pointer(Workspace));
+        grip.DragDelta += (_, _) => DragSide(Pointer(Workspace));
         grip.DragCompleted += (_, e) => EndSide(e.Canceled);
         grip.PreviewMouseDoubleClick += (_, e) =>
         {
@@ -82,7 +86,7 @@ public partial class EditorWindow
     public void StartSide(string name, Point at, bool tab = false)
     {
         var card = SidePanels.First(card => card.Name == name);
-        sideDrag = new(card, LayoutOf(card), at, at - (Vector)card.TranslatePoint(new Point(), Workspace), tab && Tabbed, KeepSides());
+        sideDrag = new(card, LayoutOf(card), at, at - (Vector)PlaceOf(card).TopLeft, tab && Tabbed, KeepSides()) { Scale = WindowOf(card)?.Scale ?? PixelScale };
     }
 
     public void DragSide(Point at)
@@ -90,18 +94,28 @@ public partial class EditorWindow
         if (sideDrag is not { } drag) return;
         if (!drag.Moved && (at - drag.From).Length < DragThreshold) return;
         // A folded column is grabbed anywhere along its height, the head it turns into is small: it comes to the mouse
-        if (!drag.Moved && Folded(drag.Card) && !drag.Before.Floating) sideDrag = drag = drag with { Offset = new(14, 14) };
-        if (!drag.Moved && drag.Alone) PartSide(drag.Card);
+        bool own = drag.Before.Own;
+        if (!drag.Moved && Folded(drag.Card) && !drag.Before.Floating && !own) sideDrag = drag = drag with { Offset = new(14, 14) };
+        if (!drag.Moved && drag.Alone && !own) PartSide(drag.Card);
         drag.Moved = true;
-        foreach (var card in SidePanels) Panel.SetZIndex(card, card == drag.Card ? 2 : Floating(card) ? 1 : 0);
-        Put(drag.Card, LayoutOf(drag.Card) with { Floating = true, X = at.X - drag.Offset.X, Y = at.Y - drag.Offset.Y });
-        ApplyBar(bars.First(bar => bar.Card == drag.Card));
+        if (!own)
+        {
+            foreach (var card in SidePanels) Panel.SetZIndex(card, card == drag.Card ? 2 : Floating(card) ? 1 : 0);
+            Put(drag.Card, LayoutOf(drag.Card) with { Floating = true, X = at.X - drag.Offset.X, Y = at.Y - drag.Offset.Y });
+            ApplyBar(bars.First(bar => bar.Card == drag.Card));
+        }
+        else if (!drag.Alone) MoveOwn(drag, at);
         var other = Other(drag.Card);
-        var place = new Rect(other.TranslatePoint(new Point(), Workspace), other.RenderSize);
+        var place = PlaceOf(other);
         drag.Onto = !Tabbed && other.IsVisible && SideDock.Over(at.X, at.Y, place.X, place.Y, place.Width, place.Height);
-        drag.Zone = drag.Onto ? null : SideDock.Zone(at.X, Workspace.ActualWidth, Docked(DockSide.Left, drag.Card) + ArrangeInset(DockSide.Left),
+        bool past = PastEdge(at);
+        // A panel with its own window takes it along; a tab taken off that window shows where the new one will be
+        drag.Out = drag.Onto || (own && (!drag.Alone || PlaceOf(drag.Card).Contains(at))) || !(past || own) ? null : NewPlace(drag, at);
+        drag.Zone = drag.Onto || past || (own && drag.Alone && drag.Out is null) ? null : SideDock.Zone(at.X, Workspace.ActualWidth, Docked(DockSide.Left, drag.Card) + ArrangeInset(DockSide.Left),
             Docked(DockSide.Right, drag.Card) + ArrangeInset(DockSide.Right));
-        if (drag.Onto) ShowTabZone(place);
+        if (drag.Zone is not null) drag.Out = null;
+        ShowGhost(drag.Onto && Own(other) ? ScreenRect(other) : drag.Out);
+        if (drag.Onto && !Own(other)) ShowTabZone(place);
         else ShowDockZone(drag.Zone, SideWidth(drag.Card), drag.Zone is { } side ? Before(drag.Card, side) : 0, AboveField);
     }
 
@@ -111,11 +125,17 @@ public partial class EditorWindow
         if (sideDrag is not { } drag) return;
         sideDrag = null;
         ShowDockZone(null, 0, 0);
+        ShowGhost(null);
         if (!drag.Moved) return;
-        if (cancel) { TakeBack(drag.Kept); return; }
+        if (cancel) { TakeBack(drag.Kept); StandOwn(drag.Card); return; }
         if (drag.Onto) { JoinSide(drag.Card.Name); return; }
-        SetBar(bars.First(bar => bar.Card == drag.Card), drag.Zone is { } side ? drag.Before with { Floating = false, X = null, Y = null, Side = side }
-            : Kept(drag.Card));
+        var bar = bars.First(bar => bar.Card == drag.Card);
+        var home = drag.Before with { Floating = false, Own = false, X = null, Y = null };
+        bool own = drag.Before.Own;
+        if (own && drag.Zone is null && drag.Out is null) { if (!drag.Alone) KeepOwn(drag.Card); return; }  // moved with its window; or the tab was let go on it
+        if (own && drag.Alone) PartSide(drag.Card);
+        SetBar(bar, drag.Zone is { } side ? home with { Side = side } : drag.Out is { } place ? home with { Own = true, Place = place } : Kept(drag.Card));
+        if (drag.Out is not null) StandOwn(drag.Card);
     }
 
     // Saved where the panel is seen, not where the mouse went past the window's edge
@@ -169,7 +189,7 @@ public partial class EditorWindow
         var to = side ?? SideOf(card);
         double inner = Docked(to, card) + ArrangeInset(to) + SideDock.Reach;
         double x = to == DockSide.Left ? inner : Workspace.ActualWidth - inner - SideWidth(card);
-        SetBar(bars.First(bar => bar.Card == card), detach ? layout with { Floating = true, X = x, Y = SideDock.Reach } : layout with { Floating = false, X = null, Y = null, Side = to });
+        SetBar(bars.First(bar => bar.Card == card), detach ? layout with { Floating = true, Own = false, X = x, Y = SideDock.Reach } : layout with { Floating = false, Own = false, X = null, Y = null, Side = to });
     }
 
     public ContextMenu SideMenu(string name)
@@ -178,8 +198,9 @@ public partial class EditorWindow
         var menu = Menu(card);
         menu.Placement = PlacementMode.MousePoint;
         Item(menu, Loc.T("DetachPanel"), () => DetachSide(name, true), !Floating(card));
-        Item(menu, Loc.T("DockLeft"), () => DetachSide(name, false, DockSide.Left), Floating(card) || SideOf(card) != DockSide.Left);
-        Item(menu, Loc.T("DockRight"), () => DetachSide(name, false, DockSide.Right), Floating(card) || SideOf(card) != DockSide.Right);
+        Item(menu, Loc.T("OwnWindow"), () => OwnSide(name), !Own(card));
+        Item(menu, Loc.T("DockLeft"), () => DetachSide(name, false, DockSide.Left), Floating(card) || Own(card) || SideOf(card) != DockSide.Left);
+        Item(menu, Loc.T("DockRight"), () => DetachSide(name, false, DockSide.Right), Floating(card) || Own(card) || SideOf(card) != DockSide.Right);
         Item(menu, Loc.T(Tabbed ? "PartTabs" : "JoinTabs"), () => { if (Tabbed) SplitSides(); else JoinSide(name); });
         Item(menu, Loc.T(Folded(card) ? "ExpandBar" : "FoldBar"), () => Fold(card, !Folded(card)));
         if (card == RightPanel) Item(menu, Loc.T("CustomizeSections"), () => CustomizeSections(true), session.CanEdit && !ArrangingSections);
@@ -190,9 +211,11 @@ public partial class EditorWindow
     {
         if (dockZone.Parent is null) return;  // the panels are still being set up
         sidesTrying = Trying;
+        HostSides();
         foreach (var card in SidePanels)
         {
             var layout = LayoutOf(card);
+            if (layout.Own) { DressOwn(card); continue; }
             card.Visibility = SidesHidden || Behind(card) ? Visibility.Collapsed : Visibility.Visible;
             if (!layout.Folded) card.Width = SideWidth(card);  // a wide one gives way in a narrow window
             card.Flat = !layout.Floating;

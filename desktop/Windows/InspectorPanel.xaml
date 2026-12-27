@@ -26,10 +26,10 @@
        <DataTemplate DataType="{x:Type local:FieldPair}">
         <Grid Margin="0,0,0,6">
          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-         <Border Style="{DynamicResource Field}" Grid.ColumnSpan="{Binding LeftSpan}" Margin="{Binding LeftMargin}" ToolTip="{Binding LeftTip}">
+         <Border Style="{DynamicResource Field}" local:FieldEditor.Drags="{Binding LeftProperty}" Grid.ColumnSpan="{Binding LeftSpan}" Margin="{Binding LeftMargin}" ToolTip="{Binding LeftTip}">
           <DockPanel><TextBlock Style="{DynamicResource FieldKey}" Text="{Binding LeftKey}"/><TextBox Style="{DynamicResource EditValue}" Text="{Binding LeftValue, Mode=OneWay}" Tag="{Binding LeftProperty}" AutomationProperties.Name="{Binding LeftName}" AutomationProperties.HelpText="{Binding LeftTip}"/></DockPanel>
          </Border>
-         <Border Style="{DynamicResource Field}" Grid.Column="1" Margin="4,0,0,0" Visibility="{Binding RightVisibility}">
+         <Border Style="{DynamicResource Field}" local:FieldEditor.Drags="{Binding RightProperty}" Grid.Column="1" Margin="4,0,0,0" Visibility="{Binding RightVisibility}">
           <DockPanel><TextBlock Style="{DynamicResource FieldKey}" Text="{Binding RightKey}"/><TextBox Style="{DynamicResource EditValue}" Text="{Binding RightValue, Mode=OneWay}" Tag="{Binding RightProperty}" AutomationProperties.Name="{Binding RightKey}"/></DockPanel>
          </Border>
         </Grid>

@@ -24,6 +24,8 @@ Controls snap to the edges and centers of the screen and of their neighbors. Equ
 - Start to drag, then hold **Alt** to switch snapping off. Held before the drag, **Alt** makes a copy.
 - **Arrow keys** move the selection by 1 pixel, with **Shift** by 10.
 - Type exact numbers under **Position** and **Layout** in the inspector.
+- Let Studio count: type `1280/4` in **W** and press **Enter** to get 320. The signs are `+`, `-`, `*` and `/`, one in a field. If the result is not a whole number of pixels, Studio names the two nearest ones and changes nothing.
+- Drag the letter **X**, **Y**, **W** or **H** to the right or left to change the value, one pixel for each step of the mouse. **Shift** goes by 10, **Esc** cancels. With several controls selected, all of them change by the same amount.
 
 ## Work with several controls
 
@@ -40,6 +42,8 @@ To take all buttons or labels of a screen, select nothing first. The Control Pan
 - **Resize together.** Drag a corner or a side of the frame around them. **Shift** keeps the proportions, **Alt** resizes from the center.
 
 ### Even rows and grids
+
+![Four sound sources in an even row: a pink ring in the middle of each button and a pink bar in each gap](../screenshots/studio-smart-row-light.png)
 
 When the selected controls stand in a row, a column or a grid with even gaps, pink handles appear on them while the mouse is over the selection:
 

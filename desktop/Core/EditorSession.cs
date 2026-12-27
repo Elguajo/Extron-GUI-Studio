@@ -492,14 +492,14 @@ public sealed partial class EditorSession
         RequireEdit();
         if (!screen && field is "X" or "Y" or "W" or "H")
         {
-            if (!int.TryParse(value, out int pixels)) throw new InvalidOperationException("Enter a whole number of pixels.");
+            int pixels = PixelText.Read(value);
             var rect = RectOf(key);
             SetRect(key, field switch { "X" => rect with { X = pixels }, "Y" => rect with { Y = pixels }, "W" => rect with { Width = pixels }, _ => rect with { Height = pixels } });
             return;
         }
         if (screen && field is CanvasWidth or CanvasHeight)
         {
-            if (!int.TryParse(value, out int pixels)) throw new InvalidOperationException("Enter a whole number of pixels.");
+            int pixels = PixelText.Read(value);
             Commit(history.Apply(d => d.WithCanvasSize(field == CanvasWidth ? d.Size with { Width = pixels } : d.Size with { Height = pixels })));
             return;
         }
@@ -517,7 +517,7 @@ public sealed partial class EditorSession
         if (Selected.Count == 0) return;
         if (Selected.Count == 1) { EditProperty(Selection!, field, value); return; }
         if (field is not ("X" or "Y" or "W" or "H")) { Commit(history.Apply(d => d.WithProperties(Selected, field, value))); return; }
-        if (!int.TryParse(value, out int pixels)) throw new InvalidOperationException("Enter a whole number of pixels.");
+        int pixels = PixelText.Read(value);
         SetRects(SelectedLayers.ToDictionary(layer => layer.Key, layer => field switch
         {
             "X" => layer.Rect with { X = pixels }, "Y" => layer.Rect with { Y = pixels },

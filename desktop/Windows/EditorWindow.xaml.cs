@@ -154,14 +154,16 @@ public partial class EditorWindow : Window
     private void ThemeChanged()
     {
         TintFrame();
+        foreach (var window in sideWindows) TintFrame(window);
         Surface.Invalidate();
     }
 
     // Windows draws the frame's line and the system menu in the theme's tone. On systems without this attribute the call fails quietly.
-    private void TintFrame()
+    private void TintFrame() => TintFrame(this);
+    private static void TintFrame(Window window)
     {
         int dark = Theme.IsLight ? 0 : 1;
-        _ = DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(this).Handle, 20, ref dark, sizeof(int));  // DWMWA_USE_IMMERSIVE_DARK_MODE
+        _ = DwmSetWindowAttribute(new System.Windows.Interop.WindowInteropHelper(window).Handle, 20, ref dark, sizeof(int));  // DWMWA_USE_IMMERSIVE_DARK_MODE
     }
 
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
@@ -326,6 +328,7 @@ public partial class EditorWindow : Window
     {
         layer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         EditorArea.Effect = show ? new System.Windows.Media.Effects.BlurEffect { Radius = 12 } : null;
+        HoldSideWindows(show);
         EditorArea.IsHitTestVisible = TopMenu.IsEnabled = TopTools.IsEnabled = TopTabs.IsEnabled = FindButton.IsEnabled = !show;
         if (!show) return;
         var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
@@ -658,11 +661,24 @@ public partial class EditorWindow : Window
         Surface.Invalidate();
     }
 
+    // The name of X, Y, W or H is pressed (05-104). The canvas takes the mouse, as for its own gestures: Esc, Shift and the
+    // values in both panels go the same way. Let go without a move the field is typed into. Public for the tests.
+    public void PullField(string field, TextBox box, Point at)
+    {
+        if (tool is not null || FieldDragTool.Start(session, field, at.X) is not { } pull) return;
+        BeginTool(pull);
+        pulled = box;
+        Mouse.OverrideCursor = Cursors.SizeWE;
+    }
+
+    private TextBox? pulled;
+
     // The only way out of a gesture: a release, Esc, a lost mouse, Try, another mode or document.
     private void EndTool(bool commit, bool released = false)
     {
         if (tool is not { } ended) return;
         tool = null;  // first: what it commits refreshes the window
+        if (ended is FieldDragTool) (pulled, Mouse.OverrideCursor) = (null, null);
         if (ended.ScrollsAtEdge) CompositionTarget.Rendering -= EdgeFrame;
         (heldFrom, heldAt, lastEdgeFrame) = (null, null, null);
         try
@@ -670,7 +686,7 @@ public partial class EditorWindow : Window
             Action complete = released ? ended.Release : ended.Commit;
             if (ended is MoveResizeTool move) EndMove(move, commit, complete);
             else if (commit) complete();
-            else if (ended is SmartGapTool or SmartSizeTool && session is { Selection: { } key, SelectionBounds: { } bounds }) UpdateGeometryInspector(key, bounds);
+            else if (ended is SmartGapTool or SmartSizeTool or FieldDragTool && session is { Selection: { } key, SelectionBounds: { } bounds }) UpdateGeometryInspector(key, bounds);
         }
         finally
         {
@@ -748,7 +764,7 @@ public partial class EditorWindow : Window
     private void ShowGesture(bool? changed)
     {
         if (changed != true) return;
-        if (tool is MoveResizeTool or SmartGapTool or SmartSizeTool && tool.Preview is { } preview && session.Selection is { } key) UpdateGeometryInspector(key, preview.Rect);
+        if (tool is MoveResizeTool or SmartGapTool or SmartSizeTool or FieldDragTool && tool.Preview is { } preview && session.Selection is { } key) UpdateGeometryInspector(key, preview.Rect);
         Surface.Invalidate();
     }
 
@@ -765,7 +781,12 @@ public partial class EditorWindow : Window
 
     public void Release()
     {
-        if (panFrom is null) FinishTool(commit: true);
+        if (panFrom is null)
+        {
+            var typed = tool is FieldDragTool { Preview: null } ? pulled : null;
+            FinishTool(commit: true);
+            typed?.Focus();
+        }
         else
         {
             EndPan();

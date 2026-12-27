@@ -285,13 +285,13 @@ public partial class EditorWindow
             if (!barDragging && (e.GetPosition(this) - press.At).Length < DragThreshold) return;
             if (!barDragging && !button.IsMouseCaptured) return;
             barDragging = true;
-            ShowBarDrag(item, e.GetPosition(TopRoot), e.GetPosition(Workspace));
+            ShowBarDrag(item, Pointer(TopRoot), Pointer(Workspace));
         };
         button.PreviewMouseLeftButtonUp += (_, e) =>
         {
             if (!barDragging) { barPress = null; return; }
             e.Handled = true;  // no click
-            int? index = DropAt(e.GetPosition(Workspace));
+            int? index = DropAt(Pointer(Workspace));
             var of = filling;
             CancelBarDrag();
             if (of is null) return;
@@ -314,9 +314,9 @@ public partial class EditorWindow
     public int? DropAt(Point at)
     {
         if (filling is not { } of) return null;
-        var room = new Rect(of.Area.TranslatePoint(new Point(), Workspace), of.Area.RenderSize);
+        var room = PlaceOf(of.Area);
         room.Inflate(8, 8);
-        return room.Contains(at) ? IndexAt(of, Workspace.TranslatePoint(at, of.Host)) : null;
+        return room.Contains(at) ? IndexAt(of, Across(Workspace, at, of.Host)) : null;
     }
 
     public int BarIndexAt(Point at) => IndexAt(barFilling, at);

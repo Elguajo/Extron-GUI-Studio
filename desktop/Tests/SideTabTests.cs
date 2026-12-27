@@ -135,7 +135,7 @@ internal static partial class Program
 
         // The menu of the head and the menu Window
         string Menu() => string.Join(" | ", window.SideMenu("RightPanel").Items.Cast<MenuItem>().Select(item => (string)item.Header));
-        Check(Menu().StartsWith("Detach | Dock left | Dock right | Separate tabs | Collapse", StringComparison.Ordinal), "side tabs: the head's menu separates them: " + Menu());
+        Check(Menu().StartsWith("Detach | Own window | Dock left | Dock right | Separate tabs | Collapse", StringComparison.Ordinal), "side tabs: the head's menu separates them: " + Menu());
         window.SplitSides();
         Check(At(left) == Column(0, 256) && At(right) == Column(wide - 276, 276), "side tabs: separated, each is at its own edge");
         window.CommandOf("SideTabs").Run();

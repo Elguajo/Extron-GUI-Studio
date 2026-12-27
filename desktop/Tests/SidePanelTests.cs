@@ -92,7 +92,7 @@ internal static partial class Program
         window.EndSide();
         Check(At(left).X == 372 && window.View.Scale > scale - 1e-9 && Math.Abs(window.View.X - before) > 1, "side panels: the field takes the room left");
         Check(AppSettings.Load(AppSettings.DefaultPath).Panels["LeftPanel"] is { Floating: true, X: 372, Y: 188 }, "side panels: the place is saved");
-        Drag(left, new(600, 99999));
+        Drag(left, new(600, tall - 5));
         window.EndSide();
         Check(At(left) is var kept && kept.Bottom <= tall && !left.Flat && saved.Panels["LeftPanel"].Y == kept.Y, "side panels: it cannot leave the window");
 
@@ -148,7 +148,7 @@ internal static partial class Program
 
         // The menu of the head
         var menu = window.SideMenu("LeftPanel");
-        Check(string.Join(" | ", menu.Items.Cast<MenuItem>().Select(item => $"{item.Header}{(item.IsEnabled ? "" : " -")}")) == "Detach - | Dock left | Dock right | Combine into tabs | Collapse", "side panels: the head's menu");
+        Check(string.Join(" | ", menu.Items.Cast<MenuItem>().Select(item => $"{item.Header}{(item.IsEnabled ? "" : " -")}")) == "Detach - | Own window | Dock left | Dock right | Combine into tabs | Collapse", "side panels: the head's menu");
 
         // Try, the canvas alone, another start
         window.CommandOf("DetachInspector").Run();

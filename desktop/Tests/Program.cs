@@ -50,6 +50,7 @@ internal static partial class Program
             CheckCanvasInput(doc);
             CheckToolChoice();
             CheckSmartHandles();
+            CheckFieldDragTool();
             return;
         }
         // The run's parts share only the sample, so separate processes can take them at once (desktop/README.ru.md)
@@ -58,6 +59,7 @@ internal static partial class Program
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
             CheckSidePanels();
             CheckSideTabs();
+            CheckSideWindows();
             return;
         }
         if (args is ["--dpi"])
@@ -108,7 +110,7 @@ internal static partial class Program
         if (args is ["--control"] or ["--shots", _])
         {
             Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir, "settings.json"));
-            if (args is [_, var shots]) ShootControlBar(dir, shots); else CheckControlBar(dir);
+            if (args is [_, var shots]) ShootControlBar(dir, shots); else { CheckControlBar(dir); CheckFieldDragWindow(); }
             return;
         }
         // --window without what --canvas, --sides, --status, --top, --control, --keys, --theme and --dpi check: run them all at once
@@ -142,11 +144,13 @@ internal static partial class Program
         CheckPanelSections();
         CheckSidePanels();
         CheckSideTabs();
+        CheckSideWindows();
         CheckScreenNames();
         CheckCanvasTools(doc);
         CheckCanvasInput(doc);
         CheckToolChoice();
         CheckSmartHandles();
+        CheckFieldDragTool();
         CheckStatusLine(dir);
         CheckRowHover(dir);
         CheckLayerRows(dir);
@@ -157,6 +161,7 @@ internal static partial class Program
         CheckHome(dir);
         CheckHomeFiles(dir);
         CheckControlBar(dir);
+        CheckFieldDragWindow();
         CheckKeys(dir);
         CheckShortcuts(dir);
         CheckDialogs(dir);

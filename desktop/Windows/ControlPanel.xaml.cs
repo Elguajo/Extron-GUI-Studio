@@ -329,6 +329,7 @@ public partial class ControlPanel : Card
             if (host.Fields.IsTyping(box)) return;  // being typed into
             string at = path();
             box.Tag = session.CanEdit ? at : null;
+            FieldEditor.SetDrags(frame, session.CanAlign ? at : null);  // a locked layer keeps its place
             box.Text = (read is null ? bar.Text(at) : read()) ?? "—";
             Tell(box, tip());
             frame.ToolTip = box.ToolTip;

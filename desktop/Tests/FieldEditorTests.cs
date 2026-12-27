@@ -14,8 +14,9 @@ internal static partial class Program
         public InspectorModel Inspector { get; set; } = new(session);
         public bool Refreshing { get; set; }
         public int Left, Renewed;
-        public string? Refused;
+        public string? Refused, Pulled;
         public void LeaveField() => Left++;
+        public void DragField(string field, TextBox box) => Pulled = field;
         public void Refuse(string reason) => Refused = reason;
         public void RefreshPanel() => Renewed++;
     }

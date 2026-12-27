@@ -34,7 +34,7 @@ public partial class EditorWindow
         foreach (var card in SidePanels)
         {
             card.SizeChanged += (_, _) => PlaceSideEdges();  // a floating inspector is as tall as its fields
-            card.MouseMove += (_, e) => { if (heldPanel == card) DragSide(e.GetPosition(Workspace)); };
+            card.MouseMove += (_, e) => { if (heldPanel == card) DragSide(Pointer(Workspace)); };
             card.PreviewMouseLeftButtonUp += (_, _) =>
             {
                 if (heldPanel != card) return;
@@ -76,7 +76,7 @@ public partial class EditorWindow
             tab.SetBinding(ContentControl.ContentProperty, new Binding($"[{label}]") { Source = Loc.Instance, Mode = BindingMode.OneWay });
             tab.SetBinding(ToolTipProperty, new Binding("[SideTabTip]") { Source = Loc.Instance, Mode = BindingMode.OneWay });
             AutomationProperties.SetAutomationId(tab, $"{owner.Name}.{card.Name}Tab");
-            tab.PreviewMouseLeftButtonDown += (_, e) => { e.Handled = true; HoldTab(card, e.GetPosition(Workspace)); };
+            tab.PreviewMouseLeftButtonDown += (_, e) => { e.Handled = true; HoldTab(card, Pointer(Workspace)); };
             tab.MouseRightButtonUp += (_, e) => { e.Handled = true; SideMenu(owner.Name).IsOpen = true; };
             // A screen reader chose it: the tabs of the other panel are seen next, these stay as they are
             tab.Checked += (_, _) =>
@@ -135,7 +135,7 @@ public partial class EditorWindow
         if (!Tabbed) return;
         bool folded = Folded(LeftPanel);
         settings.SideTab = null;
-        foreach (var card in SidePanels) SetBar(bars.First(bar => bar.Card == card), LayoutOf(card) with { Folded = folded, Floating = false, X = null, Y = null, Side = null });
+        foreach (var card in SidePanels) SetBar(bars.First(bar => bar.Card == card), LayoutOf(card) with { Folded = folded, Floating = false, Own = false, X = null, Y = null, Side = null });
     }
 
     private void ToggleSideTabs()
@@ -144,13 +144,14 @@ public partial class EditorWindow
         if (Tabbed) SplitSides(); else JoinSide(LeftPanel.Name);
     }
 
-    // The panel leaves its place to the other one. Both keep the layout they shared; the caller gives this one its own.
+    // The panel leaves its place to the other one. Both keep the layout they shared, but a window of its own stays with
+    // the other; the caller gives this one its own.
     private void PartSide(Card card)
     {
         if (!Tabbed) return;
         var (own, others) = (LayoutOf(card), LayoutOf(Other(card)));
         settings.SideTab = null;
-        settings.Panels[card.Name] = own;
+        settings.Panels[card.Name] = own with { Own = false };
         settings.Panels[Other(card).Name] = others;
         foreach (var bar in bars.Where(bar => bar.Fold is not null)) ApplyBar(bar);
     }
@@ -215,7 +216,7 @@ public partial class EditorWindow
     {
         foreach (var (card, edge) in sideEdges)
         {
-            edge.Visibility = SidesHidden || !SideSeen(card) || (sideDrag is { Moved: true } drag && drag.Card == card) ? Visibility.Collapsed : Visibility.Visible;
+            edge.Visibility = SidesHidden || Own(card) || !SideSeen(card) || (sideDrag is { Moved: true } drag && drag.Card == card) ? Visibility.Collapsed : Visibility.Visible;
             if (edge.Visibility != Visibility.Visible) continue;
             bool floats = Floating(card);
             edge.ToolTip = Loc.T("SideEdge");

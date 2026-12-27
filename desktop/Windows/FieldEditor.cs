@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Extron.Studio.Canvas;
 using Extron.Studio.Core;
 using Extron.Studio.Core.Panels;
 
@@ -15,6 +16,7 @@ internal interface IFieldHost
     InspectorModel Inspector { get; }
     bool Refreshing { get; }  // the panels are being filled: a field that loses the keyboard now is not applied
     void LeaveField();  // the keyboard goes to the canvas
+    void DragField(string field, TextBox box);  // the name of the field is pressed: X, Y, W and H are pulled by it
     void Refuse(string reason);
     void RefreshPanel();
 }
@@ -81,6 +83,44 @@ public sealed class FieldEditor
     private static void GotFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (sender is TextBox { Tag: string field } box) GetCurrent(box)?.Open(box, field);
+    }
+
+    // ---------- The name of a field ----------
+
+    // On the frame of a field: X, Y, W or H while it may be pulled by its name, else null (05-104). The frame, not the letter
+    // in it, which is too small to take: all that is left of the box counts.
+    public static readonly DependencyProperty DragsProperty = DependencyProperty.RegisterAttached("Drags", typeof(string), typeof(FieldEditor),
+        new PropertyMetadata(null, DragsChanged));
+    public static string? GetDrags(DependencyObject of) => (string?)of.GetValue(DragsProperty);
+    public static void SetDrags(DependencyObject of, string? field) => of.SetValue(DragsProperty, field);
+
+    private static void DragsChanged(DependencyObject of, DependencyPropertyChangedEventArgs e)
+    {
+        if (of is not Border frame) return;
+        frame.QueryCursor -= NameCursor;
+        frame.PreviewMouseLeftButtonDown -= NameDown;
+        if (!FieldDragTool.Takes((string?)e.NewValue)) return;
+        frame.QueryCursor += NameCursor;
+        frame.PreviewMouseLeftButtonDown += NameDown;
+    }
+
+    private static TextBox? BoxOf(Border frame) => (frame.Child as Panel)?.Children.OfType<TextBox>().FirstOrDefault();
+    private static bool OverName(Border frame, MouseEventArgs e) => BoxOf(frame) is { } box && e.GetPosition(box).X < 0;
+
+    private static void NameCursor(object sender, QueryCursorEventArgs e)
+    {
+        if (!OverName((Border)sender, e)) return;
+        e.Cursor = Cursors.SizeWE;
+        e.Handled = true;
+    }
+
+    private static void NameDown(object sender, MouseButtonEventArgs e)
+    {
+        var frame = (Border)sender;
+        if (!OverName(frame, e) || GetCurrent(frame) is not { } editor) return;
+        e.Handled = true;
+        editor.Finish();  // what is typed is applied first: the pull starts from it
+        editor.host.DragField(GetDrags(frame)!, BoxOf(frame)!);
     }
 
     // ---------- One edit ----------

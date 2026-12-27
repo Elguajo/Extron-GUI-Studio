@@ -53,6 +53,8 @@ internal static partial class Program
         CheckAlignment(doc, dir);
         CheckSpacing(doc, dir);
         CheckSmartSelection();
+        CheckWindowPlace();
+        CheckPixelText(doc);
         CheckControlBarModel(doc);
         CheckPanelSets();
         CheckPanels(dir);

@@ -134,6 +134,8 @@ public partial class EditorWindow
                 new Command("DetachLayers", () => ToggleSide(LeftPanel), Live) { On = () => Floating(LeftPanel) },
                 new Command("DetachArrange", () => DetachArrange(!ArrangeFree), Edit) { On = () => ArrangeFree },
                 new Command("DetachInspector", () => ToggleSide(RightPanel), Live) { On = () => Floating(RightPanel) },
+                new Command("LayersWindow", () => ToggleOwn(LeftPanel), Live) { On = () => Own(LeftPanel) },
+                new Command("InspectorWindow", () => ToggleOwn(RightPanel), Live) { On = () => Own(RightPanel) },
                 new Command("SideTabs", ToggleSideTabs, Live) { On = () => Tabbed },
                 null,
                 new Command("CanvasOnly", () => ShowCanvasOnly(!canvasOnly), Live, new Shortcut(Key.OemPipe, ctrl)) { WhileTyping = true, On = () => canvasOnly },

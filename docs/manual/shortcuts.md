@@ -41,6 +41,7 @@ To see only what you changed, click **Show my own** in the list. To go back to t
 | **Ctrl+Shift+C** | Copy appearance |
 | **Ctrl+Shift+B** | Paste appearance |
 | **Arrow keys** | Move by 1 pixel, with **Shift** by 10 |
+| **Drag** the letter **X**, **Y**, **W** or **H** | Change the value by 1 pixel, with **Shift** by 10 |
 
 ## Arrange
 

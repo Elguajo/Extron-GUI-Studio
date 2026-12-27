@@ -22,7 +22,7 @@
 ## Что уже есть в проекте
 
 - В [PopkaStudio 6b369e8](https://github.com/Elguajo/Extron-GUI-Studio/blob/6b369e8cd4414bb119d4c65382b450206aab61eb/studio/web/js/main.js) есть Edit, Map и Try. В [Studio](../history/04-003-home-canvas.md) реализованы Design и Logic на одном холсте и возврат из Try. Обзор не даёт причин менять эту механику.
-- [StudioExporter](../../desktop/Export/StudioExporter.cs) формирует EXUI/5, вызывает комплект с реестром доноров и проверяет отчёт. Документ с Behavior сейчас отклоняется. [Окно редактора](../../desktop/Windows/EditorWindow.xaml.cs) отключает Export при отсутствии комплекта. Одной замены функции записи недостаточно.
+- [StudioExporter](../../integrations/extron/Export/StudioExporter.cs) формирует EXUI/5, вызывает комплект с реестром доноров и проверяет отчёт. Документ с Behavior сейчас отклоняется. [Окно редактора](../../desktop/Windows/EditorWindow.xaml.cs) отключает Export при отсутствии комплекта. Одной замены функции записи недостаточно.
 - [Независимая библиотека](../../lib/ExtronStudio.GDL/README.md) уже создаёт Home. [HomeGenerator](../../lib/ExtronStudio.GDL/src/ExtronStudio.GDL/Generation/HomeGenerator.cs) ограничен 1025M и заданной последовательностью четырёх типов. Две кнопки вместо одной или другой порядок слоёв выходят за границы этой проверки.
 - В [E-030](../research/gdl/EXPERIMENTS.ru.md#e-030--page-по-эталону-e-029--2026-12-18) варианты 50 и 51 прошли Verify 0/0, сборку и повторное открытие. В свойствах страницы Image показывался как (none) либо как пустое поле. В layout.json различались только имя файла, ID и дата ревизии. Проверять нужно и свойства в редакторе, и содержимое сборки.
 

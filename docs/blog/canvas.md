@@ -17,7 +17,7 @@ We held the scene and camera motion steady and changed what WPF had to composite
 
 The floating panels barely changed, yet WPF kept recalculating their blurred shadows as the canvas moved behind them. Caching the panel itself left the effect outside the cache. [Card.cs](../../desktop/Windows/Card.cs) now draws the background, border and shadow into a bitmap when the size changes. Text stays separate.
 
-The dotted grid cost roughly 6 of Skia’s 7 ms. A shader experiment made the CPU path slower, at 19 ms per frame. Reusing a grid image brought the complete Skia draw down to 1.6 ms in the recorded 1440p run. The [renderer](../../desktop/Canvas/CanvasRenderer.cs) also replays recorded screen content and refreshes it when preview state changes.
+The dotted grid cost roughly 6 of Skia’s 7 ms. A shader experiment made the CPU path slower, at 19 ms per frame. Reusing a grid image brought the complete Skia draw down to 1.6 ms in the recorded 1440p run. The [renderer](../../desktop/Canvas/Rendering/CanvasRenderer.cs) also replays recorded screen content and refreshes it when preview state changes.
 
 ## What the GPU bought us
 
@@ -25,11 +25,11 @@ By then the CPU path was already reaching the display limit. With [GPU rendering
 
 ## Repeat the comparison
 
-Open [Audio](../../desktop/Samples/Audio.studio.json) in [the editor](../../README.md#run-from-source). Pan in Logic for four seconds. Close the window. In a fresh PowerShell session, force CPU rendering and repeat at the same zoom and window size.
+Open [Audio](../../editions/ExtronStudio/samples/Audio.json) in [the editor](../../README.md#run-from-source). Pan in Logic for four seconds. Close the window. In a fresh PowerShell session, force CPU rendering and repeat at the same zoom and window size.
 
 ```powershell
-$env:EXTRON_STUDIO_CANVAS = 'cpu'
-dotnet run --project desktop/Windows -c Release -- (Resolve-Path desktop/Samples/Audio.studio.json).Path
+$env:JILO_CANVAS = 'cpu'
+dotnet run --project desktop/Windows -c Release -- (Resolve-Path editions/ExtronStudio/samples/Audio.json).Path
 ```
 
 The default path may fall back to CPU. Include the GPU, driver, scaling, refresh rate and any visible differences in your report. A forced CPU run alone cannot establish how fallback behaves on a remote desktop.

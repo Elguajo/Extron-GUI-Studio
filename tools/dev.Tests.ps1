@@ -54,6 +54,7 @@ try {
     Copy-Item -LiteralPath "$env:SystemRoot\System32\hostname.exe" -Destination (Join-Path (New-Item -ItemType Directory -Force -Path "$work\copy of studio\build\Studio") 'Extron.Studio.exe')
     Test-Case 'run: starts the built editor' @('run', '-Dotnet', $good) 0 @('Started:', 'Extron.Studio.exe')
     Test-Case 'test: counts and the log' @('test', 'core', '-Dotnet', $checks) 0 @('1 PASS, 1 SKIP', 'SKIP the kit is missing', 'test-core.log')
+    Test-Case 'test: everything takes the common editor and Studio itself' @('test', '-Dotnet', $good) 0 @('ran run --project desktop/Tests -c Release -p:Edition=Jilo', '--smoke --export --extron', 'test-all-2.log')
     Test-Case 'test: a failure gives a code of its own' @('test', 'export', '-Dotnet', $broken) 1 @("the checks 'export' failed with exit code 1", 'Do this:')
     Test-Case 'test: an unknown scope' @('test', 'everything') 1 @('there are no checks named everything', 'core, canvas')
     Test-Case 'an unknown command' @('deploy') 1 @('there is no command deploy', 'Do this:')

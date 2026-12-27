@@ -43,14 +43,15 @@ Close the editor after the [walkthrough](README.md#run-from-source). Run the che
 
 ```powershell
 dotnet run --project desktop/CoreTests -c Release
-dotnet run --project desktop/Tests -c Release
+dotnet run --project desktop/Tests -c Release -p:Edition=Jilo
+dotnet run --project desktop/Tests -c Release -- --smoke --export --extron
 dotnet test lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests -c Release
 node --test studio/extron/tests/model.test.mjs
 dotnet build desktop/Mcp -c Release
 dotnet publish desktop/Windows -c Release -o build/Studio
 ```
 
-The desktop runner is an executable. Expect PASS lines and exit code 0. Without the kit it prints one SKIP line for the EXUI and GDL export checks. The GDL library tests use a separate test runner. Launch the published editor with `.\build\Studio\Extron.Studio.exe`. To diagnose display issues, set `$env:EXTRON_STUDIO_CANVAS = 'cpu'` in a fresh PowerShell window and compare the same sample.
+The desktop runner is an executable. Expect PASS lines and exit code 0. Without the kit it prints one SKIP line for the EXUI and GDL export checks. The GDL library tests use a separate test runner. Launch the published editor with `.\build\Studio\Extron.Studio.exe`. To diagnose display issues, set `$env:JILO_CANVAS = 'cpu'` in a fresh PowerShell window and compare the same sample.
 
 The Figma plugin is separate from the editor. Its checks need only Node.js: run `npm ci` and `npm run verify` in [`addons/figma`](addons/figma/README.md).
 
@@ -61,10 +62,12 @@ The comparison export and the A/B checks use a separately obtained [figma-extron
 ```powershell
 $env:ExporterKit = (Resolve-Path ../figma-extron-exporter/output/releases/0.8.8/smoke-kit/cli).Path
 node studio/extron/prepare.mjs studio/extron/home.json | Set-Content build/Home-reference.json -Encoding utf8
-dotnet run -c Release --project desktop/Tests -- ../figma-extron-exporter/samples/donors.json build/Home-reference.json
+$env:EXTRON_STUDIO_DONORS = (Resolve-Path ../figma-extron-exporter/samples/donors.json).Path
+$env:EXTRON_STUDIO_EXUI = (Resolve-Path build/Home-reference.json).Path
+dotnet run -c Release --project desktop/Tests -- --export
 ```
 
-Without arguments the Release runner skips donor generation and the JS comparison. Report GUI Designer and physical panel checks separately. Never commit donor files or the kit.
+Without the last two variables the runner skips donor generation and the JS comparison. Report GUI Designer and physical panel checks separately. Never commit donor files or the kit.
 
 ## From proposal to pull request
 

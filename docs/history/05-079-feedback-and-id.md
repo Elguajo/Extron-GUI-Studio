@@ -28,7 +28,7 @@
 - **Состояния остаются справа.** Панель Control States внизу окна GUI Designer, по словам владельца, занимает много места. План это не меняет.
 - **Поле ID.** Поведение GUI Designer владелец назвал грамотным, «почти как у нас». Это подтверждает изменение 2: в Design одно поле Control ID.
 - **Object ID.** Владелец допускает скрыть его, как в GUI Designer, и включать в настройках отображения. По плану Object ID остаётся в Logic. Показ в Design по выбору — новое, решения нет. Если делать, то разделом в «Настроить инспектор…», выключенным по умолчанию. Сейчас [PanelSections](../../desktop/Core/Panels/PanelSections.cs) так не умеет: новый раздел виден, пока его не сняли.
-- **Необязательный Pressed.** Владельцу удобно, как в Q-SYS: On и Off, а вид нажатия по желанию. Это отдельная задача, плана ещё нет. Сейчас три состояния требуют проверка документа ([StudioRules](../../desktop/Core/StudioRules.cs)), формат `.sgdl` ([SgdlProject](../../desktop/Core/SgdlProject.cs)) и экспорт ([NativeHomeExport](../../desktop/Export/NativeHomeExport.cs)).
+- **Необязательный Pressed.** Владельцу удобно, как в Q-SYS: On и Off, а вид нажатия по желанию. Это отдельная задача, плана ещё нет. Сейчас три состояния требуют проверка документа ([StudioRules](../../desktop/Core/Model/DocumentRules.cs)), формат `.sgdl` ([SgdlProject](../../integrations/extron/Sgdl/SgdlProject.cs)) и экспорт ([NativeHomeExport](../../integrations/extron/Export/NativeHomeExport.cs)).
 - **Дальше.** Владелец решает, хватит ли Object ID в Logic. Затем изменение 2.
 
 ## 2026-12-26 · План дополнен, код не менялся · Сравнение с Crestron и Q-SYS
@@ -43,7 +43,7 @@
 ## 2026-12-25 · План, код не менялся · Два изменения по отзыву
 
 - **Отзыв.** Программист спросил, как увидеть состояние Feedback, почему Pressed и Feedback разделены и зачем два ID.
-- **Причина первого.** В Design холст рисует только Normal, в Try добавляется Pressed ([LayerPainters.cs](../../desktop/Canvas/LayerPainters.cs), метод `Button`). Цвет и надпись Feedback задают, не видя кнопку.
+- **Причина первого.** В Design холст рисует только Normal, в Try добавляется Pressed ([LayerPainters.cs](../../desktop/Canvas/Rendering/LayerPainters.cs), метод `Button`). Цвет и надпись Feedback задают, не видя кнопку.
 - **Причина второго.** Поле ID в GUI Designer — это Control ID, а его справка называет то же число object ID. В Studio рядом стоят Object и Control, и привычное слово указывает не на то число.
 - **Порядок.** Сначала Feedback, затем ID. Это два отдельных коммита, второй не зависит от первого.
 - **Дальше.** Владелец утверждает план. Перед кодом закоммитить [05-078](05-078-one-look.md): он меняет `EditorWindow.xaml` и `Loc.cs`. В ветке `05-019-performance` не закоммичены правки `EditorSession.cs`, их нужно слить раньше или сверить при слиянии.
@@ -61,7 +61,7 @@
 - Другой выбор, снятие выбора, Logic и Try возвращают Normal. Правка, отмена и повтор показанное состояние сохраняют.
 - Это вид редактора, а не правка. Он не попадает в файл, историю, экспорт, миниатюры Главной и команды агента.
 
-**Где менять.** Показанное состояние хранит [EditorSession.cs](../../desktop/Core/EditorSession.cs). [LayerPainters.cs](../../desktop/Canvas/LayerPainters.cs) выбирает по нему роль и добавляет её в `Live`, иначе холст покажет старую записанную картинку. Подпись становится кнопкой в шаблоне `ColorRow` в [EditorWindow.xaml](../../desktop/Windows/EditorWindow.xaml). Вход в поле обрабатывают `FieldFocus` и `SwatchClick`. Тексты подсказок на двух языках — в [Loc.cs](../../desktop/Windows/Loc.cs).
+**Где менять.** Показанное состояние хранит [EditorSession.cs](../../desktop/Core/Editing/EditorSession.cs). [LayerPainters.cs](../../desktop/Canvas/Rendering/LayerPainters.cs) выбирает по нему роль и добавляет её в `Live`, иначе холст покажет старую записанную картинку. Подпись становится кнопкой в шаблоне `ColorRow` в [EditorWindow.xaml](../../desktop/Windows/EditorWindow.xaml). Вход в поле обрабатывают `FieldFocus` и `SwatchClick`. Тексты подсказок на двух языках — в [Loc.cs](../../desktop/Windows/Loc.cs).
 
 **Риск.** Смена состояния происходит в момент входа в поле. Полное обновление инспектора может сбить ввод, поэтому обновлять только холст и выделение подписи.
 

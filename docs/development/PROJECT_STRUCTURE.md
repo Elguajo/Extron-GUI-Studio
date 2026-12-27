@@ -5,18 +5,21 @@
 | Task | Start in | Confirm with |
 | --- | --- | --- |
 | Design tools, project reuse and panel conversion | [Interaction research (RU)](../reference/STUDIO_TOOL_RESEARCH.ru.md) | [Editor fixtures](../reference/STUDIO_TOOL_RESEARCH.ru.md#math), [project cases](../reference/STUDIO_TOOL_RESEARCH.ru.md#compare) and [panel checks](../reference/STUDIO_TOOL_RESEARCH.ru.md#panel) |
-| Undo, identity or document edits | [Core](../../desktop/Core) · [EditHistory](../../desktop/Core/EditHistory.cs) | [HistoryTests](../../desktop/CoreTests/HistoryTests.cs) · [#7](https://github.com/Elguajo/Extron-GUI-Studio/issues/7) |
-| The .sgdl container (draft) | [SgdlPackage](../../desktop/Core/SgdlPackage.cs) · [SgdlProject](../../desktop/Core/SgdlProject.cs) · [SgdlFile](../../desktop/Core/SgdlFile.cs) · [specification (RU)](../format/SGDL_SPEC.ru.md) | [SgdlTests](../../desktop/CoreTests/SgdlTests.cs) |
+| Undo, identity or document edits | [Core](../../desktop/Core) · [EditHistory](../../desktop/Core/Editing/EditHistory.cs) | [HistoryTests](../../desktop/CoreTests/HistoryTests.cs) · [#7](https://github.com/Elguajo/Extron-GUI-Studio/issues/7) |
+| The .sgdl container (draft) | [SgdlPackage](../../integrations/extron/Sgdl/SgdlPackage.cs) · [SgdlProject](../../integrations/extron/Sgdl/SgdlProject.cs) · [SgdlFile](../../integrations/extron/Sgdl/SgdlFile.cs) · [specification (RU)](../format/SGDL_SPEC.ru.md) | [SgdlTests](../../integrations/extron/Tests/SgdlTests.cs) |
 | Pointer gesture | [Canvas](../../desktop/Canvas) · [tool guide](ADDING_A_TOOL.md) | [CanvasToolTests](../../desktop/Tests/CanvasToolTests.cs) and live input |
 | Captions or panels | [Loc](../../desktop/Windows/Loc.cs) · [WPF layout](../../desktop/Windows/EditorWindow.xaml) · [Control Panel](../../desktop/Windows/ControlPanel.xaml.cs) · [Inspector](../../desktop/Windows/InspectorPanel.xaml.cs) | [#12](https://github.com/Elguajo/Extron-GUI-Studio/issues/12) at 150% |
-| Try and links | [EditorSession](../../desktop/Core/EditorSession.cs) · [Audio](../../desktop/Samples/Audio.studio.json) | [EditorTests](../../desktop/Tests/EditorTests.cs) |
-| Control properties | [Document editing](../../desktop/Core/StudioDocument.Editing.cs) · [control guide](ADDING_A_CONTROL.md) | [NativeExportTests](../../desktop/Tests/NativeExportTests.cs) |
-| Native output | [Export](../../desktop/Export) · [GDL library](../../lib/ExtronStudio.GDL) | Library tests and manual [A/B acceptance](https://github.com/Elguajo/Extron-GUI-Studio/issues/9) |
+| Try and links | [EditorSession](../../desktop/Core/Editing/EditorSession.cs) · [Audio](../../editions/ExtronStudio/samples/Audio.json) | [EditorTests](../../desktop/Tests/EditorTests.cs) |
+| Control properties | [Document editing](../../desktop/Core/Model/Document.Editing.cs) · [control guide](ADDING_A_CONTROL.md) | [NativeExportTests](../../integrations/extron/Tests/NativeExportTests.cs) |
+| Studio's own name, icons, touch panels and IDs | [edition.json](../../editions/ExtronStudio/edition.json) · [Extron integration](../../integrations/extron) | `./dev.ps1 test export` |
+| Native output | [Export](../../integrations/extron/Export) · [GDL library](../../lib/ExtronStudio.GDL) | Library tests and manual [A/B acceptance](https://github.com/Elguajo/Extron-GUI-Studio/issues/9) |
 | Agent commands | [Core operations](../../desktop/Core/Agent) · [MCP](../../desktop/Mcp) | [AgentTests](../../desktop/CoreTests/AgentTests.cs) |
 | Documentation site | [Setup and writing a page](../../docs-site/README.md) | `node docs-site/scripts/check-links.mjs` after a build |
 | Public site | [Website setup](../../website/README.md) | [Mobile check](https://github.com/Elguajo/Extron-GUI-Studio/issues/5) |
 
 Use [Architecture](ARCHITECTURE.md) to trace an interaction across folders. Generated files in build, bin and obj are local outputs.
+
+`desktop/Core`, `Canvas`, `Windows`, `Mcp`, `Bench`, the common tests, `editions/Jilo` and `tools/shared` are shared with [Jilo](https://github.com/Jilo-App/jilo). See [the shared core](ARCHITECTURE.md#the-shared-core) before changing them.
 
 ## Operation routes
 
@@ -35,12 +38,12 @@ For source code, use Serena `get_symbols_overview`, `find_symbol` and `find_refe
 
 ### spacing
 
-The gap menu, its key and its step are declared in `SpacingCommands.Create` in [SpacingCommands.cs](../../desktop/Windows/SpacingCommands.cs), numeric gaps use `InspectorModel.Apply` in [InspectorModel.cs](../../desktop/Core/Panels/InspectorModel.cs). Equal and numeric gaps call `EditorSession.SpaceSelection` in [EditorSession.cs](../../desktop/Core/EditorSession.cs), then `StudioDocument.SpaceLayers` in [StudioDocument.cs](../../desktop/Core/StudioDocument.cs) and `LayerGeometry.Space` in [LayerGeometry.cs](../../desktop/Core/LayerGeometry.cs).
-Agent `spaceLayers` and `distributeLayers` enter the same document operation through [StudioCommands.cs](../../desktop/Core/Agent/StudioCommands.cs). Check [SpacingTests.cs](../../desktop/CoreTests/SpacingTests.cs), [SpacingCommandTests.cs](../../desktop/Tests/SpacingCommandTests.cs) and [ControlBarTests.cs](../../desktop/Tests/ControlBarTests.cs).
+The gap menu, its key and its step are declared in `SpacingCommands.Create` in [SpacingCommands.cs](../../desktop/Windows/SpacingCommands.cs), numeric gaps use `InspectorModel.Apply` in [InspectorModel.cs](../../desktop/Core/Panels/InspectorModel.cs). Equal and numeric gaps call `EditorSession.SpaceSelection` in [EditorSession.cs](../../desktop/Core/Editing/EditorSession.cs), then `Document.SpaceLayers` in [Document.cs](../../desktop/Core/Model/Document.cs) and `LayerGeometry.Space` in [LayerGeometry.cs](../../desktop/Core/Model/LayerGeometry.cs).
+Agent `spaceLayers` and `distributeLayers` enter the same document operation through [EditorCommands.cs](../../desktop/Core/Agent/EditorCommands.cs). Check [SpacingTests.cs](../../desktop/CoreTests/SpacingTests.cs), [SpacingCommandTests.cs](../../desktop/Tests/SpacingCommandTests.cs) and [ControlBarTests.cs](../../desktop/Tests/ControlBarTests.cs).
 
 ### smart-selection
 
-Pink handles of an even row, column or grid. `SmartLayout.Of` in [SmartLayout.cs](../../desktop/Core/SmartLayout.cs) recognises it and lays it out, [StudioDocument.Smart.cs](../../desktop/Core/StudioDocument.Smart.cs) has the document operations, [EditorSession.Smart.cs](../../desktop/Core/EditorSession.Smart.cs) the marks. The canvas side is [SmartHandles.cs](../../desktop/Canvas/SmartHandles.cs), [SmartGapTool.cs](../../desktop/Canvas/SmartGapTool.cs), [SmartOrderTool.cs](../../desktop/Canvas/SmartOrderTool.cs) and [SmartSizeTool.cs](../../desktop/Canvas/SmartSizeTool.cs).
+Pink handles of an even row, column or grid. `SmartLayout.Of` in [SmartLayout.cs](../../desktop/Core/Model/SmartLayout.cs) recognises it and lays it out, [Document.Smart.cs](../../desktop/Core/Model/Document.Smart.cs) has the document operations, [EditorSession.Smart.cs](../../desktop/Core/Editing/EditorSession.Smart.cs) the marks. The canvas side is [SmartHandles.cs](../../desktop/Canvas/SmartHandles.cs), [SmartGapTool.cs](../../desktop/Canvas/SmartGapTool.cs), [SmartOrderTool.cs](../../desktop/Canvas/SmartOrderTool.cs) and [SmartSizeTool.cs](../../desktop/Canvas/SmartSizeTool.cs).
 Check [the core tests](../../desktop/CoreTests/SmartSelectionTests.cs) and [the canvas and window tests](../../desktop/Tests/SmartSelectionTests.cs) with `./dev.ps1 test canvas`. Expected behaviour is in [05-106 (RU)](../history/05-106-smart-selection.md).
 
 ### layer-menu
@@ -50,35 +53,35 @@ Shared checks are in [CommandChecks.cs](../../desktop/Tests/CommandChecks.cs). R
 
 ### resize
 
-`MoveResizeTool.Update` and `Commit` in [MoveResizeTool.cs](../../desktop/Canvas/MoveResizeTool.cs) preview, then apply resize through `EditorSession.ScaleSelection` or `SetRects` in [EditorSession.cs](../../desktop/Core/EditorSession.cs). Geometry is in `LayerGeometry.Resize` and `Scale` in [LayerGeometry.cs](../../desktop/Core/LayerGeometry.cs), with snapping in [Snapping.cs](../../desktop/Canvas/Snapping.cs).
+`MoveResizeTool.Update` and `Commit` in [MoveResizeTool.cs](../../desktop/Canvas/MoveResizeTool.cs) preview, then apply resize through `EditorSession.ScaleSelection` or `SetRects` in [EditorSession.cs](../../desktop/Core/Editing/EditorSession.cs). Geometry is in `LayerGeometry.Resize` and `Scale` in [LayerGeometry.cs](../../desktop/Core/Model/LayerGeometry.cs), with snapping in [Snapping.cs](../../desktop/Canvas/Snapping.cs).
 Check [MoveResizeToolTests.cs](../../desktop/Tests/MoveResizeToolTests.cs) and [GroupSelectionTests.cs](../../desktop/Tests/GroupSelectionTests.cs), plus live grip, modifier and capture behavior.
 
 ### undo
 
-The Undo and Redo commands in [EditorWindow.Commands.cs](../../desktop/Windows/EditorWindow.Commands.cs) call `EditorSession.Undo` and `Redo` in [EditorSession.cs](../../desktop/Core/EditorSession.cs), which coordinate [EditHistory.cs](../../desktop/Core/EditHistory.cs) and selection. Shared document versions and `Draft` live in [StudioDocument.Parts.cs](../../desktop/Core/StudioDocument.Parts.cs).
+The Undo and Redo commands in [EditorWindow.Commands.cs](../../desktop/Windows/EditorWindow.Commands.cs) call `EditorSession.Undo` and `Redo` in [EditorSession.cs](../../desktop/Core/Editing/EditorSession.cs), which coordinate [EditHistory.cs](../../desktop/Core/Editing/EditHistory.cs) and selection. Shared document versions and `Draft` live in [Document.Parts.cs](../../desktop/Core/Model/Document.Parts.cs).
 Check [HistoryTests.cs](../../desktop/CoreTests/HistoryTests.cs), [MainScenarioTests.cs](../../desktop/Tests/MainScenarioTests.cs) and [IdentityTests.cs](../../desktop/CoreTests/IdentityTests.cs).
 
 ### try
 
-`EditorWindow.ToggleTry` in [EditorWindow.xaml.cs](../../desktop/Windows/EditorWindow.xaml.cs) calls `EditorSession.StartTry` and `StopTry` in [EditorSession.cs](../../desktop/Core/EditorSession.cs). Runtime pointer input flows to `TryRun.Press`, `Move` and `Release` in [TryRun.cs](../../desktop/Core/TryRun.cs).
+`EditorWindow.ToggleTry` in [EditorWindow.xaml.cs](../../desktop/Windows/EditorWindow.xaml.cs) calls `EditorSession.StartTry` and `StopTry` in [EditorSession.cs](../../desktop/Core/Editing/EditorSession.cs). Runtime pointer input flows to `TryRun.Press`, `Move` and `Release` in [TryRun.cs](../../desktop/Core/Editing/TryRun.cs).
 Check [TryTests.cs](../../desktop/CoreTests/TryTests.cs) for simulation isolation and [EditorTests.cs](../../desktop/Tests/EditorTests.cs) for the window.
 
 ### sgdl
 
-Current editor files use [EditorWindow.Files.cs](../../desktop/Windows/EditorWindow.Files.cs) and `ProjectFile.Open`, `Save` and `Decode` in [ProjectFile.cs](../../desktop/Core/ProjectFile.cs). `.sgdl` with JSON opens, ZIP is refused and left intact. Check [VersionTests.cs](../../desktop/CoreTests/VersionTests.cs) and [StorageTests.cs](../../desktop/CoreTests/StorageTests.cs).
-The draft ZIP implementation uses `SgdlFile.Open` and `Save` in [SgdlFile.cs](../../desktop/Core/SgdlFile.cs), `SgdlProject.Read` in [SgdlProject.cs](../../desktop/Core/SgdlProject.cs) and `SgdlPackage.Read` in [SgdlPackage.cs](../../desktop/Core/SgdlPackage.cs). Check [SgdlTests.cs](../../desktop/CoreTests/SgdlTests.cs) and the [format status](../format/README.ru.md).
+Editor files use [EditorWindow.Files.cs](../../desktop/Windows/EditorWindow.Files.cs) and `ProjectFile.Open`, `Save` and `Decode` in [ProjectFile.cs](../../desktop/Core/Model/ProjectFile.cs). `.sgdl` with JSON opens, ZIP is refused and left intact. Check [VersionTests.cs](../../desktop/CoreTests/VersionTests.cs) and [StorageTests.cs](../../desktop/CoreTests/StorageTests.cs).
+The draft ZIP implementation uses `SgdlFile.Open` and `Save` in [SgdlFile.cs](../../integrations/extron/Sgdl/SgdlFile.cs), `SgdlProject.Read` in [SgdlProject.cs](../../integrations/extron/Sgdl/SgdlProject.cs) and `SgdlPackage.Read` in [SgdlPackage.cs](../../integrations/extron/Sgdl/SgdlPackage.cs). Check [SgdlTests.cs](../../integrations/extron/Tests/SgdlTests.cs) and the [format status](../format/README.ru.md).
 
 ### links
 
-`DrawLinkTool.Commit` in [DrawLinkTool.cs](../../desktop/Canvas/DrawLinkTool.cs) and `RetargetLinkTool.Commit` in [RetargetLinkTool.cs](../../desktop/Canvas/RetargetLinkTool.cs) call `EditorSession.CreateLinks` and `RetargetLink` in [EditorSession.Logic.cs](../../desktop/Core/EditorSession.Logic.cs). `StudioDocument.AddLink` and `RetargetLink` in [StudioDocument.Editing.cs](../../desktop/Core/StudioDocument.Editing.cs) own document rules.
+`DrawLinkTool.Commit` in [DrawLinkTool.cs](../../desktop/Canvas/DrawLinkTool.cs) and `RetargetLinkTool.Commit` in [RetargetLinkTool.cs](../../desktop/Canvas/RetargetLinkTool.cs) call `EditorSession.CreateLinks` and `RetargetLink` in [EditorSession.Logic.cs](../../desktop/Core/Editing/EditorSession.Logic.cs). `Document.AddLink` and `RetargetLink` in [Document.Editing.cs](../../desktop/Core/Model/Document.Editing.cs) own document rules.
 Check [LogicTests.cs](../../desktop/CoreTests/LogicTests.cs) and [CanvasToolTests.cs](../../desktop/Tests/CanvasToolTests.cs).
 
 ### clipboard
 
-`EditorSession.CopySelection`, `CutSelection` and `Paste` in [EditorSession.Clipboard.cs](../../desktop/Core/EditorSession.Clipboard.cs) use `StudioDocument.TakeLayers` and `PasteLayers` in [StudioDocument.Clipboard.cs](../../desktop/Core/StudioDocument.Clipboard.cs).
+`EditorSession.CopySelection`, `CutSelection` and `Paste` in [EditorSession.Clipboard.cs](../../desktop/Core/Editing/EditorSession.Clipboard.cs) use `Document.TakeLayers` and `PasteLayers` in [Document.Clipboard.cs](../../desktop/Core/Model/Document.Clipboard.cs).
 Check [ClipboardTests.cs (Core)](../../desktop/CoreTests/ClipboardTests.cs) and [ClipboardTests.cs (window)](../../desktop/Tests/ClipboardTests.cs), including real Windows clipboard input.
 
 ### export
 
-Native GDL export enters from [ExportWindow.xaml.cs](../../desktop/Windows/ExportWindow.xaml.cs) through `NativeHomeExport.ExportGdl` and `ToSpec` in [NativeHomeExport.cs](../../desktop/Export/NativeHomeExport.cs) using the [GDL library](../../lib/ExtronStudio.GDL).
-Check [NativeExportTests.cs](../../desktop/Tests/NativeExportTests.cs), library tests and manual GUI Designer Verify / Save and Build according to [TESTING.md](TESTING.md).
+Native GDL export enters from [ExportWindow.xaml.cs](../../integrations/extron/Window/ExportWindow.xaml.cs) through `NativeHomeExport.ExportGdl` and `ToSpec` in [NativeHomeExport.cs](../../integrations/extron/Export/NativeHomeExport.cs) using the [GDL library](../../lib/ExtronStudio.GDL).
+Check [NativeExportTests.cs](../../integrations/extron/Tests/NativeExportTests.cs), library tests and manual GUI Designer Verify / Save and Build according to [TESTING.md](TESTING.md).

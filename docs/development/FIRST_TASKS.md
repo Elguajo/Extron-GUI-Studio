@@ -20,7 +20,7 @@ Start with the first step of a task. That step alone is a useful patch. The proj
 When a project cannot be exported, the dialog names the property. Most have a name, `font.bold` does not, so the user reads the name from the file.
 
 - **Example.** Open Home, set `"bold": true` for a label in a copy of the file and choose **Export GDL…**. Now: `Title: font.bold is true`. Expected: `Title: bold text is true`, and the same in Russian.
-- **Files.** The `Prop.` texts in [Loc.cs](../../desktop/Windows/Loc.cs). A check in [NativeExportTests.cs](../../desktop/Tests/NativeExportTests.cs), beside the ones that call `Refused`.
+- **Files.** The `Prop.` texts in [Loc.cs](../../desktop/Windows/Loc.cs). A check in [NativeExportTests.cs](../../integrations/extron/Tests/NativeExportTests.cs), beside the ones that call `Refused`.
 - **First step.** Add the text and one check for it.
 - **Check.** `.\dev.ps1 test export`
 
@@ -38,7 +38,7 @@ A typing error in a scope runs all the checks for minutes instead of saying that
 With the Russian interface a wrong value in a field is explained in English.
 
 - **Example.** Settings → General → Русский. Give a button the Control ID of another one. Now: "Enter an unused Control ID from 1 to 65535." Expected: the same in Russian. With English nothing changes.
-- **Files.** The messages come from [StudioDocument.Editing.cs](../../desktop/Core/StudioDocument.Editing.cs), the dialog from `Refuse` in [EditorWindow.Bars.cs](../../desktop/Windows/EditorWindow.Bars.cs). Core stays in English and knows no interface language. The export already does this: its refusal carries a `Reason`, and [ExportWindow](../../desktop/Windows/ExportWindow.xaml.cs) finds the words in `Explain`.
+- **Files.** The messages come from [Document.Editing.cs](../../desktop/Core/Model/Document.Editing.cs), the dialog from `Refuse` in [EditorWindow.Bars.cs](../../desktop/Windows/EditorWindow.Bars.cs). Core stays in English and knows no interface language. The export already does this: its refusal carries a `Reason`, and [ExportWindow](../../integrations/extron/Window/ExportWindow.xaml.cs) finds the words in `Explain`.
 - **First step.** This one message. Agree on the way in a comment before the rest.
 - **Check.** `.\dev.ps1 test core` and `.\dev.ps1 test window`
 
@@ -47,7 +47,7 @@ With the Russian interface a wrong value in a field is explained in English.
 In Try the buttons under an open popup do nothing, as the [manual](../manual/popups.md) says. A slider there still moves.
 
 - **Example.** A page with a slider and a popup that leaves it uncovered. Start **Try**, open the popup and drag the slider. Now: it moves. Expected: it stays, and it moves again after the popup is closed.
-- **Files.** [TryRun.cs](../../desktop/Core/TryRun.cs) and [TryTests.cs](../../desktop/CoreTests/TryTests.cs).
+- **Files.** [TryRun.cs](../../desktop/Core/Editing/TryRun.cs) and [TryTests.cs](../../desktop/CoreTests/TryTests.cs).
 - **First step.** A test that fails today.
 - **Ask first.** Rules for [popups with their own size](../reference/POPUPS.ru.md) are being decided and may change what the page does.
 - **Check.** `.\dev.ps1 test core`

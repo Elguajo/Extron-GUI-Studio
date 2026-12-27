@@ -7,7 +7,7 @@
 | Файл | Назначение | Что доступно сейчас |
 | --- | --- | --- |
 | `Boardroom.sgdl` | Полный проект Studio с макетом, действиями и привязками | С 0.3.6 [редактор](../../desktop/Windows/EditorWindow.Files.cs) сохраняет и открывает `.sgdl`. Внутри прежний JSON `extron-studio/2` или `/3`. Файлы `.studio.json` открываются и сохраняются как раньше ([06-007](../history/06-007-sgdl-files.md)) |
-| `Boardroom.gdl` | Совместимый с Extron макет | Есть [экспорт](../../desktop/Windows/ExportWindow.xaml.cs). Открытие, правка и повторное сохранение запланированы на [этап 08](../DEVELOPMENT_ROADMAP.ru.md#этапы-0610) |
+| `Boardroom.gdl` | Совместимый с Extron макет | Есть [экспорт](../../integrations/extron/Window/ExportWindow.xaml.cs). Открытие, правка и повторное сохранение запланированы на [этап 08](../DEVELOPMENT_ROADMAP.ru.md#этапы-0610) |
 
 **Пример для проверки.** Открыть `Boardroom.gdl`, переместить кнопку и сохранить копию в GDL. Сверить Object ID, Control ID и связи в GUI Designer. Если добавить в Logic переход, который GDL не хранит, Studio должна объяснить ограничение до записи и предложить сохранить полный проект в `Boardroom.sgdl`. Исходный файл при открытии остаётся нетронутым.
 

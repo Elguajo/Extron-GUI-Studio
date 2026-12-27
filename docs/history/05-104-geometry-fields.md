@@ -4,7 +4,7 @@
 
 ## 2026-12-27 · Сделано, ждёт приёмки
 
-- **Сделано.** Поля X, Y, W, H в инспекторе и на Control Panel считают одно действие: [PixelText](../../desktop/Core/PixelText.cs). Буква поля тянется влево и вправо: [FieldDragTool](../../desktop/Canvas/FieldDragTool.cs), вход из [FieldEditor](../../desktop/Windows/FieldEditor.cs). Пиксель за шаг мыши при любом масштабе холста, Shift по 10, Esc отменяет, одна отмена на жест. Несколько слоёв меняются на одну величину, каждый от своего значения.
+- **Сделано.** Поля X, Y, W, H в инспекторе и на Control Panel считают одно действие: [PixelText](../../desktop/Core/Model/PixelText.cs). Буква поля тянется влево и вправо: [FieldDragTool](../../desktop/Canvas/FieldDragTool.cs), вход из [FieldEditor](../../desktop/Windows/FieldEditor.cs). Пиксель за шаг мыши при любом масштабе холста, Shift по 10, Esc отменяет, одна отмена на жест. Несколько слоёв меняются на одну величину, каждый от своего значения.
 - **Решения.** Знак в поле один, как в Illustrator. Дробный результат не округляется: Studio называет два ближайших целых и документ не меняет. Control ID и тексты не считаются.
 - **Проверено (Claude Code, Opus 5.6, самопроверка).** [PixelTextTests](../../desktop/CoreTests/PixelTextTests.cs), [FieldDragTests](../../desktop/Tests/FieldDragTests.cs). Настоящей мышью на копии Restaurant, тёмная тема, 135 %: W `1280/4` → 320, X за букву 999 → 897, Y 326 → 383.
 - **Не проверено мышью.** Shift и Esc во время протяжки, поля на Control Panel. Для них есть автотесты.

@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 FORMAT, STUDIO, TARGET = "open-panel/0.1", "extron-studio/2", "extron-touchlink"
-SIZES = {"tlp-pro-1025m": (1280, 800), "tlp-pro-300m-portrait": (320, 480)}  # StudioRules.Profiles
+SIZES = {"tlp-pro-1025m": (1280, 800), "tlp-pro-300m-portrait": (320, 480)}  # editions/ExtronStudio/edition.json
 KNOWN = {"press", "release"}, {"navigate", "showPopup", "hidePopup"}
 COLORS = {"background", "fill", "textColor", "stroke", "trackColor", "thumbColor"}
 TOP = {"format", "requires", "name", "canvas", "start", "screens", "assets", "signals", "interactions", "targets", "extensions"}

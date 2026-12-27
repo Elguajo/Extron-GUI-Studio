@@ -69,8 +69,11 @@ jobs:
       - name: Build and start the measurements
         run: dotnet run --project desktop/Bench -c Release -- 100
       # The runner has no ExporterKit and no GUI Designer: export checks are skipped and reported as SKIP.
-      - name: Test the editor
-        run: dotnet run --project desktop/Tests -c Release
+      # The common editor on the neutral edition, then what Studio adds to it
+      - name: Test the common editor
+        run: dotnet run --project desktop/Tests -c Release -p:Edition=Jilo
+      - name: Test Studio
+        run: dotnet run --project desktop/Tests -c Release -- --smoke --export --extron
       - name: Test the installer's check of the .NET version
         shell: pwsh
         run: desktop/Installer/RuntimeCheck.Tests.ps1
@@ -82,7 +85,7 @@ jobs:
       - name: Check samples and package contents
         shell: pwsh
         run: |
-          foreach ($file in 'Extron.Studio.exe', 'Samples/Home.json', 'Samples/Audio.studio.json', 'Samples/Restaurant.studio.json', 'Samples/Boardroom.studio.json') {
+          foreach ($file in 'Extron.Studio.exe', 'Samples/Home.json', 'Samples/Audio.json', 'Samples/Restaurant.json', 'Samples/Boardroom.json') {
             if (!(Test-Path "build/Studio/$file")) { throw "Missing $file" }
           }
           if (Get-ChildItem build/Studio -Recurse -Include Extron.Adapter.dll,Extron.Format.dll,Extron.Screen.dll,Extron.Cli.dll,ExtronAdapterHost.ps1,*.gdl) {

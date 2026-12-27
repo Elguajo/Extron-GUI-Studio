@@ -129,7 +129,7 @@ dotnet run --project desktop/Windows -c Release
 
 ### Your first two minutes
 
-1. On the Home page choose **Examples** and open [Restaurant](desktop/Samples/Restaurant.studio.json), the project in most of these pictures. It has five pages, a popup and 20 links.
+1. On the Home page choose **Examples** and open [Restaurant](editions/ExtronStudio/samples/Restaurant.json), the project in most of these pictures. It has five pages, a popup and 20 links.
 2. Pick **Hall audio** on the left, drag a source button in **Design** and watch the guides.
 3. Switch to **Logic** and follow the arrows from Home.
 4. Select **Home**, start **Try**, press **Video wall**, then **Choose input**.
@@ -138,7 +138,7 @@ dotnet run --project desktop/Windows -c Release
 <img src="docs/screenshots/studio-restaurant-screens.png" alt="Four screens of the Restaurant sample: Home with three sections, a video wall split between two inputs, the Choose input popup and six scenes" width="80%" />
 </div>
 
-The restaurant is made up. [Boardroom](desktop/Samples/Boardroom.studio.json) is a smaller project to start with.
+The restaurant is made up. [Boardroom](editions/ExtronStudio/samples/Boardroom.json) is a smaller project to start with.
 
 <details>
 <summary><b>Keyboard shortcuts</b></summary>

@@ -4,7 +4,7 @@
 
 An agent wants to add a Settings page and link a button to it. The page does not exist yet. Guessing its key could connect the button to the wrong screen. Saving the page first could leave an orphan if the second operation fails.
 
-Studio lets the second operation refer to the result of the first. This is the operations array from the [agent tests](../../desktop/CoreTests/AgentTests.cs) for a copy of [Audio](../../desktop/Samples/Audio.studio.json).
+Studio lets the second operation refer to the result of the first. This is the operations array from the [agent tests](../../desktop/CoreTests/AgentTests.cs) for a copy of [Audio](../../editions/ExtronStudio/samples/Audio.json).
 
 ```json
 [
@@ -22,7 +22,7 @@ Studio lets the second operation refer to the result of the first. This is the o
 3. If the file still has the same revision, committing the batch saves the project and creates one undo step. An invalid second operation leaves the original file intact.
 4. If another editor saved first, the old revision conflicts. Read the updated overview and reconsider the change before submitting again.
 
-[StudioCommands](../../desktop/Core/Agent/StudioCommands.cs) defines the operations. [AgentWorkspace](../../desktop/Core/Agent/AgentWorkspace.cs) manages revisions, files and session history. The [MCP server](../../desktop/Mcp/README.ru.md) exposes these over stdio.
+[EditorCommands](../../desktop/Core/Agent/EditorCommands.cs) defines the operations. [AgentWorkspace](../../desktop/Core/Agent/AgentWorkspace.cs) manages revisions, files and session history. The [MCP server](../../desktop/Mcp/README.ru.md) exposes these over stdio.
 
 ## One boundary worth testing
 

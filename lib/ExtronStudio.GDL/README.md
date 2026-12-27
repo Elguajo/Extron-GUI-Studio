@@ -2,7 +2,7 @@
 
 Независимая библиотека чтения и записи проектов Extron GUI Designer 1.28.0.7 (`.gdl`) на C#/.NET 10. Исследование 01-004, [документация](../../docs/research/gdl/README.ru.md).
 
-Не использует GUI Designer, DLL Extron, BinaryFormatter, доноры и внешние процессы. Зависимости — только базовая библиотека .NET. Модуль экспорта редактора использует её в [NativeHomeExport](../../desktop/Export/NativeHomeExport.cs) ([04-015](../../docs/history/04-015-native-home.md)), кнопка Export редактора работает через неё с [05-001](../../docs/history/05-001-native-export-button.md).
+Не использует GUI Designer, DLL Extron, BinaryFormatter, доноры и внешние процессы. Зависимости — только базовая библиотека .NET. Модуль экспорта редактора использует её в [NativeHomeExport](../../integrations/extron/Export/NativeHomeExport.cs) ([04-015](../../docs/history/04-015-native-home.md)), кнопка Export редактора работает через неё с [05-001](../../docs/history/05-001-native-export-button.md).
 
 ## Состояние
 

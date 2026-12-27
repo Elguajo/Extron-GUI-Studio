@@ -17,10 +17,10 @@
 ### Что есть сейчас
 
 - В PopkaStudio буфер обмена хранит только цвет (`studio/web/js/panels.js`), слои и Figma он не вставляет. Вся механика ниже новая. В Studio нет «Вырезать», «Копировать» и «Вставить», есть только Ctrl+D ([05-034](05-034-menu-bar.md)).
-- [ControlCatalog](../../desktop/Core/ControlCatalog.cs) знает Button, Label, Shape и Slider. Контрола Image нет.
-- Список `resources` есть только в Studio/2, его проверяет [StudioRules](../../desktop/Core/StudioRules.cs). Сами PNG никто не сохраняет: [ProjectFile](../../desktop/Core/ProjectFile.cs) пишет один JSON.
+- [ControlCatalog](../../desktop/Core/Model/ControlCatalog.cs) знает Button, Label, Shape и Slider. Контрола Image нет.
+- Список `resources` есть только в Studio/2, его проверяет [StudioRules](../../desktop/Core/Model/DocumentRules.cs). Сами PNG никто не сохраняет: [ProjectFile](../../desktop/Core/Model/ProjectFile.cs) пишет один JSON.
 - [GdlResources.AddImage](../../lib/ExtronStudio.GDL/src/ExtronStudio.GDL/Generation/GdlResources.cs) добавляет PNG в GDL. Контрол [PBImage](../research/gdl/OBJECT_MODEL.ru.md) изучен, но генератор его не создаёт.
-- [NativeHomeExport](../../desktop/Export/NativeHomeExport.cs) отклоняет Studio/2. Поэтому проект с картинками не экспортируется, пока этап 06 не откроет экспорт Studio/2. Эллипс, рамку Shape, жирный текст и шрифты кроме Arial он тоже отклоняет.
+- [NativeHomeExport](../../integrations/extron/Export/NativeHomeExport.cs) отклоняет Studio/2. Поэтому проект с картинками не экспортируется, пока этап 06 не откроет экспорт Studio/2. Эллипс, рамку Shape, жирный текст и шрифты кроме Arial он тоже отклоняет.
 
 ### Откуда брать данные
 

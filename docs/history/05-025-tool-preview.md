@@ -4,7 +4,7 @@
 
 ## 2026-12-22 · Готово · Инструмент сам отвечает за предпросмотр
 
-- [ICanvasTool](../../desktop/Canvas/ICanvasTool.cs) получил `Preview` (сдвинутые слои), `PulledLink` (связь, которую рисует инструмент) и `HidesFrames` (рамки наведения и выбора уступают место). Их читает новая перегрузка [CanvasRenderer.Draw](../../desktop/Canvas/CanvasRenderer.cs), она же вызывает `DrawOver`. [MarqueeTool](../../desktop/Canvas/MarqueeTool.cs) рисует себя сам. `Paint` окна стал открытым для тестов.
+- [ICanvasTool](../../desktop/Canvas/ICanvasTool.cs) получил `Preview` (сдвинутые слои), `PulledLink` (связь, которую рисует инструмент) и `HidesFrames` (рамки наведения и выбора уступают место). Их читает новая перегрузка [CanvasRenderer.Draw](../../desktop/Canvas/Rendering/CanvasRenderer.cs), она же вызывает `DrawOver`. [MarqueeTool](../../desktop/Canvas/MarqueeTool.cs) рисует себя сам. `Paint` окна стал открытым для тестов.
 - 204 кадра `EditorWindow.Paint` до и после совпали побайтно: Home при 50, 100 и 200 %, Audio при 25 и 50 %, все инструменты, Esc и Try (`build/05-025-before-frames.txt`, `build/05-025-after-frames.txt`).
 - [Шесть новых проверок](../../desktop/Tests/CanvasToolTests.cs), в том числе с инструментом, созданным в тесте. Release с ExporterKit 0.8.8 тремя частями: 897 PASS до и 903 после, A и B по 71 проверке, оба хеша совпали (`build/05-025-before-*.log`, `build/05-025-after-*.log`, SDK 10.0.405).
 - Мышью в `build/05-025-app` на копии Audio при 15 %: Shape, рамка, перенос группы с отменой и повтором, перенос конца связи с отменой, промах новой связи, сохранение, Try. В сохранённой копии изменились только новая фигура и координаты кнопки. Самопроверка Claude Code (Opus 5.6), независимого ревью не было.

@@ -30,7 +30,7 @@
 На коммите `3a25acb` [области ответственности](../../../GOVERNANCE.md#modules) уже определены. Они не обязаны совпадать со сборками. Например, локализация обслуживает несколько инструментов.
 
 - Windows подключает Canvas и Export. Оба используют Core. Export также подключает ExtronStudio.GDL. Mcp ссылается на Core. [Тест границ](../../../desktop/CoreTests/BoundaryTests.cs) проверяет зависимости собранных библиотек, включая отсутствие прямых ссылок Canvas и Export друг на друга.
-- [Меню и клавиши](../../../desktop/Windows/EditorWindow.Commands.cs) вызывают через окно [EditorSession](../../../desktop/Core/EditorSession.cs). Сессия передаёт выделение в [StudioDocument.AlignLayers](../../../desktop/Core/StudioDocument.cs). [Команды агента](../../../desktop/Core/Agent/StudioCommands.cs) обращаются к тому же методу. Геометрия уже общая.
+- [Меню и клавиши](../../../desktop/Windows/EditorWindow.Commands.cs) вызывают через окно [EditorSession](../../../desktop/Core/Editing/EditorSession.cs). Сессия передаёт выделение в [StudioDocument.AlignLayers](../../../desktop/Core/Model/Document.cs). [Команды агента](../../../desktop/Core/Agent/EditorCommands.cs) обращаются к тому же методу. Геометрия уже общая.
 - Списки команд разных функций сходятся в `SetupCommands`. В выборке `git log -50 --no-merges --name-only --format=%h 3a25acb -- desktop` файл Loc.cs менялся в 21 коммите, EditorWindow.xaml.cs в 20, EditorWindow.Commands.cs в 13. Вместе с основным файлом окна локализация менялась 12 раз, команды 8 раз. Это частота совместных правок. Конфликты слияния не измерялись.
 
 ## Опыт на этапе 05

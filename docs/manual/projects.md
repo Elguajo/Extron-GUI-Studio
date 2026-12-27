@@ -37,8 +37,12 @@ If another program changed the file in the meantime, Studio does not write over 
 | File | What it is |
 | --- | --- |
 | `.sgdl` | A Studio project: screens, links and Extron IDs in one file |
-| `.studio.json` | A project for Studio 0.3.5 and earlier. It opens, and you can still save to it |
+| `.studio.json` | A project of Studio 0.3.5 and earlier. It opens, and you can still save to it |
 | `.gdl` | A GUI Designer project. Studio [writes it](export.md), but does not open it yet |
+
+### Projects from Studio 0.4.2 and earlier
+
+They open as before, with the same screens, links, Object IDs and Control IDs. The first save writes the file in the current format, which Studio 0.4.2 and earlier cannot open. Studio puts a copy of the earlier file into `%LOCALAPPDATA%\Extron GUI Studio\Before jilo-4` first.
 
 ## Recover unsaved changes
 

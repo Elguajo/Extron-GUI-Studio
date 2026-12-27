@@ -18,7 +18,7 @@ CONTEXT_FILES = (
     Path("docs/development/DECISIONS.md"),
     Path("desktop/Core/AGENTS.md"),
     Path("desktop/Canvas/AGENTS.md"),
-    Path("desktop/Export/AGENTS.md"),
+    Path("integrations/extron/Export/AGENTS.md"),
 )
 HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")

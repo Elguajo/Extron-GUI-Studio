@@ -10,7 +10,7 @@
 
 ## 2026-12-19 · Проверено локально · Community и документация
 
-- В отдельной копии без комплекта Release остановился на Extron.Adapter.dll даже без аргументов тестов. [Community](../../desktop/Windows/Studio.Windows.csproj) исключает зависимость и окно экспорта при сборке. В интерфейсе есть пояснение. Debug и Release по-прежнему требуют ExporterKit 0.8.8.
+- В отдельной копии без комплекта Release остановился на Extron.Adapter.dll даже без аргументов тестов. [Community](../../desktop/Windows/Editor.Windows.csproj) исключает зависимость и окно экспорта при сборке. В интерфейсе есть пояснение. Debug и Release по-прежнему требуют ExporterKit 0.8.8.
 - [README](../../README.md), [карта](../../ROADMAP.md), [Unreleased](../../RELEASE_NOTES.md), [участие](../../CONTRIBUTING.md), правила проекта и шаблоны GitHub. Снимки сделаны рендером окна WPF с Home и Audio на CPU. Номера версий остаются ориентирами.
 - Windows x64, SDK 10.0.402, Node 26.13.1. В копии исходников без комплекта 183 PASS Community, EXE запускается, MCP собирается, 53 теста GDL и 10 JS прошли. Полный Release с комплектом — 197 PASS, A/B по 71 проверке и совпадение SHA-256. Проверены локальные ссылки, YAML и состав пакета.
 - Дальше. После публикации изменений проверить первый [запуск Community](../../.github/workflows/community.yml) на GitHub с Node 24 и скачать артефакт main. На GitHub формы и CI пока не проверены. Приёмка GUI Designer и сравнение масштабов 04-003 остаются открытыми.

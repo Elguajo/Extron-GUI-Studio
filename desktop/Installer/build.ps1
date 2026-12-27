@@ -63,7 +63,7 @@ try {
     if ($SkipRuntimeCheck) { Write-Warning 'The .NET version in the package is not checked. Do not publish this setup.' }
     else { Assert-CurrentRuntime (Join-Path $payload 'Extron.Studio.runtimeconfig.json') }
 
-    foreach ($file in 'Extron.Studio.exe', 'Samples\Home.json', 'Samples\Audio.studio.json', 'Samples\Restaurant.studio.json', 'Samples\Boardroom.studio.json', 'coreclr.dll') {
+    foreach ($file in 'Extron.Studio.exe', 'Samples\Home.json', 'Samples\Audio.json', 'Samples\Restaurant.json', 'Samples\Boardroom.json', 'coreclr.dll') {
         if (!(Test-Path -LiteralPath (Join-Path $payload $file))) { throw "Missing $file" }
     }
     $forbidden = Get-ChildItem -LiteralPath $payload -Recurse -File | Where-Object {
@@ -77,7 +77,7 @@ try {
     Copy-Item -Path (Join-Path $PSScriptRoot 'Licenses\*') -Destination $licenses
 
     # Retain license and notice files for the exact package and runtime versions in this build.
-    $assets = Get-Content -Raw -LiteralPath (Join-Path $repo 'desktop\Windows\obj\project.assets.json') | ConvertFrom-Json -AsHashtable
+    $assets = Get-Content -Raw -LiteralPath (Join-Path $repo 'desktop\Windows\obj\ExtronStudio\project.assets.json') | ConvertFrom-Json -AsHashtable
     $runtime = Get-Content -Raw -LiteralPath (Join-Path $payload 'Extron.Studio.runtimeconfig.json') | ConvertFrom-Json -AsHashtable
     $packages = @($assets.libraries.Keys | Where-Object { $assets.libraries[$_].type -eq 'package' })
     $packages += @($runtime.runtimeOptions.includedFrameworks | ForEach-Object { "$($_.name).Runtime.win-x64/$($_.version)" })
@@ -120,7 +120,7 @@ try {
     $compiled = Join-Path $work (Split-Path -Leaf $setup)
     $productVersion = $Version.Split('-')[0] + '.0'
     $size = [long][Math]::Ceiling(($files | Measure-Object Length -Sum).Sum / 1KB)
-    $icon = Join-Path $repo 'desktop\Windows\Assets\Icons\Outline.ico'
+    $icon = Join-Path $repo 'editions\ExtronStudio\app.ico'
     & $MakeNSIS /INPUTCHARSET UTF8 /V3 "/DAPP_VERSION=$Version" "/DPRODUCT_VERSION=$productVersion" "/DESTIMATED_KB=$size" "/DPAYLOAD_MANIFEST=$manifest" "/DSETUP_OUTPUT=$compiled" "/DICON_PATH=$icon" (Join-Path $PSScriptRoot 'Studio.nsi')
     if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $compiled)) { throw 'NSIS compilation failed.' }
     $staged = Join-Path $output ([Guid]::NewGuid().ToString('N') + '.tmp')

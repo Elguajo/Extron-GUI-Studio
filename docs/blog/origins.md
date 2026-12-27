@@ -14,7 +14,7 @@ The original editor already had a useful answer to a different question. How do 
 
 *Studio 0.3.6 with the Restaurant sample.*
 
-The implementation changed. [StudioDocument](../../desktop/Core/StudioDocument.cs) owns the project. [EditorSession](../../desktop/Core/EditorSession.cs) holds the current selection and preview. [CanvasRenderer](../../desktop/Canvas/CanvasRenderer.cs) draws the screen. Opening Home requires a profile, a page and its layers. The [sample](../../studio/extron/home.json) describes all three.
+The implementation changed. [Document](../../desktop/Core/Model/Document.cs) owns the project. [EditorSession](../../desktop/Core/Editing/EditorSession.cs) holds the current selection and preview. [CanvasRenderer](../../desktop/Canvas/Rendering/CanvasRenderer.cs) draws the screen. Opening Home requires a profile, a page and its layers. The [sample](../../studio/extron/home.json) describes all three.
 
 ## Two references for two questions
 

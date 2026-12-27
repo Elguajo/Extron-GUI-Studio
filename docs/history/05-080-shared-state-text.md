@@ -40,7 +40,7 @@
 | Копировать вид кнопки с Pressed на кнопку без него | Pressed добавлен вместе с видом, один шаг отмены |
 | Экспортировать Home A/B | Оба хеша совпадают с эталонами |
 
-**Где менять.** Проверка в [StudioRules.cs](../../desktop/Core/StudioRules.cs) и [SgdlProject.cs](../../desktop/Core/SgdlProject.cs), новая кнопка в [ControlCatalog.cs](../../desktop/Core/ControlCatalog.cs), вид в [StudioDocument.Editing.cs](../../desktop/Core/StudioDocument.Editing.cs), экспорт в [StudioExporter.cs](../../desktop/Export/StudioExporter.cs), [NativeHomeExport.cs](../../desktop/Export/NativeHomeExport.cs) и `HomeGenerator.cs`. Обновить [SGDL_SPEC](../format/SGDL_SPEC.ru.md) и руководство.
+**Где менять.** Проверка в [StudioRules.cs](../../desktop/Core/Model/DocumentRules.cs) и [SgdlProject.cs](../../integrations/extron/Sgdl/SgdlProject.cs), новая кнопка в [ControlCatalog.cs](../../desktop/Core/Model/ControlCatalog.cs), вид в [StudioDocument.Editing.cs](../../desktop/Core/Model/Document.Editing.cs), экспорт в [StudioExporter.cs](../../integrations/extron/Export/StudioExporter.cs), [NativeHomeExport.cs](../../integrations/extron/Export/NativeHomeExport.cs) и `HomeGenerator.cs`. Обновить [SGDL_SPEC](../format/SGDL_SPEC.ru.md) и руководство.
 
 **Проверка в GCP, нужен владелец.** Открыть в GCP экспортированный Home, у Mute посмотреть Press Feedback и список состояний. От ответа зависит, что обещает подсказка у Pressed. Часть 1 от этого не зависит.
 
@@ -75,6 +75,6 @@
 | Нажать «Отдельно для состояний», ничего не менять | Проект не отмечен изменённым, шага отмены нет |
 | Экспортировать Home A/B | Оба хеша совпадают с эталонами |
 
-**Где менять.** Поля состояний описаны в `Button` в [ControlCatalog.cs](../../desktop/Core/ControlCatalog.cs), строки строит [Inspector.cs](../../desktop/Windows/Inspector.cs). Замена текста сразу в трёх состояниях — одна операция в Core, её же вызывает агент. Вместе с кодом обновить [properties.md](../manual/properties.md).
+**Где менять.** Поля состояний описаны в `Button` в [ControlCatalog.cs](../../desktop/Core/Model/ControlCatalog.cs), строки строит [Inspector.cs](../../desktop/Windows/Inspector.cs). Замена текста сразу в трёх состояниях — одна операция в Core, её же вызывает агент. Вместе с кодом обновить [properties.md](../manual/properties.md).
 
 **Не входит.** Общий цвет состояний, общая надпись у нескольких кнопок, правка текста прямо на холсте.

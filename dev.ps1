@@ -14,14 +14,17 @@ $repo = $PSScriptRoot
 $logs = Join-Path $repo 'build\dev'
 $studio = Join-Path $repo 'build\Studio\Extron.Studio.exe'
 $sdkPage = 'https://dotnet.microsoft.com/download/dotnet/10.0'
+# The common editor is checked on the neutral edition editions/Jilo, what Studio adds to it on Studio itself
+$common = @('run', '--project', 'desktop/Tests', '-c', 'Release', '-p:Edition=Jilo')
+$own = @('run', '--project', 'desktop/Tests', '-c', 'Release', '--', '--smoke', '--export', '--extron')
 $scopes = [ordered]@{
-    all     = @('run', '--project', 'desktop/Tests', '-c', 'Release')
-    core    = @('run', '--project', 'desktop/CoreTests', '-c', 'Release')
-    canvas  = @('run', '--project', 'desktop/Tests', '-c', 'Release', '--', '--canvas')
-    control = @('run', '--project', 'desktop/Tests', '-c', 'Release', '--', '--control')
-    window  = @('run', '--project', 'desktop/Tests', '-c', 'Release', '--', '--window')
-    export  = @('run', '--project', 'desktop/Tests', '-c', 'Release', '--', '--export')
-    gdl     = @('test', 'lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests', '-c', 'Release')
+    all     = $common, $own
+    core    = , @('run', '--project', 'desktop/CoreTests', '-c', 'Release')
+    canvas  = , ($common + @('--', '--canvas', '--arrange'))
+    control = , ($common + @('--', '--control', '--toolbar'))
+    window  = , ($common + @('--', '--editor', '--tabs'))
+    export  = , $own
+    gdl     = , @('test', 'lib/ExtronStudio.GDL/tests/ExtronStudio.GDL.Tests', '-c', 'Release')
 }
 
 # A failure the user can act on: what is wrong and the one thing to do
@@ -142,9 +145,16 @@ switch ($Command) {
     }
     'test' {
         if (-not $scopes.Contains($Scope)) { Stop-Dev "there are no checks named $Scope." "Choose one of: $($scopes.Keys -join ', ')" }
-        $code = Invoke-Dotnet (Find-Sdk) "test-$Scope" $scopes[$Scope]
-        $log = Join-Path $logs "test-$Scope.log"
-        $lines = @(Get-Content -LiteralPath $log -Encoding $(if ($PSVersionTable.PSVersion.Major -lt 6) { 'Unicode' } else { 'UTF8' }))
+        $sdk = Find-Sdk
+        $code = 0
+        $lines = @()
+        $runs = $scopes[$Scope]
+        for ($i = 0; $i -lt $runs.Count -and $code -eq 0; $i++) {
+            $name = if ($runs.Count -eq 1) { "test-$Scope" } else { "test-$Scope-$($i + 1)" }
+            $code = Invoke-Dotnet $sdk $name $runs[$i]
+            $log = Join-Path $logs "$name.log"
+            $lines += @(Get-Content -LiteralPath $log -Encoding $(if ($PSVersionTable.PSVersion.Major -lt 6) { 'Unicode' } else { 'UTF8' }))
+        }
         $skipped = @($lines | Where-Object { $_ -like 'SKIP*' })
         Write-Host ''
         if ($Scope -ne 'gdl') { Write-Host "$(@($lines | Where-Object { $_ -like 'PASS*' }).Count) PASS, $($skipped.Count) SKIP" }

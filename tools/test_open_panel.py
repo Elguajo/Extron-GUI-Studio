@@ -6,7 +6,7 @@ from pathlib import Path
 import open_panel as op
 
 ROOT = Path(__file__).resolve().parent.parent
-SAMPLES = [*(ROOT / "desktop/Samples").glob("*.studio.json"), ROOT / "desktop/CoreTests/Versions/audio-studio-2.json"]
+SAMPLES = [*(ROOT / "editions/ExtronStudio/samples").glob("*.json"), ROOT / "desktop/CoreTests/Versions/audio-studio-2.json"]
 EXAMPLES = ROOT / "docs/format"
 
 
@@ -28,7 +28,7 @@ class OpenPanel(unittest.TestCase):
                 self.assertEqual(by_event(op.from_open(panel)), by_event(studio))
 
     def test_no_vendor_words_outside_targets(self):
-        panel = op.to_open(op.load(ROOT / "desktop/Samples/Boardroom.studio.json"))
+        panel = op.to_open(op.load(ROOT / "editions/ExtronStudio/samples/Boardroom.json"))
         del panel["targets"]
         for word in ("extron", "objectId", "controlId", "tlp-"):
             self.assertNotIn(word, op.text(panel))
@@ -38,7 +38,7 @@ class OpenPanel(unittest.TestCase):
         self.assertEqual(op.turn("#060B14C0", back=True), "#C0060B14")
 
     def test_examples(self):
-        self.assertEqual(op.load(EXAMPLES / "boardroom.openpanel.json"), op.to_open(op.load(ROOT / "desktop/Samples/Boardroom.studio.json")))
+        self.assertEqual(op.load(EXAMPLES / "boardroom.openpanel.json"), op.to_open(op.load(ROOT / "editions/ExtronStudio/samples/Boardroom.json")))
         self.assertEqual(op.problems(op.load(EXAMPLES / "mute.openpanel.json")), [])
 
     def test_refuses_what_would_be_lost(self):

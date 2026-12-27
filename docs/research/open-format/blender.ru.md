@@ -16,7 +16,7 @@
 
 ## Кто что меняет
 
-Сейчас [EditorSession](../../../desktop/Core/EditorSession.cs) берёт текущий StudioDocument из EditHistory. Design и Logic сохраняют выбор при переключении. Try имеет отдельное состояние. [Конвертер](../../../tools/open_panel.py) переводит сохранённый проект в JSON. Обратный путь в Studio/2 требует данных Extron и отклоняет сигналы. Браузер читает JSON напрямую.
+Сейчас [EditorSession](../../../desktop/Core/Editing/EditorSession.cs) берёт текущий StudioDocument из EditHistory. Design и Logic сохраняют выбор при переключении. Try имеет отдельное состояние. [Конвертер](../../../tools/open_panel.py) переводит сохранённый проект в JSON. Обратный путь в Studio/2 требует данных Extron и отклоняет сигналы. Браузер читает JSON напрямую.
 
 | Потребитель | Читает | Что меняет |
 | --- | --- | --- |

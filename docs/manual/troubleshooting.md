@@ -60,7 +60,7 @@ Another program saved the same file. Studio does not write over it. Save your ve
 Studio draws with the graphics card and can use the processor instead. Start it like this from PowerShell to compare:
 
 ```powershell
-$env:EXTRON_STUDIO_CANVAS = 'cpu'
+$env:JILO_CANVAS = 'cpu'
 & "$env:LOCALAPPDATA\Programs\Extron GUI Studio\Extron.Studio.exe"
 ```
 

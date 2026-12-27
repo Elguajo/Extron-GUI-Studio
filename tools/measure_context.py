@@ -12,11 +12,11 @@ import tiktoken
 
 
 CASES = {
-    "spacing": ("Core/StudioDocument.cs", "public StudioDocument SpaceLayers("),
+    "spacing": ("Core/Model/Document.cs", "public Document SpaceLayers("),
     "resize": ("Canvas/MoveResizeTool.cs", "public bool Update("),
-    "undo": ("Core/EditHistory.cs", "public bool Undo("),
-    "try": ("Core/EditorSession.cs", "public void StartTry("),
-    "sgdl": ("Core/SgdlFile.cs", "public static SgdlFile Open("),
+    "undo": ("Core/Editing/EditHistory.cs", "public bool Undo("),
+    "try": ("Core/Editing/EditorSession.cs", "public void StartTry("),
+    "sgdl": ("../integrations/extron/Sgdl/SgdlFile.cs", "public static SgdlFile Open("),
 }
 
 

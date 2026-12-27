@@ -14,7 +14,7 @@
 After publishing, open a fresh PowerShell window at the checkout root for the CPU run. Close that shell afterward to discard the override.
 
 ```powershell
-$env:EXTRON_STUDIO_CANVAS = 'cpu'
+$env:JILO_CANVAS = 'cpu'
 .\build\Studio\Extron.Studio.exe
 ```
 

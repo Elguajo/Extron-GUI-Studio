@@ -4,7 +4,7 @@
 
 ## 2026-12-27 · Размер отмеченных, ждёт приёмки
 
-- **Сделано.** Сторона или угол отмеченного слоя меняет его размер, остальные раздвигаются, промежутки прежние: [SmartSizeTool](../../desktop/Canvas/SmartSizeTool.cs), `ResizeInLayout` в [StudioDocument.Smart](../../desktop/Core/StudioDocument.Smart.cs), операция агента `resizeInLayout`.
+- **Сделано.** Сторона или угол отмеченного слоя меняет его размер, остальные раздвигаются, промежутки прежние: [SmartSizeTool](../../desktop/Canvas/SmartSizeTool.cs), `ResizeInLayout` в [StudioDocument.Smart](../../desktop/Core/Model/Document.Smart.cs), операция агента `resizeInLayout`.
 - **Решения.** Неподвижна противоположная сторона: тянут вправо — ряд начинается где начинался, влево — кончается где кончался. Несколько отмеченных меняются во столько же раз, край идёт за мышью. Пока есть отметки, общая рамка не тянется: её углы совпадали бы с углами крайних слоёв. Палочка рядом с отмеченным важнее его стороны, иначе в узком промежутке её не взять.
 - **Отличия от Figma.** В сетке можно менять и несколько отмеченных, Figma разрешает один. Справка Figma не говорит, какая сторона неподвижна и как меняются несколько слоёв, это выбор Studio.
 - **Проверено (Claude Code, Opus 5.6, самопроверка).** 12 частей Studio.Tests, 2637 PASS (`build/05-106/`). Настоящей мышью на копии Restaurant, тёмная тема, 55 %: правая и левая сторона, угол двух отмеченных, угол в сетке 4×2, отмена, Esc. Там же ввод Gaps 20 для сетки из прошлой записи.
@@ -13,7 +13,7 @@
 
 ## 2026-12-27 · Ручки промежутков и порядка
 
-- **Сделано.** Распознавание и расчёт мест — [SmartLayout](../../desktop/Core/SmartLayout.cs), операции документа — [StudioDocument.Smart](../../desktop/Core/StudioDocument.Smart.cs), отметки — [EditorSession.Smart](../../desktop/Core/EditorSession.Smart.cs). Ручки и жесты — [SmartHandles](../../desktop/Canvas/SmartHandles.cs), [SmartGapTool](../../desktop/Canvas/SmartGapTool.cs), [SmartOrderTool](../../desktop/Canvas/SmartOrderTool.cs). Те же пять операций доступны агенту.
+- **Сделано.** Распознавание и расчёт мест — [SmartLayout](../../desktop/Core/Model/SmartLayout.cs), операции документа — [StudioDocument.Smart](../../desktop/Core/Model/Document.Smart.cs), отметки — [EditorSession.Smart](../../desktop/Core/Editing/EditorSession.Smart.cs). Ручки и жесты — [SmartHandles](../../desktop/Canvas/SmartHandles.cs), [SmartGapTool](../../desktop/Canvas/SmartGapTool.cs), [SmartOrderTool](../../desktop/Canvas/SmartOrderTool.cs). Те же пять операций доступны агенту.
 - **Отличия от Figma.** В сетке вставка сдвигает слои в порядке чтения и строки сохраняют длину: иначе ряд уходит за край панели. Промежуток не бывает отрицательным. Разница в 1 px считается ровной, её оставляет «Равные промежутки». Нет Shift+колеса для промежутков (колесо в Studio меняет масштаб) и двойного щелчка по кружку.
 - **Найдено в приложении.** У ровной сетки поля Gaps были пустыми, а ввод 20 вытягивал восемь кнопок ступенькой на 1836 px. Так было и раньше. Теперь поле, шаги и «убрать промежутки» у сетки работают по столбцам и строкам. Операции агента `spaceLayers` и `stepGaps` прежние, для сетки есть `spaceEvenly`.
 - **Проверено (Claude Code, Opus 5.6, самопроверка).** Все 12 частей Studio.Tests прошли, 2590 PASS (`build/05-106/`). Настоящей мышью на копии Restaurant, тёмная тема, 55 %: ряд из четырёх и сетка 4×2, палочки по обеим осям, вставка, отметка, Delete, Ctrl+D, отмена.

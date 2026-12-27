@@ -514,7 +514,7 @@ The canvas now moves between the steps of the mouse and stops exactly where you 
 
 ### A larger sample
 
-[Restaurant](desktop/Samples/Restaurant.studio.json) is a made-up venue with five pages, a popup, 170 layers and 20 links: audio for two zones, a video wall and scenes. Open it with **Ctrl+O** from a copy of the repository. The installer does not include it. GDL export does not cover projects with several pages yet.
+[Restaurant](editions/ExtronStudio/samples/Restaurant.json) is a made-up venue with five pages, a popup, 170 layers and 20 links: audio for two zones, a video wall and scenes. Open it with **Ctrl+O** from a copy of the repository. The installer does not include it. GDL export does not cover projects with several pages yet.
 
 ### Reset
 
@@ -737,7 +737,7 @@ The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a D
 
 ### Align controls
 
-Open [Boardroom](desktop/Samples/Boardroom.studio.json) in **Design** and select **Laptop**, **Wireless** and **Room PC** with **Shift**. Press **Alt+A**, **H** or **D** to align them left, center or right, and **Alt+W**, **V** or **S** for top, middle or bottom. A group aligns to its common frame. A single layer aligns to its screen. Each command is one undo step. [Details and tests](docs/history/05-010-group-selection.md)
+Open [Boardroom](editions/ExtronStudio/samples/Boardroom.json) in **Design** and select **Laptop**, **Wireless** and **Room PC** with **Shift**. Press **Alt+A**, **H** or **D** to align them left, center or right, and **Alt+W**, **V** or **S** for top, middle or bottom. A group aligns to its common frame. A single layer aligns to its screen. Each command is one undo step. [Details and tests](docs/history/05-010-group-selection.md)
 
 ### Set equal gaps
 
@@ -807,7 +807,7 @@ Press **B**, **T**, **R** or **S** and drag on the canvas to draw a button, labe
 
 ### Link screens
 
-Open [Boardroom](desktop/Samples/Boardroom.studio.json) and switch to **Logic**. Press **L** and drag from a button to a page or popup. Click the behavior row in the inspector to change the event or remove the link. Undo brings it back.
+Open [Boardroom](editions/ExtronStudio/samples/Boardroom.json) and switch to **Logic**. Press **L** and drag from a button to a page or popup. Click the behavior row in the inspector to change the event or remove the link. Undo brings it back.
 
 ![Logic with Home, Audio, Lighting and the End meeting popup joined by arrows](docs/screenshots/studio-boardroom-logic.png)
 
@@ -829,7 +829,7 @@ Open [Home](studio/extron/home.json) and select **Mute**. Design shows its posit
 
 ### Follow a link without connecting equipment
 
-Open [Audio](desktop/Samples/Audio.studio.json) and switch to **Logic**. Start **Try** on Home. Press **Аудио**, then **Громкость**. The Volume popup opens. Press **Закрыть** and release it to close the popup. Escape returns to Logic with the selection intact. Try keeps the project document unchanged.
+Open [Audio](editions/ExtronStudio/samples/Audio.json) and switch to **Logic**. Start **Try** on Home. Press **Аудио**, then **Громкость**. The Volume popup opens. Press **Закрыть** and release it to close the popup. Escape returns to Logic with the selection intact. Try keeps the project document unchanged.
 
 ![Audio project in Logic with two pages, one popup and the Press action selected](docs/screenshots/studio-logic.png)
 
@@ -857,7 +857,7 @@ The [build workflow](.github/workflows/community.yml) builds the editor and MCP 
 
 ### Compatibility and limits
 
-- [Native export](desktop/Export/NativeHomeExport.cs) covers one-page layouts that start from Home. Projects made with **Ctrl+N** and projects with several pages, popups or links are refused with an explanation, so nothing is lost. Support is planned for stage 06.
+- [Native export](integrations/extron/Export/NativeHomeExport.cs) covers one-page layouts that start from Home. Projects made with **Ctrl+N** and projects with several pages, popups or links are refused with an explanation, so nothing is lost. Support is planned for stage 06.
 - The optional comparison path requires ExporterKit 0.8.8 and GUI Designer. Acceptance of its Home A and B files in GUI Designer is still [open](docs/history/01-001-home-ab.md).
 - Images cannot be added yet. Fonts other than Arial, bold text and other panel models are not exported. No file has been tested on a physical panel. [Compatibility matrix](COMPATIBILITY.md)
 - The former ESP32 workflow remains in [PopkaStudio history](docs/UPSTREAM_ATTRIBUTION.md). Studio focuses on TouchLink Pro.

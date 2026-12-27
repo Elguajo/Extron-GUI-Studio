@@ -129,7 +129,7 @@ dotnet run --project desktop/Windows -c Release
 
 ### Первые две минуты
 
-1. На главной выберите **Примеры** и откройте [Restaurant](desktop/Samples/Restaurant.studio.json). Это проект с большинства картинок: пять страниц, всплывающее окно и 20 связей.
+1. На главной выберите **Примеры** и откройте [Restaurant](editions/ExtronStudio/samples/Restaurant.json). Это проект с большинства картинок: пять страниц, всплывающее окно и 20 связей.
 2. Выберите слева **Hall audio**, перетащите кнопку источника в **Design** и посмотрите на направляющие.
 3. Перейдите в **Logic** и проследите стрелки от Home.
 4. Выберите **Home**, запустите **Try**, нажмите **Video wall**, затем **Choose input**.
@@ -138,7 +138,7 @@ dotnet run --project desktop/Windows -c Release
 <img src="docs/screenshots/studio-restaurant-screens.png" alt="Четыре экрана примера Restaurant: Home с тремя разделами, видеостена из двух половин, всплывающее окно Choose input и шесть сцен" width="80%" />
 </div>
 
-Ресторан вымышленный. Для начала есть проект поменьше — [Boardroom](desktop/Samples/Boardroom.studio.json).
+Ресторан вымышленный. Для начала есть проект поменьше — [Boardroom](editions/ExtronStudio/samples/Boardroom.json).
 
 <details>
 <summary><b>Горячие клавиши</b></summary>

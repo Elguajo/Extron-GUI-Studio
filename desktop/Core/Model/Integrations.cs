@@ -41,11 +41,21 @@ internal static class Integrations
         if (all.Count == 0) project.Remove(Field);
     }
 
-    // integrations.<name>.ids.<number>: the path a person's own number is set by
-    public static bool IsNumber(string[] path) => path is [Field, _, Ids, _];
+    // Whether a field is a maker's data, and who may set it: a person the numbers whose rule says so, an agent none
+    // (docs/research/agents, decision 7). The window, the agent and the document ask here alone.
+    public static bool IsOwn(string field) => field == Field || field.StartsWith(Field + ".", StringComparison.Ordinal);
 
-    public static int Parse(string text) => int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int id) && id is >= 1 and <= Largest
-        ? id : throw new InvalidOperationException($"Enter an unused number from 1 to {Largest}.");
+    public static bool MaySet(string field, bool agent = false) => !agent && ProjectSetup.Current.Numbers.Any(rule => rule.Editable && rule.Path == field);
+
+    public static int Parse(string text, string field, JsonObject element)
+    {
+        if (!MaySet(field)) throw new InvalidOperationException(GivenByProgram);
+        int last = Limit(ProjectSetup.Current.Numbers.First(rule => rule.Path == field), KindOf(element));
+        return int.TryParse(text, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int id) && id >= 1 && id <= last
+            ? id : throw new InvalidOperationException($"Enter an unused number from 1 to {last}.");
+    }
+
+    public const string GivenByProgram = "This number is given by the program.";
 
     // A page or a layer of an earlier version
     public static void Adopt(JsonObject element)
@@ -94,6 +104,9 @@ internal static class Integrations
     private static int Last(NumberRule? rule, string? kind) => kind is null || rule?.Largest is not { } largest ? int.MaxValue
         : largest.TryGetValue(kind, out int own) ? own : kind != "page" && largest.TryGetValue("layer", out int any) ? any : int.MaxValue;
 
+    // The last number an element of the kind is given
+    private static int Limit(NumberRule? rule, string kind) => Math.Min(Largest, Last(rule, kind));
+
     // The numbers a project has given
     public sealed class Numbers
     {
@@ -119,7 +132,7 @@ internal static class Integrations
                     var those = Taken(name, kind);
                     int? own = Number(value);
                     if (keep && (own is not { } kept || those.Add(kept))) continue;
-                    int last = Limit(ProjectSetup.Current.Numbers.FirstOrDefault(rule => rule.Integration == name && rule.Name == kind), copy);
+                    int last = Limit(ProjectSetup.Current.Numbers.FirstOrDefault(rule => rule.Integration == name && rule.Name == kind), KindOf(copy));
                     int id = Free(those, own ?? last, last, kind);
                     ids[kind] = id;
                     those.Add(id);
@@ -132,7 +145,7 @@ internal static class Integrations
             foreach (var rule in Missing(element))
             {
                 var those = Taken(rule.Integration, rule.Name);
-                int last = Limit(rule, element), id = Free(those, last, last, rule.Name);
+                int last = Limit(rule, KindOf(element)), id = Free(those, last, last, rule.Name);
                 those.Add(id);
                 var all = element[Field] as JsonObject;
                 if (all is null) element[Field] = all = [];
@@ -143,8 +156,6 @@ internal static class Integrations
                 ids[rule.Name] = id;
             }
         }
-
-        private static int Limit(NumberRule? rule, JsonObject element) => Math.Min(Largest, Last(rule, KindOf(element)));
 
         // Upward from the original, then from the start, so copies stay near it
         private static int Free(HashSet<int> those, int from, int last, string kind)

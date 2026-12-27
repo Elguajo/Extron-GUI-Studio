@@ -550,8 +550,8 @@ public static class EditorCommands
     }
 
     // A person may set a number of an integration by hand; an agent never does (docs/research/agents, decision 7)
-    private static string Field(JsonObject op) => Text(op, "field") is var field && !field.StartsWith("integrations.", StringComparison.Ordinal) ? field
-        : throw new InvalidOperationException("The numbers of an integration are given by the program.");
+    private static string Field(JsonObject op) => Text(op, "field") is var field && (!Integrations.IsOwn(field) || Integrations.MaySet(field, agent: true)) ? field
+        : throw new InvalidOperationException(Integrations.GivenByProgram);
 
     private static string Text(JsonObject op, string field) =>
         op[field] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>()

@@ -140,8 +140,18 @@ internal static partial class Program
         foreach (var (value, why) in new[] { ("8101", "one that is taken"), ("0", "zero"), ("65536", "one too large"), ("1.5", "a fraction"), ("", "nothing") })
             Reject(() => button.Document.WithProperty(button.Key, path, value), "a number by hand: " + why);
         Reject(() => label.Document.WithProperty(label.Key, path, "9000"), "a number a label does not have");
+        const string item = "integrations.extron.ids.objectId";
+        Reject(() => button.Document.WithProperty(button.Key, item, "9000"), "an Object ID, whose rule leaves it to the program");
+        Reject(() => button.Document.WithProperty("home", item, "9000", screen: true), "an Object ID of a page");
+        Reject(() => button.Document.WithProperty(button.Key, "integrations", "9000"), "all of a maker's data as one number");
+        var refused = new EditorSession(button.Document);
+        try { refused.EditProperty(button.Key, item, "9000"); } catch (InvalidOperationException) { }
+        Check(refused.Document.Serialize() == button.Document.Serialize() && !refused.Undo(), "an Object ID that is refused leaves no step to undo");
         foreach (var (op, key) in new[] { ("setProperty", "layer"), ("setScreenProperty", "screen") })
             Reject(() => EditorCommands.ApplyAll(studio, new JsonArray(new JsonObject { ["op"] = op, [key] = key == "layer" ? "open-audio" : "home", ["field"] = "integrations.extron.ids.objectId", ["value"] = "7" })), "an agent sets no numbers: " + op);
+
+        foreach (string field in new[] { path, item })
+            Reject(() => EditorCommands.ApplyAll(studio, new JsonArray(new JsonObject { ["op"] = "setProperty", ["layer"] = "open-audio", ["field"] = field, ["value"] = "7" })), "an agent sets no number of a control: " + field);
 
         // The Offline Page made and switched off again leaves nothing, although it got a number
         Check(studio.WithOfflinePage(true).Snapshot()["offline"]!["page"]!["integrations"] is not null && studio.WithOfflinePage(true).WithOfflinePage(false).Serialize() == studio.Serialize(), "Offline Page: with a number, it still leaves nothing when it is off");

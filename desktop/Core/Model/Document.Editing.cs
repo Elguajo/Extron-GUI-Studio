@@ -265,9 +265,9 @@ public sealed partial class Document
                 throw new InvalidOperationException("Enter a unique, nonempty screen name or a nonempty layer name.");
             parsed = JsonValue.Create(trimmed);
         }
-        else if (Integrations.IsNumber(parts))
+        else if (Integrations.IsOwn(field))
         {
-            int id = Integrations.Parse(trimmed);
+            int id = Integrations.Parse(trimmed, field, node);
             if (Elements(screens).Any(other => other["key"]?.GetValue<string>() != key && At(other, parts) is JsonValue taken && taken.TryGetValue(out int its) && its == id))
                 throw new InvalidOperationException($"The number {id} is used already.");
             parsed = JsonValue.Create(id);

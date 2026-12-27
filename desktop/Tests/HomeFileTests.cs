@@ -86,9 +86,13 @@ internal static partial class Program
 
         // A copy of a project that is not open
         byte[] bytes = File.ReadAllBytes(big);
+        // The window of another program may come forward and take the keyboard before the answer looks, so it is noted when a
+        // field gets it
+        object? typed = null;
+        EventManager.RegisterClassHandler(typeof(TextBox), Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((box, _) => typed = box), true);
         Name(Of(big), "Make a copy…", dialog =>
         {
-            Check(dialog.Title == "Copy of Room 10" && Field(dialog) is { Text: "Room 10 copy", SelectedText: "Room 10 copy", IsKeyboardFocusWithin: true } && Ready(dialog) && AutomationProperties.GetName(Field(dialog)) == "Project name", "copy: asks for the name, the usual one is ready to be typed over");
+            Check(dialog.Title == "Copy of Room 10" && Field(dialog) is { Text: "Room 10 copy", SelectedText: "Room 10 copy", IsFocused: true } && ReferenceEquals(typed, Field(dialog)) && Ready(dialog) && AutomationProperties.GetName(Field(dialog)) == "Project name", "copy: asks for the name, the usual one is ready to be typed over");
             Field(dialog).Text = "ROOM 10";
             Check(!Ready(dialog) && Said(dialog) == "This folder already has a file with that name.", "copy: a taken name is said at once");
             Field(dialog).Text = "Room?";

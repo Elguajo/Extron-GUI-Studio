@@ -58,6 +58,11 @@ try {
         if ($Edition -eq 'Jilo') {
             dotnet run --project desktop/CoreTests -c Release
             if ($LASTEXITCODE) { throw 'Model tests failed' }
+            # Nothing else builds them, so a change in the core could break them unseen
+            foreach ($project in 'Mcp', 'Bench') {
+                dotnet build "desktop/$project" -c Release
+                if ($LASTEXITCODE) { throw "$project does not build" }
+            }
         }
     }
     Write-Host "Ready: $out/$($product.executable).exe"

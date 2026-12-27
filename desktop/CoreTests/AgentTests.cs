@@ -13,7 +13,7 @@ internal static partial class Program
                 op.Parameters["required"]!.AsArray().Count == op.Parameters["properties"]!.AsObject().Count),
             "agent catalog: unique names, every field described and required");
 
-        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
+        string sample = Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json");
         var audio = Document.Read(File.ReadAllText(sample));
         JsonArray Ops(string json) => JsonNode.Parse(json)!.AsArray();
 
@@ -90,13 +90,13 @@ internal static partial class Program
             "agent edit from the revision before the editor saved is a conflict");
         Reject(() => workspace.Undo("audio.studio.json"), "agent undo history starts again after an outside save");
 
-        var created = workspace.Create("rooms/board.studio.json", "landscape", "Board room");
-        workspace.Edit("rooms/board.studio.json", created["revision"]!.GetValue<string>(),
+        var created = workspace.Create("rooms/board.jilo", "landscape", "Board room");
+        workspace.Edit("rooms/board.jilo", created["revision"]!.GetValue<string>(),
             Ops("""[{"op":"addPage","name":"Audio"},{"op":"setStartPage","page":"$0"},{"op":"setOfflinePage","enabled":true}]"""), dryRun: false);
-        var board = Document.Read(File.ReadAllText(Path.Combine(root, "rooms", "board.studio.json")));
+        var board = Document.Read(File.ReadAllText(Path.Combine(root, "rooms", "board.jilo")));
         Check(board.Behavior!.StartPage == "page-2" && board.Snapshot()["offline"]!["enabled"]!.GetValue<bool>(),
             "agent creates a project, adds a page and makes it the start page");
-        Reject(() => workspace.Create("rooms/board.studio.json", "landscape", "Again"), "agent does not overwrite a project");
+        Reject(() => workspace.Create("rooms/board.jilo", "landscape", "Again"), "agent does not overwrite a project");
         workspace.Create("rooms/own.jilo", "landscape", "Own");
         Check(workspace.Overview("rooms/own.jilo")["revision"] is not null && Document.Read(File.ReadAllText(Path.Combine(root, "rooms", "own.jilo"))).Name == "Own",
             "agent creates and reads .jilo");

@@ -91,7 +91,7 @@ public partial class EditorWindow
     }
 
     public static string TargetName(string file, bool json) =>
-        file.EndsWith(ProjectFile.Extension, StringComparison.OrdinalIgnoreCase) ? file : file + ProjectFile.Extension;
+        ProjectFile.IsNewProject(file) ? file : file + ProjectFile.Extension;
 
     public void CreateProject(string target, string preset)
     {

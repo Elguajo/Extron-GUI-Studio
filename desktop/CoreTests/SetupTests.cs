@@ -206,6 +206,23 @@ internal static partial class Program
             try { new Editor.Core.Agent.AgentWorkspace(Path.GetTempPath()).Resolve("room.gdl"); }
             catch (InvalidOperationException ex) { said = ex.Message; }
             Check(said.Contains("room.sgdl") && !said.Contains(".jilo"), "setup: an agent is told the ending of this edition's files");
+            // The agent makes this edition's files alone, and works on those of earlier versions
+            string folder = Directory.CreateTempSubdirectory("agent-formats").FullName;
+            try
+            {
+                using var agent = new AgentWorkspace(folder);
+                agent.Create("room.sgdl", "wall", "Room");
+                foreach (string other in new[] { "room.jilo", "room.studio.json", "room.json" })
+                {
+                    Reject(() => agent.Create(other, "wall", "Room"), "setup: an agent makes no " + other);
+                    File.Copy(Path.Combine(samples, "audio-v2.json"), Path.Combine(folder, other));
+                    string revision = agent.Overview(other)["revision"]!.ToString();
+                    agent.Edit(other, revision, new JsonArray(new JsonObject { ["op"] = "setScreenProperty", ["screen"] = "home", ["field"] = "name", ["value"] = "Lobby" }), dryRun: false);
+                    Check(agent.Overview(other)["screens"]![0]!["name"]!.ToString() == "Lobby", "setup: an agent opens and saves an earlier " + other);
+                }
+                Check(File.Exists(Path.Combine(folder, "room.sgdl")), "setup: an agent makes this edition's files");
+            }
+            finally { Directory.Delete(folder, true); }
             var made = Document.Create("wall", "Room");
             var one = made.AddLayer("page-1", "button", new PixelRect(0, 0, 100, 50)).Document;
             Check(made.Preset == "wall" && one.Snapshot()["pages"]![0]!["layers"]![0]!["integrations"]!.ToJsonString() == """{"acme":{"ids":{"join":1,"place":2}}}""" && Document.Create("landscape", "Room").Snapshot()["profile"]?.ToString() == "landscape",

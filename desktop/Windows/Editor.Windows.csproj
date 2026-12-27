@@ -4,9 +4,7 @@
     <OutputType>WinExe</OutputType>
     <PlatformTarget>x64</PlatformTarget>
     <UseWPF>true</UseWPF>
-    <!-- The product: its name, icon, links and folders stand in editions/<Edition> (docs/editions.ru.md) -->
-    <EditionFolder>$(MSBuildThisFileDirectory)../../editions/$(Edition)/</EditionFolder>
-    <EditionText Condition="Exists('$(EditionFolder)edition.json')">$([System.IO.File]::ReadAllText('$(EditionFolder)edition.json'))</EditionText>
+    <!-- The product: Directory.Build.props reads editions/<Edition> -->
     <AssemblyName>$([System.Text.RegularExpressions.Regex]::Match($(EditionText), '"executable": "([A-Za-z0-9.]+)"').Groups[1].Value)</AssemblyName>
     <RootNamespace>Editor.Windows</RootNamespace>
     <ApplicationIcon>$(EditionFolder)app.ico</ApplicationIcon>
@@ -33,10 +31,6 @@
     <Content Include="$(EditionFolder)samples/*.json" LinkBase="Samples" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- integrations/<name>/integration.props says what a device maker's format adds: its projects, its window code, its files -->
-  <PropertyGroup>
-    <Integration>$([System.Text.RegularExpressions.Regex]::Match($(EditionText), '"integrations": \["([a-z]+)"\]').Groups[1].Value)</Integration>
-    <IntegrationFolder Condition="'$(Integration)' != ''">$(MSBuildThisFileDirectory)../../integrations/$(Integration)/</IntegrationFolder>
-  </PropertyGroup>
   <Import Project="$(IntegrationFolder)integration.props" Condition="'$(Integration)' != '' And Exists('$(IntegrationFolder)integration.props')" />
   <Target Name="CheckEdition" BeforeTargets="BeforeBuild;CoreCompile">
     <Error Condition="'$(EditionText)' == ''" Text="Unknown edition $(Edition): there is no editions/$(Edition)/edition.json" />

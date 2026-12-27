@@ -10,6 +10,14 @@
     <BaseIntermediateOutputPath>obj/$(Edition)/</BaseIntermediateOutputPath>
     <BaseOutputPath>bin/$(Edition)/</BaseOutputPath>
   </PropertyGroup>
+  <!-- WPF compiles the windows through a project of its own, Editor.Windows_…_wpftmp -->
+  <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('Editor.Windows')) Or '$(MSBuildProjectName)' == 'Editor.Tests'">
+    <!-- Its name, icon, links and folders stand in editions/<Edition>, a device maker's format in integrations/<name> (docs/editions.ru.md) -->
+    <EditionFolder>$(MSBuildThisFileDirectory)../editions/$(Edition)/</EditionFolder>
+    <EditionText Condition="Exists('$(EditionFolder)edition.json')">$([System.IO.File]::ReadAllText('$(EditionFolder)edition.json'))</EditionText>
+    <Integration>$([System.Text.RegularExpressions.Regex]::Match($(EditionText), '"integrations": \["([a-z]+)"\]').Groups[1].Value)</Integration>
+    <IntegrationFolder Condition="'$(Integration)' != ''">$(MSBuildThisFileDirectory)../integrations/$(Integration)/</IntegrationFolder>
+  </PropertyGroup>
   <PropertyGroup>
     <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
     <Nullable>enable</Nullable>

@@ -11,7 +11,7 @@ using SkiaSharp;
 // 05-010: several layers at once. Input → expected result as written in docs/history/05-010-group-selection.md.
 internal static partial class Program
 {
-    static void CheckGroupSelection(StudioDocument home)
+    static void CheckGroupSelection(Document home)
     {
         string[] Order(EditorSession s, string screen) => s.Screen(screen).Layers.Select(l => l.Key).ToArray();
         static PixelRect By(PixelRect r, int dx, int dy) => r with { X = r.X + dx, Y = r.Y + dy };
@@ -268,12 +268,12 @@ internal static partial class Program
         }
     }
 
-    static StudioDocument ReadSample(string name) => StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", name)));
+    static Document ReadSample(string name) => Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", name)));
 
-    static bool SameOrder(this StudioDocument a, StudioDocument b) => a.Serialize() == b.Serialize();
+    static bool SameOrder(this Document a, Document b) => a.Serialize() == b.Serialize();
 
     // 05-061: a corner or a side of the common frame stretches the group
-    static void CheckGroupResize(StudioDocument home)
+    static void CheckGroupResize(Document home)
     {
         var window = new EditorWindow();
         var w = window.Session;

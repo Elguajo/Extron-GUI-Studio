@@ -18,7 +18,7 @@ internal static partial class Program
     // 05-066: a frame on the light canvas is one line that reads on a dark button and on a white page, without a white edge
     static void CheckLightFrames(Func<Color, Color, double> contrast)
     {
-        var session = new EditorSession(StudioDocument.Read(ReadHome()));
+        var session = new EditorSession(Document.Read(ReadHome()));
         var mute = session.Screens[0].Layers.Single(layer => layer.Key == "mute").Rect;
         // Half a pixel aside, so that the line covers one column of pixels whole
         var camera = new Camera(1, 0.5, 0);
@@ -128,7 +128,7 @@ internal static partial class Program
         try
         {
             // The project's picture, the sliders without their own colour
-            var json = System.Text.Json.Nodes.JsonNode.Parse(StudioDocument.Read(ReadHome()).Serialize())!;
+            var json = System.Text.Json.Nodes.JsonNode.Parse(Document.Read(ReadHome()).Serialize())!;
             void Bare(System.Text.Json.Nodes.JsonNode? node)
             {
                 if (node is System.Text.Json.Nodes.JsonObject data)
@@ -142,7 +142,7 @@ internal static partial class Program
             Check(!json.ToJsonString().Contains("49A6D8"), "theme: the slider of the picture has no colour of its own");
             byte[] Picture()
             {
-                var session = new EditorSession(StudioDocument.Read(json.ToJsonString()));  // read anew: a screen keeps its picture
+                var session = new EditorSession(Document.Read(json.ToJsonString()));  // read anew: a screen keeps its picture
                 using var bitmap = new SKBitmap(session.Size.Width, session.Size.Height * session.Screens.Count);
                 using var canvas = new SKCanvas(bitmap);
                 foreach (var screen in session.Screens) { CanvasRenderer.DrawScreen(canvas, session, screen, session.Size); canvas.Translate(0, session.Size.Height); }

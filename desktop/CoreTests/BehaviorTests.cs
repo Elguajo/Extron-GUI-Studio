@@ -4,9 +4,9 @@ using Editor.Core.Model;
 
 internal static partial class Program
 {
-    static void CheckBehavior(StudioDocument legacy, string dir)
+    static void CheckBehavior(Document legacy, string dir)
     {
-        var upgraded = legacy.WithLinks([new("back", "mute", ControlEvent.Press, StudioAction.Navigate, "home")]);
+        var upgraded = legacy.WithLinks([new("back", "mute", ControlEvent.Press, LinkAction.Navigate, "home")]);
         Check(legacy.Behavior == null && upgraded.Behavior!.Issues.Count == 0 &&
             JsonNode.DeepEquals(upgraded.Snapshot()["pages"]![0]!["layers"], legacy.Snapshot()["layers"]),
             "adding links preserves Home and leaves original intact");
@@ -18,8 +18,8 @@ internal static partial class Program
         button["name"] = "Sound";
         button["rect"]![0] = 222;
         data["pages"]![1]!["page"]!["name"] = "Mix";
-        var before = StudioDocument.Read(envelope.ToJsonString()).Serialize();
-        var document = StudioDocument.Read(before);
+        var before = Document.Read(envelope.ToJsonString()).Serialize();
+        var document = Document.Read(before);
         var graph = document.Behavior!;
         var session = graph.StartPreview();
         Check(session.Page == "home" && !session.Dispatch("open-volume", ControlEvent.Press) &&
@@ -41,12 +41,12 @@ internal static partial class Program
         var wrong = document.WithLinks([graph.Links[0] with { Target = "volume" }]);
         Check(wrong.Behavior!.Issues.Single().Field == "target", "navigation requires a page");
 
-        Reject(() => StudioDocument.Read(before.Replace("showPopup", "navigate, showPopup")), "unknown action");
-        Reject(() => StudioDocument.Read(before.Replace("release", "hold")), "unknown event");
-        Reject(() => StudioDocument.Read(before.Replace("open-volume", "open-audio")), "ambiguous button key");
+        Reject(() => Document.Read(before.Replace("showPopup", "navigate, showPopup")), "unknown action");
+        Reject(() => Document.Read(before.Replace("release", "hold")), "unknown event");
+        Reject(() => Document.Read(before.Replace("open-volume", "open-audio")), "ambiguous button key");
         data["popups"]!.AsArray().Clear();
-        var broken = StudioDocument.Read(envelope.ToJsonString());
-        var issues = StudioDocument.Read(broken.Serialize()).Behavior!.Issues;
+        var broken = Document.Read(envelope.ToJsonString());
+        var issues = Document.Read(broken.Serialize()).Behavior!.Issues;
         Check(issues.Contains(new("show-volume", "target", "volume")) &&
             issues.Contains(new("hide-volume", "source", "close-volume")), "deleted endpoints diagnosed after reopen");
         bool blocked = false;

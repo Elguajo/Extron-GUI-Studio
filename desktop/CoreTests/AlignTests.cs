@@ -7,7 +7,7 @@ using Editor.Core.Model;
 // 658 × 66), one layer lines up with its 1280 × 800 screen, one command is one undo step.
 internal static partial class Program
 {
-    static void CheckAlignment(StudioDocument home, string root)
+    static void CheckAlignment(Document home, string root)
     {
         // The arithmetic: size and the other axis stay; a centre between two pixels rounds away from zero as Move does
         var frame = new PixelRect(10, 20, 100, 50);
@@ -103,7 +103,7 @@ internal static partial class Program
             "one layer: each alignment is its own undo step");
 
         // Where it is not allowed: nothing selected, Logic, Try, layers of two screens, an unknown layer
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var a = new EditorSession(audio);
         a.AlignSelection(LayerAlign.Left);
         Check(!a.CanAlign && !a.CanUndo, "nothing selected: alignment is off and does nothing");

@@ -9,15 +9,15 @@ internal static partial class Program
 {
     static void CheckOperations()
     {
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
-        (StudioDocument Document, EditorSession Session) Editor(string source, string target)
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        (Document Document, EditorSession Session) Editor(string source, string target)
         {
             var session = new EditorSession(audio);
             session.SetMode(EditorMode.Logic);
             session.CreateLink(source, target);
             return (session.Document, session);
         }
-        (StudioDocument Document, JsonObject Result) Agent(string source, string action, string target) => StudioCommands.Apply(audio, new JsonObject
+        (Document Document, JsonObject Result) Agent(string source, string action, string target) => EditorCommands.Apply(audio, new JsonObject
         {
             ["op"] = "addLink", ["source"] = source, ["event"] = "press", ["action"] = action, ["target"] = target
         });
@@ -29,19 +29,19 @@ internal static partial class Program
             "a new link is the same document from the editor and from an agent, one undo step");
         var shown = Editor("open-audio", "volume").Document;
         Check(shown.Serialize() == Agent("open-audio", "showPopup", "volume").Document.Serialize() &&
-            shown.Behavior!.Links[^1].Action == StudioAction.ShowPopup, "a link to a popup shows it, from the editor and from an agent");
+            shown.Behavior!.Links[^1].Action == LinkAction.ShowPopup, "a link to a popup shows it, from the editor and from an agent");
 
         var again = Agent("open-audio", "navigate", "audio");
         var repeated = Editor("open-audio", "audio");
         Check(repeated.Document.Behavior!.Links.Count == 3 && !repeated.Session.CanUndo && again.Document.Behavior!.Links.Count == 3 &&
             again.Result["key"]!.GetValue<string>() == "to-audio", "a link that exists is not added twice; an agent gets its key");
 
-        var release = audio.AddLink("open-audio", ControlEvent.Release, StudioAction.Navigate, "audio");
+        var release = audio.AddLink("open-audio", ControlEvent.Release, LinkAction.Navigate, "audio");
         var distinct = release.Document;
         var collision = new EditorSession(distinct);
         collision.SetMode(EditorMode.Logic);
         collision.EditLink(release.Key, ControlEvent.Press);
-        var (agentCollision, _) = StudioCommands.ApplyAll(distinct, JsonNode.Parse($$"""[{"op":"editLink","link":"{{release.Key}}","event":"press","action":"navigate"}]""")!.AsArray());
+        var (agentCollision, _) = EditorCommands.ApplyAll(distinct, JsonNode.Parse($$"""[{"op":"editLink","link":"{{release.Key}}","event":"press","action":"navigate"}]""")!.AsArray());
         Check(collision.Document.Serialize() == distinct.Serialize() && !collision.CanUndo && agentCollision.Serialize() == distinct.Serialize(),
             "editing a link into an existing action leaves both distinct links and history intact, for the editor and agent");
 
@@ -58,10 +58,10 @@ internal static partial class Program
             session.SetMode(mode);
             edit(session);
             string after = session.Document.Serialize();
-            var (document, _) = StudioCommands.ApplyAll(audio, JsonNode.Parse(batch)!.AsArray());
+            var (document, _) = EditorCommands.ApplyAll(audio, JsonNode.Parse(batch)!.AsArray());
             Check(after != before && document.Serialize() == after && session.Undo() && !session.CanUndo && session.Document.Serialize() == before &&
                 session.Redo() && session.Document.Serialize() == after, $"{what}: the editor and an agent get the same document, one undo step");
-            foreach (string op in bad) Reject(() => StudioCommands.ApplyAll(audio, JsonNode.Parse(op)!.AsArray()), $"{what}, refused");
+            foreach (string op in bad) Reject(() => EditorCommands.ApplyAll(audio, JsonNode.Parse(op)!.AsArray()), $"{what}, refused");
             if (audio.Serialize() != before) throw new Exception($"{what}: a refused operation changed the document");
         }
 
@@ -96,13 +96,13 @@ internal static partial class Program
         Same("page background", EditorMode.Design, s => s.EditProperty("audio", "background", "#335577", screen: true),
             """[{"op":"setScreenProperty","screen":"audio","field":"background","value":"#335577"}]""");
 
-        string linkKey = audio.Behavior!.Links.Single(l => l.Action == StudioAction.ShowPopup).Key;
+        string linkKey = audio.Behavior!.Links.Single(l => l.Action == LinkAction.ShowPopup).Key;
         Same("link event", EditorMode.Logic, s => s.EditLink("to-audio", ControlEvent.Release),
             """[{"op":"editLink","link":"to-audio","event":"release","action":"navigate"}]""",
             """[{"op":"editLink","link":"to-audio","event":"hold","action":"navigate"}]""",
             """[{"op":"editLink","link":"to-audio","event":"press","action":"showPopup"}]""",
             """[{"op":"editLink","link":"to-nowhere","event":"press","action":"navigate"}]""");
-        Same("link action", EditorMode.Logic, s => s.EditLink(linkKey, ControlEvent.Press, StudioAction.HidePopup),
+        Same("link action", EditorMode.Logic, s => s.EditLink(linkKey, ControlEvent.Press, LinkAction.HidePopup),
             $$"""[{"op":"editLink","link":"{{linkKey}}","event":"press","action":"hidePopup"}]""");
         // 05-017: the arrow's end on another screen. The action follows the target; key, button and event stay
         Same("link target", EditorMode.Logic, s => s.RetargetLink("to-audio", "home"),
@@ -113,15 +113,15 @@ internal static partial class Program
             """[{"op":"retargetLink","link":"to-nowhere","target":"home"}]""");
         Same("link to a popup", EditorMode.Logic, s => s.RetargetLink("to-audio", "volume"), """[{"op":"retargetLink","link":"to-audio","target":"volume"}]""");
         var shows = audio.RetargetLink("to-audio", "volume").Behavior!;
-        var hides = audio.Behavior!.Links.Single(l => l.Action == StudioAction.HidePopup);
-        Check(shows.Links.Single(l => l.Key == "to-audio") is { Action: StudioAction.ShowPopup, Target: "volume", Event: ControlEvent.Press, Source: "open-audio" } &&
+        var hides = audio.Behavior!.Links.Single(l => l.Action == LinkAction.HidePopup);
+        Check(shows.Links.Single(l => l.Key == "to-audio") is { Action: LinkAction.ShowPopup, Target: "volume", Event: ControlEvent.Press, Source: "open-audio" } &&
             shows.Links.Select(l => l.Key).SequenceEqual(audio.Behavior!.Links.Select(l => l.Key)) && shows.Issues.Count == 0, "a link led to a popup shows it and keeps its key, place, button and event");
         var second = new EditorSession(audio);
         second.AddScreen(popup: true);
         string other = second.ActiveScreen;
-        Check(second.Document.RetargetLink(hides.Key, other).Behavior!.Links.Single(l => l.Key == hides.Key) is { Action: StudioAction.HidePopup } moved && moved.Target == other,
+        Check(second.Document.RetargetLink(hides.Key, other).Behavior!.Links.Single(l => l.Key == hides.Key) is { Action: LinkAction.HidePopup } moved && moved.Target == other,
             "a link that hides a popup hides the other one");
-        var twin = audio.AddLink("open-audio", ControlEvent.Press, StudioAction.Navigate, "home");
+        var twin = audio.AddLink("open-audio", ControlEvent.Press, LinkAction.Navigate, "home");
         var twins = new EditorSession(twin.Document);
         twins.SetMode(EditorMode.Logic);
         twins.RetargetLink(twin.Key, "audio");
@@ -130,13 +130,13 @@ internal static partial class Program
         twins.SetMode(EditorMode.Design);
         twins.RetargetLink("to-audio", "volume");
         Check(!twins.CanUndo, "Design does not lead links");
-        Check(StudioCommands.Describe(audio, audio.RetargetLink("to-audio", "volume")).Select(c => c!["change"]!.GetValue<string>()).SequenceEqual(["linkChanged"]), "an agent is told the link changed");
+        Check(EditorCommands.Describe(audio, audio.RetargetLink("to-audio", "volume")).Select(c => c!["change"]!.GetValue<string>()).SequenceEqual(["linkChanged"]), "an agent is told the link changed");
         Same("link removed", EditorMode.Logic, s => s.EditLink("to-audio", null), """[{"op":"removeLink","link":"to-audio"}]""",
             """[{"op":"removeLink","link":"to-nowhere"}]""");
         // A link whose popup is gone keeps its place and may still change its event, in the editor too
         var orphaned = audio.Snapshot();
         orphaned["popups"]!.AsArray().Clear();
-        var broken = StudioDocument.Read(new JsonObject { ["schema"] = "jilo/2", ["document"] = orphaned }.ToJsonString());
+        var broken = Document.Read(new JsonObject { ["schema"] = "jilo/2", ["document"] = orphaned }.ToJsonString());
         var repair = new EditorSession(broken);
         repair.SetMode(EditorMode.Logic);
         repair.EditLink(linkKey, ControlEvent.Release);
@@ -147,14 +147,14 @@ internal static partial class Program
         repair.EditLink("to-nowhere", null);
         Check(repair.Undo() && !repair.CanUndo, "the editor ignores a link that is gone");
 
-        var (two, made) = StudioCommands.ApplyAll(audio, JsonNode.Parse("""
+        var (two, made) = EditorCommands.ApplyAll(audio, JsonNode.Parse("""
             [{"op":"duplicateLayers","layers":["open-audio"]},{"op":"addControl","screen":"home","kind":"label","x":5,"y":6,"width":70,"height":20},
              {"op":"moveLayers","layers":["$0","$1"],"dx":1,"dy":2}]
             """)!.AsArray());
         string copied = made[0]!["keys"]![0]!.GetValue<string>(), label = made[1]!["key"]!.GetValue<string>();
-        Check(StudioCommands.Layer(two, copied)["layer"]!["rect"]![0]!.GetValue<int>() == new EditorSession(audio).RectOf("open-audio").X + 13 &&
-            StudioCommands.Layer(two, label)["layer"]!["rect"]!.ToJsonString() == "[6,8,70,20]", "agent batch: \"$N\" in a list of layers is every key of that result");
-        Reject(() => StudioCommands.ApplyAll(audio, JsonNode.Parse("""[{"op":"moveLayers","layers":["$4"],"dx":1,"dy":2}]""")!.AsArray()), "agent list with a missing result");
+        Check(EditorCommands.Layer(two, copied)["layer"]!["rect"]![0]!.GetValue<int>() == new EditorSession(audio).RectOf("open-audio").X + 13 &&
+            EditorCommands.Layer(two, label)["layer"]!["rect"]!.ToJsonString() == "[6,8,70,20]", "agent batch: \"$N\" in a list of layers is every key of that result");
+        Reject(() => EditorCommands.ApplyAll(audio, JsonNode.Parse("""[{"op":"moveLayers","layers":["$4"],"dx":1,"dy":2}]""")!.AsArray()), "agent list with a missing result");
 
         // Groups: two layers of Home, the rest of the document stays
         audio = two;
@@ -232,10 +232,10 @@ internal static partial class Program
         var look = dressing.SelectionLook!;
         dressing.SelectMany([copied, label]);
         dressing.GiveLook(look);
-        var (dressed, _) = StudioCommands.ApplyAll(painted, JsonNode.Parse($$"""[{"op":"copyLook","layers":["{{copied}}","{{label}}"],"from":"open-audio"}]""")!.AsArray());
+        var (dressed, _) = EditorCommands.ApplyAll(painted, JsonNode.Parse($$"""[{"op":"copyLook","layers":["{{copied}}","{{label}}"],"from":"open-audio"}]""")!.AsArray());
         Check(dressed.Serialize() == dressing.Document.Serialize() && dressed.Serialize() != painted.Serialize() && dressing.Undo() && !dressing.CanUndo, "group look: the editor and an agent get the same document, one undo step");
         foreach (string op in strangers.Select(keys => $$"""[{"op":"copyLook","layers":{{keys}},"from":"open-audio"}]""").Append($$"""[{"op":"copyLook","layers":{{pair}},"from":"nobody"}]"""))
-            Reject(() => StudioCommands.ApplyAll(audio, JsonNode.Parse(op)!.AsArray()), "group look, refused");
+            Reject(() => EditorCommands.ApplyAll(audio, JsonNode.Parse(op)!.AsArray()), "group look, refused");
         Same("group one value", EditorMode.Design, s => Group(s).EditSelection("name", "Sound"),
             $$"""[{"op":"setProperties","layers":{{pair}},"field":"name","value":"Sound"}]""",
             [.. strangers.Select(keys => $$"""[{"op":"setProperties","layers":{{keys}},"field":"name","value":"Sound"}]"""),

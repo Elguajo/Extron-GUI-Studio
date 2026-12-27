@@ -62,7 +62,7 @@ public sealed class DrawCanvasTool : ICanvasTool
         double x = middle ? fromX - w / 2.0 : dx < 0 ? fromX - w : fromX, y = middle ? fromY - h / 2.0 : dy < 0 ? fromY - h : fromY;
         return new((int)Math.Round(x), (int)Math.Round(y), w, h);
 
-        static int Whole(double n) => (int)Math.Clamp(Math.Round(n, MidpointRounding.AwayFromZero), 1, StudioDocument.LargestCanvas);
+        static int Whole(double n) => (int)Math.Clamp(Math.Round(n, MidpointRounding.AwayFromZero), 1, Document.LargestCanvas);
     }
 
     public void DrawOver(SKCanvas canvas, Camera camera)

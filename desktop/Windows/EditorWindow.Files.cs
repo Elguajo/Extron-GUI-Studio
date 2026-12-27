@@ -93,7 +93,7 @@ public partial class EditorWindow
 
     public void CreateProject(string target, string profile)
     {
-        Attach(ProjectFile.Create(target, StudioDocument.Create(profile, NameFrom(target))));
+        Attach(ProjectFile.Create(target, Document.Create(profile, NameFrom(target))));
     }
 
     private static string NameFrom(string file) => ProjectFile.Title(file);

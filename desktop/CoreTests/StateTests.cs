@@ -10,7 +10,7 @@ internal static partial class Program
 {
     static void CheckShownState()
     {
-        var sample = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Restaurant.json")));
+        var sample = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Restaurant.json")));
         var session = new EditorSession(sample);
         var buttons = session.Screens[0].Layers.Where(layer => layer.Kind == "button").Select(layer => layer.Key).ToList();
         var (one, two, other) = (buttons[0], buttons[1], buttons[2]);

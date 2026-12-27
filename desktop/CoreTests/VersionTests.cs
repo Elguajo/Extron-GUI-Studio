@@ -41,13 +41,13 @@ internal static partial class Program
         Check(grouped.Count(layer => layer.Group is not null) == 2 && grouped.Count(layer => layer.Locked) == 1 && grouped.Count(layer => layer.Hidden) == 1, "a group, a lock and a hidden layer survive the copy");
 
         // Version 3 is version 2 with a size in place of the touch panel; with one the project is version 2 again
-        var sized = StudioDocument.Read(File.ReadAllText(Path.Combine(samples, "canvas-v3.json")));
+        var sized = Document.Read(File.ReadAllText(Path.Combine(samples, "canvas-v3.json")));
         var paneled = sized.WithPanel("landscape");
         Check(sized.Profile is null && sized.Size == new PanelSize(1366, 768) && File.ReadAllText(Path.Combine(dir, "copy-canvas-v3.json")) == File.ReadAllText(Path.Combine(samples, "canvas-v3.json")).ReplaceLineEndings("\n") &&
-            paneled.Serialize() == StudioDocument.Read(File.ReadAllText(Path.Combine(samples, "audio-v2.json"))).Serialize(), "a canvas of its own size is version 3, with a touch panel the same project is version 2");
+            paneled.Serialize() == Document.Read(File.ReadAllText(Path.Combine(samples, "audio-v2.json"))).Serialize(), "a canvas of its own size is version 3, with a touch panel the same project is version 2");
         string text = sized.Serialize();
         foreach (var (from, to) in new[] { ("1366", "0"), ("1366", "10001"), ("1366", "12.5"), ("\"width\":1366,", ""), ("jilo/3", "jilo/2"), ("\"canvas\":{", "\"profile\":\"landscape\",\"canvas\":{") })
-            Reject(() => StudioDocument.Read(text.Replace(from, to)), $"version 3 with {(to.Length == 0 ? "no width" : to)}");
+            Reject(() => Document.Read(text.Replace(from, to)), $"version 3 with {(to.Length == 0 ? "no width" : to)}");
 
         // A file from a later Studio: said plainly, and left alone
         string newer = Path.Combine(dir, "newer.studio.json");
@@ -67,7 +67,7 @@ internal static partial class Program
     const string HomeIds = "home=100/- card=101/- title=102/- mute=103/8101 volume=104/8102";
 
     // Every Object ID and Control ID with its key, then the links
-    static string Holds(StudioDocument document)
+    static string Holds(Document document)
     {
         var data = document.Snapshot();
         var screens = document.Behavior is null ? [data]

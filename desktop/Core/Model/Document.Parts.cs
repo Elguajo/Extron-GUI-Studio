@@ -7,13 +7,13 @@ namespace Editor.Core.Model;
 // the frame. An edit makes anew only the layers, the lists and the frame it changes; the other parts are the very same
 // objects in both versions. So 200 undo steps cost what was changed in them, and an undo only goes back to a version.
 // It holds as long as nobody changes a part of a finished document: edits go through Draft, which gives them their own copies.
-public sealed partial class StudioDocument
+public sealed partial class Document
 {
     private readonly JsonObject frame;          // the document as in the file, with no layer in it
     private readonly JsonObject[][] layers;     // of each screen in the order of ScreensOf, back to front
 
     // What an edit made. The version it began with was checked, so only what is new here is.
-    private StudioDocument(Draft draft)
+    private Document(Draft draft)
     {
         var from = draft.From;
         frame = draft.Frame;
@@ -21,23 +21,23 @@ public sealed partial class StudioDocument
         bool framed = !ReferenceEquals(frame, from.frame);
         Size = framed ? SizeOf(frame) : from.Size;
         var added = Added(from).ToList();
-        foreach (var layer in added) StudioRules.CheckFlags(layer);
+        foreach (var layer in added) DocumentRules.CheckFlags(layer);
         if (from.Behavior is null) return;
-        var resources = framed ? StudioRules.CheckFrame(frame) : StudioRules.Resources(frame);
+        var resources = framed ? DocumentRules.CheckFrame(frame) : DocumentRules.Resources(frame);
         bool others = framed && !JsonNode.DeepEquals(frame["resources"], from.frame["resources"]);
-        foreach (var layer in others ? layers.SelectMany(list => list) : added) StudioRules.CheckLayer(layer, resources);
+        foreach (var layer in others ? layers.SelectMany(list => list) : added) DocumentRules.CheckLayer(layer, resources);
         Behavior = framed || !SameKeys(from) ? new BehaviorGraph(frame, layers) : from.Behavior;
     }
 
     // Parts that were checked already
-    private StudioDocument(JsonObject frame, JsonObject[][] layers, PanelSize size, BehaviorGraph? behavior) =>
+    private Document(JsonObject frame, JsonObject[][] layers, PanelSize size, BehaviorGraph? behavior) =>
         (this.frame, this.layers, Size, Behavior) = (frame, layers, size, behavior);
 
     private static PanelSize SizeOf(JsonObject frame) =>
-        frame["canvas"] is { } canvas ? StudioRules.Canvas(canvas) : StudioRules.Profile(frame["profile"]?.GetValue<string>());
+        frame["canvas"] is { } canvas ? DocumentRules.Canvas(canvas) : DocumentRules.Profile(frame["profile"]?.GetValue<string>());
 
     // Pages, popups and the Offline Page. A Studio/1 document is one screen itself.
-    private static List<JsonObject> ScreensOf(JsonObject root) => root.ContainsKey("pages") ? StudioRules.Screens(root) : [root];
+    private static List<JsonObject> ScreensOf(JsonObject root) => root.ContainsKey("pages") ? DocumentRules.Screens(root) : [root];
 
     private static (JsonObject Frame, JsonObject[][] Layers) Split(JsonObject whole)
     {
@@ -79,7 +79,7 @@ public sealed partial class StudioDocument
 
     public string Serialize() => Envelope().ToJsonString();
 
-    internal bool SameAs(StudioDocument other) => ReferenceEquals(this, other) ||
+    internal bool SameAs(Document other) => ReferenceEquals(this, other) ||
         ((Behavior is null) == (other.Behavior is null) && Same(frame, other.frame) && layers.Length == other.layers.Length &&
             layers.Zip(other.layers).All(two => ReferenceEquals(two.First, two.Second) ||
                 (two.First.Length == two.Second.Length && two.First.Zip(two.Second).All(pair => Same(pair.First, pair.Second)))));
@@ -87,7 +87,7 @@ public sealed partial class StudioDocument
     private static bool Same(JsonObject one, JsonObject other) => ReferenceEquals(one, other) || JsonNode.DeepEquals(one, other);
 
     // The layers the other version does not hold
-    private IEnumerable<JsonObject> Added(StudioDocument other)
+    private IEnumerable<JsonObject> Added(Document other)
     {
         var lists = other.layers.ToHashSet<JsonObject[]>(ReferenceEqualityComparer.Instance);
         var mine = layers.Where(list => !lists.Contains(list)).ToList();
@@ -99,10 +99,10 @@ public sealed partial class StudioDocument
 
     // How much this version holds in memory that the other one does not, in layers (EditHistory). A link or a screen
     // is counted as one, though it takes less.
-    internal int Apart(StudioDocument other) => Added(other).Count() + (ReferenceEquals(frame, other.frame) ? 0 : layers.Length + (Behavior?.Links.Count ?? 0));
+    internal int Apart(Document other) => Added(other).Count() + (ReferenceEquals(frame, other.frame) ? 0 : layers.Length + (Behavior?.Links.Count ?? 0));
 
     // The same elements on the same screens, so the links stand as they stood
-    private bool SameKeys(StudioDocument other) => layers.Zip(other.layers).All(two => ReferenceEquals(two.First, two.Second) ||
+    private bool SameKeys(Document other) => layers.Zip(other.layers).All(two => ReferenceEquals(two.First, two.Second) ||
         (two.First.Length == two.Second.Length && two.First.Zip(two.Second).All(pair => ReferenceEquals(pair.First, pair.Second) ||
             (Text(pair.First, "key") == Text(pair.Second, "key") && Text(pair.First, "kind") == Text(pair.Second, "kind")))));
 
@@ -110,7 +110,7 @@ public sealed partial class StudioDocument
 
     // A version read back from its packed bytes takes the parts that are the same in a live one, so it costs no more
     // than the others. A part of its own is read again by itself: it would keep the text of the whole document otherwise.
-    internal StudioDocument Sharing(StudioDocument live)
+    internal Document Sharing(Document live)
     {
         static JsonObject Alone(JsonObject part) => JsonNode.Parse(part.ToJsonString())!.AsObject();
         var known = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
@@ -120,7 +120,7 @@ public sealed partial class StudioDocument
             JsonObject[] own = [.. list.Select(layer => known.TryGetValue(LayerClip.KeyOf(layer), out var same) && Same(layer, same) ? same : Alone(layer))];
             return i < live.layers.Length && own.SequenceEqual(live.layers[i]) ? live.layers[i] : own;
         }).ToArray();
-        return new StudioDocument(Same(frame, live.frame) ? live.frame : Alone(frame), lists, Size, Behavior);
+        return new Document(Same(frame, live.frame) ? live.frame : Alone(frame), lists, Size, Behavior);
     }
 
     // What an edit works on. Everything it reads belongs to the version it began with; what it changes it asks for by an
@@ -131,14 +131,14 @@ public sealed partial class StudioDocument
         private List<JsonObject> nodes;
         private readonly List<DraftScreen> screens;
 
-        public Draft(StudioDocument from)
+        public Draft(Document from)
         {
             From = from;
             nodes = ScreensOf(from.frame);
             screens = [.. from.layers.Select(list => new DraftScreen(this, list))];
         }
 
-        public StudioDocument From { get; }
+        public Document From { get; }
         public JsonObject Frame => own ?? From.frame;
         public IReadOnlyList<DraftScreen> Screens => screens;
 

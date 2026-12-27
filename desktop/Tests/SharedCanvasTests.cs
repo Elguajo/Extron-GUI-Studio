@@ -48,7 +48,7 @@ internal static partial class Program
 
     static void CheckSharedCanvas()
     {
-        var layout = new EditorSession(StudioDocument.Create("landscape", "Spacing"));
+        var layout = new EditorSession(Document.Create("landscape", "Spacing"));
         layout.AddLayer("button", new(100, 150, 80, 40));
         layout.AddLayer("button", new(200, 150, 80, 40));
         var start = new PixelRect(400, 350, 80, 40);

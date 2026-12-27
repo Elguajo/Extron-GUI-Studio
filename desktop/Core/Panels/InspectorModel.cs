@@ -82,7 +82,7 @@ public sealed class InspectorModel(EditorSession session)
     // ---------- A button's own link, in Logic ----------
 
     // The other things the link may do: a popup is shown or hidden, a page is only gone to.
-    public IReadOnlyList<StudioAction> ActionsFor(string linkKey) =>
-        session.Document.Behavior?.Links.FirstOrDefault(link => link.Key == linkKey) is { Action: not StudioAction.Navigate }
-            ? [StudioAction.ShowPopup, StudioAction.HidePopup] : [];
+    public IReadOnlyList<LinkAction> ActionsFor(string linkKey) =>
+        session.Document.Behavior?.Links.FirstOrDefault(link => link.Key == linkKey) is { Action: not LinkAction.Navigate }
+            ? [LinkAction.ShowPopup, LinkAction.HidePopup] : [];
 }

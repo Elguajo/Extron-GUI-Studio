@@ -9,7 +9,7 @@ public readonly record struct PanelSize(int Width, int Height);
 // What a Studio/2 document must satisfy before it is used. The rules mirror the GDL format checked in
 // GUI Designer (EXUI v1/v2 of the exporter, E-016): known profile, Offline Page as its own screen,
 // unique screen names, three button states and resources declared once and referenced by key.
-internal static partial class StudioRules
+internal static partial class DocumentRules
 {
     public const string OfflineName = "Offline Page";
     // The donor Offline popup has Object ID 65535 in GDL (exporter EXUI v2); a new document keeps it there.

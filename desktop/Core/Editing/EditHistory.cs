@@ -4,7 +4,7 @@ using System.IO.Compression;
 namespace Editor.Core.Editing;
 
 // Undo and redo like PopkaStudio's state.js: a step is the whole document before an edit. Versions share the parts an
-// edit left alone (StudioDocument.Parts), so a step costs only what was changed in it, and undo goes back to it at once
+// edit left alone (Document.Parts), so a step costs only what was changed in it, and undo goes back to it at once
 // (05-019). Edits of very many layers would still fill the memory: past Room the farthest steps are packed, as every
 // step was before (03-003), and read back with the usual checks. Selection and the open screen belong to the UI.
 public sealed class EditHistory
@@ -19,25 +19,25 @@ public sealed class EditHistory
     private readonly int room;
     private string? lastKey;
     private long lastAt;
-    private StudioDocument? gestureStart;
+    private Document? gestureStart;
 
-    public EditHistory(StudioDocument document, TimeProvider? clock = null) : this(document, clock, Room) { }
+    public EditHistory(Document document, TimeProvider? clock = null) : this(document, clock, Room) { }
 
-    internal EditHistory(StudioDocument document, TimeProvider? clock, int room)
+    internal EditHistory(Document document, TimeProvider? clock, int room)
     {
         Current = document;
         this.clock = clock ?? TimeProvider.System;
         this.room = room;
     }
 
-    public StudioDocument Current { get; private set; }
+    public Document Current { get; private set; }
     public bool CanUndo => undo.Count > 0 || (gestureStart is not null && !gestureStart.SameAs(Current));
     public bool CanRedo => redo.Count > 0;
 
     // PopkaStudio's change(fn, { key }): edits with the same key within 1.5 s of each other are one step
     // (a slider being dragged, a number being typed). Inside a gesture no step is added until it ends.
     // A rejected edit throws and changes nothing; an edit that changes nothing adds no step.
-    public StudioDocument Apply(Func<StudioDocument, StudioDocument> edit, string? key = null)
+    public Document Apply(Func<Document, Document> edit, string? key = null)
     {
         var next = edit(Current);
         if (next.SameAs(Current)) return Current;
@@ -89,12 +89,12 @@ public sealed class EditHistory
     public void Rename(string name)
     {
         if (gestureStart is not null) EndGesture();
-        var renamed = StudioDocument.Renaming(name);
+        var renamed = Document.Renaming(name);
         Current = renamed(Current);
         foreach (var step in undo.Concat(redo)) step.Rename(name, renamed);
     }
 
-    private void Push(StudioDocument document, StudioDocument next)
+    private void Push(Document document, Document next)
     {
         undo.Add(new Step(document, document.Apart(next)));
         if (undo.Count > Limit) undo.RemoveAt(0);
@@ -120,9 +120,9 @@ public sealed class EditHistory
 
     // A version of the document, live or packed on another thread, so that no edit waits for it.
     // weight: what it keeps in memory beyond the step after it, in layers
-    private sealed class Step(StudioDocument document, int weight)
+    private sealed class Step(Document document, int weight)
     {
-        private StudioDocument? live = document;
+        private Document? live = document;
         private Task<byte[]>? packed;
         private string? name;   // given after it was packed
 
@@ -141,15 +141,15 @@ public sealed class EditHistory
             });
         }
 
-        public StudioDocument Read(StudioDocument near)
+        public Document Read(Document near)
         {
             if (live is not null) return live;
             using var zip = new ZLibStream(new MemoryStream(packed!.GetAwaiter().GetResult()), CompressionMode.Decompress);
-            var read = StudioDocument.Read(zip);
+            var read = Document.Read(zip);
             return (name is null ? read : read.WithName(name)).Sharing(near);
         }
 
-        public void Rename(string to, Func<StudioDocument, StudioDocument> renamed)
+        public void Rename(string to, Func<Document, Document> renamed)
         {
             if (live is not null) live = renamed(live);
             else name = to;

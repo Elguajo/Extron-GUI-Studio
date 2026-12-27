@@ -14,7 +14,7 @@ internal static partial class Program
     static void CheckToolChoice()
     {
         string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
-        var session = new EditorSession(StudioDocument.Read(File.ReadAllText(sample)));
+        var session = new EditorSession(Document.Read(File.ReadAllText(sample)));
         var choice = new ToolChoice();
         Check(choice.Active(session) == "Move" && !choice.Draws && choice.Fits(EditorMode.Design) && choice.Fits(EditorMode.Logic), "Move is the first tool and stays in both modes");
         choice.Choose("shape");

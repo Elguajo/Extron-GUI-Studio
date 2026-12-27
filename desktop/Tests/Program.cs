@@ -5,7 +5,7 @@ internal static partial class Program
 {
     // The run's parts share only the sample, so separate processes can take them at once: build.ps1 does. --list names them,
     // no argument runs them all, one after another.
-    private static readonly Dictionary<string, Action<StudioDocument, string>> Parts = new()
+    private static readonly Dictionary<string, Action<Document, string>> Parts = new()
     {
         ["--smoke"] = (_, dir) => CheckJilo(dir),
         ["--core"] = CheckCore,
@@ -65,7 +65,7 @@ internal static partial class Program
         try
         {
             Environment.SetEnvironmentVariable("JILO_SETTINGS", Path.Combine(dir.FullName, "settings.json"));
-            foreach (string part in args.Length > 0 ? args : [.. Parts.Keys]) Parts[part](StudioDocument.Read(ReadHome()), dir.FullName);
+            foreach (string part in args.Length > 0 ? args : [.. Parts.Keys]) Parts[part](Document.Read(ReadHome()), dir.FullName);
         }
         finally { dir.Delete(true); }
     }

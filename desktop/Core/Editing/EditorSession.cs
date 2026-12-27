@@ -30,11 +30,11 @@ public sealed record LayerView(string Key, string Kind, string Name, int X, int 
     public PixelRect Rect => new(X, Y, Width, Height);
 
     // For the work in the editor (05-071). Free: the canvas can take it
-    public bool Locked { get; } = StudioRules.Is(Data, StudioRules.Locked);
-    public bool Hidden { get; } = StudioRules.Is(Data, StudioRules.Hidden);
+    public bool Locked { get; } = DocumentRules.Is(Data, DocumentRules.Locked);
+    public bool Hidden { get; } = DocumentRules.Is(Data, DocumentRules.Hidden);
     public bool Free => !Locked && !Hidden;
     // The layers of a screen with the same one are taken together (05-076)
-    public string? Group { get; } = StudioRules.GroupOf(Data);
+    public string? Group { get; } = DocumentRules.GroupOf(Data);
 
     public bool Contains(double x, double y) => x >= X && y >= Y && x < X + Width && y < Y + Height;
 
@@ -79,22 +79,22 @@ internal sealed class Appearance
         }
     }
 
-    // StudioDocument.LookAlike, which two looks are asked only once and only when they may be the same
+    // Document.LookAlike, which two looks are asked only once and only when they may be the same
     public static bool Alike(LayerView one, LayerView other)
     {
         if (!string.Equals(one.Kind, other.Kind, StringComparison.OrdinalIgnoreCase)) return false;
         Appearance a = one.Look.First, b = other.Look.First;
         if (ReferenceEquals(a, b)) return true;
-        a.hash ??= StudioDocument.LookHash(one.ReadData);
-        b.hash ??= StudioDocument.LookHash(other.ReadData);
-        if (a.hash != b.hash || !StudioDocument.LookAlike(one.ReadData, other.ReadData)) return false;
+        a.hash ??= Document.LookHash(one.ReadData);
+        b.hash ??= Document.LookHash(other.ReadData);
+        if (a.hash != b.hash || !Document.LookAlike(one.ReadData, other.ReadData)) return false;
         if (a.number < b.number) b.alike = a;
         else a.alike = b;
         return true;
     }
 }
 
-public sealed record BehaviorStep(ControlEvent Event, StudioAction Action, string Target);
+public sealed record BehaviorStep(ControlEvent Event, LinkAction Action, string Target);
 
 // Page is the screen's own record (key, name, objectId, background), cloned as a layer's Data is.
 public sealed record ScreenView(string Key, string Name, ScreenKind Kind, string? Background, IReadOnlyList<LayerView> Layers, JsonObject Page)
@@ -110,14 +110,14 @@ public sealed partial class EditorSession
     private TryRun? run;
     private readonly TimeProvider? clock;
     private EditHistory history;
-    private StudioDocument first;   // what the history began with
+    private Document first;   // what the history began with
     private bool fromBlank;         // the panel was chosen here, so the step before the first one is the empty canvas
     private IReadOnlyList<string> selected = [];
     private HashSet<string> selectedSet = [];
     // The copies just made, while they stay selected: the next copy repeats their way from the originals (05-070)
     private (string Screen, PixelRect From, IReadOnlyList<string> Copies)? lastCopy;
 
-    public StudioDocument Document => history.Current;
+    public Document Document => history.Current;
     public IReadOnlyList<ScreenView> Screens { get; private set; }
     public EditorMode Mode { get; private set; }
     // The selected layers of one screen in the order they were chosen. Selection is the main one, the last chosen:
@@ -133,7 +133,7 @@ public sealed partial class EditorSession
             if (lastCopy is { } last && !selectedSet.SetEquals(last.Copies)) lastCopy = null;
             selectedLink = chosenScreen = null;
             marked = [];
-            if (!selectedSet.SetEquals(shownFor)) ShownState = StudioRules.Roles[0];
+            if (!selectedSet.SetEquals(shownFor)) ShownState = DocumentRules.Roles[0];
         }
     }
     public string? Selection => Selected.Count == 0 ? null : Selected[^1];
@@ -149,22 +149,22 @@ public sealed partial class EditorSession
     // The state the selected buttons are drawn in (05-079). A way to look, not an edit: it is not in the document, the
     // history or a file. Another selection, Logic and Try bring Normal back. Told apart from Changed, so that a field
     // that shows its state as it is entered does not renew the panels under the typing.
-    public string ShownState { get; private set; } = StudioRules.Roles[0];
+    public string ShownState { get; private set; } = DocumentRules.Roles[0];
     public event Action? StateShown;
 
     public void ShowState(string role)
     {
-        if (!StudioRules.Roles.Contains(role)) throw new InvalidOperationException($"Unknown state '{role}'.");
+        if (!DocumentRules.Roles.Contains(role)) throw new InvalidOperationException($"Unknown state '{role}'.");
         if (ShownState == role || !CanEdit || !SelectedLayers.Any(layer => ControlCatalog.Find(layer.Kind) is { HasStates: true })) return;
         ShownState = role;
         StateShown?.Invoke();
     }
 
     // The state a button is drawn in: the finger's in Try, the shown one in Design
-    public string StateOf(string key) => Trying ? Pressed == key ? "pressed" : StudioRules.Roles[0]
-        : IsSelected(key) ? ShownState : StudioRules.Roles[0];
+    public string StateOf(string key) => Trying ? Pressed == key ? "pressed" : DocumentRules.Roles[0]
+        : IsSelected(key) ? ShownState : DocumentRules.Roles[0];
 
-    public EditorSession(StudioDocument document, TimeProvider? clock = null)
+    public EditorSession(Document document, TimeProvider? clock = null)
     {
         this.clock = clock;
         first = document;
@@ -174,13 +174,13 @@ public sealed partial class EditorSession
     }
 
     public static EditorSession Empty(TimeProvider? clock = null) =>
-        new(StudioDocument.Create(StudioDocument.Profiles.Keys.First(), "Studio"), clock) { Blank = true };
+        new(Document.Create(Document.Profiles.Keys.First(), "Studio"), clock) { Blank = true };
 
     // The canvas gets its panel and first page. Undo takes both away again, as Figma's undo a frame.
-    public void ChoosePanel(string profile, string name) => Begin(() => StudioDocument.Create(profile, name));
+    public void ChoosePanel(string profile, string name) => Begin(() => Document.Create(profile, name));
 
     // Or a size of its own, drawn on the empty canvas
-    public void ChooseCanvas(PanelSize size, string name) => Begin(() => StudioDocument.Create(size, name));
+    public void ChooseCanvas(PanelSize size, string name) => Begin(() => Document.Create(size, name));
 
     // A drawn canvas gets its touch panel later
     public void SetPanel(string profile)
@@ -189,7 +189,7 @@ public sealed partial class EditorSession
         Commit(history.Apply(d => d.WithPanel(profile)));
     }
 
-    private void Begin(Func<StudioDocument> create)
+    private void Begin(Func<Document> create)
     {
         if (!Blank) throw new InvalidOperationException("The project has its canvas already.");
         first = create();
@@ -219,7 +219,7 @@ public sealed partial class EditorSession
         get
         {
             if (!ReferenceEquals(placedFor, Screens))
-                (placedFor, places) = (Screens, Screens.Zip(ScreenMap.Places([.. Screens.Select(screen => StudioDocument.PlaceOf(screen.Page))], Size))
+                (placedFor, places) = (Screens, Screens.Zip(ScreenMap.Places([.. Screens.Select(screen => Document.PlaceOf(screen.Page))], Size))
                     .ToDictionary(pair => pair.First.Key, pair => pair.Second, StringComparer.Ordinal));
             return places;
         }
@@ -302,7 +302,7 @@ public sealed partial class EditorSession
         }
     }
 
-    private (StudioDocument Document, IReadOnlyList<string> Selection, IReadOnlyList<string> Keys)? similar;
+    private (Document Document, IReadOnlyList<string> Selection, IReadOnlyList<string> Keys)? similar;
 
     private IReadOnlyList<string> KeepSimilar(IReadOnlyList<string> keys)
     {
@@ -367,7 +367,7 @@ public sealed partial class EditorSession
     {
         if (Blank) return;
         run = null;
-        ShownState = StudioRules.Roles[0];
+        ShownState = DocumentRules.Roles[0];
         Mode = mode;
         selectedLink = chosenScreen = null;
         Notify();
@@ -446,7 +446,7 @@ public sealed partial class EditorSession
         Copied(made, copies.Keys, screen, from);
     }
 
-    private void Copied(StudioDocument made, IReadOnlyList<string> copies, string screen, PixelRect from)
+    private void Copied(Document made, IReadOnlyList<string> copies, string screen, PixelRect from)
     {
         Selected = copies;
         lastCopy = (screen, from, copies);
@@ -478,7 +478,7 @@ public sealed partial class EditorSession
         Commit(history.Apply(_ => added.Document));
     }
 
-    private (StudioDocument Document, string Key) WithNewScreen(bool popup)
+    private (Document Document, string Key) WithNewScreen(bool popup)
     {
         var document = Document.Behavior is null ? Document.WithLinks([]) : Document;
         string prefix = popup ? "Popup" : "Page";
@@ -580,7 +580,7 @@ public sealed partial class EditorSession
         string screen = OwnerOf(Selection)!.Key;
         var now = SelectionBounds!.Value;
         var (dx, dy) = lastCopy is { } last && last.Screen == screen ? (now.X - last.From.X, now.Y - last.From.Y) : (0, 0);
-        if ((dx, dy) == (0, 0)) dx = dy = StudioDocument.CopyShift;
+        if ((dx, dy) == (0, 0)) dx = dy = Document.CopyShift;
         var copies = Document.DuplicateLayers(Selected, dx, dy);
         Copied(copies.Document, copies.Keys, screen, now);
     }
@@ -596,7 +596,7 @@ public sealed partial class EditorSession
     public void Lock(IReadOnlyCollection<string> keys, bool locked) => Set(d => d.LockLayers(keys, locked));
     public void Hide(IReadOnlyCollection<string> keys, bool hidden) => Set(d => d.HideLayers(keys, hidden));
 
-    private void Set(Func<StudioDocument, StudioDocument> change)
+    private void Set(Func<Document, Document> change)
     {
         RequireEdit();
         var changed = change(Document);
@@ -754,7 +754,7 @@ public sealed partial class EditorSession
     // The canvas reads the document again; the selection and the screen stay while their keys exist (an undo of
     // a copy may take the selected layer away).
     // moved: nothing but the places of the selected layers changed, all by the same way
-    private void Commit(StudioDocument document, bool moved = false)
+    private void Commit(Document document, bool moved = false)
     {
         var before = moved && picked?.Of(Screens, Selected) == true ? picked : null;
         Screens = Read(document, Screens, geometryOnly: moved);
@@ -784,7 +784,7 @@ public sealed partial class EditorSession
     public void StartTry()
     {
         if (Blank) return;
-        ShownState = StudioRules.Roles[0];
+        ShownState = DocumentRules.Roles[0];
         run = new TryRun(Screens, Document.Behavior, Screen(ActiveScreen).Kind == ScreenKind.Page ? ActiveScreen : StartPage ?? Screens[0].Key);
         Notify();
     }
@@ -819,7 +819,7 @@ public sealed partial class EditorSession
 
     // A screen or a layer that is as it was before comes back as the same view (05-019): only what changed is copied, and
     // the canvas keeps the pictures of the other pages. The list itself is always new, a tool sees by it that the document changed.
-    private static List<ScreenView> Read(StudioDocument document, IReadOnlyList<ScreenView> before, bool geometryOnly = false)
+    private static List<ScreenView> Read(Document document, IReadOnlyList<ScreenView> before, bool geometryOnly = false)
     {
         var known = new Lazy<Dictionary<string, LayerView>>(() =>
         {

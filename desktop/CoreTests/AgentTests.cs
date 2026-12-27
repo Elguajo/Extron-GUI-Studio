@@ -8,17 +8,17 @@ internal static partial class Program
 {
     static void CheckAgent(string dir)
     {
-        var names = StudioCommands.Operations.Select(op => op.Name).ToList();
-        Check(names.Count == names.Distinct().Count() && StudioCommands.Operations.All(op =>
+        var names = EditorCommands.Operations.Select(op => op.Name).ToList();
+        Check(names.Count == names.Distinct().Count() && EditorCommands.Operations.All(op =>
                 op.Parameters["required"]!.AsArray().Count == op.Parameters["properties"]!.AsObject().Count),
             "agent catalog: unique names, every field described and required");
 
         string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
-        var audio = StudioDocument.Read(File.ReadAllText(sample));
+        var audio = Document.Read(File.ReadAllText(sample));
         JsonArray Ops(string json) => JsonNode.Parse(json)!.AsArray();
 
         // A page and a link to it in one batch: "$0" is the key operation 0 returned
-        var (linked, results) = StudioCommands.ApplyAll(audio, Ops("""
+        var (linked, results) = EditorCommands.ApplyAll(audio, Ops("""
             [{"op":"addPage","name":"Settings"},
              {"op":"addLink","source":"open-volume","event":"release","action":"navigate","target":"$0"}]
             """));
@@ -26,31 +26,31 @@ internal static partial class Program
         var link = linked.Behavior!.Links.Single(l => l.Key == results[1]!["key"]!.GetValue<string>());
         Check(page == "page-1" && link.Target == page && link.Event == ControlEvent.Release && linked.Behavior.Issues.Count == 0,
             "agent batch: addPage then addLink to \"$0\" links the new page");
-        var changes = StudioCommands.Describe(audio, linked).Select(c => c!["change"]!.GetValue<string>()).ToList();
+        var changes = EditorCommands.Describe(audio, linked).Select(c => c!["change"]!.GetValue<string>()).ToList();
         Check(changes.SequenceEqual(["screenAdded", "linkAdded"]), "agent describes a batch: screen added, link added");
 
-        Reject(() => StudioCommands.ApplyAll(audio, Ops("""[{"op":"moveLayer","layer":"open-audio","dx":10,"dy":0},{"op":"deleteLayer","layer":"nope"}]""")),
+        Reject(() => EditorCommands.ApplyAll(audio, Ops("""[{"op":"moveLayer","layer":"open-audio","dx":10,"dy":0},{"op":"deleteLayer","layer":"nope"}]""")),
             "agent batch with a bad second operation changes nothing");
-        Reject(() => StudioCommands.ApplyAll(audio, Ops("""[{"op":"addLink","source":"open-audio","event":"press","action":"navigate","target":"volume"}]""")),
+        Reject(() => EditorCommands.ApplyAll(audio, Ops("""[{"op":"addLink","source":"open-audio","event":"press","action":"navigate","target":"volume"}]""")),
             "agent cannot navigate to a popup");
-        Reject(() => StudioCommands.ApplyAll(audio, Ops("""[{"op":"addLink","source":"home","event":"press","action":"navigate","target":"audio"}]""")),
+        Reject(() => EditorCommands.ApplyAll(audio, Ops("""[{"op":"addLink","source":"home","event":"press","action":"navigate","target":"audio"}]""")),
             "agent cannot link from something that is not a button");
-        Reject(() => StudioCommands.ApplyAll(audio, Ops("""[{"op":"moveLayer","layer":"open-audio","dx":1,"dy":0,"controlId":1}]""")),
+        Reject(() => EditorCommands.ApplyAll(audio, Ops("""[{"op":"moveLayer","layer":"open-audio","dx":1,"dy":0,"controlId":1}]""")),
             "agent operation with an unknown field");
-        Reject(() => StudioCommands.ApplyAll(audio, Ops("""[{"op":"setStartPage","page":"$3"}]""")), "agent reference to a missing result");
-        Reject(() => StudioCommands.ApplyAll(audio, Ops("""[{"op":"moveLayer","layer":"open-audio","dx":"10","dy":0}]""")),
+        Reject(() => EditorCommands.ApplyAll(audio, Ops("""[{"op":"setStartPage","page":"$3"}]""")), "agent reference to a missing result");
+        Reject(() => EditorCommands.ApplyAll(audio, Ops("""[{"op":"moveLayer","layer":"open-audio","dx":"10","dy":0}]""")),
             "agent number given as text");
 
-        var copy = StudioCommands.ApplyAll(audio, Ops("""[{"op":"duplicateLayer","layer":"open-audio"}]"""));
-        var added = StudioCommands.Describe(audio, copy.Document)[0]!;
+        var copy = EditorCommands.ApplyAll(audio, Ops("""[{"op":"duplicateLayer","layer":"open-audio"}]"""));
+        var added = EditorCommands.Describe(audio, copy.Document)[0]!;
         Check(added["change"]!.GetValue<string>() == "layerAdded" && added["controlId"]!.GetValue<int>() != 8101,
             "agent copy gets a new Control ID from the core");
-        var overview = StudioCommands.Overview(audio);
+        var overview = EditorCommands.Overview(audio);
         Check(overview["screens"]!.AsArray().Count == 4 && overview["links"]!.AsArray().Count == 3 &&
             overview["issues"]!.AsArray() is [{ } dead] && (string)dead["screen"]! == "audio" && (string)dead["severity"]! == "warning" && overview["size"]!["width"]!.GetValue<int>() == audio.Size.Width,
             "agent overview: four screens, three links, a warning of the page with no way on");
-        var outside = StudioCommands.ApplyAll(audio, Ops("""[{"op":"placeLayer","layer":"open-audio","x":-5,"y":0}]""")).Document;
-        Check(StudioCommands.Check(outside).Any(i => i!["layer"]?.GetValue<string>() == "open-audio"),
+        var outside = EditorCommands.ApplyAll(audio, Ops("""[{"op":"placeLayer","layer":"open-audio","x":-5,"y":0}]""")).Document;
+        Check(EditorCommands.Check(outside).Any(i => i!["layer"]?.GetValue<string>() == "open-audio"),
             "agent check warns about a layer outside the panel");
 
         // The file-backed workspace: revision check, dry run, one undo step, an editor saving in between
@@ -70,12 +70,12 @@ internal static partial class Program
         Reject(() => workspace.Edit("audio.studio.json", "0BAD", move.DeepClone().AsArray(), dryRun: false),
             "agent edit from an old revision is a conflict");
         var done = workspace.Edit("audio.studio.json", revision, move.DeepClone().AsArray(), dryRun: false);
-        var saved = StudioDocument.Read(File.ReadAllText(Path.Combine(root, "audio.studio.json")));
+        var saved = Document.Read(File.ReadAllText(Path.Combine(root, "audio.studio.json")));
         Check(done["revision"]!.GetValue<string>() != revision && done["canUndo"]!.GetValue<bool>() &&
-            StudioCommands.Layer(saved, "open-audio")["layer"]!["rect"]!.ToJsonString() == "[400,300,172,66]",
+            EditorCommands.Layer(saved, "open-audio")["layer"]!["rect"]!.ToJsonString() == "[400,300,172,66]",
             "agent edit is saved at once with a new revision");
         workspace.Undo("audio.studio.json");
-        Check(JsonNode.DeepEquals(StudioDocument.Read(File.ReadAllText(Path.Combine(root, "audio.studio.json"))).Snapshot(), audio.Snapshot()),
+        Check(JsonNode.DeepEquals(Document.Read(File.ReadAllText(Path.Combine(root, "audio.studio.json"))).Snapshot(), audio.Snapshot()),
             "agent batch undoes in one step: coordinates and IDs as before");
 
         // The editor saves the project in between: the agent's next read sees it, an edit from the old revision does not apply
@@ -84,7 +84,7 @@ internal static partial class Program
             editor.Save(editor.Saved.MoveLayer("close-volume", 5, 5));
         var again = workspace.Overview("audio.studio.json");
         Check(again["reloaded"]?.GetValue<bool>() == true && again["revision"]!.GetValue<string>() != current &&
-            StudioCommands.Layer(StudioDocument.Read(File.ReadAllText(Path.Combine(root, "audio.studio.json"))), "close-volume")["layer"]!["rect"]!.ToJsonString() == "[29,29,172,66]",
+            EditorCommands.Layer(Document.Read(File.ReadAllText(Path.Combine(root, "audio.studio.json"))), "close-volume")["layer"]!["rect"]!.ToJsonString() == "[29,29,172,66]",
             "agent reads the editor's version and its new revision");
         Reject(() => workspace.Edit("audio.studio.json", current, move.DeepClone().AsArray(), dryRun: false),
             "agent edit from the revision before the editor saved is a conflict");
@@ -93,12 +93,12 @@ internal static partial class Program
         var created = workspace.Create("rooms/board.studio.json", "landscape", "Board room");
         workspace.Edit("rooms/board.studio.json", created["revision"]!.GetValue<string>(),
             Ops("""[{"op":"addPage","name":"Audio"},{"op":"setStartPage","page":"$0"},{"op":"setOfflinePage","enabled":true}]"""), dryRun: false);
-        var board = StudioDocument.Read(File.ReadAllText(Path.Combine(root, "rooms", "board.studio.json")));
+        var board = Document.Read(File.ReadAllText(Path.Combine(root, "rooms", "board.studio.json")));
         Check(board.Behavior!.StartPage == "page-2" && board.Snapshot()["offline"]!["enabled"]!.GetValue<bool>(),
             "agent creates a project, adds a page and makes it the start page");
         Reject(() => workspace.Create("rooms/board.studio.json", "landscape", "Again"), "agent does not overwrite a project");
         workspace.Create("rooms/own.jilo", "landscape", "Own");
-        Check(workspace.Overview("rooms/own.jilo")["revision"] is not null && StudioDocument.Read(File.ReadAllText(Path.Combine(root, "rooms", "own.jilo"))).Name == "Own",
+        Check(workspace.Overview("rooms/own.jilo")["revision"] is not null && Document.Read(File.ReadAllText(Path.Combine(root, "rooms", "own.jilo"))).Name == "Own",
             "agent creates and reads .jilo");
         Reject(() => workspace.Create("rooms/own.gdl", "landscape", "Own"), "agent does not write a project into a GDL file");
     }

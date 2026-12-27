@@ -8,7 +8,7 @@ using Editor.Core.Panels;
 // (gaps of 7 px), or stand 16 px apart from Title down.
 internal static partial class Program
 {
-    static void CheckSpacing(StudioDocument home, string root)
+    static void CheckSpacing(Document home, string root)
     {
         // The arithmetic: a remainder leaves gaps that differ by a pixel, the frame and the order given stay
         PixelRect[] four = [new(40, 5, 10, 10), new(0, 1, 10, 10), new(12, 2, 10, 10), new(20, 3, 10, 10)];
@@ -85,7 +85,7 @@ internal static partial class Program
         Reject(() => session.SpaceSelection(LayerAxis.Horizontal), "equal gaps in Logic");
 
         // Links and IDs follow the layers; a saved copy reopens the same and the original file is untouched
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         string dir = Directory.CreateDirectory(Path.Combine(root, "space")).FullName;
         string original = Path.Combine(dir, "Audio.studio.json"), copy = Path.Combine(dir, "Audio copy.studio.json");
         using (ProjectFile.Create(original, audio)) { }

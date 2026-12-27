@@ -29,7 +29,7 @@ public partial class EditorWindow
     private void SetupHome()
     {
         HomeButton.Click += (_, _) => RunFromMenu(commands["StartScreen"]);
-        HomePanels.ItemsSource = StudioDocument.Profiles.Select(panel => Outline(panel.Key, panel.Value, false, true,
+        HomePanels.ItemsSource = Document.Profiles.Select(panel => Outline(panel.Key, panel.Value, false, true,
             Loc.Format("NewFor", PanelName(panel.Key), Measure(panel.Value)))).ToList();
         HomeVersion.Text = $"{Edition.Name} {AppVersion}";
         (HomeAsList.IsChecked, HomeAsGrid.IsChecked) = (settings.HomeList, !settings.HomeList);
@@ -49,7 +49,7 @@ public partial class EditorWindow
     // The language changed
     private void LabelHome()
     {
-        HomePanels.ItemsSource = StudioDocument.Profiles.Select(panel => Outline(panel.Key, panel.Value, false, true,
+        HomePanels.ItemsSource = Document.Profiles.Select(panel => Outline(panel.Key, panel.Value, false, true,
             Loc.Format("NewFor", PanelName(panel.Key), Measure(panel.Value)))).ToList();
         foreach (var file in homeFiles.Values) file.Tell();
         if (WelcomeOpen) ShowFiles();
@@ -123,7 +123,7 @@ public partial class EditorWindow
     private static string PanelChoice(string? panel) => panel is null ? Loc.T("AllPanels") : panel == "" ? Loc.T("OwnSize") : PanelName(panel);
 
     // Public for the tests
-    public ContextMenu HomePanelMenu() => Choices(HomePanelChoice, [null, .. StudioDocument.Profiles.Keys, ""], PanelChoice, homePanel, panel => homePanel = panel);
+    public ContextMenu HomePanelMenu() => Choices(HomePanelChoice, [null, .. Document.Profiles.Keys, ""], PanelChoice, homePanel, panel => homePanel = panel);
 
     public ContextMenu HomeSortMenu() => Choices(HomeSortChoice, Enum.GetNames<HomeSort>(), sort => Loc.T("Sort" + sort), settings.HomeSort, sort =>
     {

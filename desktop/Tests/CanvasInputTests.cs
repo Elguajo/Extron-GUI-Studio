@@ -11,9 +11,9 @@ using Editor.Windows;
 // 05-026: which tool takes a press, and what is under the mouse, decided without a window
 internal static partial class Program
 {
-    static void CheckCanvasInput(StudioDocument home)
+    static void CheckCanvasInput(Document home)
     {
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var camera = new Camera(.5, 40, 60);
         var session = new EditorSession(audio);
         PressResult Press(string chosen, double x, double y, bool twice = false)

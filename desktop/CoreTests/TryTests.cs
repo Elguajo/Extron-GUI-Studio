@@ -8,7 +8,7 @@ internal static partial class Program
 {
     static void CheckTry()
     {
-        var sample = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var sample = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         foreach (var mode in new[] { EditorMode.Design, EditorMode.Logic })
         {
             var session = new EditorSession(sample);
@@ -96,7 +96,7 @@ internal static partial class Program
         Check(popup.TryPage == "home" && popup.ActiveScreen == "volume", "Try from a popup starts on the start page");
         popup.StopTry();
         Check(popup.ActiveScreen == "volume", "leaving Try shows the popup again");
-        var broken = new EditorSession(sample.WithLinks([new VisualLink("lost", "open-audio", ControlEvent.Press, StudioAction.Navigate, "nowhere")]));
+        var broken = new EditorSession(sample.WithLinks([new VisualLink("lost", "open-audio", ControlEvent.Press, LinkAction.Navigate, "nowhere")]));
         Reject(broken.StartTry, "Try refuses a broken link");
         Check(!broken.Trying && broken.CanEdit, "a refused Try leaves the editor as it was");
     }

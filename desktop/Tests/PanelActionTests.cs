@@ -7,7 +7,7 @@ using Editor.Windows;
 
 internal static partial class Program
 {
-    static void CheckPanelActions(StudioDocument home)
+    static void CheckPanelActions(Document home)
     {
         var session = new EditorSession(home);
         foreach (string kind in new[] { "button", "label", "shape", "slider" })
@@ -20,7 +20,7 @@ internal static partial class Program
         Check(newLayers.Select(l => (int)l.Data["objectId"]!).Distinct().Count() == newLayers.Count &&
             newLayers.Where(l => l.Data["controlId"] is not null).Select(l => (int)l.Data["controlId"]!).Distinct().Count() == 4,
             "creation keeps unique Object IDs and Control IDs");
-        Check(session.Document.Behavior is null && StudioDocument.Read(session.Document.Serialize()).Serialize() == session.Document.Serialize(), "new basic controls are saved and read back");
+        Check(session.Document.Behavior is null && Document.Read(session.Document.Serialize()).Serialize() == session.Document.Serialize(), "new basic controls are saved and read back");
         session.Select("mute");
         var rect = session.RectOf("mute");
         session.EditProperty("mute", "W", "200");

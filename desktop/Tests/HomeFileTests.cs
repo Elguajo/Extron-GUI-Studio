@@ -21,10 +21,10 @@ internal static partial class Program
         string place = Directory.CreateDirectory(Path.Combine(dir, "Marriott")).FullName;
         string At(string name) => Path.Combine(place, name);
         string big = At("Room 10.jilo"), small = At("room 2.studio.json"), own = At("Bar.jilo"), broken = At("Broken.jilo"), gone = At("Gone.jilo");
-        var room = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var room = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         ProjectFile.Create(big, room).Dispose();
-        ProjectFile.Create(small, StudioDocument.Create("portrait", "Door")).Dispose();
-        ProjectFile.Create(own, StudioDocument.Create(new PanelSize(600, 400), "Bar")).Dispose();
+        ProjectFile.Create(small, Document.Create("portrait", "Door")).Dispose();
+        ProjectFile.Create(own, Document.Create(new PanelSize(600, 400), "Bar")).Dispose();
         File.WriteAllText(broken, "{");
         File.SetLastWriteTime(big, DateTime.Now.AddHours(-3));
         File.SetLastWriteTime(small, DateTime.Now.AddHours(-1));

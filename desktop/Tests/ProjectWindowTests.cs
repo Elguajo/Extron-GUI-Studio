@@ -27,7 +27,7 @@ internal static partial class Program
         session.Redo();
         window.SaveProject();
         var saved = session.Document.Serialize();
-        Check(!window.Modified && session.CanUndo && StudioDocument.Read(File.ReadAllText(file)).Serialize() == saved,
+        Check(!window.Modified && session.CanUndo && Document.Read(File.ReadAllText(file)).Serialize() == saved,
             "saving preserves history and the current layout");
         window.ShowWelcome();
         Check(window.FilesShown.Any(one => one.Path == file), "home page lists saved projects");
@@ -44,7 +44,7 @@ internal static partial class Program
         var mine = window.Session.Document.Serialize();
         window.SaveProject(copy);
         Check(!window.Modified && File.ReadAllText(file) != File.ReadAllText(copy) &&
-            StudioDocument.Read(File.ReadAllText(copy)).Serialize() == mine && AppSettings.Current.LastProject == copy,
+            Document.Read(File.ReadAllText(copy)).Serialize() == mine && AppSettings.Current.LastProject == copy,
             "save as switches the active file after a conflict");
         window.Close();
 
@@ -54,7 +54,7 @@ internal static partial class Program
         var draft = recovery.Recovered.Single();
         recovery.RestoreDraft(draft);
         Check(draft.Stale && recovery.Modified && recovery.Session.Document.Serialize() == draft.Document.Serialize() &&
-            StudioDocument.Read(File.ReadAllText(copy)).Serialize() == mine,
+            Document.Read(File.ReadAllText(copy)).Serialize() == mine,
             "recovering a stale draft leaves the saved version unchanged");
         Reject(() => recovery.SaveProject(), "a stale draft must be saved as a copy");
         recovery.Session.AddScreen(false);
@@ -79,7 +79,7 @@ internal static partial class Program
         formats.Session.Nudge(3, 0);
         string moved = formats.Session.Document.Serialize();
         formats.SaveProject(own);
-        Check(File.ReadAllText(older) == before && StudioDocument.Read(File.ReadAllText(own)).Serialize() == moved && !formats.Modified &&
+        Check(File.ReadAllText(older) == before && Document.Read(File.ReadAllText(own)).Serialize() == moved && !formats.Modified &&
             formats.Project!.Name == "Older" && formats.Title.StartsWith("Older.jilo") && AppSettings.Current.LastProject == own,
             "jilo: a .studio.json project saved as .jilo keeps everything in it, the older file stays as it was");
         formats.Session.Nudge(2, 0);

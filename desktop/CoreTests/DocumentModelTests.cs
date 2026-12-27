@@ -5,9 +5,9 @@ using Editor.Core.Model;
 internal static partial class Program
 {
     // 02-006: profile, start page, Offline Page, button states and resource references in Studio/2.
-    static void CheckDocumentModel(StudioDocument home)
+    static void CheckDocumentModel(Document home)
     {
-        var empty = StudioDocument.Create("landscape", "Room");
+        var empty = Document.Create("landscape", "Room");
         var data = empty.Snapshot();
         Check(empty.Size == new PanelSize(1280, 800) && empty.Behavior!.StartPage == "page-1" &&
             data["pages"]!.AsArray().Count == 1 && data["pages"]![0]!["page"]!["name"]!.GetValue<string>() == "Page 1" &&
@@ -21,17 +21,17 @@ internal static partial class Program
         string before = empty.Serialize();
         var audio = empty.AddPage("Audio");
         var edited = audio.Document.WithStartPage(audio.Key).WithOfflinePage(true);
-        var reopened = StudioDocument.Read(edited.Serialize());
+        var reopened = Document.Read(edited.Serialize());
         var pages = reopened.Snapshot()["pages"]!.AsArray();
         Check(audio.Key == "page-2" && pages.Count == 2 && pages[1]!["page"]!["objectId"]!.GetValue<int>() == 2 &&
             reopened.Behavior!.StartPage == "page-2" && reopened.Behavior.StartPreview().Page == "page-2" &&
             reopened.Snapshot()["offline"]!["enabled"]!.GetValue<bool>() &&
             JsonNode.DeepEquals(reopened.Snapshot(), edited.Snapshot()) && empty.Serialize() == before,
             "start page and Offline Page survive save and reopen");
-        Check(StudioDocument.Create("portrait", "Lectern").Size == new PanelSize(320, 480),
+        Check(Document.Create("portrait", "Lectern").Size == new PanelSize(320, 480),
             "300M Portrait is 320 x 480");
 
-        var linked = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var linked = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         string linkedBefore = linked.Serialize();
         Reject(() => edited.WithStartPage("missing"), "unknown start page");
         Reject(() => linked.WithStartPage("volume"), "popup cannot be the start page");
@@ -39,7 +39,7 @@ internal static partial class Program
         Reject(() => edited.AddPage("Page 1"), "page name already taken");
         Reject(() => edited.AddPage("offline page"), "Offline Page name is reserved");
         Reject(() => edited.AddPage(" "), "page needs a name");
-        Reject(() => StudioDocument.Create("tlp-pro-999", "Room"), "unknown profile on create");
+        Reject(() => Document.Create("tlp-pro-999", "Room"), "unknown profile on create");
         Check(edited.Serialize() == reopened.Serialize() && linked.Serialize() == linkedBefore,
             "rejected page edits leave documents unchanged");
 
@@ -54,7 +54,7 @@ internal static partial class Program
         states["feedback"]!["image"] = "mute-icon";
         states["feedback"]!["style"] = "alert";
         string text = Envelope(upgraded);
-        var homeAgain = StudioDocument.Read(StudioDocument.Read(text).Serialize());
+        var homeAgain = Document.Read(Document.Read(text).Serialize());
         var mute = homeAgain.Snapshot()["pages"]![0]!["layers"]![2]!;
         Check(homeAgain.Size == new PanelSize(1280, 800) &&
             JsonNode.DeepEquals(mute["states"], states) && mute["states"]!.AsObject().Count == 3 &&
@@ -85,6 +85,6 @@ internal static partial class Program
     {
         var copy = data.DeepClone().AsObject();
         edit(copy);
-        Reject(() => StudioDocument.Read(Envelope(copy)), message);
+        Reject(() => Document.Read(Envelope(copy)), message);
     }
 }

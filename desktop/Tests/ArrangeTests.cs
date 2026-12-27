@@ -6,7 +6,7 @@ using Editor.Windows;
 // 05-003: move and resize on the canvas. Input → expected result as written in docs/history/05-003-move-resize.md.
 internal static partial class Program
 {
-    static void CheckMoveResize(StudioDocument home)
+    static void CheckMoveResize(Document home)
     {
         // The arithmetic: whole pixels, the held sides follow, the rest stays
         var r = new PixelRect(112, 218, 172, 66);
@@ -49,7 +49,7 @@ internal static partial class Program
         session.SetRect("mute", start);
         session.EndGesture();
         Check(!session.CanUndo, "a drag back to the start leaves no step");
-        Check(home.Snapshot().ToJsonString() == StudioDocument.Read(home.Serialize()).Snapshot().ToJsonString() &&
+        Check(home.Snapshot().ToJsonString() == Document.Read(home.Serialize()).Snapshot().ToJsonString() &&
             session.Document != home, "edits make a new document; the opened one stays as it was");
         session.SetMode(EditorMode.Logic);
         Reject(() => session.SetRect("mute", start with { X = 0 }), "a move in Logic");

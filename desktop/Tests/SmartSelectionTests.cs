@@ -18,7 +18,7 @@ internal static partial class Program
 
     static (EditorSession Session, List<string> Keys) SmartRow(PixelRect[] rects)
     {
-        var session = new EditorSession(StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"))));
+        var session = new EditorSession(Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"))));
         session.ShowScreen("home");
         List<string> keys = [.. rects.Select(rect => session.AddLayer("button", rect))];
         session = new EditorSession(session.Document);

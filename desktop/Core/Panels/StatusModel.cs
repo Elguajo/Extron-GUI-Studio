@@ -21,12 +21,12 @@ public sealed record StatusState(string ScreenName, int Selected, IReadOnlyList<
     public int Warnings => Problems.Count - Errors;
 }
 
-// The line at the bottom of the window. The problems follow the agent's check (StudioCommands.Check): the same broken links,
+// The line at the bottom of the window. The problems follow the agent's check (EditorCommands.Check): the same broken links,
 // the same rule for the panel's edge and the same way through the screens, so the window and the agent agree (StatusTests compares them).
 // The agent also checks an Offline Page that is switched off; the window has no such screen to lead to.
 public sealed class StatusModel(EditorSession session)
 {
-    private StudioDocument? checkedDocument;
+    private Document? checkedDocument;
     private IReadOnlyList<Problem> problems = [];
 
     public StatusState Read() => new(session.Blank ? "" : session.Screen(session.ActiveScreen).Name, session.Selected.Count, Problems());
@@ -69,7 +69,7 @@ public sealed class StatusModel(EditorSession session)
         }
         foreach (var screen in session.Screens)
             foreach (var layer in screen.Layers)
-                if (StudioCommands.Outside(layer.Rect, session.Size))
+                if (EditorCommands.Outside(layer.Rect, session.Size))
                     found.Add(new(false, ProblemKind.OutsidePanel, "rect", screen.Key, screen.Name, layer.Key, layer.Name));
         if (session.Document.Behavior is { } graph)
             foreach (var (key, problem) in new ScreenFlow([.. session.Screens.Select(screen => new FlowScreen(screen.Key, screen.Kind,

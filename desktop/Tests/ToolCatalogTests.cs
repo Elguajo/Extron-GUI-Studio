@@ -50,7 +50,7 @@ internal static partial class Program
         // What may be edited is on the card of a new control, but for the fields it leaves out and those marked hidden
         foreach (var kind in ControlCatalog.All)
         {
-            var session = new EditorSession(StudioDocument.Create("landscape", "Room"));
+            var session = new EditorSession(Document.Create("landscape", "Room"));
             var layer = session.Layer(session.AddLayer(kind.Key, new PixelRect(10, 10, kind.Width, kind.Height)))!;
             var data = (JsonObject)layer.Data.DeepClone();
             if (data["native"] is not JsonObject) data["native"] = new JsonObject();

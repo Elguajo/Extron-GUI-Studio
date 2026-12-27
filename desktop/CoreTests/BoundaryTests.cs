@@ -12,7 +12,7 @@ internal static partial class Program
         static List<string> Uses(Assembly assembly, params string[] names) =>
             [.. assembly.GetReferencedAssemblies().Select(a => a.Name!).Where(a => names.Any(n => a == n || a.StartsWith(n + ".", StringComparison.Ordinal)))];
 
-        var core = Uses(typeof(StudioDocument).Assembly, [.. window, "SkiaSharp", "Studio", "Jilo.Studio"]);
+        var core = Uses(typeof(Document).Assembly, [.. window, "SkiaSharp", "Studio", "Jilo.Studio"]);
         Check(core.Count == 0, $"Core needs no window, no SkiaSharp and no other Studio module{string.Concat(core.Select(a => " " + a))}");
         var canvas = Uses(typeof(CanvasRenderer).Assembly, [.. window, "Studio.Export", "Jilo.Studio"]);
         Check(canvas.Count == 0, $"Canvas needs no WPF, no OpenGL and no export{string.Concat(canvas.Select(a => " " + a))}");

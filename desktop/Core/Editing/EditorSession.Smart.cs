@@ -6,7 +6,7 @@ namespace Editor.Core.Editing;
 
 public sealed partial class EditorSession
 {
-    private (StudioDocument Document, IReadOnlyList<string> Selection, SmartSelection? Value)? smart;
+    private (Document Document, IReadOnlyList<string> Selection, SmartSelection? Value)? smart;
     private IReadOnlyList<string> marked = [];
 
     // The selected layers when they stand evenly and can be moved; the same object until the document or the selection

@@ -76,7 +76,7 @@ internal static partial class Program
         Loc.Instance.Language = "en";
         Click(Part<Button>("StatusSave"));
         Check(!window.Modified && (string)Part<Button>("StatusSave").Content == "Saved" &&
-            new EditorSession(StudioDocument.Read(File.ReadAllText(file))).RectOf("open-audio").X == -1,
+            new EditorSession(Document.Read(File.ReadAllText(file))).RectOf("open-audio").X == -1,
             "status bar: a click saves the project");
         session.Undo();
         Check(Problems() == "0 0" && (string)Part<Button>("StatusSave").Content == "● Not saved", "status bar: undo takes the warning away");

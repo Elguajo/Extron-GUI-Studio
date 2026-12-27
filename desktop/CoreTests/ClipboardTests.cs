@@ -7,14 +7,14 @@ using Editor.Core.Panels;
 // Cut, copy and paste (05-075) and groups (05-076). Home: Card, Title, Mute, Volume from the back to the front.
 internal static partial class Program
 {
-    static StudioDocument AudioSample() => StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+    static Document AudioSample() => Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
     // The sample's second page is a dead end; here Close leads home, so nothing is to be warned of
-    static StudioDocument AudioWithWayBack() => AudioSample().AddLink("close-volume", ControlEvent.Release, StudioAction.Navigate, "home").Document;
+    static Document AudioWithWayBack() => AudioSample().AddLink("close-volume", ControlEvent.Release, LinkAction.Navigate, "home").Document;
     static (int Object, int? Control) Ids(EditorSession session, string key) =>
         (session.Layer(key)!.Data["objectId"]!.GetValue<int>(), session.Layer(key)!.Data["controlId"]?.GetValue<int>());
 
     // 05-084: a menu is linked once and copied to every page
-    static void CheckCopiedLinks(StudioDocument audio)
+    static void CheckCopiedLinks(Document audio)
     {
         var session = new EditorSession(audio);
         session.AddScreen(popup: false);
@@ -23,7 +23,7 @@ internal static partial class Program
         session.Select("open-audio");
         var clip = LayerClip.Read(session.CopySelection().Write())!;
         session.PasteOnPages(clip);
-        var menu = session.Document.Behavior!.Links.Where(link => link.Target == "audio" && link.Action == StudioAction.Navigate).ToList();
+        var menu = session.Document.Behavior!.Links.Where(link => link.Target == "audio" && link.Action == LinkAction.Navigate).ToList();
         Check(menu.Count == 3 && menu.Select(link => session.OwnerOf(link.Source)!.Key).SequenceEqual(["home", "audio", "page-1"]) &&
             session.Document.Behavior.Links.Select(link => link.Key).Distinct().Count() == 5 && session.Undo() && session.Document.Serialize() == start,
             "paste on all pages: every copy leads where the original does, one undo step");
@@ -32,15 +32,15 @@ internal static partial class Program
         clip = session.CopySelection();
         session.ShowScreen(popup);
         session.PasteInPlace(clip);
-        Check(session.LinksFrom(session.Selection!) is [{ Action: StudioAction.HidePopup } link] && link.Target == popup, "Close pasted on another popup closes that one");
+        Check(session.LinksFrom(session.Selection!) is [{ Action: LinkAction.HidePopup } link] && link.Target == popup, "Close pasted on another popup closes that one");
         session.Undo();
         session.ShowScreen("home");
         session.PasteInPlace(clip);
-        Check(session.LinksFrom(session.Selection!) is [{ Action: StudioAction.HidePopup, Target: "volume" }], "Close pasted on a page still closes its popup");
+        Check(session.LinksFrom(session.Selection!) is [{ Action: LinkAction.HidePopup, Target: "volume" }], "Close pasted on a page still closes its popup");
         session.Undo();
         session.Select("close-volume");
         session.CopyLayers(new Dictionary<string, PixelRect> { ["close-volume"] = session.RectOf("close-volume") }, popup);
-        Check(session.OwnerOf(session.Selection!)!.Key == popup && session.LinksFrom(session.Selection!) is [{ Action: StudioAction.HidePopup } dragged] && dragged.Target == popup &&
+        Check(session.OwnerOf(session.Selection!)!.Key == popup && session.LinksFrom(session.Selection!) is [{ Action: LinkAction.HidePopup } dragged] && dragged.Target == popup &&
             session.LinksFrom("close-volume") is [{ Target: "volume" }], "the same for a copy dragged there; the original stays as it was");
 
         session = new EditorSession(audio);
@@ -53,11 +53,11 @@ internal static partial class Program
         session.SetMode(EditorMode.Logic);
         session.EditLink(session.LinksFrom("open-audio")[0].Key, null);
         session.SetMode(EditorMode.Design);
-        var lost = audio.WithLinks([.. audio.Behavior!.Links, new VisualLink("lost", "open-audio", ControlEvent.Press, StudioAction.Navigate, "gone")]).DuplicateLayer("open-audio");
+        var lost = audio.WithLinks([.. audio.Behavior!.Links, new VisualLink("lost", "open-audio", ControlEvent.Press, LinkAction.Navigate, "gone")]).DuplicateLayer("open-audio");
         Check(lost.Document.Behavior!.Issues.Count == 1 && lost.Document.Behavior.Links.Count(link => link.Source == lost.Key) == 1, "a copy does not repeat a broken link");
     }
 
-    static void CheckClipboard(StudioDocument home, string dir)
+    static void CheckClipboard(Document home, string dir)
     {
         // Cut and paste in one project: the same layer on another page
         var audio = AudioSample();
@@ -80,7 +80,7 @@ internal static partial class Program
         session.PasteInPlace(clip);
         string second = session.Selection!;
         Check(second != "open-audio" && Ids(session, second) is var fresh && fresh.Object != ids.Object && fresh.Control != ids.Control &&
-            session.LinksFrom(second) is [{ Target: "audio", Action: StudioAction.Navigate, Key: not "to-audio" }], "a second paste is a copy: IDs and links of its own");
+            session.LinksFrom(second) is [{ Target: "audio", Action: LinkAction.Navigate, Key: not "to-audio" }], "a second paste is a copy: IDs and links of its own");
         Check(session.Undo() && session.Undo() && session.Undo() && !session.CanUndo && session.Document.Serialize() == audio.Serialize(), "cut and each paste are one undo step");
 
         // The clipboard refused: nothing is lost
@@ -176,7 +176,7 @@ internal static partial class Program
         Check(!session.CanUnlockAll && !session.CanShowAll, "Logic: neither");
     }
 
-    static void CheckGroups(StudioDocument home, string dir)
+    static void CheckGroups(Document home, string dir)
     {
         var session = new EditorSession(home);
         string before = home.Serialize();
@@ -242,7 +242,7 @@ internal static partial class Program
         Check(session.Selected.Count == 1 && !session.CanGroup, "Logic takes one button");
         var bad = home.Snapshot();
         bad["layers"]![2]!["group"] = 5;
-        Reject(() => StudioDocument.Read(bad.ToJsonString()), "a group that is not a key");
+        Reject(() => Document.Read(bad.ToJsonString()), "a group that is not a key");
         Reject(() => home.GroupLayers(["mute"]), "a group of one layer");
     }
 }

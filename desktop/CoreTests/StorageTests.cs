@@ -6,7 +6,7 @@ using Editor.Core.Model;
 internal static partial class Program
 {
     // 05-074: a copy and another name from the home page
-    static void CheckFileNames(StudioDocument home, string dir)
+    static void CheckFileNames(Document home, string dir)
     {
         string At(string name) => Path.Combine(dir, name);
         string hall = At("Hall.jilo"), older = At("Hall.studio.json");
@@ -57,7 +57,7 @@ internal static partial class Program
 
     // 03-002: the project file like PopkaStudio's save_project (revision check, temporary file, replace), with the
     // fixes from audit 02-001: a conflict or a failed write keeps the local version, nothing is lost silently.
-    static void CheckStorage(StudioDocument home, string root)
+    static void CheckStorage(Document home, string root)
     {
         CheckFileNames(home, Directory.CreateDirectory(Path.Combine(root, "names")).FullName);
         string dir = Directory.CreateDirectory(Path.Combine(root, "storage")).FullName;
@@ -113,7 +113,7 @@ internal static partial class Program
             "second window is refused with the first window's version");
         string copyPath = Path.Combine(dir, "Home (copy).studio.json");
         using (var copy = b.SaveCopy(fromB, copyPath))
-            Check(copy.Saved.Serialize() == fromB.Serialize() && StudioDocument.Read(File.ReadAllText(copyPath)).Serialize() == fromB.Serialize() &&
+            Check(copy.Saved.Serialize() == fromB.Serialize() && Document.Read(File.ReadAllText(copyPath)).Serialize() == fromB.Serialize() &&
                 ProjectFile.Open(path).Use(f => f.Saved.Serialize()) == fromA.Serialize(), "local version saved as a copy");
         Reject(() => b.SaveCopy(fromB, copyPath), "copy does not overwrite a file");
         a.Dispose();
@@ -139,7 +139,7 @@ internal static partial class Program
                 "failed write leaves the old file and a draft, no temporary file");
         }
         d.Save(local);
-        Check(StudioDocument.Read(File.ReadAllText(path)).Serialize() == local.Serialize() && Leftovers(dir).Count == 0,
+        Check(Document.Read(File.ReadAllText(path)).Serialize() == local.Serialize() && Leftovers(dir).Count == 0,
             "next save succeeds and removes the draft");
 
         // Recovery: a draft of a window that is gone is offered; a live window's draft is not.
@@ -169,7 +169,7 @@ internal static partial class Program
         }
 
         // Studio/2 with links round-trips through the file.
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         string audioPath = Path.Combine(dir, "Audio.studio.json");
         using (ProjectFile.Create(audioPath, audio)) { }
         Check(ProjectFile.Open(audioPath).Use(f => f.Saved.Serialize()) == audio.Serialize(), "Studio/2 with links survives the file");

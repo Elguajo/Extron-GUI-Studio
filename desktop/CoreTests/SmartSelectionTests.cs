@@ -8,9 +8,9 @@ using Editor.Core.Agent;
 internal static partial class Program
 {
     // Buttons on the first page of Audio, away from its own layers; their keys in the order given
-    static (StudioDocument Document, List<string> Keys) Buttons(params PixelRect[] rects)
+    static (Document Document, List<string> Keys) Buttons(params PixelRect[] rects)
     {
-        var document = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var document = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var keys = new List<string>();
         foreach (var rect in rects)
         {
@@ -267,7 +267,7 @@ internal static partial class Program
             var s = new EditorSession(document);
             s.SelectMany(keys);
             act(s);
-            var (made, _) = StudioCommands.ApplyAll(document, JsonNode.Parse($"[{op}]")!.AsArray());
+            var (made, _) = EditorCommands.ApplyAll(document, JsonNode.Parse($"[{op}]")!.AsArray());
             Check(s.CanUndo && made.Serialize() == s.Document.Serialize(), $"{name}: the editor and an agent get the same document");
         }
         Same("smart gap", s => s.SpaceSmart(LayerAxis.Horizontal, 7), $$"""{"op":"spaceEvenly","layers":{{list}},"axis":"horizontal","gap":7}""");
@@ -284,7 +284,7 @@ internal static partial class Program
             $$"""{"op":"spaceEvenly","layers":["{{keys[0]}}","{{keys[1]}}","{{keys[3]}}"],"axis":"horizontal","gap":7}""",
             $$"""{"op":"resizeInLayout","layers":{{list}},"resized":["open-audio"],"layer":"{{keys[2]}}","x":280,"y":600,"width":120,"height":60}""",
             $$"""{"op":"deleteFromLayout","layers":["{{keys[0]}}"],"deleted":["{{keys[0]}}"]}"""
-        }) Reject(() => StudioCommands.ApplyAll(document, JsonNode.Parse($"[{bad}]")!.AsArray()), "smart, refused");
+        }) Reject(() => EditorCommands.ApplyAll(document, JsonNode.Parse($"[{bad}]")!.AsArray()), "smart, refused");
         Check(document.Serialize() == before, "smart: a refused operation changes nothing");
     }
 }

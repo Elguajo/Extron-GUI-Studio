@@ -10,11 +10,11 @@ internal static partial class Program
     static void CheckRestaurant()
     {
         string text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Restaurant.json"));
-        var document = StudioDocument.Read(text);
+        var document = Document.Read(text);
         var session = new EditorSession(document);
         var state = new StatusModel(session).Read();
         Check(state is { Errors: 0, Warnings: 0 } && document.Behavior!.Issues.Count == 0, "Restaurant opens without problems");
-        Check(JsonNode.DeepEquals(StudioDocument.Read(document.Serialize()).Snapshot(), document.Snapshot()), "Restaurant survives saving and reopening");
+        Check(JsonNode.DeepEquals(Document.Read(document.Serialize()).Snapshot(), document.Snapshot()), "Restaurant survives saving and reopening");
 
         session.StartTry();
         // A press in the middle of the control, as a finger does it

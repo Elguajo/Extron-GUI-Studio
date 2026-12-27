@@ -5,11 +5,11 @@ using Editor.Core.Model;
 // A project of any size for the memory check and for desktop/Bench
 internal static partial class Program
 {
-    static StudioDocument LargeProject(int pages, int perPage)
+    static Document LargeProject(int pages, int perPage)
     {
         var template = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
         var layers = JsonNode.Parse(template)!["layers"]!.AsArray();
-        var data = StudioDocument.Create("landscape", "Large").Snapshot();
+        var data = Document.Create("landscape", "Large").Snapshot();
         var list = data["pages"]!.AsArray();
         list.Clear();
         int objectId = 1, controlId = 1;
@@ -38,7 +38,7 @@ internal static partial class Program
             });
         }
         data["startPage"] = "p1";
-        return StudioDocument.Read(Envelope(data));
+        return Document.Read(Envelope(data));
     }
 
     static string Envelope(JsonObject data) =>

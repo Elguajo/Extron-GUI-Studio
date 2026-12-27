@@ -19,7 +19,7 @@ internal static partial class Program
         Check(ControlCatalog.All.All(kind => LayerPainters.Knows(kind.Key)) && !LayerPainters.Knows("gauge"), "catalog: the canvas has a painter for every kind");
         foreach (var kind in ControlCatalog.All)
         {
-            var session = new EditorSession(StudioDocument.Create("landscape", "Room"));
+            var session = new EditorSession(Document.Create("landscape", "Room"));
             string key = session.AddLayer(kind.Key, new PixelRect(10, 10, kind.Width, kind.Height));
             var data = session.Layer(key)!.Data;
             // Only what a new control leaves out may be missing: a button has no corner radius until it gets one

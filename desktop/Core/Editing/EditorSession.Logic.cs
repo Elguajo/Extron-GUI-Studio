@@ -3,7 +3,7 @@ using Editor.Core.Model;
 namespace Editor.Core.Editing;
 
 // The links of a button to give to others (05-084): they know their screens only in the project they were taken in
-public sealed record LinkSet(string Origin, IReadOnlyList<(ControlEvent Event, StudioAction Action, string Target)> Links);
+public sealed record LinkSet(string Origin, IReadOnlyList<(ControlEvent Event, LinkAction Action, string Target)> Links);
 
 // Logic: links and the way they show. Layers are left as they are here.
 public sealed partial class EditorSession
@@ -54,7 +54,7 @@ public sealed partial class EditorSession
     {
         RequireSources(sources);
         if (Screen(target).Kind == ScreenKind.Offline) throw NoLink();
-        Give(sources, Document, [(ControlEvent.Press, Screen(target).Kind == ScreenKind.Popup ? StudioAction.ShowPopup : StudioAction.Navigate, target)]);
+        Give(sources, Document, [(ControlEvent.Press, Screen(target).Kind == ScreenKind.Popup ? LinkAction.ShowPopup : LinkAction.Navigate, target)]);
     }
 
     // An arrow let go in the empty: a screen is made for it, both in one undo step. The buttons stay selected. Its key.
@@ -62,7 +62,7 @@ public sealed partial class EditorSession
     {
         RequireSources(sources);
         var added = WithNewScreen(popup);
-        Give(sources, added.Document, [(ControlEvent.Press, popup ? StudioAction.ShowPopup : StudioAction.Navigate, added.Key)]);
+        Give(sources, added.Document, [(ControlEvent.Press, popup ? LinkAction.ShowPopup : LinkAction.Navigate, added.Key)]);
         return added.Key;
     }
 
@@ -86,10 +86,10 @@ public sealed partial class EditorSession
     }
 
     // The screen is still there, and still of the kind the action needs
-    private bool Leads((ControlEvent Event, StudioAction Action, string Target) link) => Screens.Any(screen =>
-        screen.Key == link.Target && screen.Kind == (link.Action == StudioAction.Navigate ? ScreenKind.Page : ScreenKind.Popup));
+    private bool Leads((ControlEvent Event, LinkAction Action, string Target) link) => Screens.Any(screen =>
+        screen.Key == link.Target && screen.Kind == (link.Action == LinkAction.Navigate ? ScreenKind.Page : ScreenKind.Popup));
 
-    public void EditLink(string key, ControlEvent? trigger, StudioAction? action = null)
+    public void EditLink(string key, ControlEvent? trigger, LinkAction? action = null)
     {
         if (!CanLink || LinkOf(key) is not { } link) return;
         Commit(history.Apply(d => trigger is { } when ? d.EditLink(key, when, action ?? link.Action) : d.RemoveLink(key)));
@@ -112,14 +112,14 @@ public sealed partial class EditorSession
 
     public void ArrangeScreens() => Lay(d => d.ArrangeScreens());
 
-    private void Lay(Func<StudioDocument, StudioDocument> change)
+    private void Lay(Func<Document, Document> change)
     {
         if (!CanLink) throw new InvalidOperationException("Screens are moved in Logic.");
         var laid = change(Document);
         if (!ReferenceEquals(laid, Document)) Commit(history.Apply(_ => laid));
     }
 
-    private void Give(IReadOnlyCollection<string> sources, StudioDocument document, IReadOnlyList<(ControlEvent Event, StudioAction Action, string Target)> links)
+    private void Give(IReadOnlyCollection<string> sources, Document document, IReadOnlyList<(ControlEvent Event, LinkAction Action, string Target)> links)
     {
         if (document.Behavior is null) document = document.WithLinks([]);
         var linked = document;

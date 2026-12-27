@@ -3,12 +3,12 @@ using System.Text.Json.Nodes;
 
 namespace Editor.Core.Model;
 
-public sealed record LayerCopy(StudioDocument Document, string Key);
-public sealed record LayerCopies(StudioDocument Document, IReadOnlyList<string> Keys);
-public sealed record ScreenAdded(StudioDocument Document, string Key);
-public sealed record LinkAdded(StudioDocument Document, string Key);
+public sealed record LayerCopy(Document Document, string Key);
+public sealed record LayerCopies(Document Document, IReadOnlyList<string> Keys);
+public sealed record ScreenAdded(Document Document, string Key);
+public sealed record LinkAdded(Document Document, string Key);
 
-public sealed partial class StudioDocument
+public sealed partial class Document
 {
     // Files of both versions are in use since 20.12.2026: a new top-level field or a new meaning needs the next number
     // and a step that converts the version before it (desktop/CoreTests/Versions).
@@ -24,53 +24,53 @@ public sealed partial class StudioDocument
     // The touch panel; null while the canvas has a size of its own
     public string? Profile => frame["profile"]?.GetValue<string>();
     internal string Schema => Behavior is null ? Legacy : Profile is null ? Sized : Interactive;
-    public static IReadOnlyDictionary<string, PanelSize> Profiles => StudioRules.Profiles;
-    public const int LargestCanvas = StudioRules.LargestCanvas;
+    public static IReadOnlyDictionary<string, PanelSize> Profiles => DocumentRules.Profiles;
+    public const int LargestCanvas = DocumentRules.LargestCanvas;
 
     // A whole document from a file or built anew: every rule is checked. The tree becomes this document's.
-    private StudioDocument(JsonObject data, bool interactive)
+    private Document(JsonObject data, bool interactive)
     {
         Size = SizeOf(data);
-        foreach (var screen in ScreensOf(data)) StudioRules.CheckPlace(screen["page"]);
+        foreach (var screen in ScreensOf(data)) DocumentRules.CheckPlace(screen["page"]);
         foreach (var screen in ScreensOf(data))
             foreach (var layer in screen["layers"] as JsonArray ?? [])
-                if (layer is JsonObject one) StudioRules.CheckFlags(one);
+                if (layer is JsonObject one) DocumentRules.CheckFlags(one);
         if (interactive)
         {
-            StudioRules.Validate(data);
+            DocumentRules.Validate(data);
             Behavior = new BehaviorGraph(data);
         }
         (frame, layers) = Split(data);
     }
 
     // An empty project: one start page, the Offline Page switched off, no popups, resources or links.
-    public static StudioDocument Create(string profile, string name)
+    public static Document Create(string profile, string name)
     {
-        if (!StudioRules.Profiles.ContainsKey(profile)) throw new InvalidOperationException($"Unknown panel profile '{profile}'.");
+        if (!DocumentRules.Profiles.ContainsKey(profile)) throw new InvalidOperationException($"Unknown panel profile '{profile}'.");
         if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A project needs a name.");
-        return new StudioDocument(Canonical(profile, name, "page-1", Offline("offline", StudioRules.OfflineObjectId),
+        return new Document(Canonical(profile, name, "page-1", Offline("offline", DocumentRules.OfflineObjectId),
             new JsonArray(Screen("page-1", "Page 1", 1)), new JsonArray(), new JsonArray(), new JsonArray()), true);
     }
 
     // The same on a canvas of any size, as a frame drawn in Figma: the touch panel is chosen later or never
-    public static StudioDocument Create(PanelSize size, string name)
+    public static Document Create(PanelSize size, string name)
     {
-        var data = Create(StudioRules.Profiles.Keys.First(), name).Snapshot();
+        var data = Create(DocumentRules.Profiles.Keys.First(), name).Snapshot();
         data.Remove("profile");
         data.Insert(0, "canvas", Canvas(size));
-        return new StudioDocument(data, true);
+        return new Document(data, true);
     }
 
     private static JsonObject Canvas(PanelSize size) => new() { ["width"] = size.Width, ["height"] = size.Height };
 
     private static readonly JsonDocumentOptions Strict = new() { AllowDuplicateProperties = false };
 
-    public static StudioDocument Read(string json) => Read(JsonNode.Parse(json, documentOptions: Strict));
+    public static Document Read(string json) => Read(JsonNode.Parse(json, documentOptions: Strict));
 
     // UTF-8, without a string of the whole document on the way (EditHistory)
-    internal static StudioDocument Read(Stream json) => Read(JsonNode.Parse(json, documentOptions: Strict));
+    internal static Document Read(Stream json) => Read(JsonNode.Parse(json, documentOptions: Strict));
 
-    private static StudioDocument Read(JsonNode? json)
+    private static Document Read(JsonNode? json)
     {
         var root = json as JsonObject ?? throw new InvalidDataException("Expected a JSON object.");
         bool interactive = false, sized = false;
@@ -94,23 +94,23 @@ public sealed partial class StudioDocument
             string.IsNullOrWhiteSpace(root["name"]?.GetValue<string>()) ||
             (!sized && string.IsNullOrWhiteSpace(root["profile"]?.GetValue<string>())))
             throw new InvalidDataException("Invalid Studio document fields.");
-        return new StudioDocument(root, interactive);
+        return new Document(root, interactive);
     }
 
-    public StudioDocument WithLinks(IEnumerable<VisualLink> links)
+    public Document WithLinks(IEnumerable<VisualLink> links)
     {
         if (Behavior is not null)
         {
             var draft = new Draft(this);
             draft.EditFrame()["links"] = BehaviorGraph.Encode(links);
-            return new StudioDocument(draft);
+            return new Document(draft);
         }
         var updated = Snapshot();
         var (keys, objects, _) = Identities(new Draft(this).Screens);
         string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => n == 1 ? "offline" : $"offline-{n}").First(k => !keys.Contains(k));
-        int id = Enumerable.Range(1, StudioRules.OfflineObjectId).Select(n => StudioRules.OfflineObjectId + 1 - n).First(n => !objects.Contains(n));
+        int id = Enumerable.Range(1, DocumentRules.OfflineObjectId).Select(n => DocumentRules.OfflineObjectId + 1 - n).First(n => !objects.Contains(n));
         var screen = new JsonObject { ["page"] = updated["page"]!.DeepClone(), ["layers"] = updated["layers"]!.DeepClone() };
-        return new StudioDocument(Canonical(updated["profile"]!.GetValue<string>(), updated["name"]!.GetValue<string>(),
+        return new Document(Canonical(updated["profile"]!.GetValue<string>(), updated["name"]!.GetValue<string>(),
             screen["page"]!["key"]!.GetValue<string>(), Offline(key, id), new JsonArray(screen), new JsonArray(),
             new JsonArray(), BehaviorGraph.Encode(links)), true);
     }
@@ -132,42 +132,42 @@ public sealed partial class StudioDocument
         string key = Enumerable.Range(1, int.MaxValue - 1).Select(n => $"{prefix}-{n}").First(k => !keys.Contains(k));
         int id = Allocate(objects, frame["pages"]!.AsArray()[^1]!["page"]!["objectId"], "Object ID");
         draft.AddScreen(Screen(key, name, id), popup);
-        return new(new StudioDocument(draft), key);
+        return new(new Document(draft), key);
     }
 
     // Only a page can start the panel: not a popup and not the Offline Page.
-    public StudioDocument WithStartPage(string key)
+    public Document WithStartPage(string key)
     {
         var draft = DraftFor(nameof(WithStartPage));
         if (!frame["pages"]!.AsArray().Any(screen => screen?["page"]?["key"]?.GetValue<string>() == key))
             throw new InvalidOperationException($"'{key}' is not a page.");
         draft.EditFrame()["startPage"] = key;
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     // A canvas of its own size becomes a touch panel's. Rects stay: what no longer fits is the check's to say.
-    public StudioDocument WithPanel(string profile)
+    public Document WithPanel(string profile)
     {
         var draft = DraftFor(nameof(WithPanel));
-        if (!StudioRules.Profiles.ContainsKey(profile)) throw new InvalidOperationException($"Unknown panel profile '{profile}'.");
+        if (!DocumentRules.Profiles.ContainsKey(profile)) throw new InvalidOperationException($"Unknown panel profile '{profile}'.");
         if (Profile is not null) throw new InvalidOperationException("The project has its touch panel already.");
         draft.EditFrame().Remove("canvas");
         draft.EditFrame().Insert(0, "profile", profile);
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
-    public StudioDocument WithCanvasSize(PanelSize size)
+    public Document WithCanvasSize(PanelSize size)
     {
         var draft = DraftFor(nameof(WithCanvasSize));
         if (Profile is not null) throw new InvalidOperationException("The touch panel sets the size of this canvas.");
         draft.EditFrame()["canvas"] = Canvas(size);
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
-    public StudioDocument WithName(string name) => Renaming(name)(this);
+    public Document WithName(string name) => Renaming(name)(this);
 
     // Gives any version of the document the name. Versions with one frame get one again, not a copy each (EditHistory).
-    internal static Func<StudioDocument, StudioDocument> Renaming(string name)
+    internal static Func<Document, Document> Renaming(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A project needs a name.");
         var done = new Dictionary<JsonObject, JsonObject>(ReferenceEqualityComparer.Instance);
@@ -178,16 +178,16 @@ public sealed partial class StudioDocument
                 done[document.frame] = named = document.frame.DeepClone().AsObject();
                 named["name"] = name;
             }
-            return new StudioDocument(named, document.layers, document.Size, document.Behavior);
+            return new Document(named, document.layers, document.Size, document.Behavior);
         };
     }
 
     // GDL enableOfflineField: the panel shows the Offline Page when it loses the controller.
-    public StudioDocument WithOfflinePage(bool enabled)
+    public Document WithOfflinePage(bool enabled)
     {
         var draft = DraftFor(nameof(WithOfflinePage));
         draft.EditFrame()["offline"]!["enabled"] = enabled;
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     private Draft DraftFor(string operation) => Behavior is not null
@@ -209,7 +209,7 @@ public sealed partial class StudioDocument
 
     private static JsonObject Offline(string key, int objectId)
     {
-        var screen = Screen(key, StudioRules.OfflineName, objectId);
+        var screen = Screen(key, DocumentRules.OfflineName, objectId);
         return new JsonObject { ["enabled"] = false, ["page"] = screen["page"]!.DeepClone(), ["layers"] = new JsonArray() };
     }
 
@@ -274,7 +274,7 @@ public sealed partial class StudioDocument
             int objectId = Allocate(objects, copy["objectId"], "Object ID");
             objects.Add(objectId);
             copy["objectId"] = objectId;
-            copy.Remove(StudioRules.Locked);  // a copy is made to be put somewhere
+            copy.Remove(DocumentRules.Locked);  // a copy is made to be put somewhere
             if (copy["controlId"] is not null)
             {
                 int controlId = Allocate(controls, copy["controlId"], "Control ID");
@@ -295,14 +295,14 @@ public sealed partial class StudioDocument
         foreach (var copy in made) there.Insert(place++, copy);
         var links = (frame["links"] as JsonArray ?? []).Select(link => link!.AsObject()).Where(link => copies.ContainsKey(link["source"]!.GetValue<string>())).ToList();
         GiveLinks(draft, links, owner.Key, copies.Select(pair => (pair.Key, pair.Value, there.Key)));
-        return new(new StudioDocument(draft), layerKeys.Select(key => copies[key]).ToList());
+        return new(new Document(draft), layerKeys.Select(key => copies[key]).ToList());
     }
 
     // Like PopkaStudio's remove(id): the layer goes together with its arrows, because an arrow belongs to its
     // source. Links into a screen are not touched. Undo restores both from the history by key.
-    public StudioDocument DeleteLayer(string key) => DeleteLayers([key]);
+    public Document DeleteLayer(string key) => DeleteLayers([key]);
 
-    public StudioDocument DeleteLayers(IReadOnlyCollection<string> layerKeys)
+    public Document DeleteLayers(IReadOnlyCollection<string> layerKeys)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
@@ -313,15 +313,15 @@ public sealed partial class StudioDocument
             var links = draft.EditFrame()["links"]!.AsArray();
             foreach (var link in links.Where(link => gone.Contains(link!["source"]!.GetValue<string>())).ToList()) links.Remove(link);
         }
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     // Like PopkaStudio's moveLayer: one command shifts the layer; keys, IDs and links stay as they are.
     // The core does not know the profile size, so bounds are left to export validation.
-    public StudioDocument MoveLayer(string key, int dx, int dy) => MoveLayers([key], dx, dy);
+    public Document MoveLayer(string key, int dx, int dy) => MoveLayers([key], dx, dy);
 
     // The layers of one screen shift together or not at all.
-    public StudioDocument MoveLayers(IReadOnlyCollection<string> layerKeys, int dx, int dy)
+    public Document MoveLayers(IReadOnlyCollection<string> layerKeys, int dx, int dy)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
@@ -336,16 +336,16 @@ public sealed partial class StudioDocument
         }
         // A translation only changes the checked integer coordinates. The frame, flags,
         // resources, layer keys and behavior were validated in the source document.
-        return new StudioDocument(frame, [.. draft.Screens.Select(screen => screen.Finish())], Size, Behavior);
+        return new Document(frame, [.. draft.Screens.Select(screen => screen.Finish())], Size, Behavior);
     }
 
     // The canvas's drag and resize (05-003): the whole rect at once, in whole panel pixels as GDL keeps them.
     // A control is at least 1 × 1; bounds against the profile are left to export validation, as for MoveLayer.
-    public StudioDocument WithRect(string key, PixelRect rect) =>
+    public Document WithRect(string key, PixelRect rect) =>
         WithRects(new Dictionary<string, PixelRect> { [key] = rect });
 
     // A group moves as one edit: every rect is checked before a document comes back, so one bad rect rejects all.
-    public StudioDocument WithRects(IReadOnlyDictionary<string, PixelRect> rects)
+    public Document WithRects(IReadOnlyDictionary<string, PixelRect> rects)
     {
         foreach (var (key, rect) in rects)
             if (rect.Width < 1 || rect.Height < 1)
@@ -363,16 +363,16 @@ public sealed partial class StudioDocument
             RequireUnlocked(layer);
             owner.Edit(index)["rect"] = new JsonArray(rect.X, rect.Y, rect.Width, rect.Height);
         }
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     // Like PopkaStudio's move(id, targetId, above): only within one screen; the front layer is the last one,
     // so "above" puts the layer right after the target and "below" right before it.
-    public StudioDocument ReorderLayer(string key, string targetKey, bool above) => ReorderLayers([key], targetKey, above);
+    public Document ReorderLayer(string key, string targetKey, bool above) => ReorderLayers([key], targetKey, above);
 
     // The layer list's drag (05-069): the group gathers next to the target and keeps its own order. Layers already
     // there come back as this document, so the editor adds no undo step.
-    public StudioDocument ReorderLayers(IReadOnlyCollection<string> layerKeys, string targetKey, bool above)
+    public Document ReorderLayers(IReadOnlyCollection<string> layerKeys, string targetKey, bool above)
     {
         if (layerKeys.Contains(targetKey)) throw new InvalidOperationException($"Layer '{targetKey}' cannot be placed relative to itself.");
         var draft = new Draft(this);
@@ -385,13 +385,13 @@ public sealed partial class StudioDocument
         placed.InsertRange(placed.IndexOf(target) + (above ? 1 : 0), group);
         if (placed.SequenceEqual(owner.Layers)) return this;
         owner.Order(placed);
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     // Like GUI Designer's Cut → Paste (keep IDs the same) between a page and a popup: Control ID, name and rect stay.
     // The key and Object ID stay too, so links follow the layer. IDs are already unique in the document, so no
     // conflict can arise. index is the layer's final place in the target screen.
-    public StudioDocument MoveLayerToScreen(string key, string screenKey, int index)
+    public Document MoveLayerToScreen(string key, string screenKey, int index)
     {
         var draft = new Draft(this);
         var (owner, from) = FindLayer(draft.Screens, key);
@@ -403,11 +403,11 @@ public sealed partial class StudioDocument
         if (target != owner) RequireUnlocked(layer);
         owner.RemoveAt(from);
         target.Insert(index, layer);
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     // The group goes to the front of the target screen and keeps its own stacking order; identity stays as above.
-    public StudioDocument MoveLayersToScreen(IReadOnlyCollection<string> layerKeys, string screenKey)
+    public Document MoveLayersToScreen(IReadOnlyCollection<string> layerKeys, string screenKey)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
@@ -416,12 +416,12 @@ public sealed partial class StudioDocument
         if (target != owner) moving.ForEach(RequireUnlocked);
         foreach (int index in indexes.Reverse()) owner.RemoveAt(index);
         foreach (var layer in moving) target.Insert(target.Layers.Count, layer);
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     // One step forward or backward: each layer passes its neighbour unless that one belongs to the group too,
     // so the group keeps its own order and stops together at the front or the back.
-    public StudioDocument StepLayers(IReadOnlyCollection<string> layerKeys, bool forward)
+    public Document StepLayers(IReadOnlyCollection<string> layerKeys, bool forward)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
@@ -435,12 +435,12 @@ public sealed partial class StudioDocument
             (layers[index], layers[next]) = (layers[next], layers[index]);
         }
         owner.Order(layers);
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     // Illustrator's Bring to Front and Send to Back (05-014): the selected layers go to one end of their screen's stack
     // and keep their own order. Layers already there come back as this document, so the editor adds no undo step.
-    public StudioDocument StackLayers(IReadOnlyCollection<string> layerKeys, bool front)
+    public Document StackLayers(IReadOnlyCollection<string> layerKeys, bool front)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
@@ -449,7 +449,7 @@ public sealed partial class StudioDocument
         var stacked = layers.OrderBy(layer => group.Contains(layer) == front).ToList();    // OrderBy is stable
         if (stacked.SequenceEqual(layers)) return this;
         owner.Order(stacked);
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     // Figma's alignment by selection (05-010): two or more layers of one screen line up inside their common frame;
@@ -458,7 +458,7 @@ public sealed partial class StudioDocument
     // comes back as this document, so the editor adds no undo step.
     // toScreen: the layers go to the screen's edge or centre as one group and keep their places to each other, as GUI
     // Designer's Align Page and Figma's Shift+click (05-057; until then each layer went there by itself)
-    public StudioDocument AlignLayers(IReadOnlyCollection<string> layerKeys, LayerAlign align, bool toScreen = false)
+    public Document AlignLayers(IReadOnlyCollection<string> layerKeys, LayerAlign align, bool toScreen = false)
     {
         var rects = GroupRects(layerKeys);
         var frame = toScreen || rects.Count == 1 ? new PixelRect(0, 0, Size.Width, Size.Height) : LayerGeometry.Bounds(rects.Values)!.Value;
@@ -470,7 +470,7 @@ public sealed partial class StudioDocument
 
     // Equal gaps along one axis (05-010). Without a gap the outer layers hold the common frame and the ones between
     // them move, so it takes three; with a gap the first layer stays, as no key object can be chosen yet.
-    public StudioDocument SpaceLayers(IReadOnlyCollection<string> layerKeys, LayerAxis axis, int? gap = null)
+    public Document SpaceLayers(IReadOnlyCollection<string> layerKeys, LayerAxis axis, int? gap = null)
     {
         var rects = GroupRects(layerKeys);
         int least = gap is null ? 3 : 2, most = axis == LayerAxis.Horizontal ? Size.Width : Size.Height;
@@ -480,7 +480,7 @@ public sealed partial class StudioDocument
     }
 
     // GUI Designer's Increase and Decrease (05-057): every gap by so many pixels, the first layer stays
-    public StudioDocument StepGaps(IReadOnlyCollection<string> layerKeys, LayerAxis axis, int by)
+    public Document StepGaps(IReadOnlyCollection<string> layerKeys, LayerAxis axis, int by)
     {
         var rects = GroupRects(layerKeys);
         int most = axis == LayerAxis.Horizontal ? Size.Width : Size.Height;
@@ -490,7 +490,7 @@ public sealed partial class StudioDocument
     }
 
     // A row, a column or a grid of scattered layers (05-058)
-    public StudioDocument TidyLayers(IReadOnlyCollection<string> layerKeys, TidyShape shape)
+    public Document TidyLayers(IReadOnlyCollection<string> layerKeys, TidyShape shape)
     {
         var rects = GroupRects(layerKeys);
         if (rects.Count < 2) throw new InvalidOperationException("There is nothing to tidy in fewer than 2 layers.");
@@ -499,7 +499,7 @@ public sealed partial class StudioDocument
     }
 
     // The layers stretched together into a new common frame (05-061)
-    public StudioDocument ScaleLayers(IReadOnlyCollection<string> layerKeys, PixelRect frame)
+    public Document ScaleLayers(IReadOnlyCollection<string> layerKeys, PixelRect frame)
     {
         var rects = GroupRects(layerKeys);
         if (rects.Count < 2) throw new InvalidOperationException("Stretching together needs at least 2 layers.");
@@ -509,7 +509,7 @@ public sealed partial class StudioDocument
 
     // The width, the height or both (no axis) of one of the layers for all of them (05-037, GUI Designer's Layout →
     // Sizing); their top left corners stay
-    public StudioDocument MatchLayers(IReadOnlyCollection<string> layerKeys, string like, LayerAxis? axis)
+    public Document MatchLayers(IReadOnlyCollection<string> layerKeys, string like, LayerAxis? axis)
     {
         var rects = GroupRects(layerKeys);
         if (rects.Count < 2) throw new InvalidOperationException("The same size needs at least 2 layers.");
@@ -535,7 +535,7 @@ public sealed partial class StudioDocument
     }
 
     // A group that already stands there comes back as this document
-    private StudioDocument Placed(OrderedDictionary<string, PixelRect> rects, IEnumerable<PixelRect> places)
+    private Document Placed(OrderedDictionary<string, PixelRect> rects, IEnumerable<PixelRect> places)
     {
         var placed = rects.Keys.Zip(places).ToDictionary(pair => pair.First, pair => pair.Second);
         return placed.All(pair => rects[pair.Key] == pair.Value) ? this : WithRects(placed);

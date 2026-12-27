@@ -42,7 +42,7 @@ public partial class EditorWindow
         if (!shown) return;
         bool own = !session.Blank && session.Document.Profile is null;
         PresetNote.Text = Loc.T(session.Blank ? "PanelOrDrawNote" : own ? "OwnSizeNote" : "OnePanelNote");
-        PanelPreset[] rows = [.. StudioDocument.Profiles.Select(panel =>
+        PanelPreset[] rows = [.. Document.Profiles.Select(panel =>
         {
             bool current = !session.Blank && panel.Key == session.Document.Profile, can = session.Blank || own || current;
             return Outline(panel.Key, panel.Value, current, can, Loc.T(session.Blank ? "PresetTip" : own ? "PresetOwnTip" : can ? "PresetPageTip" : "PresetOtherTip") + (can ? "" : commands["NewCommand"].Hint));

@@ -79,13 +79,13 @@ public static class ControlCatalog
 
     // The button's state a colour or a text belongs to ("states.feedback.fill"), null for any other field
     public static string? RoleOf(string? field) =>
-        field?.Split('.') is ["states", var role, "fill" or "textColor" or "text"] && StudioRules.Roles.Contains(role) ? role : null;
+        field?.Split('.') is ["states", var role, "fill" or "textColor" or "text"] && DocumentRules.Roles.Contains(role) ? role : null;
 
     private static ControlKind Button() => new("button", 172, 66,
     [
         new("Appearance", new PropertyRow(new("native.radius", "Radius", PropertyRule.NotNegative) { Optional = true })),
         // A state: its colours, then its text
-        new("States", [.. StudioRules.Roles.SelectMany(role => new[]
+        new("States", [.. DocumentRules.Roles.SelectMany(role => new[]
         {
             new PropertyRow(new($"states.{role}.fill", role, PropertyRule.Color) { LabelFrom = $"states.{role}.name", Tip = "StateFill" },
                 new($"states.{role}.textColor", role, PropertyRule.Color) { LabelFrom = $"states.{role}.name", Tip = "StateText" }),

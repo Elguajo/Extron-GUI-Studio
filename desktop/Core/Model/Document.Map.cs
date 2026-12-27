@@ -4,9 +4,9 @@ namespace Editor.Core.Model;
 
 // The screens' places on the canvas (05-084): "place": [x, y] of a screen's page. Only the editor uses it, so a file
 // without it is as before, an earlier Studio shows the row, and no panel gets it (ForPanel).
-public sealed partial class StudioDocument
+public sealed partial class Document
 {
-    public static ScreenPlace? PlaceOf(JsonNode? page) => page?[StudioRules.Place] is JsonArray { Count: 2 } place ? new(place[0]!.GetValue<int>(), place[1]!.GetValue<int>()) : null;
+    public static ScreenPlace? PlaceOf(JsonNode? page) => page?[DocumentRules.Place] is JsonArray { Count: 2 } place ? new(place[0]!.GetValue<int>(), place[1]!.GetValue<int>()) : null;
 
     private static JsonArray Written(ScreenPlace place) => new(place.X, place.Y);
 
@@ -21,7 +21,7 @@ public sealed partial class StudioDocument
     private List<DraftScreen> Shown(Draft draft) => frame["offline"]?["enabled"]?.GetValue<bool>() == false ? [.. draft.Screens.SkipLast(1)] : [.. draft.Screens];
 
     // One screen moves, the others stay where they are seen. Where it would run into another it stands beside it.
-    public StudioDocument PlaceScreen(string key, int x, int y)
+    public Document PlaceScreen(string key, int x, int y)
     {
         var now = ScreenPlaces();
         if (!now.TryGetValue(key, out var was)) throw new InvalidOperationException($"Unknown screen '{key}'.");
@@ -30,7 +30,7 @@ public sealed partial class StudioDocument
     }
 
     // All of them laid out by the links
-    public StudioDocument ArrangeScreens()
+    public Document ArrangeScreens()
     {
         var shown = Shown(new Draft(this));
         var places = ScreenMap.ByLinks(FlowScreens(shown), Behavior?.Links ?? [], Behavior?.StartPage ?? shown[0].Key, Size);
@@ -49,10 +49,10 @@ public sealed partial class StudioDocument
 
     private static int Side(JsonObject layer, int i) => layer["rect"] is JsonArray { Count: 4 } rect ? rect[i]!.GetValue<int>() : 0;
 
-    private StudioDocument WithPlaces(IReadOnlyDictionary<string, ScreenPlace> places)
+    private Document WithPlaces(IReadOnlyDictionary<string, ScreenPlace> places)
     {
         var draft = new Draft(this);
-        foreach (var (key, place) in places) draft.Screen(key).EditPage()[StudioRules.Place] = Written(place);
-        return new StudioDocument(draft);
+        foreach (var (key, place) in places) draft.Screen(key).EditPage()[DocumentRules.Place] = Written(place);
+        return new Document(draft);
     }
 }

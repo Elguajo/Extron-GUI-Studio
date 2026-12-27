@@ -32,7 +32,7 @@ public sealed partial class EditorSession
         int dx = Within(x, frame.Width, Size.Width) - frame.X, dy = Within(y, frame.Height, Size.Height) - frame.Y;
         var taken = Screen(ActiveScreen).Layers.Select(layer => layer.Rect).ToHashSet();
         var first = LayerClip.RectOf(clip.Layers[0]);
-        while (taken.Contains(first with { X = first.X + dx, Y = first.Y + dy })) (dx, dy) = (dx + StudioDocument.CopyShift, dy + StudioDocument.CopyShift);
+        while (taken.Contains(first with { X = first.X + dx, Y = first.Y + dy })) (dx, dy) = (dx + Document.CopyShift, dy + Document.CopyShift);
         Put(clip, [ActiveScreen], dx, dy);
 
         static int Within(double middle, int length, int room) => length >= room ? 0 : (int)Math.Clamp(Math.Round(middle - length / 2.0), 0, room - length);
@@ -118,7 +118,7 @@ public sealed partial class EditorSession
     public void UnlockAll() => Release(layer => layer.Locked, (d, keys) => d.LockLayers(keys, false));
     public void ShowAll() => Release(layer => layer.Hidden, (d, keys) => d.HideLayers(keys, false));
 
-    private void Release(Func<LayerView, bool> held, Func<StudioDocument, IReadOnlyCollection<string>, StudioDocument> change)
+    private void Release(Func<LayerView, bool> held, Func<Document, IReadOnlyCollection<string>, Document> change)
     {
         RequireEdit();
         List<string> keys = [.. Screen(ActiveScreen).Layers.Where(held).Select(layer => layer.Key)];

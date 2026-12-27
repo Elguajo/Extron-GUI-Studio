@@ -30,15 +30,15 @@ builder.Services
     .AddMcpServer(options =>
     {
         options.ServerInfo = new() { Name = "jilo", Title = "Jilo", Version = "0.1.0" };
-        options.ServerInstructions = StudioTools.Instructions;
+        options.ServerInstructions = EditorTools.Instructions;
     })
     .WithStdioServerTransport()
-    .WithTools([typeof(StudioTools)]);
+    .WithTools([typeof(EditorTools)]);
 await builder.Build().RunAsync();
 return 0;
 
 [McpServerToolType]
-public static class StudioTools
+public static class EditorTools
 {
     private static readonly Lock Gate = new();
 
@@ -55,7 +55,7 @@ public static class StudioTools
                 Keys address everything; Leave internal identifiers unchanged.
                 Operations (fields as in studio_commands):
                 """);
-            foreach (var op in StudioCommands.Operations) text.Append($"\n- {op.Name}: {op.Summary}");
+            foreach (var op in EditorCommands.Operations) text.Append($"\n- {op.Name}: {op.Summary}");
             text.Append("\nIn a batch, \"$N\" in a field or a list means what operation N returned: its key or keys.");
             return text.ToString();
         }
@@ -65,12 +65,12 @@ public static class StudioTools
     [Description("Lists the operations studio_edit accepts, each with a JSON Schema of its fields, and the canvas presets.")]
     public static string Commands() => Run(() => new JsonObject
     {
-        ["operations"] = new JsonArray(StudioCommands.Operations.Select(op => (JsonNode?)new JsonObject
+        ["operations"] = new JsonArray(EditorCommands.Operations.Select(op => (JsonNode?)new JsonObject
         {
             ["op"] = op.Name, ["summary"] = op.Summary, ["destructive"] = op.Effect == CommandEffect.Delete,
             ["fields"] = op.Parameters.DeepClone()
         }).ToArray()),
-        ["profiles"] = new JsonArray(StudioDocument.Profiles.Select(p => (JsonNode?)new JsonObject
+        ["profiles"] = new JsonArray(Document.Profiles.Select(p => (JsonNode?)new JsonObject
         {
             ["profile"] = p.Key, ["width"] = p.Value.Width, ["height"] = p.Value.Height
         }).ToArray())

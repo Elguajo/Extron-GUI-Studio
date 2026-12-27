@@ -5,7 +5,7 @@ using Editor.Core.Panels;
 // 05-104: two numbers with a sign between them in the fields of pixels
 internal static partial class Program
 {
-    static void CheckPixelText(StudioDocument home)
+    static void CheckPixelText(Document home)
     {
         foreach (var (text, value) in new[]
         {

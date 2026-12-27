@@ -22,7 +22,7 @@ internal static partial class Program
         string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
         string audio = Path.Combine(place, "Hall.studio.json"), small = Path.Combine(place, "Door.jilo"), broken = Path.Combine(place, "Broken.jilo"), gone = Path.Combine(place, "Gone.jilo");
         File.Copy(sample, audio);
-        using (ProjectFile.Create(small, StudioDocument.Create("portrait", "Door"))) { }
+        using (ProjectFile.Create(small, Document.Create("portrait", "Door"))) { }
         File.WriteAllText(broken, "{");
         File.SetLastWriteTime(audio, DateTime.Now.AddDays(-1));
 

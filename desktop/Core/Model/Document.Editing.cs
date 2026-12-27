@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 
 namespace Editor.Core.Model;
 
-public sealed partial class StudioDocument
+public sealed partial class Document
 {
     public LayerCopy AddLayer(string screenKey, string kind, PixelRect rect)
     {
@@ -27,12 +27,12 @@ public sealed partial class StudioDocument
         };
         control.Fill(layer, title, target.Page["background"]?.GetValue<string>());
         target.Insert(target.Layers.Count, layer);
-        return new(new StudioDocument(draft), key);
+        return new(new Document(draft), key);
     }
 
     // One action more for a button. The same source, event, action and target again is the link that is there already.
     // Loading keeps a link whose end went missing, for repair; a new link needs both ends.
-    public LinkAdded AddLink(string source, ControlEvent trigger, StudioAction action, string target)
+    public LinkAdded AddLink(string source, ControlEvent trigger, LinkAction action, string target)
     {
         var graph = Behavior ?? throw new InvalidOperationException($"{nameof(AddLink)} needs a Studio/2 document.");
         if (graph.FindEquivalentLink(source, trigger, action, target) is { } same)
@@ -47,7 +47,7 @@ public sealed partial class StudioDocument
 
     // When the button runs the link and what it does; its ends stay. A new action must fit the target. A link that
     // lost an end may still change its event: it keeps waiting for repair.
-    public StudioDocument EditLink(string key, ControlEvent trigger, StudioAction action)
+    public Document EditLink(string key, ControlEvent trigger, LinkAction action)
     {
         var link = Link(key);
         // Keep both distinct actions and their keys when the requested edit would duplicate another link.
@@ -60,18 +60,18 @@ public sealed partial class StudioDocument
 
     // The arrow's end moves to another page or popup (05-017); the key, the button and the event stay. The action
     // follows the target: a page is opened, a popup shown, unless the link was hiding one. It also repairs a lost target.
-    public StudioDocument RetargetLink(string key, string target)
+    public Document RetargetLink(string key, string target)
     {
         var link = Link(key);
         bool Holds(string kind) => frame[kind]!.AsArray().Any(screen => screen!["page"]!["key"]!.GetValue<string>() == target);
-        var action = Holds("pages") ? StudioAction.Navigate
+        var action = Holds("pages") ? LinkAction.Navigate
             : !Holds("popups") ? throw new InvalidOperationException($"'{target}' is not a page or popup.")
-            : link.Action == StudioAction.HidePopup ? StudioAction.HidePopup : StudioAction.ShowPopup;
+            : link.Action == LinkAction.HidePopup ? LinkAction.HidePopup : LinkAction.ShowPopup;
         if (link.Target == target || Behavior!.FindEquivalentLink(link.Source, link.Event, action, target, key) is not null) return this;
         return WithLinks(Behavior.Links.Select(l => l == link ? l with { Action = action, Target = target } : l));
     }
 
-    public StudioDocument RemoveLink(string key)
+    public Document RemoveLink(string key)
     {
         var link = Link(key);
         return WithLinks(Behavior!.Links.Where(l => l != link));
@@ -80,71 +80,71 @@ public sealed partial class StudioDocument
     private VisualLink Link(string key) => (Behavior ?? throw new InvalidOperationException("Links need a Studio/2 document."))
         .Links.FirstOrDefault(link => link.Key == key) ?? throw new InvalidOperationException($"Unknown link '{key}'.");
 
-    private static InvalidOperationException Unfit(LinkIssue issue, StudioAction action) => new(issue.Field == "source"
+    private static InvalidOperationException Unfit(LinkIssue issue, LinkAction action) => new(issue.Field == "source"
         ? $"'{issue.MissingOrInvalidKey}' is not a button."
-        : $"'{issue.MissingOrInvalidKey}' is not a {(action == StudioAction.Navigate ? "page" : "popup")}.");
+        : $"'{issue.MissingOrInvalidKey}' is not a {(action == LinkAction.Navigate ? "page" : "popup")}.");
 
     private static int FirstAvailable(HashSet<int> used, string field) => Enumerable.Range(1, 65535).FirstOrDefault(n => !used.Contains(n)) is int id && id > 0
         ? id : throw new InvalidOperationException($"No free {field} in 1–65535.");
 
     // The inspector edits known fields of a layer or screen, preserving keys and unrelated native data.
-    public StudioDocument WithProperty(string key, string field, string value, bool screen = false)
+    public Document WithProperty(string key, string field, string value, bool screen = false)
     {
         var draft = new Draft(this);
         SetProperty(draft, key, field, value, screen);
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     // The same value for several layers of one screen (05-037): every layer takes it or none does
-    public StudioDocument WithProperties(IReadOnlyCollection<string> layerKeys, string field, string value)
+    public Document WithProperties(IReadOnlyCollection<string> layerKeys, string field, string value)
     {
         var draft = new Draft(this);
         _ = FindGroup(draft.Screens, layerKeys);
         foreach (string key in layerKeys) SetProperty(draft, key, field, value, screen: false);
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     // Locked: the layer keeps its place and size, and the canvas passes over it (05-071). Its look, name and place in the
     // stack stay open, as in Figma.
-    public StudioDocument LockLayers(IReadOnlyCollection<string> layerKeys, bool locked) => WithFlag(layerKeys, StudioRules.Locked, locked);
+    public Document LockLayers(IReadOnlyCollection<string> layerKeys, bool locked) => WithFlag(layerKeys, DocumentRules.Locked, locked);
 
     // Hidden: neither drawn nor pressed in the editor. The GDL has it as any other layer
-    public StudioDocument HideLayers(IReadOnlyCollection<string> layerKeys, bool hidden) => WithFlag(layerKeys, StudioRules.Hidden, hidden);
+    public Document HideLayers(IReadOnlyCollection<string> layerKeys, bool hidden) => WithFlag(layerKeys, DocumentRules.Hidden, hidden);
 
-    private StudioDocument WithFlag(IReadOnlyCollection<string> layerKeys, string flag, bool on)
+    private Document WithFlag(IReadOnlyCollection<string> layerKeys, string flag, bool on)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
-        if (indexes.All(index => StudioRules.Is(owner.Layers[index], flag) == on)) return this;
+        if (indexes.All(index => DocumentRules.Is(owner.Layers[index], flag) == on)) return this;
         foreach (int index in indexes)
             if (on) owner.Edit(index)[flag] = true; else owner.Edit(index).Remove(flag);
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     private static void RequireUnlocked(JsonNode layer)
     {
-        if (StudioRules.Is(layer, StudioRules.Locked)) throw new InvalidOperationException($"Layer '{layer["name"]}' is locked. Unlock it to move or resize it.");
+        if (DocumentRules.Is(layer, DocumentRules.Locked)) throw new InvalidOperationException($"Layer '{layer["name"]}' is locked. Unlock it to move or resize it.");
     }
 
     // What a panel gets: every layer, without the marks only the editor uses. A hidden layer is shown there (the owner's
     // decision of 25.12.2026): hiding is for the work on the canvas.
-    public StudioDocument ForPanel()
+    public Document ForPanel()
     {
-        static bool Marked(JsonObject layer) => layer.ContainsKey(StudioRules.Locked) || layer.ContainsKey(StudioRules.Hidden) || layer.ContainsKey(StudioRules.Group);
-        if (!layers.Any(list => list.Any(Marked)) && !ScreensOf(frame).Any(screen => screen["page"]!.AsObject().ContainsKey(StudioRules.Place))) return this;
+        static bool Marked(JsonObject layer) => layer.ContainsKey(DocumentRules.Locked) || layer.ContainsKey(DocumentRules.Hidden) || layer.ContainsKey(DocumentRules.Group);
+        if (!layers.Any(list => list.Any(Marked)) && !ScreensOf(frame).Any(screen => screen["page"]!.AsObject().ContainsKey(DocumentRules.Place))) return this;
         var draft = new Draft(this);
         foreach (var screen in draft.Screens)
-            if (screen.Page.ContainsKey(StudioRules.Place)) screen.EditPage().Remove(StudioRules.Place);
+            if (screen.Page.ContainsKey(DocumentRules.Place)) screen.EditPage().Remove(DocumentRules.Place);
         foreach (var screen in draft.Screens)
             for (int i = 0; i < screen.Layers.Count; i++)
                 if (Marked(screen.Layers[i]))
                 {
                     var layer = screen.Edit(i);
-                    layer.Remove(StudioRules.Locked);
-                    layer.Remove(StudioRules.Hidden);
-                    layer.Remove(StudioRules.Group);
+                    layer.Remove(DocumentRules.Locked);
+                    layer.Remove(DocumentRules.Hidden);
+                    layer.Remove(DocumentRules.Group);
                 }
-        return new StudioDocument(draft);
+        return new Document(draft);
     }
 
     // How a layer looks (05-058): font, colours, alignment of the text, corners and lines. Not its words, place, IDs or
@@ -219,7 +219,7 @@ public sealed partial class StudioDocument
 
     // A layer of the same kind takes the whole look, another one with a text only the font: the same field means
     // another thing there, a shape's fill is a slider's level. What takes nothing stays as it is.
-    public StudioDocument WithLook(IReadOnlyCollection<string> layerKeys, LayerLook look)
+    public Document WithLook(IReadOnlyCollection<string> layerKeys, LayerLook look)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
@@ -239,7 +239,7 @@ public sealed partial class StudioDocument
             }
             changed |= !JsonNode.DeepEquals(before, layer);
         }
-        return changed ? new StudioDocument(draft) : this;
+        return changed ? new Document(draft) : this;
 
         static void Put(JsonObject into, JsonObject from, string field)
         {
@@ -264,7 +264,7 @@ public sealed partial class StudioDocument
         JsonNode parsed;
         if (field == "name")
         {
-            if (trimmed.Length == 0 || (screen && (node["name"]?.GetValue<string>() == StudioRules.OfflineName ||
+            if (trimmed.Length == 0 || (screen && (node["name"]?.GetValue<string>() == DocumentRules.OfflineName ||
                 screens.Any(s => s.Key != key && string.Equals(s.Page["name"]?.GetValue<string>(), trimmed, StringComparison.OrdinalIgnoreCase)))))
                 throw new InvalidOperationException("Enter a unique, nonempty screen name or a nonempty layer name.");
             parsed = JsonValue.Create(trimmed);

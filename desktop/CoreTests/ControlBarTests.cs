@@ -6,7 +6,7 @@ using Editor.Core.Panels;
 // Card 800 × 320, Title 390 × 56, Mute 172 × 66 at 112, 218, Volume 440 × 40 at 330, 230 on a 1280 × 800 screen.
 internal static partial class Program
 {
-    static void CheckControlBarModel(StudioDocument home)
+    static void CheckControlBarModel(Document home)
     {
         string untouched = home.Serialize();
         EditorSession Picked(params string[] keys) { var s = new EditorSession(home); s.SelectMany(keys); return s; }
@@ -204,9 +204,9 @@ internal static partial class Program
         Check(alike.Similar.Count == 0, "similar: a tool of Design");
         var small = alike.Layer("title")!.Data.DeepClone().AsObject();
         small["textColor"] = small["textColor"]!.GetValue<string>().ToLowerInvariant();
-        Check(StudioDocument.LookAlike(alike.Layer("title")!.Data, small) && !StudioDocument.LookAlike(alike.Layer("title")!.Data, alike.Layer("mute")!.Data), "similar: a colour in small letters is the same, another kind is not");
+        Check(Document.LookAlike(alike.Layer("title")!.Data, small) && !Document.LookAlike(alike.Layer("title")!.Data, alike.Layer("mute")!.Data), "similar: a colour in small letters is the same, another kind is not");
         small.Remove("textAlign");
-        Check(!StudioDocument.LookAlike(alike.Layer("title")!.Data, small) && !StudioDocument.LookAlike(small, alike.Layer("title")!.Data), "similar: a property only one of them has is a difference, asked either way");
+        Check(!Document.LookAlike(alike.Layer("title")!.Data, small) && !Document.LookAlike(small, alike.Layer("title")!.Data), "similar: a property only one of them has is a difference, asked either way");
         alike = Picked("title");
         alike.AddScreen(false);
         string elsewhere = alike.ActiveScreen;

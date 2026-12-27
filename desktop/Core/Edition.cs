@@ -33,8 +33,8 @@ public static class Edition
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(preset.Key);
             ArgumentException.ThrowIfNullOrWhiteSpace(preset.Label);
-            if (preset.Width is < 1 or > StudioRules.LargestCanvas ||
-                preset.Height is < 1 or > StudioRules.LargestCanvas)
+            if (preset.Width is < 1 or > DocumentRules.LargestCanvas ||
+                preset.Height is < 1 or > DocumentRules.LargestCanvas)
                 throw new InvalidDataException($"Invalid canvas size for {preset.Key}");
             sizes.Add(preset.Key, new(preset.Width, preset.Height));
             Labels.Add(preset.Key, preset.Label);

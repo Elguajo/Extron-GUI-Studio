@@ -6,16 +6,16 @@ using System.Text.Json.Nodes;
 namespace Editor.Core.Model;
 
 // The file changed after this window read it: another window or another program saved it.
-public sealed class ProjectConflictException(string path, StudioDocument disk, string revision)
+public sealed class ProjectConflictException(string path, Document disk, string revision)
     : InvalidOperationException($"'{System.IO.Path.GetFileName(path)}' was changed outside this window. " +
         "This window's version is kept as a draft and can be saved as a copy.")
 {
-    public StudioDocument Disk { get; } = disk;
+    public Document Disk { get; } = disk;
     public string Revision { get; } = revision;
 }
 
 // The last state of a window that ended without saving it. Stale: the project file changed since the draft's base.
-public sealed record RecoveredDraft(StudioDocument Document, bool Stale, DateTime SavedAtUtc)
+public sealed record RecoveredDraft(Document Document, bool Stale, DateTime SavedAtUtc)
 {
     internal string File { get; init; } = "";
 }
@@ -47,10 +47,10 @@ public sealed class ProjectFile : IDisposable
 
     public string Path { get; private set; }
     public string Revision { get; private set; }
-    public StudioDocument Saved { get; private set; }
+    public Document Saved { get; private set; }
     public IReadOnlyList<RecoveredDraft> Recovered => recovered.AsReadOnly();
 
-    private ProjectFile(string path, StudioDocument saved, string revision, string? draftFolder = null)
+    private ProjectFile(string path, Document saved, string revision, string? draftFolder = null)
     {
         draftDirectory = draftFolder ?? System.IO.Path.GetDirectoryName(path)!;
         Path = path;
@@ -62,7 +62,7 @@ public sealed class ProjectFile : IDisposable
         catch { owner.Dispose(); throw; }
     }
 
-    public static ProjectFile Create(string path, StudioDocument document)
+    public static ProjectFile Create(string path, Document document)
     {
         path = System.IO.Path.GetFullPath(path);
         byte[] bytes = Encode(document);
@@ -79,7 +79,7 @@ public sealed class ProjectFile : IDisposable
     }
 
     // What the file holds, for a look at it: no owner, no drafts, nothing beside the file (05-074)
-    public static StudioDocument Peek(string path) => Decode(System.IO.File.ReadAllBytes(path));
+    public static Document Peek(string path) => Decode(System.IO.File.ReadAllBytes(path));
 
     // The name a person knows the project by: the file's without its ending
     public static string Title(string path)
@@ -119,7 +119,7 @@ public sealed class ProjectFile : IDisposable
         .First(one => !Taken(Beside(path, one)));
 
     // A copy byte for byte, or of the project as a window has it now. Never over a file.
-    public static void Copy(string path, string target, StudioDocument? current = null) =>
+    public static void Copy(string path, string target, Document? current = null) =>
         Replace(System.IO.Path.GetFullPath(target), current is null ? System.IO.File.ReadAllBytes(path) : Encode(current), overwrite: false);
 
     // A project no window of this Studio holds
@@ -170,19 +170,19 @@ public sealed class ProjectFile : IDisposable
         return new ProjectFile(path, Decode(bytes), Hash(bytes), draftFolder);
     }
 
-    public bool IsModified(StudioDocument current) => !current.SameAs(Saved);
+    public bool IsModified(Document current) => !current.SameAs(Saved);
 
     // The revision of the file as it is on disk now: differs from Revision after another window or program saved it.
     public string DiskRevision() => Hash(System.IO.File.ReadAllBytes(Path));
 
-    public void Save(StudioDocument current)
+    public void Save(Document current)
     {
         Interlocked.Increment(ref turn);
         lock (gate) SaveNow(current);
     }
 
     // The same without waiting for the disk. A newer save, draft or discard makes this one void.
-    public Task SaveLater(StudioDocument current) => Later(() => SaveNow(current));
+    public Task SaveLater(Document current) => Later(() => SaveNow(current));
 
     private Task Later(Action write)
     {
@@ -190,7 +190,7 @@ public sealed class ProjectFile : IDisposable
         return writing = Task.Run(() => { lock (gate) if (mine == Volatile.Read(ref turn)) write(); });
     }
 
-    private void SaveNow(StudioDocument current)
+    private void SaveNow(Document current)
     {
         if (current.SameAs(Saved)) return;
         byte[] bytes = Encode(current);
@@ -217,22 +217,22 @@ public sealed class ProjectFile : IDisposable
     }
 
     // The local version after a conflict: a new file, never over an existing one.
-    public ProjectFile SaveCopy(StudioDocument current, string path)
+    public ProjectFile SaveCopy(Document current, string path)
     {
         var copy = Create(path, current);
         DiscardDraft();
         return copy;
     }
 
-    public void KeepDraft(StudioDocument current, bool stale = false)
+    public void KeepDraft(Document current, bool stale = false)
     {
         Interlocked.Increment(ref turn);
         lock (gate) WriteDraft(current, stale);
     }
 
-    public Task KeepDraftLater(StudioDocument current, bool stale = false) => Later(() => WriteDraft(current, stale));
+    public Task KeepDraftLater(Document current, bool stale = false) => Later(() => WriteDraft(current, stale));
 
-    private void WriteDraft(StudioDocument current, bool stale)
+    private void WriteDraft(Document current, bool stale)
     {
         // A second crash must not rebase a recovered, stale draft onto the newer file.
         var draft = new JsonObject { ["base"] = stale ? "" : Revision, ["project"] = current.Envelope() };
@@ -300,7 +300,7 @@ public sealed class ProjectFile : IDisposable
             try
             {
                 if (JsonNode.Parse(System.IO.File.ReadAllText(file)) is not JsonObject draft || draft["project"] is null) continue;
-                var document = StudioDocument.Read(draft["project"]!.ToJsonString());
+                var document = Document.Read(draft["project"]!.ToJsonString());
                 found.Add(new(document, draft["base"]?.GetValue<string>() != Revision, System.IO.File.GetLastWriteTimeUtc(file)) { File = file });
             }
             catch (Exception ex) when (ex is JsonException or InvalidDataException or InvalidOperationException or IOException)
@@ -369,10 +369,10 @@ public sealed class ProjectFile : IDisposable
 
     internal static string Hash(byte[] bytes) => Convert.ToHexString(SHA256.HashData(bytes));
 
-    private static byte[] Encode(StudioDocument document) => ProjectText.Format(document.Envelope());
+    private static byte[] Encode(Document document) => ProjectText.Format(document.Envelope());
 
     // The next .jilo is planned as a ZIP (docs/format/SGDL_SPEC.ru.md). This Studio tells it from a damaged file and leaves it alone.
-    private static StudioDocument Decode(byte[] bytes) => bytes.AsSpan().StartsWith("PK"u8)
+    private static Document Decode(byte[] bytes) => bytes.AsSpan().StartsWith("PK"u8)
         ? throw new InvalidDataException("This project was saved by a newer Studio. Update Studio to open it.")
-        : StudioDocument.Read(Encoding.UTF8.GetString(bytes).TrimStart('﻿'));
+        : Document.Read(Encoding.UTF8.GetString(bytes).TrimStart('﻿'));
 }

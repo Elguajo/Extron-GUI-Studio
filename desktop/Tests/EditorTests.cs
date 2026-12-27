@@ -8,7 +8,7 @@ using SkiaSharp;
 // 04-003: the editor's canvas over Home. Input → expected result as written in docs/history/04-003-home-canvas.md.
 internal static partial class Program
 {
-    static void CheckEditor(StudioDocument home)
+    static void CheckEditor(Document home)
     {
         // Settings of this run go to a temporary file, never to the user's profile
         var settingsDir = Directory.CreateTempSubdirectory("EditorSettings-");
@@ -95,7 +95,7 @@ internal static partial class Program
             "leaving Try returns to Logic with Mute selected, document unchanged");
 
         // A project with links: Try runs them; Logic draws the arrows
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         string original = audio.Serialize();
         var flow = new EditorSession(audio);
         Check(string.Join(",", flow.BehaviorOf("open-audio").Select(EditorWindow.Describe)) == "Press → Audio" &&

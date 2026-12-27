@@ -50,7 +50,7 @@ public sealed class HomeFile(string path, string name, bool sample) : INotifyPro
     }
 
     // What the disk holds. Read away from the window's thread; the picture is drawn on it.
-    internal sealed record Look(DateTime? Written, StudioDocument? Document);
+    internal sealed record Look(DateTime? Written, Document? Document);
 
     internal static Look Read(string path)
     {
@@ -67,7 +67,7 @@ public sealed class HomeFile(string path, string name, bool sample) : INotifyPro
 
     // open: the project as it is in its tab, newer than the file. The document alone: what the editor shows meanwhile, as a
     // button in Feedback (05-079), is not the project's look
-    internal void Show(Look look, StudioDocument? open, Func<StudioDocument, string> panel)
+    internal void Show(Look look, Document? open, Func<Document, string> panel)
     {
         (Written, Gone, Known) = (look.Written, look.Written is null, true);
         try

@@ -10,7 +10,7 @@ internal static partial class Program
 {
     static void CheckScreenNames()
     {
-        static StudioDocument Sample(string name) => StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", name + ".json")));
+        static Document Sample(string name) => Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", name + ".json")));
         foreach (string name in new[] { "Boardroom", "Restaurant" })
         {
             CheckNames(Sample(name), name);
@@ -29,14 +29,14 @@ internal static partial class Program
         for (int i = 1; i <= 6; i++)
         {
             var page = many.AddPage($"Room {i}");
-            many = page.Document.AddLink("open-audio", ControlEvent.Press, StudioAction.Navigate, page.Key).Document;
+            many = page.Document.AddLink("open-audio", ControlEvent.Press, LinkAction.Navigate, page.Key).Document;
         }
         CheckNames(many, "eight in a column");
     }
 
     // The map laid out by the links and seen whole. Another name on a screen must leave the others and the frame of the
     // current one as they were, whichever screen is the current one, and a name is taken by the mouse where it is drawn.
-    static void CheckNames(StudioDocument document, string about)
+    static void CheckNames(Document document, string about)
     {
         const int width = 1100, height = 600;
         var laid = new EditorSession(document);
@@ -73,15 +73,15 @@ internal static partial class Program
             .Any(y => SceneLayout.NameAt(laid, camera, inside.MidX, inside.Top + y) is not null)).Select(at => at.Screen.Name).ToList();
         Check(wrong.Count == 0, $"names, {about}: no name is taken through a screen{(wrong.Count > 0 ? ": " + wrong[0] : "")}");
 
-        static StudioDocument Renamed(StudioDocument document, string screen)
+        static Document Renamed(Document document, string screen)
         {
             var file = JsonNode.Parse(document.Serialize())!;
             var data = file["document"]!;
             var pages = data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Append(data["offline"]).Select(one => one!["page"]!);
             pages.First(page => (string)page["key"]! == screen)["name"] = "MWMWMWMWMW";
-            return StudioDocument.Read(file.ToJsonString());
+            return Document.Read(file.ToJsonString());
         }
-        static SKBitmap Drawn(StudioDocument document, string active)
+        static SKBitmap Drawn(Document document, string active)
         {
             var session = new EditorSession(document);
             session.SetMode(EditorMode.Logic);

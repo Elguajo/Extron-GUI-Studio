@@ -10,7 +10,7 @@ public sealed class FieldDragTool : ICanvasTool
 {
     private const int Far = 10;
     private readonly EditorSession session;
-    private readonly StudioDocument document;
+    private readonly Document document;
     private readonly IReadOnlyList<string> keys;
     private readonly IReadOnlyDictionary<string, PixelRect> start;
     private readonly double from;

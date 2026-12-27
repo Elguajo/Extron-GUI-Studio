@@ -10,10 +10,10 @@ public enum CommandEffect { Edit, Delete }
 public sealed record CommandInfo(string Name, string Summary, CommandEffect Effect, JsonObject Parameters);
 
 // The edits agents may make (04-004, docs/research/agents). Every channel uses this one list: the MCP server,
-// a command line, the built-in assistant of v3.0 and the tests. Each operation calls the same StudioDocument method
+// a command line, the built-in assistant of v3.0 and the tests. Each operation calls the same Document method
 // as the editor, so the document's own checks apply; nothing here writes the document's JSON directly.
 // Object and Control IDs are always given by the core, never by the agent.
-public static class StudioCommands
+public static class EditorCommands
 {
     private const string LayerField = "The layer's key, as studio_overview lists it.";
     private const string LayersField = "The layers' keys, all on one screen.";
@@ -34,7 +34,7 @@ public static class StudioCommands
         new("setPanel", "Gives a project with a canvas of its own size (profile null) its touch panel; rects stay as they are.", CommandEffect.Edit,
             Schema(("profile", "string", "A profile studio_commands lists."))),
         new("setCanvasSize", "Changes the size of a canvas that has no touch panel (profile null).", CommandEffect.Edit,
-            Schema(("width", "integer", $"1 to {StudioRules.LargestCanvas} pixels."), ("height", "integer", $"1 to {StudioRules.LargestCanvas} pixels."))),
+            Schema(("width", "integer", $"1 to {DocumentRules.LargestCanvas} pixels."), ("height", "integer", $"1 to {DocumentRules.LargestCanvas} pixels."))),
         new("setScreenProperty", "Renames a page or popup or sets a screen's background.", CommandEffect.Edit,
             Schema(("screen", "string", "The page or popup key."), ("field", "string", "name or background."), ("value", "string", Value))),
         new("addControl", $"Adds a {Kinds} in front of a screen's layers; Studio gives its key, Object ID and Control ID. Result: key.", CommandEffect.Edit,
@@ -141,7 +141,7 @@ public static class StudioCommands
     // Runs the operations in order on a copy: all of them apply or none. "$N" in a string field means the key
     // operation N returned, so one batch can add a page and link a button to it. In a list of layers it stands for all
     // the keys that operation returned.
-    public static (StudioDocument Document, JsonArray Results) ApplyAll(StudioDocument document, JsonArray operations)
+    public static (Document Document, JsonArray Results) ApplyAll(Document document, JsonArray operations)
     {
         if (operations.Count == 0) throw new InvalidOperationException("No operations.");
         var results = new JsonArray();
@@ -161,7 +161,7 @@ public static class StudioCommands
         return (document, results);
     }
 
-    public static (StudioDocument Document, JsonObject Result) Apply(StudioDocument document, JsonObject op)
+    public static (Document Document, JsonObject Result) Apply(Document document, JsonObject op)
     {
         string name = op["op"] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>()
             : throw new InvalidOperationException("Missing \"op\".");
@@ -307,7 +307,7 @@ public static class StudioCommands
     // ---------- Reading ----------
 
     // What an agent reads before editing: screens with their layers, links and problems, keys first.
-    public static JsonObject Overview(StudioDocument document)
+    public static JsonObject Overview(Document document)
     {
         var data = document.Snapshot();
         bool interactive = document.Behavior is not null;
@@ -325,8 +325,8 @@ public static class StudioCommands
                     ["objectId"] = layer["objectId"]?.DeepClone()
                 };
                 if (layer["controlId"] is { } control) item["controlId"] = control.DeepClone();
-                foreach (string flag in new[] { StudioRules.Locked, StudioRules.Hidden }) if (StudioRules.Is(layer, flag)) item[flag] = true;
-                if (StudioRules.GroupOf(layer) is { } group) item["group"] = group;
+                foreach (string flag in new[] { DocumentRules.Locked, DocumentRules.Hidden }) if (DocumentRules.Is(layer, flag)) item[flag] = true;
+                if (DocumentRules.GroupOf(layer) is { } group) item["group"] = group;
                 layers.Add(item);
             }
             screens.Add(new JsonObject
@@ -350,7 +350,7 @@ public static class StudioCommands
     }
 
     // One layer with all its fields: states, colours, text.
-    public static JsonObject Layer(StudioDocument document, string key)
+    public static JsonObject Layer(Document document, string key)
     {
         foreach (var (screen, _) in Screens(document.Snapshot()))
             foreach (var layer in screen["layers"]!.AsArray())
@@ -360,7 +360,7 @@ public static class StudioCommands
     }
 
     // What needs fixing before Try or export, tied to a key and a field. Export runs its own full check.
-    public static JsonArray Check(StudioDocument document)
+    public static JsonArray Check(Document document)
     {
         var issues = new JsonArray();
         foreach (var issue in document.Behavior?.Issues ?? [])
@@ -402,7 +402,7 @@ public static class StudioCommands
 
     // What a batch changes, for a dry run and for the answer after it applied: layers added, removed, moved,
     // changed; screens; links; start page. Keys, not positions in arrays, tell old from new.
-    public static JsonArray Describe(StudioDocument before, StudioDocument after)
+    public static JsonArray Describe(Document before, Document after)
     {
         var changes = new JsonArray();
         var a = before.Snapshot();
@@ -454,7 +454,7 @@ public static class StudioCommands
         // Told of screens that were put somewhere; in the row of a map never touched a new page shifts the popups by itself
         var oldPlaces = before.ScreenPlaces();
         foreach (var (key, screen) in newScreens)
-            if (StudioDocument.PlaceOf(screen["page"]) is { } place && oldPlaces.TryGetValue(key, out var was) && was != place)
+            if (Document.PlaceOf(screen["page"]) is { } place && oldPlaces.TryGetValue(key, out var was) && was != place)
                 changes.Add(Change("screenMoved", key, $"Screen '{key}' stands at [{place.X},{place.Y}] on the canvas."));
         if (!JsonNode.DeepEquals(a["startPage"], b["startPage"]))
             changes.Add(Change("startPage", b["startPage"]?.GetValue<string>() ?? "", $"Start page is now '{b["startPage"]}'."));
@@ -490,7 +490,7 @@ public static class StudioCommands
                 (Key: l!["key"]!.GetValue<string>(), Screen: s.Screen["page"]!["key"]!.GetValue<string>(), Layer: l.AsObject())))
             .ToDictionary(x => x.Key, x => (x.Screen, x.Layer), StringComparer.Ordinal);
 
-    private static JsonArray Rect(StudioDocument document, string key) =>
+    private static JsonArray Rect(Document document, string key) =>
         Layer(document, key)["layer"]!["rect"] as JsonArray is { Count: 4 } rect
             ? rect
             : throw new InvalidOperationException($"Layer '{key}' has no rect.");
@@ -504,11 +504,11 @@ public static class StudioCommands
         var other => throw new InvalidOperationException($"Unknown event '{other}': press or release.")
     };
 
-    private static StudioAction Action(JsonObject op) => Text(op, "action") switch
+    private static LinkAction Action(JsonObject op) => Text(op, "action") switch
     {
-        "navigate" => StudioAction.Navigate,
-        "showPopup" => StudioAction.ShowPopup,
-        "hidePopup" => StudioAction.HidePopup,
+        "navigate" => LinkAction.Navigate,
+        "showPopup" => LinkAction.ShowPopup,
+        "hidePopup" => LinkAction.HidePopup,
         var other => throw new InvalidOperationException($"Unknown action '{other}': navigate, showPopup or hidePopup.")
     };
 

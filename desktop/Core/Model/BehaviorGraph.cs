@@ -5,10 +5,10 @@ using System.Text.Json.Serialization;
 namespace Editor.Core.Model;
 
 public enum ControlEvent { Press, Release }
-public enum StudioAction { Navigate, ShowPopup, HidePopup }
+public enum LinkAction { Navigate, ShowPopup, HidePopup }
 
 // One link per arrow. Matching actions run in document order.
-public sealed record VisualLink(string Key, string Source, ControlEvent Event, StudioAction Action, string Target);
+public sealed record VisualLink(string Key, string Source, ControlEvent Event, LinkAction Action, string Target);
 public sealed record LinkIssue(string LinkKey, string Field, string MissingOrInvalidKey);
 
 public sealed class BehaviorGraph
@@ -29,13 +29,13 @@ public sealed class BehaviorGraph
     public IReadOnlyList<VisualLink> Links { get; }
     public IReadOnlyList<LinkIssue> Issues { get; }
 
-    public VisualLink? FindEquivalentLink(string source, ControlEvent trigger, StudioAction action, string target, string? exceptKey = null) =>
+    public VisualLink? FindEquivalentLink(string source, ControlEvent trigger, LinkAction action, string target, string? exceptKey = null) =>
         Links.FirstOrDefault(l => l.Key != exceptKey && l.Source == source && l.Event == trigger && l.Action == action && l.Target == target);
 
     internal static JsonArray Encode(IEnumerable<VisualLink> links) =>
         JsonSerializer.SerializeToNode(links, Options)!.AsArray();
 
-    // layers: of each screen, pages, popups and the Offline Page, when data holds none itself (StudioDocument.Parts)
+    // layers: of each screen, pages, popups and the Offline Page, when data holds none itself (Document.Parts)
     internal BehaviorGraph(JsonObject data, IReadOnlyList<IReadOnlyList<JsonObject>>? layers = null)
     {
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);  // of every button
@@ -100,7 +100,7 @@ public sealed class BehaviorGraph
                 throw new InvalidDataException("Each link needs a unique key, source and target.");
             if (owners.TryGetValue(link.Source, out var owner)) buttonOwners[link.Source] = owner;
             else issues.Add(new(link.Key, "source", link.Source));
-            var targets = link.Action == StudioAction.Navigate ? pages : popups;
+            var targets = link.Action == LinkAction.Navigate ? pages : popups;
             if (!targets.Contains(link.Target)) issues.Add(new(link.Key, "target", link.Target));
         }
         Links = Array.AsReadOnly(links);
@@ -138,14 +138,14 @@ public sealed class BehaviorGraph
                 handled = true;
                 switch (link.Action)
                 {
-                    case StudioAction.Navigate:
+                    case LinkAction.Navigate:
                         Page = link.Target;
                         Popup = null;
                         break;
-                    case StudioAction.ShowPopup:
+                    case LinkAction.ShowPopup:
                         Popup = link.Target;
                         break;
-                    case StudioAction.HidePopup:
+                    case LinkAction.HidePopup:
                         if (Popup == link.Target) Popup = null;
                         break;
                 }

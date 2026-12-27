@@ -10,9 +10,9 @@ using SkiaSharp;
 // 05-008, step 5: a control and a link are drawn by tools that need no window, and the window ends every gesture in one place.
 internal static partial class Program
 {
-    static void CheckCanvasTools(StudioDocument home)
+    static void CheckCanvasTools(Document home)
     {
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var camera = new Camera(.5, 100, 80);
         int second = audio.Size.Width + SceneLayout.Gap;
 
@@ -62,7 +62,7 @@ internal static partial class Program
             var popup = camera.ToView(2 * second + 50, 50);
             link.Update(camera, popup.X, popup.Y, false, false);
             link.Commit();
-            Check(session.Document.Behavior!.Links[^1] is { Source: "open-audio", Action: StudioAction.ShowPopup, Target: "volume" }, "an arrow to a popup shows it");
+            Check(session.Document.Behavior!.Links[^1] is { Source: "open-audio", Action: LinkAction.ShowPopup, Target: "volume" }, "an arrow to a popup shows it");
         }
 
         CheckLinkEnds(audio);
@@ -140,7 +140,7 @@ internal static partial class Program
         }
     }
 
-    static void CheckToolPreviews(StudioDocument home)
+    static void CheckToolPreviews(Document home)
     {
         const int width = 1300, height = 820;
         static SKColor[] Pixels(Action<SKCanvas> paint)
@@ -231,7 +231,7 @@ internal static partial class Program
     }
 
     // 05-017: links as FigJam's connectors. The Link tool stays on; an arrow's end is pulled to another screen
-    static void CheckLinkEnds(StudioDocument audio)
+    static void CheckLinkEnds(Document audio)
     {
         var view = new Camera(.25, 40, 120);
         int step = audio.Size.Width + SceneLayout.Gap;
@@ -267,7 +267,7 @@ internal static partial class Program
             pull.Update(view, popup.X, popup.Y, false, false);
             Check(!session.CanUndo, "the document waits for the release");
             pull.Commit();
-            Check(session.Document.Behavior!.Links.Single(l => l.Key == "to-audio") is { Target: "volume", Action: StudioAction.ShowPopup }, "an end let go on a popup leads the link there and shows it");
+            Check(session.Document.Behavior!.Links.Single(l => l.Key == "to-audio") is { Target: "volume", Action: LinkAction.ShowPopup }, "an end let go on a popup leads the link there and shows it");
             Check(session.Undo() && !session.CanUndo && session.Document.Serialize() == audio.Serialize(), "one undo brings the target back");
         }
 

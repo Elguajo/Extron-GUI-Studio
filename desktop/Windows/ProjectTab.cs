@@ -38,7 +38,7 @@ public sealed class ProjectTab : INotifyPropertyChanged
     // Nothing on disk is this project's own yet, so it stays unsaved whatever is undone
     internal bool Restored { get; private set; }
     public EditorSession Session { get; internal set; }
-    internal StudioDocument Observed { get; set; }
+    internal Document Observed { get; set; }
     internal bool CopyOnly { get; set; }
     internal bool StaleDraft { get; set; }
     internal bool DraftWarning { get; set; }

@@ -272,14 +272,14 @@ internal static partial class Program
         Check(Directory.GetFiles(spares, "*.studio.json").Count(file => !Path.GetFileName(file).StartsWith('.')) == 1, "canvas: a safety copy is kept");
         session.Undo();
         window.FlushDraft();
-        Check(ProjectFile.Abandoned(spares).Count == 0 && Spares() == 2 && StudioDocument.Read(File.ReadAllText(Directory.GetFiles(spares, "*.studio.json").Single(file => !Path.GetFileName(file).StartsWith('.')))).Serialize() == session.Document.Serialize(), "canvas: the copy follows the edits and belongs to this window");
+        Check(ProjectFile.Abandoned(spares).Count == 0 && Spares() == 2 && Document.Read(File.ReadAllText(Directory.GetFiles(spares, "*.studio.json").Single(file => !Path.GetFileName(file).StartsWith('.')))).Serialize() == session.Document.Serialize(), "canvas: the copy follows the edits and belongs to this window");
         window.NewCanvas();
         Check(Names() == "Untitled *Untitled 2" && window.Session.Blank, "canvas: the next one has a number");
         window.CloseTab(window.Project!);
         Reject(() => window.SaveProject(), "canvas: saving needs a file name");
         string file = Path.Combine(dir, "Lobby.studio.json");
         window.SaveProject(file);
-        Check(Names() == "*Lobby" && !window.Modified && session.Document.Name == "Lobby" && StudioDocument.Read(File.ReadAllText(file)).Name == "Lobby" && Spares() == 0 && saved.LastProject == file, "canvas: the first saving names the project and takes the copy away");
+        Check(Names() == "*Lobby" && !window.Modified && session.Document.Name == "Lobby" && Document.Read(File.ReadAllText(file)).Name == "Lobby" && Spares() == 0 && saved.LastProject == file, "canvas: the first saving names the project and takes the copy away");
         while (session.CanUndo) session.Undo();
         Check(!session.Blank && session.Document.Name == "Lobby" && session.Screens.Count == 1 && session.Redo() && session.Document.Name == "Lobby", "canvas: no undo leads out of a saved project or back to its old name");
         window.SaveProject();
@@ -341,7 +341,7 @@ internal static partial class Program
 
         // Studio ended without closing: the next start brings the work back
         Directory.CreateDirectory(spares);
-        var left = StudioDocument.Create("portrait", "Untitled").AddPage("Lost").Document;
+        var left = Document.Create("portrait", "Untitled").AddPage("Lost").Document;
         ProjectFile.Create(Path.Combine(spares, "lost.studio.json"), left).Dispose();
         File.WriteAllText(Path.Combine(spares, "broken.studio.json"), "{");
         window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };

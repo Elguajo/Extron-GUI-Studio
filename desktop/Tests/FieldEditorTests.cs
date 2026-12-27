@@ -22,7 +22,7 @@ internal static partial class Program
         public void RefreshPanel() => Renewed++;
     }
 
-    static void CheckFieldEditor(StudioDocument home)
+    static void CheckFieldEditor(Document home)
     {
         var session = new EditorSession(home);
         session.Select("mute");

@@ -10,7 +10,7 @@ using Editor.Windows;
 // (docs/DEVELOPMENT_ROADMAP.ru.md, "Как не сломать работающее"). Each step is checked closely elsewhere.
 internal static partial class Program
 {
-    static void CheckMainScenario(StudioDocument home, string dir)
+    static void CheckMainScenario(Document home, string dir)
     {
         string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
         string file = Path.Combine(dir, "Scenario.studio.json");
@@ -43,7 +43,7 @@ internal static partial class Program
         window.Press(new Point(audio + 710, 510), ModifierKeys.None);
         window.DragTo(new Point(640, 700), ModifierKeys.None);
         window.Release();
-        Check(window.Session.Document.Behavior!.Links[^1] is { Action: StudioAction.Navigate, Target: "home" } arrow && arrow.Source == back,
+        Check(window.Session.Document.Behavior!.Links[^1] is { Action: LinkAction.Navigate, Target: "home" } arrow && arrow.Source == back,
             "main scenario: an arrow from it links to the first screen");
         window.SaveProject();
         string saved = window.Session.Document.Serialize();

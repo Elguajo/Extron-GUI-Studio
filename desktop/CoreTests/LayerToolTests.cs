@@ -9,7 +9,7 @@ using Editor.Core.Panels;
 // (05-070), lock and hide (05-071). Home: Card, Title, Mute, Volume from the back to the front.
 internal static partial class Program
 {
-    static void CheckLayerTools(StudioDocument home, string dir)
+    static void CheckLayerTools(Document home, string dir)
     {
         CheckListDrop(home, dir);
         CheckCopyRepeat(home);
@@ -19,9 +19,9 @@ internal static partial class Program
     }
 
     static string Stack(EditorSession session) => string.Join(" ", session.Screen(session.ActiveScreen).Layers.Select(layer => layer.Key));
-    static StudioDocument Asked(StudioDocument document, string batch) => StudioCommands.ApplyAll(document, JsonNode.Parse(batch)!.AsArray()).Document;
+    static Document Asked(Document document, string batch) => EditorCommands.ApplyAll(document, JsonNode.Parse(batch)!.AsArray()).Document;
 
-    static void CheckListDrop(StudioDocument home, string dir)
+    static void CheckListDrop(Document home, string dir)
     {
         var session = new EditorSession(home);
         var list = new LayerList(session);
@@ -61,7 +61,7 @@ internal static partial class Program
         Check(!list.Drop(4), "list drop: Logic keeps the order");
     }
 
-    static void CheckCopyRepeat(StudioDocument home)
+    static void CheckCopyRepeat(Document home)
     {
         var session = new EditorSession(home);
         var mute = session.RectOf("mute");
@@ -101,7 +101,7 @@ internal static partial class Program
         Check(session.SelectionBounds!.Value.Y - new EditorSession(home).RectOf("title").Y == 2 * 212, "a group repeats its way too");
         int home_X(string key) => new EditorSession(home).RectOf(key).X;
 
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         session = new EditorSession(audio);
         session.Select("open-audio");
         var there = session.RectOf("open-audio") with { X = 700 };
@@ -115,7 +115,7 @@ internal static partial class Program
         Check(session.Undo() && !session.CanUndo && session.Document.Serialize() == audio.Serialize(), "a copy to another page is one undo step");
     }
 
-    static void CheckLockAndHide(StudioDocument home, string dir)
+    static void CheckLockAndHide(Document home, string dir)
     {
         var session = new EditorSession(home);
         var list = new LayerList(session);
@@ -175,7 +175,7 @@ internal static partial class Program
         Check(string.Join(" ", new EditorSession(panel).Screens[0].Layers.Select(layer => layer.Key)) == "card title mute volume" && !panel.Serialize().Contains("\"locked\"") && !panel.Serialize().Contains("\"hidden\"") &&
             ReferenceEquals(home.ForPanel(), home), "for a panel: every layer, the hidden one too, without the marks of the editor; without them the document itself");
 
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var linked = audio.HideLayers(["open-audio"], true);
         Check(linked.Behavior!.Links.Count == audio.Behavior!.Links.Count && linked.ForPanel().Serialize() == audio.Serialize(),
             "for a panel: a hidden button keeps its links");
@@ -191,6 +191,6 @@ internal static partial class Program
         Check(run.TryPage == "audio", "lock: Try presses the button as usual");
         var bad = home.Snapshot();
         bad["layers"]![2]!["locked"] = "yes";
-        Reject(() => StudioDocument.Read(bad.ToJsonString()), "a lock that is not true or false");
+        Reject(() => Document.Read(bad.ToJsonString()), "a lock that is not true or false");
     }
 }

@@ -85,7 +85,7 @@ public sealed class SmartSelection
     }
 }
 
-public sealed partial class StudioDocument
+public sealed partial class Document
 {
     // Null when they do not stand evenly
     public SmartSelection? SmartOf(IReadOnlyCollection<string> layerKeys)
@@ -93,17 +93,17 @@ public sealed partial class StudioDocument
         var (owner, indexes) = FindGroup(new Draft(this).Screens, layerKeys);
         var layers = indexes.Select(index => owner.Layers[index]).ToList();
         if (layers.Count < 2 || layers.Any(layer => layer["rect"] is not System.Text.Json.Nodes.JsonArray { Count: 4 })) return null;
-        var whole = layers.GroupBy(layer => StudioRules.GroupOf(layer)).Where(group => group.Key is not null &&
-            owner.Layers.Count(layer => StudioRules.GroupOf(layer) == group.Key) == group.Count()).Select(group => group.Key).ToHashSet();
+        var whole = layers.GroupBy(layer => DocumentRules.GroupOf(layer)).Where(group => group.Key is not null &&
+            owner.Layers.Count(layer => DocumentRules.GroupOf(layer) == group.Key) == group.Count()).Select(group => group.Key).ToHashSet();
         return SmartSelection.Of(layers.Select(layer => (LayerClip.KeyOf(layer), LayerClip.RectOf(layer),
-            StudioRules.GroupOf(layer) is { } group && whole.Contains(group) ? group : null)));
+            DocumentRules.GroupOf(layer) is { } group && whole.Contains(group) ? group : null)));
     }
 
     private SmartSelection Even(IReadOnlyCollection<string> layerKeys) => SmartOf(layerKeys)
         ?? throw new InvalidOperationException("The layers do not stand in an even row, column or grid. Tidy them up first.");
 
     // One gap everywhere on the axis; the first layer stays
-    public StudioDocument SpaceEvenly(IReadOnlyCollection<string> layerKeys, LayerAxis axis, int gap)
+    public Document SpaceEvenly(IReadOnlyCollection<string> layerKeys, LayerAxis axis, int gap)
     {
         var smart = Even(layerKeys);
         int most = axis == LayerAxis.Horizontal ? Size.Width : Size.Height;
@@ -113,7 +113,7 @@ public sealed partial class StudioDocument
     }
 
     // Some of them put together before another one, or behind it; the rest make room and the gaps stay
-    public StudioDocument MoveInLayout(IReadOnlyCollection<string> layerKeys, IReadOnlyCollection<string> moved, string target, bool after)
+    public Document MoveInLayout(IReadOnlyCollection<string> layerKeys, IReadOnlyCollection<string> moved, string target, bool after)
     {
         var smart = Even(layerKeys);
         var units = smart.Units(moved);
@@ -122,14 +122,14 @@ public sealed partial class StudioDocument
         return Ordered(smart, smart.Layout.Moved([.. units], slot));
     }
 
-    public StudioDocument SwapInLayout(IReadOnlyCollection<string> layerKeys, string one, string other)
+    public Document SwapInLayout(IReadOnlyCollection<string> layerKeys, string one, string other)
     {
         var smart = Even(layerKeys);
         return Ordered(smart, smart.Layout.Swapped(smart.Units([one])[0], smart.Units([other])[0]));
     }
 
     // One of them gets another rect, the others given change as many times; the rest make room and the gaps stay
-    public StudioDocument ResizeInLayout(IReadOnlyCollection<string> layerKeys, IReadOnlyCollection<string> which, string held, PixelRect to)
+    public Document ResizeInLayout(IReadOnlyCollection<string> layerKeys, IReadOnlyCollection<string> which, string held, PixelRect to)
     {
         var smart = Even(layerKeys);
         if (to.Width < 1 || to.Height < 1) throw new InvalidOperationException($"The size must be at least 1 × 1, not {to.Width} × {to.Height}.");
@@ -158,7 +158,7 @@ public sealed partial class StudioDocument
     }
 
     // The others close up
-    public StudioDocument DeleteFromLayout(IReadOnlyCollection<string> layerKeys, IReadOnlyCollection<string> which)
+    public Document DeleteFromLayout(IReadOnlyCollection<string> layerKeys, IReadOnlyCollection<string> which)
     {
         var smart = Even(layerKeys);
         var units = smart.Units(which);
@@ -176,10 +176,10 @@ public sealed partial class StudioDocument
     }
 
     // The same order brings the same document back
-    private StudioDocument Ordered(SmartSelection smart, IReadOnlyList<int> order) =>
+    private Document Ordered(SmartSelection smart, IReadOnlyList<int> order) =>
         order.SequenceEqual(smart.Layout.Order) ? this : Settled(smart.Places(order));
 
-    private StudioDocument Settled(IReadOnlyDictionary<string, PixelRect> places)
+    private Document Settled(IReadOnlyDictionary<string, PixelRect> places)
     {
         var rects = GroupRects([.. places.Keys]);
         return Placed(rects, rects.Keys.Select(key => places[key]));

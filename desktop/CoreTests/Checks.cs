@@ -29,7 +29,7 @@ internal static partial class Program
 
     static string ReadHome() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
 
-    static void CheckCore(StudioDocument doc, string dir)
+    static void CheckCore(Document doc, string dir)
     {
         CheckBoundaries();
         CheckBehavior(doc, dir);

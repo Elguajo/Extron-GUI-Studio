@@ -11,7 +11,7 @@ internal static partial class Program
         var home = new EditorWindow(null);
         Check(home.Title == Edition.Name && home.WelcomeOpen, "Jilo Home");
         Check(!home.MainMenu.All().Any(x => x.Command.Id == "ExportCommand"), "no vendor export");
-        Check(!StudioDocument.Profiles.Keys.Any(key => key.StartsWith("tlp-")), "neutral sizes");
+        Check(!Document.Profiles.Keys.Any(key => key.StartsWith("tlp-")), "neutral sizes");
         home.NewProject("wide");
         Check(home.Session.Size == new PanelSize(1920,1080), "device-free full HD preset");
         home.Close();

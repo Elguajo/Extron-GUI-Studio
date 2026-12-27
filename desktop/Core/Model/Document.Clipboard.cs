@@ -53,7 +53,7 @@ public sealed class LayerClip
     }
 
     private static bool Sound(JsonObject layer) =>
-        layer["key"] is JsonValue key && key.TryGetValue(out string? name) && StudioRules.IsKey(name) &&
+        layer["key"] is JsonValue key && key.TryGetValue(out string? name) && DocumentRules.IsKey(name) &&
         layer["kind"] is JsonValue kind && kind.TryGetValue(out string? type) && ControlCatalog.Find(type) is not null &&
         Id(layer["objectId"]) && (layer["controlId"] is null || Id(layer["controlId"])) &&
         layer["rect"] is JsonArray { Count: 4 } rect && rect.All(side => side is JsonValue value && value.TryGetValue(out int _)) &&
@@ -62,7 +62,7 @@ public sealed class LayerClip
     private static bool Id(JsonNode? node) => node is JsonValue value && value.TryGetValue(out int id) && id is >= 1 and <= 65535;
 }
 
-public sealed partial class StudioDocument
+public sealed partial class Document
 {
     public LayerClip TakeLayers(IReadOnlyCollection<string> layerKeys, string origin)
     {
@@ -128,7 +128,7 @@ public sealed partial class StudioDocument
                 copy["key"] = key;
                 copy["objectId"] = Own(objects, copy["objectId"]!, "Object ID");
                 if (copy["controlId"] is { } control) copy["controlId"] = Own(controls, control, "Control ID");
-                copy.Remove(StudioRules.Locked);  // as a duplicate: pasted to be put somewhere
+                copy.Remove(DocumentRules.Locked);  // as a duplicate: pasted to be put somewhere
                 var rect = LayerClip.RectOf(copy);
                 copy["rect"] = new JsonArray(checked(rect.X + dx), checked(rect.Y + dy), rect.Width, rect.Height);
                 // A picture belongs to its project: without it the state shows its fill
@@ -142,7 +142,7 @@ public sealed partial class StudioDocument
             foreach (var copy in copies) target.Insert(target.Layers.Count, copy);
         }
         if (home) GiveLinks(draft, clip.Links, clip.Screen, pasted);
-        return new(new StudioDocument(draft), made);
+        return new(new Document(draft), made);
 
         static int Own(HashSet<int> used, JsonNode original, string field)
         {
@@ -157,44 +157,44 @@ public sealed partial class StudioDocument
 
     // Layers that are taken together on the canvas. Only for the work in the editor, as a lock is: GDL has no groups of
     // controls, and the stack stays as it was, so grouping never changes what the panel shows.
-    public StudioDocument GroupLayers(IReadOnlyCollection<string> layerKeys)
+    public Document GroupLayers(IReadOnlyCollection<string> layerKeys)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
         if (indexes.Count < 2) throw new InvalidOperationException("A group needs two or more layers.");
-        string? now = StudioRules.GroupOf(owner.Layers[indexes[0]]);
-        if (now is not null && owner.Layers.Count(layer => StudioRules.GroupOf(layer) == now) == indexes.Count && indexes.All(index => StudioRules.GroupOf(owner.Layers[index]) == now)) return this;
+        string? now = DocumentRules.GroupOf(owner.Layers[indexes[0]]);
+        if (now is not null && owner.Layers.Count(layer => DocumentRules.GroupOf(layer) == now) == indexes.Count && indexes.All(index => DocumentRules.GroupOf(owner.Layers[index]) == now)) return this;
         string group = NextGroup(GroupKeys(draft.Screens));
-        foreach (int index in indexes) owner.Edit(index)[StudioRules.Group] = group;
-        return new StudioDocument(draft);
+        foreach (int index in indexes) owner.Edit(index)[DocumentRules.Group] = group;
+        return new Document(draft);
     }
 
     // Every group one of the layers belongs to, whole
-    public StudioDocument UngroupLayers(IReadOnlyCollection<string> layerKeys)
+    public Document UngroupLayers(IReadOnlyCollection<string> layerKeys)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
-        var gone = indexes.Select(index => StudioRules.GroupOf(owner.Layers[index])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var gone = indexes.Select(index => DocumentRules.GroupOf(owner.Layers[index])).OfType<string>().ToHashSet(StringComparer.Ordinal);
         if (gone.Count == 0) return this;
         for (int i = 0; i < owner.Layers.Count; i++)
-            if (StudioRules.GroupOf(owner.Layers[i]) is { } group && gone.Contains(group)) owner.Edit(i).Remove(StudioRules.Group);
-        return new StudioDocument(draft);
+            if (DocumentRules.GroupOf(owner.Layers[i]) is { } group && gone.Contains(group)) owner.Edit(i).Remove(DocumentRules.Group);
+        return new Document(draft);
     }
 
     private static HashSet<string> GroupKeys(IEnumerable<DraftScreen> screens) =>
-        screens.SelectMany(screen => screen.Layers).Select(StudioRules.GroupOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        screens.SelectMany(screen => screen.Layers).Select(DocumentRules.GroupOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
 
     private static string NextGroup(HashSet<string> used) => Enumerable.Range(1, int.MaxValue - 1).Select(n => $"group-{n}").First(key => !used.Contains(key));
 
     // Copies are a group of their own, not more members of the first one; a member copied alone belongs to none
     private static void Regroup(IReadOnlyList<JsonObject> copies, HashSet<string> used)
     {
-        foreach (var members in copies.Where(copy => StudioRules.GroupOf(copy) is not null).GroupBy(copy => StudioRules.GroupOf(copy)!).ToList())
+        foreach (var members in copies.Where(copy => DocumentRules.GroupOf(copy) is not null).GroupBy(copy => DocumentRules.GroupOf(copy)!).ToList())
         {
             string group = used.Contains(members.Key) ? NextGroup(used) : members.Key;
             bool several = members.Count() > 1;
             foreach (var copy in members.ToList())
-                if (several) copy[StudioRules.Group] = group; else copy.Remove(StudioRules.Group);
+                if (several) copy[DocumentRules.Group] = group; else copy.Remove(DocumentRules.Group);
             if (several) used.Add(group);
         }
     }

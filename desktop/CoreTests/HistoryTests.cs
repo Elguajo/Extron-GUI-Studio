@@ -14,9 +14,9 @@ internal static partial class Program
 
     // 03-001: undo and redo like PopkaStudio's state.js: whole-document snapshots, one step per drag
     // (beginGesture) and per series of edits with the same key within 1.5 s; Try stays outside the history.
-    static void CheckHistory(StudioDocument home)
+    static void CheckHistory(Document home)
     {
-        var mutePress = new VisualLink("mute-home", "mute", ControlEvent.Press, StudioAction.Navigate, "home");
+        var mutePress = new VisualLink("mute-home", "mute", ControlEvent.Press, LinkAction.Navigate, "home");
         var linked = home.WithLinks([mutePress]);
         string original = linked.Serialize();
         var clock = new ManualClock();
@@ -110,9 +110,9 @@ internal static partial class Program
         Check(history.Current == before && history.CanRedo, "edit without change adds no step");
 
         // Arrows: create, retarget and delete are one step each.
-        var audioDoc = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
+        var audioDoc = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var arrows = new EditHistory(audioDoc, clock);
-        var back = new VisualLink("back-home", "open-volume", ControlEvent.Release, StudioAction.Navigate, "home");
+        var back = new VisualLink("back-home", "open-volume", ControlEvent.Release, LinkAction.Navigate, "home");
         var created = arrows.Apply(d => d.WithLinks([.. d.Behavior!.Links, back]));
         var retargeted = arrows.Apply(d => d.WithLinks(d.Behavior!.Links.Select(l => l.Key == "back-home" ? l with { Target = "audio" } : l)));
         var removed = arrows.Apply(d => d.WithLinks(d.Behavior!.Links.Where(l => l.Key != "back-home")));
@@ -167,24 +167,24 @@ internal static partial class Program
         Reject(() => many.EndGesture(), "end without a gesture");
     }
 
-    static StudioDocument Edit(StudioDocument document, Action<JsonObject> change)
+    static Document Edit(Document document, Action<JsonObject> change)
     {
         var data = document.Snapshot();
         change(data);
-        return StudioDocument.Read(Envelope(data));
+        return Document.Read(Envelope(data));
     }
 
-    static IEnumerable<string> PageKeys(StudioDocument document) =>
+    static IEnumerable<string> PageKeys(Document document) =>
         document.Snapshot()["pages"]![0]!["layers"]!.AsArray().Select(l => l!["key"]!.GetValue<string>());
 
-    static JsonNode Layer(StudioDocument document, string key) => Layer(document.Snapshot(), key);
+    static JsonNode Layer(Document document, string key) => Layer(document.Snapshot(), key);
 
     static JsonNode Layer(JsonObject data, string key) =>
         data["pages"]![0]!["layers"]!.AsArray().First(l => l!["key"]!.GetValue<string>() == key)!;
 
-    static int[] Rect(StudioDocument document, string key) =>
+    static int[] Rect(Document document, string key) =>
         Layer(document, key)["rect"]!.AsArray().Select(v => v!.GetValue<int>()).ToArray();
 
-    static string Text(StudioDocument document) =>
+    static string Text(Document document) =>
         Layer(document, "mute")["states"]!["feedback"]!["text"]!.GetValue<string>();
 }

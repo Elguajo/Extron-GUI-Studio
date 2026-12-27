@@ -74,12 +74,12 @@ internal static partial class Program
         Check(session.Undo() && session.Document.Profile is null && session.Undo() && session.Undo() && session.Blank && session.Redo() && session.Size == new PanelSize(900, 500), "own size: undo leads back to the empty canvas");
 
         // The agent's operations
-        var drawn = StudioDocument.Create(new PanelSize(900, 500), "Room");
-        var (document, _) = StudioCommands.ApplyAll(drawn, new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 }));
-        var overview = StudioCommands.Overview(document);
+        var drawn = Document.Create(new PanelSize(900, 500), "Room");
+        var (document, _) = EditorCommands.ApplyAll(drawn, new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 }));
+        var overview = EditorCommands.Overview(document);
         Check(document.Size == new PanelSize(400, 300) && overview["profile"] is null && overview["schema"]!.GetValue<string>() == "jilo/3" &&
-            StudioCommands.ApplyAll(document, new JsonArray(new JsonObject { ["op"] = "setPanel", ["profile"] = "portrait" })).Document.Profile == "portrait", "own size: the agent sees and changes it");
-        Reject(() => StudioCommands.ApplyAll(StudioDocument.Create("landscape", "Room"), new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 })), "own size: the agent keeps a touch panel's size");
+            EditorCommands.ApplyAll(document, new JsonArray(new JsonObject { ["op"] = "setPanel", ["profile"] = "portrait" })).Document.Profile == "portrait", "own size: the agent sees and changes it");
+        Reject(() => EditorCommands.ApplyAll(Document.Create("landscape", "Room"), new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 })), "own size: the agent keeps a touch panel's size");
     }
 
     // 05-054: the project tabs
@@ -121,7 +121,7 @@ internal static partial class Program
         return new EditorSession(copy.Saved);
     }
 
-    static void CheckInspector(ProjectFile project, StudioDocument sample)
+    static void CheckInspector(ProjectFile project, Document sample)
     {
         var session = new EditorSession(sample);
         var card = new InspectorModel(session);
@@ -187,14 +187,14 @@ internal static partial class Program
 
         session.SetMode(EditorMode.Logic);
         bool logic = card is { ShowsProperties: false, ShowsCode: true } && card.Read() is { CanRename: false, Hint: BehaviorHint.None } && card.Begin("W", "172") is null &&
-            card.ActionsFor("to-audio").Count == 0 && card.ActionsFor("show-volume").SequenceEqual([StudioAction.ShowPopup, StudioAction.HidePopup]);
+            card.ActionsFor("to-audio").Count == 0 && card.ActionsFor("show-volume").SequenceEqual([LinkAction.ShowPopup, LinkAction.HidePopup]);
         session.StartTry();
         bool hidden = !card.Shown;
         session.StopTry();
         Check(logic && hidden && card.Shown, "inspector: Logic shows the record and the link's actions, Try only the head");
     }
 
-    static void CheckScreenList(ProjectFile project, StudioDocument sample)
+    static void CheckScreenList(ProjectFile project, Document sample)
     {
         var session = new EditorSession(sample);
         var tree = new ScreenList(session);
@@ -247,11 +247,11 @@ internal static partial class Program
         session.SetMode(EditorMode.Logic);
         Check(!tree.CanStart("audio") && !tree.CanRename("audio"), "screen list: Logic changes no screens");
 
-        var single = new ScreenList(new EditorSession(StudioDocument.Read(ReadHome())));
+        var single = new ScreenList(new EditorSession(Document.Read(ReadHome())));
         Check(single.Rows().Single() is { Key: "home", Kind: "start", Selected: true }, "screen list: the single page of a Studio/1 project starts the panel");
     }
 
-    static void CheckLayerList(ProjectFile project, StudioDocument sample)
+    static void CheckLayerList(ProjectFile project, Document sample)
     {
         var session = new EditorSession(sample);
         var list = new LayerList(session);

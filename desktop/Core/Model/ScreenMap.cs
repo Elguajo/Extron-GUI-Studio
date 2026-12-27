@@ -103,12 +103,12 @@ public sealed class ScreenFlow
                     foreach (var link in ways[here[i]])
                     {
                         if (!kinds.TryGetValue(link.Target, out var kind)) continue;
-                        if (link.Action == StudioAction.Navigate && kind == ScreenKind.Page)
+                        if (link.Action == LinkAction.Navigate && kind == ScreenKind.Page)
                         {
                             leaves |= link.Target != page;
                             if (seen.Add(link.Target)) next.Add(link.Target);
                         }
-                        else if (link.Action == StudioAction.ShowPopup && kind == ScreenKind.Popup && !here.Contains(link.Target))
+                        else if (link.Action == LinkAction.ShowPopup && kind == ScreenKind.Popup && !here.Contains(link.Target))
                         {
                             here.Add(link.Target);
                             if (seen.Add(link.Target)) depths.Add((link.Target, depth));
@@ -119,7 +119,7 @@ public sealed class ScreenFlow
             pages = next;
         }
         foreach (var popup in screens.Where(screen => screen.Kind == ScreenKind.Popup))
-            if (!links.Any(link => link.Action == StudioAction.HidePopup && link.Target == popup.Key) && !ways[popup.Key].Any(link => link.Target != popup.Key && link.Action != StudioAction.HidePopup)) stuck.Add(popup.Key);
+            if (!links.Any(link => link.Action == LinkAction.HidePopup && link.Target == popup.Key) && !ways[popup.Key].Any(link => link.Target != popup.Key && link.Action != LinkAction.HidePopup)) stuck.Add(popup.Key);
         Problems = links.Count == 0 ? [] : [.. screens.Where(screen => screen.Kind != ScreenKind.Offline && (!seen.Contains(screen.Key) || stuck.Contains(screen.Key)))
             .Select(screen => (screen.Key, seen.Contains(screen.Key) ? FlowProblem.NoWayOut : FlowProblem.NoWayIn))];
     }

@@ -181,6 +181,13 @@ internal static partial class Program
         Reject(() => ProjectFile.Open(packed), "a packed .jilo of a later editor is not opened");
         Check(File.ReadAllBytes(packed).SequenceEqual(archive), "a packed .jilo is left as it was");
         File.Delete(packed);
+
+        // Unsaved new projects left behind: today's .jilo and the .studio.json of earlier versions, never a held or a dot file
+        string spares = Directory.CreateDirectory(Path.Combine(root, "spares")).FullName;
+        foreach (string name in new[] { "new.jilo", "old.studio.json", ".hidden.jilo", ".hidden.studio.json" })
+            ProjectFile.Create(Path.Combine(spares, name), home).Dispose();
+        using (ProjectFile.Create(Path.Combine(spares, "held.jilo"), home))
+            Check(string.Join(" ", ProjectFile.Abandoned(spares).Select(Path.GetFileName)) == "new.jilo old.studio.json", "abandoned: .jilo and earlier .studio.json, not the held one");
     }
 
     // 03-003: 200 undo steps of a large project stay within 100 MB (866 MB when every step was a live document).

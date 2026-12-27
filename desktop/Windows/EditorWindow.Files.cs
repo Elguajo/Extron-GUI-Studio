@@ -276,7 +276,7 @@ public partial class EditorWindow
             else
             {
                 Directory.CreateDirectory(SpareFolder);
-                tab.Spare = ProjectFile.Create(Path.Combine(SpareFolder, $"{Guid.NewGuid():N}.studio.json"), session.Document);
+                tab.Spare = ProjectFile.Create(Path.Combine(SpareFolder, $"{Guid.NewGuid():N}{ProjectFile.Extension}"), session.Document);
             }
             tab.DraftWarning = false;
         }

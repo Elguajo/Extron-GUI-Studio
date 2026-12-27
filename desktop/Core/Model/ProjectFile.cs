@@ -277,8 +277,9 @@ public sealed class ProjectFile : IDisposable
     }
 
     // The projects of a folder that no window holds: what an ended editor left behind
+    // Earlier versions named theirs *.studio.json: found too, so that an update loses no unsaved work.
     public static IReadOnlyList<string> Abandoned(string folder) => !Directory.Exists(folder) ? [] :
-        [.. Directory.GetFiles(folder, "*.studio.json").Where(file => System.IO.Path.GetFileName(file) is var name && name[0] != '.' &&
+        [.. Directory.GetFiles(folder, "*" + Extension).Concat(Directory.GetFiles(folder, "*.studio.json")).Where(file => System.IO.Path.GetFileName(file) is var name && name[0] != '.' &&
             !Directory.GetFiles(folder, $".{name}.*.owner").Any(Alive)).Order(StringComparer.OrdinalIgnoreCase)];
 
     private string Side(string window, string kind) => Side(Path, window, kind);

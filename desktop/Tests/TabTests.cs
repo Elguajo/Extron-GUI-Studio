@@ -269,10 +269,10 @@ internal static partial class Program
         // Its work is kept among the editor's own files until it has one
         Check(window.Modified && Spares() == 0, "canvas: made pages are unsaved work");
         window.FlushDraft();
-        Check(Directory.GetFiles(spares, "*.studio.json").Count(file => !Path.GetFileName(file).StartsWith('.')) == 1, "canvas: a safety copy is kept");
+        Check(Directory.GetFiles(spares).Where(file => !Path.GetFileName(file).StartsWith('.')).ToList() is [var copy] && copy.EndsWith(".jilo"), "canvas: a safety copy is kept, as a .jilo");
         session.Undo();
         window.FlushDraft();
-        Check(ProjectFile.Abandoned(spares).Count == 0 && Spares() == 2 && Document.Read(File.ReadAllText(Directory.GetFiles(spares, "*.studio.json").Single(file => !Path.GetFileName(file).StartsWith('.')))).Serialize() == session.Document.Serialize(), "canvas: the copy follows the edits and belongs to this window");
+        Check(ProjectFile.Abandoned(spares).Count == 0 && Spares() == 2 && Document.Read(File.ReadAllText(Directory.GetFiles(spares, "*.jilo").Single(file => !Path.GetFileName(file).StartsWith('.')))).Serialize() == session.Document.Serialize(), "canvas: the copy follows the edits and belongs to this window");
         window.NewCanvas();
         Check(Names() == "Untitled *Untitled 2" && window.Session.Blank, "canvas: the next one has a number");
         window.CloseTab(window.Project!);
@@ -346,13 +346,19 @@ internal static partial class Program
         File.WriteAllText(Path.Combine(spares, "broken.studio.json"), "{");
         window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
         window.Start(null);
-        Check(Names() == "*Untitled" && window.Modified && window.Session.Document.Serialize() == left.Serialize() && File.Exists(Path.Combine(spares, "broken.studio.json")), "canvas: an unsaved project comes back after a crash, a broken copy stays on disk");
+        Check(Names() == "*Untitled" && window.Modified && window.Session.Document.Serialize() == left.Serialize() && File.Exists(Path.Combine(spares, "broken.studio.json")), "canvas: an unsaved project of an earlier version (.studio.json) comes back after a crash, a broken copy stays on disk");
         window.Session.AddScreen(false);
         window.Session.Undo();
         Check(window.Modified && !window.Session.CanUndo, "canvas: it stays unsaved whatever is undone");
         Answer(window.Close, dialog => Press(dialog, "SecondaryButton"));
         Check(ProjectFile.Abandoned(spares) is [var only] && only.EndsWith("broken.studio.json"), "canvas: refused, it goes for good");
         File.Delete(Path.Combine(spares, "broken.studio.json"));
+        ProjectFile.Create(Path.Combine(spares, "lost.jilo"), left).Dispose();
+        window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
+        window.Start(null);
+        Check(Names() == "*Untitled" && window.Modified && window.Session.Document.Serialize() == left.Serialize(), "canvas: a .jilo copy comes back too");
+        Answer(window.Close, dialog => Press(dialog, "SecondaryButton"));
+        Check(ProjectFile.Abandoned(spares).Count == 0, "canvas: refused, it goes too");
         saved.RecentProjects = [];
         saved.LastProject = null;
     }

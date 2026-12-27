@@ -1,0 +1,7 @@
+---
+// Quiet line above a section heading. It shows only while the published Dev build
+// is the version that brought the feature, so it goes away with the next release.
+import { studioVersion } from '../lib/content.mjs';
+const { version } = Astro.props;
+---
+{version === studioVersion && <p class="new-in">New in {version}</p>}

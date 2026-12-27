@@ -1,0 +1,15 @@
+---
+// A card with an icon or a short label, a title, a text and one link.
+const { id, icon = '', label = '', title, href, action, delay = 0 } = Astro.props;
+---
+<li id={id} class="benefit-card info-card reveal flex flex-col p-7 sm:p-9" style={`--delay: ${delay}ms`}>
+  {icon && (
+    <span class="benefit-glyph grid h-10 w-10 place-items-center rounded-[10px] text-white">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icon} />
+    </span>
+  )}
+  {label && <span class="info-label">{label}</span>}
+  <h3 class="text-h3 mt-6">{title}</h3>
+  <div class="info-body text-body mt-2 text-muted"><slot /></div>
+  {href && <a class="info-link mt-5" href={href}>{action}</a>}
+</li>

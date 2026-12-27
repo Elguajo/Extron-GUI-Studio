@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ExtronStudio.GDL</AssemblyName>
+    <RootNamespace>ExtronStudio.Gdl</RootNamespace>
+    <Description>Independent reader and writer for Extron GUI Designer 1.28 projects (.gdl). No Extron assemblies, no BinaryFormatter.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Class and member names of GUI Designer 1.28.0.7 (no project data). Same file as tools/gdl_lab/types.json. -->
+    <EmbeddedResource Include="Schema\gui-designer-1.28.0.7.types.json" LogicalName="ExtronStudio.Gdl.Schema.types.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="ExtronStudio.GDL.Tests" />
+  </ItemGroup>
+</Project>

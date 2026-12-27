@@ -1,0 +1,201 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace Extron.Studio.Core;
+
+// Layers on the clipboard (05-075): their records as they were, back to front. Origin is the editor they were taken in;
+// Links are the arrows that start at the layers, Screen is where they lay: both for a paste into the same project.
+public sealed class LayerClip
+{
+    private const string Schema = "extron-studio/layers-1";
+
+    public string Origin { get; }
+    internal IReadOnlyList<JsonObject> Layers { get; }
+    internal IReadOnlyList<JsonObject> Links { get; }
+    internal string? Screen { get; }
+    public int Count => Layers.Count;
+    public PixelRect Bounds { get; }
+
+    internal LayerClip(string origin, IEnumerable<JsonObject> layers, IEnumerable<JsonObject> links, string? screen)
+    {
+        (Origin, Layers, Links, Screen) = (origin, [.. layers], [.. links], screen);
+        if (Layers.Count == 0 || !Layers.All(Sound)) throw new InvalidDataException("These are not layers of Studio.");
+        Bounds = LayerGeometry.Bounds(Layers.Select(RectOf))!.Value;
+    }
+
+    internal static string KeyOf(JsonObject layer) => layer["key"]!.GetValue<string>();
+
+    internal static PixelRect RectOf(JsonObject layer)
+    {
+        var rect = layer["rect"]!.AsArray();
+        return new(rect[0]!.GetValue<int>(), rect[1]!.GetValue<int>(), rect[2]!.GetValue<int>(), rect[3]!.GetValue<int>());
+    }
+
+    public string Write() => new JsonObject
+    {
+        ["schema"] = Schema, ["origin"] = Origin, ["screen"] = Screen,
+        ["layers"] = new JsonArray([.. Layers.Select(layer => layer.DeepClone())]),
+        ["links"] = new JsonArray([.. Links.Select(link => link.DeepClone())])
+    }.ToJsonString();
+
+    // Any program can write to the clipboard, so what is not a clip of Studio is null and never reaches a document
+    public static LayerClip? Read(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        try
+        {
+            if (JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) is not JsonObject root ||
+                root["schema"]?.GetValue<string>() != Schema) return null;
+            return new(root["origin"]!.GetValue<string>(), root["layers"]!.AsArray().Select(layer => layer!.AsObject()), root["links"]!.AsArray().Select(link => link!.AsObject()),
+                root["screen"]?.GetValue<string>());
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or InvalidOperationException or NullReferenceException or FormatException) { return null; }
+    }
+
+    private static bool Sound(JsonObject layer) =>
+        layer["key"] is JsonValue key && key.TryGetValue(out string? name) && StudioRules.IsKey(name) &&
+        layer["kind"] is JsonValue kind && kind.TryGetValue(out string? type) && ControlCatalog.Find(type) is not null &&
+        Id(layer["objectId"]) && (layer["controlId"] is null || Id(layer["controlId"])) &&
+        layer["rect"] is JsonArray { Count: 4 } rect && rect.All(side => side is JsonValue value && value.TryGetValue(out int _)) &&
+        rect[2]!.GetValue<int>() > 0 && rect[3]!.GetValue<int>() > 0;
+
+    private static bool Id(JsonNode? node) => node is JsonValue value && value.TryGetValue(out int id) && id is >= 1 and <= 65535;
+}
+
+public sealed partial class StudioDocument
+{
+    public LayerClip TakeLayers(IReadOnlyCollection<string> layerKeys, string origin)
+    {
+        var (owner, indexes) = FindGroup(new Draft(this).Screens, layerKeys);
+        var taken = layerKeys.ToHashSet(StringComparer.Ordinal);
+        var links = (frame["links"] as JsonArray ?? []).Select(link => link!.AsObject()).Where(link => taken.Contains(link["source"]!.GetValue<string>()));
+        return new(origin, indexes.Select(index => owner.Layers[index].DeepClone().AsObject()), links.Select(link => link.DeepClone().AsObject()).ToList(), owner.Key);
+    }
+
+    // A copy does what its original does (05-084): each gets the original's arrows, in their order. A button that closes
+    // the popup it lies on closes the popup its copy lies on. An arrow whose screen is gone is left out.
+    private static void GiveLinks(Draft draft, IReadOnlyList<JsonObject> links, string? from, IEnumerable<(string Original, string Copy, string Screen)> copies)
+    {
+        if (links.Count == 0 || draft.Frame["links"] is null) return;
+        var keys = Identities(draft.Screens).Keys;
+        foreach (var link in draft.Frame["links"]!.AsArray()) keys.Add(link!["key"]!.GetValue<string>());
+        var popups = draft.Frame["popups"]!.AsArray().Select(popup => popup!["page"]!["key"]!.GetValue<string>()).ToHashSet(StringComparer.Ordinal);
+        var screens = draft.Screens.Select(screen => screen.Key).ToHashSet(StringComparer.Ordinal);
+        int n = 0;
+        foreach (var (original, copy, screen) in copies)
+            foreach (var link in links.Where(link => link["source"]!.GetValue<string>() == original && screens.Contains(link["target"]!.GetValue<string>())))
+            {
+                var given = link.DeepClone().AsObject();
+                // Cut layers that kept their key come back with the same arrows
+                if (original != copy || !keys.Add(given["key"]!.GetValue<string>()))
+                {
+                    do n++; while (!keys.Add($"link-{n}"));
+                    given["key"] = $"link-{n}";
+                }
+                given["source"] = copy;
+                if (original != copy && given["action"]!.GetValue<string>() == "hidePopup" && given["target"]!.GetValue<string>() == from && popups.Contains(screen))
+                    given["target"] = screen;
+                draft.EditFrame()["links"]!.AsArray().Add(given);
+            }
+    }
+
+    // The clip's layers in front on each of the screens, dx, dy from where they were. A layer keeps its key, Object ID and
+    // Control ID while they are free, as GUI Designer's "keep IDs the same", and takes the next free ones otherwise. So
+    // cut layers come back as they were, and a second paste of them, or a copy beside the original, gets its own.
+    // home: the clip was taken in this project, so its links know their screens and every pasted button gets them.
+    public LayerCopies PasteLayers(LayerClip clip, IReadOnlyCollection<string> screenKeys, int dx = 0, int dy = 0, bool home = false)
+    {
+        if (screenKeys.Count == 0) throw new InvalidOperationException("No screens are given.");
+        var draft = new Draft(this);
+        var screens = draft.Screens;
+        var (keys, objects, controls) = Identities(screens);
+        ReserveLinkEnds(keys);
+        foreach (var link in Behavior?.Links ?? []) keys.Add(link.Key);
+        foreach (var link in clip.Links) keys.Add(link["key"]!.GetValue<string>());  // these come back with their layers
+        var groups = GroupKeys(screens);
+        var resources = (frame["resources"] as JsonArray ?? []).Select(resource => resource!["key"]!.GetValue<string>()).ToHashSet(StringComparer.Ordinal);
+        var made = new List<string>();
+        var pasted = new List<(string Original, string Copy, string Screen)>();
+        foreach (string screenKey in screenKeys)
+        {
+            var target = draft.Screen(screenKey);
+            var copies = new List<JsonObject>();
+            foreach (var original in clip.Layers)
+            {
+                var copy = original.DeepClone().AsObject();
+                string key = LayerClip.KeyOf(copy);
+                if (!keys.Add(key)) keys.Add(key = Enumerable.Range(2, int.MaxValue - 2).Select(n => $"{LayerClip.KeyOf(original)}-{n}").First(k => !keys.Contains(k)));
+                copy["key"] = key;
+                copy["objectId"] = Own(objects, copy["objectId"]!, "Object ID");
+                if (copy["controlId"] is { } control) copy["controlId"] = Own(controls, control, "Control ID");
+                copy.Remove(StudioRules.Locked);  // as a duplicate: pasted to be put somewhere
+                var rect = LayerClip.RectOf(copy);
+                copy["rect"] = new JsonArray(checked(rect.X + dx), checked(rect.Y + dy), rect.Width, rect.Height);
+                // A picture belongs to its project: without it the state shows its fill
+                foreach (var (_, state) in copy["states"] as JsonObject ?? [])
+                    if (state is JsonObject look && look["image"]?.GetValue<string>() is { } image && !resources.Contains(image)) look.Remove("image");
+                copies.Add(copy);
+                made.Add(key);
+                pasted.Add((LayerClip.KeyOf(original), key, screenKey));
+            }
+            Regroup(copies, groups);
+            foreach (var copy in copies) target.Insert(target.Layers.Count, copy);
+        }
+        if (home) GiveLinks(draft, clip.Links, clip.Screen, pasted);
+        return new(new StudioDocument(draft), made);
+
+        static int Own(HashSet<int> used, JsonNode original, string field)
+        {
+            int id = original.GetValue<int>();
+            if (used.Add(id)) return id;
+            used.Add(id = Allocate(used, original, field));
+            return id;
+        }
+    }
+
+    // ---------- Groups (05-076) ----------
+
+    // Layers that are taken together on the canvas. Only for the work in the editor, as a lock is: GDL has no groups of
+    // controls, and the stack stays as it was, so grouping never changes what the panel shows.
+    public StudioDocument GroupLayers(IReadOnlyCollection<string> layerKeys)
+    {
+        var draft = new Draft(this);
+        var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
+        if (indexes.Count < 2) throw new InvalidOperationException("A group needs two or more layers.");
+        string? now = StudioRules.GroupOf(owner.Layers[indexes[0]]);
+        if (now is not null && owner.Layers.Count(layer => StudioRules.GroupOf(layer) == now) == indexes.Count && indexes.All(index => StudioRules.GroupOf(owner.Layers[index]) == now)) return this;
+        string group = NextGroup(GroupKeys(draft.Screens));
+        foreach (int index in indexes) owner.Edit(index)[StudioRules.Group] = group;
+        return new StudioDocument(draft);
+    }
+
+    // Every group one of the layers belongs to, whole
+    public StudioDocument UngroupLayers(IReadOnlyCollection<string> layerKeys)
+    {
+        var draft = new Draft(this);
+        var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
+        var gone = indexes.Select(index => StudioRules.GroupOf(owner.Layers[index])).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        if (gone.Count == 0) return this;
+        for (int i = 0; i < owner.Layers.Count; i++)
+            if (StudioRules.GroupOf(owner.Layers[i]) is { } group && gone.Contains(group)) owner.Edit(i).Remove(StudioRules.Group);
+        return new StudioDocument(draft);
+    }
+
+    private static HashSet<string> GroupKeys(IEnumerable<DraftScreen> screens) =>
+        screens.SelectMany(screen => screen.Layers).Select(StudioRules.GroupOf).OfType<string>().ToHashSet(StringComparer.Ordinal);
+
+    private static string NextGroup(HashSet<string> used) => Enumerable.Range(1, int.MaxValue - 1).Select(n => $"group-{n}").First(key => !used.Contains(key));
+
+    // Copies are a group of their own, not more members of the first one; a member copied alone belongs to none
+    private static void Regroup(IReadOnlyList<JsonObject> copies, HashSet<string> used)
+    {
+        foreach (var members in copies.Where(copy => StudioRules.GroupOf(copy) is not null).GroupBy(copy => StudioRules.GroupOf(copy)!).ToList())
+        {
+            string group = used.Contains(members.Key) ? NextGroup(used) : members.Key;
+            bool several = members.Count() > 1;
+            foreach (var copy in members.ToList())
+                if (several) copy[StudioRules.Group] = group; else copy.Remove(StudioRules.Group);
+            if (several) used.Add(group);
+        }
+    }
+}

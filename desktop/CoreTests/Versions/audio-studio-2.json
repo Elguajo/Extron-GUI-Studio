@@ -1,0 +1,62 @@
+{
+  "schema": "extron-studio/2",
+  "document": {
+    "profile": "tlp-pro-1025m",
+    "name": "Room audio navigation",
+    "startPage": "home",
+    "offline": {
+      "enabled": false,
+      "page": { "key": "offline", "name": "Offline Page", "objectId": 65535 },
+      "layers": []
+    },
+    "pages": [
+      {
+        "page": { "key": "home", "name": "Home", "objectId": 100 },
+        "layers": [
+          {
+            "key": "open-audio", "name": "Аудио", "kind": "button", "objectId": 101, "controlId": 8101, "rect": [112, 218, 172, 66],
+            "states": {
+              "normal": { "name": "Normal", "text": "Аудио", "fill": "#284266", "textColor": "#F7FAFF" },
+              "feedback": { "name": "Feedback", "text": "Аудио", "fill": "#4C8DFF", "textColor": "#F7FAFF" },
+              "pressed": { "name": "Pressed", "text": "Аудио", "fill": "#3B5780", "textColor": "#F7FAFF" }
+            }
+          }
+        ]
+      },
+      {
+        "page": { "key": "audio", "name": "Audio", "objectId": 200 },
+        "layers": [
+          {
+            "key": "open-volume", "name": "Громкость", "kind": "button", "objectId": 201, "controlId": 8201, "rect": [112, 218, 172, 66],
+            "states": {
+              "normal": { "name": "Normal", "text": "Громкость", "fill": "#284266", "textColor": "#F7FAFF" },
+              "feedback": { "name": "Feedback", "text": "Громкость", "fill": "#4C8DFF", "textColor": "#F7FAFF" },
+              "pressed": { "name": "Pressed", "text": "Громкость", "fill": "#3B5780", "textColor": "#F7FAFF" }
+            }
+          }
+        ]
+      }
+    ],
+    "popups": [
+      {
+        "page": { "key": "volume", "name": "Volume", "objectId": 300 },
+        "layers": [
+          {
+            "key": "close-volume", "name": "Закрыть", "kind": "button", "objectId": 301, "controlId": 8301, "rect": [24, 24, 172, 66],
+            "states": {
+              "normal": { "name": "Normal", "text": "Закрыть", "fill": "#284266", "textColor": "#F7FAFF" },
+              "feedback": { "name": "Feedback", "text": "Закрыть", "fill": "#4C8DFF", "textColor": "#F7FAFF" },
+              "pressed": { "name": "Pressed", "text": "Закрыть", "fill": "#3B5780", "textColor": "#F7FAFF" }
+            }
+          }
+        ]
+      }
+    ],
+    "resources": [],
+    "links": [
+      { "key": "to-audio", "source": "open-audio", "event": "press", "action": "navigate", "target": "audio" },
+      { "key": "show-volume", "source": "open-volume", "event": "press", "action": "showPopup", "target": "volume" },
+      { "key": "hide-volume", "source": "close-volume", "event": "release", "action": "hidePopup", "target": "volume" }
+    ]
+  }
+}

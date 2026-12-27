@@ -1,0 +1,33 @@
+---
+// docs/blog/README.md with its table of articles shown as cards.
+import Site from '../../layouts/Site.astro';
+import InfoCard from '../../components/InfoCard.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionIntro from '../../components/SectionIntro.astro';
+import { blog } from '../../lib/content.mjs';
+const { title, text, section, before, articles, after } = blog();
+---
+<Site title={title} active="blog/" description="How Extron GUI Studio is built: the canvas, editor modes, native GDL and the command server for AI agents.">
+  <PageHero chip="Developer blog" text={text} title={title}>
+    <Fragment slot="lead">Read about the canvas, GDL and the command server for AI agents.</Fragment>
+  </PageHero>
+  <div class="container-page article-page">
+    <SectionIntro id={section.id} chip="Articles" text={section.date} title={section.title} />
+    <div class="article is-showcase blog-lead" set:html={before} />
+    <ul class="content-max blog-cards">
+      {articles.map(({ title, question, topic, href }, index) => (
+        <InfoCard label={topic} title={title} href={href} action="Read the article →" delay={(index % 2) * 90}><Fragment set:html={question} /></InfoCard>
+      ))}
+    </ul>
+    <div class="article is-closing" set:html={after} />
+  </div>
+</Site>
+<style>
+  .blog-lead{margin-top:var(--space-intro-content)}
+  .blog-cards{display:grid;gap:1.25rem;margin-top:var(--space-intro-content)}
+  @media(min-width:768px){
+    .blog-cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:1.5rem}
+    .blog-cards :global(li){grid-column:span 2}
+    .blog-cards :global(li:nth-child(-n+2)){grid-column:span 3}
+  }
+</style>

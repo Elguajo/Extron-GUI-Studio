@@ -1,0 +1,28 @@
+name: Propose a change
+description: Discuss an interaction, control or compatibility improvement.
+title: "[Proposal] "
+body:
+  - type: markdown
+    attributes:
+      value: Search existing issues first. Use sanitized samples. Omit customer data, credentials, donor files and vendor binaries.
+  - type: textarea
+    id: proposal-1
+    attributes:
+      label: Workflow
+      description: Who is trying to do what? Which module or roadmap stage is involved?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal-2
+    attributes:
+      label: Example
+      description: Give a starting state, an action and the expected result.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal-3
+    attributes:
+      label: Acceptance
+      description: How would you verify the result? Mention existing behavior to preserve.
+    validations:
+      required: true

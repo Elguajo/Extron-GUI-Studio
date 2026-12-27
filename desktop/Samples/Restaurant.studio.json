@@ -1,0 +1,4994 @@
+{
+  "schema": "extron-studio/2",
+  "document": {
+    "profile": "tlp-pro-1025m",
+    "name": "Restaurant",
+    "startPage": "home",
+    "offline": {
+      "enabled": false,
+      "page": {
+        "key": "offline",
+        "name": "Offline Page",
+        "objectId": 65535
+      },
+      "layers": []
+    },
+    "pages": [
+      {
+        "page": {
+          "key": "home",
+          "name": "Home",
+          "objectId": 127,
+          "background": "#111315"
+        },
+        "layers": [
+          {
+            "key": "home-brand",
+            "kind": "label",
+            "name": "Brand",
+            "objectId": 101,
+            "controlId": null,
+            "rect": [
+              44,
+              20,
+              250,
+              48
+            ],
+            "text": "RESTAURANT",
+            "textColor": "#D2AE6D",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 30,
+              "bold": true
+            }
+          },
+          {
+            "key": "home-brand-line",
+            "kind": "shape",
+            "name": "Brand line",
+            "objectId": 102,
+            "controlId": null,
+            "rect": [
+              310,
+              20,
+              2,
+              48
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "home-section",
+            "kind": "label",
+            "name": "Section",
+            "objectId": 103,
+            "controlId": null,
+            "rect": [
+              340,
+              20,
+              440,
+              48
+            ],
+            "text": "SYSTEM CONTROL",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            }
+          },
+          {
+            "key": "home-head-line",
+            "kind": "shape",
+            "name": "Head line",
+            "objectId": 104,
+            "controlId": null,
+            "rect": [
+              0,
+              87,
+              1280,
+              2
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "home-foot-line",
+            "kind": "shape",
+            "name": "Foot line",
+            "objectId": 105,
+            "controlId": null,
+            "rect": [
+              0,
+              716,
+              1280,
+              2
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "home-clock",
+            "kind": "label",
+            "name": "Clock",
+            "objectId": 106,
+            "controlId": null,
+            "rect": [
+              44,
+              736,
+              220,
+              44
+            ],
+            "text": "19:30",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": false
+            }
+          },
+          {
+            "key": "home-note",
+            "kind": "label",
+            "name": "Status",
+            "objectId": 107,
+            "controlId": null,
+            "rect": [
+              936,
+              736,
+              300,
+              44
+            ],
+            "text": "All systems ready",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-right",
+            "font": {
+              "family": "Arial",
+              "size": 20,
+              "bold": false
+            }
+          },
+          {
+            "key": "home-title",
+            "kind": "label",
+            "name": "Title",
+            "objectId": 108,
+            "controlId": null,
+            "rect": [
+              58,
+              108,
+              700,
+              56
+            ],
+            "text": "Good evening",
+            "textColor": "#D2AE6D",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 44,
+              "bold": true
+            }
+          },
+          {
+            "key": "home-hint",
+            "kind": "label",
+            "name": "Hint",
+            "objectId": 109,
+            "controlId": null,
+            "rect": [
+              58,
+              164,
+              700,
+              40
+            ],
+            "text": "Choose a section to begin",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": false
+            }
+          },
+          {
+            "key": "video-card",
+            "kind": "shape",
+            "name": "Video wall card",
+            "objectId": 110,
+            "controlId": null,
+            "rect": [
+              62,
+              247,
+              366,
+              412
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "video-screen",
+            "kind": "shape",
+            "name": "Monitor",
+            "objectId": 111,
+            "controlId": null,
+            "rect": [
+              181,
+              330,
+              128,
+              92
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 20,
+              "strokeColor": "#D2AE6D",
+              "thickness": 10
+            }
+          },
+          {
+            "key": "video-stand",
+            "kind": "shape",
+            "name": "Stand",
+            "objectId": 112,
+            "controlId": null,
+            "rect": [
+              219,
+              432,
+              51,
+              10
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 5,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "open-video",
+            "kind": "button",
+            "name": "Video wall",
+            "objectId": 113,
+            "controlId": 8101,
+            "rect": [
+              62,
+              247,
+              366,
+              372
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 38,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Video wall",
+                "fill": "#00000000",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Video wall",
+                "fill": "#59D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Video wall",
+                "fill": "#33D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              }
+            }
+          },
+          {
+            "key": "audio-card",
+            "kind": "shape",
+            "name": "Audio card",
+            "objectId": 114,
+            "controlId": null,
+            "rect": [
+              457,
+              247,
+              366,
+              412
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "audio-bar-1",
+            "kind": "shape",
+            "name": "Level 1",
+            "objectId": 115,
+            "controlId": null,
+            "rect": [
+              570,
+              368,
+              20,
+              44
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "audio-bar-2",
+            "kind": "shape",
+            "name": "Level 2",
+            "objectId": 116,
+            "controlId": null,
+            "rect": [
+              600,
+              348,
+              20,
+              84
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "audio-bar-3",
+            "kind": "shape",
+            "name": "Level 3",
+            "objectId": 117,
+            "controlId": null,
+            "rect": [
+              630,
+              330,
+              20,
+              120
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "audio-bar-4",
+            "kind": "shape",
+            "name": "Level 4",
+            "objectId": 118,
+            "controlId": null,
+            "rect": [
+              660,
+              356,
+              20,
+              68
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "audio-bar-5",
+            "kind": "shape",
+            "name": "Level 5",
+            "objectId": 119,
+            "controlId": null,
+            "rect": [
+              690,
+              340,
+              20,
+              100
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "open-audio",
+            "kind": "button",
+            "name": "Audio",
+            "objectId": 120,
+            "controlId": 8102,
+            "rect": [
+              457,
+              247,
+              366,
+              372
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 38,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Audio",
+                "fill": "#00000000",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Audio",
+                "fill": "#59D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Audio",
+                "fill": "#33D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              }
+            }
+          },
+          {
+            "key": "scenes-card",
+            "kind": "shape",
+            "name": "Scenes card",
+            "objectId": 121,
+            "controlId": null,
+            "rect": [
+              852,
+              247,
+              366,
+              412
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "scenes-sheet-1",
+            "kind": "shape",
+            "name": "Sheet 1",
+            "objectId": 122,
+            "controlId": null,
+            "rect": [
+              959,
+              362,
+              112,
+              76
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 14,
+              "strokeColor": "#D2AE6D",
+              "thickness": 9
+            }
+          },
+          {
+            "key": "scenes-sheet-2",
+            "kind": "shape",
+            "name": "Sheet 2",
+            "objectId": 123,
+            "controlId": null,
+            "rect": [
+              979,
+              344,
+              112,
+              76
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 14,
+              "strokeColor": "#D2AE6D",
+              "thickness": 9
+            }
+          },
+          {
+            "key": "scenes-sheet-3",
+            "kind": "shape",
+            "name": "Sheet 3",
+            "objectId": 124,
+            "controlId": null,
+            "rect": [
+              999,
+              326,
+              112,
+              76
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 14,
+              "strokeColor": "#D2AE6D",
+              "thickness": 9
+            }
+          },
+          {
+            "key": "scenes-dot",
+            "kind": "shape",
+            "name": "Play",
+            "objectId": 125,
+            "controlId": null,
+            "rect": [
+              1039,
+              350,
+              28,
+              28
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "ellipse",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "open-scenes",
+            "kind": "button",
+            "name": "Scenes",
+            "objectId": 126,
+            "controlId": 8103,
+            "rect": [
+              852,
+              247,
+              366,
+              372
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 38,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Scenes",
+                "fill": "#00000000",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Scenes",
+                "fill": "#59D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Scenes",
+                "fill": "#33D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "page": {
+          "key": "hall",
+          "name": "Hall audio",
+          "objectId": 156,
+          "background": "#111315"
+        },
+        "layers": [
+          {
+            "key": "hall-brand",
+            "kind": "label",
+            "name": "Brand",
+            "objectId": 128,
+            "controlId": null,
+            "rect": [
+              44,
+              20,
+              250,
+              48
+            ],
+            "text": "RESTAURANT",
+            "textColor": "#D2AE6D",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 30,
+              "bold": true
+            }
+          },
+          {
+            "key": "hall-brand-line",
+            "kind": "shape",
+            "name": "Brand line",
+            "objectId": 129,
+            "controlId": null,
+            "rect": [
+              310,
+              20,
+              2,
+              48
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "hall-section",
+            "kind": "label",
+            "name": "Section",
+            "objectId": 130,
+            "controlId": null,
+            "rect": [
+              340,
+              20,
+              440,
+              48
+            ],
+            "text": "AUDIO CONTROL",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            }
+          },
+          {
+            "key": "hall-head-line",
+            "kind": "shape",
+            "name": "Head line",
+            "objectId": 131,
+            "controlId": null,
+            "rect": [
+              0,
+              87,
+              1280,
+              2
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "hall-main",
+            "kind": "button",
+            "name": "Main",
+            "objectId": 132,
+            "controlId": 8104,
+            "rect": [
+              1102,
+              16,
+              162,
+              56
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Main",
+                "fill": "#25272A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Main",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Main",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-side-line",
+            "kind": "shape",
+            "name": "Side line",
+            "objectId": 133,
+            "controlId": null,
+            "rect": [
+              310,
+              88,
+              2,
+              712
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "hall-zones",
+            "kind": "label",
+            "name": "Zones",
+            "objectId": 134,
+            "controlId": null,
+            "rect": [
+              28,
+              104,
+              200,
+              40
+            ],
+            "text": "Zones",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 20,
+              "bold": false
+            }
+          },
+          {
+            "key": "hall-to-hall",
+            "kind": "button",
+            "name": "Hall",
+            "objectId": 135,
+            "controlId": 8105,
+            "rect": [
+              24,
+              160,
+              262,
+              108
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 28,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Hall",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Hall",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Hall",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-to-terrace",
+            "kind": "button",
+            "name": "Terrace",
+            "objectId": 136,
+            "controlId": 8106,
+            "rect": [
+              24,
+              288,
+              262,
+              108
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 28,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Terrace",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Terrace",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Terrace",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-clock",
+            "kind": "label",
+            "name": "Clock",
+            "objectId": 137,
+            "controlId": null,
+            "rect": [
+              28,
+              740,
+              200,
+              40
+            ],
+            "text": "19:30",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": false
+            }
+          },
+          {
+            "key": "hall-panel",
+            "kind": "shape",
+            "name": "Panel",
+            "objectId": 138,
+            "controlId": null,
+            "rect": [
+              332,
+              108,
+              928,
+              672
+            ],
+            "fillColor": "#25272A",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "hall-title",
+            "kind": "label",
+            "name": "Title",
+            "objectId": 139,
+            "controlId": null,
+            "rect": [
+              352,
+              120,
+              500,
+              52
+            ],
+            "text": "Hall",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 40,
+              "bold": true
+            }
+          },
+          {
+            "key": "hall-hint",
+            "kind": "label",
+            "name": "Hint",
+            "objectId": 140,
+            "controlId": null,
+            "rect": [
+              352,
+              170,
+              400,
+              32
+            ],
+            "text": "Sound sources",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 20,
+              "bold": false
+            }
+          },
+          {
+            "key": "hall-source-1",
+            "kind": "button",
+            "name": "Dinner jazz",
+            "objectId": 141,
+            "controlId": 8107,
+            "rect": [
+              354,
+              216,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Dinner jazz",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Dinner jazz",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Dinner jazz",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-source-2",
+            "kind": "button",
+            "name": "Radio",
+            "objectId": 142,
+            "controlId": 8108,
+            "rect": [
+              578,
+              216,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Radio",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Radio",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Radio",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-source-3",
+            "kind": "button",
+            "name": "Stage mics",
+            "objectId": 143,
+            "controlId": 8109,
+            "rect": [
+              802,
+              216,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Stage mics",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Stage mics",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Stage mics",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-source-4",
+            "kind": "button",
+            "name": "TV sound",
+            "objectId": 144,
+            "controlId": 8110,
+            "rect": [
+              1026,
+              216,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "TV sound",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "TV sound",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "TV sound",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-source-5",
+            "kind": "button",
+            "name": "Piano",
+            "objectId": 145,
+            "controlId": 8111,
+            "rect": [
+              354,
+              388,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Piano",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Piano",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Piano",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-source-6",
+            "kind": "button",
+            "name": "Bluetooth",
+            "objectId": 146,
+            "controlId": 8112,
+            "rect": [
+              578,
+              388,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Bluetooth",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Bluetooth",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Bluetooth",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-source-7",
+            "kind": "button",
+            "name": "DJ booth",
+            "objectId": 147,
+            "controlId": 8113,
+            "rect": [
+              802,
+              388,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "DJ booth",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "DJ booth",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "DJ booth",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-source-8",
+            "kind": "button",
+            "name": "Silence",
+            "objectId": 148,
+            "controlId": 8114,
+            "rect": [
+              1026,
+              388,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Silence",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Silence",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Silence",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-volume-line",
+            "kind": "shape",
+            "name": "Volume line",
+            "objectId": 149,
+            "controlId": null,
+            "rect": [
+              354,
+              584,
+              885,
+              2
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "hall-volume-title",
+            "kind": "label",
+            "name": "Volume title",
+            "objectId": 150,
+            "controlId": null,
+            "rect": [
+              352,
+              604,
+              400,
+              44
+            ],
+            "text": "Hall volume",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            }
+          },
+          {
+            "key": "hall-down",
+            "kind": "button",
+            "name": "Quieter",
+            "objectId": 151,
+            "controlId": 8115,
+            "rect": [
+              354,
+              672,
+              72,
+              72
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 36,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "–",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "–",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "–",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-volume",
+            "kind": "slider",
+            "name": "Volume",
+            "objectId": 152,
+            "controlId": 8116,
+            "rect": [
+              450,
+              688,
+              370,
+              40
+            ],
+            "orientation": "left-to-right",
+            "min": 0,
+            "max": 100,
+            "fillColor": "#D2AE6D",
+            "native": {
+              "trackColor": "#3A3D41",
+              "trackWidth": 20,
+              "thumbColor": "#F7FAFF",
+              "thumbWidth": 32,
+              "thumbHeight": 32,
+              "thumbType": "ellipse",
+              "radius": 10
+            }
+          },
+          {
+            "key": "hall-up",
+            "kind": "button",
+            "name": "Louder",
+            "objectId": 153,
+            "controlId": 8117,
+            "rect": [
+              844,
+              672,
+              72,
+              72
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 36,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "+",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "+",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "+",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "hall-level",
+            "kind": "label",
+            "name": "Level",
+            "objectId": 154,
+            "controlId": null,
+            "rect": [
+              932,
+              676,
+              100,
+              64
+            ],
+            "text": "50%",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 36,
+              "bold": true
+            }
+          },
+          {
+            "key": "hall-mute",
+            "kind": "button",
+            "name": "Mute",
+            "objectId": 155,
+            "controlId": 8118,
+            "rect": [
+              1052,
+              672,
+              187,
+              72
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Mute",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Mute",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Mute",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "page": {
+          "key": "terrace",
+          "name": "Terrace audio",
+          "objectId": 185,
+          "background": "#111315"
+        },
+        "layers": [
+          {
+            "key": "terrace-brand",
+            "kind": "label",
+            "name": "Brand",
+            "objectId": 157,
+            "controlId": null,
+            "rect": [
+              44,
+              20,
+              250,
+              48
+            ],
+            "text": "RESTAURANT",
+            "textColor": "#D2AE6D",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 30,
+              "bold": true
+            }
+          },
+          {
+            "key": "terrace-brand-line",
+            "kind": "shape",
+            "name": "Brand line",
+            "objectId": 158,
+            "controlId": null,
+            "rect": [
+              310,
+              20,
+              2,
+              48
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "terrace-section",
+            "kind": "label",
+            "name": "Section",
+            "objectId": 159,
+            "controlId": null,
+            "rect": [
+              340,
+              20,
+              440,
+              48
+            ],
+            "text": "AUDIO CONTROL",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            }
+          },
+          {
+            "key": "terrace-head-line",
+            "kind": "shape",
+            "name": "Head line",
+            "objectId": 160,
+            "controlId": null,
+            "rect": [
+              0,
+              87,
+              1280,
+              2
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "terrace-main",
+            "kind": "button",
+            "name": "Main",
+            "objectId": 161,
+            "controlId": 8119,
+            "rect": [
+              1102,
+              16,
+              162,
+              56
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Main",
+                "fill": "#25272A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Main",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Main",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-side-line",
+            "kind": "shape",
+            "name": "Side line",
+            "objectId": 162,
+            "controlId": null,
+            "rect": [
+              310,
+              88,
+              2,
+              712
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "terrace-zones",
+            "kind": "label",
+            "name": "Zones",
+            "objectId": 163,
+            "controlId": null,
+            "rect": [
+              28,
+              104,
+              200,
+              40
+            ],
+            "text": "Zones",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 20,
+              "bold": false
+            }
+          },
+          {
+            "key": "terrace-to-hall",
+            "kind": "button",
+            "name": "Hall",
+            "objectId": 164,
+            "controlId": 8120,
+            "rect": [
+              24,
+              160,
+              262,
+              108
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 28,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Hall",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Hall",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Hall",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-to-terrace",
+            "kind": "button",
+            "name": "Terrace",
+            "objectId": 165,
+            "controlId": 8121,
+            "rect": [
+              24,
+              288,
+              262,
+              108
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 28,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Terrace",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Terrace",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Terrace",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-clock",
+            "kind": "label",
+            "name": "Clock",
+            "objectId": 166,
+            "controlId": null,
+            "rect": [
+              28,
+              740,
+              200,
+              40
+            ],
+            "text": "19:30",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": false
+            }
+          },
+          {
+            "key": "terrace-panel",
+            "kind": "shape",
+            "name": "Panel",
+            "objectId": 167,
+            "controlId": null,
+            "rect": [
+              332,
+              108,
+              928,
+              672
+            ],
+            "fillColor": "#25272A",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "terrace-title",
+            "kind": "label",
+            "name": "Title",
+            "objectId": 168,
+            "controlId": null,
+            "rect": [
+              352,
+              120,
+              500,
+              52
+            ],
+            "text": "Terrace",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 40,
+              "bold": true
+            }
+          },
+          {
+            "key": "terrace-hint",
+            "kind": "label",
+            "name": "Hint",
+            "objectId": 169,
+            "controlId": null,
+            "rect": [
+              352,
+              170,
+              400,
+              32
+            ],
+            "text": "Sound sources",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 20,
+              "bold": false
+            }
+          },
+          {
+            "key": "terrace-source-1",
+            "kind": "button",
+            "name": "Dinner jazz",
+            "objectId": 170,
+            "controlId": 8122,
+            "rect": [
+              354,
+              216,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Dinner jazz",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Dinner jazz",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Dinner jazz",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-source-2",
+            "kind": "button",
+            "name": "Radio",
+            "objectId": 171,
+            "controlId": 8123,
+            "rect": [
+              578,
+              216,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Radio",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Radio",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Radio",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-source-3",
+            "kind": "button",
+            "name": "Acoustic",
+            "objectId": 172,
+            "controlId": 8124,
+            "rect": [
+              802,
+              216,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Acoustic",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Acoustic",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Acoustic",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-source-4",
+            "kind": "button",
+            "name": "TV sound",
+            "objectId": 173,
+            "controlId": 8125,
+            "rect": [
+              1026,
+              216,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "TV sound",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "TV sound",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "TV sound",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-source-5",
+            "kind": "button",
+            "name": "Lounge",
+            "objectId": 174,
+            "controlId": 8126,
+            "rect": [
+              354,
+              388,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Lounge",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Lounge",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Lounge",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-source-6",
+            "kind": "button",
+            "name": "Bluetooth",
+            "objectId": 175,
+            "controlId": 8127,
+            "rect": [
+              578,
+              388,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Bluetooth",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Bluetooth",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Bluetooth",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-source-7",
+            "kind": "button",
+            "name": "Hall audio",
+            "objectId": 176,
+            "controlId": 8128,
+            "rect": [
+              802,
+              388,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Hall audio",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Hall audio",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Hall audio",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-source-8",
+            "kind": "button",
+            "name": "Silence",
+            "objectId": 177,
+            "controlId": 8129,
+            "rect": [
+              1026,
+              388,
+              212,
+              160
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Silence",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Silence",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Silence",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-volume-line",
+            "kind": "shape",
+            "name": "Volume line",
+            "objectId": 178,
+            "controlId": null,
+            "rect": [
+              354,
+              584,
+              885,
+              2
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "terrace-volume-title",
+            "kind": "label",
+            "name": "Volume title",
+            "objectId": 179,
+            "controlId": null,
+            "rect": [
+              352,
+              604,
+              400,
+              44
+            ],
+            "text": "Terrace volume",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            }
+          },
+          {
+            "key": "terrace-down",
+            "kind": "button",
+            "name": "Quieter",
+            "objectId": 180,
+            "controlId": 8130,
+            "rect": [
+              354,
+              672,
+              72,
+              72
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 36,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "–",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "–",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "–",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-volume",
+            "kind": "slider",
+            "name": "Volume",
+            "objectId": 181,
+            "controlId": 8131,
+            "rect": [
+              450,
+              688,
+              370,
+              40
+            ],
+            "orientation": "left-to-right",
+            "min": 0,
+            "max": 100,
+            "fillColor": "#D2AE6D",
+            "native": {
+              "trackColor": "#3A3D41",
+              "trackWidth": 20,
+              "thumbColor": "#F7FAFF",
+              "thumbWidth": 32,
+              "thumbHeight": 32,
+              "thumbType": "ellipse",
+              "radius": 10
+            }
+          },
+          {
+            "key": "terrace-up",
+            "kind": "button",
+            "name": "Louder",
+            "objectId": 182,
+            "controlId": 8132,
+            "rect": [
+              844,
+              672,
+              72,
+              72
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 36,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "+",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "+",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "+",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "terrace-level",
+            "kind": "label",
+            "name": "Level",
+            "objectId": 183,
+            "controlId": null,
+            "rect": [
+              932,
+              676,
+              100,
+              64
+            ],
+            "text": "50%",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 36,
+              "bold": true
+            }
+          },
+          {
+            "key": "terrace-mute",
+            "kind": "button",
+            "name": "Mute",
+            "objectId": 184,
+            "controlId": 8133,
+            "rect": [
+              1052,
+              672,
+              187,
+              72
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Mute",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Mute",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Mute",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "page": {
+          "key": "wall",
+          "name": "Video wall",
+          "objectId": 216,
+          "background": "#111315"
+        },
+        "layers": [
+          {
+            "key": "wall-brand",
+            "kind": "label",
+            "name": "Brand",
+            "objectId": 186,
+            "controlId": null,
+            "rect": [
+              44,
+              20,
+              250,
+              48
+            ],
+            "text": "RESTAURANT",
+            "textColor": "#D2AE6D",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 30,
+              "bold": true
+            }
+          },
+          {
+            "key": "wall-brand-line",
+            "kind": "shape",
+            "name": "Brand line",
+            "objectId": 187,
+            "controlId": null,
+            "rect": [
+              310,
+              20,
+              2,
+              48
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "wall-section",
+            "kind": "label",
+            "name": "Section",
+            "objectId": 188,
+            "controlId": null,
+            "rect": [
+              340,
+              20,
+              440,
+              48
+            ],
+            "text": "VIDEO CONTROL",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            }
+          },
+          {
+            "key": "wall-head-line",
+            "kind": "shape",
+            "name": "Head line",
+            "objectId": 189,
+            "controlId": null,
+            "rect": [
+              0,
+              87,
+              1280,
+              2
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "wall-main",
+            "kind": "button",
+            "name": "Main",
+            "objectId": 190,
+            "controlId": 8134,
+            "rect": [
+              1102,
+              16,
+              162,
+              56
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Main",
+                "fill": "#25272A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Main",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Main",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "wall-foot-line",
+            "kind": "shape",
+            "name": "Foot line",
+            "objectId": 191,
+            "controlId": null,
+            "rect": [
+              0,
+              716,
+              1280,
+              2
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "wall-clock",
+            "kind": "label",
+            "name": "Clock",
+            "objectId": 192,
+            "controlId": null,
+            "rect": [
+              44,
+              736,
+              220,
+              44
+            ],
+            "text": "19:30",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": false
+            }
+          },
+          {
+            "key": "wall-note",
+            "kind": "label",
+            "name": "Status",
+            "objectId": 193,
+            "controlId": null,
+            "rect": [
+              936,
+              736,
+              300,
+              44
+            ],
+            "text": "All systems ready",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-right",
+            "font": {
+              "family": "Arial",
+              "size": 20,
+              "bold": false
+            }
+          },
+          {
+            "key": "wall-1",
+            "kind": "button",
+            "name": "Bar wall",
+            "objectId": 194,
+            "controlId": 8135,
+            "rect": [
+              52,
+              106,
+              212,
+              64
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Bar wall",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Bar wall",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Bar wall",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "wall-2",
+            "kind": "button",
+            "name": "Hall wall",
+            "objectId": 195,
+            "controlId": 8136,
+            "rect": [
+              276,
+              106,
+              212,
+              64
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Hall wall",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Hall wall",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Hall wall",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "wall-title",
+            "kind": "label",
+            "name": "Title",
+            "objectId": 196,
+            "controlId": null,
+            "rect": [
+              48,
+              196,
+              500,
+              60
+            ],
+            "text": "Bar wall",
+            "textColor": "#D2AE6D",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 42,
+              "bold": true
+            }
+          },
+          {
+            "key": "wall-modes",
+            "kind": "shape",
+            "name": "Layouts",
+            "objectId": 197,
+            "controlId": null,
+            "rect": [
+              836,
+              196,
+              404,
+              64
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "wall-mode-full",
+            "kind": "button",
+            "name": "Full",
+            "objectId": 198,
+            "controlId": 8137,
+            "rect": [
+              840,
+              200,
+              132,
+              56
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": true
+            },
+            "native": {
+              "radius": 10
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Full",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Full",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Full",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "wall-mode-split",
+            "kind": "button",
+            "name": "Split",
+            "objectId": 199,
+            "controlId": 8138,
+            "rect": [
+              972,
+              200,
+              132,
+              56
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": true
+            },
+            "native": {
+              "radius": 10
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Split",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Split",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Split",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "wall-mode-grid",
+            "kind": "button",
+            "name": "Grid",
+            "objectId": 200,
+            "controlId": 8139,
+            "rect": [
+              1104,
+              200,
+              132,
+              56
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": true
+            },
+            "native": {
+              "radius": 10
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Grid",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Grid",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Grid",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "wall-left",
+            "kind": "shape",
+            "name": "Left half",
+            "objectId": 201,
+            "controlId": null,
+            "rect": [
+              52,
+              284,
+              592,
+              344
+            ],
+            "fillColor": "#3A3228",
+            "native": {
+              "shape": "rectangle",
+              "radius": 8,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "wall-tile-1",
+            "kind": "shape",
+            "name": "Display 1",
+            "objectId": 202,
+            "controlId": null,
+            "rect": [
+              52,
+              284,
+              296,
+              172
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#111315",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "wall-tile-2",
+            "kind": "shape",
+            "name": "Display 2",
+            "objectId": 203,
+            "controlId": null,
+            "rect": [
+              348,
+              284,
+              296,
+              172
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#111315",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "wall-tile-3",
+            "kind": "shape",
+            "name": "Display 3",
+            "objectId": 204,
+            "controlId": null,
+            "rect": [
+              52,
+              456,
+              296,
+              172
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#111315",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "wall-tile-4",
+            "kind": "shape",
+            "name": "Display 4",
+            "objectId": 205,
+            "controlId": null,
+            "rect": [
+              348,
+              456,
+              296,
+              172
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#111315",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "wall-left-input",
+            "kind": "label",
+            "name": "Left input",
+            "objectId": 206,
+            "controlId": null,
+            "rect": [
+              148,
+              356,
+              400,
+              64
+            ],
+            "text": "Match · Input 3",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-center",
+            "font": {
+              "family": "Arial",
+              "size": 32,
+              "bold": true
+            }
+          },
+          {
+            "key": "wall-left-choose",
+            "kind": "button",
+            "name": "Choose left",
+            "objectId": 207,
+            "controlId": 8140,
+            "rect": [
+              238,
+              452,
+              220,
+              68
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Choose input",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Choose input",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Choose input",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "wall-right",
+            "kind": "shape",
+            "name": "Right half",
+            "objectId": 208,
+            "controlId": null,
+            "rect": [
+              648,
+              284,
+              592,
+              344
+            ],
+            "fillColor": "#26323A",
+            "native": {
+              "shape": "rectangle",
+              "radius": 8,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "wall-tile-5",
+            "kind": "shape",
+            "name": "Display 5",
+            "objectId": 209,
+            "controlId": null,
+            "rect": [
+              648,
+              284,
+              296,
+              172
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#111315",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "wall-tile-6",
+            "kind": "shape",
+            "name": "Display 6",
+            "objectId": 210,
+            "controlId": null,
+            "rect": [
+              944,
+              284,
+              296,
+              172
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#111315",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "wall-tile-7",
+            "kind": "shape",
+            "name": "Display 7",
+            "objectId": 211,
+            "controlId": null,
+            "rect": [
+              648,
+              456,
+              296,
+              172
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#111315",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "wall-tile-8",
+            "kind": "shape",
+            "name": "Display 8",
+            "objectId": 212,
+            "controlId": null,
+            "rect": [
+              944,
+              456,
+              296,
+              172
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#111315",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "wall-right-input",
+            "kind": "label",
+            "name": "Right input",
+            "objectId": 213,
+            "controlId": null,
+            "rect": [
+              744,
+              356,
+              400,
+              64
+            ],
+            "text": "Menu board · Input 2",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-center",
+            "font": {
+              "family": "Arial",
+              "size": 32,
+              "bold": true
+            }
+          },
+          {
+            "key": "wall-right-choose",
+            "kind": "button",
+            "name": "Choose right",
+            "objectId": 214,
+            "controlId": 8141,
+            "rect": [
+              834,
+              452,
+              220,
+              68
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Choose input",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Choose input",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Choose input",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "wall-hint",
+            "kind": "label",
+            "name": "Hint",
+            "objectId": 215,
+            "controlId": null,
+            "rect": [
+              340,
+              652,
+              600,
+              40
+            ],
+            "text": "Choose input changes that half only",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-center",
+            "font": {
+              "family": "Arial",
+              "size": 20,
+              "bold": false
+            }
+          }
+        ]
+      },
+      {
+        "page": {
+          "key": "scenes",
+          "name": "Scenes",
+          "objectId": 238,
+          "background": "#111315"
+        },
+        "layers": [
+          {
+            "key": "scenes-brand",
+            "kind": "label",
+            "name": "Brand",
+            "objectId": 217,
+            "controlId": null,
+            "rect": [
+              44,
+              20,
+              250,
+              48
+            ],
+            "text": "RESTAURANT",
+            "textColor": "#D2AE6D",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 30,
+              "bold": true
+            }
+          },
+          {
+            "key": "scenes-brand-line",
+            "kind": "shape",
+            "name": "Brand line",
+            "objectId": 218,
+            "controlId": null,
+            "rect": [
+              310,
+              20,
+              2,
+              48
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "scenes-section",
+            "kind": "label",
+            "name": "Section",
+            "objectId": 219,
+            "controlId": null,
+            "rect": [
+              340,
+              20,
+              440,
+              48
+            ],
+            "text": "SCENES",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": false
+            }
+          },
+          {
+            "key": "scenes-head-line",
+            "kind": "shape",
+            "name": "Head line",
+            "objectId": 220,
+            "controlId": null,
+            "rect": [
+              0,
+              87,
+              1280,
+              2
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "scenes-main",
+            "kind": "button",
+            "name": "Main",
+            "objectId": 221,
+            "controlId": 8142,
+            "rect": [
+              1102,
+              16,
+              162,
+              56
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Main",
+                "fill": "#25272A",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Main",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Main",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "scenes-foot-line",
+            "kind": "shape",
+            "name": "Foot line",
+            "objectId": 222,
+            "controlId": null,
+            "rect": [
+              0,
+              716,
+              1280,
+              2
+            ],
+            "fillColor": "#343538",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "scenes-clock",
+            "kind": "label",
+            "name": "Clock",
+            "objectId": 223,
+            "controlId": null,
+            "rect": [
+              44,
+              736,
+              220,
+              44
+            ],
+            "text": "19:30",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": false
+            }
+          },
+          {
+            "key": "scenes-note",
+            "kind": "label",
+            "name": "Status",
+            "objectId": 224,
+            "controlId": null,
+            "rect": [
+              936,
+              736,
+              300,
+              44
+            ],
+            "text": "All systems ready",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-right",
+            "font": {
+              "family": "Arial",
+              "size": 20,
+              "bold": false
+            }
+          },
+          {
+            "key": "scenes-title",
+            "kind": "label",
+            "name": "Title",
+            "objectId": 225,
+            "controlId": null,
+            "rect": [
+              58,
+              108,
+              700,
+              56
+            ],
+            "text": "Set the mood",
+            "textColor": "#D2AE6D",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 44,
+              "bold": true
+            }
+          },
+          {
+            "key": "scenes-hint",
+            "kind": "label",
+            "name": "Hint",
+            "objectId": 226,
+            "controlId": null,
+            "rect": [
+              58,
+              164,
+              800,
+              40
+            ],
+            "text": "One press sets light, sound and video",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 26,
+              "bold": false
+            }
+          },
+          {
+            "key": "scene-1",
+            "kind": "button",
+            "name": "Morning",
+            "objectId": 227,
+            "controlId": 8143,
+            "rect": [
+              62,
+              232,
+              366,
+              212
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 34,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Morning",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Morning",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Morning",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "scene-1-mark",
+            "kind": "shape",
+            "name": "Morning mark",
+            "objectId": 228,
+            "controlId": null,
+            "rect": [
+              90,
+              260,
+              56,
+              10
+            ],
+            "fillColor": "#E3C58F",
+            "native": {
+              "shape": "rectangle",
+              "radius": 5,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "scene-2",
+            "kind": "button",
+            "name": "Lunch",
+            "objectId": 229,
+            "controlId": 8144,
+            "rect": [
+              457,
+              232,
+              366,
+              212
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 34,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Lunch",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Lunch",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Lunch",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "scene-2-mark",
+            "kind": "shape",
+            "name": "Lunch mark",
+            "objectId": 230,
+            "controlId": null,
+            "rect": [
+              485,
+              260,
+              56,
+              10
+            ],
+            "fillColor": "#8FB58A",
+            "native": {
+              "shape": "rectangle",
+              "radius": 5,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "scene-3",
+            "kind": "button",
+            "name": "Dinner",
+            "objectId": 231,
+            "controlId": 8145,
+            "rect": [
+              852,
+              232,
+              366,
+              212
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 34,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Dinner",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Dinner",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Dinner",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "scene-4",
+            "kind": "button",
+            "name": "Live music",
+            "objectId": 232,
+            "controlId": 8146,
+            "rect": [
+              62,
+              464,
+              366,
+              212
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 34,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Live music",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Live music",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Live music",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "scene-4-mark",
+            "kind": "shape",
+            "name": "Live music mark",
+            "objectId": 233,
+            "controlId": null,
+            "rect": [
+              90,
+              492,
+              56,
+              10
+            ],
+            "fillColor": "#B07AC2",
+            "native": {
+              "shape": "rectangle",
+              "radius": 5,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "scene-5",
+            "kind": "button",
+            "name": "Match night",
+            "objectId": 234,
+            "controlId": 8147,
+            "rect": [
+              457,
+              464,
+              366,
+              212
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 34,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Match night",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Match night",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Match night",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "scene-5-mark",
+            "kind": "shape",
+            "name": "Match night mark",
+            "objectId": 235,
+            "controlId": null,
+            "rect": [
+              485,
+              492,
+              56,
+              10
+            ],
+            "fillColor": "#5C93D6",
+            "native": {
+              "shape": "rectangle",
+              "radius": 5,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "scene-6",
+            "kind": "button",
+            "name": "Closing",
+            "objectId": 236,
+            "controlId": 8148,
+            "rect": [
+              852,
+              464,
+              366,
+              212
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 34,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Closing",
+                "fill": "#191B1D",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Closing",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Closing",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "scene-6-mark",
+            "kind": "shape",
+            "name": "Closing mark",
+            "objectId": 237,
+            "controlId": null,
+            "rect": [
+              880,
+              492,
+              56,
+              10
+            ],
+            "fillColor": "#8A8F98",
+            "native": {
+              "shape": "rectangle",
+              "radius": 5,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          }
+        ]
+      }
+    ],
+    "popups": [
+      {
+        "page": {
+          "key": "inputs",
+          "name": "Choose input",
+          "objectId": 276,
+          "background": "#111315"
+        },
+        "layers": [
+          {
+            "key": "inputs-scrim",
+            "kind": "shape",
+            "name": "Scrim",
+            "objectId": 239,
+            "controlId": null,
+            "rect": [
+              0,
+              0,
+              1280,
+              800
+            ],
+            "fillColor": "#C0060708",
+            "native": {
+              "shape": "rectangle",
+              "radius": 0,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "inputs-card",
+            "kind": "shape",
+            "name": "Card",
+            "objectId": 240,
+            "controlId": null,
+            "rect": [
+              63,
+              138,
+              1154,
+              524
+            ],
+            "fillColor": "#111315",
+            "native": {
+              "shape": "rectangle",
+              "radius": 14,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "inputs-title",
+            "kind": "label",
+            "name": "Title",
+            "objectId": 241,
+            "controlId": null,
+            "rect": [
+              104,
+              160,
+              600,
+              56
+            ],
+            "text": "Choose input",
+            "textColor": "#D2AE6D",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 38,
+              "bold": true
+            }
+          },
+          {
+            "key": "inputs-hint",
+            "kind": "label",
+            "name": "Hint",
+            "objectId": 242,
+            "controlId": null,
+            "rect": [
+              104,
+              212,
+              600,
+              36
+            ],
+            "text": "Bar wall",
+            "textColor": "#ADB1B9",
+            "textAlign": "middle-left",
+            "font": {
+              "family": "Arial",
+              "size": 22,
+              "bold": false
+            }
+          },
+          {
+            "key": "inputs-close",
+            "kind": "button",
+            "name": "Close",
+            "objectId": 243,
+            "controlId": 8149,
+            "rect": [
+              1126,
+              154,
+              72,
+              72
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 40,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "×",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "×",
+                "fill": "#D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "middle-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "×",
+                "fill": "#A48245",
+                "textColor": "#F7FAFF",
+                "textAlign": "middle-center"
+              }
+            }
+          },
+          {
+            "key": "input-1-card",
+            "kind": "shape",
+            "name": "Bar TV card",
+            "objectId": 244,
+            "controlId": null,
+            "rect": [
+              104,
+              266,
+              256,
+              170
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "input-1-screen",
+            "kind": "shape",
+            "name": "Monitor",
+            "objectId": 245,
+            "controlId": null,
+            "rect": [
+              193,
+              294,
+              78,
+              56
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#D2AE6D",
+              "thickness": 6
+            }
+          },
+          {
+            "key": "input-1-stand",
+            "kind": "shape",
+            "name": "Stand",
+            "objectId": 246,
+            "controlId": null,
+            "rect": [
+              216,
+              356,
+              31,
+              6
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 3,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "input-1",
+            "kind": "button",
+            "name": "Bar TV",
+            "objectId": 247,
+            "controlId": 8150,
+            "rect": [
+              104,
+              266,
+              256,
+              158
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Bar TV",
+                "fill": "#00000000",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Bar TV",
+                "fill": "#59D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Bar TV",
+                "fill": "#33D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              }
+            }
+          },
+          {
+            "key": "input-2-card",
+            "kind": "shape",
+            "name": "Menu board card",
+            "objectId": 248,
+            "controlId": null,
+            "rect": [
+              376,
+              266,
+              256,
+              170
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "input-2-screen",
+            "kind": "shape",
+            "name": "Monitor",
+            "objectId": 249,
+            "controlId": null,
+            "rect": [
+              465,
+              294,
+              78,
+              56
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#D2AE6D",
+              "thickness": 6
+            }
+          },
+          {
+            "key": "input-2-stand",
+            "kind": "shape",
+            "name": "Stand",
+            "objectId": 250,
+            "controlId": null,
+            "rect": [
+              488,
+              356,
+              31,
+              6
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 3,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "input-2",
+            "kind": "button",
+            "name": "Menu board",
+            "objectId": 251,
+            "controlId": 8151,
+            "rect": [
+              376,
+              266,
+              256,
+              158
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Menu board",
+                "fill": "#00000000",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Menu board",
+                "fill": "#59D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Menu board",
+                "fill": "#33D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              }
+            }
+          },
+          {
+            "key": "input-3-card",
+            "kind": "shape",
+            "name": "Match card",
+            "objectId": 252,
+            "controlId": null,
+            "rect": [
+              648,
+              266,
+              256,
+              170
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#A48245",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "input-3-screen",
+            "kind": "shape",
+            "name": "Monitor",
+            "objectId": 253,
+            "controlId": null,
+            "rect": [
+              737,
+              294,
+              78,
+              56
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#14161A",
+              "thickness": 6
+            }
+          },
+          {
+            "key": "input-3-stand",
+            "kind": "shape",
+            "name": "Stand",
+            "objectId": 254,
+            "controlId": null,
+            "rect": [
+              760,
+              356,
+              31,
+              6
+            ],
+            "fillColor": "#14161A",
+            "native": {
+              "shape": "rectangle",
+              "radius": 3,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "input-3",
+            "kind": "button",
+            "name": "Match",
+            "objectId": 255,
+            "controlId": 8152,
+            "rect": [
+              648,
+              266,
+              256,
+              158
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Match",
+                "fill": "#00000000",
+                "textColor": "#14161A",
+                "textAlign": "bottom-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Match",
+                "fill": "#59D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "bottom-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Match",
+                "fill": "#33D2AE6D",
+                "textColor": "#14161A",
+                "textAlign": "bottom-center"
+              }
+            }
+          },
+          {
+            "key": "input-4-card",
+            "kind": "shape",
+            "name": "Laptop card",
+            "objectId": 256,
+            "controlId": null,
+            "rect": [
+              920,
+              266,
+              256,
+              170
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "input-4-screen",
+            "kind": "shape",
+            "name": "Monitor",
+            "objectId": 257,
+            "controlId": null,
+            "rect": [
+              1009,
+              294,
+              78,
+              56
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#D2AE6D",
+              "thickness": 6
+            }
+          },
+          {
+            "key": "input-4-stand",
+            "kind": "shape",
+            "name": "Stand",
+            "objectId": 258,
+            "controlId": null,
+            "rect": [
+              1032,
+              356,
+              31,
+              6
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 3,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "input-4",
+            "kind": "button",
+            "name": "Laptop",
+            "objectId": 259,
+            "controlId": 8153,
+            "rect": [
+              920,
+              266,
+              256,
+              158
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Laptop",
+                "fill": "#00000000",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Laptop",
+                "fill": "#59D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Laptop",
+                "fill": "#33D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              }
+            }
+          },
+          {
+            "key": "input-5-card",
+            "kind": "shape",
+            "name": "Camera card",
+            "objectId": 260,
+            "controlId": null,
+            "rect": [
+              104,
+              452,
+              256,
+              170
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "input-5-screen",
+            "kind": "shape",
+            "name": "Monitor",
+            "objectId": 261,
+            "controlId": null,
+            "rect": [
+              193,
+              480,
+              78,
+              56
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#D2AE6D",
+              "thickness": 6
+            }
+          },
+          {
+            "key": "input-5-stand",
+            "kind": "shape",
+            "name": "Stand",
+            "objectId": 262,
+            "controlId": null,
+            "rect": [
+              216,
+              542,
+              31,
+              6
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 3,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "input-5",
+            "kind": "button",
+            "name": "Camera",
+            "objectId": 263,
+            "controlId": 8154,
+            "rect": [
+              104,
+              452,
+              256,
+              158
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Camera",
+                "fill": "#00000000",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Camera",
+                "fill": "#59D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Camera",
+                "fill": "#33D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              }
+            }
+          },
+          {
+            "key": "input-6-card",
+            "kind": "shape",
+            "name": "Signage card",
+            "objectId": 264,
+            "controlId": null,
+            "rect": [
+              376,
+              452,
+              256,
+              170
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "input-6-screen",
+            "kind": "shape",
+            "name": "Monitor",
+            "objectId": 265,
+            "controlId": null,
+            "rect": [
+              465,
+              480,
+              78,
+              56
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#D2AE6D",
+              "thickness": 6
+            }
+          },
+          {
+            "key": "input-6-stand",
+            "kind": "shape",
+            "name": "Stand",
+            "objectId": 266,
+            "controlId": null,
+            "rect": [
+              488,
+              542,
+              31,
+              6
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 3,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "input-6",
+            "kind": "button",
+            "name": "Signage",
+            "objectId": 267,
+            "controlId": 8155,
+            "rect": [
+              376,
+              452,
+              256,
+              158
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Signage",
+                "fill": "#00000000",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Signage",
+                "fill": "#59D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Signage",
+                "fill": "#33D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              }
+            }
+          },
+          {
+            "key": "input-7-card",
+            "kind": "shape",
+            "name": "Stage card",
+            "objectId": 268,
+            "controlId": null,
+            "rect": [
+              648,
+              452,
+              256,
+              170
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "input-7-screen",
+            "kind": "shape",
+            "name": "Monitor",
+            "objectId": 269,
+            "controlId": null,
+            "rect": [
+              737,
+              480,
+              78,
+              56
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#D2AE6D",
+              "thickness": 6
+            }
+          },
+          {
+            "key": "input-7-stand",
+            "kind": "shape",
+            "name": "Stand",
+            "objectId": 270,
+            "controlId": null,
+            "rect": [
+              760,
+              542,
+              31,
+              6
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 3,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "input-7",
+            "kind": "button",
+            "name": "Stage",
+            "objectId": 271,
+            "controlId": 8156,
+            "rect": [
+              648,
+              452,
+              256,
+              158
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Stage",
+                "fill": "#00000000",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Stage",
+                "fill": "#59D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Stage",
+                "fill": "#33D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              }
+            }
+          },
+          {
+            "key": "input-8-card",
+            "kind": "shape",
+            "name": "Guest HDMI card",
+            "objectId": 272,
+            "controlId": null,
+            "rect": [
+              920,
+              452,
+              256,
+              170
+            ],
+            "fillColor": "#191B1D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 10,
+              "strokeColor": "#343538",
+              "thickness": 2
+            }
+          },
+          {
+            "key": "input-8-screen",
+            "kind": "shape",
+            "name": "Monitor",
+            "objectId": 273,
+            "controlId": null,
+            "rect": [
+              1009,
+              480,
+              78,
+              56
+            ],
+            "fillColor": "#00000000",
+            "native": {
+              "shape": "rectangle",
+              "radius": 12,
+              "strokeColor": "#D2AE6D",
+              "thickness": 6
+            }
+          },
+          {
+            "key": "input-8-stand",
+            "kind": "shape",
+            "name": "Stand",
+            "objectId": 274,
+            "controlId": null,
+            "rect": [
+              1032,
+              542,
+              31,
+              6
+            ],
+            "fillColor": "#D2AE6D",
+            "native": {
+              "shape": "rectangle",
+              "radius": 3,
+              "strokeColor": "#00000000",
+              "thickness": 0
+            }
+          },
+          {
+            "key": "input-8",
+            "kind": "button",
+            "name": "Guest HDMI",
+            "objectId": 275,
+            "controlId": 8157,
+            "rect": [
+              920,
+              452,
+              256,
+              158
+            ],
+            "font": {
+              "family": "Arial",
+              "size": 24,
+              "bold": true
+            },
+            "native": {
+              "radius": 12
+            },
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Guest HDMI",
+                "fill": "#00000000",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Guest HDMI",
+                "fill": "#59D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Guest HDMI",
+                "fill": "#33D2AE6D",
+                "textColor": "#F7FAFF",
+                "textAlign": "bottom-center"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "resources": [],
+    "links": [
+      {
+        "key": "open-video-link",
+        "source": "open-video",
+        "event": "press",
+        "action": "navigate",
+        "target": "wall"
+      },
+      {
+        "key": "open-audio-link",
+        "source": "open-audio",
+        "event": "press",
+        "action": "navigate",
+        "target": "hall"
+      },
+      {
+        "key": "open-scenes-link",
+        "source": "open-scenes",
+        "event": "press",
+        "action": "navigate",
+        "target": "scenes"
+      },
+      {
+        "key": "hall-main-link",
+        "source": "hall-main",
+        "event": "press",
+        "action": "navigate",
+        "target": "home"
+      },
+      {
+        "key": "hall-to-terrace-link",
+        "source": "hall-to-terrace",
+        "event": "press",
+        "action": "navigate",
+        "target": "terrace"
+      },
+      {
+        "key": "terrace-main-link",
+        "source": "terrace-main",
+        "event": "press",
+        "action": "navigate",
+        "target": "home"
+      },
+      {
+        "key": "terrace-to-hall-link",
+        "source": "terrace-to-hall",
+        "event": "press",
+        "action": "navigate",
+        "target": "hall"
+      },
+      {
+        "key": "wall-main-link",
+        "source": "wall-main",
+        "event": "press",
+        "action": "navigate",
+        "target": "home"
+      },
+      {
+        "key": "wall-left-choose-link",
+        "source": "wall-left-choose",
+        "event": "press",
+        "action": "showPopup",
+        "target": "inputs"
+      },
+      {
+        "key": "wall-right-choose-link",
+        "source": "wall-right-choose",
+        "event": "press",
+        "action": "showPopup",
+        "target": "inputs"
+      },
+      {
+        "key": "scenes-main-link",
+        "source": "scenes-main",
+        "event": "press",
+        "action": "navigate",
+        "target": "home"
+      },
+      {
+        "key": "inputs-close-link",
+        "source": "inputs-close",
+        "event": "release",
+        "action": "hidePopup",
+        "target": "inputs"
+      },
+      {
+        "key": "input-1-link",
+        "source": "input-1",
+        "event": "release",
+        "action": "hidePopup",
+        "target": "inputs"
+      },
+      {
+        "key": "input-2-link",
+        "source": "input-2",
+        "event": "release",
+        "action": "hidePopup",
+        "target": "inputs"
+      },
+      {
+        "key": "input-3-link",
+        "source": "input-3",
+        "event": "release",
+        "action": "hidePopup",
+        "target": "inputs"
+      },
+      {
+        "key": "input-4-link",
+        "source": "input-4",
+        "event": "release",
+        "action": "hidePopup",
+        "target": "inputs"
+      },
+      {
+        "key": "input-5-link",
+        "source": "input-5",
+        "event": "release",
+        "action": "hidePopup",
+        "target": "inputs"
+      },
+      {
+        "key": "input-6-link",
+        "source": "input-6",
+        "event": "release",
+        "action": "hidePopup",
+        "target": "inputs"
+      },
+      {
+        "key": "input-7-link",
+        "source": "input-7",
+        "event": "release",
+        "action": "hidePopup",
+        "target": "inputs"
+      },
+      {
+        "key": "input-8-link",
+        "source": "input-8",
+        "event": "release",
+        "action": "hidePopup",
+        "target": "inputs"
+      }
+    ]
+  }
+}

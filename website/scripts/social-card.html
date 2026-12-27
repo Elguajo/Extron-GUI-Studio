@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- The picture of link previews, docs/screenshots/studio-social-card.png. To redraw it, run from the repository root:
+     msedge --headless --window-size=1200,630 --hide-scrollbars --allow-file-access-from-files --screenshot=<full path>\docs\screenshots\studio-social-card.png <file URL of this page> -->
+<html lang="en">
+<meta charset="utf-8" />
+<style>
+  @font-face{font-family:Inter;src:url(../src/assets/fonts/inter-latin-var.woff2);font-weight:100 900}
+  *{margin:0;box-sizing:border-box}
+  body{position:relative;width:1200px;height:630px;overflow:hidden;background:#f7f7f9;color:#0d0d12;font-family:Inter,sans-serif}
+  .copy{position:absolute;left:64px;top:60px;width:440px}
+  .brand{display:flex;align-items:center;gap:14px;font-size:24px;font-weight:600;letter-spacing:-.02em}
+  .brand img{width:44px;height:44px}
+  h1{margin-top:112px;font-size:62px;font-weight:500;line-height:1.05;letter-spacing:-.045em}
+  p{margin-top:28px;font-size:25px;line-height:1.4;letter-spacing:-.01em;color:#606270}
+  .shot{position:absolute;left:548px;top:84px;width:1060px;border-radius:14px;box-shadow:0 0 0 1px rgb(13 13 18/.08),0 30px 70px -20px rgb(13 13 18/.35)}
+</style>
+<div class="copy">
+  <div class="brand"><img src="../../docs/screenshots/studio-logo.png" alt="" />Extron GUI Studio</div>
+  <h1>Design a panel. Press its buttons.</h1>
+  <p>Independent open-source editor for TouchLink Pro panels</p>
+</div>
+<img class="shot" src="../../docs/screenshots/studio-home-design-light.png" alt="" />
+</html>

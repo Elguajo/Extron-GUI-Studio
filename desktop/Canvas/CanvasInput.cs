@@ -1,0 +1,57 @@
+using Extron.Studio.Core;
+
+namespace Extron.Studio.Canvas;
+
+// What a press asks of the window: a gesture to hold, or a change of the view, which belongs to the window.
+public readonly record struct PressResult(ICanvasTool? Tool = null, bool Pan = false, bool FocusScreen = false, bool Canvas = false);
+
+// What lies under the mouse while no button is down: a link's end or line, else a layer, and the selected layer's grip.
+public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip, SmartHandle? Smart = null);
+
+// Which tool takes the pointer (05-026). The window passes the point and the active tool and holds the
+// gesture it gets; it names none of them.
+public static class CanvasInput
+{
+    // tool: what ToolChoice says is active
+    public static PressResult Press(EditorSession session, Camera camera, string tool, double x, double y, bool twice, bool shift, bool alt = false, bool ctrl = false)
+    {
+        if (tool == ToolChoice.Hand) return new(Pan: true);
+        if (tool == ToolChoice.Canvas) return new(Canvas: true);
+        if (ToolCatalog.Get(tool) is { Begin: { } begin } info && info.In(session.Mode) && !session.Trying) return new(begin(session, camera, x, y));
+        // Logic: a link's arrow is taken by its end, wherever it stands
+        if (RetargetLinkTool.Begin(session, camera, x, y) is { } end) return new(end);
+        // An arrow by its line; a button under it is taken first (05-084)
+        if (LinkCurves.LineAt(session, camera, x, y) is { } line)
+        {
+            session.SelectLink(line);
+            return default;
+        }
+        // Marked ones in an even row are resized each by its own frame, and the row makes room (05-106)
+        if (SmartHandles.SizeAt(session, camera, x, y) is { } size) return new(new SmartSizeTool(session, size.Slot, size.Grip, x, y));
+        // The selected layer's corners and sides resize it, even where they stand outside the screen
+        if (SceneLayout.GripAt(session, camera, x, y) is var grip && grip != Grip.None)
+            return new(new MoveResizeTool(session, session.Selection!, grip, x, y));
+        // The handles of an even row stand over its layers (05-106)
+        if (SmartHandles.At(session, camera, x, y) is { } smart)
+            return new(smart.Axis is null ? new SmartOrderTool(session, smart, x, y, add: shift, swap: ctrl) : new SmartGapTool(session, smart, x, y));
+        var action = SelectionTool.Press(session, camera, x, y, twice, shift, ctrl);
+        return action switch
+        {
+            SelectionAction.Move or SelectionAction.MoveOrToggle or SelectionAction.MoveOrSelect =>
+                new(new MoveResizeTool(session, session.Selection!, Grip.None, x, y, action, copy: alt)),
+            SelectionAction.Marquee => new(new MarqueeTool(session, camera, x, y, shift)),
+            SelectionAction.MoveScreen => new(new MoveScreenTool(session, camera, session.ActiveScreen, x, y)),
+            SelectionAction.Pan => new(Pan: true),
+            SelectionAction.FocusScreen => new(FocusScreen: true),
+            _ => default
+        };
+    }
+
+    public static HoverResult Hover(EditorSession session, Camera camera, double x, double y)
+    {
+        var link = LinkCurves.EndAt(session, camera, x, y) ?? LinkCurves.LineAt(session, camera, x, y);
+        var layer = link is null && SceneLayout.Hit(session, camera, x, y) is { } at ? session.PickAt(at.Screen, at.X, at.Y) : null;
+        var grip = SceneLayout.GripAt(session, camera, x, y);
+        return new(layer, link, grip, link is null && grip == Grip.None ? SmartHandles.At(session, camera, x, y) : null);
+    }
+}

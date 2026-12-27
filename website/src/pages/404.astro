@@ -1,0 +1,15 @@
+---
+// GitHub Pages shows this page for any address the site does not have.
+import Site from '../layouts/Site.astro';
+import PageHero from '../components/PageHero.astro';
+import { url } from '../lib/content.mjs';
+---
+<Site title="Page not found" description="This page does not exist on the Extron GUI Studio site." indexed={false}>
+  <PageHero chip="404" title="Page not found">
+    <Fragment slot="lead">The address may be old or mistyped. Start from the home page, or see what the editor can do.</Fragment>
+    <Fragment slot="actions">
+      <a class="button" href={url()}>Go to the home page <span aria-hidden="true">→</span></a>
+      <a class="secondary" href={url('features/')}>See the features <span aria-hidden="true">→</span></a>
+    </Fragment>
+  </PageHero>
+</Site>

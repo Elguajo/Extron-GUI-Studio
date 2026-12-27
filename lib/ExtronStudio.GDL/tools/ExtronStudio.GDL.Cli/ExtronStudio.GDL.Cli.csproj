@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>gdl</AssemblyName>
+    <RootNamespace>ExtronStudio.Gdl.Cli</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ExtronStudio.GDL\ExtronStudio.GDL.csproj" />
+  </ItemGroup>
+</Project>

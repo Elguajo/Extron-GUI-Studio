@@ -1,0 +1,44 @@
+---
+// A readable part of a larger screenshot. `area` is [x, y, width, height] in the pixels of the picture,
+// `phone` is a tighter part for narrow screens. The picture stays one file, so a new capture updates every part.
+import { url } from '../lib/content.mjs';
+const { src, still, size, area, phone = area, alt } = Astro.props;
+const [dx, dy, dw, dh] = area;
+const [px, py, pw, ph] = phone;
+const vars = { '--pic': size[0], '--dx': dx, '--dy': dy, '--dw': dw, '--dh': dh, '--px': px, '--py': py, '--pw': pw, '--ph': ph };
+---
+<div class="crop" style={vars}>
+  <picture>
+    {still && <source srcset={url('media/' + still)} media="(prefers-reduced-motion: reduce)" />}
+    <img src={url('media/' + src)} width={size[0]} height={size[1]} loading="lazy" alt={alt} />
+  </picture>
+</div>
+<style>
+  .crop {
+    --x: var(--px);
+    --y: var(--py);
+    --w: var(--pw);
+    --h: var(--ph);
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--w) / var(--h);
+  }
+
+  .crop img {
+    position: absolute;
+    top: calc(var(--y) / var(--h) * -100%);
+    left: calc(var(--x) / var(--w) * -100%);
+    width: calc(var(--pic) / var(--w) * 100%);
+    max-width: none;
+    height: auto;
+  }
+
+  @media (min-width: 640px) {
+    .crop {
+      --x: var(--dx);
+      --y: var(--dy);
+      --w: var(--dw);
+      --h: var(--dh);
+    }
+  }
+</style>

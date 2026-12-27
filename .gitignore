@@ -1,0 +1,13 @@
+# Local Python and builds
+.venv/
+/build/
+__pycache__/
+.DS_Store
+# Local copies of vendor manuals
+/docs/reference/local/
+# GDL research samples and run outputs (01-004): third-party projects, never in git
+/.research/
+.serena/
+.agents/
+.claude/
+.github/

@@ -1,0 +1,48 @@
+{
+  "format": "open-panel/0.1",
+  "requires": [],
+  "name": "Room audio",
+  "canvas": { "width": 1280, "height": 800 },
+  "start": "home",
+  "screens": [
+    {
+      "id": "home", "role": "page", "name": "Home", "background": "#122036",
+      "controls": [
+        {
+          "id": "mute", "type": "button", "name": "Mute", "rect": [112, 218, 172, 66],
+          "font": { "family": "Arial", "size": 24, "bold": false },
+          "states": {
+            "normal": { "name": "Normal", "text": "Mute", "fill": "#284266", "textColor": "#F7FAFF" },
+            "feedback": { "name": "Feedback", "text": "Muted", "fill": "#9E223D", "textColor": "#F7FAFF" },
+            "pressed": { "name": "Pressed", "text": "Mute", "fill": "#3B5780", "textColor": "#F7FAFF" }
+          },
+          "bind": { "states": [{ "signal": "audio.muted", "equals": true, "state": "feedback" }] }
+        },
+        {
+          "id": "volume", "type": "slider", "name": "Volume", "rect": [330, 230, 440, 40],
+          "orientation": "left-to-right", "min": 0, "max": 100, "fill": "#49A6D8",
+          "bind": { "value": "audio.volume" }
+        }
+      ]
+    }
+  ],
+  "assets": [],
+  "signals": [
+    { "id": "audio.mute", "name": "Switch mute", "type": "trigger", "direction": "toRoom" },
+    { "id": "audio.muted", "name": "The amplifier is muted", "type": "boolean", "direction": "fromRoom" },
+    { "id": "audio.volume", "name": "Program volume", "type": "number", "direction": "both", "min": 0, "max": 100, "unit": "%" }
+  ],
+  "interactions": [
+    { "control": "mute", "event": "press", "actions": [{ "id": "toggle-mute", "do": "send", "signal": "audio.mute" }] }
+  ],
+  "targets": {
+    "extron-touchlink": {
+      "profile": "tlp-pro-1025m",
+      "objects": {
+        "home": { "objectId": 100 },
+        "mute": { "objectId": 103, "controlId": 8101 },
+        "volume": { "objectId": 104, "controlId": 8102 }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+---
+// The versions of the Changelog: in the sidebar, above the page on a phone and in the phone menu
+import { versions } from '../lib/changelog.mjs';
+const { current = false } = Astro.props;
+---
+<ul class="docs-versions" data-versions={current ? '' : undefined}>
+  {versions.map(({ version, day, date, href }, index) => (
+    <li><a class="docs-version" href={href} aria-current={current && index === 0 ? 'true' : undefined}><strong>{version}</strong><time datetime={date}>{day}</time></a></li>
+  ))}
+</ul>

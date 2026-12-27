@@ -1,0 +1,123 @@
+{
+  "schema": "extron-studio/1",
+  "document": {
+    "profile": "tlp-pro-1025m",
+    "name": "Room Controls Research",
+    "page": {
+      "key": "home",
+      "name": "Home",
+      "objectId": 100,
+      "background": "#122036"
+    },
+    "layers": [
+      {
+        "key": "card",
+        "kind": "shape",
+        "name": "Card",
+        "objectId": 101,
+        "controlId": null,
+        "rect": [
+          72,
+          64,
+          800,
+          320
+        ],
+        "fillColor": "#1D2D45",
+        "native": {
+          "shape": "rectangle",
+          "radius": 18,
+          "strokeColor": "#00000000",
+          "thickness": 0
+        }
+      },
+      {
+        "key": "title",
+        "kind": "label",
+        "name": "Title",
+        "objectId": 102,
+        "controlId": null,
+        "rect": [
+          112,
+          108,
+          390,
+          56
+        ],
+        "text": "Room Audio",
+        "textColor": "#F7FAFF",
+        "textAlign": "middle-left",
+        "font": {
+          "family": "Arial",
+          "size": 24,
+          "bold": false
+        }
+      },
+      {
+        "key": "mute",
+        "kind": "button",
+        "name": "Mute",
+        "objectId": 103,
+        "controlId": 8101,
+        "rect": [
+          112,
+          218,
+          172,
+          66
+        ],
+        "font": {
+          "family": "Arial",
+          "size": 24,
+          "bold": false
+        },
+        "states": {
+          "normal": {
+            "name": "Normal",
+            "text": "Mute",
+            "fill": "#284266",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-center"
+          },
+          "feedback": {
+            "name": "Feedback",
+            "text": "Muted",
+            "fill": "#9E223D",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-center"
+          },
+          "pressed": {
+            "name": "Pressed",
+            "text": "Mute",
+            "fill": "#3B5780",
+            "textColor": "#F7FAFF",
+            "textAlign": "middle-center"
+          }
+        }
+      },
+      {
+        "key": "volume",
+        "kind": "slider",
+        "name": "Volume",
+        "objectId": 104,
+        "controlId": 8102,
+        "rect": [
+          330,
+          230,
+          440,
+          40
+        ],
+        "orientation": "left-to-right",
+        "min": 0,
+        "max": 100,
+        "fillColor": "#49A6D8",
+        "native": {
+          "trackColor": "#455872",
+          "trackWidth": 12,
+          "thumbColor": "#F7FAFF",
+          "thumbWidth": 26,
+          "thumbHeight": 26,
+          "thumbType": "ellipse",
+          "radius": 6
+        }
+      }
+    ]
+  }
+}

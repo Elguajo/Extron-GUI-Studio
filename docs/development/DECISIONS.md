@@ -1,0 +1,18 @@
+# Decision index
+
+Find the current decision and its original record before changing behavior. This index points to the project decisions and their history. Consult [CURRENT](../CURRENT.md) for the current step and [Governance](../../GOVERNANCE.md#decisions) for how decisions are accepted.
+
+| Subject | Current decision | Original record |
+| --- | --- | --- |
+| Scope | Complete GUI Designer parity in stages 02–09 first. GCP and IPCP follow in stage 10. | [Technical plan, 17.12.2026](../EXTRON_RESEARCH_AND_IMPLEMENTATION_PLAN.ru.md#после-приёмки-паритета-gui-designer--функции-gcp) |
+| Reference | Existing Studio behavior and design system guide editor interactions. GUI Designer establishes the native file format and result. | [Roadmap, product concept](../DEVELOPMENT_ROADMAP.ru.md#концепция-продукта), [Modern editor practices](../reference/MODERN_EDITOR_PRACTICES.ru.md#принцип) |
+| Modes | One canvas, Design for layout, Logic for editing behavior, Try runs from both modes and returns to the original mode. | [Roadmap, 18.12.2026](../DEVELOPMENT_ROADMAP.ru.md#концепция-продукта) |
+| Files | `.sgdl` for the Studio project, `.gdl` for GUI Designer compatibility. ZIP container approved, `project.json` structure remains a draft. Preserve JSON from older versions. | [Format decisions, 23–24.12.2026](../format/README.ru.md), [old SGDL fixtures](../history/05-085-sgdl-samples.md) |
+| Deployment | Studio → GDL and ControlScript → ControlScript Deployment Utility, after Extron authorization. | [Technical plan, 17.12.2026](../EXTRON_RESEARCH_AND_IMPLEMENTATION_PLAN.ru.md#после-приёмки-паритета-gui-designer--функции-gcp) |
+| Core operations | Shared document methods serve editor and agent, with rules and history in Core and gesture handling in Canvas. | [Architecture steps](../DEVELOPMENT_ROADMAP.ru.md#этап-05-шаги), [05-008](../history/05-008-architecture-review.md) |
+| History storage | Document versions share unchanged layers. | [05-019](../history/05-019-performance.md) |
+| Appearance | Both themes follow the Studio design system, dark remains the default for existing installations. Theme is an editor setting. | [Design system](../../desktop/DESIGN.md#светлая-и-тёмная-темы), [05-049](../history/05-049-light-theme.md) |
+| Hidden layers | Hiding is an editor action. The layer is visible in the resulting GDL. | [05-071, owner decision](../history/05-071-lock-hide.md) |
+| Logic actions | Back and Hide All Popups are deferred pending the owner's decision on the format. | [05-084](../history/05-084-logic-tools.md), [current step](../CURRENT.md) |
+| Documentation | User manual in Markdown under `docs/manual`, published via the separate documentation site. | [Documentation decision](../reference/DOCUMENTATION.ru.md#решение) |
+| Releases | Dev and Stable are the two channels. Promotion requires the regression checks and owner acceptance. | [Governance](../../GOVERNANCE.md#releases) |

@@ -1,0 +1,22 @@
+---
+// Copy page and its menu
+import { icons } from '../lib/docs.mjs';
+const { page } = Astro.props;
+const prompt = encodeURIComponent(`Read ${new URL(page.markdown, Astro.site).href} and help me with it.`);
+const items = [
+  ['file', 'View as Markdown', page.markdown],
+  ['out', 'Open in Claude', 'https://claude.ai/new?q=' + prompt],
+  ['out', 'Open in ChatGPT', 'https://chatgpt.com/?q=' + prompt],
+];
+---
+<div class="docs-menu-anchor">
+  <div class="docs-split">
+    <button type="button" class="docs-split-main" data-copy-page={page.markdown}><Fragment set:html={icons.copy} /><span>Copy page</span></button>
+    <button type="button" class="docs-split-more" aria-label="More page actions" aria-expanded="false" data-menu><Fragment set:html={icons.down} /></button>
+  </div>
+  <div class="docs-menu" hidden>
+    {items.map(([name, label, href]) => <a class="docs-menu-item" href={href} data-astro-reload><Fragment set:html={icons[name]} />{label}</a>)}
+    <div class="docs-menu-separator"></div>
+    <a class="docs-menu-item" href={page.github}><Fragment set:html={icons.out} />View on GitHub</a>
+  </div>
+</div>

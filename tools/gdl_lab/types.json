@@ -1,0 +1,3197 @@
+{
+ "libraries": {
+  "2": "GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null",
+  "3": "Extron.GUICPro.Layout.Contracts, Version=5.6.0.0, Culture=neutral, PublicKeyToken=null",
+  "4": "System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"
+ },
+ "types": {
+  "PBProject": [
+   "Extron.GUICPro.PBProject",
+   2,
+   {
+    "nameField": [
+     1,
+     null
+    ],
+    "commentsField": [
+     1,
+     null
+    ],
+    "versionInfoField": [
+     1,
+     null
+    ],
+    "jobNumberField": [
+     1,
+     null
+    ],
+    "purchaseOrderNumberField": [
+     1,
+     null
+    ],
+    "creationDateField": [
+     0,
+     13
+    ],
+    "revisionDateField": [
+     0,
+     13
+    ],
+    "applicationBuildVersionInfoField": [
+     1,
+     null
+    ],
+    "resourceSetField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceSet",
+      2
+     ]
+    ],
+    "languageField": [
+     1,
+     null
+    ],
+    "paletteField": [
+     4,
+     [
+      "Extron.GUICPro.PBPalette",
+      2
+     ]
+    ],
+    "contactsField": [
+     3,
+     "System.Collections.Generic.List`1[[Extron.GUICPro.PBContact, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]"
+    ],
+    "popupPageGroupsField": [
+     3,
+     "System.Collections.Generic.List`1[[Extron.GUICPro.PBControlGroup, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]"
+    ],
+    "defaultPageField": [
+     0,
+     14
+    ],
+    "defaultLevelField": [
+     4,
+     [
+      "Extron.GUICPro.PBObjectReference",
+      2
+     ]
+    ],
+    "platformField": [
+     4,
+     [
+      "Extron.GUICPro.PBTLP1025MPlatform",
+      2
+     ]
+    ],
+    "platformTypeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.PlatformProTypeEnum",
+      3
+     ]
+    ],
+    "platformDpiField": [
+     0,
+     11
+    ],
+    "platformResolutionNameField": [
+     1,
+     null
+    ],
+    "pagesField": [
+     3,
+     "System.Collections.Generic.List`1[[Extron.GUICPro.PBPage, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]"
+    ],
+    "popupPagesField": [
+     3,
+     "System.Collections.Generic.List`1[[Extron.GUICPro.PBPopupPage, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]"
+    ],
+    "buildStatusField": [
+     4,
+     [
+      "Extron.GUICPro.BuildStatusEnum",
+      2
+     ]
+    ],
+    "buildTypeField": [
+     4,
+     [
+      "Extron.GUICPro.BuildTypeEnum",
+      2
+     ]
+    ],
+    "buildPathField": [
+     1,
+     null
+    ],
+    "idField": [
+     1,
+     null
+    ],
+    "isVersionFormattedField": [
+     0,
+     1
+    ],
+    "applicationCategoryField": [
+     1,
+     null
+    ],
+    "numberOfInputsField": [
+     0,
+     8
+    ],
+    "skinField": [
+     1,
+     null
+    ],
+    "previewImageStreamField": [
+     4,
+     [
+      "System.Drawing.Bitmap",
+      4
+     ]
+    ],
+    "enableOfflineField": [
+     0,
+     1
+    ],
+    "scaleLayouttoFit": [
+     0,
+     1
+    ],
+    "isExtronModeLayoutField": [
+     0,
+     1
+    ],
+    "screenSizeField": [
+     4,
+     [
+      "System.Drawing.Size",
+      4
+     ]
+    ],
+    "applicationName": [
+     1,
+     null
+    ],
+    "author": [
+     1,
+     null
+    ],
+    "bezelPageLeft": [
+     3,
+     "System.Nullable`1[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "bezelPageTop": [
+     3,
+     "System.Nullable`1[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "bezelPageWidth": [
+     3,
+     "System.Nullable`1[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "bezelPageHeight": [
+     3,
+     "System.Nullable`1[[System.Int32, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "isBezel": [
+     0,
+     1
+    ],
+    "projectFont": [
+     4,
+     [
+      "Extron.GUICPro.PBFont",
+      2
+     ]
+    ],
+    "checksum": [
+     0,
+     16
+    ],
+    "<TLPImageFileExtension>k__BackingField": [
+     1,
+     null
+    ],
+    "PBObject+mLocked": [
+     0,
+     1
+    ],
+    "PBObject+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ],
+  "PlatformProTypeEnum": [
+   "Extron.GUICPro.Layout.Contracts.Enumerations.PlatformProTypeEnum",
+   3,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "BuildStatusEnum": [
+   "Extron.GUICPro.BuildStatusEnum",
+   2,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "BuildTypeEnum": [
+   "Extron.GUICPro.BuildTypeEnum",
+   2,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "Size": [
+   "System.Drawing.Size",
+   4,
+   {
+    "width": [
+     0,
+     8
+    ],
+    "height": [
+     0,
+     8
+    ]
+   }
+  ],
+  "ObjectTypeEnum": [
+   "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+   3,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "PBResourceSet": [
+   "Extron.GUICPro.PBResourceSet",
+   2,
+   {
+    "languageField": [
+     1,
+     null
+    ],
+    "resourcesField": [
+     3,
+     "System.Collections.Generic.List`1[[Extron.GUICPro.PBResource, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]"
+    ]
+   }
+  ],
+  "PBPalette": [
+   "Extron.GUICPro.PBPalette",
+   2,
+   {
+    "itemsField": [
+     3,
+     "System.Collections.Generic.List`1[[Extron.GUICPro.PBPaletteEntry, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]"
+    ],
+    "commentsField": [
+     1,
+     null
+    ],
+    "versionField": [
+     1,
+     null
+    ],
+    "applicationBuildVersionInfoField": [
+     1,
+     null
+    ]
+   }
+  ],
+  "List:PBContact": [
+   "System.Collections.Generic.List`1[[Extron.GUICPro.PBContact, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]",
+   null,
+   {
+    "_items": [
+     4,
+     [
+      "Extron.GUICPro.PBContact[]",
+      2
+     ]
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "List:PBControlGroup": [
+   "System.Collections.Generic.List`1[[Extron.GUICPro.PBControlGroup, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]",
+   null,
+   {
+    "_items": [
+     4,
+     [
+      "Extron.GUICPro.PBControlGroup[]",
+      2
+     ]
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "PBObjectReference": [
+   "Extron.GUICPro.PBObjectReference",
+   2,
+   {
+    "projectIDField": [
+     1,
+     null
+    ],
+    "pageIDField": [
+     0,
+     16
+    ],
+    "popupPageIDField": [
+     0,
+     16
+    ],
+    "objectIDField": [
+     0,
+     16
+    ],
+    "objectTypeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ],
+  "PBTLP1025MPlatform": [
+   "Extron.GUICPro.PBTLP1025MPlatform",
+   2,
+   {
+    "PBTouchPanelPlatformPro+sliderBitmap": [
+     4,
+     [
+      "Extron.GUICPro.PBSlider+SliderBitmap",
+      2
+     ]
+    ],
+    "PBTouchPanelPlatformPro+supportedResolutions": [
+     3,
+     "System.Collections.Generic.List`1[[Extron.GUICPro.Resolution, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]"
+    ],
+    "PBPlatformPro+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.PlatformProTypeEnum",
+      3
+     ]
+    ],
+    "PBPlatformPro+horizontalResolutionField": [
+     0,
+     8
+    ],
+    "PBPlatformPro+verticalResolutionField": [
+     0,
+     8
+    ],
+    "PBPlatformPro+partNumberField": [
+     1,
+     null
+    ],
+    "PBPlatformPro+ppiField": [
+     0,
+     11
+    ]
+   }
+  ],
+  "PBSlider+SliderBitmap": [
+   "Extron.GUICPro.PBSlider+SliderBitmap",
+   2,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "List:PBPage": [
+   "System.Collections.Generic.List`1[[Extron.GUICPro.PBPage, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]",
+   null,
+   {
+    "_items": [
+     4,
+     [
+      "Extron.GUICPro.PBPage[]",
+      2
+     ]
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "List:PBPopupPage": [
+   "System.Collections.Generic.List`1[[Extron.GUICPro.PBPopupPage, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]",
+   null,
+   {
+    "_items": [
+     4,
+     [
+      "Extron.GUICPro.PBPopupPage[]",
+      2
+     ]
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "PBFont": [
+   "Extron.GUICPro.PBFont",
+   2,
+   {
+    "nameField": [
+     1,
+     null
+    ],
+    "pointSizeField": [
+     0,
+     11
+    ],
+    "styleField": [
+     4,
+     [
+      "Extron.GUICPro.PBFontStyle",
+      2
+     ]
+    ],
+    "fontResourceReferenceField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceFont",
+      2
+     ]
+    ],
+    "PBObject+mLocked": [
+     0,
+     1
+    ],
+    "PBObject+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ],
+  "List:PBResource": [
+   "System.Collections.Generic.List`1[[Extron.GUICPro.PBResource, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]",
+   null,
+   {
+    "_items": [
+     4,
+     [
+      "Extron.GUICPro.PBResource[]",
+      2
+     ]
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "List:PBPaletteEntry": [
+   "System.Collections.Generic.List`1[[Extron.GUICPro.PBPaletteEntry, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]",
+   null,
+   {
+    "_items": [
+     4,
+     [
+      "Extron.GUICPro.PBPaletteEntry[]",
+      2
+     ]
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "List:Resolution": [
+   "System.Collections.Generic.List`1[[Extron.GUICPro.Resolution, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]",
+   null,
+   {
+    "_items": [
+     4,
+     [
+      "Extron.GUICPro.Resolution[]",
+      2
+     ]
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "PBFontStyle": [
+   "Extron.GUICPro.PBFontStyle",
+   2,
+   {
+    "boldField": [
+     0,
+     1
+    ],
+    "italicField": [
+     0,
+     1
+    ],
+    "strikeoutField": [
+     0,
+     1
+    ],
+    "underlineField": [
+     0,
+     1
+    ]
+   }
+  ],
+  "PBResourceReferenceFont": [
+   "Extron.GUICPro.PBResourceReferenceFont",
+   2,
+   {
+    "PBResourceReference+resourceNameField": [
+     1,
+     null
+    ],
+    "PBResourceReference+resourceTypeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ResourceTypeEnum",
+      3
+     ]
+    ],
+    "PBObject+mLocked": [
+     0,
+     1
+    ],
+    "PBObject+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ],
+  "ResourceTypeEnum": [
+   "Extron.GUICPro.Layout.Contracts.Enumerations.ResourceTypeEnum",
+   3,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "PBPage": [
+   "Extron.GUICPro.PBPage",
+   2,
+   {
+    "controlsField": [
+     3,
+     "System.Collections.Generic.List`1[[Extron.GUICPro.PBControl, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]"
+    ],
+    "<CustomImageUpload>k__BackingField": [
+     0,
+     1
+    ],
+    "userIdField": [
+     0,
+     14
+    ],
+    "_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "leftField": [
+     0,
+     8
+    ],
+    "topField": [
+     0,
+     8
+    ],
+    "widthField": [
+     0,
+     8
+    ],
+    "heightField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageLeftField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundImageTopField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+backgroundImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+borderField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceBorder",
+      2
+     ]
+    ],
+    "PBControl+borderColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+borderFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+transparencyField": [
+     0,
+     11
+    ],
+    "PBControl+buttonImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "PBControl+buttonImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "PBControl+buttonImageLeftField": [
+     0,
+     8
+    ],
+    "PBControl+buttonImageTopField": [
+     0,
+     8
+    ],
+    "PBControl+buttonImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+buttonImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+transparentPixelsField": [
+     4,
+     [
+      "Extron.GUICPro.TransparentPixelsEnum",
+      3
+     ]
+    ],
+    "PBControl+blinkingField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.BlinkingEnum",
+      3
+     ]
+    ],
+    "PBControl+textField": [
+     1,
+     null
+    ],
+    "PBControl+ftextField": [
+     1,
+     null
+    ],
+    "PBControl+fontField": [
+     4,
+     [
+      "Extron.GUICPro.PBFont",
+      2
+     ]
+    ],
+    "PBControl+textColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+textAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+dynamicTextField": [
+     0,
+     1
+    ],
+    "PBControl+flattenTextField": [
+     0,
+     1
+    ],
+    "PBControl+creationDateField": [
+     0,
+     13
+    ],
+    "PBControl+revisionDateField": [
+     0,
+     13
+    ],
+    "PBControl+repeatCountField": [
+     0,
+     8
+    ],
+    "PBControl+isSizeLockedField": [
+     0,
+     1
+    ],
+    "PBControl+zOrderField": [
+     0,
+     8
+    ],
+    "PBControl+<TempBorderResource>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBBorderResource",
+      2
+     ]
+    ],
+    "PBControl+<TempTransparency>k__BackingField": [
+     3,
+     "System.Nullable`1[[System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControl+<TempButtonImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+<TempBackgroundImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+<TLPImageID>k__BackingField": [
+     0,
+     8
+    ],
+    "PBControl+userIdField": [
+     0,
+     14
+    ],
+    "PBControl+_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControl+leftField": [
+     0,
+     8
+    ],
+    "PBControl+topField": [
+     0,
+     8
+    ],
+    "PBControl+widthField": [
+     0,
+     8
+    ],
+    "PBControl+heightField": [
+     0,
+     8
+    ],
+    "PBControlBase+nameField": [
+     1,
+     null
+    ],
+    "PBControlBase+idField": [
+     0,
+     16
+    ],
+    "PBControlBase+commentsField": [
+     1,
+     null
+    ],
+    "PBControlBase+statesField": [
+     4,
+     [
+      "Extron.GUICPro.PBStates",
+      2
+     ]
+    ],
+    "PBControlBase+mCreationFlags": [
+     4,
+     [
+      "Extron.GUICPro.PBControlBase+CreateWidgetFlag",
+      2
+     ]
+    ],
+    "PBControlBase+mTemplateApplicationIDsField": [
+     3,
+     "System.Collections.Generic.List`1[[System.UInt64, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControlBase+_isHardwareBased": [
+     0,
+     1
+    ],
+    "PBControlBase+_HwID": [
+     0,
+     8
+    ],
+    "PBControlBase+userIdField": [
+     0,
+     14
+    ],
+    "PBControlBase+_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControlBase+leftField": [
+     0,
+     8
+    ],
+    "PBControlBase+topField": [
+     0,
+     8
+    ],
+    "PBControlBase+widthField": [
+     0,
+     8
+    ],
+    "PBControlBase+heightField": [
+     0,
+     8
+    ],
+    "PBDrawObject+indexField": [
+     0,
+     8
+    ],
+    "PBDrawObject+leftField": [
+     0,
+     8
+    ],
+    "PBDrawObject+topField": [
+     0,
+     8
+    ],
+    "PBDrawObject+widthField": [
+     0,
+     8
+    ],
+    "PBDrawObject+heightField": [
+     0,
+     8
+    ],
+    "PBObject+mLocked": [
+     0,
+     1
+    ],
+    "PBObject+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ],
+  "ImageLayoutEnum": [
+   "Extron.GUICPro.ImageLayoutEnum",
+   2,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "AlignmentEnum": [
+   "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+   3,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "TransparentPixelsEnum": [
+   "Extron.GUICPro.TransparentPixelsEnum",
+   3,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "BlinkingEnum": [
+   "Extron.GUICPro.Layout.Contracts.Enumerations.BlinkingEnum",
+   3,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "PBControlBase+CreateWidgetFlag": [
+   "Extron.GUICPro.PBControlBase+CreateWidgetFlag",
+   2,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "PBBorderResource": [
+   "Extron.GUICPro.PBBorderResource",
+   2,
+   {
+    "PBResource+nameField": [
+     1,
+     null
+    ],
+    "PBResource+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ResourceTypeEnum",
+      3
+     ]
+    ],
+    "PBResource+languageField": [
+     1,
+     null
+    ],
+    "PBResource+filenameField": [
+     1,
+     null
+    ],
+    "PBResource+sizeField": [
+     0,
+     8
+    ],
+    "PBResource+authorField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ResourceAuthorEnum",
+      3
+     ]
+    ],
+    "PBResource+dataField": [
+     2,
+     null
+    ],
+    "PBResource+indexField": [
+     0,
+     8
+    ],
+    "PBResource+mIsDefault": [
+     0,
+     1
+    ]
+   }
+  ],
+  "ResourceAuthorEnum": [
+   "Extron.GUICPro.Layout.Contracts.Enumerations.ResourceAuthorEnum",
+   3,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "Resolution": [
+   "Extron.GUICPro.Resolution",
+   2,
+   {
+    "resolutionX": [
+     0,
+     8
+    ],
+    "resolutionY": [
+     0,
+     8
+    ],
+    "dpi": [
+     0,
+     11
+    ]
+   }
+  ],
+  "List:PBControl": [
+   "System.Collections.Generic.List`1[[Extron.GUICPro.PBControl, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]",
+   null,
+   {
+    "_items": [
+     4,
+     [
+      "Extron.GUICPro.PBControl[]",
+      2
+     ]
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "PBColor": [
+   "Extron.GUICPro.PBColor",
+   2,
+   {
+    "valueField": [
+     4,
+     [
+      "System.Drawing.Color",
+      4
+     ]
+    ],
+    "paletteIndexField": [
+     0,
+     8
+    ],
+    "projectIDField": [
+     1,
+     null
+    ]
+   }
+  ],
+  "Color": [
+   "System.Drawing.Color",
+   4,
+   {
+    "name": [
+     1,
+     null
+    ],
+    "value": [
+     0,
+     9
+    ],
+    "knownColor": [
+     0,
+     7
+    ],
+    "state": [
+     0,
+     7
+    ]
+   }
+  ],
+  "PBKeyColor": [
+   "Extron.GUICPro.PBKeyColor",
+   2,
+   {
+    "colorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "toleranceField": [
+     0,
+     8
+    ],
+    "enabledField": [
+     0,
+     1
+    ]
+   }
+  ],
+  "PBResourceReferenceBorder": [
+   "Extron.GUICPro.PBResourceReferenceBorder",
+   2,
+   {
+    "PBResourceReference+resourceNameField": [
+     1,
+     null
+    ],
+    "PBResourceReference+resourceTypeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ResourceTypeEnum",
+      3
+     ]
+    ],
+    "PBObject+mLocked": [
+     0,
+     1
+    ],
+    "PBObject+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ],
+  "PBResourceReferenceImage": [
+   "Extron.GUICPro.PBResourceReferenceImage",
+   2,
+   {
+    "PBResourceReference+resourceNameField": [
+     1,
+     null
+    ],
+    "PBResourceReference+resourceTypeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ResourceTypeEnum",
+      3
+     ]
+    ],
+    "PBObject+mLocked": [
+     0,
+     1
+    ],
+    "PBObject+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ],
+  "PBStates": [
+   "Extron.GUICPro.PBStates",
+   2,
+   {
+    "mItems": [
+     3,
+     "System.Collections.Generic.List`1[[Extron.GUICPro.PBState, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]"
+    ],
+    "statusField": [
+     0,
+     8
+    ]
+   }
+  ],
+  "List:UInt64": [
+   "System.Collections.Generic.List`1[[System.UInt64, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]",
+   null,
+   {
+    "_items": [
+     7,
+     16
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "List:PBPopupReference": [
+   "System.Collections.Generic.List`1[[Extron.GUICPro.PBPopupReference, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]",
+   null,
+   {
+    "_items": [
+     4,
+     [
+      "Extron.GUICPro.PBPopupReference[]",
+      2
+     ]
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "PBBorderInfo": [
+   "Extron.GUICPro.PBBorderInfo",
+   2,
+   {
+    "typeField": [
+     4,
+     [
+      "Extron.GUICPro.ShapeTypeEnum",
+      2
+     ]
+    ],
+    "styleField": [
+     4,
+     [
+      "Extron.GUICPro.BorderStyleEnum",
+      2
+     ]
+    ],
+    "cornerRadiusField": [
+     0,
+     8
+    ],
+    "thicknessField": [
+     0,
+     8
+    ],
+    "depthField": [
+     0,
+     8
+    ],
+    "surfaceHeightField": [
+     0,
+     8
+    ],
+    "lightAngleField": [
+     0,
+     11
+    ],
+    "lightBrightnessField": [
+     0,
+     11
+    ]
+   }
+  ],
+  "ShapeTypeEnum": [
+   "Extron.GUICPro.ShapeTypeEnum",
+   2,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "BorderStyleEnum": [
+   "Extron.GUICPro.BorderStyleEnum",
+   2,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "List:String": [
+   "System.Collections.Generic.List`1[[System.String, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]",
+   null,
+   {
+    "_items": [
+     6,
+     null
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "List:PBState": [
+   "System.Collections.Generic.List`1[[Extron.GUICPro.PBState, GUI Designer, Version=1.28.0.7, Culture=neutral, PublicKeyToken=null]]",
+   null,
+   {
+    "_items": [
+     4,
+     [
+      "Extron.GUICPro.PBState[]",
+      2
+     ]
+    ],
+    "_size": [
+     0,
+     8
+    ],
+    "_version": [
+     0,
+     8
+    ]
+   }
+  ],
+  "PBShape": [
+   "Extron.GUICPro.PBShape",
+   2,
+   {
+    "userIdField": [
+     0,
+     14
+    ],
+    "_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "leftField": [
+     0,
+     8
+    ],
+    "topField": [
+     0,
+     8
+    ],
+    "widthField": [
+     0,
+     8
+    ],
+    "heightField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageLeftField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundImageTopField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+backgroundImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+borderField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceBorder",
+      2
+     ]
+    ],
+    "PBControl+borderColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+borderFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+transparencyField": [
+     0,
+     11
+    ],
+    "PBControl+buttonImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "PBControl+buttonImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "PBControl+buttonImageLeftField": [
+     0,
+     8
+    ],
+    "PBControl+buttonImageTopField": [
+     0,
+     8
+    ],
+    "PBControl+buttonImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+buttonImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+transparentPixelsField": [
+     4,
+     [
+      "Extron.GUICPro.TransparentPixelsEnum",
+      3
+     ]
+    ],
+    "PBControl+blinkingField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.BlinkingEnum",
+      3
+     ]
+    ],
+    "PBControl+textField": [
+     1,
+     null
+    ],
+    "PBControl+ftextField": [
+     1,
+     null
+    ],
+    "PBControl+fontField": [
+     4,
+     [
+      "Extron.GUICPro.PBFont",
+      2
+     ]
+    ],
+    "PBControl+textColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+textAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+dynamicTextField": [
+     0,
+     1
+    ],
+    "PBControl+flattenTextField": [
+     0,
+     1
+    ],
+    "PBControl+creationDateField": [
+     0,
+     13
+    ],
+    "PBControl+revisionDateField": [
+     0,
+     13
+    ],
+    "PBControl+repeatCountField": [
+     0,
+     8
+    ],
+    "PBControl+isSizeLockedField": [
+     0,
+     1
+    ],
+    "PBControl+zOrderField": [
+     0,
+     8
+    ],
+    "PBControl+<TempBorderResource>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBBorderResource",
+      2
+     ]
+    ],
+    "PBControl+<TempTransparency>k__BackingField": [
+     3,
+     "System.Nullable`1[[System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControl+<TempButtonImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+<TempBackgroundImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+<TLPImageID>k__BackingField": [
+     0,
+     8
+    ],
+    "PBControl+userIdField": [
+     0,
+     14
+    ],
+    "PBControl+_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControl+leftField": [
+     0,
+     8
+    ],
+    "PBControl+topField": [
+     0,
+     8
+    ],
+    "PBControl+widthField": [
+     0,
+     8
+    ],
+    "PBControl+heightField": [
+     0,
+     8
+    ],
+    "PBControlBase+nameField": [
+     1,
+     null
+    ],
+    "PBControlBase+idField": [
+     0,
+     16
+    ],
+    "PBControlBase+commentsField": [
+     1,
+     null
+    ],
+    "PBControlBase+statesField": [
+     4,
+     [
+      "Extron.GUICPro.PBStates",
+      2
+     ]
+    ],
+    "PBControlBase+mCreationFlags": [
+     4,
+     [
+      "Extron.GUICPro.PBControlBase+CreateWidgetFlag",
+      2
+     ]
+    ],
+    "PBControlBase+mTemplateApplicationIDsField": [
+     3,
+     "System.Collections.Generic.List`1[[System.UInt64, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControlBase+_isHardwareBased": [
+     0,
+     1
+    ],
+    "PBControlBase+_HwID": [
+     0,
+     8
+    ],
+    "PBControlBase+userIdField": [
+     0,
+     14
+    ],
+    "PBControlBase+_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControlBase+leftField": [
+     0,
+     8
+    ],
+    "PBControlBase+topField": [
+     0,
+     8
+    ],
+    "PBControlBase+widthField": [
+     0,
+     8
+    ],
+    "PBControlBase+heightField": [
+     0,
+     8
+    ],
+    "PBDrawObject+indexField": [
+     0,
+     8
+    ],
+    "PBDrawObject+leftField": [
+     0,
+     8
+    ],
+    "PBDrawObject+topField": [
+     0,
+     8
+    ],
+    "PBDrawObject+widthField": [
+     0,
+     8
+    ],
+    "PBDrawObject+heightField": [
+     0,
+     8
+    ],
+    "PBObject+mLocked": [
+     0,
+     1
+    ],
+    "PBObject+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ],
+  "PBLabel": [
+   "Extron.GUICPro.PBLabel",
+   2,
+   {
+    "shapeTypeField": [
+     4,
+     [
+      "Extron.GUICPro.ShapeTypeEnum",
+      2
+     ]
+    ],
+    "styleField": [
+     4,
+     [
+      "Extron.GUICPro.BorderStyleEnum",
+      2
+     ]
+    ],
+    "cornerRadiusField": [
+     0,
+     8
+    ],
+    "userIdField": [
+     0,
+     14
+    ],
+    "_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "leftField": [
+     0,
+     8
+    ],
+    "topField": [
+     0,
+     8
+    ],
+    "widthField": [
+     0,
+     8
+    ],
+    "heightField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageLeftField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundImageTopField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+backgroundImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+borderField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceBorder",
+      2
+     ]
+    ],
+    "PBControl+borderColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+borderFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+transparencyField": [
+     0,
+     11
+    ],
+    "PBControl+buttonImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "PBControl+buttonImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "PBControl+buttonImageLeftField": [
+     0,
+     8
+    ],
+    "PBControl+buttonImageTopField": [
+     0,
+     8
+    ],
+    "PBControl+buttonImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+buttonImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+transparentPixelsField": [
+     4,
+     [
+      "Extron.GUICPro.TransparentPixelsEnum",
+      3
+     ]
+    ],
+    "PBControl+blinkingField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.BlinkingEnum",
+      3
+     ]
+    ],
+    "PBControl+textField": [
+     1,
+     null
+    ],
+    "PBControl+ftextField": [
+     1,
+     null
+    ],
+    "PBControl+fontField": [
+     4,
+     [
+      "Extron.GUICPro.PBFont",
+      2
+     ]
+    ],
+    "PBControl+textColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+textAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+dynamicTextField": [
+     0,
+     1
+    ],
+    "PBControl+flattenTextField": [
+     0,
+     1
+    ],
+    "PBControl+creationDateField": [
+     0,
+     13
+    ],
+    "PBControl+revisionDateField": [
+     0,
+     13
+    ],
+    "PBControl+repeatCountField": [
+     0,
+     8
+    ],
+    "PBControl+isSizeLockedField": [
+     0,
+     1
+    ],
+    "PBControl+zOrderField": [
+     0,
+     8
+    ],
+    "PBControl+<TempBorderResource>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBBorderResource",
+      2
+     ]
+    ],
+    "PBControl+<TempTransparency>k__BackingField": [
+     3,
+     "System.Nullable`1[[System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControl+<TempButtonImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+<TempBackgroundImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+<TLPImageID>k__BackingField": [
+     0,
+     8
+    ],
+    "PBControl+userIdField": [
+     0,
+     14
+    ],
+    "PBControl+_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControl+leftField": [
+     0,
+     8
+    ],
+    "PBControl+topField": [
+     0,
+     8
+    ],
+    "PBControl+widthField": [
+     0,
+     8
+    ],
+    "PBControl+heightField": [
+     0,
+     8
+    ],
+    "PBControlBase+nameField": [
+     1,
+     null
+    ],
+    "PBControlBase+idField": [
+     0,
+     16
+    ],
+    "PBControlBase+commentsField": [
+     1,
+     null
+    ],
+    "PBControlBase+statesField": [
+     4,
+     [
+      "Extron.GUICPro.PBStates",
+      2
+     ]
+    ],
+    "PBControlBase+mCreationFlags": [
+     4,
+     [
+      "Extron.GUICPro.PBControlBase+CreateWidgetFlag",
+      2
+     ]
+    ],
+    "PBControlBase+mTemplateApplicationIDsField": [
+     3,
+     "System.Collections.Generic.List`1[[System.UInt64, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControlBase+_isHardwareBased": [
+     0,
+     1
+    ],
+    "PBControlBase+_HwID": [
+     0,
+     8
+    ],
+    "PBControlBase+userIdField": [
+     0,
+     14
+    ],
+    "PBControlBase+_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControlBase+leftField": [
+     0,
+     8
+    ],
+    "PBControlBase+topField": [
+     0,
+     8
+    ],
+    "PBControlBase+widthField": [
+     0,
+     8
+    ],
+    "PBControlBase+heightField": [
+     0,
+     8
+    ],
+    "PBDrawObject+indexField": [
+     0,
+     8
+    ],
+    "PBDrawObject+leftField": [
+     0,
+     8
+    ],
+    "PBDrawObject+topField": [
+     0,
+     8
+    ],
+    "PBDrawObject+widthField": [
+     0,
+     8
+    ],
+    "PBDrawObject+heightField": [
+     0,
+     8
+    ],
+    "PBObject+mLocked": [
+     0,
+     1
+    ],
+    "PBObject+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ],
+  "PBButton": [
+   "Extron.GUICPro.PBButton",
+   2,
+   {
+    "<TLPPressFeedbackStateID>k__BackingField": [
+     0,
+     8
+    ],
+    "<TLPDefaultStateID>k__BackingField": [
+     0,
+     8
+    ],
+    "<HidePressFeedback>k__BackingField": [
+     0,
+     1
+    ],
+    "<HideVisualFeedback>k__BackingField": [
+     0,
+     1
+    ],
+    "<HideTextFeedback>k__BackingField": [
+     0,
+     1
+    ],
+    "userIdField": [
+     0,
+     14
+    ],
+    "_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "leftField": [
+     0,
+     8
+    ],
+    "topField": [
+     0,
+     8
+    ],
+    "widthField": [
+     0,
+     8
+    ],
+    "heightField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageLeftField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundImageTopField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+backgroundImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+borderField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceBorder",
+      2
+     ]
+    ],
+    "PBControl+borderColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+borderFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+transparencyField": [
+     0,
+     11
+    ],
+    "PBControl+buttonImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "PBControl+buttonImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "PBControl+buttonImageLeftField": [
+     0,
+     8
+    ],
+    "PBControl+buttonImageTopField": [
+     0,
+     8
+    ],
+    "PBControl+buttonImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+buttonImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+transparentPixelsField": [
+     4,
+     [
+      "Extron.GUICPro.TransparentPixelsEnum",
+      3
+     ]
+    ],
+    "PBControl+blinkingField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.BlinkingEnum",
+      3
+     ]
+    ],
+    "PBControl+textField": [
+     1,
+     null
+    ],
+    "PBControl+ftextField": [
+     1,
+     null
+    ],
+    "PBControl+fontField": [
+     4,
+     [
+      "Extron.GUICPro.PBFont",
+      2
+     ]
+    ],
+    "PBControl+textColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+textAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+dynamicTextField": [
+     0,
+     1
+    ],
+    "PBControl+flattenTextField": [
+     0,
+     1
+    ],
+    "PBControl+creationDateField": [
+     0,
+     13
+    ],
+    "PBControl+revisionDateField": [
+     0,
+     13
+    ],
+    "PBControl+repeatCountField": [
+     0,
+     8
+    ],
+    "PBControl+isSizeLockedField": [
+     0,
+     1
+    ],
+    "PBControl+zOrderField": [
+     0,
+     8
+    ],
+    "PBControl+<TempBorderResource>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBBorderResource",
+      2
+     ]
+    ],
+    "PBControl+<TempTransparency>k__BackingField": [
+     3,
+     "System.Nullable`1[[System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControl+<TempButtonImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+<TempBackgroundImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+<TLPImageID>k__BackingField": [
+     0,
+     8
+    ],
+    "PBControl+userIdField": [
+     0,
+     14
+    ],
+    "PBControl+_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControl+leftField": [
+     0,
+     8
+    ],
+    "PBControl+topField": [
+     0,
+     8
+    ],
+    "PBControl+widthField": [
+     0,
+     8
+    ],
+    "PBControl+heightField": [
+     0,
+     8
+    ],
+    "PBControlBase+nameField": [
+     1,
+     null
+    ],
+    "PBControlBase+idField": [
+     0,
+     16
+    ],
+    "PBControlBase+commentsField": [
+     1,
+     null
+    ],
+    "PBControlBase+statesField": [
+     4,
+     [
+      "Extron.GUICPro.PBStates",
+      2
+     ]
+    ],
+    "PBControlBase+mCreationFlags": [
+     4,
+     [
+      "Extron.GUICPro.PBControlBase+CreateWidgetFlag",
+      2
+     ]
+    ],
+    "PBControlBase+mTemplateApplicationIDsField": [
+     3,
+     "System.Collections.Generic.List`1[[System.UInt64, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControlBase+_isHardwareBased": [
+     0,
+     1
+    ],
+    "PBControlBase+_HwID": [
+     0,
+     8
+    ],
+    "PBControlBase+userIdField": [
+     0,
+     14
+    ],
+    "PBControlBase+_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControlBase+leftField": [
+     0,
+     8
+    ],
+    "PBControlBase+topField": [
+     0,
+     8
+    ],
+    "PBControlBase+widthField": [
+     0,
+     8
+    ],
+    "PBControlBase+heightField": [
+     0,
+     8
+    ],
+    "PBDrawObject+indexField": [
+     0,
+     8
+    ],
+    "PBDrawObject+leftField": [
+     0,
+     8
+    ],
+    "PBDrawObject+topField": [
+     0,
+     8
+    ],
+    "PBDrawObject+widthField": [
+     0,
+     8
+    ],
+    "PBDrawObject+heightField": [
+     0,
+     8
+    ],
+    "PBObject+mLocked": [
+     0,
+     1
+    ],
+    "PBObject+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ],
+  "PBSlider": [
+   "Extron.GUICPro.PBSlider",
+   2,
+   {
+    "<SliderThumbRectFactor>k__BackingField": [
+     0,
+     6
+    ],
+    "orientationField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.SliderOrientationEnum",
+      3
+     ]
+    ],
+    "minValueField": [
+     0,
+     15
+    ],
+    "maxValueField": [
+     0,
+     15
+    ],
+    "sliderFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "sliderFillImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "sliderFillTypeField": [
+     4,
+     [
+      "Extron.GUICPro.SliderFillTypeEnum",
+      2
+     ]
+    ],
+    "sliderThumbTypeField": [
+     4,
+     [
+      "Extron.GUICPro.SliderThumbTypeEnum",
+      2
+     ]
+    ],
+    "sliderThumbImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "sliderThumbColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "sliderThumbWidth": [
+     0,
+     8
+    ],
+    "sliderThumbHeight": [
+     0,
+     8
+    ],
+    "sliderTrackWidth": [
+     0,
+     8
+    ],
+    "showSliderTickMarksField": [
+     0,
+     1
+    ],
+    "<TLPMinValueImageID>k__BackingField": [
+     0,
+     8
+    ],
+    "<TLPMaxValueImageID>k__BackingField": [
+     0,
+     8
+    ],
+    "<SliderIndicatorImageID>k__BackingField": [
+     0,
+     8
+    ],
+    "userIdField": [
+     0,
+     14
+    ],
+    "_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "leftField": [
+     0,
+     8
+    ],
+    "topField": [
+     0,
+     8
+    ],
+    "widthField": [
+     0,
+     8
+    ],
+    "heightField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "PBControl+backgroundImageLeftField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundImageTopField": [
+     0,
+     8
+    ],
+    "PBControl+backgroundImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+backgroundImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+borderField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceBorder",
+      2
+     ]
+    ],
+    "PBControl+borderColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+borderFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+transparencyField": [
+     0,
+     11
+    ],
+    "PBControl+buttonImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "PBControl+buttonImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "PBControl+buttonImageLeftField": [
+     0,
+     8
+    ],
+    "PBControl+buttonImageTopField": [
+     0,
+     8
+    ],
+    "PBControl+buttonImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+buttonImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+transparentPixelsField": [
+     4,
+     [
+      "Extron.GUICPro.TransparentPixelsEnum",
+      3
+     ]
+    ],
+    "PBControl+blinkingField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.BlinkingEnum",
+      3
+     ]
+    ],
+    "PBControl+textField": [
+     1,
+     null
+    ],
+    "PBControl+ftextField": [
+     1,
+     null
+    ],
+    "PBControl+fontField": [
+     4,
+     [
+      "Extron.GUICPro.PBFont",
+      2
+     ]
+    ],
+    "PBControl+textColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "PBControl+textAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "PBControl+dynamicTextField": [
+     0,
+     1
+    ],
+    "PBControl+flattenTextField": [
+     0,
+     1
+    ],
+    "PBControl+creationDateField": [
+     0,
+     13
+    ],
+    "PBControl+revisionDateField": [
+     0,
+     13
+    ],
+    "PBControl+repeatCountField": [
+     0,
+     8
+    ],
+    "PBControl+isSizeLockedField": [
+     0,
+     1
+    ],
+    "PBControl+zOrderField": [
+     0,
+     8
+    ],
+    "PBControl+<TempBorderResource>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBBorderResource",
+      2
+     ]
+    ],
+    "PBControl+<TempTransparency>k__BackingField": [
+     3,
+     "System.Nullable`1[[System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControl+<TempButtonImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+<TempBackgroundImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "PBControl+<TLPImageID>k__BackingField": [
+     0,
+     8
+    ],
+    "PBControl+userIdField": [
+     0,
+     14
+    ],
+    "PBControl+_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControl+leftField": [
+     0,
+     8
+    ],
+    "PBControl+topField": [
+     0,
+     8
+    ],
+    "PBControl+widthField": [
+     0,
+     8
+    ],
+    "PBControl+heightField": [
+     0,
+     8
+    ],
+    "PBControlBase+nameField": [
+     1,
+     null
+    ],
+    "PBControlBase+idField": [
+     0,
+     16
+    ],
+    "PBControlBase+commentsField": [
+     1,
+     null
+    ],
+    "PBControlBase+statesField": [
+     4,
+     [
+      "Extron.GUICPro.PBStates",
+      2
+     ]
+    ],
+    "PBControlBase+mCreationFlags": [
+     4,
+     [
+      "Extron.GUICPro.PBControlBase+CreateWidgetFlag",
+      2
+     ]
+    ],
+    "PBControlBase+mTemplateApplicationIDsField": [
+     3,
+     "System.Collections.Generic.List`1[[System.UInt64, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControlBase+_isHardwareBased": [
+     0,
+     1
+    ],
+    "PBControlBase+_HwID": [
+     0,
+     8
+    ],
+    "PBControlBase+userIdField": [
+     0,
+     14
+    ],
+    "PBControlBase+_isConfigurable": [
+     3,
+     "System.Nullable`1[[System.Boolean, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "PBControlBase+leftField": [
+     0,
+     8
+    ],
+    "PBControlBase+topField": [
+     0,
+     8
+    ],
+    "PBControlBase+widthField": [
+     0,
+     8
+    ],
+    "PBControlBase+heightField": [
+     0,
+     8
+    ],
+    "PBDrawObject+indexField": [
+     0,
+     8
+    ],
+    "PBDrawObject+leftField": [
+     0,
+     8
+    ],
+    "PBDrawObject+topField": [
+     0,
+     8
+    ],
+    "PBDrawObject+widthField": [
+     0,
+     8
+    ],
+    "PBDrawObject+heightField": [
+     0,
+     8
+    ],
+    "PBObject+mLocked": [
+     0,
+     1
+    ],
+    "PBObject+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ],
+  "SliderOrientationEnum": [
+   "Extron.GUICPro.Layout.Contracts.Enumerations.SliderOrientationEnum",
+   3,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "SliderFillTypeEnum": [
+   "Extron.GUICPro.SliderFillTypeEnum",
+   2,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "SliderThumbTypeEnum": [
+   "Extron.GUICPro.SliderThumbTypeEnum",
+   2,
+   {
+    "value__": [
+     0,
+     8
+    ]
+   }
+  ],
+  "PBState": [
+   "Extron.GUICPro.PBState",
+   2,
+   {
+    "nameField": [
+     1,
+     null
+    ],
+    "idField": [
+     0,
+     16
+    ],
+    "indexField": [
+     0,
+     8
+    ],
+    "textField": [
+     1,
+     null
+    ],
+    "ftextField": [
+     1,
+     null
+    ],
+    "fontField": [
+     4,
+     [
+      "Extron.GUICPro.PBFont",
+      2
+     ]
+    ],
+    "textColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "textAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "backgroundFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "backgroundImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "backgroundImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "backgroundImageLeftField": [
+     0,
+     8
+    ],
+    "backgroundImageTopField": [
+     0,
+     8
+    ],
+    "backgroundImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "backgroundImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "buttonImageField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceImage",
+      2
+     ]
+    ],
+    "buttonImageLayoutField": [
+     4,
+     [
+      "Extron.GUICPro.ImageLayoutEnum",
+      2
+     ]
+    ],
+    "buttonImageLeftField": [
+     0,
+     8
+    ],
+    "buttonImageTopField": [
+     0,
+     8
+    ],
+    "buttonImageAlignmentField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.AlignmentEnum",
+      3
+     ]
+    ],
+    "buttonImageKeyColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "borderField": [
+     4,
+     [
+      "Extron.GUICPro.PBResourceReferenceBorder",
+      2
+     ]
+    ],
+    "borderColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "borderFillColorField": [
+     4,
+     [
+      "Extron.GUICPro.PBColor",
+      2
+     ]
+    ],
+    "transparencyField": [
+     0,
+     11
+    ],
+    "blinkingField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.BlinkingEnum",
+      3
+     ]
+    ],
+    "ebusControlStateField": [
+     0,
+     8
+    ],
+    "<TempTransparency>k__BackingField": [
+     3,
+     "System.Nullable`1[[System.Single, mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089]]"
+    ],
+    "<TempButtonImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "<TempBackgroundImageKeyColor>k__BackingField": [
+     4,
+     [
+      "Extron.GUICPro.PBKeyColor",
+      2
+     ]
+    ],
+    "<TLPImageID>k__BackingField": [
+     0,
+     8
+    ],
+    "<TLPBlinkingStateID>k__BackingField": [
+     0,
+     8
+    ],
+    "<TLPPressFeedbackStateID>k__BackingField": [
+     0,
+     8
+    ],
+    "<TLPPressFeedbackBlinkingStateID>k__BackingField": [
+     0,
+     8
+    ],
+    "PBObject+mLocked": [
+     0,
+     1
+    ],
+    "PBObject+typeField": [
+     4,
+     [
+      "Extron.GUICPro.Layout.Contracts.Enumerations.ObjectTypeEnum",
+      3
+     ]
+    ]
+   }
+  ]
+ }
+}

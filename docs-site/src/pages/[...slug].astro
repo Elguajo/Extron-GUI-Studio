@@ -1,0 +1,10 @@
+---
+// Every page but the first, the introduction, which is index.astro
+import Article from '../components/Article.astro';
+import { tabs } from '../lib/docs.mjs';
+import { pathOf } from '../lib/site.mjs';
+export const getStaticPaths = () => tabs.flatMap((tab) => tab.pages).filter(({ source }) => source !== 'docs/manual/README.md').map(({ source }) => ({
+  params: { slug: pathOf(source).replace(/\/$/, '') }, props: { source },
+}));
+---
+<Article source={Astro.props.source} />

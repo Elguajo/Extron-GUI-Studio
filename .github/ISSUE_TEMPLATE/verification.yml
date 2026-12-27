@@ -1,0 +1,33 @@
+name: Share test results
+description: Report a successful check, discrepancy or untested case.
+title: "[Test] "
+body:
+  - type: markdown
+    attributes:
+      value: One step is useful. Reply on the existing issue if there is one. No PR needed. Use bundled samples and omit private data, credentials, donor files and vendor binaries.
+  - type: textarea
+    id: verification-1
+    attributes:
+      label: Test environment
+      description: Commit, configuration, Windows scaling, sample and relevant panel or GUI Designer versions.
+    validations:
+      required: true
+  - type: textarea
+    id: verification-2
+    attributes:
+      label: Procedure
+      description: What did you try? One step is enough. For export, distinguish native output from kit comparisons A and B.
+    validations:
+      required: true
+  - type: textarea
+    id: verification-3
+    attributes:
+      label: Evidence
+      description: Record pass, fail or untested per step. Separate simulation, GUI Designer and physical hardware.
+    validations:
+      required: true
+  - type: textarea
+    id: friction
+    attributes:
+      label: What was unclear? (optional)
+      description: A missing step, confusing term or broken link helps us improve the guide.

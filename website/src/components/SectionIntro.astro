@@ -1,0 +1,12 @@
+---
+// Tag, centered heading and optional lead above the content of a section.
+const { id, chip, text = '', title } = Astro.props;
+---
+<div class="section-intro reveal">
+  <span class="tag">
+    <span class="tag-chip"><span class="tag-dot" aria-hidden="true"></span>{chip}</span>
+    {text && <span class="tag-text">{text}</span>}
+  </span>
+  <h2 id={id} class="text-h2 text-gradient-heading mt-[var(--space-eyebrow-heading)] text-balance">{title}</h2>
+  {Astro.slots.has('default') && <p class="text-lead mt-[var(--space-heading-copy)]"><slot /></p>}
+</div>

@@ -1,4 +1,4 @@
-> **Historical proposal.** Jilo now derives from the full Studio editor. See the [current build and edition guide](../README.md). A separately published library remains a proposal.
+> **Historical proposal.** Jilo now derives from the full Studio editor. See the [current build and edition guide](../../README.md). A separately published library remains a proposal.
 
 # Parallel development plan
 

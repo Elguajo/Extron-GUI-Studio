@@ -12,7 +12,7 @@ internal static class GdlSource
     private const string Integration = "extron";
     private static readonly string[] Numbers = ["objectId", "controlId"];
     // Marks of the work on the canvas. A hidden layer is shown on the panel (the owner's decision of 25.12.2026).
-    private static readonly string[] Marks = [DocumentRules.Locked, DocumentRules.Hidden, DocumentRules.Group];
+    private static readonly IReadOnlyList<string> Marks = ProjectFormat.Marks;
 
     /// <summary>A document without a touch panel has no "profile" here.</summary>
     public static JsonObject Of(Document document)
@@ -21,8 +21,6 @@ internal static class GdlSource
         data.Remove("canvas");
         data.Remove("profile");
         if (document.Preset is { } preset) data.Insert(0, "profile", preset);
-        // Which elements get numbers is a rule for the editor; the data of other makers is not for a GDL
-        if ((data["integrations"] as JsonObject)?[Integration] is JsonObject own) own.Remove("numbers");
         Rest(data);
 
         IEnumerable<JsonObject> screens = document.Behavior is null ? [data]
@@ -31,7 +29,7 @@ internal static class GdlSource
         {
             if (screen["page"] is JsonObject page)
             {
-                page.Remove(DocumentRules.Place);
+                page.Remove(ProjectFormat.Place);
                 Lift(page);
             }
             foreach (var layer in screen["layers"]!.AsArray().OfType<JsonObject>())

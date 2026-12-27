@@ -88,7 +88,7 @@ internal static partial class Program
         // 06-011: the same page in a project with links and an Offline Page switched off is the same file
         var linked = home.WithLinks([new("back", "mute", ControlEvent.Press, LinkAction.Navigate, "home")]);
         Check(NativeHomeExport.CreateFile(linked, FixedId).AsSpan().SequenceEqual(baseFile), "Home as a project with links gives the GDL of Home byte for byte");
-        Refuse(linked.WithOfflinePage(true), "an Offline Page in use");
+        Refuse(linked.WithSpecialScreen(true), "an Offline Page in use");
         Refuse(linked.AddPopup("Confirm").Document, "a popup");
         Refuse(Edited(d => d["layers"]![1]!["textAlign"] = "middle-center"), "label alignment the generator cannot write");
         Refuse(Edited(d => d["layers"]![2]!["font"]!["bold"] = true), "bold font");
@@ -97,7 +97,11 @@ internal static partial class Program
         Refuse(Edited(d => d["canvas"] = Small()), "other panel profile");
         Refuse(home.MoveLayer("volume", 900, 0), "control outside the page");
         Refuse(Edited(d => d["layers"]!.AsArray().Add(d["layers"]![2]!.DeepClone())), "second button with the same key and IDs");
-        Refuse(Edited(d => d["layers"]![2]!["integrations"]!["extron"]!["ids"]!.AsObject().Remove("controlId")), "button without Control ID");
+        // A button that lacks its Control ID gets a free one as the project opens; the export still looks for itself
+        var lacking = home.Snapshot();
+        lacking["layers"]![2]!["integrations"]!["extron"]!["ids"]!.AsObject().Remove("controlId");
+        Refuse(WithoutRules(Envelope(lacking)), "button without Control ID");
+        Check(NativeHomeExport.CreateFile(Document.Read(Envelope(lacking)), FixedId).AsSpan().SequenceEqual(NativeHomeExport.CreateFile(home.WithProperty("mute", "integrations.extron.ids.controlId", "1"), FixedId)), "opened in Studio it has the next free one and is exported");
         // 05-112: a project opens with any number. A GDL has 16 bits for a Control ID and for the start page, where 65535
         // is the Offline Page. The Object ID of a control has 64, so a large one is written.
         Document Numbered(int at, string number, int id) => Edited(d => (at < 0 ? d["page"]! : d["layers"]![at]!)["integrations"]!["extron"]!["ids"]![number] = id);
@@ -162,7 +166,7 @@ internal static partial class Program
         var pages = home.WithLinks([]).AddPage("Audio");
         var (far, button) = pages.Document.AddLayer(pages.Key, "button", new(10.5, 10, 100, 50));
         Check(ExportWindow.Check(far).Text.Contains("Audio · "), "whole pixels: with several pages the page is named");
-        var off = home.WithLinks([]).WithOfflinePage(true).AddLayer("offline", "label", new(0.5, 0, 300, 60)).Document.WithOfflinePage(false);
+        var off = home.WithLinks([]).WithSpecialScreen(true).AddLayer("offline", "label", new(0.5, 0, 300, 60)).Document.WithSpecialScreen(false);
         Check(ExportWindow.Check(off) is (true, var quiet) && !quiet.Contains("whole pixels"), "whole pixels: a page that is not exported is not named");
     }
 
@@ -219,7 +223,7 @@ internal static partial class Program
         Refused(empty, "Empty", "no controls");
         Refused(empty.AddPage("Audio").Document, "Empty", "no controls");
         Refused(audio.MoveLayer(back, 0, 60), "Outside", "Audio · ");
-        Check(!text.Contains("Offline") && ExportWindow.Check(audio.WithOfflinePage(true).AddLayer("offline", "label", new(0, 0, 300, 60)).Document.WithOfflinePage(false)) is (true, var off) &&
+        Check(!text.Contains("Offline") && ExportWindow.Check(audio.WithSpecialScreen(true).AddLayer("offline", "label", new(0, 0, 300, 60)).Document.WithSpecialScreen(false)) is (true, var off) &&
             off.Contains("The Offline Page is switched off"), "controls of an Offline Page that is switched off are named, not dropped in silence");
         // A link that lost its end is not promised to the programmer
         Check(NativeHomeExport.Links(audio.WithLinks([.. audio.Behavior!.Links, new("lost", back, ControlEvent.Press, LinkAction.Navigate, "gone")])).Count == 2, "a broken link is not listed");
@@ -307,12 +311,14 @@ internal static partial class Program
             Refused(edited(d => d["layers"]![0]!["kind"] = "image"), "Card: тип контрола image пока не экспортируется", "unknown kind");
             Refused(twoMutes.MoveLayer("mute-2", 0, 600), "Mute copy: [124, 830, 172 × 66] выходит за пределы страницы", "copy moved off the page");
             Refused(edited(d => d["layers"]![3]!["integrations"]!["extron"]!["ids"]!["controlId"] = 8101), "Volume: Control ID 8101 уже занят", "duplicate Control ID");
-            Refused(edited(d => d["layers"]![2]!["integrations"]!["extron"]!["ids"]!.AsObject().Remove("controlId")), "Mute: кнопке и ползунку нужен Control ID", "button without Control ID");
+            var lacking = home.Snapshot();
+            lacking["layers"]![2]!["integrations"]!["extron"]!["ids"]!.AsObject().Remove("controlId");
+            Refused(WithoutRules(Envelope(lacking)), "Mute: кнопке и ползунку нужен Control ID", "button without Control ID");
             Refused(edited(d => d["layers"]![2]!["integrations"]!["extron"]!["ids"]!["controlId"] = 70000), "Mute: Control ID должен быть целым числом от 1 до 65535, а сейчас 70000", "Control ID out of range");
             Refused(edited(d => d["page"]!["integrations"]!["extron"]!["ids"]!["objectId"] = 65535), "Home: Object ID должен быть целым числом от 1 до 65534, а сейчас 65535", "Object ID of the Offline Page");
             var linked = home.WithLinks([new("back", "mute", ControlEvent.Press, LinkAction.Navigate, "home")]);
             Refused(linked.AddPopup("Confirm").Document, "Popup пока не экспортируются: Confirm", "a popup");
-            Refused(linked.WithOfflinePage(true), "Offline Page пока не экспортируется", "an Offline Page");
+            Refused(linked.WithSpecialScreen(true), "Offline Page пока не экспортируется", "an Offline Page");
 
             string taken = Path.Combine(dir, "Home-two-mutes.gdl");
             var bytes = File.ReadAllBytes(taken);

@@ -21,5 +21,6 @@
     { "integration": "extron", "name": "controlId", "kinds": ["button", "slider"], "label": "Control ID", "editable": true, "largest": { "layer": 65535 } },
     { "integration": "extron", "name": "objectId", "kinds": ["page", "layer"], "label": "Object ID", "largest": { "page": 65534 } }
   ],
+  "specialScreen": { "id": "OfflinePage", "name": "Offline Page", "meaning": "Whether the panel shows the Offline Page when it loses the controller." },
   "icons": ["Outline", "Frost", "Indigo", "Ceramic", "Fluent"]
 }

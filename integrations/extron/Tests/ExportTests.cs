@@ -10,8 +10,20 @@ internal static partial class Program
 {
     static partial void AddIntegration(Dictionary<string, Action<Document, string>> parts)
     {
-        parts["--export"] = (home, dir) => { CheckSgdl(dir); CheckExport(ReadHome(), home, dir); };
-        parts["--extron"] = CheckExtronWindows;
+        parts["--export"] = (_, dir) => { CheckSgdl(dir); CheckExport(StudioHome(), Document.Read(StudioHome()), dir); };
+        parts["--extron"] = (_, dir) => CheckExtronWindows(Document.Read(StudioHome()), dir);
+    }
+
+    // Studio's own Home, with the touch panel it is for
+    static string StudioHome() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
+
+    // As a program without Studio's rules hands it on: an element may lack its number
+    static Document WithoutRules(string project)
+    {
+        var rules = ProjectSetup.Current;
+        ProjectSetup.Current = rules with { Numbers = [] };
+        try { return Document.Read(project); }
+        finally { ProjectSetup.Current = rules; }
     }
 
     // Looked up once: the export checks point the kit's variable at a wrong folder for a while
@@ -103,7 +115,7 @@ internal static partial class Program
     static JsonNode GdlView(Document document)
     {
         var data = document.Snapshot();
-        Check(data["canvas"]!["preset"]!.ToString() == document.Preset && data.Remove("canvas") && data.Remove("integrations"), "Home has its panel");
+        Check(data["canvas"]!["preset"]!.ToString() == document.Preset && data.Remove("canvas") && !data.ContainsKey("integrations"), "Home has its panel, and no rules of the numbers");
         data["profile"] = document.Preset;
         foreach (var element in data["layers"]!.AsArray().Append(data["page"]).Select(one => one!.AsObject()))
         {

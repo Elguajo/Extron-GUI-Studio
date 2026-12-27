@@ -121,7 +121,7 @@ public sealed partial class SgdlProject
         if (requires.Count > 0 || data.ContainsKey("signals"))
             throw new SgdlException(SgdlError.Version, $"This project needs what this Studio cannot do yet: {(requires.Count > 0 ? string.Join(", ", requires) : "signals")}. The file was not changed.");
         if (string.IsNullOrWhiteSpace(Text(data, "name"))) throw Broken("the project has no name");
-        try { Size = DocumentRules.Canvas(data["canvas"]); }
+        try { Size = ProjectFormat.Canvas(data["canvas"]); }
         catch (InvalidDataException ex) { throw Broken(ex.Message.TrimEnd('.'), ex); }
         foreach (string field in Arrays)
             if (data[field] is not JsonArray array || array.Any(item => item is not JsonObject)) throw Broken($"{field} is not a list of objects");
@@ -259,7 +259,7 @@ public sealed partial class SgdlProject
             view["links"]!.AsArray().Add(row);
         }
         BehaviorGraph graph;
-        try { graph = new BehaviorGraph(view); }
+        try { graph = ProjectFormat.Links(view); }
         catch (Exception ex) when (ex is InvalidDataException or InvalidOperationException or JsonException) { throw Broken($"links: {ex.Message.TrimEnd('.')}", ex); }
         return graph.Issues is [var issue, ..] ? throw Missing($"Link '{issue.LinkKey}' has a wrong {issue.Field}: '{issue.MissingOrInvalidKey}'.") : graph;
     }
@@ -338,7 +338,7 @@ public sealed partial class SgdlProject
 
     private static void Named(JsonObject item, string what)
     {
-        if (!DocumentRules.IsKey(Text(item, "id"))) throw new SgdlException(SgdlError.Identity, $"A {what} has no correct id: '{Text(item, "id")}'.");
+        if (!ProjectFormat.IsKey(Text(item, "id"))) throw new SgdlException(SgdlError.Identity, $"A {what} has no correct id: '{Text(item, "id")}'.");
         if (string.IsNullOrWhiteSpace(Text(item, "name"))) throw Broken($"{what} '{Text(item, "id")}' has no name");
     }
 

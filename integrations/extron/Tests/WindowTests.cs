@@ -8,6 +8,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Editor.Core.Agent;
 using Editor.Core.Editing;
 using Editor.Core.Model;
 using Editor.Core.Panels;
@@ -24,6 +25,7 @@ internal static partial class Program
         CheckExtronTexts();
         CheckIds(home, dir);
         CheckWrongIds(home);
+        CheckStudioRules(home);
         CheckTouchPanels(home, dir);
         CheckExportCard();
     }
@@ -39,6 +41,34 @@ internal static partial class Program
         Loc.Instance.Language = "en";
         Check(EditorWindow.TargetName("Room", false) == "Room.sgdl" && EditorWindow.TargetName("Room.v2", false) == "Room.v2.sgdl" && EditorWindow.TargetName("Room.SGDL", false) == "Room.SGDL" && EditorWindow.TargetName("Room.gdl", false) == "Room.gdl.sgdl",
             "sgdl: the name in the save window gets its ending");
+    }
+
+    // 05-112, B2 to C4: what the shared core does by Studio's description of itself
+    static void CheckStudioRules(Document home)
+    {
+        // The IDs: given by Studio's rules, which are in no project. A Control ID is a person's to set, an Object ID is not, an agent sets neither.
+        const string control = "integrations.extron.ids.controlId", item = "integrations.extron.ids.objectId";
+        Check(home.Snapshot()["integrations"] is null && home.WithProperty("mute", control, "9000").Snapshot()["layers"]!.AsArray().Single(layer => (string)layer!["key"]! == "mute")!.Id("controlId") == 9000, "rules: a Control ID is set by hand, no project holds the rules");
+        Reject(() => home.WithProperty("mute", item, "9000"), "rules: an Object ID by hand");
+        foreach (string id in new[] { control, item })
+            Reject(() => EditorCommands.ApplyAll(home, new JsonArray(new JsonObject { ["op"] = "setProperty", ["layer"] = "mute", ["field"] = id, ["value"] = "9000" })), "rules: an agent sets no " + id);
+        // As 0.5.0 saved a project: with the rules in it
+        var saved = home.Snapshot();
+        saved["integrations"] = JsonNode.Parse("""{"extron":{"numbers":{"controlId":["button","slider"],"objectId":["page","layer"]}}}""");
+        var read = Document.Read(new JsonObject { ["schema"] = "jilo/4", ["document"] = saved }.ToJsonString());
+        Check(read.Serialize() == home.Serialize() && NativeHomeExport.CreateFile(read, FixedId).AsSpan().SequenceEqual(NativeHomeExport.CreateFile(home, FixedId)), "rules: a project of 0.5.0 has the same IDs and gives the same GDL");
+
+        // The Offline Page: in the menu, the bar's picture, the model's menu and the agent's operations as before
+        var window = new EditorWindow(null);
+        window.NewProject("tlp-pro-1025m");
+        var offline = window.CommandOf("OfflinePage");
+        Check(offline.Text == "Offline Page" && PanelItems.IconOf(ControlBar.CommandPrefix + "OfflinePage") == "IconSpecial" && window.PanelMenu().Items.Cast<MenuItem>().Select(entry => (string)entry.Header).SequenceEqual(["Make start page", "Enable Offline Page"]) &&
+            offline.Run() && offline.On!() && window.Session.Screens[^1] is { Kind: ScreenKind.Special, Key: "offline", Name: "Offline Page" } && (string)window.PanelMenu().Items.Cast<MenuItem>().Last().Header == "Disable Offline Page", "Offline Page: Studio's menus have it");
+        var project = window.Session.Document;
+        var (after, _) = EditorCommands.ApplyAll(project, new JsonArray(new JsonObject { ["op"] = "setOfflinePage", ["enabled"] = false }));
+        Check((bool)EditorCommands.Overview(project)["offlinePage"]! && !(bool)EditorCommands.Overview(after)["offlinePage"]! && EditorCommands.Describe(project, after).ToJsonString().Contains("Offline Page off."), "Offline Page: the agent switches it as before");
+        Reject(() => after.AddPage("offline page"), "Offline Page: its name is kept");
+        window.Close();
     }
 
     // 05-112: the problem list names an ID exactly when the export would refuse it
@@ -78,7 +108,7 @@ internal static partial class Program
         saved.ControlBarHidden = false;
         saved.Language = Loc.Instance.Language = "en";
         string path = System.IO.Path.Combine(dir, "Ids.studio.json");
-        File.WriteAllText(path, ReadHome());
+        File.WriteAllText(path, StudioHome());
         var window = new EditorWindow(path) { ShowActivated = false, ShowInTaskbar = false, Width = 1600, Height = 860 };
         window.Show();
         try

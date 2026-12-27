@@ -9,7 +9,7 @@ internal static partial class Program
 {
     static void CheckScreenNames()
     {
-        static StudioDocument Sample(string name) => StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", name + ".studio.json")));
+        static StudioDocument Sample(string name) => StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", name + ".json")));
         foreach (string name in new[] { "Boardroom", "Restaurant" })
         {
             CheckNames(Sample(name), name);

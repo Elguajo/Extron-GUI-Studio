@@ -10,11 +10,11 @@ internal static partial class Program
         string dir = Directory.CreateDirectory(Path.Combine(root, "versions")).FullName;
         var expected = new (string File, string Ids)[]
         {
-            ("home-no-envelope.json", HomeIds), ("home-studio-1.json", HomeIds),
-            ("audio-studio-2.json", AudioIds),
-            ("canvas-studio-3.json", AudioIds),
+            ("home-no-envelope.json", HomeIds), ("home-v1.json", HomeIds),
+            ("audio-v2.json", AudioIds),
+            ("canvas-v3.json", AudioIds),
             // JSON under the .jilo extension, as releases 0.3.6 to 0.4.0 wrote it; it must open after the container becomes a ZIP
-            ("audio-studio-2.jilo", AudioIds), ("canvas-studio-3.jilo", AudioIds), ("groups-studio-2.jilo", GroupIds)
+            ("audio-v2.jilo", AudioIds), ("canvas-v3.jilo", AudioIds), ("groups-v2.jilo", GroupIds)
         };
         string samples = Path.Combine(AppContext.BaseDirectory, "Versions");
         Check(Directory.GetFiles(samples).Select(Path.GetFileName).Order().SequenceEqual(expected.Select(e => e.File).Order()),
@@ -36,14 +36,14 @@ internal static partial class Program
         }
         foreach (string file in Directory.GetFiles(samples, "*.jilo"))
             Check(File.ReadAllBytes(file)[0] == (byte)'{' && JsonNode.Parse(File.ReadAllText(file))!["schema"]!.ToString().StartsWith("jilo/"), $"{Path.GetFileName(file)} is JSON, not a ZIP");
-        var grouped = new EditorSession(ProjectFile.Open(Path.Combine(dir, "copy-groups-studio-2.jilo")).Use(f => f.Saved)).Screens.SelectMany(screen => screen.Layers).ToList();
+        var grouped = new EditorSession(ProjectFile.Open(Path.Combine(dir, "copy-groups-v2.jilo")).Use(f => f.Saved)).Screens.SelectMany(screen => screen.Layers).ToList();
         Check(grouped.Count(layer => layer.Group is not null) == 2 && grouped.Count(layer => layer.Locked) == 1 && grouped.Count(layer => layer.Hidden) == 1, "a group, a lock and a hidden layer survive the copy");
 
         // Version 3 is version 2 with a size in place of the touch panel; with one the project is version 2 again
-        var sized = StudioDocument.Read(File.ReadAllText(Path.Combine(samples, "canvas-studio-3.json")));
+        var sized = StudioDocument.Read(File.ReadAllText(Path.Combine(samples, "canvas-v3.json")));
         var paneled = sized.WithPanel("landscape");
-        Check(sized.Profile is null && sized.Size == new PanelSize(1366, 768) && File.ReadAllText(Path.Combine(dir, "copy-canvas-studio-3.json")) == File.ReadAllText(Path.Combine(samples, "canvas-studio-3.json")).ReplaceLineEndings("\n") &&
-            paneled.Serialize() == StudioDocument.Read(File.ReadAllText(Path.Combine(samples, "audio-studio-2.json"))).Serialize(), "a canvas of its own size is version 3, with a touch panel the same project is version 2");
+        Check(sized.Profile is null && sized.Size == new PanelSize(1366, 768) && File.ReadAllText(Path.Combine(dir, "copy-canvas-v3.json")) == File.ReadAllText(Path.Combine(samples, "canvas-v3.json")).ReplaceLineEndings("\n") &&
+            paneled.Serialize() == StudioDocument.Read(File.ReadAllText(Path.Combine(samples, "audio-v2.json"))).Serialize(), "a canvas of its own size is version 3, with a touch panel the same project is version 2");
         string text = sized.Serialize();
         foreach (var (from, to) in new[] { ("1366", "0"), ("1366", "10001"), ("1366", "12.5"), ("\"width\":1366,", ""), ("jilo/3", "jilo/2"), ("\"canvas\":{", "\"profile\":\"landscape\",\"canvas\":{") })
             Reject(() => StudioDocument.Read(text.Replace(from, to)), $"version 3 with {(to.Length == 0 ? "no width" : to)}");

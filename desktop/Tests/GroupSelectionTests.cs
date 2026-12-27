@@ -71,7 +71,7 @@ internal static partial class Program
             s.Document.Serialize() == untouched, "delete takes both layers; one undo restores them");
 
         // Links and screens
-        var audio = new EditorSession(ReadSample("Audio.studio.json").DuplicateLayer("open-audio").Document);
+        var audio = new EditorSession(ReadSample("Audio.json").DuplicateLayer("open-audio").Document);
         string source = audio.Document.Serialize();
         var page = audio.Screen("home").Layers.Select(l => l.Key).ToList();
         audio.SelectMany(page, "open-audio");
@@ -235,7 +235,7 @@ internal static partial class Program
         CheckGroupResize(home);
 
         // Across pages: the group keeps its arrangement, identity and links; one undo brings it home
-        window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
+        window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"));
         w = window.Session;
         window.View = new Camera(1, 0, 0);
         w.Select("open-audio");

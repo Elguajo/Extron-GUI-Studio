@@ -6,7 +6,7 @@ using Jilo.Studio.Core.Panels;
 // Cut, copy and paste (05-075) and groups (05-076). Home: Card, Title, Mute, Volume from the back to the front.
 internal static partial class Program
 {
-    static StudioDocument AudioSample() => StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+    static StudioDocument AudioSample() => StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
     // The sample's second page is a dead end; here Close leads home, so nothing is to be warned of
     static StudioDocument AudioWithWayBack() => AudioSample().AddLink("close-volume", ControlEvent.Release, StudioAction.Navigate, "home").Document;
     static (int Object, int? Control) Ids(EditorSession session, string key) =>

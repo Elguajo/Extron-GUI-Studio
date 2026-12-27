@@ -120,7 +120,7 @@ internal static partial class Program
         string[] fixedBars = ["LeftPanel", "RightPanel", "ToolBar", "ZoomBar"];
         foreach (string name in fixedBars) AppSettings.Current.Panels[name] = new(Folded: name.EndsWith("Bar"), X: .5, Y: .5);
         AppSettings.Current.Panels["Bar"] = new(Folded: true);
-        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
+        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"));
         var session = window.Session;
         var pages = SceneLayout.Place(session);
         var cam = window.View = new Camera(1, 0, 0);

@@ -31,7 +31,7 @@ internal static partial class Program
         Check(StudioDocument.Create("portrait", "Lectern").Size == new PanelSize(320, 480),
             "300M Portrait is 320 x 480");
 
-        var linked = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var linked = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         string linkedBefore = linked.Serialize();
         Reject(() => edited.WithStartPage("missing"), "unknown start page");
         Reject(() => linked.WithStartPage("volume"), "popup cannot be the start page");

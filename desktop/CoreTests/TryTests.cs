@@ -7,7 +7,7 @@ internal static partial class Program
 {
     static void CheckTry()
     {
-        var sample = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var sample = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         foreach (var mode in new[] { EditorMode.Design, EditorMode.Logic })
         {
             var session = new EditorSession(sample);

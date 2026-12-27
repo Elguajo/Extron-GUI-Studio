@@ -27,6 +27,6 @@ Open **Examples → Restaurant**, choose Logic and start Try. Return to Design a
 
 These independent previews share the full editor and have separate executables and settings. They do not implement vendor formats, hardware protocols or deployment. The original Extron GUI Studio remains independent. No vendor endorsement is implied.
 
-To build another edition, copy [Jilo.json](editions/Jilo.json) under a new alphanumeric name. Change the display name and optionally add a preset such as `{"key":"example-900","label":"Example 900","width":900,"height":600}` to presets. Pass the filename without its extension as -Edition. Preserve keys and dimensions once projects use them.
+To build another edition, duplicate an entry in [the catalog](editions/catalog.json) under a new alphanumeric key. Change the display name and optionally add a preset such as `{"key":"example-900","label":"Example 900","width":900,"height":600}` to presets. Pass the exact key as -Edition. Preserve keys and dimensions once projects use them.
 
 [Руководство на русском](docs/editions.ru.md) · [Source and credits](docs/UPSTREAM_ATTRIBUTION.md) · [MIT](LICENSE)

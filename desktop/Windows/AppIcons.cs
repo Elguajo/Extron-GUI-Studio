@@ -19,7 +19,7 @@ public static class AppIcons
 
     private static AppIcon Load(string name)
     {
-        var uri = new Uri($"pack://application:,,,/{typeof(AppIcons).Assembly.GetName().Name};component/Assets/Icons/{name}.ico");
+        var uri = new Uri($"pack://application:,,,/{typeof(AppIcons).Assembly.GetName().Name};component/Assets/Icons/Application.ico");
         var decoder = BitmapDecoder.Create(uri, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
         var image = decoder.Frames.MaxBy(frame => frame.PixelWidth)!;
         image.Freeze();

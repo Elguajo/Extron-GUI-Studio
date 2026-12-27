@@ -292,7 +292,7 @@ internal static partial class Program
     // Versions of the document share what an edit left alone, so an edit must never reach an earlier one
     static void CheckSharedVersions()
     {
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var page = audio.Behavior!.StartPage;
         (string Name, Func<StudioDocument, StudioDocument> Do)[] edits =
         [

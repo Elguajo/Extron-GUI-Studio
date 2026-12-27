@@ -11,7 +11,7 @@ internal static partial class Program
     static void CheckPanels(string dir)
     {
         string file = Path.Combine(dir, "Panels.studio.json");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"), file);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"), file);
         using var project = ProjectFile.Open(file);
         var sample = project.Saved;
         CheckLayerList(project, sample);

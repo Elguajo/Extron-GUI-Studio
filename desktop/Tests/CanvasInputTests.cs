@@ -12,7 +12,7 @@ internal static partial class Program
 {
     static void CheckCanvasInput(StudioDocument home)
     {
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var camera = new Camera(.5, 40, 60);
         var session = new EditorSession(audio);
         PressResult Press(string chosen, double x, double y, bool twice = false)
@@ -69,7 +69,7 @@ internal static partial class Program
         window.Close();
 
         // The window's own mouse handler. A test cannot place the mouse, so the view brings each spot under it
-        window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
+        window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"));
         w = window.Session;
         var surface = (FrameworkElement)window.FindName("Surface");
         var mouse = Mouse.GetPosition(surface);

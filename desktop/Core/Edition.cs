@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text.Json;
 
 namespace Jilo.Studio.Core;
@@ -17,7 +18,12 @@ public static class Edition
     static Edition()
     {
         using var data = typeof(Edition).Assembly.GetManifestResourceStream("edition.json")!;
-        var product = JsonSerializer.Deserialize<Product>(data, JsonSerializerOptions.Web)
+        var id = typeof(Edition).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .Single(attribute => attribute.Key == "Edition").Value!;
+        using var catalog = JsonDocument.Parse(data);
+        if (!catalog.RootElement.TryGetProperty(id, out var profile))
+            throw new InvalidDataException($"Unknown edition {id}");
+        var product = profile.Deserialize<Product>(JsonSerializerOptions.Web)
             ?? throw new InvalidDataException("Missing product description.");
         ArgumentException.ThrowIfNullOrWhiteSpace(product.Name);
         Name = product.Name;

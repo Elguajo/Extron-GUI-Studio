@@ -8,7 +8,7 @@ internal static partial class Program
     // The project in the README's pictures (05-047): it must open clean, and its own buttons must reach every screen.
     static void CheckRestaurant()
     {
-        string text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Restaurant.studio.json"));
+        string text = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Restaurant.json"));
         var document = StudioDocument.Read(text);
         var session = new EditorSession(document);
         var state = new StatusModel(session).Read();

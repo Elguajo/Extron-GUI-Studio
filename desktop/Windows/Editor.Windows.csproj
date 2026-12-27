@@ -6,7 +6,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>$(Edition)</AssemblyName>
     <RootNamespace>Jilo.Desktop</RootNamespace>
-    <ApplicationIcon>Assets/Icons/Jilo.ico</ApplicationIcon>
+    <ApplicationIcon>Assets/Icons/Application.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- About shows it; the installer's build passes the release's own -->
     <Version Condition="'$(Version)' == ''">0.1.0-dev</Version>
@@ -14,18 +14,18 @@
     <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="Studio.Tests" />
+    <InternalsVisibleTo Include="Editor.Tests" />
   </ItemGroup>
   <ItemGroup>
     <!-- The canvas on the GPU: Skia draws with OpenGL into a Direct3D surface that WPF shows as a D3DImage -->
     <PackageReference Include="OpenTK.GLWpfControl" Version="4.3.6" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Assets/Icons/Jilo.ico" />
-    <ProjectReference Include="../Canvas/Studio.Canvas.csproj" />
+    <Resource Include="Assets/Icons/Application.ico" />
+    <ProjectReference Include="../Canvas/Editor.Canvas.csproj" />
     <Content Include="../Samples/Home.json" Link="Samples/Home.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../Samples/Audio.studio.json" Link="Samples/Audio.studio.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../Samples/Restaurant.studio.json" Link="Samples/Restaurant.studio.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../Samples/Boardroom.studio.json" Link="Samples/Boardroom.studio.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Samples/Audio.json" Link="Samples/Audio.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Samples/Restaurant.json" Link="Samples/Restaurant.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Samples/Boardroom.json" Link="Samples/Boardroom.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

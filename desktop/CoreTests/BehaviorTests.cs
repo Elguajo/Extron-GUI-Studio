@@ -11,7 +11,7 @@ internal static partial class Program
             JsonNode.DeepEquals(upgraded.Snapshot()["pages"]![0]!["layers"], legacy.Snapshot()["layers"]),
             "adding links preserves Home and leaves original intact");
 
-        var path = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json");
+        var path = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
         var envelope = JsonNode.Parse(File.ReadAllText(path))!;
         var data = envelope["document"]!;
         var button = data["pages"]![0]!["layers"]![0]!;

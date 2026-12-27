@@ -6,7 +6,8 @@ param(
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
-    if (!(Test-Path -LiteralPath "editions/$Edition.json")) { throw "Unknown edition $Edition" }
+    $catalog = Get-Content -Raw -Encoding UTF8 editions/catalog.json | ConvertFrom-Json
+    if ($catalog.PSObject.Properties.Name -cnotcontains $Edition) { throw "Unknown edition $Edition" }
     $out = Join-Path $PSScriptRoot "artifacts/$Edition"
     dotnet publish desktop/Windows -c Release -r win-x64 --self-contained false -p:PublishReadyToRun=false "-p:Edition=$Edition" -o $out
     if ($LASTEXITCODE) { throw 'Publish failed' }
@@ -17,7 +18,7 @@ try {
         if ($LASTEXITCODE) { throw 'Test build failed' }
         $options = @()
         if ($Edition -ne 'Jilo') { $options += '--smoke' }
-        & "./desktop/Tests/bin/$Edition/Release/net10.0-windows/Studio.Tests.exe" @options
+        & "./desktop/Tests/bin/$Edition/Release/net10.0-windows/Editor.Tests.exe" @options
         if ($LASTEXITCODE) { throw 'Window tests failed' }
         if ($Edition -eq 'Jilo') {
             dotnet run --project desktop/CoreTests -c Release

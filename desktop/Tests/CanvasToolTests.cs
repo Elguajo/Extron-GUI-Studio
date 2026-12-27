@@ -11,7 +11,7 @@ internal static partial class Program
 {
     static void CheckCanvasTools(StudioDocument home)
     {
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var camera = new Camera(.5, 100, 80);
         int second = audio.Size.Width + SceneLayout.Gap;
 
@@ -304,7 +304,7 @@ internal static partial class Program
                 "an arrow drawn across a page leads to the screen it is let go on");
         }
 
-        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")) { View = view };
+        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")) { View = view };
         var w = window.Session;
         w.SetMode(EditorMode.Logic);
         string before = w.Document.Serialize();
@@ -342,7 +342,7 @@ internal static partial class Program
     // 05-082: an arrow held at the edge of the field scrolls it, so a screen outside the window can be reached
     static void CheckLinkScroll()
     {
-        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"))
+        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"))
             { ShowActivated = false, ShowInTaskbar = false, Width = 1300, Height = 800, WindowState = WindowState.Normal };
         window.Show();
         var session = window.Session;

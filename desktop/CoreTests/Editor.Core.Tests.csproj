@@ -3,10 +3,10 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Canvas/Studio.Canvas.csproj" />
+    <ProjectReference Include="../Canvas/Editor.Canvas.csproj" />
     <Content Include="../Samples/Home.json" Link="Samples/Home.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../Samples/Audio.studio.json" Link="Samples/Audio.studio.json" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="../Samples/Restaurant.studio.json" Link="Samples/Restaurant.studio.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Samples/Audio.json" Link="Samples/Audio.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Samples/Restaurant.json" Link="Samples/Restaurant.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Versions/*.json;Versions/*.jilo" LinkBase="Versions" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

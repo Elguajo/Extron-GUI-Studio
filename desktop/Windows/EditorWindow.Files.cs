@@ -20,7 +20,7 @@ public partial class EditorWindow
     private bool canResume => tab is not null;
     private readonly DispatcherTimer draftTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private static readonly string Samples = Path.Combine(AppContext.BaseDirectory, "Samples");
-    private static readonly string[] SampleFiles = [.. new[] { "Home.json", "Audio.studio.json", "Restaurant.studio.json", "Boardroom.studio.json" }.Select(name => Path.Combine(Samples, name))];
+    private static readonly string[] SampleFiles = [.. new[] { "Home.json", "Audio.json", "Restaurant.json", "Boardroom.json" }.Select(name => Path.Combine(Samples, name))];
     // New projects not saved to a file yet
     private static string SpareFolder => Path.Combine(Path.GetDirectoryName(AppSettings.DefaultPath)!, "Untitled");
     private static bool Sample(string file)

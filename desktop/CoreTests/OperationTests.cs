@@ -8,7 +8,7 @@ internal static partial class Program
 {
     static void CheckOperations()
     {
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         (StudioDocument Document, EditorSession Session) Editor(string source, string target)
         {
             var session = new EditorSession(audio);

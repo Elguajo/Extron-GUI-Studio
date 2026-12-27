@@ -36,7 +36,7 @@ internal static partial class Program
             "a copy runs the original's actions by links of its own");
         Check(StudioDocument.Read(linkedCopy.Document.Serialize()).Serialize() == linkedCopy.Document.Serialize(), "copied links survive save and reopen");
 
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var close = audio.DuplicateLayer("close-volume").Document;
         var popup = close.Snapshot()["popups"]![0]!["layers"]!.AsArray();
         Check(popup.Count == 2 && popup[1]!["objectId"]!.GetValue<int>() == 302 &&
@@ -87,7 +87,7 @@ internal static partial class Program
         var reopened = StudioDocument.Read(moved.Serialize());
         Check(SameIds(reopened, home) && JsonNode.DeepEquals(reopened.Snapshot(), moved.Snapshot()),
             "moved and reordered Home reopens with the same keys and IDs");
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var pair = audio.DuplicateLayer("open-audio").Document;
         var arranged = StudioDocument.Read(pair.ReorderLayer("open-audio", "open-audio-2", above: true)
             .MoveLayer("open-audio", 10, -5).MoveLayer("close-volume", -4, 6).Serialize());
@@ -133,7 +133,7 @@ internal static partial class Program
         Check(moved.Behavior.Links.SequenceEqual(linked.Behavior!.Links) && moved.Behavior.Issues.Count == 0 &&
             !session.Dispatch("mute", ControlEvent.Press), "links follow the moved layer; Home no longer owns Mute");
 
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var back = StudioDocument.Read(audio.MoveLayerToScreen("close-volume", "audio", 1).Serialize());
         var audioPage = back.Snapshot()["pages"]![1]!["layers"]!.AsArray().Select(l => l!["key"]!.GetValue<string>());
         var preview = back.Behavior!.StartPreview();

@@ -1,0 +1,14 @@
+{
+  "Jilo": {
+    "name": "Jilo",
+    "presets": []
+  },
+  "JiloForCrestron": {
+    "name": "Jilo for Crestron · Preview",
+    "presets": []
+  },
+  "JiloForExtron": {
+    "name": "Jilo for Extron · Preview",
+    "presets": []
+  }
+}

@@ -13,7 +13,7 @@ internal static partial class Program
                 op.Parameters["required"]!.AsArray().Count == op.Parameters["properties"]!.AsObject().Count),
             "agent catalog: unique names, every field described and required");
 
-        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json");
+        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
         var audio = StudioDocument.Read(File.ReadAllText(sample));
         JsonArray Ops(string json) => JsonNode.Parse(json)!.AsArray();
 

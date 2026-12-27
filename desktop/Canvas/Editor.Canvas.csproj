@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="../Core/Studio.Core.csproj" />
-    <InternalsVisibleTo Include="Studio.Core.Tests" />
-    <InternalsVisibleTo Include="Studio.Tests" />
+    <ProjectReference Include="../Core/Editor.Core.csproj" />
+    <InternalsVisibleTo Include="Editor.Core.Tests" />
+    <InternalsVisibleTo Include="Editor.Tests" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="SkiaSharp" Version="4.159.0" />

@@ -12,7 +12,7 @@ using ModelContextProtocol.Server;
 
 // Jilo over MCP (04-004, docs/research/agents): an agent reads and edits .jilo and .studio.json projects inside
 // one folder, with the same core commands as the editor. stdio only: no network port is opened.
-// Usage: Jilo.Studio.Mcp.exe [--root <project folder>]; the folder defaults to the current one.
+// Usage: Editor.Mcp.exe [--root <project folder>]; the folder defaults to the current one.
 string root = Directory.GetCurrentDirectory();
 for (int i = 0; i < args.Length; i++)
     if (args[i] == "--root" && i + 1 < args.Length) root = args[++i];

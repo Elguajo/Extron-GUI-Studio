@@ -99,7 +99,7 @@ public partial class EditorWindow
             var item = new MenuItem
             {
                 Style = (Style)FindResource("ArrangeItem"),
-                Header = (problem.LayerName ?? problem.ScreenName) is { } name ? Loc.Format(problem.Kind.ToString(), name) : Loc.T("LostLink"),
+                Header = (problem.LayerName ?? problem.ScreenName) is { } name ? Loc.Format(problem.Kind.ToString(), name, problem.Number ?? "") : Loc.T("LostLink"),
                 InputGestureText = problem.LayerName is null ? "" : problem.ScreenName ?? "",
                 IsEnabled = problem.Screen is not null,
                 Icon = new System.Windows.Shapes.Path

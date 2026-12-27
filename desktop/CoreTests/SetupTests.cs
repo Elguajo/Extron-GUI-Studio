@@ -8,6 +8,61 @@ using Editor.Core.Panels;
 // What an edition makes its projects with (ProjectSetup), and that a project keeps it in every other one
 internal static partial class Program
 {
+    // A project with numbers it must not have opens as it is, and both the window and the agent name them (05-112)
+    static void CheckWrongNumbers(Document studio)
+    {
+        const string control = "integrations.extron.ids.controlId", item = "integrations.extron.ids.objectId";
+        var usual = ProjectSetup.Current;
+        ProjectSetup.Current = usual with
+        {
+            Numbers =
+            [
+                new("extron", "controlId", ["button", "slider"], "Control ID", true, new Dictionary<string, int> { ["layer"] = 65535 }),
+                new("extron", "objectId", ["page", "layer"], "Object ID", Largest: new Dictionary<string, int> { ["page"] = 65534 })
+            ]
+        };
+        try
+        {
+            var built = studio.AddLayer("home", "button", new PixelRect(0, 0, 100, 50));
+            var data = built.Document.AddLayer("home", "button", new PixelRect(0, 60, 100, 50)).Document.WithOfflinePage(true).Snapshot();
+            var home = data["pages"]![0]!;
+            JsonNode Ids(JsonNode element) => element["integrations"]!["extron"]!["ids"]!;
+            var (first, second, third) = (home["layers"]![0]!, home["layers"]![1]!, home["layers"]![2]!);
+            Ids(second)["controlId"] = Ids(first)["controlId"]!.DeepClone();
+            Ids(third)["controlId"] = 70000;
+            Ids(third)["objectId"] = 70000;               // a control's may be as large
+            Ids(home["page"]!)["objectId"] = 0;
+            Ids(data["offline"]!["page"]!)["objectId"] = 65535;  // the Offline Page's own
+            second["integrations"]!["acme"] = JsonNode.Parse("""{"ids":{"join":7,"tag":"left"}}""");
+            third["integrations"]!["acme"] = JsonNode.Parse("""{"ids":{"join":7,"tag":"left"}}""");
+            string file = Envelope(data);
+            var wrong = Document.Read(file);
+            string a = (string)first["key"]!, b = (string)second["key"]!, c = (string)third["key"]!, taken = Ids(first)["controlId"]!.ToJsonString();
+            Check(wrong.WrongNumbers().SequenceEqual([new("home", null, item, "Object ID", "0", false), new("home", a, control, "Control ID", taken, true), new("home", b, control, "Control ID", taken, true),
+                new("home", b, "integrations.acme.ids.join", "join", "7", true), new("home", c, control, "Control ID", "70000", false), new("home", c, "integrations.acme.ids.join", "join", "7", true)]) &&
+                wrong.Serialize() == file, "wrong numbers: used twice, zero and too large are named, a large one the format takes is not, and the project stays as it was");
+
+            var session = new EditorSession(wrong);
+            var told = EditorCommands.Check(wrong).Where(issue => ((string?)issue!["field"])?.StartsWith("integrations.") == true).ToList();
+            var shown = new StatusModel(session).Read().Problems.Where(problem => problem.Kind is ProblemKind.NumberTaken or ProblemKind.NumberWrong).ToList();
+            Check(told.Count == 6 && told.All(issue => (string)issue!["severity"]! == "warning") && told.Select(issue => (string?)issue!["layer"] ?? (string)issue["screen"]!).SequenceEqual(shown.Select(problem => problem.Layer ?? problem.Screen)) &&
+                shown[1] is { Error: false, Kind: ProblemKind.NumberTaken } seen && seen.Number == "Control ID " + taken && shown[4] is { Kind: ProblemKind.NumberWrong, Number: "Control ID 70000" }, "wrong numbers: the window and the agent name the same elements");
+
+            // By hand, one at a time
+            session.EditProperty(b, control, "9001");
+            session.EditProperty(c, control, "9002");
+            Check(session.Document.WrongNumbers().Count(one => one.Path == control) == 0 && new StatusModel(session).Read().Problems.Count(problem => problem.Field == control) == 0, "wrong numbers: a person sets others and the warning goes");
+
+            // A copy is a new element: it gets numbers of its own. One cut and put back keeps them.
+            var copies = wrong.DuplicateLayers([c]);
+            var copied = copies.Document.WrongNumbers().Where(one => one.Layer == copies.Keys[0]).ToList();
+            var clip = wrong.TakeLayers([c], "");
+            Check(copied.Count == 0 && wrong.DeleteLayers([c]).PasteLayers(clip, ["home"]).Document.WrongNumbers().Any(one => one.Value == "70000"), "wrong numbers: a copy gets good ones, a layer cut and put back keeps its own");
+        }
+        finally { ProjectSetup.Current = usual; }
+        Check(studio.WrongNumbers().Count == 0 && Document.Create("wide", "Plain").WrongNumbers().Count == 0, "wrong numbers: none in a usual project");
+    }
+
     static void CheckProjectSetup()
     {
         string samples = Path.Combine(AppContext.BaseDirectory, "Versions");
@@ -51,6 +106,8 @@ internal static partial class Program
         full.Make(final, [rule]);
         Check(final["integrations"]!["acme"]!["ids"]!["join"]!.GetValue<int>() == 65535, "the last free number is given");
         Reject(() => full.Make(new JsonObject { ["kind"] = "button" }, [rule]), "a number when all are taken");
+
+        CheckWrongNumbers(studio);
 
         // From a project without numbers, and back into one
         var plain = Document.Create("wide", "Plain");

@@ -1,6 +1,11 @@
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Editor.Core.Model;
+
+// A number an element must not have (Integrations.Wrong): another one of the project has it too, or it is none the
+// format takes. Layer is null for a screen's own. Value is as the file has it.
+public sealed record WrongNumber(string Screen, string? Layer, string Path, string Label, string Value, bool Taken);
 
 // What a device maker's format needs a project to keep (docs/schema-4.ru.md): "integrations": { "<name>": { … } } of the
 // project, of a page or of a layer. The editor does not read it and hands it on as it is, also when it does not know the
@@ -79,7 +84,33 @@ internal static class Integrations
             if (one?[Ids] is JsonObject ids) yield return (name, ids);
     }
 
-    private static int? Number(JsonNode? node) => node is JsonValue value && value.TryGetValue(out int id) && id is >= 1 and <= Largest ? id : null;
+    // One larger than those given here is a number all the same: a maker's format may take it
+    private static int? Number(JsonNode? node) => node is JsonValue value && value.TryGetValue(out int id) && id >= 1 ? id : null;
+
+    // The numbers of a project that are used twice or that the format does not take, in the order of the elements. The
+    // project opens with them and nothing changes them by itself: a program outside may count on each. Kind is null for
+    // the Offline Page, whose number is the maker's own. How large a number may be says the program (ProjectSetup).
+    public static IReadOnlyList<WrongNumber> Wrong(IEnumerable<(string Screen, string? Layer, string? Kind, JsonObject Element)> elements)
+    {
+        var all = (from one in elements
+                   from those in Of(one.Element)
+                   from id in those.Ids
+                   where id.Value is JsonValue value && value.GetValueKind() == JsonValueKind.Number
+                   select (one.Screen, one.Layer, one.Kind, Integration: those.Name, Name: id.Key, Number: Number(id.Value), Text: id.Value!.ToJsonString())).ToList();
+        var twice = all.Where(one => one.Number is not null).GroupBy(one => (one.Integration, one.Name, one.Number)).Where(same => same.Skip(1).Any()).Select(same => same.Key).ToHashSet();
+        var wrong = new List<WrongNumber>();
+        foreach (var one in all)
+        {
+            bool taken = twice.Contains((one.Integration, one.Name, one.Number));
+            var rule = ProjectSetup.Current.Numbers.FirstOrDefault(rule => rule.Integration == one.Integration && rule.Name == one.Name);
+            if (taken || one.Number is not { } number || number > Last(rule, one.Kind))
+                wrong.Add(new(one.Screen, one.Layer, $"{Field}.{one.Integration}.{Ids}.{one.Name}", rule is { Label.Length: > 0 } ? rule.Label : one.Name, one.Text, taken));
+        }
+        return wrong;
+    }
+
+    private static int Last(NumberRule? rule, string? kind) => kind is null || rule?.Largest is not { } largest ? int.MaxValue
+        : largest.TryGetValue(kind, out int own) ? own : kind != "page" && largest.TryGetValue("layer", out int any) ? any : int.MaxValue;
 
     // The numbers a project has given
     public sealed class Numbers
@@ -102,10 +133,12 @@ internal static class Integrations
             foreach (var (name, ids) in Of(copy))
                 foreach (string kind in ids.Select(one => one.Key).ToList())
                 {
-                    if (Number(ids[kind]) is not { } id) continue;
+                    if (ids[kind] is not JsonValue value || value.GetValueKind() != JsonValueKind.Number) continue;
                     var those = Taken(name, kind);
-                    if (keep && those.Add(id)) continue;
-                    ids[kind] = id = Free(those, id, kind);
+                    int? own = Number(value);
+                    if (keep && (own is not { } kept || those.Add(kept))) continue;
+                    int id = Free(those, own ?? Largest, kind);
+                    ids[kind] = id;
                     those.Add(id);
                 }
         }
@@ -117,7 +150,8 @@ internal static class Integrations
             foreach (var rule in rules)
             {
                 if (!rule.Kinds.Contains(kind) && !(kind != "page" && rule.Kinds.Contains("layer"))) continue;
-                if (Number(element[Field]?[rule.Integration]?[Ids]?[rule.Name]) is not null) continue;
+                // A wrong one stays too: it is for a person to change
+                if (element[Field]?[rule.Integration]?[Ids]?[rule.Name] is not null) continue;
                 var those = Taken(rule.Integration, rule.Name);
                 int id = Free(those, Largest, rule.Name);
                 those.Add(id);

@@ -389,6 +389,12 @@ public static class EditorCommands
                 ["severity"] = "warning", ["screen"] = screen, ["field"] = "links",
                 ["message"] = problem == FlowProblem.NoWayIn ? $"No link leads to screen '{screen}' from the start page." : $"There is no way on from screen '{screen}': no button leaves or closes it."
             });
+        foreach (var wrong in document.WrongNumbers())
+            issues.Add(new JsonObject
+            {
+                ["severity"] = "warning", [wrong.Layer is null ? "screen" : "layer"] = wrong.Layer ?? wrong.Screen, ["field"] = wrong.Path,
+                ["message"] = $"{(wrong.Layer is null ? "Screen" : "Layer")} '{wrong.Layer ?? wrong.Screen}': {wrong.Label} {wrong.Value} {(wrong.Taken ? "is used more than once" : "is not a number it can have")}. Nothing changes it by itself: a person decides."
+            });
         return issues;
     }
 

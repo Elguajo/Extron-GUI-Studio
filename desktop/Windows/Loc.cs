@@ -413,6 +413,8 @@ public sealed class Loc : INotifyPropertyChanged
         ["NoProblems"] = ("No problems", "Проблем нет"),
         ["OutsideCanvas"] = ("{0}: outside the canvas", "{0}: за краем холста"),
         ["BrokenLink"] = ("{0}: a link is broken, Try is blocked", "{0}: связь повреждена, Try не запустится"),
+        ["NumberTaken"] = ("{0}: {1} is used more than once", "{0}: {1} повторяется"),
+        ["NumberWrong"] = ("{0}: {1} is not an allowed number", "{0}: {1} — недопустимый номер"),
         ["NoWayIn"] = ("{0}: no link leads here from the start page", "{0}: со стартовой страницы сюда не попасть"),
         ["NoWayOut"] = ("{0}: no button leaves it", "{0}: ни одна кнопка не ведёт дальше"),
         ["IdleHead"] = ("Buttons without a link", "Кнопки без связей"),

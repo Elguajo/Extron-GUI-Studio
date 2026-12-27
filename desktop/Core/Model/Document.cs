@@ -304,6 +304,15 @@ public sealed partial class Document
 
     private static Integrations.Numbers NumbersOf(IEnumerable<DraftScreen> screens) => new(Elements(screens));
 
+    // A page and a popup are both "page" to the rules. The Offline Page is there while it is switched off as well.
+    public IReadOnlyList<WrongNumber> WrongNumbers() => Integrations.Wrong(Parts.SelectMany(part =>
+    {
+        var page = part.Screen["page"]!.AsObject();
+        string key = Text(page, "key") ?? "";
+        return part.Layers.Select(layer => (key, Text(layer, "key"), Text(layer, "kind"), layer))
+            .Prepend((key, null, ReferenceEquals(part.Screen, frame["offline"]) ? null : "page", page));
+    }));
+
     private static IEnumerable<JsonObject> Elements(IEnumerable<DraftScreen> screens) => screens.SelectMany(screen => screen.Layers.Prepend(screen.Page));
 
     public const int CopyShift = 12;

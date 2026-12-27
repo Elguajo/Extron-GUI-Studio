@@ -5,11 +5,12 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
-using Palette = Jilo.Studio.Canvas.Palette;
+using Palette = Editor.Canvas.Palette;
 
 // 05-049: the light theme beside the dark one. It changes the editor's colours and nothing else.
 internal static partial class Program

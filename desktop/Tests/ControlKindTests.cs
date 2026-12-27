@@ -1,8 +1,9 @@
 using System.Windows.Controls;
 using System.Windows.Input;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
 
 // 05-008, step 8: each control kind as the canvas draws it and as the window offers it

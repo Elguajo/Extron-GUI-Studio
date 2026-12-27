@@ -1,6 +1,6 @@
-<Border x:Class="Jilo.Studio.Windows.InspectorPanel"
+<Border x:Class="Editor.Windows.InspectorPanel"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:local="clr-namespace:Jilo.Studio.Windows">
+        xmlns:local="clr-namespace:Editor.Windows">
  <!-- The styles are the window's (EditorWindow.xaml), found once the panel stands in it -->
  <!-- .props. What it shows follows the mode, as Figma's Design panel and Dev Mode are two modes:
       Design — the properties (Figma's Design panel), then the behaviour line;

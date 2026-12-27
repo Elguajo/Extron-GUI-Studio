@@ -1,10 +1,11 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
+using Editor.Windows;
 using SkiaSharp;
 
 // 05-010: several layers at once. Input → expected result as written in docs/history/05-010-group-selection.md.

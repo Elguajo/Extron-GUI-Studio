@@ -4,7 +4,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The rows of the layer list under the mouse: dragged to another place in the stack (05-069), locked and hidden (05-071)
 public partial class EditorWindow

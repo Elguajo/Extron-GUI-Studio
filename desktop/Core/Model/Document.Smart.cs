@@ -1,4 +1,4 @@
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
 
 // Layers of one screen that stand evenly (05-106). A group (05-076) whose layers are all here is one object, as in Figma.
 public sealed class SmartSelection

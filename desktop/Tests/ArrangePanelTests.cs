@@ -3,9 +3,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
-using Jilo.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 // 05-014: the arrange panel in a shown window. Its groups run, list and turn over their commands as Illustrator's
 // toolbar groups; the panel docks at either side, comes off and remembers its place (05-041).

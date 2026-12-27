@@ -1,6 +1,8 @@
 using System.IO;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 internal static partial class Program
 {

@@ -1,7 +1,8 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Agent;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Agent;
 
 // 05-008, step 4: the editor and an agent run one operation, so the same request gives the same document.
 internal static partial class Program

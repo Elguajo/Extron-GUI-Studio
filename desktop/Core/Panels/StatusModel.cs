@@ -1,6 +1,8 @@
-using Jilo.Studio.Core.Agent;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Agent;
 
-namespace Jilo.Studio.Core.Panels;
+namespace Editor.Core.Panels;
 
 public enum ProblemKind { BrokenLink, OutsidePanel, NoWayIn, NoWayOut }
 

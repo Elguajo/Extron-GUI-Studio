@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
 
 // What a property of a control takes when it is edited as text
 public enum PropertyRule { Text, Color, NotNegative, Positive, RangeStart, RangeEnd }

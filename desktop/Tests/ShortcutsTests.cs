@@ -6,7 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Jilo.Studio.Windows;
+using Editor.Windows;
 
 // 05-073: every shortcut in one window, and the switch of the user's own keys
 internal static partial class Program

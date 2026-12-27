@@ -1,4 +1,4 @@
-using Jilo.Studio.Core;
+using Editor.Core.Panels;
 
 // 05-015: a side panel's own window on the monitors there are
 internal static partial class Program

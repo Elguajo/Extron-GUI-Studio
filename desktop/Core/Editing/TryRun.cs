@@ -1,4 +1,6 @@
-namespace Jilo.Studio.Core;
+using Editor.Core.Model;
+
+namespace Editor.Core.Editing;
 
 // One run of Try (05-008, step 9): the page and popup shown, the control under the finger and the slider positions.
 // It gets the screens and the links and nothing else, so it cannot reach the document, the history, the mode or the

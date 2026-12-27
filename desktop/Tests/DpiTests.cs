@@ -7,8 +7,8 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 // 05-032: Studio draws itself at the scale of the monitor its window is on. One monitor is enough here: Windows'
 // message about a new scale (WM_DPICHANGED) is sent to the window as Windows sends it between two monitors.

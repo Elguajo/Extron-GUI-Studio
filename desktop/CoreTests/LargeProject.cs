@@ -1,6 +1,6 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
+using Editor.Core.Model;
 
 // A project of any size for the memory check and for desktop/Bench
 internal static partial class Program

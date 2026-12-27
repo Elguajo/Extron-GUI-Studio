@@ -1,9 +1,10 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
-using Jilo.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 internal static partial class Program
 {

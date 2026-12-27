@@ -2,12 +2,10 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
-using System.Windows.Media;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // A line of the command search: Path is where the command stands in the menu
 public sealed record FoundCommand(Command Command, string Path)

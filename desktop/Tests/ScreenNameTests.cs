@@ -1,7 +1,8 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
 // 05-102: the names of screens standing one under another

@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
 // 05-008, step 8: the rules of each control kind in one place
 internal static partial class Program

@@ -6,9 +6,10 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
-using Jilo.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 // 05-037: the Control Panel in a shown window. Its items follow the selection, edit it as the right card does and are
 // arranged by the user, Design and Logic apart.

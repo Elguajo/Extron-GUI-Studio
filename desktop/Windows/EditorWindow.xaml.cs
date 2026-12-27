@@ -1,16 +1,17 @@
 using System.ComponentModel;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Canvas;
+using Editor.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The editor: one canvas for Design and Logic, Try started from either (decision of 18.12.2026). The canvas is
 // drawn by CanvasRenderer; everything it shows comes from EditorSession, so the window holds no document state.

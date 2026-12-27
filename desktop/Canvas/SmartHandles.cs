@@ -1,7 +1,8 @@
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 // A handle of the smart selection: a ring on the object in the slot, or with an axis the bar in the gap behind it. At: view pixels.
 public readonly record struct SmartHandle(SKPoint At, int Slot, LayerAxis? Axis = null);

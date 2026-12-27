@@ -1,7 +1,8 @@
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 // Local panel coordinates. A centre can be a half pixel, but a translation must be integral.
 public readonly record struct EqualGaps(int First, int Second, int Length, int Cross);

@@ -1,5 +1,5 @@
 using System.IO;
-using Jilo.Studio.Core;
+using Editor.Core.Model;
 
 // What both test programs share: desktop/CoreTests (the core alone) and desktop/Tests (the full run on Windows).
 internal static partial class Program

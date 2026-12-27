@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
 
 // Layers on the clipboard (05-075): their records as they were, back to front. Origin is the editor they were taken in;
 // Links are the arrows that start at the layers, Screen is where they lay: both for a paste into the same project.

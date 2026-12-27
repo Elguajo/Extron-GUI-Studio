@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
 
 public sealed partial class StudioDocument
 {

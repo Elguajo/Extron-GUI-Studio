@@ -1,9 +1,9 @@
+using Editor.Core.Model;
 using System.Text.Json.Nodes;
 
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Editing;
 
 public enum EditorMode { Design, Logic }
-public enum ScreenKind { Page, Popup, Offline }
 
 // What the canvas draws: a read-only copy of one layer or screen. Data is the layer's own JSON, cloned,
 // so drawing can never change the document.

@@ -2,11 +2,9 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // Filling the Control Panel (05-037), the vertical toolbar and the properties panel (05-046), as Illustrator's All Tools and
 // Affinity's Customize Toolbar: a card lists what may stand there. An item is dragged onto the panel, along it or off it;

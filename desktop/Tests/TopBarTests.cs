@@ -6,9 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Windows;
 
 // 05-034: the top bar. One table of commands stands behind the menu under Studio's icon, the keys, the command search
 // and the panels' list; the bar is the window's caption too.

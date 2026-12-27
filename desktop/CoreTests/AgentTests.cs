@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Agent;
+using Editor.Core.Model;
+using Editor.Core.Agent;
 
 // 04-004: the commands agents use. Input → expected result as written in docs/history/04-004-agent-api.md.
 internal static partial class Program

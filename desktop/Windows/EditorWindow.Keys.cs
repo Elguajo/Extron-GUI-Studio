@@ -1,13 +1,10 @@
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Automation.Peers;
-using System.Windows.Controls;
 using System.Windows.Input;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // A line of Settings › Keys
 public sealed class KeyRow(string id, string name, string path) : INotifyPropertyChanged

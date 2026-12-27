@@ -1,4 +1,6 @@
-namespace Jilo.Studio.Core;
+using Editor.Core.Model;
+
+namespace Editor.Core.Editing;
 
 // The links of a button to give to others (05-084): they know their screens only in the project they were taken in
 public sealed record LinkSet(string Origin, IReadOnlyList<(ControlEvent Event, StudioAction Action, string Target)> Links);

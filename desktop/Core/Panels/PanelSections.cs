@@ -1,4 +1,4 @@
-namespace Jilo.Studio.Core.Panels;
+namespace Editor.Core.Panels;
 
 // The sections of the properties panel (05-046): the user puts them in order and takes off those they do not need. What the
 // selection has none of is not shown anyway. A property must not get lost in silence, so what was taken off is written

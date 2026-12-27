@@ -1,7 +1,8 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
 // Cut, copy and paste (05-075) and groups (05-076). Home: Card, Title, Mute, Volume from the back to the front.
 internal static partial class Program

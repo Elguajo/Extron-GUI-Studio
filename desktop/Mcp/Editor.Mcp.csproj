@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>Editor.Mcp</AssemblyName>
-    <RootNamespace>Jilo.Studio.Mcp</RootNamespace>
+    <RootNamespace>Editor.Mcp</RootNamespace>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
   </PropertyGroup>

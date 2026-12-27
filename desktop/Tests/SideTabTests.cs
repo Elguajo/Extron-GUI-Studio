@@ -4,8 +4,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 // 05-062: the side panels share one place as tabs, and their width is pulled by the inner edge
 internal static partial class Program

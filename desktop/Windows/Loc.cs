@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Windows.Data;
 using System.Windows.Markup;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The interface language: English by default, Russian as a translation, as PopkaStudio's i18n.js. Unlike PopkaStudio
 // the switch needs no restart: XAML binds every text to Loc's indexer, which notifies when the language changes.

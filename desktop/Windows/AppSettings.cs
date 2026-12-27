@@ -1,7 +1,8 @@
 using System.IO;
 using System.Text.Json;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The application's own settings, not the project's: kept per user in %LOCALAPPDATA%\Jilo\settings.json
 // (JILO_SETTINGS points elsewhere, for tests). A missing or broken file gives the defaults; a save goes
@@ -9,8 +10,8 @@ namespace Jilo.Studio.Windows;
 // X null: the panel is at its own edge. Width null: a side panel's usual one. Wide: the toolbar's two columns. Hidden: the toolbar alone, too.
 // Own: a side panel is in its own window; Place: where that window is or was last.
 public sealed record PanelLayout(bool Folded = false, double? X = null, double? Y = null, bool Wide = false, bool Hidden = false,
-    bool Floating = false, Core.DockSide? Side = null, double? Width = null,
-    bool Own = false, Core.WindowPlace? Place = null);
+    bool Floating = false, DockSide? Side = null, double? Width = null,
+    bool Own = false, WindowPlace? Place = null);
 
 public sealed class AppSettings
 {

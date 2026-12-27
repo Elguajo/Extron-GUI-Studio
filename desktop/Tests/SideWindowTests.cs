@@ -7,8 +7,8 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 // 05-015: the side panels in windows of their own
 internal static partial class Program

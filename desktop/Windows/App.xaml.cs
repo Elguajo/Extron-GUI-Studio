@@ -1,7 +1,7 @@
 using System.IO;
 using System.Windows;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 public partial class App : Application
 {

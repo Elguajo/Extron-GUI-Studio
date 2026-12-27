@@ -1,9 +1,10 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
 
 // 05-106: the pink handles of an even row, and what they do. The arithmetic is checked in CoreTests/SmartSelectionTests.cs.

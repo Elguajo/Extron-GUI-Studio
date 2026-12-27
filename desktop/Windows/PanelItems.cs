@@ -4,10 +4,10 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The picture and the name of what may stand on the Control Panel, the toolbar and the properties panel.
 internal static class PanelItems

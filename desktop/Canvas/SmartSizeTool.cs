@@ -1,7 +1,8 @@
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 // A side or a corner of a marked object in an even row, column or grid (05-106): it follows the mouse, the other marked
 // ones change as many times, and the rest make room with the gaps they had. Shift keeps the proportions, Alt the middle.

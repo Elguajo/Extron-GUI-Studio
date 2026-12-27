@@ -5,11 +5,12 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
-using static Jilo.Studio.Windows.PanelItems;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
+using static Editor.Windows.PanelItems;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // All that the Control Panel knows of the window around it, beside what both panels ask for (IPanelHost)
 internal interface IControlPanelHost : IPanelHost

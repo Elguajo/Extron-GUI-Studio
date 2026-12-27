@@ -1,11 +1,11 @@
-using System.IO;
 using System.Text.Json.Nodes;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-028: tools and properties are described in the catalogs; the window builds its bar, keys and card from them
 internal static partial class Program

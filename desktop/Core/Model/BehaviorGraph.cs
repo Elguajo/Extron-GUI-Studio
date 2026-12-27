@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
 
 public enum ControlEvent { Press, Release }
 public enum StudioAction { Navigate, ShowPopup, HidePopup }

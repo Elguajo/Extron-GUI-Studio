@@ -6,10 +6,11 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows.Media;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The right card's two tabs, built from the layer's record. Properties after Figma's Design panel: sections with a
 // line between them, a title in sentence case, fields with their key inside, colours as a swatch and a hex.

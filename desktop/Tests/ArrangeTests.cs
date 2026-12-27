@@ -1,6 +1,7 @@
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-003: move and resize on the canvas. Input → expected result as written in docs/history/05-003-move-resize.md.
 internal static partial class Program

@@ -4,12 +4,13 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 using SkiaSharp;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // A project on the home page (05-074): its card, its line in the list and its row among the starred ones. The name is
 // known at once, what is read from the disk comes later: a project may lie on a network that is slow or away.

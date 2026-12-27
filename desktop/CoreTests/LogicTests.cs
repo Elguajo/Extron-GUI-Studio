@@ -1,5 +1,6 @@
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
 // Work in Logic with several buttons, a chosen arrow and the way through the screens (05-084)
 internal static partial class Program
@@ -140,7 +141,7 @@ internal static partial class Program
 
         Check(Asked(audio, $$"""[{"op":"placeScreen","screen":"volume","x":{{across}},"y":{{down}}}]""").Serialize() == moved.Serialize(), "map: an agent places a screen as the editor does");
         Check(Asked(session.Document, """[{"op":"arrangeScreens"}]""").Serialize() == laid.Serialize() &&
-            Jilo.Studio.Core.Agent.StudioCommands.Describe(audio, moved) is [{ } told] && (string)told["change"]! == "screenMoved", "map: and lays them out; the answer names what moved");
+            Editor.Core.Agent.StudioCommands.Describe(audio, moved) is [{ } told] && (string)told["change"]! == "screenMoved", "map: and lays them out; the answer names what moved");
         Reject(() => audio.PlaceScreen("nowhere", 0, 0), "map: an unknown screen");
         foreach (string place in new[] { "[1]", "[1,\"2\"]", "7", "[2000000,0]", "null" })
             Reject(() => StudioDocument.Read(moved.Serialize().Replace($"\"place\":[{across},{down}]", $"\"place\":{place}")), $"map: a file with the place {place}");
@@ -162,7 +163,7 @@ internal static partial class Program
         var line = new StatusModel(session);
         var read = line.Read();
         Check(read.Problems.Select(problem => problem.Kind).SequenceEqual([ProblemKind.NoWayOut, ProblemKind.NoWayOut]) && read is { Errors: 0, Warnings: 2 } &&
-            Jilo.Studio.Core.Agent.StudioCommands.Check(session.Document).Select(issue => (string?)issue!["screen"]).SequenceEqual(read.Problems.Select(problem => problem.Screen)), "status: the window and the agent tell the same dead ends");
+            Editor.Core.Agent.StudioCommands.Check(session.Document).Select(issue => (string?)issue!["screen"]).SequenceEqual(read.Problems.Select(problem => problem.Screen)), "status: the window and the agent tell the same dead ends");
         line.Show(read.Problems[1]);
         Check(session.ActiveScreen == "volume" && session.Selection is null, "status: a click on it shows the screen");
         Check(line.Idle() is [{ Screen: "volume", Buttons: ["close-volume"] } idle] && read.Warnings == 2, "status: a button without a link is told apart and not counted");

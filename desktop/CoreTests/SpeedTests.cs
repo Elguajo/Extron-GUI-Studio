@@ -1,7 +1,8 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
 // 05-019: an edit reads again only what it changed, and a draft is written without the window waiting for it. What is

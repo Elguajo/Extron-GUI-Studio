@@ -1,12 +1,11 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using Jilo.Studio.Windows;
+using Editor.Windows;
 using OpenTK.Graphics.Wgl;
 using SkiaSharp;
 

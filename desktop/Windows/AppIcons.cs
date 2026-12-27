@@ -1,7 +1,7 @@
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 public sealed record AppIcon(string Name, ImageSource Image);
 

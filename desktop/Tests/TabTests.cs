@@ -5,8 +5,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-054: the project tabs in the top bar, as Figma's.
 internal static partial class Program
@@ -334,7 +335,7 @@ internal static partial class Program
         window.Open(own);
         Check(window.Session.Size == new PanelSize(600, 300) && window.Session.Screens.Count == 2 && window.Session.Document.Name == "Own" && !window.Modified, "own size: it is in the file");
         window.Close();
-        PixelRect Drawn(double x, double y, bool shift, bool alt) => Jilo.Studio.Canvas.DrawCanvasTool.RectFor(100, 100, x, y, shift, alt);
+        PixelRect Drawn(double x, double y, bool shift, bool alt) => Editor.Canvas.DrawCanvasTool.RectFor(100, 100, x, y, shift, alt);
         Check(Drawn(160, 130, false, false) == new PixelRect(100, 100, 60, 30) && Drawn(40, 70, true, false) == new PixelRect(40, 40, 60, 60) && Drawn(160, 130, false, true) == new PixelRect(40, 70, 120, 60) &&
             Drawn(100, 130, false, false).Width == 1 && Drawn(99999, 130, false, false).Width == 10000, "own size: Shift is square, Alt from the middle, within the limits");
 

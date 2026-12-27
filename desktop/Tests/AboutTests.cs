@@ -6,7 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Jilo.Studio.Windows;
+using Editor.Windows;
 
 internal static partial class Program
 {

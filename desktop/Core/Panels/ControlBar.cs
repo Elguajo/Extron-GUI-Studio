@@ -1,6 +1,8 @@
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using System.Text.Json.Nodes;
 
-namespace Jilo.Studio.Core.Panels;
+namespace Editor.Core.Panels;
 
 // What stands on the Control Panel (05-037): sections that follow the selection, as in Illustrator, and commands of the
 // menu the user put there. The user orders them as Affinity's toolbar; Design and Logic have a set each. An item is a

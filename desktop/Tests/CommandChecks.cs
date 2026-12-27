@@ -1,6 +1,7 @@
 using System.Windows.Input;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-096: what the checks of every command group in Layer share
 internal static partial class Program

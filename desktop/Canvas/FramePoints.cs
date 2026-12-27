@@ -1,7 +1,7 @@
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
 using SkiaSharp;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 // The points on the corners of the selection (05-060). They grow with the zoom and as the mouse comes near.
 public static class FramePoints

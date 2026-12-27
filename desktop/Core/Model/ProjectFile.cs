@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
 
 // The file changed after this window read it: another window or another program saved it.
 public sealed class ProjectConflictException(string path, StudioDocument disk, string revision)

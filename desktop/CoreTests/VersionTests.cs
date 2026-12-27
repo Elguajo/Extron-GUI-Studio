@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
 // 05-008, step 6, and 05-085, step 11: files of every format version open, and a copy saved by this Studio keeps what they hold.
 internal static partial class Program

@@ -1,15 +1,15 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The home page (05-074), as Figma's: a place beside the project tabs and not one of them. The button at the left of the
 // top bar opens it, a tab leads back to its project. On the left the search, what is shown and the starred projects, on

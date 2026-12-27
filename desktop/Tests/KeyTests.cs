@@ -2,9 +2,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Windows;
 
 // 05-067: the user's own keys, and what may not be taken
 internal static partial class Program

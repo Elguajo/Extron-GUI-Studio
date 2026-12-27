@@ -1,7 +1,8 @@
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 // A new project's canvas drawn on the empty field, as a frame in Figma (05-054): any size in whole pixels. Shift keeps it
 // square, Alt draws it from its middle. A click draws nothing: there is no usual size, the touch panels are the presets.

@@ -6,8 +6,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-074: the home page, as Figma's: beside the tabs, with the recent and the starred projects
 internal static partial class Program

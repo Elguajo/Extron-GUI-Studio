@@ -1,11 +1,12 @@
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // A project open in the window (05-054): its file, its session with the history and the selection, and the view it was
 // left at. The window works with one at a time, so the others cannot change. A new one has no file until it is saved:

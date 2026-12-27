@@ -1,4 +1,7 @@
-namespace Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+
+namespace Editor.Core.Panels;
 
 public enum InspectorSubject { Layer, Layers, Screen }
 

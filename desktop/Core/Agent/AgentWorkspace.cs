@@ -1,6 +1,8 @@
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using System.Text.Json.Nodes;
 
-namespace Jilo.Studio.Core.Agent;
+namespace Editor.Core.Agent;
 
 // The project changed after the agent read it: the agent reads it again and repeats the edit.
 public sealed class AgentConflictException(string project, string expected, string current)

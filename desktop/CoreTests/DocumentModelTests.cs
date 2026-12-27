@@ -1,6 +1,6 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
+using Editor.Core.Model;
 
 internal static partial class Program
 {

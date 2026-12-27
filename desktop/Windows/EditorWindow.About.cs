@@ -1,13 +1,12 @@
-using Jilo.Studio.Core;
+using Editor.Core;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // About Studio (05-072): over the editor as Settings, with the icon chosen there. A click on the version copies it for
 // a report; Esc or a click beside it closes.

@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
 
 // The screens' places on the canvas (05-084): "place": [x, y] of a screen's page. Only the editor uses it, so a file
 // without it is as before, an earlier Studio shows the row, and no panel gets it (ForPanel).

@@ -1,9 +1,9 @@
 using System.Windows;
-using System.Windows.Controls;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // A touch panel in the canvas tool's list. Icon* is its outline to scale in a 20 x 20 square.
 public sealed record PanelPreset(string Profile, string Name, string Size, double IconWidth, double IconHeight, bool Current, bool Can, string Tip);

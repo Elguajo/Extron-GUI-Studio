@@ -1,16 +1,15 @@
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 using Microsoft.Win32;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 public partial class EditorWindow
 {

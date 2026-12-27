@@ -1,7 +1,8 @@
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 // Button, Label, Shape or Slider drawn on a screen: a drag gives the rect, a click the kind's usual size.
 public sealed class CreateControlTool : ICanvasTool

@@ -1,8 +1,9 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Agent;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Agent;
+using Editor.Core.Panels;
 
 // 05-008, step 7: the editor's panels without a window. After every action, undo and reopen a panel says what the
 // document's own JSON says.

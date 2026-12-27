@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
 
 // What is typed into a field of pixels (05-104): a whole number, or two of them with one sign between, as Illustrator
 // takes it: 1280/4, 172+8, 100*-2. Only the number goes into the project. IDs and texts are not read here.

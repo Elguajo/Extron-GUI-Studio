@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
 
 public sealed record LayerCopy(StudioDocument Document, string Key);
 public sealed record LayerCopies(StudioDocument Document, IReadOnlyList<string> Keys);

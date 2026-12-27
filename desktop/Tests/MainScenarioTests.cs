@@ -1,9 +1,10 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-008: what must keep working after every architecture step, in one editor window and in the order a person works
 // (docs/DEVELOPMENT_ROADMAP.ru.md, "Как не сломать работающее"). Each step is checked closely elsewhere.

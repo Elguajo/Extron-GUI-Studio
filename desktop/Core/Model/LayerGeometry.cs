@@ -1,4 +1,4 @@
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
 
 // A layer's place in whole panel pixels: GDL keeps a control's geometry as integers, so the editor never holds
 // a fraction, whatever the zoom (05-003).

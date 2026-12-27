@@ -1,5 +1,5 @@
 using System.IO;
-using Jilo.Studio.Core;
+using Editor.Core.Model;
 
 internal static partial class Program
 {
@@ -60,7 +60,8 @@ internal static partial class Program
         if (args.FirstOrDefault(arg => !Parts.ContainsKey(arg)) is { } unknown) throw new ArgumentException($"Unknown part {unknown}. Parts: {string.Join(" ", Parts.Keys)}");
         // The theme stands on the application. This one runs no App and does not end with a window
         _ = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
-        var dir = Directory.CreateTempSubdirectory("StudioTests-");
+        // Hexadecimal: the search of the home page looks into the path, and a random name with "do" in it finds everything
+        var dir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), $"EditorTests-{Guid.NewGuid():N}"));
         try
         {
             Environment.SetEnvironmentVariable("JILO_SETTINGS", Path.Combine(dir.FullName, "settings.json"));

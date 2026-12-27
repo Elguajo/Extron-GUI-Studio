@@ -1,7 +1,8 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Agent;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Agent;
 
 // 05-106: an even row, column or grid. Input → expected result as in docs/history/05-106-smart-selection.md.
 internal static partial class Program

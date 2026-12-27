@@ -2,9 +2,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
 
 // What one action costs in projects of 100, 500, 1000 and 3000 layers, 50 on a page. A window step is the action, the
@@ -17,7 +18,7 @@ internal static partial class Program
     [STAThread]
     static void Main(string[] args)
     {
-        var dir = Directory.CreateTempSubdirectory("StudioBench-");
+        var dir = Directory.CreateTempSubdirectory("EditorBench-");
         Environment.SetEnvironmentVariable("JILO_SETTINGS", Path.Combine(dir.FullName, "settings.json"));
         bool soak = args.FirstOrDefault() == "--soak", gpu = soak || args.FirstOrDefault() == "--gpu";
         Environment.SetEnvironmentVariable("JILO_CANVAS", gpu ? null : "cpu");

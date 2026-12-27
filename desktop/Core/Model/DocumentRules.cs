@@ -2,7 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
 
 public readonly record struct PanelSize(int Width, int Height);
 

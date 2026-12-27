@@ -1,6 +1,7 @@
 using System.IO;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
 // 05-010: equal gaps by selection without a key object. Input → expected result as written in
 // docs/history/05-010-group-selection.md: Title, Mute and Volume of Home share the free space of their common frame

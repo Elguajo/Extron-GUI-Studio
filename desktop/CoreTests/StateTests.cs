@@ -1,6 +1,7 @@
 using System.IO;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
 // 05-079: the state the selected buttons are drawn in while they are edited. A way to look: the document, the history and

@@ -1,4 +1,6 @@
-namespace Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+
+namespace Editor.Core.Panels;
 
 // The layers of the screen shown, the front one on top, as PopkaStudio's list.
 public sealed class LayerList(EditorSession session)

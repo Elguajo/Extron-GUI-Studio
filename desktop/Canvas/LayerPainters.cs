@@ -1,8 +1,9 @@
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 // How each control kind of Core's ControlCatalog looks, one painter per kind (05-008, step 8). A layer of another kind
 // is drawn as a dashed frame: the document keeps it, Studio cannot show it.

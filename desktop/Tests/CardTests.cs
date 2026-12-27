@@ -5,8 +5,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Windows;
 
 // 05-078: the windows over the editor look alike, in every theme and at the smallest editor.
 internal static partial class Program

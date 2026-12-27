@@ -1,6 +1,6 @@
 using System.IO;
-using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
 // 05-010: alignment by selection without a key object. Input → expected result as written in
 // docs/history/05-010-group-selection.md: Mute and Volume of Home line up inside their common frame (112, 218,

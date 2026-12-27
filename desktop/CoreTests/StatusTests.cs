@@ -1,8 +1,9 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Agent;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Agent;
+using Editor.Core.Panels;
 
 // The line at the bottom of the window without a window (stage 05).
 internal static partial class Program

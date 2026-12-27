@@ -3,8 +3,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Windows;
 
 // 05-066: a row of the layer list under the mouse shows its layer on the canvas, as in Figma
 internal static partial class Program

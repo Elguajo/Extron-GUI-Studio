@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // A list under the button that opens it; a second click on the button closes it. WPF closes such a list at the press and
 // then gives the button its click, which would open it again. Closed comes too late to tell (a quick click is over by

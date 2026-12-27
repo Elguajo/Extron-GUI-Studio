@@ -1,4 +1,6 @@
-namespace Jilo.Studio.Core;
+using Editor.Core.Model;
+
+namespace Editor.Core.Editing;
 
 // ---------- Smart selection (05-106) ----------
 

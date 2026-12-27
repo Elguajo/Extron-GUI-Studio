@@ -1,7 +1,8 @@
 using System.IO;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
 
 // 04-003: the editor's canvas over Home. Input → expected result as written in docs/history/04-003-home-canvas.md.
@@ -10,7 +11,7 @@ internal static partial class Program
     static void CheckEditor(StudioDocument home)
     {
         // Settings of this run go to a temporary file, never to the user's profile
-        var settingsDir = Directory.CreateTempSubdirectory("StudioSettings-");
+        var settingsDir = Directory.CreateTempSubdirectory("EditorSettings-");
         string settingsPath = Path.Combine(settingsDir.FullName, "settings.json");
         Environment.SetEnvironmentVariable("JILO_SETTINGS", settingsPath);
         var fresh = AppSettings.Load(settingsPath);

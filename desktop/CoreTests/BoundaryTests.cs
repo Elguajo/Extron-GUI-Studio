@@ -1,6 +1,6 @@
 using System.Reflection;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Model;
 
 internal static partial class Program
 {

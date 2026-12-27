@@ -1,4 +1,6 @@
-namespace Jilo.Studio.Core;
+namespace Editor.Core.Model;
+
+public enum ScreenKind { Page, Popup, Offline }
 
 public readonly record struct ScreenPlace(int X, int Y);
 

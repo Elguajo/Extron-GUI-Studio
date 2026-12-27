@@ -1,7 +1,7 @@
 using System.Windows.Input;
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // What can be given a key of the user's own (05-067): a command of the menu or a tool of the bottom bar
 public sealed record KeySlot(string Id, Func<string> Name, IReadOnlyList<Shortcut> Usual)

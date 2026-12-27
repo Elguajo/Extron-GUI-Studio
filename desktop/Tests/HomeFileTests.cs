@@ -6,8 +6,8 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-074: what the home page does with the files: all the examples, files dragged in, a copy, another name, order and panel
 internal static partial class Program

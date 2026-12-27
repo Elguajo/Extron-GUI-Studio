@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // A key with its modifiers and how both are written in a menu: "Ctrl+Shift+S"
 public sealed record Shortcut(Key Key, ModifierKeys Modifiers = ModifierKeys.None)

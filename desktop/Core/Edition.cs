@@ -1,7 +1,8 @@
+using Editor.Core.Model;
 using System.Reflection;
 using System.Text.Json;
 
-namespace Jilo.Studio.Core;
+namespace Editor.Core;
 
 // Product configuration is embedded at build time. All editions retain the built-in
 // document presets so the examples can be opened independently of the host.

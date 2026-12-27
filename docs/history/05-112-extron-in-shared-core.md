@@ -8,7 +8,12 @@
 
 **Границы.** Упоминания Extron ради чтения старых проектов остаются. Выданные Object ID и Control ID не меняются. Обмен проектами между Jilo и Studio не обязателен, но намеренно его не ломаем (решение владельца от 27.12.2026: `.jilo` для Jilo, `.sgdl` для Studio).
 
-## 2026-12-27 · Ждёт приёмки · Итерация A сделана, ядро перенесено в Studio
+## 2026-12-27 · Ждёт приёмки · Отправлено на GitHub, CI прошёл
+
+- Jilo `8561294`, Studio `6193e68`. CI: [Jilo](https://github.com/Jilo-App/jilo/actions/runs/52147121131), [Studio](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/52147134449), [сайт](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/52147134441). В CI пропущены A/B через ExporterKit и потеря холста без GPU, A/B проверен локально.
+- Нестабильная проверка `--home` («Make a copy…», фокус поля) падала в [CI Jilo](https://github.com/Jilo-App/jilo/actions/runs/52140217685) ещё на `83a7c49`. Правки этой задачи её не вызвали. Причину нужно найти отдельно.
+
+## 2026-12-27 · Итерация A сделана, ядро перенесено в Studio
 
 - **Коммиты, только локальные.** Jilo `main`: `3c74c63` (A1), `7fa05f5` (A2), `415f685` (A3, A4), `8561294` (A6). Studio: перенос `e5efddd`, затем A5. `compare.ps1` — совпали 250 файлов.
 - **A5 уточнён по формату GDL.** Control ID — от 1 до 65535. Object ID страницы — от 1 до 65534, потому что 65535 в GDL занят Offline Page. У Object ID контрола 64 бита, поэтому 70000 записывается, как и раньше. Источник — описание формата в `figma-extron-exporter`. Control ID 65536 и раньше не проходил, но с непонятным «too large for a UInt16». Теперь окно называет контрол, диапазон и само число.

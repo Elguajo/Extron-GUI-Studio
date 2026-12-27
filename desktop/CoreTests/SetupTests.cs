@@ -67,6 +67,9 @@ internal static partial class Program
             var one = made.AddLayer("page-1", "button", new PixelRect(0, 0, 100, 50)).Document;
             Check(made.Preset == "wall" && one.Snapshot()["pages"]![0]!["layers"]![0]!["integrations"]!.ToJsonString() == """{"acme":{"ids":{"join":1,"place":2}}}""" && Document.Create("landscape", "Room").Snapshot()["profile"]?.ToString() == "landscape",
                 "setup: a new project has the preset by its key and size, and the numbers");
+            var seen = Editor.Core.Agent.EditorCommands.Overview(one)["screens"]![0]!;
+            Check(seen["integrations"]!.ToJsonString() == """{"acme":{"ids":{"place":1}}}""" && seen["layers"]![0]!["integrations"]!.ToJsonString() == """{"acme":{"ids":{"join":1,"place":2}}}""",
+                "setup: an agent sees the numbers of pages and layers");
             var opened = Document.Read(bare.Document.Serialize());
             Check(opened.Snapshot()["pages"]![0]!["layers"]![0]!["integrations"]!.ToJsonString() == """{"acme":{"ids":{"join":1,"place":2}}}""" && opened.Preset == "wide" && opened.Serialize() == Document.Read(bare.Document.Serialize()).Serialize(),
                 "setup: a project from a program without numbers gets them as it opens, the same ones every time");

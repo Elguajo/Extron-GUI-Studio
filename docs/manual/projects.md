@@ -42,7 +42,7 @@ If another program changed the file in the meantime, Studio does not write over 
 
 ### Projects from Studio 0.4.2 and earlier
 
-They open as before, with the same screens, links, Object IDs and Control IDs. The first save writes the file in the current format, which Studio 0.4.2 and earlier cannot open. Studio puts a copy of the earlier file into `%LOCALAPPDATA%\Extron GUI Studio\Before jilo-4` first.
+They open as before, with the same screens, links, Object IDs and Control IDs. The first save writes the file in the current format, which Studio 0.4.2 and earlier cannot open. Studio puts a copy of the earlier file into `%LOCALAPPDATA%\Extron GUI Studio\Before jilo-4` first. If that folder cannot be written, the copy goes beside the project. If no copy can be made, the project is not saved and the file stays as it was.
 
 ## Recover unsaved changes
 

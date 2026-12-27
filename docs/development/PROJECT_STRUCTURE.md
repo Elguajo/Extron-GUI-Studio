@@ -4,6 +4,7 @@
 
 | Task | Start in | Confirm with |
 | --- | --- | --- |
+| Design tools, project reuse and panel conversion | [Interaction research (RU)](../reference/STUDIO_TOOL_RESEARCH.ru.md) | [Editor fixtures](../reference/STUDIO_TOOL_RESEARCH.ru.md#math), [project cases](../reference/STUDIO_TOOL_RESEARCH.ru.md#compare) and [panel checks](../reference/STUDIO_TOOL_RESEARCH.ru.md#panel) |
 | Undo, identity or document edits | [Core](../../desktop/Core) · [EditHistory](../../desktop/Core/EditHistory.cs) | [HistoryTests](../../desktop/CoreTests/HistoryTests.cs) · [#7](https://github.com/Elguajo/Extron-GUI-Studio/issues/7) |
 | The .sgdl container (draft) | [SgdlPackage](../../desktop/Core/SgdlPackage.cs) · [SgdlProject](../../desktop/Core/SgdlProject.cs) · [SgdlFile](../../desktop/Core/SgdlFile.cs) · [specification (RU)](../format/SGDL_SPEC.ru.md) | [SgdlTests](../../desktop/CoreTests/SgdlTests.cs) |
 | Pointer gesture | [Canvas](../../desktop/Canvas) · [tool guide](ADDING_A_TOOL.md) | [CanvasToolTests](../../desktop/Tests/CanvasToolTests.cs) and live input |

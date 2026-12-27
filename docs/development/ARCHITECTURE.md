@@ -13,6 +13,29 @@ Follow **Move Mute** in the Home example.
 
 **Check the boundary.** Move Mute, undo, redo, save a copy and reopen it. Object ID and Control ID must survive. Try can change the simulated state without editing the project. See [the main scenario](../../desktop/Tests/MainScenarioTests.cs).
 
+## Where a new design feature goes
+
+A feature that helps someone who has never heard of Extron is common: write it once in the [shared core](#the-shared-core). If explaining it takes the words GDL or Control ID, it belongs to Studio.
+
+| What you add | Where |
+| --- | --- |
+| A document rule or its data: styles, components, a grid | [desktop/Core](../../desktop/Core) |
+| A gesture, guides, drawing | [desktop/Canvas](../../desktop/Canvas) |
+| Buttons, panels, fields, keys | [desktop/Windows](../../desktop/Windows) |
+| Its translation to GDL and the warnings at export | [integrations/extron](../../integrations/extron) |
+| Touch panels, rules for Object ID and Control ID | [editions/ExtronStudio](../../editions/ExtronStudio) |
+| Exchange with Figma | [addons/figma](../../addons/figma/README.md) |
+
+1. **Write one example.** Change the color Accent: Mute and Volume follow, one undo brings both back.
+2. **Decide what reaches the GDL before writing code:** a native control, final values, or a picture named in the export report. Nothing visible may be lost silently.
+3. **Write the common part in the Jilo repository,** on its own branch. Start with the operation in Core, its test and undo, then add the gesture and the button. The editor, keys and agent commands call the same operation.
+4. **Take it into Studio** with `take.ps1`, as described below.
+5. **Add the export in Studio** as a separate commit and check the GDL.
+
+Fractional coordinates work this way. The project keeps hundredths of a pixel, [GdlSource](../../integrations/extron/Export/GdlSource.cs) rounds them, and the export window names the rounded controls.
+
+A feature that changes the project file needs its data structure agreed first, and a [sample of the previous version](../../desktop/CoreTests/Versions/README.md) that still opens.
+
 ## The shared core
 
 Studio and [Jilo](https://github.com/Jilo-App/jilo) are two programs on one editor. [paths.txt](../../tools/shared/paths.txt) lists the shared folders. Lines starting with `!` keep each product's own guides. `BoundaryTests` checks assembly references in Core and Canvas and layer dependencies in Core. The shared reader still understands older Studio projects. Put new Extron rules in Studio.

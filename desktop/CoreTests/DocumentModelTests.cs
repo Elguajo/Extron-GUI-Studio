@@ -160,6 +160,34 @@ internal static partial class Program
                 File.ReadAllText(path).Contains("\"jilo/4\""), "an earlier version: a copy of it is kept before the first save in version 4");
         }
         finally { ProjectFile.EarlierFolder = null; }
+
+        // Projects of one name, saved within a second: each has its copy. Two seconds may begin on the way, so several of them.
+        byte[] Earlier(string folder, string name)
+        {
+            string file = Path.Combine(Directory.CreateDirectory(Path.Combine(dir, folder)).FullName, "Hall.json");
+            byte[] bytes = [.. old, .. System.Text.Encoding.UTF8.GetBytes(new string(' ', name.Length))];
+            File.WriteAllBytes(file, bytes);
+            using var project = ProjectFile.Open(file);
+            project.Save(project.Saved.WithName(name));
+            return bytes;
+        }
+        string many = Path.Combine(dir, "Many"), blocked = Path.Combine(dir, "Blocked");
+        try
+        {
+            ProjectFile.EarlierFolder = many;
+            var each = Enumerable.Range(1, 6).Select(n => Earlier("hall" + n, new string('x', n))).ToList();
+            var held = Directory.GetFiles(many).Select(File.ReadAllBytes).ToList();
+            Check(held.Count == 6 && each.All(bytes => held.Any(bytes.SequenceEqual)), $"an earlier version: projects of one name have a copy each ({held.Count} of 6)");
+
+            // A file stands where the folder should be, so the copy goes beside the project
+            File.WriteAllText(blocked, "");
+            ProjectFile.EarlierFolder = blocked;
+            byte[] beside = Earlier("beside", "Beside");
+            var files = Directory.GetFiles(Path.Combine(dir, "beside"));
+            Check(files.Length == 2 && files.Single(file => Path.GetFileName(file) != "Hall.json") is var spare && Path.GetFileName(spare).StartsWith("Hall ") && File.ReadAllBytes(spare).SequenceEqual(beside),
+                "an earlier version: without its folder the copy is kept beside the project");
+        }
+        finally { ProjectFile.EarlierFolder = null; }
     }
 
     static JsonNode Mute(JsonObject data) => data["pages"]![0]!["layers"]![2]!;

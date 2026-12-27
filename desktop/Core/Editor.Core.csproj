@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Editor.Canvas" />
+    <InternalsVisibleTo Include="Editor.Core.Tests" />
+    <InternalsVisibleTo Include="Editor.Tests" />
+  </ItemGroup>
+</Project>

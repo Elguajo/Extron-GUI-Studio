@@ -1,8 +1,9 @@
 using System.Windows.Controls;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
 
 // 05-008, step 8: each control kind as the canvas draws it and as the window offers it
@@ -12,7 +13,7 @@ internal static partial class Program
     {
         foreach (var kind in ControlCatalog.All)
         {
-            var session = new EditorSession(StudioDocument.Create("tlp-pro-1025m", "Room"));
+            var session = new EditorSession(Document.Create("landscape", "Room"));
             var rect = new PixelRect(100, 100, kind.Width, kind.Height);
             session.AddLayer(kind.Key, rect);
             byte[] Picture()
@@ -46,17 +47,17 @@ internal static partial class Program
         // whole numbers the editor itself writes, so a new text was 14 instead of 24 (found by hand on 20.12.2026)
         foreach (var kind in ControlCatalog.All)
         {
-            var added = StudioDocument.Create("tlp-pro-1025m", "Room").AddLayer("page-1", kind.Key, new PixelRect(100, 100, 300, 120));
-            static byte[] Look(StudioDocument document)
+            var added = Document.Create("landscape", "Room").AddLayer("page-1", kind.Key, new PixelRect(100, 100, 300, 120));
+            static byte[] Look(Document document)
             {
                 using var bitmap = new SKBitmap(1280, 800);
                 using var canvas = new SKCanvas(bitmap);
                 CanvasRenderer.Draw(canvas, new EditorSession(document), new Camera(1, 0, 0), null);
                 return bitmap.GetPixelSpan().ToArray();
             }
-            static string Card(StudioDocument document) => string.Join("; ", Inspector.Design(new EditorSession(document).Screens[0].Layers[0])
+            static string Card(Document document) => string.Join("; ", Inspector.Design(new EditorSession(document).Screens[0].Layers[0])
                 .Select(section => $"{section.Title} {section.Rows.Count}"));
-            bool Settled(StudioDocument document) => StudioDocument.Read(document.Serialize()) is var read &&
+            bool Settled(Document document) => Document.Read(document.Serialize()) is var read &&
                 Look(document).SequenceEqual(Look(read)) && Card(document) == Card(read);
             var wrong = new List<string>();
             if (!Settled(added.Document)) wrong.Add("new");

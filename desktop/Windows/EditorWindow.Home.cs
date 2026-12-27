@@ -1,15 +1,15 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Editor.Core;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // The home page (05-074), as Figma's: a place beside the project tabs and not one of them. The button at the left of the
 // top bar opens it, a tab leads back to its project. On the left the search, what is shown and the starred projects, on
@@ -29,9 +29,9 @@ public partial class EditorWindow
     private void SetupHome()
     {
         HomeButton.Click += (_, _) => RunFromMenu(commands["StartScreen"]);
-        HomePanels.ItemsSource = StudioDocument.Profiles.Select(panel => Outline(panel.Key, panel.Value, false, true,
-            Loc.Format("NewFor", PanelName(panel.Key), Measure(panel.Value)))).ToList();
-        HomeVersion.Text = $"Extron GUI Studio {AppVersion}";
+        HomePanels.ItemsSource = Edition.Presets.Select(panel => Outline(panel.Key, panel.Size, false, true,
+            Loc.Format("NewFor", Edition.PresetName(panel.Key), Measure(panel.Size)))).ToList();
+        HomeVersion.Text = $"{Edition.Name} {AppVersion}";
         (HomeAsList.IsChecked, HomeAsGrid.IsChecked) = (settings.HomeList, !settings.HomeList);
         ShowHomeView();
         HomeSearch.TextChanged += (_, _) => ShowFiles();
@@ -44,13 +44,13 @@ public partial class EditorWindow
         HomeSortChoice.Click += (_, _) => HomeSortMenu().IsOpen = true;
     }
 
-    private static string Measure(PanelSize size) => $"{size.Width} × {size.Height}";
+    private static string Measure(CanvasSize size) => $"{size.Width} × {size.Height}";
 
     // The language changed
     private void LabelHome()
     {
-        HomePanels.ItemsSource = StudioDocument.Profiles.Select(panel => Outline(panel.Key, panel.Value, false, true,
-            Loc.Format("NewFor", PanelName(panel.Key), Measure(panel.Value)))).ToList();
+        HomePanels.ItemsSource = Edition.Presets.Select(panel => Outline(panel.Key, panel.Size, false, true,
+            Loc.Format("NewFor", Edition.PresetName(panel.Key), Measure(panel.Size)))).ToList();
         foreach (var file in homeFiles.Values) file.Tell();
         if (WelcomeOpen) ShowFiles();
     }
@@ -61,7 +61,7 @@ public partial class EditorWindow
         bool fresh = !WelcomeOpen;
         Workspace.Visibility = Visibility.Collapsed;
         WelcomeLayer.Visibility = Visibility.Visible;
-        Title = "Extron GUI Studio";
+        Title = Edition.Name;
         if (fresh)
         {
             HomeSearch.Text = "";
@@ -120,10 +120,10 @@ public partial class EditorWindow
         AutomationProperties.SetName(HomeSortChoice, Loc.Format("ChoiceSort", HomeSortText.Text));
     }
 
-    private static string PanelChoice(string? panel) => panel is null ? Loc.T("AllPanels") : panel == "" ? Loc.T("OwnSize") : PanelName(panel);
+    private static string PanelChoice(string? panel) => panel is null ? Loc.T("AllPanels") : panel == "" ? Loc.T("OwnSize") : Edition.PresetName(panel);
 
     // Public for the tests
-    public ContextMenu HomePanelMenu() => Choices(HomePanelChoice, [null, .. StudioDocument.Profiles.Keys, ""], PanelChoice, homePanel, panel => homePanel = panel);
+    public ContextMenu HomePanelMenu() => Choices(HomePanelChoice, [null, .. Edition.Presets.Select(preset => preset.Key), ""], PanelChoice, homePanel, panel => homePanel = panel);
 
     public ContextMenu HomeSortMenu() => Choices(HomeSortChoice, Enum.GetNames<HomeSort>(), sort => Loc.T("Sort" + sort), settings.HomeSort, sort =>
     {
@@ -157,7 +157,7 @@ public partial class EditorWindow
         await Dispatcher.InvokeAsync(() =>
         {
             file.Show(look, TabOf(file.Path)?.Session.Document,
-                document => document.Profile is { } profile ? PanelName(profile) : Measure(document.Size));
+                document => Edition.PresetOf(document) is { } preset ? Edition.PresetName(preset) : Measure(document.Size));
             ArrangeFiles();
         });
     }
@@ -196,12 +196,12 @@ public partial class EditorWindow
     private void OpenClick(object sender, RoutedEventArgs e) => OpenProject();
 
     // A project for the panel, as the plus makes one: no question, the file is chosen at the first save
-    private void HomePanelClick(object sender, RoutedEventArgs e) => NewProject(((PanelPreset)((FrameworkElement)sender).DataContext).Profile);
+    private void HomePanelClick(object sender, RoutedEventArgs e) => NewProject(((CanvasPreset)((FrameworkElement)sender).DataContext).Key);
 
-    public void NewProject(string profile)
+    public void NewProject(string preset)
     {
         NewCanvas();
-        TakePreset(profile);
+        TakePreset(preset);
     }
 
     private void StarFile(HomeFile file)

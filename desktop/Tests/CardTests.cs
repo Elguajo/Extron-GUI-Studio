@@ -5,11 +5,10 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Windows;
 
-// 05-078: the windows over the editor look alike. The export window had colours, sizes and system buttons of its own and
-// stayed light in the dark theme.
+// 05-078: the windows over the editor look alike, in every theme and at the smallest editor.
 internal static partial class Program
 {
     static void CheckCards()
@@ -21,18 +20,18 @@ internal static partial class Program
         var root = (Grid)window.Content;
         int children = root.Children.Count;
 
-        // Opens the export window by its command and looks at it from inside ShowDialog
-        void Export(Action<ExportWindow> look)
+        // Asks a question and looks at its window from inside ShowDialog
+        void Ask(Action<Dialog> look)
         {
             bool shown = false;
             window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
             {
-                var export = Application.Current.Windows.OfType<ExportWindow>().Single();
-                try { shown = true; export.UpdateLayout(); look(export); }
-                finally { if (export.IsVisible) export.Close(); }
+                var card = Application.Current.Windows.OfType<Dialog>().Single();
+                try { shown = true; card.UpdateLayout(); look(card); }
+                finally { if (card.IsVisible) card.Close(); }
             });
-            window.CommandOf("ExportCommand").Run();
-            Check(shown, "cards: the command shows the export window");
+            Dialog.Ask(window, "Title", "Text", "Do", "Other", "Cancel");
+            Check(shown, "cards: the question is shown");
         }
         static IEnumerable<DependencyObject> All(DependencyObject at) => Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(at))
             .Select(i => VisualTreeHelper.GetChild(at, i)).SelectMany(child => All(child).Prepend(child));
@@ -61,32 +60,19 @@ internal static partial class Program
             foreach (string theme in Theme.Names)
             {
                 Theme.Apply(theme);
-                Export(export =>
+                Ask(card =>
                 {
-                    string foreign = Foreign(export);
-                    Check(foreign == "", $"cards: the export window has only the colours of the {theme} theme {foreign}");
-                    var dialog = new Dialog(window, "Title", "Text", "Do", "Other", "Cancel") { ShowActivated = false };
-                    dialog.Show();
-                    dialog.UpdateLayout();
-                    foreign = Foreign(dialog);
-                    var (mine, its) = ((Border)export.Content, (Border)dialog.Content);
-                    var (main, primary) = ((Button)export.FindName("NativeGdl"), (Button)dialog.FindName("PrimaryButton"));
-                    Check(foreign == "" && mine.CornerRadius == its.CornerRadius && Equals(mine.Background, its.Background) && Equals(mine.BorderBrush, its.BorderBrush) &&
-                        main.ActualHeight == primary.ActualHeight && Equals(main.Background, primary.Background) && Equals(main.Foreground, primary.Foreground),
-                        $"cards: the export window is the same card with the same main button as a question, {theme} {foreign}");
-                    dialog.Close();
+                    string foreign = Foreign(card);
+                    Check(foreign == "", $"cards: a question has only the colours of the {theme} theme {foreign}");
                 });
             }
-            Export(export =>
+            Ask(card =>
             {
-                Check(root.Children.Count == children + 1 && export.Owner == window, "cards: the editor is dimmed under the export window");
-                Check(export.ActualHeight <= window.ActualHeight + 80 && ((FrameworkElement)export.FindName("NativeGdl")).IsVisible,
-                    $"cards: the export window is no higher than the smallest editor ({export.ActualHeight - 80:0} of {window.ActualHeight:0})");
-                double field = ((FrameworkElement)((TextBox)export.FindName("SourcePath")).Parent).ActualHeight;
-                double button = All((Button)export.FindName("SavePackage")).OfType<Border>().Single(border => border.Name == "B").ActualHeight;
-                Check(field == 28 && button == 28, $"cards: a field and the button beside it are 28 high ({field}, {button})");
-                export.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(export)!, 0, Key.Escape) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
-                Check(!export.IsVisible, "cards: Esc closes the export window");
+                Check(root.Children.Count == children + 1 && card.Owner == window, "cards: the editor is dimmed under a question");
+                Check(card.ActualHeight <= window.ActualHeight + 80 && ((FrameworkElement)card.FindName("PrimaryButton")).IsVisible,
+                    $"cards: a question is no higher than the smallest editor ({card.ActualHeight - 80:0} of {window.ActualHeight:0})");
+                card.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(card)!, 0, Key.Escape) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
+                Check(!card.IsVisible, "cards: Esc closes a question");
             });
             Check(root.Children.Count == children, "cards: and the editor is bright again");
             CheckOneLook(window, All);

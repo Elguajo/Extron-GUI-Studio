@@ -1,14 +1,11 @@
 using System.IO;
-using Extron.Studio.Core;
-using Extron.Studio.Export;
+using Editor.Core.Model;
 
 // What both test programs share: desktop/CoreTests (the core alone) and desktop/Tests (the full run on Windows).
 internal static partial class Program
 {
-    // 04-013: one build. Checks that need ExporterKit run only where the kit is found; Studio-side checks run everywhere.
-    static readonly bool Kit = ExporterKit.Find(out _) is not null;
 
-    // Studio ships SkiaSharp's native library for Windows only, so pictures are compared there. The core's own checks
+    // The editor ships SkiaSharp's native library for Windows only, so pictures are compared there. The core's own checks
     // run everywhere: a new check that draws goes behind this flag.
     static readonly bool Draws = OperatingSystem.IsWindows();
 
@@ -32,7 +29,7 @@ internal static partial class Program
 
     static string ReadHome() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
 
-    static void CheckCore(StudioDocument doc, string dir)
+    static void CheckCore(Document doc, string dir)
     {
         CheckBoundaries();
         CheckBehavior(doc, dir);
@@ -41,10 +38,11 @@ internal static partial class Program
         CheckArrangement(doc, dir);
         CheckScreenMove(doc);
         CheckDocumentModel(doc);
+        CheckIntegrations(Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"))), dir);
         CheckHistory(doc);
         CheckStorage(doc, dir);
         CheckVersions(dir);
-        CheckSgdl(dir);
+        CheckProjectSetup();
         CheckHistoryMemory();
         CheckSpeed(dir);
         CheckAgent(dir);
@@ -52,6 +50,7 @@ internal static partial class Program
         CheckLayerTools(doc, dir);
         CheckAlignment(doc, dir);
         CheckSpacing(doc, dir);
+        CheckFractions(doc);
         CheckSmartSelection();
         CheckWindowPlace();
         CheckPixelText(doc);

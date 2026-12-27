@@ -1,9 +1,9 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using Extron.Studio.Core;
+using Editor.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // The side panels in windows of their own (05-015), for a second monitor: let go past the window's edge, or by the menus. The
 // cards themselves move between the windows, with all they hold; in tabs both stand in one. The keys work there as in

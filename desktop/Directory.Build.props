@@ -1,6 +1,17 @@
 <Project>
+  <!-- A repository with a product of its own says here which edition it builds unless asked for another -->
+  <Import Project="../edition.props" Condition="Exists('../edition.props')" />
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <Edition Condition="'$(Edition)' == ''">Jilo</Edition>
+  </PropertyGroup>
+  <!-- An edition is chosen where the product is put together. The core, the canvas and their checks are the same for all. -->
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Editor.Windows' Or '$(MSBuildProjectName)' == 'Editor.Tests' Or '$(MSBuildProjectName)' == 'Editor.Bench'">
+    <BaseIntermediateOutputPath>obj/$(Edition)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin/$(Edition)/</BaseOutputPath>
+  </PropertyGroup>
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**</DefaultItemExcludes>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>

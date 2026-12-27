@@ -4,11 +4,11 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // The project tabs (05-054) in the top bar between the side panels, as Figma's: a click shows a project as it was left,
 // a drag moves its tab, the cross or the middle button closes it, the plus opens an empty canvas. The home page beside

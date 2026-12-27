@@ -3,8 +3,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 // 05-015: the side panels dock at an edge, come off it and float, as Illustrator's
 internal static partial class Program

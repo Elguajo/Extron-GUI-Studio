@@ -1,6 +1,8 @@
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core.Panels;
+namespace Editor.Core.Panels;
 
 // What stands on the Control Panel (05-037): sections that follow the selection, as in Illustrator, and commands of the
 // menu the user put there. The user orders them as Affinity's toolbar; Design and Logic have a set each. An item is a
@@ -9,12 +11,16 @@ public static class ControlBar
 {
     public const string CommandPrefix = "command:";
 
-    private static readonly string[] Design =
-        ["kinds", "similar", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", "id", "order"];
-    private static readonly string[] Logic = ["behavior", "connect", "map", "ids"];
+    // "id" and "ids": the numbers a device maker's format needs, where the program gives them
+    private static string[] Design =>
+        ["kinds", "similar", "fill", "text", "font", "radius", "range", "align", "toscreen", "gap", "same", "geometry", .. EditedNumber is null ? Array.Empty<string>() : ["id"], "order"];
+    private static string[] Logic => ["behavior", "connect", "map", .. ProjectSetup.Current.Numbers.Count == 0 ? Array.Empty<string>() : ["ids"]];
 
-    // The place, the size and the Control ID stand on the right card at all times, so here they are only in the list (05-068)
-    private static readonly string[] UsualDesign = [.. Design.Where(section => section is not ("geometry" or "id"))];
+    // The place, the size and the number stand on the right card at all times, so here they are only in the list (05-068)
+    private static string[] UsualDesign => [.. Design.Where(section => section is not ("geometry" or "id"))];
+
+    // The one a person sets
+    public static NumberRule? EditedNumber => ProjectSetup.Current.Numbers.FirstOrDefault(rule => rule.Editable);
 
     // Every section of a mode, all that may be put on the panel
     public static IReadOnlyList<string> Sections(EditorMode mode) => mode == EditorMode.Design ? Design : Logic;
@@ -109,10 +115,10 @@ public sealed class ControlBarModel(EditorSession session)
         "range" => Has("min") && Has("max"),
         "similar" or "toscreen" or "geometry" or "order" => layers.Count > 0,
         "align" or "gap" or "same" => Many,
-        "id" => One && Text("controlId") is not null,
         "behavior" => layers.Count == 0 || session.LinkSources.Count > 0,
         "connect" => session.LinkSources.Count > 0,
         "map" => layers.Count == 0 && session.Screens.Count > 1,
+        "id" => One && ControlBar.EditedNumber is { } number && Text(number.Path) is not null,
         "ids" => One || layers.Count == 0,
         _ => false
     };
@@ -161,10 +167,10 @@ public sealed class ControlBarModel(EditorSession session)
 
     private static string? Value(LayerView layer, string field) => field switch
     {
-        "X" => layer.X.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        "Y" => layer.Y.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        "W" => layer.Width.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        "H" => layer.Height.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        "X" => Pixels.Text(layer.X),
+        "Y" => Pixels.Text(layer.Y),
+        "W" => Pixels.Text(layer.Width),
+        "H" => Pixels.Text(layer.Height),
         _ => At(layer.ReadData, field) switch
         {
             null => null,

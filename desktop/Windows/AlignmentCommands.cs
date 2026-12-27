@@ -1,7 +1,7 @@
 using System.Windows.Input;
-using Extron.Studio.Core;
+using Editor.Core.Model;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 internal static class AlignmentCommands
 {

@@ -2,9 +2,8 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Windows;
 
 // 05-067: the user's own keys, and what may not be taken
 internal static partial class Program
@@ -62,7 +61,7 @@ internal static partial class Program
         var settings = AppSettings.Current;
         settings.Keys.Clear();
         string project = Path.Combine(dir, "Keys.studio.json");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"), project, true);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"), project, true);
         var window = new EditorWindow(project) { ShowActivated = false, Left = -20000, Top = 0, Width = 1200, Height = 800, WindowStartupLocation = WindowStartupLocation.Manual };
         window.Show();
         try

@@ -4,9 +4,9 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
-using Extron.Studio.Core;
+using Editor.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // The side panels in one place, as Adobe's panel groups (05-062): each behind its tab. A press on a tab shows its panel,
 // a tab dragged off takes the panel out, the head beside the tabs moves both. The inner edge changes the width.

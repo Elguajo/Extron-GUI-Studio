@@ -1,13 +1,10 @@
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Automation;
 using System.Windows.Automation.Peers;
-using System.Windows.Controls;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
+using Editor.Canvas;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // A line of Settings › Keys
 public sealed class KeyRow(string id, string name, string path) : INotifyPropertyChanged
@@ -21,6 +18,7 @@ public sealed class KeyRow(string id, string name, string path) : INotifyPropert
     public bool Changed => shown.Changed;
     public bool Recording => shown.Recording;
     public string Spoken => $"{name}, {path}: {Keys}";
+    public override string ToString() => Spoken;  // the list of keys asks for it
 
     public void Show(string keys, bool changed, bool recording)
     {

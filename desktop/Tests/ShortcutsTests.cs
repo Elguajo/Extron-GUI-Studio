@@ -6,7 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Extron.Studio.Windows;
+using Editor.Windows;
 
 // 05-073: every shortcut in one window, and the switch of the user's own keys
 internal static partial class Program
@@ -27,7 +27,7 @@ internal static partial class Program
         Check(map.Of("one").Single() == new Shortcut(Key.J, ctrl) && map.Of("two").Count == 0 && saved.Count == 1, "own keys on: the chosen ones are back");
 
         string project = Path.Combine(dir, "Shortcuts.studio.json");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"), project, true);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"), project, true);
         var window = new EditorWindow(project) { ShowActivated = false, Left = -20000, Top = 0, Width = 1200, Height = 800, WindowStartupLocation = WindowStartupLocation.Manual };
         window.Show();
         ShortcutsWindow? list = null;

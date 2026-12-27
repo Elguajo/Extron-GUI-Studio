@@ -1,7 +1,8 @@
-using Extron.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Editor.Canvas;
 
 // A pink bar pulled along its axis: every gap that way becomes the one held, as wide as it was plus the way of the mouse
 // (05-106). The first layer stays. Shift goes by 10 px; at 0 the layers touch and come no closer.
@@ -13,11 +14,11 @@ public sealed class SmartGapTool : ICanvasTool
     private readonly Placed page;
     private readonly SmartHandle held;
     private readonly LayerAxis axis;
-    private readonly int start;
+    private readonly double start;
     private readonly double from;
     private double last;
 
-    public int Gap { get; private set; }
+    public double Gap { get; private set; }
     public CanvasRenderer.DragPreview? Preview { get; private set; }
 
     public SmartGapTool(EditorSession session, SmartHandle held, double x, double y)
@@ -42,7 +43,7 @@ public sealed class SmartGapTool : ICanvasTool
         if (!IsCurrent || (Preview is null && Math.Abs(at - from) < MoveResizeTool.Threshold)) return false;
         double by = (at - from) / camera.Scale;
         int step = shift ? (int)Math.Round(by / Far, MidpointRounding.AwayFromZero) * Far : (int)Math.Round(by, MidpointRounding.AwayFromZero);
-        int gap = Math.Clamp(start + step, 0, axis == LayerAxis.Horizontal ? session.Size.Width : session.Size.Height);
+        double gap = Math.Clamp(start + step, 0, axis == LayerAxis.Horizontal ? session.Size.Width : session.Size.Height);
         if (Preview is not null && gap == Gap) return false;
         Gap = gap;
         // Back at the start it is as it was, with the odd pixel equal gaps may have left

@@ -1,15 +1,16 @@
 using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // A project open in the window (05-054): its file, its session with the history and the selection, and the view it was
 // left at. The window works with one at a time, so the others cannot change. A new one has no file until it is saved:
-// it is "Untitled", and its unsaved work is kept in Spare, a file among Studio's own.
+// it is "Untitled", and its unsaved work is kept in Spare, a file among the editor's own.
 public sealed class ProjectTab : INotifyPropertyChanged
 {
     private bool current, modified;
@@ -23,7 +24,7 @@ public sealed class ProjectTab : INotifyPropertyChanged
         Observed = session.Document;
     }
 
-    // number tells several new projects apart; spare: what an ended Studio left of one
+    // number tells several new projects apart; spare: what an ended editor left of one
     internal ProjectTab(EditorSession session, int number, ProjectFile? spare = null)
     {
         (Session, Number, Spare) = (session, number, spare);
@@ -37,7 +38,7 @@ public sealed class ProjectTab : INotifyPropertyChanged
     // Nothing on disk is this project's own yet, so it stays unsaved whatever is undone
     internal bool Restored { get; private set; }
     public EditorSession Session { get; internal set; }
-    internal StudioDocument Observed { get; set; }
+    internal Document Observed { get; set; }
     internal bool CopyOnly { get; set; }
     internal bool StaleDraft { get; set; }
     internal bool DraftWarning { get; set; }
@@ -56,6 +57,7 @@ public sealed class ProjectTab : INotifyPropertyChanged
     public string Tip => File?.Path ?? Loc.Format("UntitledTip", Name);
     // What a screen reader says: the dot has no words
     public string Spoken => Modified ? Loc.Format("UnsavedTab", Name) : Name;
+    public override string ToString() => Spoken;  // the row of tabs asks for it
 
     public bool Current { get => current; internal set => Set(ref current, value); }
     public bool Modified { get => modified; internal set { if (Set(ref modified, value)) Tell(nameof(Spoken)); } }

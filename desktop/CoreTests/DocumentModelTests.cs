@@ -1,37 +1,37 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
 internal static partial class Program
 {
-    // 02-006: profile, start page, Offline Page, button states and resource references in Studio/2.
-    static void CheckDocumentModel(StudioDocument home)
+    // 02-006: preset, start page, Offline Page, button states and resource references.
+    static void CheckDocumentModel(Document home)
     {
-        var empty = StudioDocument.Create("tlp-pro-1025m", "Room");
+        var empty = Document.Create("landscape", "Room");
         var data = empty.Snapshot();
-        Check(empty.Size == new PanelSize(1280, 800) && empty.Behavior!.StartPage == "page-1" &&
+        Check(empty.Size == new CanvasSize(1280, 800) && empty.Behavior!.StartPage == "page-1" &&
             data["pages"]!.AsArray().Count == 1 && data["pages"]![0]!["page"]!["name"]!.GetValue<string>() == "Page 1" &&
-            data["offline"]!["enabled"]!.GetValue<bool>() == false &&
-            data["offline"]!["page"]!["name"]!.GetValue<string>() == "Offline Page" &&
+            !data["pages"]![0]!["page"]!.AsObject().ContainsKey("integrations") &&
             data["popups"]!.AsArray().Count == 0 && data["resources"]!.AsArray().Count == 0 &&
-            data["links"]!.AsArray().Count == 0, "empty 1025M has one start page, Offline off, 1280 x 800");
-        Check(string.Join(",", data.Select(field => field.Key)) == "profile,name,startPage,offline,pages,popups,resources,links",
-            "Studio/2 fields in canonical order");
+            data["links"]!.AsArray().Count == 0, "an empty project has one start page, no Offline Page and no device numbers, 1280 x 800");
+        Check(string.Join(",", data.Select(field => field.Key)) == "profile,name,startPage,pages,popups,resources,links",
+            "version 4 fields in canonical order");
 
         string before = empty.Serialize();
         var audio = empty.AddPage("Audio");
         var edited = audio.Document.WithStartPage(audio.Key).WithOfflinePage(true);
-        var reopened = StudioDocument.Read(edited.Serialize());
+        var reopened = Document.Read(edited.Serialize());
         var pages = reopened.Snapshot()["pages"]!.AsArray();
-        Check(audio.Key == "page-2" && pages.Count == 2 && pages[1]!["page"]!["objectId"]!.GetValue<int>() == 2 &&
+        Check(audio.Key == "page-2" && pages.Count == 2 && pages[1]!["page"]!.FindId("objectId") is null &&
             reopened.Behavior!.StartPage == "page-2" && reopened.Behavior.StartPreview().Page == "page-2" &&
             reopened.Snapshot()["offline"]!["enabled"]!.GetValue<bool>() &&
             JsonNode.DeepEquals(reopened.Snapshot(), edited.Snapshot()) && empty.Serialize() == before,
             "start page and Offline Page survive save and reopen");
-        Check(StudioDocument.Create("tlp-pro-300m-portrait", "Lectern").Size == new PanelSize(320, 480),
+        Check(Document.Create("portrait", "Lectern").Size == new CanvasSize(320, 480),
             "300M Portrait is 320 x 480");
 
-        var linked = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var linked = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         string linkedBefore = linked.Serialize();
         Reject(() => edited.WithStartPage("missing"), "unknown start page");
         Reject(() => linked.WithStartPage("volume"), "popup cannot be the start page");
@@ -39,11 +39,11 @@ internal static partial class Program
         Reject(() => edited.AddPage("Page 1"), "page name already taken");
         Reject(() => edited.AddPage("offline page"), "Offline Page name is reserved");
         Reject(() => edited.AddPage(" "), "page needs a name");
-        Reject(() => StudioDocument.Create("tlp-pro-999", "Room"), "unknown profile on create");
+        Reject(() => Document.Create("tlp-pro-999", "Room"), "unknown preset on create");
         Check(edited.Serialize() == reopened.Serialize() && linked.Serialize() == linkedBefore,
             "rejected page edits leave documents unchanged");
 
-        // Home in Studio/2: Mute keeps three states, an image resource and a reserved style reference.
+        // Home in version 2: Mute keeps three states, an image resource and a reserved style reference.
         var upgraded = home.WithLinks([]).Snapshot();
         upgraded["resources"]!.AsArray().Add(new JsonObject
         {
@@ -54,18 +54,26 @@ internal static partial class Program
         states["feedback"]!["image"] = "mute-icon";
         states["feedback"]!["style"] = "alert";
         string text = Envelope(upgraded);
-        var homeAgain = StudioDocument.Read(StudioDocument.Read(text).Serialize());
+        var homeAgain = Document.Read(Document.Read(text).Serialize());
         var mute = homeAgain.Snapshot()["pages"]![0]!["layers"]![2]!;
-        Check(homeAgain.Size == new PanelSize(1280, 800) &&
+        Check(homeAgain.Size == new CanvasSize(1280, 800) &&
             JsonNode.DeepEquals(mute["states"], states) && mute["states"]!.AsObject().Count == 3 &&
             JsonNode.DeepEquals(homeAgain.Snapshot()["resources"], upgraded["resources"]) &&
             homeAgain.Snapshot()["pages"]![0]!["layers"]!.AsArray().Select(l => l!["key"]!.GetValue<string>())
                 .SequenceEqual(["card", "title", "mute", "volume"]),
-            "Home in Studio/2 keeps layer order, three Mute states, image and style references");
+            "Home in version 2 keeps layer order, three Mute states, image and style references");
 
-        RejectEdit(upgraded, d => d["profile"] = "tlp-pro-999", "unknown profile on read");
-        RejectEdit(upgraded, d => d.Remove("offline"), "Studio/2 without Offline Page");
-        RejectEdit(upgraded, d => d["offline"]!["enabled"] = "yes", "Offline flag must be true or false");
+        RejectEdit(upgraded, d => d["profile"] = "tlp-pro-999", "unknown preset on read");
+        Reject(() => Document.Read(Envelope(upgraded, "jilo/2")), "version 2 without Offline Page");
+        static JsonObject Offline(JsonNode enabled, string name = "Offline Page") => new()
+        {
+            ["enabled"] = enabled, ["page"] = new JsonObject { ["key"] = "offline", ["name"] = name }, ["layers"] = new JsonArray()
+        };
+        RejectEdit(upgraded, d => d["offline"] = Offline("yes"), "Offline flag must be true or false");
+        RejectEdit(upgraded, d => d["offline"] = Offline(true, "Away"), "the Offline Page has its name");
+        RejectEdit(upgraded, d => d["offline"] = null, "an Offline Page is there or is not");
+        RejectEdit(upgraded, d => d["integrations"] = new JsonObject { ["extron"] = 5 }, "an integration keeps an object");
+        RejectEdit(upgraded, d => Mute(d)["integrations"] = new JsonArray(), "a layer's integrations are an object");
         RejectEdit(upgraded, d => Mute(d)["states"]!["normal"]!["image"] = "missing", "state image needs a known resource");
         RejectEdit(upgraded, d => d["resources"]!.AsArray().Add(new JsonObject
         {
@@ -79,12 +87,66 @@ internal static partial class Program
         RejectEdit(upgraded, d => d["pages"]![0]!["page"]!["name"] = "Offline Page", "screen names are unique");
     }
 
+    // docs/schema-4.ru.md: the Offline Page is there once it is asked for, a device maker's data goes along unread
+    static void CheckIntegrations(Document audio, string root)
+    {
+        var plain = Document.Create("landscape", "Room");
+        var on = plain.WithOfflinePage(true);
+        var filled = on.AddLayer("offline", "label", new PixelRect(10, 10, 200, 40)).Document;
+        var off = Document.Read(filled.WithOfflinePage(false).Serialize());
+        Check(plain.WithOfflinePage(false).Serialize() == plain.Serialize() && on.WithOfflinePage(false).Serialize() == plain.Serialize(), "Offline Page: empty and off, it leaves nothing in the project");
+        Check(off.Snapshot()["offline"]!["layers"]!.AsArray().Count == 1 && off.WithOfflinePage(true).Serialize() == filled.Serialize(), "Offline Page: switched off with a layer on it, it comes back whole");
+        var session = new EditorSession(plain);
+        string before = session.Document.Serialize();
+        session.ToggleOfflinePage();
+        Check(session.Screens[^1] is { Kind: ScreenKind.Offline, Key: "offline" } && session.Undo() && session.Document.Serialize() == before && session.Redo() && session.Screens.Count == 2, "Offline Page: on and off by undo");
+        Reject(() => plain.WithProperty("page-1", "name", "offline page", screen: true), "Offline Page name is reserved while there is none");
+
+        // Data of two makers, one of them unknown, on the project, a page and a layer
+        var data = audio.Snapshot();
+        data["integrations"] = new JsonObject { ["acme"] = new JsonObject { ["room"] = "B-12", ["list"] = new JsonArray(1, 2.5, null) } };
+        data["pages"]![0]!["page"]!["integrations"]!["acme"] = new JsonObject { ["ids"] = new JsonObject { ["join"] = 7 } };
+        var layer = data["pages"]![0]!["layers"]![0]!;
+        layer["integrations"]!["acme"] = new JsonObject { ["ids"] = new JsonObject { ["join"] = 8, ["word"] = "x" }, ["note"] = "keep" };
+        var kept = Document.Read(Envelope(data));
+        string own = data["integrations"]!.ToJsonString(), noted = layer["integrations"]!.ToJsonString();
+        Check(JsonNode.DeepEquals(kept.Snapshot(), data), "integrations: read and handed on as they are");
+        var copied = kept.DuplicateLayer("open-audio");
+        var layers = copied.Document.Snapshot()["pages"]![0]!["layers"]!.AsArray();
+        Check(layers[0]!["integrations"]!.ToJsonString() == noted &&
+            layers[1]!["integrations"]!.ToJsonString() == """{"extron":{"ids":{"objectId":102,"controlId":8102}},"acme":{"ids":{"join":9,"word":"x"},"note":"keep"}}""", "integrations: a copy gets the next free number of every kind, the rest is copied");
+        session = new EditorSession(kept);
+        session.Select("open-audio");
+        session.Nudge(5, 0);
+        string cut = "";
+        session.CutSelection(clip => cut = clip.Write());
+        session.PasteInPlace(LayerClip.Read(cut)!);
+        Check(session.Layer("open-audio")!.Data["integrations"]!.ToJsonString() == noted && session.Document.Snapshot()["integrations"]!.ToJsonString() == own, "integrations: cut and pasted layers keep theirs, edits do not touch them");
+
+        // The first save over a file of an earlier version leaves a copy of it, the next ones do not
+        string dir = Directory.CreateDirectory(Path.Combine(root, "earlier")).FullName, copies = Path.Combine(dir, "Before jilo-4"), path = Path.Combine(dir, "Room.studio.json");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json"), path);
+        byte[] old = File.ReadAllBytes(path);
+        ProjectFile.EarlierFolder = copies;
+        try
+        {
+            using var file = ProjectFile.Open(path);
+            file.Save(file.Saved);
+            Check(!Directory.Exists(copies) && File.ReadAllBytes(path).SequenceEqual(old), "an earlier version: opened and saved without a change, the file stays as it is");
+            file.Save(file.Saved.WithName("One"));
+            file.Save(file.Saved.WithName("Two"));
+            Check(Directory.GetFiles(copies) is [var copy] && Path.GetFileName(copy).StartsWith("Room ") && copy.EndsWith(".studio.json") && File.ReadAllBytes(copy).SequenceEqual(old) &&
+                File.ReadAllText(path).Contains("\"jilo/4\""), "an earlier version: a copy of it is kept before the first save in version 4");
+        }
+        finally { ProjectFile.EarlierFolder = null; }
+    }
+
     static JsonNode Mute(JsonObject data) => data["pages"]![0]!["layers"]![2]!;
 
     static void RejectEdit(JsonObject data, Action<JsonObject> edit, string message)
     {
         var copy = data.DeepClone().AsObject();
         edit(copy);
-        Reject(() => StudioDocument.Read(Envelope(copy)), message);
+        Reject(() => Document.Read(Envelope(copy)), message);
     }
 }

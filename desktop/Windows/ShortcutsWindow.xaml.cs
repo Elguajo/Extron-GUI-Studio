@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // Every shortcut in one list (05-073), laid out as Excel for the web's: a search, a group, the user's own only, the table
 // and the switch of the user's own keys. It reads the keys and never records one: that is Settings › Keys.

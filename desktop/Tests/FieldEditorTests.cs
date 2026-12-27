@@ -1,9 +1,10 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
-using Extron.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 internal static partial class Program
 {
@@ -21,7 +22,7 @@ internal static partial class Program
         public void RefreshPanel() => Renewed++;
     }
 
-    static void CheckFieldEditor(StudioDocument home)
+    static void CheckFieldEditor(Document home)
     {
         var session = new EditorSession(home);
         session.Select("mute");
@@ -58,8 +59,8 @@ internal static partial class Program
         Leave();
         Check(host.Renewed == 1 && session.Undo() && Name() == before && !session.CanUndo, "a field: Enter and leaving are one step of undo");
 
-        box.Tag = "controlId";
-        box.Text = session.Layer("mute")!.Data["controlId"]!.ToString();
+        box.Tag = "font.size";
+        box.Text = session.Layer("mute")!.Data["font"]!["size"]!.ToString();
         string number = box.Text;
         Enter();
         box.Text = "0";
@@ -80,8 +81,8 @@ internal static partial class Program
         bool returned = Press(Key.Escape) && box.Text == before;
         name.UpdateValues("Undone", null!);
         Check(returned && box.Text == "Undone", "a field: after Esc it still follows its value");
-        var id = new FieldPair("controlId", number);
-        Bind(id, "controlId");
+        var id = new FieldPair("font.size", number);
+        Bind(id, "font.size");
         box.SetCurrentValue(TextBox.TextProperty, "0");
         Leave();
         returned = box.Text == number;

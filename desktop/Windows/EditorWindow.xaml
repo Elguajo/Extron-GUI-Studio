@@ -1,8 +1,8 @@
-<Window x:Class="Extron.Studio.Windows.EditorWindow"
+<Window x:Class="Editor.Windows.EditorWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:local="clr-namespace:Extron.Studio.Windows"
- Title="Extron GUI Studio" Width="1440" Height="900" MinWidth="960" MinHeight="600"
+ xmlns:local="clr-namespace:Editor.Windows"
+ Title="{x:Static local:Edition.Name}" Width="1440" Height="900" MinWidth="960" MinHeight="600"
  WindowStartupLocation="CenterScreen" Background="{DynamicResource Backdrop}" Foreground="{DynamicResource Text}"
  FontFamily="Segoe UI" FontSize="13" TextOptions.TextFormattingMode="Display">
  <!-- The top bar is the caption (05-034). The one pixel of glass keeps Windows' shadow and round corners. -->
@@ -55,7 +55,7 @@
   </Style>
 
 
-  <!-- PopkaStudio's icons (panels.js ICON, viewBox 16, stroke 1.6, round caps); Extron kinds drawn the same way -->
+  <!-- PopkaStudio's icons (panels.js ICON, viewBox 16, stroke 1.6, round caps); control kinds drawn the same way -->
   <GeometryGroup x:Key="IconHome"><PathGeometry Figures="M2.5,7.5 L8,3 L13.5,7.5 M4,6.5 V13 H12 V6.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconPage"><RectangleGeometry Rect="2,3,12,10" RadiusX="1.5" RadiusY="1.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconPopup"><RectangleGeometry Rect="2,3,12,10" RadiusX="1.5" RadiusY="1.5"/><RectangleGeometry Rect="5.5,6,5,4.5" RadiusX="1" RadiusY="1"/></GeometryGroup>
@@ -931,7 +931,7 @@
     </Setter.Value>
    </Setter>
   </Style>
-  <!-- Studio's icon with the menu under it, as Figma's -->
+  <!-- The editor's icon with the menu under it, as Figma's -->
   <Style x:Key="MenuIcon" TargetType="MenuItem">
    <Setter Property="Template">
     <Setter.Value>
@@ -1213,7 +1213,7 @@
       the top bar. The strips with a line are flat cards, which fill the place under it (05-053). -->
  <Grid x:Name="TopRoot" UseLayoutRounding="True">
   <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
-  <!-- The top bar (05-034), Windows' caption and the menu in one: Studio's icon hides the menu, as Figma's -->
+  <!-- The top bar (05-034), Windows' caption and the menu in one: the editor's icon hides the menu, as Figma's -->
   <local:Card x:Name="TopBar" Flat="True" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
    <Grid>
    <DockPanel LastChildFill="False">
@@ -1467,7 +1467,7 @@
   </local:Card>
 
   <!-- Bottom in the middle: the tools, as Figma's and FigJam's bar (04-006). Move and Hand apart, as FigJam's; then
-       what the mode makes: Design — the controls GDL exports (stage 05), Logic — the link (stage 04's arrow). Hidden in Try.
+       what the mode makes: Design — design controls, Logic — the link (stage 04's arrow). Hidden in Try.
        The buttons come from ToolCatalog (EditorWindow.Tools.cs). -->
   <local:Card x:Name="ToolBar" Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12" Padding="3">
    <StackPanel Orientation="Horizontal" AutomationProperties.Name="{local:T ToolsName}">
@@ -1786,7 +1786,7 @@
     <Border.RenderTransform><ScaleTransform x:Name="AboutScale"/></Border.RenderTransform>
     <StackPanel>
      <Image x:Name="AboutIcon" Source="{Binding Icon, RelativeSource={RelativeSource AncestorType=Window}}" Width="80" Height="80" RenderOptions.BitmapScalingMode="HighQuality"/>
-     <TextBlock Text="Extron GUI Studio" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,8"/>
+     <TextBlock x:Name="AboutName" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,8"/>
      <Button x:Name="AboutCopy" Click="AboutCopyClick" HorizontalAlignment="Center" Cursor="Hand" FocusVisualStyle="{x:Null}" Foreground="{DynamicResource Soft}" Background="{DynamicResource Panel2}"
              ToolTip="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite">
       <Button.Template>

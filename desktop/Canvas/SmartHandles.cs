@@ -1,7 +1,8 @@
-using Extron.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Editor.Canvas;
 
 // A handle of the smart selection: a ring on the object in the slot, or with an axis the bar in the gap behind it. At: view pixels.
 public readonly record struct SmartHandle(SKPoint At, int Slot, LayerAxis? Axis = null);
@@ -82,7 +83,7 @@ public static class SmartHandles
     {
         bool row = axis == LayerAxis.Horizontal;
         if (Math.Min(row ? one.Height : one.Width, row ? next.Height : next.Width) * camera.Scale < BarRoom) return null;
-        static double Shared(int from, int to, int from2, int to2) => (Math.Max(from, from2) + Math.Min(to, to2)) / 2.0;
+        static double Shared(double from, double to, double from2, double to2) => (Math.Max(from, from2) + Math.Min(to, to2)) / 2.0;
         return row ? camera.ToView(page.X + (one.Right + next.X) / 2.0, page.Y + Shared(one.Y, one.Bottom, next.Y, next.Bottom))
             : camera.ToView(page.X + Shared(one.X, one.Right, next.X, next.Right), page.Y + (one.Bottom + next.Y) / 2.0);
     }
@@ -115,7 +116,7 @@ public static class SmartHandles
     }
 
     // gap: the number beside the bar the mouse holds
-    internal static void DrawBar(SKCanvas canvas, SKPoint at, LayerAxis axis, int? gap)
+    internal static void DrawBar(SKCanvas canvas, SKPoint at, LayerAxis axis, double? gap)
     {
         bool row = axis == LayerAxis.Horizontal;
         float half = gap is null ? 1.5f : 2;
@@ -125,7 +126,7 @@ public static class SmartHandles
         canvas.DrawRoundRect(CanvasRenderer.Inflate(bar, 1), 2, 2, white);
         canvas.DrawRoundRect(bar, 1, 1, pink);
         if (gap is not { } pixels) return;
-        string label = pixels.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string label = Pixels.Text(pixels);
         DrawLabel(canvas, label, width => row ? new(at.X, at.Y - Bar - 14) : new(at.X + Bar + 6 + width / 2, at.Y));
     }
 

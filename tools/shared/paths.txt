@@ -1,0 +1,12 @@
+desktop/Core
+desktop/Canvas
+desktop/Windows
+desktop/CoreTests
+desktop/Tests
+desktop/Bench
+desktop/Mcp
+desktop/Samples
+desktop/Licenses
+desktop/Directory.Build.props
+editions/Jilo
+tools/shared

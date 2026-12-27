@@ -2,16 +2,15 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Controls.Primitives;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Editor.Canvas;
+using Editor.Core.Model;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 public partial class EditorWindow
 {
     private (string Kind, Point From)? controlToolDrag;
-    private const string ControlDragFormat = "Extron.Studio.ControlKind";
+    private const string ControlDragFormat = "Editor.ControlKind";
 
     private void ControlToolDown(object sender, MouseButtonEventArgs e)
     {

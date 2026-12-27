@@ -2,9 +2,9 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Windows;
 
 // The window's part of cut, copy and paste (05-075) and of groups (05-076)
 internal static partial class Program
@@ -47,11 +47,11 @@ internal static partial class Program
         Check(session.OwnerOf("title") is not null && !session.CanUndo && Said() == Loc.T("CopyFailed"), "a busy clipboard: the cut layer stays, the status line says why");
         held.Busy = false;
 
-        // Another tab, and what is no longer Studio's
+        // Another tab, and what is no longer the editor's
         session.Select("mute");
         window.EditKey(Key.C, ctrl);
         string second = Path.Combine(dir, "ClipboardOther.studio.json");
-        File.WriteAllText(second, File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        File.WriteAllText(second, File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         window.Open(second);
         Check(window.Session != session && window.EditKey(Key.V, ctrl | shift) && window.Session.RectOf("mute") == rect && window.Session.Screen("home").Layers.Count == 2, "paste in another tab");
         window.EditKey(Key.V, ctrl | alt | shift);

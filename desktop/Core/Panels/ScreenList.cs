@@ -1,4 +1,7 @@
-namespace Extron.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+
+namespace Editor.Core.Panels;
 
 // Screens as PopkaStudio's tree: the pages, the popups in a group behind a twist, the Offline Page when it is on.
 // Row kinds: start (the start page), page, popups (the group), popup, offline.

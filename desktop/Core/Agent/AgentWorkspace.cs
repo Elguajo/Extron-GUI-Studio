@@ -1,6 +1,8 @@
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using System.Text.Json.Nodes;
 
-namespace Extron.Studio.Core.Agent;
+namespace Editor.Core.Agent;
 
 // The project changed after the agent read it: the agent reads it again and repeats the edit.
 public sealed class AgentConflictException(string project, string expected, string current)
@@ -20,12 +22,12 @@ public sealed class AgentWorkspace(string root) : IDisposable
 
     public string Root { get; } = System.IO.Path.GetFullPath(root);
 
-    public JsonObject Create(string project, string profile, string name)
+    public JsonObject Create(string project, string preset, string name)
     {
         string path = Resolve(project);
         if (System.IO.File.Exists(path)) throw new InvalidOperationException($"'{project}' already exists.");
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
-        var file = ProjectFile.Create(path, StudioDocument.Create(profile, name));
+        var file = ProjectFile.Create(path, Document.Create(preset, name));
         Forget(path);
         open[path] = new Open(file, new EditHistory(file.Saved));
         return Answer(project, open[path], new JsonObject { ["created"] = true });
@@ -34,7 +36,7 @@ public sealed class AgentWorkspace(string root) : IDisposable
     public JsonObject Overview(string project)
     {
         var p = Sync(project, out bool reloaded);
-        var answer = StudioCommands.Overview(p.History.Current);
+        var answer = EditorCommands.Overview(p.History.Current);
         answer["project"] = project;
         answer["revision"] = p.File.Revision;
         if (reloaded) answer["reloaded"] = true;
@@ -44,7 +46,7 @@ public sealed class AgentWorkspace(string root) : IDisposable
     public JsonObject Layer(string project, string key)
     {
         var p = Sync(project, out _);
-        var answer = StudioCommands.Layer(p.History.Current, key);
+        var answer = EditorCommands.Layer(p.History.Current, key);
         answer["revision"] = p.File.Revision;
         return answer;
     }
@@ -56,13 +58,13 @@ public sealed class AgentWorkspace(string root) : IDisposable
         if (!string.Equals(revision, p.File.Revision, StringComparison.OrdinalIgnoreCase))
             throw new AgentConflictException(project, revision, p.File.Revision);
         var before = p.History.Current;
-        var (after, results) = StudioCommands.ApplyAll(before, operations);
-        var changes = StudioCommands.Describe(before, after);
+        var (after, results) = EditorCommands.ApplyAll(before, operations);
+        var changes = EditorCommands.Describe(before, after);
         if (dryRun)
             return new JsonObject
             {
                 ["project"] = project, ["dryRun"] = true, ["revision"] = p.File.Revision, ["results"] = results,
-                ["changes"] = changes, ["issues"] = StudioCommands.Check(after)
+                ["changes"] = changes, ["issues"] = EditorCommands.Check(after)
             };
         p.History.Apply(_ => after);
         Save(project, p, () => p.History.Undo());
@@ -88,7 +90,7 @@ public sealed class AgentWorkspace(string root) : IDisposable
                 ? "The project was changed outside this agent, so its undo history starts again."
                 : $"Nothing to {(undo ? "undo" : "redo")}.");
         Save(project, p, () => { if (undo) p.History.Redo(); else p.History.Undo(); });
-        return Answer(project, p, new JsonObject { ["changes"] = StudioCommands.Describe(before, p.History.Current) });
+        return Answer(project, p, new JsonObject { ["changes"] = EditorCommands.Describe(before, p.History.Current) });
     }
 
     private void Save(string project, Open p, Action revert)
@@ -113,7 +115,7 @@ public sealed class AgentWorkspace(string root) : IDisposable
         answer["revision"] = p.File.Revision;
         answer["canUndo"] = p.History.CanUndo;
         answer["canRedo"] = p.History.CanRedo;
-        answer["issues"] = StudioCommands.Check(p.History.Current);
+        answer["issues"] = EditorCommands.Check(p.History.Current);
         return answer;
     }
 
@@ -147,7 +149,7 @@ public sealed class AgentWorkspace(string root) : IDisposable
         if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"'{project}' is outside the project folder.");
         if (!ProjectFile.IsProject(path))
-            throw new InvalidOperationException("A Studio project is a .sgdl or .studio.json file, for example room.sgdl.");
+            throw new InvalidOperationException("A project is a .jilo or .studio.json file, for example room.jilo.");
         return path;
     }
 }

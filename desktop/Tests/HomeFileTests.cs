@@ -6,8 +6,8 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-074: what the home page does with the files: all the examples, files dragged in, a copy, another name, order and panel
 internal static partial class Program
@@ -20,11 +20,11 @@ internal static partial class Program
         saved.Language = Loc.Instance.Language = "en";
         string place = Directory.CreateDirectory(Path.Combine(dir, "Marriott")).FullName;
         string At(string name) => Path.Combine(place, name);
-        string big = At("Room 10.sgdl"), small = At("room 2.studio.json"), own = At("Bar.sgdl"), broken = At("Broken.sgdl"), gone = At("Gone.sgdl");
-        var room = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        string big = At("Room 10.jilo"), small = At("room 2.studio.json"), own = At("Bar.jilo"), broken = At("Broken.jilo"), gone = At("Gone.jilo");
+        var room = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         ProjectFile.Create(big, room).Dispose();
-        ProjectFile.Create(small, StudioDocument.Create("tlp-pro-300m-portrait", "Door")).Dispose();
-        ProjectFile.Create(own, StudioDocument.Create(new PanelSize(600, 400), "Bar")).Dispose();
+        ProjectFile.Create(small, Document.Create("portrait", "Door")).Dispose();
+        ProjectFile.Create(own, Document.Create(new CanvasSize(600, 400), "Bar")).Dispose();
         File.WriteAllText(broken, "{");
         File.SetLastWriteTime(big, DateTime.Now.AddHours(-3));
         File.SetLastWriteTime(small, DateTime.Now.AddHours(-1));
@@ -55,23 +55,23 @@ internal static partial class Program
 
         // Order and panel
         Settle();
-        Check(Shown() == "Room 10, Bar, room 2, Broken, Gone" && Marked(window.HomeSortMenu()) == "Last opened" && Marked(window.HomePanelMenu()) == "All panels", "home files: the last opened first, of all panels");
+        Check(Shown() == "Room 10, Bar, room 2, Broken, Gone" && Marked(window.HomeSortMenu()) == "Last opened" && Marked(window.HomePanelMenu()) == "All sizes", "home files: the last opened first, of all panels");
         Choose(window.HomeSortMenu(), "Last edited");
         Check(Shown() == "room 2, Bar, Room 10, Broken, Gone" && Part<TextBlock>("HomeSortText").Text == "Last edited", "home files: by the time of the last change, a missing file last");
         Choose(window.HomeSortMenu(), "Name");
         Check(Shown() == "Bar, Broken, Gone, room 2, Room 10" && AppSettings.Load(AppSettings.DefaultPath).HomeSort == "Name" && AutomationProperties.GetName(Part<Button>("HomeSortChoice")) == "Order: Name", "home files: by name, numbers by their value, and the order is kept");
-        Check(string.Join(", ", window.HomePanelMenu().Items.Cast<MenuItem>().Select(item => item.Header)) == "All panels, TLP Pro 1025M, TLP Pro 300M, Own size", "home files: the panels to choose from");
-        Choose(window.HomePanelMenu(), "TLP Pro 300M");
-        Check(Shown() == "room 2" && Marked(window.HomePanelMenu()) == "TLP Pro 300M", "home files: one panel's projects, a file that cannot be read has none");
+        Check(string.Join(", ", window.HomePanelMenu().Items.Cast<MenuItem>().Select(item => item.Header)) == "All sizes, Landscape, Portrait, Full HD, Tablet, Own size", "home files: the panels to choose from");
+        Choose(window.HomePanelMenu(), "Portrait");
+        Check(Shown() == "room 2" && Marked(window.HomePanelMenu()) == "Portrait", "home files: one panel's projects, a file that cannot be read has none");
         Choose(window.HomePanelMenu(), "Own size");
         Check(Shown() == "Bar", "home files: canvases of their own size");
         Part<TextBox>("HomeSearch").Text = "room";
         Settle();
         Check(Shown() == "" && Part<UIElement>("HomeNothing").IsVisible, $"home files: the search looks within the chosen panel ({Shown()}, {Part<UIElement>("HomeNothing").IsVisible})");
-        Choose(window.HomePanelMenu(), "TLP Pro 1025M");
+        Choose(window.HomePanelMenu(), "Landscape");
         Check(Shown().Contains("Room 10") && !Shown().Contains("room 2"), "home files: another panel, the search stays");
         Part<TextBox>("HomeSearch").Text = "";
-        Choose(window.HomePanelMenu(), "All panels");
+        Choose(window.HomePanelMenu(), "All sizes");
         Part<RadioButton>("HomeExamples").IsChecked = true;
         Settle();
         Check(Shown() == "Home, Audio, Restaurant, Boardroom" && !Part<UIElement>("HomeChoices").IsVisible && window.FilesShown.All(one => one.Picture is not null), "home files: all four examples in their own order, each with its picture");
@@ -100,7 +100,7 @@ internal static partial class Program
             Press(dialog, "PrimaryButton");
         });
         Settle();
-        Check(File.ReadAllBytes(At("Room 11.sgdl")).SequenceEqual(bytes) && Shown() == "Room 11, Room 10, Bar, room 2, Broken, Gone" && window.WelcomeOpen && window.Projects.Count == 0, "copy: the same bytes beside the original, first in the list, not opened");
+        Check(File.ReadAllBytes(At("Room 11.jilo")).SequenceEqual(bytes) && Shown() == "Room 11, Room 10, Bar, room 2, Broken, Gone" && window.WelcomeOpen && window.Projects.Count == 0, "copy: the same bytes beside the original, first in the list, not opened");
         Name(Of(big), "Make a copy…", dialog => Press(dialog, "CancelButton"));
         Check(Directory.GetFiles(place).Length == 5, "copy: Cancel makes nothing");
         Check(!window.FileMenu(Of(gone), window).Items.Cast<MenuItem>().Where(item => item.Header is "Make a copy…" or "Rename…").Any(item => item.IsEnabled), "home files: a missing file is neither copied nor renamed");
@@ -128,12 +128,12 @@ internal static partial class Program
         window.Session.Select(window.Session.Screens[0].Layers[0].Key);
         window.Session.DeleteSelection();
         window.FlushDraft();
-        Check(window.Modified && Directory.GetFiles(place, ".Room 10.sgdl.*.draft").Length == 1, "rename: a project with a draft beside it");
+        Check(window.Modified && Directory.GetFiles(place, ".Room 10.jilo.*.draft").Length == 1, "rename: a project with a draft beside it");
         window.ShowWelcome();
         Settle();
         Name(Of(big), "Make a copy…", dialog => { Field(dialog).Text = "Now"; Press(dialog, "PrimaryButton"); });
         Settle();
-        Check(ProjectFile.Peek(At("Now.sgdl")).Serialize() == window.Session.Document.Serialize() && File.ReadAllBytes(big).SequenceEqual(bytes), "copy: an open project is copied with its unsaved work, its own file stays");
+        Check(ProjectFile.Peek(At("Now.jilo")).Serialize() == window.Session.Document.Serialize() && File.ReadAllBytes(big).SequenceEqual(bytes), "copy: an open project is copied with its unsaved work, its own file stays");
         Choose(window.FileMenu(Of(big), window), "Add to starred");
         Name(Of(big), "Rename…", dialog =>
         {
@@ -142,13 +142,13 @@ internal static partial class Program
             Press(dialog, "PrimaryButton");
         });
         Settle();
-        string lobby = At("Lobby.sgdl");
+        string lobby = At("Lobby.jilo");
         Check(!File.Exists(big) && File.ReadAllBytes(lobby).SequenceEqual(bytes) && Shown().Contains("Lobby") && !Shown().Contains("Room 10") && window.StarredShown.Single().Path == lobby && saved.LastProject == lobby, "rename: the file, its place in the list and its star");
         var tab = window.Projects.Single();
-        Check(tab is { Name: "Lobby", Modified: true } && tab.File!.Path == lobby && Directory.GetFiles(place, ".Room 10*").Length == 0 && Directory.GetFiles(place, ".Lobby.sgdl.*.draft").Length == 1, "rename: the open tab has the new name, its unsaved work and its draft");
+        Check(tab is { Name: "Lobby", Modified: true } && tab.File!.Path == lobby && Directory.GetFiles(place, ".Room 10*").Length == 0 && Directory.GetFiles(place, ".Lobby.jilo.*.draft").Length == 1, "rename: the open tab has the new name, its unsaved work and its draft");
         window.ShowTab(tab);
         window.SaveProject();
-        Check(!window.Modified && window.Title.Contains("Lobby.sgdl") && ProjectFile.Peek(lobby).Serialize() == window.Session.Document.Serialize() && !File.Exists(big), "rename: the next save goes to the new file");
+        Check(!window.Modified && window.Title.Contains("Lobby.jilo") && ProjectFile.Peek(lobby).Serialize() == window.Session.Document.Serialize() && !File.Exists(big), "rename: the next save goes to the new file");
         window.ShowWelcome();
         Settle();
 
@@ -168,7 +168,7 @@ internal static partial class Program
                 Choose(window.FileMenu(Of(small), window), "Rename…");
             }
             Refused();
-            Check(texts is [var text] && text.Contains("open in another Studio window") && File.Exists(small) && Of(small).Name == "room 2", "rename: a project open in another Studio keeps its name");
+            Check(texts is [var text] && text.Contains("open in another editor window") && File.Exists(small) && Of(small).Name == "room 2", "rename: a project open in another editor window keeps its name");
         }
         Name(Of(small), "Rename…", dialog => { Field(dialog).Text = "Room 2"; Press(dialog, "PrimaryButton"); });
         Settle();

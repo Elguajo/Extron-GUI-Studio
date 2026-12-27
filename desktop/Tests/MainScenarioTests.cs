@@ -1,18 +1,18 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Export;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-008: what must keep working after every architecture step, in one editor window and in the order a person works
 // (docs/DEVELOPMENT_ROADMAP.ru.md, "Как не сломать работающее"). Each step is checked closely elsewhere.
 internal static partial class Program
 {
-    static void CheckMainScenario(StudioDocument home, string dir)
+    static void CheckMainScenario(Document home, string dir)
     {
-        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json");
+        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
         string file = Path.Combine(dir, "Scenario.studio.json");
         File.Copy(sample, file);
         var window = new EditorWindow(file) { View = new Camera(1, 0, 0) };
@@ -43,7 +43,7 @@ internal static partial class Program
         window.Press(new Point(audio + 710, 510), ModifierKeys.None);
         window.DragTo(new Point(640, 700), ModifierKeys.None);
         window.Release();
-        Check(window.Session.Document.Behavior!.Links[^1] is { Action: StudioAction.Navigate, Target: "home" } arrow && arrow.Source == back,
+        Check(window.Session.Document.Behavior!.Links[^1] is { Action: LinkAction.Navigate, Target: "home" } arrow && arrow.Source == back,
             "main scenario: an arrow from it links to the first screen");
         window.SaveProject();
         string saved = window.Session.Document.Serialize();
@@ -51,7 +51,7 @@ internal static partial class Program
         window.Open(file);
         var session = window.Session;
         Check(session.Document.Serialize() == saved && !window.Modified && session.RectOf("open-audio") == moved &&
-            (int)session.Layer("open-audio")!.Data["objectId"]! == 101 && (int)session.Layer("open-audio")!.Data["controlId"]! == 8101 &&
+            session.Layer("open-audio")!.Data.Id("objectId") == 101 && session.Layer("open-audio")!.Data.Id("controlId") == 8101 &&
             session.Document.Behavior!.Links.Count == 4 && session.Document.Behavior.Links.Take(3).SequenceEqual(original.Behavior!.Links),
             "main scenario: save and reopen keep the move, IDs and links");
 
@@ -77,9 +77,5 @@ internal static partial class Program
         Check(session.Mode == EditorMode.Logic && !session.CanUndo && session.Document.Serialize() == saved,
             "main scenario: Try returns to its mode and leaves the document alone");
         window.Close();
-
-        string gdl = Path.Combine(dir, "Scenario-home.gdl");
-        NativeHomeExport.ExportGdl(home, gdl);
-        Check(new FileInfo(gdl).Length > 0, "main scenario: Home exports to GDL");
     }
 }

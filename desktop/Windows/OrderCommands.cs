@@ -1,7 +1,6 @@
 using System.Windows.Input;
-using Extron.Studio.Core;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // Layer order: one layer or all the way, to the front or to the back (05-014)
 internal static class OrderCommands

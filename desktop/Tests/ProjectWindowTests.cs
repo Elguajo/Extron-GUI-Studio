@@ -1,8 +1,7 @@
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Model;
+using Editor.Windows;
 
 internal static partial class Program
 {
@@ -13,7 +12,7 @@ internal static partial class Program
         var window = new EditorWindow(null);
         Check(window.WelcomeOpen && ((UIElement)window.FindName("Workspace")).Visibility == Visibility.Collapsed,
             "home page hides the workspace");
-        window.CreateProject(file, "tlp-pro-300m-portrait");
+        window.CreateProject(file, "portrait");
         var session = window.Session;
         Check(!window.WelcomeOpen && session.Document.Name == "Meeting" && session.Size.Width == 320 &&
             !window.Modified && File.Exists(file), "new portrait project takes its name from the file");
@@ -28,7 +27,7 @@ internal static partial class Program
         session.Redo();
         window.SaveProject();
         var saved = session.Document.Serialize();
-        Check(!window.Modified && session.CanUndo && StudioDocument.Read(File.ReadAllText(file)).Serialize() == saved,
+        Check(!window.Modified && session.CanUndo && Document.Read(File.ReadAllText(file)).Serialize() == saved,
             "saving preserves history and the current layout");
         window.ShowWelcome();
         Check(window.FilesShown.Any(one => one.Path == file), "home page lists saved projects");
@@ -45,7 +44,7 @@ internal static partial class Program
         var mine = window.Session.Document.Serialize();
         window.SaveProject(copy);
         Check(!window.Modified && File.ReadAllText(file) != File.ReadAllText(copy) &&
-            StudioDocument.Read(File.ReadAllText(copy)).Serialize() == mine && AppSettings.Current.LastProject == copy,
+            Document.Read(File.ReadAllText(copy)).Serialize() == mine && AppSettings.Current.LastProject == copy,
             "save as switches the active file after a conflict");
         window.Close();
 
@@ -55,7 +54,7 @@ internal static partial class Program
         var draft = recovery.Recovered.Single();
         recovery.RestoreDraft(draft);
         Check(draft.Stale && recovery.Modified && recovery.Session.Document.Serialize() == draft.Document.Serialize() &&
-            StudioDocument.Read(File.ReadAllText(copy)).Serialize() == mine,
+            Document.Read(File.ReadAllText(copy)).Serialize() == mine,
             "recovering a stale draft leaves the saved version unchanged");
         Reject(() => recovery.SaveProject(), "a stale draft must be saved as a copy");
         recovery.Session.AddScreen(false);
@@ -71,50 +70,43 @@ internal static partial class Program
             reopened.DiscardRecovered();
         }
 
-        // 06-007: a project's own extension. The older one opens and is saved in place, "Save as" moves on to .sgdl
-        string older = Path.Combine(dir, "Older.studio.json"), own = Path.Combine(dir, "Older.sgdl");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"), older);
+        // 06-007: a project's own extension. The older one opens and is saved in place, "Save as" moves on to .jilo
+        string older = Path.Combine(dir, "Older.studio.json"), own = Path.Combine(dir, "Older.jilo");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"), older);
         string before = File.ReadAllText(older);
         var formats = new EditorWindow(older);
         formats.Session.Select("open-audio");
         formats.Session.Nudge(3, 0);
         string moved = formats.Session.Document.Serialize();
         formats.SaveProject(own);
-        Check(File.ReadAllText(older) == before && StudioDocument.Read(File.ReadAllText(own)).Serialize() == moved && !formats.Modified &&
-            formats.Project!.Name == "Older" && formats.Title.StartsWith("Older.sgdl") && AppSettings.Current.LastProject == own,
-            "sgdl: a .studio.json project saved as .sgdl keeps everything in it, the older file stays as it was");
+        Check(File.ReadAllText(older) == before && Document.Read(File.ReadAllText(own)).Serialize() == moved && !formats.Modified &&
+            formats.Project!.Name == "Older" && formats.Title.StartsWith("Older.jilo") && AppSettings.Current.LastProject == own,
+            "jilo: a .studio.json project saved as .jilo keeps everything in it, the older file stays as it was");
         formats.Session.Nudge(2, 0);
         formats.FlushDraft();
-        bool draft1 = Directory.GetFiles(dir, ".Older.sgdl.*.draft").Length == 1;
+        bool draft1 = Directory.GetFiles(dir, ".Older.jilo.*.draft").Length == 1;
         formats.SaveProject();
         moved = formats.Session.Document.Serialize();
         formats.CloseTab(formats.Project!);
         formats.Open(own);
-        Check(draft1 && Directory.GetFiles(dir, ".Older.*.draft").Length == 0 && formats.Session.Document.Serialize() == moved, "sgdl: draft, save and reopen");
+        Check(draft1 && Directory.GetFiles(dir, ".Older.*.draft").Length == 0 && formats.Session.Document.Serialize() == moved, "jilo: draft, save and reopen");
         formats.Open(older);
         formats.Session.Select("open-audio");
         formats.Session.Nudge(1, 0);
         formats.SaveProject();
-        Check(formats.Projects.Count == 2 && formats.Project!.File!.Path == older && File.ReadAllText(older) != before, "sgdl: a .studio.json project is still saved in place");
+        Check(formats.Projects.Count == 2 && formats.Project!.File!.Path == older && File.ReadAllText(older) != before, "jilo: a .studio.json project is still saved in place");
         formats.Close();
         var made = new EditorWindow(null);
-        made.CreateProject(Path.Combine(dir, "Fresh.sgdl"), "tlp-pro-1025m");
-        Check(made.Session.Document.Name == "Fresh" && ProjectFile.IsProject(made.Project!.File!.Path), "sgdl: a new project takes its name from the file");
+        made.CreateProject(Path.Combine(dir, "Fresh.jilo"), "landscape");
+        Check(made.Session.Document.Name == "Fresh" && ProjectFile.IsProject(made.Project!.File!.Path), "jilo: a new project takes its name from the file");
         made.Close();
         string Target(string name, bool json = false) => EditorWindow.TargetName(name, json);
-        Check(Target("Room") == "Room.sgdl" && Target("Room.v2") == "Room.v2.sgdl" && Target("Room.SGDL") == "Room.SGDL" && Target("Room.gdl") == "Room.gdl.sgdl" &&
-            Target("Room.studio.json") == "Room.studio.json" && Target("Room", true) == "Room.studio.json" && Target("Room.sgdl", true) == "Room.studio.json",
-            "sgdl: the name in the save window gets .sgdl, or .studio.json when that is chosen");
-        Check(new[] { "en", "ru" }.All(language => { Loc.Instance.Language = language; return Loc.T("SaveFilter").Split('|') is { Length: 4 } save && save[1] == "*.sgdl" &&
-            Loc.T("Filter").Split('|') is { Length: 2 } open && open[1] == "*.sgdl;*.json"; }), "sgdl: both kinds are offered to open and to save");
+        Check(Target("Room") == "Room.jilo" && Target("Room.v2") == "Room.v2.jilo" && Target("Room.JILO") == "Room.JILO" && Target("Room.gdl") == "Room.gdl.jilo" &&
+            Target("Room.studio.json") == "Room.studio.json.jilo",
+            "jilo: the name in the save window gets .jilo");
+        Check(new[] { "en", "ru" }.All(language => { Loc.Instance.Language = language; return Loc.T("SaveFilter").Split('|') is [_, "*.jilo"] &&
+            Loc.T("Filter").Split('|') is [_, "*.jilo"]; }), "jilo: the one kind is offered to open and to save");
         Loc.Instance.Language = AppSettings.Current.Language;
-        var package = new ExportWindow(StudioDocument.Read(File.ReadAllText(own)), own);
-        // The button's own value: without ExporterKit its whole section is off, as on GitHub
-        var source = (TextBox)package.FindName("SourcePath");
-        bool Takes(string file) { source.Text = file; return Equals(((Button)package.FindName("SavePackage")).ReadLocalValue(UIElement.IsEnabledProperty), true); }
-        Check(source.Text == own && !Takes("Older.gdl") && Takes(own), "sgdl: the export window takes it as a source");
-        package.Close();
-
         var sample = new EditorWindow();
         sample.Session.AddScreen(false);
         Reject(() => sample.SaveProject(), "installed Home sample requires a copy");

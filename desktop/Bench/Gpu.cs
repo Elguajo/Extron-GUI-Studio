@@ -3,9 +3,9 @@ using System.IO;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Model;
+using Editor.Windows;
 
 internal static partial class Program
 {
@@ -14,7 +14,7 @@ internal static partial class Program
     {
         if (size < 50 || size > 1500 || 3000 % size != 0)
             throw new ArgumentOutOfRangeException(nameof(size));
-        string file = Path.Combine(dir, $"Gpu-{size}.sgdl");
+        string file = Path.Combine(dir, $"Gpu-{size}.jilo");
         ProjectFile.Create(file, LargeProject(3000 / size, size)).Dispose();
         var window = new EditorWindow(file) { Width = 1440, Height = 900, ShowInTaskbar = false };
         var surface = (SkiaSurface)window.FindName("Surface");

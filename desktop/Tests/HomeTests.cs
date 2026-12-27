@@ -6,8 +6,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-074: the home page, as Figma's: beside the tabs, with the recent and the starred projects
 internal static partial class Program
@@ -19,10 +19,10 @@ internal static partial class Program
         (saved.RecentProjects, saved.StarredProjects, saved.HomeList, saved.LastProject) = ([], [], false, null);
         saved.Language = Loc.Instance.Language = "en";
         string place = Directory.CreateDirectory(Path.Combine(dir, "Hilton")).FullName;
-        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json");
-        string audio = Path.Combine(place, "Hall.studio.json"), small = Path.Combine(place, "Door.sgdl"), broken = Path.Combine(place, "Broken.sgdl"), gone = Path.Combine(place, "Gone.sgdl");
+        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
+        string audio = Path.Combine(place, "Hall.studio.json"), small = Path.Combine(place, "Door.jilo"), broken = Path.Combine(place, "Broken.jilo"), gone = Path.Combine(place, "Gone.jilo");
         File.Copy(sample, audio);
-        using (ProjectFile.Create(small, StudioDocument.Create("tlp-pro-300m-portrait", "Door"))) { }
+        using (ProjectFile.Create(small, Document.Create("portrait", "Door"))) { }
         File.WriteAllText(broken, "{");
         File.SetLastWriteTime(audio, DateTime.Now.AddDays(-1));
 
@@ -58,16 +58,16 @@ internal static partial class Program
         Settle();
         Check(window.WelcomeOpen && window.Projects.Count == 0 && Part<Button>("HomeButton").Tag is "on" && Seen("EmptyRecent") && Shown() == "Home Audio Restaurant Boardroom" && !Seen("StarredPart"),
             "home page: with no projects yet it says where they come from and shows the examples");
-        Check(window.FilesShown.All(one => one is { Picture: not null, Gone: false, Note: "TLP Pro 1025M" }) && Buttons(window.FilesShown[0])[1].Visibility == Visibility.Collapsed && Texts(window.FileMenu(window.FilesShown[0], window)) == "Open",
+        Check(window.FilesShown.All(one => one is { Picture: not null, Gone: false, Note: "Landscape" }) && Buttons(window.FilesShown[0])[1].Visibility == Visibility.Collapsed && Texts(window.FileMenu(window.FilesShown[0], window)) == "Open",
             "home page: an example has its picture and panel, no star and no place in a folder");
 
         // A touch panel makes a project without a question, as the plus does
         var panels = Part<ItemsControl>("HomePanels");
-        Check(string.Join(", ", panels.Items.Cast<PanelPreset>().Select(one => one.Tip)) == "New project for TLP Pro 1025M, 1280 × 800, New project for TLP Pro 300M, 320 × 480", "home page: offers the touch panels");
+        Check(string.Join(", ", panels.Items.Cast<CanvasPreset>().Select(one => one.Tip)) == "New project for Landscape, 1280 × 800, New project for Portrait, 320 × 480, New project for Full HD, 1920 × 1080, New project for Tablet, 1024 × 768", "home page: offers the canvas sizes");
         Click((Button)VisualTreeHelper.GetChild(panels.ItemContainerGenerator.ContainerFromIndex(1), 0));
         Check(!window.WelcomeOpen && window.Project is { File: null, Name: "Untitled" } && window.Session.Size.Width == 320 && window.ActiveTool == "Move", "home page: a click on a panel starts its project, the file is asked for at the first save");
         window.ShowWelcome();
-        window.NewProject("tlp-pro-1025m");
+        window.NewProject("landscape");
         Check(window.Projects.Count == 2 && window.Session.Size.Width == 1280, "home page: the next one gets a tab of its own");
         while (window.Projects.Count > 0)
         {
@@ -82,7 +82,7 @@ internal static partial class Program
         Settle();
         HomeFile Of(string path) => window.FilesShown.Single(one => one.Path == path);
         Check(Shown() == "Hall Door Broken Gone" && !Seen("EmptyRecent") && Part<TextBlock>("HomeTitle").Text == "Recents", "home page: the recent projects, the last opened first");
-        Check(Of(audio) is { Note: "Edited yesterday", Panel: "TLP Pro 1025M", Picture: BitmapSource { PixelWidth: 480, PixelHeight: 300 } } && Of(small) is { Note: "Edited just now", Picture: BitmapSource { PixelWidth: 213, PixelHeight: 320 } },
+        Check(Of(audio) is { Note: "Edited yesterday", Panel: "Landscape", Picture: BitmapSource { PixelWidth: 480, PixelHeight: 300 } } && Of(small) is { Note: "Edited just now", Picture: BitmapSource { PixelWidth: 213, PixelHeight: 320 } },
             "home page: each has its first page in the panel's shape and when it was edited");
         Check(Of(broken) is { Picture: null, Gone: false } && Of(gone) is { Picture: null, Gone: true, Note: "File not found" }, "home page: a damaged file and a missing one are told apart and stop nothing");
         Check(Directory.GetFiles(place, ".*").Length == 0, "home page: looking at the files leaves nothing beside them");
@@ -138,7 +138,7 @@ internal static partial class Program
         Settle();
         ((BitmapSource)Of(audio).Picture!).CopyPixels(pixels, 480 * 4, 0);
         Check(before != Of(audio).Picture && pixels.Chunk(4).Select(p => (p[0], p[1], p[2])).Distinct().Count() == 1 && window.Projects[1].Modified, "home page: an open project is shown with its unsaved changes");
-        Check(window.Title == "Extron GUI Studio" && Shown().StartsWith("Hall Door"), "home page: opened again, a project is the first one");
+        Check(window.Title == "Jilo" && Shown().StartsWith("Hall Door"), "home page: opened again, a project is the first one");
 
         // The place: the page's side ends where the tabs begin
         double Left(string name) => Part<FrameworkElement>(name).TranslatePoint(new Point(), Part<FrameworkElement>("TopBar")).X;

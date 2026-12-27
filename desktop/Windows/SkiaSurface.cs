@@ -6,17 +6,17 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SkiaSharp;
-using Extron.Studio.Canvas;
+using Editor.Canvas;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Wpf;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // The canvas element. Skia draws on the GPU (OpenGL into a Direct3D surface that WPF shows as a D3DImage, so the
 // floating panels over the canvas stay as they are); where the driver cannot share OpenGL with
 // Direct3D — Remote Desktop, a virtual machine, a software-only WPF — it draws on the CPU into a WriteableBitmap.
 // Paint receives a canvas already scaled to DIPs, so drawing code works in WPF units. Invalidate asks for a frame.
-// EXTRON_STUDIO_CANVAS=cpu forces the CPU path.
+// JILO_CANVAS=cpu forces the CPU path.
 // Sleep or a driver reset takes the GPU's surfaces away without an error, and the canvas would stay black. Each frame
 // checks for that, and a new GPU view takes over; so it does when the screen comes on again.
 public sealed class SkiaSurface : Decorator
@@ -44,8 +44,8 @@ public sealed class SkiaSurface : Decorator
                 ? new DisplayWake(source, () => { if (gpuWorked) Renew("the screen is on again"); }, Invalidate) : null;
         };
         Unloaded += (_, _) => { wake?.Dispose(); wake = null; };
-        string? forced = Environment.GetEnvironmentVariable("EXTRON_STUDIO_CANVAS");
-        if (string.Equals(forced, "cpu", StringComparison.OrdinalIgnoreCase)) UseCpu("EXTRON_STUDIO_CANVAS=cpu");
+        string? forced = Environment.GetEnvironmentVariable("JILO_CANVAS");
+        if (string.Equals(forced, "cpu", StringComparison.OrdinalIgnoreCase)) UseCpu("JILO_CANVAS=cpu");
         else if (RenderCapability.Tier >> 16 == 0) UseCpu("WPF renders in software");
         else
         {

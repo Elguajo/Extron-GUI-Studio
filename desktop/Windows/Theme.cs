@@ -1,7 +1,7 @@
 using System.Windows;
-using Extron.Studio.Canvas;
+using Editor.Canvas;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // The editor's colours (05-049): one of Themes/*.xaml on the application, where menus and popups find them too, for they
 // are outside the window's tree. Everything takes them by reference, so a switch repaints what is open and changes
@@ -20,7 +20,7 @@ public static class Theme
     {
         if (name == Name) return;
         if (!Names.Contains(name)) throw new ArgumentException($"Unknown theme '{name}'.", nameof(name));
-        var next = new ResourceDictionary { Source = new Uri($"/Extron.Studio;component/Themes/{(name == "light" ? "Light" : "Dark")}.xaml", UriKind.Relative) };
+        var next = new ResourceDictionary { Source = new Uri($"/{typeof(Theme).Assembly.GetName().Name};component/Themes/{(name == "light" ? "Light" : "Dark")}.xaml", UriKind.Relative) };
         var all = Application.Current.Resources.MergedDictionaries;
         if (shown is not null && all.IndexOf(shown) is >= 0 and var at) all[at] = next; else all.Add(next);
         shown = next;

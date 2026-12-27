@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace Extron.Studio.Core.Panels;
+namespace Editor.Core.Panels;
 
 // The editor's panels as data (05-008, step 7): what a card shows and what a click in it does, with no window. The
 // session stays the only source: a panel reads it on every call and keeps nothing but the rows it gave last time.

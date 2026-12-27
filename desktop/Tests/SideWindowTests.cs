@@ -7,8 +7,8 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 // 05-015: the side panels in windows of their own
 internal static partial class Program
@@ -20,7 +20,7 @@ internal static partial class Program
         saved.SideTab = null;
         saved.Toolbar = null;
         saved.Language = "en";
-        string file = System.IO.Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json");
+        string file = System.IO.Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
         EditorWindow Open()
         {
             var opened = new EditorWindow(file) { ShowActivated = false, ShowInTaskbar = false, Width = 1100, Height = 700, WindowStartupLocation = WindowStartupLocation.Manual, Left = 60, Top = 40 };
@@ -58,7 +58,7 @@ internal static partial class Program
         window.Session.Select(null);
         Settle();
 
-        // Off the Studio window
+        // Off the editor window
         Drag(right, past);
         Check(window.SideWindows.Count == 0 && window.OwnedWindows.Cast<Window>().Single() is { IsVisible: true, IsHitTestVisible: false } ghost && On(ghost).Width > 200, "own window: past the edge a blue place shows where it will stand");
         window.EndSide(cancel: true);
@@ -68,7 +68,7 @@ internal static partial class Program
         window.EndSide();
         Settle();
         var own = Of(right)!;
-        Check(window.SideWindows.Count == 1 && own is { IsVisible: true, ShowInTaskbar: false, Title: "Inspector — Extron GUI Studio" } && own.Owner == window && right.IsVisible, "own window: let go there the inspector has its window, which belongs to Studio's");
+        Check(window.SideWindows.Count == 1 && own is { IsVisible: true, ShowInTaskbar: false, Title: "Inspector — Jilo" } && own.Owner == window && right.IsVisible, "own window: let go there the inspector has its window, which belongs to the editor's");
         Check(saved.Panels["RightPanel"] is { Own: true, Floating: false, Place: not null } && AppSettings.Load(AppSettings.DefaultPath).Panels["RightPanel"] == saved.Panels["RightPanel"], "own window: the place is saved");
         Check(right.ActualWidth == own.ActualWidth && right.ActualHeight == own.ActualHeight, "own window: the panel fills it");
         Check(Part<Border>("ControlStrip").ActualWidth > field + 200, "own window: the canvas gets the room");
@@ -102,7 +102,7 @@ internal static partial class Program
         var moved = On(own);
         Check(Math.Abs(moved.X - stood.X - 30 * scale) <= 1 && Math.Abs(moved.Y - stood.Y - 30 * scale) <= 1 && (moved.Width, moved.Height) == (stood.Width, stood.Height) &&
             saved.Panels["RightPanel"].Place == new WindowPlace(moved.X, moved.Y, moved.Width, moved.Height), "own window: the head takes the window along, the new place is saved");
-        // Beside the Studio window it stays in sight behind Settings, on it it would cover them
+        // Beside the editor's window it stays in sight behind Settings, on it it would cover them
         void Cover(Point to, bool seen, string name)
         {
             Drag(right, to);
@@ -115,9 +115,9 @@ internal static partial class Program
             Settle();
             Check(visible == seen && own.IsVisible && On(own) == at, $"own window: {name} ({visible})");
         }
-        Cover(new(wide + 60, 200), true, "beside the Studio window Settings leaves it in sight");
-        // From here on it stands on the Studio window: on a small screen the places beside it are off the monitor
-        Cover(new(wide / 2, tall / 2), false, "on the Studio window it makes room for Settings, then is back");
+        Cover(new(wide + 60, 200), true, "beside the editor window Settings leaves it in sight");
+        // From here on it stands on the editor window: on a small screen the places beside it are off the monitor
+        Cover(new(wide / 2, tall / 2), false, "on the editor window it makes room for Settings, then is back");
         moved = On(own);
         window.CommandOf("InspectorBar").Run();
         Settle();
@@ -167,7 +167,7 @@ internal static partial class Program
         // Back
         own = Of(right)!;
         Drag(right, new(wide - 5, 200));
-        Check(Named<Border>(space, "DockZone").IsVisible, "own window: at the Studio window's edge the zone shows the place");
+        Check(Named<Border>(space, "DockZone").IsVisible, "own window: at the editor window's edge the zone shows the place");
         window.EndSide();
         Settle();
         Check(window.SideWindows.Count == 0 && right.Parent == space && right.Flat && Math.Abs(Corner(right).X - wide + right.ActualWidth) < 1 && Part<Border>("ControlStrip").ActualWidth == field, "own window: let go there it is docked, its window is gone");
@@ -202,7 +202,7 @@ internal static partial class Program
         Settle();
         var last = On(Of(right)!);
         window.Close();
-        Check(saved.Panels["RightPanel"].Own, "own window: closing Studio does not dock the panel");
+        Check(saved.Panels["RightPanel"].Own, "own window: closing the editor does not dock the panel");
         window = Open();
         (left, right, space) = (Part<Card>("LeftPanel"), Part<Card>("RightPanel"), Part<Grid>("Workspace"));
         Check(Of(right) is { IsVisible: true } again && On(again) == last, "own window: the next start opens it there");

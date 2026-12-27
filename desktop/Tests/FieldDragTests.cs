@@ -2,9 +2,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Windows;
 
 // 05-104: X, Y, W and H pulled by the name of the field
 internal static partial class Program

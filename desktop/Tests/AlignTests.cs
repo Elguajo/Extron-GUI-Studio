@@ -1,6 +1,7 @@
 using System.Windows.Input;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-010: alignment keys in the window, Figma's Alt+A, H, D, W, V, S. The operation itself is checked in
 // CoreTests/AlignTests.cs; here the keys reach it, refresh the card and stay out of Logic and text fields.

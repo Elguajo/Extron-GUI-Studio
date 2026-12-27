@@ -1,6 +1,7 @@
 using System.Windows.Input;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-096: what the checks of every command group in Layer share
 internal static partial class Program
@@ -14,7 +15,7 @@ internal static partial class Program
     }
 
     // A line of the menu gives what the document's own operation gives, as one undo step, and its key does the same
-    static void CheckLine(EditorWindow window, string group, string id, string[] layers, Func<StudioDocument, IReadOnlyList<string>, StudioDocument> own,
+    static void CheckLine(EditorWindow window, string group, string id, string[] layers, Func<Document, IReadOnlyList<string>, Document> own,
         Key key = Key.None, ModifierKeys modifiers = ModifierKeys.None)
     {
         var w = window.Session;

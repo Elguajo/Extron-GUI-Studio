@@ -7,18 +7,18 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Panels;
+using Editor.Windows;
 
-// 05-032: Studio draws itself at the scale of the monitor its window is on. One monitor is enough here: Windows'
+// 05-032: the editor draws itself at the scale of the monitor its window is on. One monitor is enough here: Windows'
 // message about a new scale (WM_DPICHANGED) is sent to the window as Windows sends it between two monitors.
 internal static partial class Program
 {
     static void CheckDpi()
     {
-        var studio = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Extron.Studio.exe"));
+        var studio = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, typeof(EditorWindow).Assembly.GetName().Name + ".exe"));
         Check(studio.AsSpan().IndexOf(Encoding.UTF8.GetBytes(">PerMonitorV2, PerMonitor</dpiAwareness>")) > 0,
-            "DPI: Studio tells Windows it handles each monitor's scale");
+            "DPI: the editor tells Windows it handles each monitor's scale");
 
         // The canvas alone, in a window without a frame: its size in WPF units stays the same between the scales
         var surface = new SkiaSurface();
@@ -26,7 +26,7 @@ internal static partial class Program
             ShowActivated = false, ShowInTaskbar = false, Left = 0, Top = 0, Width = 240, Height = 160 };
         plain.Show();
         var handle = new WindowInteropHelper(plain).Handle;
-        Check(AreDpiAwarenessContextsEqual(GetWindowDpiAwarenessContext(handle), -4), "DPI: the checks run at each monitor's scale, as Studio does");
+        Check(AreDpiAwarenessContextsEqual(GetWindowDpiAwarenessContext(handle), -4), "DPI: the checks run at each monitor's scale, as the editor does");
         ChangeDpi(plain, 96);
         var scales = new List<float>();
         surface.Paint += canvas => scales.Add(canvas.TotalMatrix.ScaleX);
@@ -37,7 +37,7 @@ internal static partial class Program
         plain.Close();
 
         // 960 × 600 at 250 % is larger than most screens: the window could not be made to fit
-        foreach (var window in new Window[] { new EditorWindow(), new ExportWindow() })
+        foreach (var window in new Window[] { new EditorWindow() })
         {
             string name = window.GetType().Name;
             window.ShowActivated = window.ShowInTaskbar = false;
@@ -67,6 +67,7 @@ internal static partial class Program
         window.Show();
         try
         {
+            window.Icon = null;  // the edition's icon has colours of its own, among them the one looked for
             var root = (FrameworkElement)window.Content;
             var space = (Grid)window.FindName("Workspace");
             ((UIElement)window.FindName("Surface")).Visibility = Visibility.Hidden;

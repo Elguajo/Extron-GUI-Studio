@@ -6,11 +6,11 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Extron.Studio.Windows;
+using Editor.Windows;
 
 internal static partial class Program
 {
-    // About Studio (05-072)
+    // About the editor (05-072)
     static void CheckAbout()
     {
         var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false };
@@ -34,18 +34,18 @@ internal static partial class Program
         Settle();
         Check(window.AboutOpen && !Part<Menu>("TopMenu").IsEnabled && Part<Button>("CloseButton").IsEnabled && Part<Image>("AboutIcon").Source == window.Icon &&
             Part<TextBlock>("AboutVersion").Text == version, "about: over the editor, with the icon chosen in Settings and the version");
-        Check(Words("AboutCredit").StartsWith("Based on PopkaStudio by PopaSpinka") && Words("AboutCredit").Contains("Not affiliated") &&
+        Check(Words("AboutCredit") == "Based on PopkaStudio by PopaSpinka and contributors." &&
             Words("AboutLinks") == "Website  ·  GitHub  ·  MIT license", "about: whose work it is and where to go");
         foreach (var link in Links().ToList()) link.DoClick();
         Check(window.AboutOpen && string.Join(" ", opened) ==
-            "https://elguajo.github.io/Extron-GUI-Studio/ https://github.com/Elguajo/Extron-GUI-Studio https://github.com/Elguajo/Extron-GUI-Studio/blob/main/LICENSE https://github.com/PopaSpinka/PopkaStudio",
+            "https://github.com/Jilo-App/jilo#readme https://github.com/Jilo-App/jilo https://github.com/Jilo-App/jilo/blob/main/LICENSE https://github.com/PopaSpinka/PopkaStudio",
             "about: each link opens its page and the window stays");
 
         var copy = Part<Button>("AboutCopy");
         void Copy() { copy.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Settle(); }
         string name = AutomationProperties.GetName(copy);
         Copy();
-        Check(name == "Copy " + version && copied.SequenceEqual(["Extron GUI Studio " + version]) && AutomationProperties.GetName(copy) == "Copied: " + version,
+        Check(name == "Copy " + version && copied.SequenceEqual(["Jilo " + version]) && AutomationProperties.GetName(copy) == "Copied: " + version,
             "about: a click on the version copies it for a report and says so");
         window.PutOnClipboard = _ => throw new COMException();
         Copy();

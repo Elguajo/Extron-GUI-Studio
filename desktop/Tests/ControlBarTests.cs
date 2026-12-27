@@ -6,9 +6,10 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
-using Extron.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 // 05-037: the Control Panel in a shown window. Its items follow the selection, edit it as the right card does and are
 // arranged by the user, Design and Logic apart.
@@ -203,13 +204,12 @@ internal static partial class Program
         w.SelectMany(["mute", "title"]);
         Check(window.InspectorPanel.Sections.All(section => section.Key != "States") && w.Document.Serialize() == untouched, "right panel: a button and a label have no states in common");
 
-        // 05-068: the place, the size and the ID are not here at first; the user may put them back from the list
+        // 05-068: the place and the size are not here at first; the user may put them back from the list
         w.Select("mute");
         window.PlaceOnBar("geometry", 11);
-        window.PlaceOnBar("id", 12);
         Settle();
-        Check(Shown() == "similar font toscreen geometry id order" && saved.ControlBar["Design"].SequenceEqual(ControlBar.Sections(EditorMode.Design)) && Field("geometry", "X").Text == "112" && Field("id", "controlId").Text == "8101",
-            "control panel: the place, the size and the ID put there by the user");
+        Check(Shown() == "similar font toscreen geometry order" && saved.ControlBar["Design"].SequenceEqual(ControlBar.Sections(EditorMode.Design)) && Field("geometry", "X").Text == "112",
+            "control panel: the place and the size put there by the user");
         w.SelectMany(["mute", "volume"]);
         Check(Field("geometry", "X").Text == "—", "control panel: a dash where several layers differ");
 
@@ -310,7 +310,6 @@ internal static partial class Program
         }
         Check(kept && ordered && hidden, $"control panel: items stay in their panel from one selection to another, in order, the unsuitable ones hidden ({stand.Count}, {kept}, {ordered}, {hidden})");
         window.TakeOffBar("geometry");
-        window.TakeOffBar("id");
         Settle();
         Check(Shown() == "similar font toscreen order", "control panel: taken off again");
         Check(saved.ControlBar.Count == 0 && w.Document.Serialize() == untouched, "control panel: the usual set is not written to the settings");
@@ -323,9 +322,9 @@ internal static partial class Program
         window.PlaceOnBar("geometry", 0);
         window.TakeOffBar("order");
         window.PlaceOnBar("command:Undo", 1);
-        window.PlaceOnBar("command:ExportCommand", 2);
+        window.PlaceOnBar("command:Redo", 2);
         string Chips() => string.Join(" ", chips.Children.OfType<Button>().Select(chip => (string)chip.DataContext));
-        Check(Chips() == "geometry command:Undo command:ExportCommand kinds similar fill text font radius range align toscreen gap same" &&
+        Check(Chips() == "geometry command:Undo command:Redo kinds similar fill text font radius range align toscreen gap same" &&
             AppSettings.Load(AppSettings.DefaultPath).ControlBar["Design"].SequenceEqual(Chips().Split(' ')), "customize: placed, taken off, a command added, saved at once");
         var search = Part<TextBox>("CustomizeSearch");
         int full = list.Children.OfType<Button>().Count();
@@ -354,7 +353,7 @@ internal static partial class Program
         Check(string.Join(" ", stops) == "list CustomizeReset CustomizeDone", "customize: Tab goes from the search to the list, the reset and Done: " + string.Join(" ", stops));
         Click((Button)chips.Children[^1]);
         Check(!Chips().Contains("DottedGrid", StringComparison.Ordinal), "customize: a click on an item takes it off");
-        Check(window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing && w.Selection == "mute" && Shown() == "geometry command:Undo command:ExportCommand similar font toscreen", "customize: Esc closes it, the panel has the new order");
+        Check(window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing && w.Selection == "mute" && Shown() == "geometry command:Undo command:Redo similar font toscreen", "customize: Esc closes it, the panel has the new order");
         Check(!((Button)window.ControlPanel.BarContent("command:Undo").Children()[0]).IsEnabled, "control panel: a command that cannot run is dimmed");
         w.Nudge(1, 0);
         Click((Button)window.ControlPanel.BarContent("command:Undo").Children()[0]);
@@ -362,12 +361,12 @@ internal static partial class Program
 
         // Logic has its own
         w.SetMode(EditorMode.Logic);
-        Check(Shown() == "behavior connect ids" && Named("ids", "Copy Control ID").Content is "Control ID 8101", "control panel: Logic keeps its own set");
+        Check(Shown() == "behavior connect", "control panel: Logic keeps its own set");
         window.Customize(true);
-        window.PlaceOnBar("ids", 0);
+        window.PlaceOnBar("map", 0);
         Click(Part<Button>("CustomizeReset"));
-        Check(Chips() == "behavior connect map ids" && !saved.ControlBar.ContainsKey("Logic") && saved.ControlBar.ContainsKey("Design"), "customize: a reset is for this mode only");
-        foreach (string item in new[] { "behavior", "connect", "map", "ids" }) window.TakeOffBar(item);
+        Check(Chips() == "behavior connect map" && !saved.ControlBar.ContainsKey("Logic") && saved.ControlBar.ContainsKey("Design"), "customize: a reset is for this mode only");
+        foreach (string item in new[] { "behavior", "connect", "map" }) window.TakeOffBar(item);
         window.Customize(false);
         Settle();
         Check(Shown() == "" && Part<TextBlock>("ControlEmpty").IsVisible && strip.IsVisible, "customize: an empty panel says what to do");
@@ -464,7 +463,7 @@ internal static partial class Program
             w.Select(null); Shot("7-logic-screen");
             window.ShowPalette(true); Shot("9-find");
             window.SearchCommand("a"); Shot("9-find-places"); window.ShowPalette(false);
-            var map = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")) { ShowActivated = false, ShowInTaskbar = false, Width = 1500, Height = 860 };
+            var map = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")) { ShowActivated = false, ShowInTaskbar = false, Width = 1500, Height = 860 };
             map.Show();
             var screens = map.Session;
             var all = (FrameworkElement)map.FindName("TopRoot");
@@ -518,11 +517,7 @@ internal static partial class Program
                 Shot(name, (FrameworkElement)card.Content);
                 card.Close();
             }
-            Card("9-dialog", new Dialog(window, Loc.T("UnsavedTitle"), Loc.T("ExportLead"), Loc.T("SaveNow"), Loc.T("DontSave"), Loc.T("Cancel")));
-            Card("9-export", new ExportWindow(window.Session.Document, null) { Owner = window });
-            var done = new ExportWindow(window.Session.Document, null) { Owner = window };
-            ((System.Windows.Controls.TextBox)done.FindName("Status")).Text = Loc.Format("NativeSaved", 4, @"C:\Projects\Home.gdl", "4F2A");
-            Card("9-export-done", done);
+            Card("9-dialog", new Dialog(window, Loc.T("UnsavedTitle"), Loc.T("UnsavedText"), Loc.T("SaveNow"), Loc.T("DontSave"), Loc.T("Cancel")));
             window.ShowSettings(false);
             window.Close();
             window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false, Width = 1500, Height = 860 };

@@ -1,14 +1,14 @@
+using Editor.Core;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using System.Windows.Media;
 using System.Windows.Threading;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core.Panels;
+using Editor.Canvas;
+using Editor.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // The status bar (05-016): the panel, the problems and the saving on the left, the screen, the pointer, the grid and the
 // zoom on the right. What the problems are is StatusModel's, here they get their words and icons.
@@ -18,14 +18,7 @@ public partial class EditorWindow
     private Point? pointer;  // the mouse over the canvas
     private readonly DispatcherTimer messageTimer = new() { Interval = TimeSpan.FromSeconds(1.6) };
 
-    private string PanelModel => session.Document.Profile is { } profile ? PanelName(profile) : Loc.T("CustomSize");
-
-    private static string PanelName(string profile) => "TLP Pro " + profile switch
-    {
-        "tlp-pro-1025m" => "1025M",
-        "tlp-pro-300m-portrait" => "300M",
-        var other => other
-    };
+    private string PanelModel => Edition.PresetOf(session.Document) is { } preset ? Edition.PresetName(preset) : session.Document.Preset is null ? Loc.T("CustomSize") : Measure(session.Size);
 
     private void UpdateStatus()
     {

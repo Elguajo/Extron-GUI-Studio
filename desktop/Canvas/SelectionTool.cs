@@ -1,6 +1,6 @@
-using Extron.Studio.Core;
+using Editor.Core.Editing;
 
-namespace Extron.Studio.Canvas;
+namespace Editor.Canvas;
 
 // MoveOrToggle and MoveOrSelect: a drag moves the whole selection, so what the click means waits for a release
 // without a movement: with Shift it takes the layer out, without it leaves only this layer selected (Figma).

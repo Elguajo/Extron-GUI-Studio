@@ -2,9 +2,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
 
 // What one action costs in projects of 100, 500, 1000 and 3000 layers, 50 on a page. A window step is the action, the
@@ -17,10 +18,10 @@ internal static partial class Program
     [STAThread]
     static void Main(string[] args)
     {
-        var dir = Directory.CreateTempSubdirectory("StudioBench-");
-        Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", Path.Combine(dir.FullName, "settings.json"));
+        var dir = Directory.CreateTempSubdirectory("EditorBench-");
+        Environment.SetEnvironmentVariable("JILO_SETTINGS", Path.Combine(dir.FullName, "settings.json"));
         bool soak = args.FirstOrDefault() == "--soak", gpu = soak || args.FirstOrDefault() == "--gpu";
-        Environment.SetEnvironmentVariable("EXTRON_STUDIO_CANVAS", gpu ? null : "cpu");
+        Environment.SetEnvironmentVariable("JILO_CANVAS", gpu ? null : "cpu");
         _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };  // the theme stands on it
         try
         {

@@ -4,8 +4,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 // 05-062: the side panels share one place as tabs, and their width is pulled by the inner edge
 internal static partial class Program
@@ -23,7 +23,7 @@ internal static partial class Program
         saved.SideTab = null;
         saved.Toolbar = null;
         saved.Language = "en";
-        var window = new EditorWindow(System.IO.Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")) { ShowActivated = false, ShowInTaskbar = false, Width = 1440, Height = 900 };
+        var window = new EditorWindow(System.IO.Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")) { ShowActivated = false, ShowInTaskbar = false, Width = 1440, Height = 900 };
         window.Show();
         ChangeDpi(window, 96);
         window.UpdateLayout();
@@ -85,7 +85,7 @@ internal static partial class Program
         window.ShowSide("RightPanel");
         Settle();
         var width = Visuals<TextBox>(window).First(field => Equals(field.Tag, "W") && field.IsVisible);
-        int was = window.Session.RectOf("open-audio").Width;
+        double was = window.Session.RectOf("open-audio").Width;
         if (width.Focus())
         {
             width.Text = (was + 10).ToString();

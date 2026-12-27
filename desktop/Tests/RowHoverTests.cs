@@ -3,8 +3,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Extron.Studio.Canvas;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Windows;
 
 // 05-066: a row of the layer list under the mouse shows its layer on the canvas, as in Figma
 internal static partial class Program
@@ -34,7 +34,7 @@ internal static partial class Program
             {
                 using var bitmap = new SkiaSharp.SKBitmap(1280, 800);
                 using (var canvas = new SkiaSharp.SKCanvas(bitmap)) window.Paint(canvas);
-                return Enumerable.Range(rect.Y - 2, 5).Any(y => Near(bitmap.GetPixel(rect.X + rect.Width / 3, y), "#4C8DFF"));
+                return Enumerable.Range((int)rect.Y - 2, 5).Any(y => Near(bitmap.GetPixel((int)(rect.X + rect.Width / 3), y), "#4C8DFF"));
             }
             session.Select(null);
             string document = session.Document.Serialize();

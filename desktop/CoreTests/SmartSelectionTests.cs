@@ -1,15 +1,16 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Agent;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Agent;
 
 // 05-106: an even row, column or grid. Input → expected result as in docs/history/05-106-smart-selection.md.
 internal static partial class Program
 {
     // Buttons on the first page of Audio, away from its own layers; their keys in the order given
-    static (StudioDocument Document, List<string> Keys) Buttons(params PixelRect[] rects)
+    static (Document Document, List<string> Keys) Buttons(params PixelRect[] rects)
     {
-        var document = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var document = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var keys = new List<string>();
         foreach (var rect in rects)
         {
@@ -73,15 +74,15 @@ internal static partial class Program
         var (document, keys) = Buttons(ButtonRow(4, 20));
         string untouched = document.Serialize();
         EditorSession Row() { var s = new EditorSession(document); s.SelectMany(keys); return s; }
-        int[] Xs(EditorSession s) => [.. keys.Where(key => s.Layer(key) is not null).Select(key => s.RectOf(key).X)];
-        void Edit(string name, Action<EditorSession> act, params int[] xs)
+        double[] Xs(EditorSession s) => [.. keys.Where(key => s.Layer(key) is not null).Select(key => s.RectOf(key).X)];
+        void Edit(string name, Action<EditorSession> act, params double[] xs)
         {
             var s = Row();
-            var ids = keys.ToDictionary(key => key, key => (s.Layer(key)!.Data["objectId"]!.ToJsonString(), s.Layer(key)!.Data["controlId"]!.ToJsonString()));
+            var ids = keys.ToDictionary(key => key, key => (s.Layer(key)!.Data.FindId("objectId").ToString(), s.Layer(key)!.Data.FindId("controlId").ToString()));
             string order = string.Join(",", s.Screen("home").Layers.Select(layer => layer.Key));
             act(s);
             string after = s.Document.Serialize();
-            Check(Xs(s).SequenceEqual(xs) && keys.All(key => ids[key] == (s.Layer(key)!.Data["objectId"]!.ToJsonString(), s.Layer(key)!.Data["controlId"]!.ToJsonString())) &&
+            Check(Xs(s).SequenceEqual(xs) && keys.All(key => ids[key] == (s.Layer(key)!.Data.FindId("objectId").ToString(), s.Layer(key)!.Data.FindId("controlId").ToString())) &&
                 order == string.Join(",", s.Screen("home").Layers.Select(layer => layer.Key)) && s.Smart is not null && s.Selected.Count == 4, name + ": IDs, stacking and selection stay");
             Check(s.Undo() && !s.CanUndo && s.Document.Serialize() == untouched && s.Redo() && s.Document.Serialize() == after, name + ": one undo step");
         }
@@ -117,7 +118,7 @@ internal static partial class Program
         marks.DuplicateSelection();
         string copy = marks.Marked.Single();
         Check(Xs(marks).SequenceEqual([40, 160, 400, 520]) && marks.RectOf(copy).X == 280 && marks.Selected.Count == 5 &&
-            marks.Screens.SelectMany(screen => screen.Layers).Select(layer => layer.Data["objectId"]!.GetValue<int>()).GroupBy(id => id).All(group => group.Count() == 1), "copy a marked one: right after the original, IDs of its own, the rest make room");
+            marks.Screens.SelectMany(screen => screen.Layers).Select(layer => layer.Key).GroupBy(key => key).All(group => group.Count() == 1), "copy a marked one: right after the original, IDs of its own, the rest make room");
         Check(marks.Undo() && !marks.CanUndo && marks.Document.Serialize() == untouched, "copy a marked one: one undo step");
         marks.SelectMany(keys);
         marks.Mark([keys[0], keys[3]]);
@@ -234,7 +235,7 @@ internal static partial class Program
         var (loose, parts) = Buttons([.. ButtonRow(3, 20), new(290, 610, 20, 20)]);
         var grouped = new EditorSession(loose.GroupLayers([parts[2], parts[3]]));
         grouped.SelectMany(parts);
-        List<string?> Ids() => [.. parts.Select(key => grouped.Layer(key)!.Data["objectId"]?.ToJsonString())];
+        List<string?> Ids() => [.. parts.Select(key => grouped.Layer(key)!.Data.FindId("objectId")?.ToString())];
         var ids = Ids();
         grouped.Mark([parts[2], parts[3]]);
         grouped.ResizeSmart(parts[2], new(280, 600, 200, 100));
@@ -266,7 +267,7 @@ internal static partial class Program
             var s = new EditorSession(document);
             s.SelectMany(keys);
             act(s);
-            var (made, _) = StudioCommands.ApplyAll(document, JsonNode.Parse($"[{op}]")!.AsArray());
+            var (made, _) = EditorCommands.ApplyAll(document, JsonNode.Parse($"[{op}]")!.AsArray());
             Check(s.CanUndo && made.Serialize() == s.Document.Serialize(), $"{name}: the editor and an agent get the same document");
         }
         Same("smart gap", s => s.SpaceSmart(LayerAxis.Horizontal, 7), $$"""{"op":"spaceEvenly","layers":{{list}},"axis":"horizontal","gap":7}""");
@@ -283,7 +284,7 @@ internal static partial class Program
             $$"""{"op":"spaceEvenly","layers":["{{keys[0]}}","{{keys[1]}}","{{keys[3]}}"],"axis":"horizontal","gap":7}""",
             $$"""{"op":"resizeInLayout","layers":{{list}},"resized":["open-audio"],"layer":"{{keys[2]}}","x":280,"y":600,"width":120,"height":60}""",
             $$"""{"op":"deleteFromLayout","layers":["{{keys[0]}}"],"deleted":["{{keys[0]}}"]}"""
-        }) Reject(() => StudioCommands.ApplyAll(document, JsonNode.Parse($"[{bad}]")!.AsArray()), "smart, refused");
+        }) Reject(() => EditorCommands.ApplyAll(document, JsonNode.Parse($"[{bad}]")!.AsArray()), "smart, refused");
         Check(document.Serialize() == before, "smart: a refused operation changes nothing");
     }
 }

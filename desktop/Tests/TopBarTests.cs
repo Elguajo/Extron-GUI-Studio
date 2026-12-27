@@ -6,11 +6,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Windows;
 
-// 05-034: the top bar. One table of commands stands behind the menu under Studio's icon, the keys, the command search
+// 05-034: the top bar. One table of commands stands behind the menu under the editor's icon, the keys, the command search
 // and the panels' list; the bar is the window's caption too.
 internal static partial class Program
 {
@@ -22,7 +20,7 @@ internal static partial class Program
         saved.DottedGrid = true;
         saved.Language = Loc.Instance.Language = "en";
         string file = Path.Combine(dir, "Top.studio.json");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"), file, true);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"), file, true);
         saved.RecentProjects = [file];
         var window = new EditorWindow { ShowActivated = false, ShowInTaskbar = false };
         // The canvas stayed black at start: the frames before the first showing are lost, so one has to follow it
@@ -93,10 +91,9 @@ internal static partial class Program
         // The menu behind the icon
         Entry();
         var top = menu.Items.Cast<object>().Select(item => item is MenuItem entry ? (string)entry.Header : "-");
-        Check(string.Join(" ", top) == "Find a command… - Export GDL… - File Edit Screen Layer View Window - Settings… Help About Studio", "menu: its order, the search first, then Export, About last");
+        Check(string.Join(" ", top) == "Find a command… - File Edit Screen Layer View Window - Settings… Help About Jilo", "menu: its order, the search first, About last");
         Check(Entry("About") is { IsEnabled: true, HasItems: false } && Entry("HelpMenu").Items.Cast<object>().Last() is MenuItem { Header: "Report a problem…" },
             "menu: About opens at once and is not in Help too");
-        Check(Entry("ExportCommand") is { IsEnabled: true, Icon: not null, InputGestureText: "Ctrl+Alt+E" }, "menu: Export with its picture and key, no menu to open first");
         w.Select(null);
         Check(!Entry("LayerMenu", "AlignMenu").IsEnabled && !Entry("EditMenu", "Undo").IsEnabled && !Entry("EditMenu", "DeleteAction").IsEnabled && Entry("LayerMenu", "AddMenu").IsEnabled,
             "menu: nothing selected, what needs a layer is dimmed");
@@ -114,7 +111,7 @@ internal static partial class Program
 
         window.CommandOf("LogicCommand").Run();
         Check(Entry("ViewMenu", "LogicCommand").IsChecked && !Entry("ViewMenu", "DesignCommand").IsChecked && !Entry("LayerMenu").IsEnabled &&
-            !Entry("ScreenMenu").IsEnabled && Entry("ExportCommand").IsEnabled, "menu: Logic has the same commands, layout is dimmed");
+            !Entry("ScreenMenu").IsEnabled, "menu: Logic has the same commands, layout is dimmed");
         window.CommandOf("DesignCommand").Run();
         menu.IsSubmenuOpen = false;
 

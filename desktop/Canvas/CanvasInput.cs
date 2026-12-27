@@ -1,6 +1,7 @@
-using Extron.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
-namespace Extron.Studio.Canvas;
+namespace Editor.Canvas;
 
 // What a press asks of the window: a gesture to hold, or a change of the view, which belongs to the window.
 public readonly record struct PressResult(ICanvasTool? Tool = null, bool Pan = false, bool FocusScreen = false, bool Canvas = false);

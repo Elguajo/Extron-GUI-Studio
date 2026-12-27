@@ -1,30 +1,30 @@
 using System.IO;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Export;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
 
 // 04-003: the editor's canvas over Home. Input → expected result as written in docs/history/04-003-home-canvas.md.
 internal static partial class Program
 {
-    static void CheckEditor(StudioDocument home)
+    static void CheckEditor(Document home)
     {
         // Settings of this run go to a temporary file, never to the user's profile
-        var settingsDir = Directory.CreateTempSubdirectory("StudioSettings-");
+        var settingsDir = Directory.CreateTempSubdirectory("EditorSettings-");
         string settingsPath = Path.Combine(settingsDir.FullName, "settings.json");
-        Environment.SetEnvironmentVariable("EXTRON_STUDIO_SETTINGS", settingsPath);
+        Environment.SetEnvironmentVariable("JILO_SETTINGS", settingsPath);
         var fresh = AppSettings.Load(settingsPath);
-        Check(fresh.Language == "en" && fresh.DottedGrid && fresh.HoverOutline && !fresh.ReopenLast && fresh.AppIcon == "Outline",
+        Check(fresh.Language == "en" && fresh.DottedGrid && fresh.HoverOutline && !fresh.ReopenLast && fresh.AppIcon == AppIcons.Default,
             "settings default to English, dotted grid and hover outline on");
-        new AppSettings { Language = "ru", DottedGrid = false, ReopenLast = true, LastProject = "C:\\x.json", AppIcon = "Frost" }.Save(settingsPath);
+        new AppSettings { Language = "ru", DottedGrid = false, ReopenLast = true, LastProject = "C:\\x.json", AppIcon = "Jilo" }.Save(settingsPath);
         var kept = AppSettings.Load(settingsPath);
         Check(kept.Language == "ru" && !kept.DottedGrid && kept.ReopenLast && kept.LastProject == "C:\\x.json" &&
-            kept.AppIcon == "Frost" && !File.Exists(settingsPath + ".tmp"), "settings survive a restart");
+            kept.AppIcon == "Jilo" && !File.Exists(settingsPath + ".tmp"), "settings survive a restart");
         File.WriteAllText(settingsPath, "{\"Language\":\"ru\"}");
-        Check(AppSettings.Load(settingsPath).AppIcon == "Outline", "old settings get the default app icon");
+        Check(AppSettings.Load(settingsPath).AppIcon == AppIcons.Default, "old settings get the default app icon");
         File.WriteAllText(settingsPath, "{\"AppIcon\":\"unknown\"}");
-        Check(AppSettings.Load(settingsPath).AppIcon == "Outline", "unknown icon preference falls back to Outline");
+        Check(AppSettings.Load(settingsPath).AppIcon == AppIcons.Default, "unknown icon preference falls back to the default");
         File.WriteAllText(settingsPath, "{ broken");
         Check(AppSettings.Load(settingsPath).Language == "en", "a broken settings file gives the defaults");
         File.Delete(settingsPath);
@@ -95,7 +95,7 @@ internal static partial class Program
             "leaving Try returns to Logic with Mute selected, document unchanged");
 
         // A project with links: Try runs them; Logic draws the arrows
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         string original = audio.Serialize();
         var flow = new EditorSession(audio);
         Check(string.Join(",", flow.BehaviorOf("open-audio").Select(EditorWindow.Describe)) == "Press → Audio" &&
@@ -159,29 +159,14 @@ internal static partial class Program
         Check(window.Session.Screens.Count == 1 && window.Session.Mode == EditorMode.Design && Loc.Instance.Language == "en",
             "editor window opens Home in Design, in English");
 
-        Check(window.CommandOf("ExportCommand").Can, "Export available");
-        // 05-001: Export no longer needs ExporterKit; without the kit only the kit's comparison path is refused
-        var kitSetting = Environment.GetEnvironmentVariable(ExporterKit.Variable);
-        Environment.SetEnvironmentVariable(ExporterKit.Variable, Path.Combine(Path.GetTempPath(), "no-exporter-kit"));
-        try
-        {
-            var bare = new EditorWindow();
-            Check(bare.CommandOf("ExportCommand").Can, "Export available without ExporterKit");
-            bare.Close();
-            string target = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.exui");
-            try { StudioExporter.ExportExui(home, target); throw new Exception("EXUI export ran without the kit"); }
-            catch (ExporterUnavailableException ex) { Check(!File.Exists(target), $"EXUI export without the kit refused ({ex.Message})"); }
-        }
-        finally { Environment.SetEnvironmentVariable(ExporterKit.Variable, kitSetting); }
-
         // 04-005: the canvas draws on the GPU where the driver allows; otherwise on the CPU, saying why
         var canvasSurface = (SkiaSurface)window.FindName("Surface");
-        Environment.SetEnvironmentVariable("EXTRON_STUDIO_CANVAS", "cpu");
+        Environment.SetEnvironmentVariable("JILO_CANVAS", "cpu");
         var forced = new SkiaSurface();
-        Environment.SetEnvironmentVariable("EXTRON_STUDIO_CANVAS", null);
+        Environment.SetEnvironmentVariable("JILO_CANVAS", null);
         Check((canvasSurface.Backend == "gpu" || !string.IsNullOrEmpty(canvasSurface.FallbackReason)) &&
-            forced.Backend == "cpu" && forced.FallbackReason == "EXTRON_STUDIO_CANVAS=cpu",
-            $"canvas backend: {canvasSurface.Backend}{(canvasSurface.FallbackReason is { } why ? $" ({why})" : "")}; EXTRON_STUDIO_CANVAS=cpu forces the CPU");
+            forced.Backend == "cpu" && forced.FallbackReason == "JILO_CANVAS=cpu",
+            $"canvas backend: {canvasSurface.Backend}{(canvasSurface.FallbackReason is { } why ? $" ({why})" : "")}; JILO_CANVAS=cpu forces the CPU");
         // Nothing selected: the screen and the project, as Figma's panel shows the page; in Try the head alone
         string? screenLine = window.InspectorPanel.Line;
         var screenTitles = window.InspectorPanel.Sections.Select(s => s.Title).ToList();
@@ -190,7 +175,7 @@ internal static partial class Program
         window.Session.StartTry();
         bool bareInTry = window.InspectorPanel.Line is null;
         window.Session.StopTry();
-        Check(screenLine == "Home | Page · start page" && screenTitles.SequenceEqual(["Background", "Panel", "Project"]) &&
+        Check(screenLine == "Home | Page · start page" && screenTitles.SequenceEqual(["Background", "Canvas", "Project"]) &&
             line == $"Mute | Button · {window.Session.Screen(window.Session.ActiveScreen).Name}" && bareInTry,
             $"right card: the screen with nothing selected ({string.Join(", ", screenTitles)}), name and kind for a layer, the head alone in Try");
 
@@ -198,18 +183,14 @@ internal static partial class Program
         window.Session.Select("mute");
         var titles = window.InspectorPanel.Sections.Select(s => s.Title).ToList();
         var states = window.InspectorPanel.Sections.FirstOrDefault(s => s.Title == "States")?.Rows.OfType<ColorRow>().ToList() ?? [];
-        Check(titles.SequenceEqual(["Position", "Layout", "States", "Text", "ID"]) && states.Count == 3 &&
+        Check(titles.SequenceEqual(["Position", "Layout", "States", "Text"]) && states.Count == 3 &&
             states[0].Label == "Normal" && states[1].First.Hex == "9E223D" && states[0].Second?.Hex == "F7FAFF",
             $"properties of Mute: {string.Join(", ", titles)}; three states with fill and text colour");
         window.Session.Select("card");
         var shapeTitles = window.InspectorPanel.Sections.Select(s => s.Title).ToList();
         Check(shapeTitles.SequenceEqual(["Position", "Layout", "Appearance", "Fill"]),
             $"properties of a shape without a stroke: {string.Join(", ", shapeTitles)}");
-        // 05-079: one number in Design, the one a program works with, and it says what it is
-        window.Session.Select("mute");
-        Check(window.InspectorPanel.Sections.Single(s => s.Key == "Ids").Rows is [FieldPair { LeftKey: "Control ID", LeftValue: "8101", LeftProperty: "controlId", RightKey: null, Wide: true } only] && only.LeftTip!.Contains("GUI Designer") &&
-            !window.InspectorPanel.Sections.SelectMany(s => s.Rows).OfType<FieldPair>().Any(pair => pair.LeftValue == "103" || pair.RightValue == "103"), "Design shows the Control ID alone, the Object ID is not there");
-        // Logic shows Code as Dev Mode: the IDs a program needs, the colours and the record itself; Design the properties
+        // Logic shows Code as Dev Mode: the key, the colours and the record itself; Design the properties
         window.Session.Select("mute");
         bool propertiesInDesign = !window.InspectorPanel.CodeShown;
 
@@ -255,21 +236,21 @@ internal static partial class Program
 
         window.Session.SetMode(EditorMode.Logic);
         var values = window.InspectorPanel.CodeValues.SelectMany(s => s.Rows).OfType<ValueRow>().ToList();
-        Check(propertiesInDesign && window.InspectorPanel.CodeShown && window.Session.Selection == "mute" && values is [{ Key: "Control ID", Value: "8101" }, { Key: "Object ID", Value: "103", Tip.Length: > 0 }, { Key: "key" }, ..] && values.Any(v => v.Value == "#9E223D") &&
+        Check(propertiesInDesign && window.InspectorPanel.CodeShown && window.Session.Selection == "mute" && values is [{ Key: "key", Value: "mute" }, ..] && values.Any(v => v.Value == "#9E223D") &&
             window.InspectorPanel.Code.Contains("\"controlId\": 8101") && window.InspectorPanel.Code.Contains("[112, 218, 172, 66]"),
-            "Logic shows code: Control ID 8101 first, then Object ID 103, the feedback fill and the record with its rect on one line; Design shows properties");
+            "Logic shows code: the key first, the feedback fill and the record with its rect on one line; Design shows properties");
         LayoutInspector();
         var codeView = (CodePreview)window.InspectorPanel.FindName("CodeText");
         var codeHost = (System.Windows.Controls.StackPanel)window.InspectorPanel.FindName("CodeSections");
         var codePeer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(codeView);
         Check(codeView.Text == window.InspectorPanel.Code && Descendants<System.Windows.Controls.Button>(ActiveView(codeHost))
-            .Any(button => button.DataContext is ValueRow row && row.Key == "Control ID" && row.Value == "8101") &&
+            .Any(button => button.DataContext is ValueRow row && row.Key == "key" && row.Value == "mute") &&
             codePeer?.GetName() == window.InspectorPanel.Code,
             "the visible formatted JSON and copy buttons use the selected layer's values");
         window.Session.Select("volume");
         LayoutInspector();
         Check(codeView.Text == window.InspectorPanel.Code && codeView.Text.Contains("\"controlId\": 8102") &&
-            Descendants<System.Windows.Controls.Button>(ActiveView(codeHost)).Any(button => button.DataContext is ValueRow row && row.Value == "8102"),
+            Descendants<System.Windows.Controls.Button>(ActiveView(codeHost)).Any(button => button.DataContext is ValueRow row && row.Value == "volume"),
             "the Logic preview and copy rows follow a different selection");
         window.Session.Select("mute");
         window.Session.SetMode(EditorMode.Design);
@@ -312,22 +293,22 @@ internal static partial class Program
         window.ShowSettings(true);
         bool opened = window.SettingsOpen && window.Session.Selection == "mute";
         var iconOptions = (System.Windows.Controls.ListBox)window.FindName("IconStyleOptions");
-        Check(AppIcons.Options.Select(icon => icon.Name).SequenceEqual(new[] { "Outline", "Frost", "Indigo", "Ceramic", "Fluent" }) &&
+        Check(AppIcons.Options.Select(icon => icon.Name).SequenceEqual(["Jilo"]) &&
             AppIcons.Options.All(icon => icon.Image is System.Windows.Media.Imaging.BitmapSource { PixelWidth: 256, PixelHeight: 256 }),
-            "five app icon resources load at their highest resolution");
+            "the app icon loads at its highest resolution");
         foreach (var option in AppIcons.Options)
         {
             iconOptions.SelectedItem = option;
             Check(ReferenceEquals(window.Icon, option.Image) && AppSettings.Load(settingsPath).AppIcon == option.Name,
                 $"app icon selection {option.Name} updates the window and saves settings");
         }
-        iconOptions.SelectedItem = AppIcons.Find("Outline");
+        iconOptions.SelectedItem = AppIcons.Find(AppIcons.Default);
         window.ShowSettings(false);
         Check(closed && opened && !window.SettingsOpen, "settings open in their own window over the editor and close; the selection stays");
         window.Close();
 
         // Links here: a screen lists the buttons that open or hide it; a row selects that button
-        var audioWindow = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
+        var audioWindow = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"));
         audioWindow.Session.ShowScreen("volume");
         var here = audioWindow.InspectorPanel.BehaviorLines.ToList();
         bool linksHere = here.Count == 2 && here[0].Source == "open-volume" && here[0].Text.Contains("Press") && here[1].Source == "close-volume";

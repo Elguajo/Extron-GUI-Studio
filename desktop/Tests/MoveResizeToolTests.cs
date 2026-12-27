@@ -1,5 +1,6 @@
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
 internal static partial class Program
 {

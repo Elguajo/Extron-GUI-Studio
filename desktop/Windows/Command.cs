@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // A key with its modifiers and how both are written in a menu: "Ctrl+Shift+S"
 public sealed record Shortcut(Key Key, ModifierKeys Modifiers = ModifierKeys.None)
@@ -62,6 +62,8 @@ public sealed class Command(string id, Action run, Func<bool> can, params Shortc
     public Func<string> Name { get; init; } = () => Loc.T(id);
     // A switch: whether it is on
     public Func<bool>? On { get; init; }
+    // The picture it has in the menu: only the few that lead there
+    public string? Icon { get; init; }
     // Its keys work while a field is typed into
     public bool WhileTyping { get; init; }
     // A key that something else reads: a tool's letter, Esc, Alt+F4

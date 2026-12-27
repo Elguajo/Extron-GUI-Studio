@@ -5,11 +5,12 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
-using Palette = Extron.Studio.Canvas.Palette;
+using Palette = Editor.Canvas.Palette;
 
 // 05-049: the light theme beside the dark one. It changes the editor's colours and nothing else.
 internal static partial class Program
@@ -17,7 +18,7 @@ internal static partial class Program
     // 05-066: a frame on the light canvas is one line that reads on a dark button and on a white page, without a white edge
     static void CheckLightFrames(Func<Color, Color, double> contrast)
     {
-        var session = new EditorSession(StudioDocument.Read(ReadHome()));
+        var session = new EditorSession(Document.Read(ReadHome()));
         var mute = session.Screens[0].Layers.Single(layer => layer.Key == "mute").Rect;
         // Half a pixel aside, so that the line covers one column of pixels whole
         var camera = new Camera(1, 0.5, 0);
@@ -26,7 +27,7 @@ internal static partial class Program
         {
             using var bitmap = new SKBitmap(1280, 800);
             using (var canvas = new SKCanvas(bitmap)) CanvasRenderer.Draw(canvas, session, camera, tool, hover, false, null);
-            return [.. Enumerable.Range(mute.X - 6, 13).Select(x => bitmap.GetPixel(x, mute.Y + mute.Height / 2))];
+            return [.. Enumerable.Range((int)mute.X - 6, 13).Select(x => bitmap.GetPixel(x, (int)(mute.Y + mute.Height / 2)))];
         }
         static Color Wpf(SKColor c) => Color.FromRgb(c.Red, c.Green, c.Blue);
         Palette.Use(CanvasColors.Light);
@@ -85,7 +86,7 @@ internal static partial class Program
         // The dictionaries
         static Dictionary<string, object> Read(string name)
         {
-            var all = new ResourceDictionary { Source = new Uri($"/Extron.Studio;component/Themes/{name}.xaml", UriKind.Relative) };
+            var all = new ResourceDictionary { Source = new Uri($"/{typeof(Theme).Assembly.GetName().Name};component/Themes/{name}.xaml", UriKind.Relative) };
             return all.Keys.Cast<string>().ToDictionary(key => key, key => all[key]);
         }
         Dictionary<string, object> dark = Read("Dark"), light = Read("Light");
@@ -111,7 +112,7 @@ internal static partial class Program
         saved.ControlBar.Clear();
         saved.Language = "en";
         string audio = Path.Combine(dir, "Theme.studio.json");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"), audio);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"), audio);
         var window = new EditorWindow(audio) { ShowActivated = false, ShowInTaskbar = false, Width = 1440, Height = 900 };
         window.Show();
         void Settle() { window.UpdateLayout(); window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle); }
@@ -127,7 +128,7 @@ internal static partial class Program
         try
         {
             // The project's picture, the sliders without their own colour
-            var json = System.Text.Json.Nodes.JsonNode.Parse(StudioDocument.Read(ReadHome()).Serialize())!;
+            var json = System.Text.Json.Nodes.JsonNode.Parse(Document.Read(ReadHome()).Serialize())!;
             void Bare(System.Text.Json.Nodes.JsonNode? node)
             {
                 if (node is System.Text.Json.Nodes.JsonObject data)
@@ -141,7 +142,7 @@ internal static partial class Program
             Check(!json.ToJsonString().Contains("49A6D8"), "theme: the slider of the picture has no colour of its own");
             byte[] Picture()
             {
-                var session = new EditorSession(StudioDocument.Read(json.ToJsonString()));  // read anew: a screen keeps its picture
+                var session = new EditorSession(Document.Read(json.ToJsonString()));  // read anew: a screen keeps its picture
                 using var bitmap = new SKBitmap(session.Size.Width, session.Size.Height * session.Screens.Count);
                 using var canvas = new SKCanvas(bitmap);
                 foreach (var screen in session.Screens) { CanvasRenderer.DrawScreen(canvas, session, screen, session.Size); canvas.Translate(0, session.Size.Height); }
@@ -217,12 +218,13 @@ internal static partial class Program
             // What is typed and not yet applied stays in its field, and Try goes on
             w.Select("open-audio");
             Settle();
-            var box = Fields(window).First(field => Equals(field.Tag, "controlId") && field.IsVisible);
+            var box = Fields(window).First(field => Equals(field.Tag, "W") && field.IsVisible);
+            string width = box.Text;
             box.Text = "77";
             Theme.Apply("dark");
             Settle();
             Check(box.Text == "77" && Near(Field(), "#131416"), "theme: a value being typed stays through a switch");
-            box.Text = "8101";
+            box.Text = width;
             w.StartTry();
             w.TryPress(150, 250);
             w.TryRelease();

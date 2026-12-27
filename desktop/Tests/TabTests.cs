@@ -5,8 +5,9 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-054: the project tabs in the top bar, as Figma's.
 internal static partial class Program
@@ -17,7 +18,7 @@ internal static partial class Program
         saved.Panels.Clear();
         saved.RecentProjects = [];
         saved.Language = Loc.Instance.Language = "en";
-        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json");
+        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
         string[] files = [.. new[] { "One", "Two", "Three" }.Select(name => Path.Combine(dir, name + ".studio.json"))];
         foreach (var file in files) File.Copy(sample, file, true);
         const ModifierKeys ctrl = ModifierKeys.Control, shift = ModifierKeys.Shift;
@@ -48,7 +49,7 @@ internal static partial class Program
         var second = window.Projects[1];
         window.Session.Select("open-audio");
         window.Session.Nudge(7, 0);
-        int moved = window.Session.RectOf("open-audio").X;
+        double moved = window.Session.RectOf("open-audio").X;
         window.View = new(2, -300, -120);
         window.ShowTab(window.Projects[0]);
         Check(Names() == "*One Two Three" && !window.Modified && !window.Session.CanUndo && window.Session.RectOf("open-audio").X == moved - 7 && second.Modified &&
@@ -212,13 +213,13 @@ internal static partial class Program
         void Click(ButtonBase button) { button.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)); Settle(); }
 
         // Empty: no page, no panel, nothing to edit, and no question asked
-        Check(window.EditKey(Key.N, ctrl) && !window.WelcomeOpen && Names() == "*Untitled" && window.Title == "Untitled — Extron GUI Studio" && window.ActiveTool == "Canvas", "canvas: Ctrl+N gives an empty one with its tool in hand");
+        Check(window.EditKey(Key.N, ctrl) && !window.WelcomeOpen && Names() == "*Untitled" && window.Title == "Untitled — Jilo" && window.ActiveTool == "Canvas", "canvas: Ctrl+N gives an empty one with its tool in hand");
         Settle();
         Check(Part<UIElement>("PresetPanel").IsVisible && !window.InspectorPanel.IsVisible && window.InspectorPanel.Line is null &&
-            string.Join(", ", window.Presets.Select(one => $"{one.Name} {one.Size} {one.Can}")) == "TLP Pro 1025M 1280 × 800 True, TLP Pro 300M 320 × 480 True", "canvas: the right panel offers the touch panels with their sizes");
+            string.Join(", ", window.Presets.Select(one => $"{one.Name} {one.Size} {one.Can}")) == "Landscape 1280 × 800 True, Portrait 320 × 480 True, Full HD 1920 × 1080 True, Tablet 1024 × 768 True", "canvas: the right panel offers the touch panels with their sizes");
         Check(Part<ItemsControl>("ScreenRows").Items.Count == 0 && Part<ItemsControl>("LayerRows").Items.Count == 0 && Part<TextBlock>("LayersTitle").Text == "" && !Part<UIElement>("LayersDot").IsVisible &&
-            Part<TextBlock>("StatusPanel").Text == "No touch panel" && Part<TextBlock>("StatusScreen").Text == "" && !Part<UIElement>("StatusSave").IsVisible, "canvas: no page, layer or model is named before the choice");
-        Check(!new[] { "SaveProject", "SaveAs", "ExportCommand", "Undo", "Redo", "NewPage", "AddButton", "SelectAll", "LogicCommand", "TryCommand", "CustomizeSections" }.Any(Can) && Can("AddCanvas") && Can("CloseTab") && Can("NewCommand") &&
+            Part<TextBlock>("StatusPanel").Text == "No canvas preset" && Part<TextBlock>("StatusScreen").Text == "" && !Part<UIElement>("StatusSave").IsVisible, "canvas: no page, layer or model is named before the choice");
+        Check(!new[] { "SaveProject", "SaveAs", "Undo", "Redo", "NewPage", "AddButton", "SelectAll", "LogicCommand", "TryCommand", "CustomizeSections" }.Any(Can) && Can("AddCanvas") && Can("CloseTab") && Can("NewCommand") &&
             !Part<UIElement>("TryButton").IsEnabled && !Part<UIElement>("LogicMode").IsEnabled && !Part<UIElement>("ButtonTool").IsEnabled && Part<UIElement>("CanvasTool").IsEnabled, "canvas: what needs a page waits for the panel");
         Check(!window.ToolKey(Key.B, true) && window.ActiveTool == "Canvas" && window.ToolKey(Key.V, true) && window.ActiveTool == "Move" && window.PresetsShown && window.ToolKey(Key.F, true) && window.ActiveTool == "Canvas", "canvas: F takes the tool, a control's key does nothing yet");
         using (var bitmap = new SkiaSharp.SKBitmap(600, 400))
@@ -230,27 +231,27 @@ internal static partial class Program
         window.Press(new Point(300, 200), ModifierKeys.None);
         window.DragTo(new Point(301, 200), ModifierKeys.None);  // where the click ends, whatever the real mouse did
         window.Release();
-        Check(window.Session.Blank && Part<TextBlock>("Status").Text.StartsWith("Choose a touch panel on the right or draw") && !window.Gesture && window.ActiveTool == "Canvas", "canvas: a click on it makes nothing and says how");
+        Check(window.Session.Blank && Part<TextBlock>("Status").Text.StartsWith("Choose a canvas preset on the right or draw") && !window.Gesture && window.ActiveTool == "Canvas", "canvas: a click on it makes nothing and says how");
         window.EditKey(Key.N, ctrl);
         Check(Names() == "*Untitled", "canvas: a second Ctrl+N does not pile up empty ones");
 
         // The choice, back and forth
-        Click(Row("TLP Pro 300M"));
+        Click(Row("Portrait"));
         var session = window.Session;
-        Check(!session.Blank && session.Size == new PanelSize(320, 480) && session.Screens is [{ Name: "Page 1" }] && window.ActiveTool == "Move" && !window.PresetsShown &&
-            window.InspectorPanel.IsVisible && window.InspectorPanel.Line!.StartsWith("Page 1") && Part<TextBlock>("StatusPanel").Text == "TLP Pro 300M · 320 × 480", "canvas: a click gives it the panel and the first page");
+        Check(!session.Blank && session.Size == new CanvasSize(320, 480) && session.Screens is [{ Name: "Page 1" }] && window.ActiveTool == "Move" && !window.PresetsShown &&
+            window.InspectorPanel.IsVisible && window.InspectorPanel.Line!.StartsWith("Page 1") && Part<TextBlock>("StatusPanel").Text == "Portrait · 320 × 480", "canvas: a click gives it the panel and the first page");
         Check(!window.Modified && Can("SaveProject") && window.View.Scale > 0.5 && Part<Button>("StatusSave").Content is "● Not saved" && Spares() == 0, "canvas: nothing is made yet, so closing would not ask, but it can be saved");
         Check(window.EditKey(Key.Z, ctrl) && session.Blank && window.PresetsShown && Can("Redo") && window.EditKey(Key.Y, ctrl) && !session.Blank && session.Size.Width == 320, "canvas: undo takes the panel away, redo brings it back");
         window.EditKey(Key.Z, ctrl);
-        Click(Row("TLP Pro 1025M"));
+        Click(Row("Landscape"));
         Check(session.Size.Width == 1280 && !session.CanRedo && window.Session == session, "canvas: after undo another panel can be chosen");
 
         // With a panel the tool adds pages of the same one
         window.ToolKey(Key.F, true);
-        Check(window.PresetsShown && Row("TLP Pro 1025M").IsEnabled && !Row("TLP Pro 300M").IsEnabled && window.Presets.Single(one => one.Current).Name == "TLP Pro 1025M", "canvas: in a project its own panel is marked, the other one is off");
-        window.TakePreset("tlp-pro-300m-portrait");
+        Check(window.PresetsShown && Row("Landscape").IsEnabled && !Row("Portrait").IsEnabled && window.Presets.Single(one => one.Current).Name == "Landscape", "canvas: in a project its own panel is marked, the other one is off");
+        window.TakePreset("portrait");
         Check(session.Size.Width == 1280 && session.Screens.Count == 1, "canvas: a project keeps its panel");
-        Click(Row("TLP Pro 1025M"));
+        Click(Row("Landscape"));
         window.ToolKey(Key.F, true);
         window.Press(new Point(500, 300), ModifierKeys.None);
         window.Release();
@@ -265,31 +266,31 @@ internal static partial class Program
         Check(!window.PresetsShown && window.ActiveTool == "Move" && !window.ToolKey(Key.F, true), "canvas: the tool belongs to Design");
         window.Session.SetMode(EditorMode.Design);
 
-        // Its work is kept among Studio's own files until it has one
+        // Its work is kept among the editor's own files until it has one
         Check(window.Modified && Spares() == 0, "canvas: made pages are unsaved work");
         window.FlushDraft();
-        Check(Directory.GetFiles(spares, "*.studio.json").Count(file => !Path.GetFileName(file).StartsWith('.')) == 1, "canvas: a safety copy is kept");
+        Check(Directory.GetFiles(spares).Where(file => !Path.GetFileName(file).StartsWith('.')).ToList() is [var copy] && copy.EndsWith(".jilo"), "canvas: a safety copy is kept, as a .jilo");
         session.Undo();
         window.FlushDraft();
-        Check(ProjectFile.Abandoned(spares).Count == 0 && Spares() == 2 && StudioDocument.Read(File.ReadAllText(Directory.GetFiles(spares, "*.studio.json").Single(file => !Path.GetFileName(file).StartsWith('.')))).Serialize() == session.Document.Serialize(), "canvas: the copy follows the edits and belongs to this window");
+        Check(ProjectFile.Abandoned(spares).Count == 0 && Spares() == 2 && Document.Read(File.ReadAllText(Directory.GetFiles(spares, "*.jilo").Single(file => !Path.GetFileName(file).StartsWith('.')))).Serialize() == session.Document.Serialize(), "canvas: the copy follows the edits and belongs to this window");
         window.NewCanvas();
         Check(Names() == "Untitled *Untitled 2" && window.Session.Blank, "canvas: the next one has a number");
         window.CloseTab(window.Project!);
         Reject(() => window.SaveProject(), "canvas: saving needs a file name");
         string file = Path.Combine(dir, "Lobby.studio.json");
         window.SaveProject(file);
-        Check(Names() == "*Lobby" && !window.Modified && session.Document.Name == "Lobby" && StudioDocument.Read(File.ReadAllText(file)).Name == "Lobby" && Spares() == 0 && saved.LastProject == file, "canvas: the first saving names the project and takes the copy away");
+        Check(Names() == "*Lobby" && !window.Modified && session.Document.Name == "Lobby" && Document.Read(File.ReadAllText(file)).Name == "Lobby" && Spares() == 0 && saved.LastProject == file, "canvas: the first saving names the project and takes the copy away");
         while (session.CanUndo) session.Undo();
         Check(!session.Blank && session.Document.Name == "Lobby" && session.Screens.Count == 1 && session.Redo() && session.Document.Name == "Lobby", "canvas: no undo leads out of a saved project or back to its old name");
         window.SaveProject();
 
         // Closing asks once there is something to lose
         window.NewCanvas();
-        window.TakePreset("tlp-pro-1025m");
+        window.TakePreset("landscape");
         window.CloseTab(window.Project!);
         Check(Names() == "*Lobby", "canvas: an untouched one closes without a question");
         window.NewCanvas();
-        window.TakePreset("tlp-pro-1025m");
+        window.TakePreset("landscape");
         window.Session.AddLayer("button", new PixelRect(10, 20, 120, 42));
         window.FlushDraft();
         Answer(() => window.CloseTab(window.Project!), dialog => Press(dialog, "SecondaryButton"));
@@ -316,43 +317,48 @@ internal static partial class Program
         window.DragTo(new Point(400, 200), ModifierKeys.None);
         window.Release();
         Settle();
-        Check(window.Session.Size == new PanelSize(600, 300) && window.View is { Scale: 0.5, X: 400, Y: 200 } && window.ActiveTool == "Move" && !window.PresetsShown, "own size: it lies where it was drawn, from any corner");
+        Check(window.Session.Size == new CanvasSize(600, 300) && window.View is { Scale: 0.5, X: 400, Y: 200 } && window.ActiveTool == "Move" && !window.PresetsShown, "own size: it lies where it was drawn, from any corner");
         var panel = window.InspectorPanel.Sections.Single(section => section.Key == "Panel");
         Check(panel.Rows is [FieldPair { LeftValue: "Custom size" }, FieldPair { LeftValue: "600", RightValue: "300", LeftProperty: "canvas.width", RightProperty: "canvas.height" }] &&
             Part<TextBlock>("StatusPanel").Text == "Custom size · 600 × 300", "own size: its width and height are fields in the right panel");
-        Check(ExportWindow.Check(window.Session.Document) is (false, var refused) && refused.Contains("Choose a touch panel first"), "own size: no GDL without a touch panel, with the reason");
         window.ToolKey(Key.F, true);
         window.Press(new Point(100, 500), ModifierKeys.None);
         window.Release();
         Check(window.Session.Screens.Count == 2 && window.Session.Size.Width == 600, "own size: the next page has the same size");
         window.ToolKey(Key.F, true);
         Check(window.Presets.All(one => one is { Can: true, Current: false }) && Part<TextBlock>("PresetNote").Text.StartsWith("The canvas has its own size"), "own size: any touch panel can still be chosen");
-        Click(Row("TLP Pro 300M"));
-        Check(window.Session.Document.Profile == "tlp-pro-300m-portrait" && window.Session.Screens.Count == 2 && !window.PresetsShown && window.EditKey(Key.Z, ctrl) && window.Session.Size.Width == 600, "own size: chosen, it takes the pages over, one step back");
+        Click(Row("Portrait"));
+        Check(window.Session.Document.Preset == "portrait" && window.Session.Screens.Count == 2 && !window.PresetsShown && window.EditKey(Key.Z, ctrl) && window.Session.Size.Width == 600, "own size: chosen, it takes the pages over, one step back");
         string own = Path.Combine(dir, "Own.studio.json");
         window.SaveProject(own);
         window.CloseTab(window.Project!);
         window.Open(own);
-        Check(window.Session.Size == new PanelSize(600, 300) && window.Session.Screens.Count == 2 && window.Session.Document.Name == "Own" && !window.Modified, "own size: it is in the file");
+        Check(window.Session.Size == new CanvasSize(600, 300) && window.Session.Screens.Count == 2 && window.Session.Document.Name == "Own" && !window.Modified, "own size: it is in the file");
         window.Close();
-        PixelRect Drawn(double x, double y, bool shift, bool alt) => Extron.Studio.Canvas.DrawCanvasTool.RectFor(100, 100, x, y, shift, alt);
+        PixelRect Drawn(double x, double y, bool shift, bool alt) => Editor.Canvas.DrawCanvasTool.RectFor(100, 100, x, y, shift, alt);
         Check(Drawn(160, 130, false, false) == new PixelRect(100, 100, 60, 30) && Drawn(40, 70, true, false) == new PixelRect(40, 40, 60, 60) && Drawn(160, 130, false, true) == new PixelRect(40, 70, 120, 60) &&
             Drawn(100, 130, false, false).Width == 1 && Drawn(99999, 130, false, false).Width == 10000, "own size: Shift is square, Alt from the middle, within the limits");
 
-        // Studio ended without closing: the next start brings the work back
+        // The editor ended without closing: the next start brings the work back
         Directory.CreateDirectory(spares);
-        var left = StudioDocument.Create("tlp-pro-300m-portrait", "Untitled").AddPage("Lost").Document;
+        var left = Document.Create("portrait", "Untitled").AddPage("Lost").Document;
         ProjectFile.Create(Path.Combine(spares, "lost.studio.json"), left).Dispose();
         File.WriteAllText(Path.Combine(spares, "broken.studio.json"), "{");
         window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
         window.Start(null);
-        Check(Names() == "*Untitled" && window.Modified && window.Session.Document.Serialize() == left.Serialize() && File.Exists(Path.Combine(spares, "broken.studio.json")), "canvas: an unsaved project comes back after a crash, a broken copy stays on disk");
+        Check(Names() == "*Untitled" && window.Modified && window.Session.Document.Serialize() == left.Serialize() && File.Exists(Path.Combine(spares, "broken.studio.json")), "canvas: an unsaved project of an earlier version (.studio.json) comes back after a crash, a broken copy stays on disk");
         window.Session.AddScreen(false);
         window.Session.Undo();
         Check(window.Modified && !window.Session.CanUndo, "canvas: it stays unsaved whatever is undone");
         Answer(window.Close, dialog => Press(dialog, "SecondaryButton"));
         Check(ProjectFile.Abandoned(spares) is [var only] && only.EndsWith("broken.studio.json"), "canvas: refused, it goes for good");
         File.Delete(Path.Combine(spares, "broken.studio.json"));
+        ProjectFile.Create(Path.Combine(spares, "lost.jilo"), left).Dispose();
+        window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
+        window.Start(null);
+        Check(Names() == "*Untitled" && window.Modified && window.Session.Document.Serialize() == left.Serialize(), "canvas: a .jilo copy comes back too");
+        Answer(window.Close, dialog => Press(dialog, "SecondaryButton"));
+        Check(ProjectFile.Abandoned(spares).Count == 0, "canvas: refused, it goes too");
         saved.RecentProjects = [];
         saved.LastProject = null;
     }

@@ -1,53 +1,53 @@
 using System.Diagnostics;
 using System.IO;
-using System.Text.Json.Nodes;
-using Extron.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
 internal static partial class Program
 {
     // 05-074: a copy and another name from the home page
-    static void CheckFileNames(StudioDocument home, string dir)
+    static void CheckFileNames(Document home, string dir)
     {
         string At(string name) => Path.Combine(dir, name);
-        string hall = At("Hall.sgdl"), older = At("Hall.studio.json");
+        string hall = At("Hall.jilo"), older = At("Hall.studio.json");
         ProjectFile.Create(hall, home).Dispose();
         ProjectFile.Create(older, home).Dispose();
-        Check(ProjectFile.Title(older) == "Hall" && ProjectFile.Beside(older, " Bar ") == At("Bar.studio.json") && ProjectFile.Beside(hall, "Bar.SGDL") == At("Bar.sgdl") && ProjectFile.Beside(hall, "v1.2") == At("v1.2.sgdl"),
+        Check(ProjectFile.Title(older) == "Hall" && ProjectFile.Beside(older, " Bar ") == At("Bar.studio.json") && ProjectFile.Beside(hall, "Bar.JILO") == At("Bar.jilo") && ProjectFile.Beside(hall, "v1.2") == At("v1.2.jilo"),
             "file name: keeps its folder and ending, an ending typed by hand is not doubled");
         NameProblem Problem(string name, bool copy = false) => ProjectFile.Problem(hall, name, copy);
-        Check(Problem("  ") == NameProblem.Empty && Problem(".sgdl") == NameProblem.Empty && Problem("a/b") == NameProblem.Characters && Problem("a\tb") == NameProblem.Characters && Problem("con") == NameProblem.Characters && Problem("Com1.old") == NameProblem.Characters,
+        Check(Problem("  ") == NameProblem.Empty && Problem(".jilo") == NameProblem.Empty && Problem("a/b") == NameProblem.Characters && Problem("a\tb") == NameProblem.Characters && Problem("con") == NameProblem.Characters && Problem("Com1.old") == NameProblem.Characters,
             "file name: what Windows does not take is said before the file is touched");
         Check(Problem("Hall") == NameProblem.None && Problem("hall") == NameProblem.None && Problem("Hall", copy: true) == NameProblem.Taken && Problem("Console") == NameProblem.None, "file name: its own one is taken only for a copy");
 
         // A copy is the file byte for byte, a damaged one too
         Check(ProjectFile.FreeName(hall, "Hall copy") == "Hall copy", "copy: the first free name");
-        ProjectFile.Copy(hall, At("Hall copy.sgdl"));
-        Check(File.ReadAllBytes(At("Hall copy.sgdl")).SequenceEqual(File.ReadAllBytes(hall)) && ProjectFile.FreeName(hall, "Hall copy") == "Hall copy 2" && Problem("hall copy") == NameProblem.Taken, "copy: the same bytes, the next one gets a number");
+        ProjectFile.Copy(hall, At("Hall copy.jilo"));
+        Check(File.ReadAllBytes(At("Hall copy.jilo")).SequenceEqual(File.ReadAllBytes(hall)) && ProjectFile.FreeName(hall, "Hall copy") == "Hall copy 2" && Problem("hall copy") == NameProblem.Taken, "copy: the same bytes, the next one gets a number");
         Reject(() => ProjectFile.Copy(hall, older), "copy: never over a file");
         var moved = home.MoveLayer("mute", 10, 0);
-        ProjectFile.Copy(hall, At("Now.sgdl"), moved);
-        Check(ProjectFile.Peek(At("Now.sgdl")).Serialize() == moved.Serialize() && ProjectFile.Peek(hall).Serialize() == home.Serialize(), "copy: of the project as its window shows it, the file stays");
+        ProjectFile.Copy(hall, At("Now.jilo"), moved);
+        Check(ProjectFile.Peek(At("Now.jilo")).Serialize() == moved.Serialize() && ProjectFile.Peek(hall).Serialize() == home.Serialize(), "copy: of the project as its window shows it, the file stays");
 
         // A project no window holds, with the draft of one that crashed
-        string left = At(".Hall.sgdl.abc.draft");
-        using (var file = ProjectFile.Open(hall)) { file.KeepDraft(moved); File.Move(Directory.GetFiles(dir, ".Hall.sgdl.*.draft").Single(), left); }
-        Reject(() => ProjectFile.Rename(hall, At("Now.sgdl")), "rename: never over a file");
+        string left = At(".Hall.jilo.abc.draft");
+        using (var file = ProjectFile.Open(hall)) { file.KeepDraft(moved); File.Move(Directory.GetFiles(dir, ".Hall.jilo.*.draft").Single(), left); }
+        Reject(() => ProjectFile.Rename(hall, At("Now.jilo")), "rename: never over a file");
         Check(File.Exists(hall) && File.Exists(left), "rename: refused, everything stays");
-        using (ProjectFile.Open(hall)) Reject(() => ProjectFile.Rename(hall, At("Bar.sgdl")), "rename: not while another window has it open");
-        ProjectFile.Rename(hall, At("Bar.sgdl"));
-        Check(!File.Exists(hall) && !File.Exists(left) && ProjectFile.Open(At("Bar.sgdl")).Use(f => f.Recovered.Single().Document.Serialize() == moved.Serialize()), "rename: the draft of a crash goes along and is still offered");
+        using (ProjectFile.Open(hall)) Reject(() => ProjectFile.Rename(hall, At("Bar.jilo")), "rename: not while another window has it open");
+        ProjectFile.Rename(hall, At("Bar.jilo"));
+        Check(!File.Exists(hall) && !File.Exists(left) && ProjectFile.Open(At("Bar.jilo")).Use(f => f.Recovered.Single().Document.Serialize() == moved.Serialize()), "rename: the draft of a crash goes along and is still offered");
 
         // The project a window holds: its edits, its drafts and its next save go on under the new name
-        using (var held = ProjectFile.Open(At("Bar.sgdl")))
+        using (var held = ProjectFile.Open(At("Bar.jilo")))
         {
             held.KeepDraft(moved);
             Reject(() => held.Rename(older), "rename: a held project never goes over a file either");
-            using (ProjectFile.Open(At("Bar.sgdl"))) Reject(() => held.Rename(At("Lobby.sgdl")), "rename: not while a second window has it open");
-            Check(held.Path == At("Bar.sgdl") && Directory.GetFiles(dir, ".Lobby*").Length == 0, "rename: refused, the project keeps its name and leaves nothing beside the other");
-            held.Rename(At("Lobby.sgdl"));
-            held.Rename(At("lobby.sgdl"));
-            Check(held.Path == At("lobby.sgdl") && Directory.GetFiles(dir, "*.sgdl").Select(Path.GetFileName).Contains("lobby.sgdl") && Directory.GetFiles(dir, ".Bar.sgdl.*").Length == 0, "rename: another case of the letters is another name");
-            Reject(() => ProjectFile.Rename(held.Path, At("Taken away.sgdl")), "rename: it is still held");
+            using (ProjectFile.Open(At("Bar.jilo"))) Reject(() => held.Rename(At("Lobby.jilo")), "rename: not while a second window has it open");
+            Check(held.Path == At("Bar.jilo") && Directory.GetFiles(dir, ".Lobby*").Length == 0, "rename: refused, the project keeps its name and leaves nothing beside the other");
+            held.Rename(At("Lobby.jilo"));
+            held.Rename(At("lobby.jilo"));
+            Check(held.Path == At("lobby.jilo") && Directory.GetFiles(dir, "*.jilo").Select(Path.GetFileName).Contains("lobby.jilo") && Directory.GetFiles(dir, ".Bar.jilo.*").Length == 0, "rename: another case of the letters is another name");
+            Reject(() => ProjectFile.Rename(held.Path, At("Taken away.jilo")), "rename: it is still held");
             held.DiscardRecovered();
             held.Save(moved);
             Check(ProjectFile.Peek(held.Path).Serialize() == moved.Serialize(), "rename: the next save goes to the new name");
@@ -57,7 +57,7 @@ internal static partial class Program
 
     // 03-002: the project file like PopkaStudio's save_project (revision check, temporary file, replace), with the
     // fixes from audit 02-001: a conflict or a failed write keeps the local version, nothing is lost silently.
-    static void CheckStorage(StudioDocument home, string root)
+    static void CheckStorage(Document home, string root)
     {
         CheckFileNames(home, Directory.CreateDirectory(Path.Combine(root, "names")).FullName);
         string dir = Directory.CreateDirectory(Path.Combine(root, "storage")).FullName;
@@ -113,13 +113,13 @@ internal static partial class Program
             "second window is refused with the first window's version");
         string copyPath = Path.Combine(dir, "Home (copy).studio.json");
         using (var copy = b.SaveCopy(fromB, copyPath))
-            Check(copy.Saved.Serialize() == fromB.Serialize() && StudioDocument.Read(File.ReadAllText(copyPath)).Serialize() == fromB.Serialize() &&
+            Check(copy.Saved.Serialize() == fromB.Serialize() && Document.Read(File.ReadAllText(copyPath)).Serialize() == fromB.Serialize() &&
                 ProjectFile.Open(path).Use(f => f.Saved.Serialize()) == fromA.Serialize(), "local version saved as a copy");
         Reject(() => b.SaveCopy(fromB, copyPath), "copy does not overwrite a file");
         a.Dispose();
         b.Dispose();
 
-        // A file outside Studio changed it (Git, a text editor): the next save is refused too.
+        // A file outside the editor changed it (Git, a text editor): the next save is refused too.
         var c = ProjectFile.Open(path);
         File.WriteAllText(path, File.ReadAllText(path).Replace("Room Audio", "Room Sound"));
         Reject(() => c.Save(c.Saved.MoveLayer("card", 1, 1)), "external change is a conflict");
@@ -139,7 +139,7 @@ internal static partial class Program
                 "failed write leaves the old file and a draft, no temporary file");
         }
         d.Save(local);
-        Check(StudioDocument.Read(File.ReadAllText(path)).Serialize() == local.Serialize() && Leftovers(dir).Count == 0,
+        Check(Document.Read(File.ReadAllText(path)).Serialize() == local.Serialize() && Leftovers(dir).Count == 0,
             "next save succeeds and removes the draft");
 
         // Recovery: a draft of a window that is gone is offered; a live window's draft is not.
@@ -168,19 +168,26 @@ internal static partial class Program
             later.DiscardRecovered();
         }
 
-        // Studio/2 with links round-trips through the file.
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        // version 2 with links round-trips through the file.
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         string audioPath = Path.Combine(dir, "Audio.studio.json");
         using (ProjectFile.Create(audioPath, audio)) { }
-        Check(ProjectFile.Open(audioPath).Use(f => f.Saved.Serialize()) == audio.Serialize(), "Studio/2 with links survives the file");
-        File.WriteAllText(Path.Combine(dir, "Broken.studio.json"), "{\"schema\":\"extron-studio/99\",\"document\":{}}");
+        Check(ProjectFile.Open(audioPath).Use(f => f.Saved.Serialize()) == audio.Serialize(), "version 2 with links survives the file");
+        File.WriteAllText(Path.Combine(dir, "Broken.studio.json"), "{\"schema\":\"jilo/99\",\"document\":{}}");
         Reject(() => ProjectFile.Open(Path.Combine(dir, "Broken.studio.json")), "unknown version is not opened");
-        string packed = Path.Combine(dir, "Packed.sgdl");
+        string packed = Path.Combine(dir, "Packed.jilo");
         using (var zip = System.IO.Compression.ZipFile.Open(packed, System.IO.Compression.ZipArchiveMode.Create)) zip.CreateEntry("project.json");
         byte[] archive = File.ReadAllBytes(packed);
-        Reject(() => ProjectFile.Open(packed), "a packed .sgdl of a later Studio is not opened");
-        Check(File.ReadAllBytes(packed).SequenceEqual(archive), "a packed .sgdl is left as it was");
+        Reject(() => ProjectFile.Open(packed), "a packed .jilo of a later editor is not opened");
+        Check(File.ReadAllBytes(packed).SequenceEqual(archive), "a packed .jilo is left as it was");
         File.Delete(packed);
+
+        // Unsaved new projects left behind: today's .jilo and the .studio.json of earlier versions, never a held or a dot file
+        string spares = Directory.CreateDirectory(Path.Combine(root, "spares")).FullName;
+        foreach (string name in new[] { "new.jilo", "old.studio.json", ".hidden.jilo", ".hidden.studio.json" })
+            ProjectFile.Create(Path.Combine(spares, name), home).Dispose();
+        using (ProjectFile.Create(Path.Combine(spares, "held.jilo"), home))
+            Check(string.Join(" ", ProjectFile.Abandoned(spares).Select(Path.GetFileName)) == "new.jilo old.studio.json", "abandoned: .jilo and earlier .studio.json, not the held one");
     }
 
     // 03-003: 200 undo steps of a large project stay within 100 MB (866 MB when every step was a live document).

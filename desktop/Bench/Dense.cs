@@ -2,9 +2,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
 
 internal static partial class Program
@@ -16,7 +17,7 @@ internal static partial class Program
         if (size < 50 || size > 1500 || 3000 % size != 0)
             throw new ArgumentOutOfRangeException(nameof(size));
         var document = LargeProject(3000 / size, size);
-        string file = Path.Combine(dir, $"Dense-{size}.sgdl");
+        string file = Path.Combine(dir, $"Dense-{size}.jilo");
         ProjectFile.Create(file, document).Dispose();
         var window = new EditorWindow(file) { View = new Camera(.5, 40, 40) };
         var session = window.Session;

@@ -5,9 +5,9 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shell;
-using Extron.Studio.Core;
+using Editor.Core.Panels;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // The window a side panel has to itself, for another monitor (05-015). It belongs to the editor's window: above it, away and
 // closed with it, not on the taskbar. The panel's own head moves it; Windows resizes it by the edges.

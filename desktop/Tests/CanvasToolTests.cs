@@ -1,17 +1,18 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
 
 // 05-008, step 5: a control and a link are drawn by tools that need no window, and the window ends every gesture in one place.
 internal static partial class Program
 {
-    static void CheckCanvasTools(StudioDocument home)
+    static void CheckCanvasTools(Document home)
     {
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var camera = new Camera(.5, 100, 80);
         int second = audio.Size.Width + SceneLayout.Gap;
 
@@ -61,7 +62,7 @@ internal static partial class Program
             var popup = camera.ToView(2 * second + 50, 50);
             link.Update(camera, popup.X, popup.Y, false, false);
             link.Commit();
-            Check(session.Document.Behavior!.Links[^1] is { Source: "open-audio", Action: StudioAction.ShowPopup, Target: "volume" }, "an arrow to a popup shows it");
+            Check(session.Document.Behavior!.Links[^1] is { Source: "open-audio", Action: LinkAction.ShowPopup, Target: "volume" }, "an arrow to a popup shows it");
         }
 
         CheckLinkEnds(audio);
@@ -139,7 +140,7 @@ internal static partial class Program
         }
     }
 
-    static void CheckToolPreviews(StudioDocument home)
+    static void CheckToolPreviews(Document home)
     {
         const int width = 1300, height = 820;
         static SKColor[] Pixels(Action<SKCanvas> paint)
@@ -230,7 +231,7 @@ internal static partial class Program
     }
 
     // 05-017: links as FigJam's connectors. The Link tool stays on; an arrow's end is pulled to another screen
-    static void CheckLinkEnds(StudioDocument audio)
+    static void CheckLinkEnds(Document audio)
     {
         var view = new Camera(.25, 40, 120);
         int step = audio.Size.Width + SceneLayout.Gap;
@@ -266,7 +267,7 @@ internal static partial class Program
             pull.Update(view, popup.X, popup.Y, false, false);
             Check(!session.CanUndo, "the document waits for the release");
             pull.Commit();
-            Check(session.Document.Behavior!.Links.Single(l => l.Key == "to-audio") is { Target: "volume", Action: StudioAction.ShowPopup }, "an end let go on a popup leads the link there and shows it");
+            Check(session.Document.Behavior!.Links.Single(l => l.Key == "to-audio") is { Target: "volume", Action: LinkAction.ShowPopup }, "an end let go on a popup leads the link there and shows it");
             Check(session.Undo() && !session.CanUndo && session.Document.Serialize() == audio.Serialize(), "one undo brings the target back");
         }
 
@@ -304,7 +305,7 @@ internal static partial class Program
                 "an arrow drawn across a page leads to the screen it is let go on");
         }
 
-        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")) { View = view };
+        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")) { View = view };
         var w = window.Session;
         w.SetMode(EditorMode.Logic);
         string before = w.Document.Serialize();
@@ -342,7 +343,7 @@ internal static partial class Program
     // 05-082: an arrow held at the edge of the field scrolls it, so a screen outside the window can be reached
     static void CheckLinkScroll()
     {
-        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"))
+        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"))
             { ShowActivated = false, ShowInTaskbar = false, Width = 1300, Height = 800, WindowState = WindowState.Normal };
         window.Show();
         var session = window.Session;

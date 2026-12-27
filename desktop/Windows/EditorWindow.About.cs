@@ -1,14 +1,14 @@
+using Editor.Core;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
-// About Studio (05-072): over the editor as Settings, with the icon chosen there. A click on the version copies it for
+// About the editor (05-072): over the editor as Settings, with the icon chosen there. A click on the version copies it for
 // a report; Esc or a click beside it closes.
 public partial class EditorWindow
 {
@@ -25,7 +25,7 @@ public partial class EditorWindow
         {
             ShowVersion(copied: false);
             FillLinks(AboutCredit, Loc.T("AboutCredit"), ("PopkaStudio", Upstream));
-            FillLinks(AboutLinks, "{0}  ·  {1}  ·  {2}", (Loc.T("AboutSite"), Site), ("GitHub", Repository), (Loc.T("MitLicense"), License));
+            FillLinks(AboutLinks, "{0}  ·  {1}  ·  {2}", (Loc.T("AboutSite"), Links.Site), ("GitHub", Links.Repository), (Loc.T("MitLicense"), Links.License));
         }
         ShowLayer(AboutLayer, AboutScale, show);
         if (show) AboutCard.Focus(); else if (WelcomeOpen) HomeScroll.Focus(); else Surface.Focus();
@@ -54,7 +54,7 @@ public partial class EditorWindow
 
     private void AboutCopyClick(object sender, RoutedEventArgs e)
     {
-        try { PutOnClipboard("Extron GUI Studio " + AppVersion); ShowVersion(copied: true); }
+        try { PutOnClipboard(Edition.Name + " " + AppVersion); ShowVersion(copied: true); }
         catch (ExternalException) // another program holds the clipboard
         {
             ShowVersion(copied: false);

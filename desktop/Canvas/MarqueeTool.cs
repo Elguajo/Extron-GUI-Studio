@@ -1,7 +1,8 @@
-using Extron.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Editor.Canvas;
 
 // The selection frame, drawn from empty space of a screen, in Design also from between the screens. It takes the layers it
 // covers whole (DESIGN_TOOLS); in Logic the buttons, each by itself and a locked one too: links ask no more (05-084). Until

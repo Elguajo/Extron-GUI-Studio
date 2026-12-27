@@ -1,13 +1,13 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Extron.Studio.Core;
-using Extron.Studio.Export;
-using Extron.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 internal static partial class Program
 {
-    static void CheckPanelActions(StudioDocument home)
+    static void CheckPanelActions(Document home)
     {
         var session = new EditorSession(home);
         foreach (string kind in new[] { "button", "label", "shape", "slider" })
@@ -17,11 +17,9 @@ internal static partial class Program
                 $"add {kind} selects the new front layer");
         }
         var newLayers = session.Screen("home").Layers;
-        Check(newLayers.Select(l => (int)l.Data["objectId"]!).Distinct().Count() == newLayers.Count &&
-            newLayers.Where(l => l.Data["controlId"] is not null).Select(l => (int)l.Data["controlId"]!).Distinct().Count() == 4,
-            "creation keeps unique Object IDs and Control IDs");
-        NativeHomeExport.CreateFile(session.Document);
-        Check(session.Document.Behavior is null, "new basic controls export through the independent Home generator");
+        Check(string.Join(" ", newLayers.Select(l => $"{l.Data.FindId("objectId")}/{l.Data.FindId("controlId")}")) == "101/ 102/ 103/8101 104/8102 / / / /",
+            "a new control has no device numbers, the project's own layers keep theirs");
+        Check(session.Document.Behavior is null && Document.Read(session.Document.Serialize()).Serialize() == session.Document.Serialize(), "new basic controls are saved and read back");
         session.Select("mute");
         var rect = session.RectOf("mute");
         session.EditProperty("mute", "W", "200");
@@ -86,7 +84,7 @@ internal static partial class Program
     // The right card in a window: its head, its behaviour lines and a field edited from focus to Enter, Esc or the next selection
     static void CheckInspectorCard()
     {
-        var window = new EditorWindow(System.IO.Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
+        var window = new EditorWindow(System.IO.Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"));
         var session = window.Session;
         T Named<T>(string name) => (T)(window.FindName(name) ?? window.InspectorPanel.FindName(name));
         string Card() => $"{window.InspectorPanel.Line} | {Named<TextBlock>("BehaviorTitle").Text}: {string.Join("; ", window.InspectorPanel.BehaviorLines.Select(b => b.Text))} | " +
@@ -96,7 +94,7 @@ internal static partial class Program
             if (Card() != expected) throw new Exception($"{what}: {Card()}");
             Console.WriteLine($"PASS right card, {what}: {expected}");
         }
-        Is("Home | Page · start page | Links here:  | The start page: the panel shows it first. | name", "the start page");
+        Is("Home | Page · start page | Links here:  | The start page: shown first in Try. | name", "the start page");
         session.ShowScreen("audio");
         Is("Audio | Page | Links here: Аудио · Press → Audio | A click selects that button. | name", "a page a button opens");
         session.AddScreen(popup: false);

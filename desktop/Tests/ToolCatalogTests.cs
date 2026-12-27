@@ -1,11 +1,11 @@
-using System.IO;
 using System.Text.Json.Nodes;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-028: tools and properties are described in the catalogs; the window builds its bar, keys and card from them
 internal static partial class Program
@@ -50,7 +50,7 @@ internal static partial class Program
         // What may be edited is on the card of a new control, but for the fields it leaves out and those marked hidden
         foreach (var kind in ControlCatalog.All)
         {
-            var session = new EditorSession(StudioDocument.Create("tlp-pro-1025m", "Room"));
+            var session = new EditorSession(Document.Create("landscape", "Room"));
             var layer = session.Layer(session.AddLayer(kind.Key, new PixelRect(10, 10, kind.Width, kind.Height)))!;
             var data = (JsonObject)layer.Data.DeepClone();
             if (data["native"] is not JsonObject) data["native"] = new JsonObject();

@@ -1,4 +1,4 @@
-namespace Extron.Studio.Core;
+namespace Editor.Core.Panels;
 
 public enum DockSide { Left, Right }
 

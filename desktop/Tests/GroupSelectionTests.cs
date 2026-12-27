@@ -1,16 +1,17 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
+using Editor.Windows;
 using SkiaSharp;
 
 // 05-010: several layers at once. Input → expected result as written in docs/history/05-010-group-selection.md.
 internal static partial class Program
 {
-    static void CheckGroupSelection(StudioDocument home)
+    static void CheckGroupSelection(Document home)
     {
         string[] Order(EditorSession s, string screen) => s.Screen(screen).Layers.Select(l => l.Key).ToArray();
         static PixelRect By(PixelRect r, int dx, int dy) => r with { X = r.X + dx, Y = r.Y + dy };
@@ -56,8 +57,8 @@ internal static partial class Program
         var made = copies.Select(key => s.Layer(key)!).ToList();
         Check(Order(s, "home").SequenceEqual(["card", "title", "mute", "volume", "mute-2", "volume-2"]) && s.Selection == "mute-2" &&
             s.RectOf("mute-2") == By(mute, 12, 12) &&
-            s.Screen("home").Layers.Select(l => (int)l.Data["objectId"]!).Distinct().Count() == 6 &&
-            s.Screen("home").Layers.Where(l => l.Data["controlId"] is not null).Select(l => (int)l.Data["controlId"]!).Distinct().Count() == 4,
+            s.Screen("home").Layers.Select(l => l.Data.Id("objectId")).Distinct().Count() == 6 &&
+            s.Screen("home").Layers.Where(l => l.Data.FindId("controlId") is not null).Select(l => l.Data.Id("controlId")).Distinct().Count() == 4,
             "copies lie above the group in its order, with their own IDs, and become the selection");
         Check(s.Undo() && !s.CanUndo && s.Selection is null && s.Document.Serialize() == untouched, "one undo removes both copies");
         s.SelectMany(["card", "volume"]);
@@ -71,7 +72,7 @@ internal static partial class Program
             s.Document.Serialize() == untouched, "delete takes both layers; one undo restores them");
 
         // Links and screens
-        var audio = new EditorSession(ReadSample("Audio.studio.json").DuplicateLayer("open-audio").Document);
+        var audio = new EditorSession(ReadSample("Audio.json").DuplicateLayer("open-audio").Document);
         string source = audio.Document.Serialize();
         var page = audio.Screen("home").Layers.Select(l => l.Key).ToList();
         audio.SelectMany(page, "open-audio");
@@ -235,7 +236,7 @@ internal static partial class Program
         CheckGroupResize(home);
 
         // Across pages: the group keeps its arrangement, identity and links; one undo brings it home
-        window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
+        window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"));
         w = window.Session;
         window.View = new Camera(1, 0, 0);
         w.Select("open-audio");
@@ -267,12 +268,12 @@ internal static partial class Program
         }
     }
 
-    static StudioDocument ReadSample(string name) => StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", name)));
+    static Document ReadSample(string name) => Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", name)));
 
-    static bool SameOrder(this StudioDocument a, StudioDocument b) => a.Serialize() == b.Serialize();
+    static bool SameOrder(this Document a, Document b) => a.Serialize() == b.Serialize();
 
     // 05-061: a corner or a side of the common frame stretches the group
-    static void CheckGroupResize(StudioDocument home)
+    static void CheckGroupResize(Document home)
     {
         var window = new EditorWindow();
         var w = window.Session;

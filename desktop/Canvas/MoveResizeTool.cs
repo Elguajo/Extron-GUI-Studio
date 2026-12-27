@@ -1,6 +1,7 @@
-using Extron.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
-namespace Extron.Studio.Canvas;
+namespace Editor.Canvas;
 
 // One pointer gesture: moves the selection or a copy of it, stretches it by its frame, or settles a selection click on
 // release. Alt held at the press makes the copy, as in Figma; pressed later it switches snapping off, for a copy too.

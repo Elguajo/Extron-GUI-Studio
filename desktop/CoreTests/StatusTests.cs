@@ -1,8 +1,9 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Agent;
-using Extron.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Agent;
+using Editor.Core.Panels;
 
 // The line at the bottom of the window without a window (stage 05).
 internal static partial class Program
@@ -24,10 +25,10 @@ internal static partial class Program
         session.SetRect(layer.Key, layer.Rect with { X = -10 });
         var outside = line.Read();
         Check(outside.Errors == 0 && outside.Warnings == 1 && outside.Problems[0] is
-            { Kind: ProblemKind.OutsidePanel, Field: "rect", Link: null } found &&
+            { Kind: ProblemKind.OutsideCanvas, Field: "rect", Link: null } found &&
             found.Layer == layer.Key && found.LayerName == layer.Name && found.Screen == screen.Key && found.ScreenName == screen.Name,
             "status: a layer past the edge is one warning with its screen and name");
-        Check(outside.Warnings == StudioCommands.Check(session.Document).Count(i => (string)i!["severity"]! == "warning"),
+        Check(outside.Warnings == EditorCommands.Check(session.Document).Count(i => (string)i!["severity"]! == "warning"),
             "status: the window counts what the agent is told");
 
         session.ShowScreen(session.Screens[1].Key);
@@ -46,7 +47,7 @@ internal static partial class Program
         var broken = link[0]!;
         string source = (string)broken["source"]!;
         broken["target"] = "page-404";
-        var other = new EditorSession(StudioDocument.Read(data.ToJsonString()));
+        var other = new EditorSession(Document.Read(data.ToJsonString()));
         var otherLine = new StatusModel(other);
         var error = otherLine.Read();
         Check(error.Errors == 1 && error.Problems[0] is { Error: true, Kind: ProblemKind.BrokenLink, Field: "target" } bad &&
@@ -59,7 +60,7 @@ internal static partial class Program
         var flush = other.Screens[1].Layers[0];
         other.SetRect(flush.Key, flush.Rect with { X = edge.Width - flush.Width, Y = 0 });
         // After them the screens the broken link cut off
-        var told = StudioCommands.Check(other.Document).Select(i => (string?)i!["link"] ?? (string?)i["layer"] ?? (string?)i["screen"]).ToList();
+        var told = EditorCommands.Check(other.Document).Select(i => (string?)i!["link"] ?? (string?)i["layer"] ?? (string?)i["screen"]).ToList();
         Check(told.Count(key => other.Screens.All(screen => screen.Key != key)) == 3 &&
             otherLine.Read().Problems.Select(problem => problem.Link ?? problem.Layer ?? problem.Screen).SequenceEqual(told),
             "status: the window and the agent list the same problems, a layer at the very edge is none");

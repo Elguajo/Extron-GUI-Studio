@@ -1,19 +1,20 @@
 using System.IO;
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
 // 05-010: equal gaps by selection without a key object. Input → expected result as written in
 // docs/history/05-010-group-selection.md: Title, Mute and Volume of Home share the free space of their common frame
 // (gaps of 7 px), or stand 16 px apart from Title down.
 internal static partial class Program
 {
-    static void CheckSpacing(StudioDocument home, string root)
+    static void CheckSpacing(Document home, string root)
     {
-        // The arithmetic: a remainder leaves gaps that differ by a pixel, the frame and the order given stay
+        // The arithmetic: what does not divide leaves parts of a pixel, the frame and the order given stay
         PixelRect[] four = [new(40, 5, 10, 10), new(0, 1, 10, 10), new(12, 2, 10, 10), new(20, 3, 10, 10)];
         var shared = LayerGeometry.Space(four, LayerAxis.Horizontal);
-        Check(shared.SequenceEqual([four[0], four[1], four[2] with { X = 13 }, four[3] with { X = 27 }]) &&
-            LayerGeometry.Space(shared, LayerAxis.Horizontal).SequenceEqual(shared), "equal gaps: a remainder is spread by whole pixels, the outer layers stay, repeating changes nothing");
+        Check(shared.SequenceEqual([four[0], four[1], four[2] with { X = 13.33 }, four[3] with { X = 26.67 }]) &&
+            LayerGeometry.Space(shared, LayerAxis.Horizontal).SequenceEqual(shared), "equal gaps: what does not divide is shared to the hundredth, the outer layers stay, repeating changes nothing");
         PixelRect[] crowded = [new(0, 0, 50, 10), new(10, 0, 50, 10), new(50, 0, 50, 10)];
         Check(LayerGeometry.Space(crowded, LayerAxis.Horizontal).Select(r => r.X).SequenceEqual([0, 25, 50]), "layers wider than their frame overlap equally");
         Check(LayerGeometry.Gap([new(0, 0, 10, 10), new(36, 0, 10, 10), new(18, 0, 10, 10)], LayerAxis.Horizontal) == 8 &&
@@ -58,7 +59,7 @@ internal static partial class Program
         card.Apply(edit, "20");
         Check(same && session.RectOf("mute") == m && session.RectOf("volume") == v with { X = 304 } && session.SelectionGap(LayerAxis.Horizontal) == 20 &&
             session.Undo() && !session.CanUndo, "the gap field: two layers, the first stays, one undo step");
-        foreach (string bad in new[] { "abc", "", "-1", "1281", "1.5" }) Reject(() => card.Apply(edit, bad), $"gap field: \"{bad}\"");
+        foreach (string bad in new[] { "abc", "", "-1", "1281", "1.555" }) Reject(() => card.Apply(edit, bad), $"gap field: \"{bad}\"");
         Check(!session.CanUndo && card.Holds(edit), "a refused gap changes nothing");
         session.SelectMany(["mute", "volume", "title"]);
         Check(!card.Holds(edit), "another group of layers drops the edit");
@@ -84,7 +85,7 @@ internal static partial class Program
         Reject(() => session.SpaceSelection(LayerAxis.Horizontal), "equal gaps in Logic");
 
         // Links and IDs follow the layers; a saved copy reopens the same and the original file is untouched
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         string dir = Directory.CreateDirectory(Path.Combine(root, "space")).FullName;
         string original = Path.Combine(dir, "Audio.studio.json"), copy = Path.Combine(dir, "Audio copy.studio.json");
         using (ProjectFile.Create(original, audio)) { }

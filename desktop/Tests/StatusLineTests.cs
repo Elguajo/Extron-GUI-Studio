@@ -6,16 +6,17 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-016: the status bar in the window. What the problems are is checked without one, in CoreTests/StatusTests
 internal static partial class Program
 {
     static void CheckStatusLine(string dir)
     {
-        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json");
+        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
         string file = Path.Combine(dir, "Line.studio.json");
         File.WriteAllText(file, AudioWithWayBack().Serialize());
         bool dots = AppSettings.Current.DottedGrid;
@@ -34,7 +35,7 @@ internal static partial class Program
         double top = line.TranslatePoint(new Point(), space).Y;
         Check(Math.Abs(line.ActualHeight - 28) < 1 && Math.Abs(top - space.ActualHeight) < 1 && Math.Abs(line.ActualWidth - space.ActualWidth) < 1,
             $"status bar: it lies under the canvas, not over it ({line.ActualWidth:F1} x {line.ActualHeight:F1} at {top:F1} of {space.ActualHeight:F1})");
-        Check(Text("StatusPanel") == "TLP Pro 1025M · 1280 × 800" && Problems() == "0 0" && Text("StatusScreen") == session.Screen("home").Name &&
+        Check(Text("StatusPanel") == "Landscape · 1280 × 800" && Problems() == "0 0" && Text("StatusScreen") == session.Screen("home").Name &&
             Text("Status") == "" && (string)Part<Button>("StatusSave").Content == "Saved", "status bar: a clean project");
         var none = window.ProblemMenu();
         Check(none.Items.Count == 1 && !((MenuItem)none.Items[0]).IsEnabled && (string)((MenuItem)none.Items[0]).Header == "No problems" && none.Placement == PlacementMode.Top,
@@ -44,7 +45,7 @@ internal static partial class Program
         // The model opens what it did at the top of the right panel (05-044)
         var model = Part<Button>("PanelButton");
         var models = window.PanelMenu();
-        Check(model.IsEnabled && ((string)model.ToolTip).StartsWith("TLP Pro 1025M", StringComparison.Ordinal) && models.PlacementTarget == model &&
+        Check(model.IsEnabled && ((string)model.ToolTip).StartsWith("Landscape", StringComparison.Ordinal) && models.PlacementTarget == model &&
             models.Items.Cast<MenuItem>().Select(entry => (string)entry.Header).SequenceEqual(["Make start page", "Enable Offline Page"]), "status bar: the model opens the start page and Offline Page");
         models.Items.Cast<MenuItem>().Last().RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Check((string)window.PanelMenu().Items.Cast<MenuItem>().Last().Header == "Disable Offline Page" && session.Undo(), "status bar: Offline Page is turned on there");
@@ -75,7 +76,7 @@ internal static partial class Program
         Loc.Instance.Language = "en";
         Click(Part<Button>("StatusSave"));
         Check(!window.Modified && (string)Part<Button>("StatusSave").Content == "Saved" &&
-            new EditorSession(StudioDocument.Read(File.ReadAllText(file))).RectOf("open-audio").X == -1,
+            new EditorSession(Document.Read(File.ReadAllText(file))).RectOf("open-audio").X == -1,
             "status bar: a click saves the project");
         session.Undo();
         Check(Problems() == "0 0" && (string)Part<Button>("StatusSave").Content == "● Not saved", "status bar: undo takes the warning away");

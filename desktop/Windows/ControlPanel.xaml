@@ -1,6 +1,6 @@
-<local:Card x:Class="Extron.Studio.Windows.ControlPanel"
+<local:Card x:Class="Editor.Windows.ControlPanel"
             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-            xmlns:local="clr-namespace:Extron.Studio.Windows" Flat="True" WindowChrome.IsHitTestVisibleInChrome="True" MinHeight="44"
+            xmlns:local="clr-namespace:Editor.Windows" Flat="True" WindowChrome.IsHitTestVisibleInChrome="True" MinHeight="44"
             Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="11,0,8,0"
             AutomationProperties.Name="{local:T ControlBar}">
  <!-- The styles are the window's (EditorWindow.xaml), found once the panel stands in it -->

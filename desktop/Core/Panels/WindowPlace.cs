@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Extron.Studio.Core;
+namespace Editor.Core.Panels;
 
 // A side panel's own window on the screens (05-015), in their pixels: monitors differ in scale. The same record is a
 // monitor's free area.

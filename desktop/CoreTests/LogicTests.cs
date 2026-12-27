@@ -1,10 +1,11 @@
-using Extron.Studio.Core;
-using Extron.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
 // Work in Logic with several buttons, a chosen arrow and the way through the screens (05-084)
 internal static partial class Program
 {
-    static void CheckLogic(StudioDocument home)
+    static void CheckLogic(Document home)
     {
         // Home with three buttons more, a page and a popup
         var session = new EditorSession(home);
@@ -21,7 +22,7 @@ internal static partial class Program
         session.SetMode(EditorMode.Logic);
         Check(session.LinkSources.SequenceEqual(buttons), "Logic: of what is selected the buttons can be linked");
         session.CreateLinks(session.LinkSources, page);
-        Check(buttons.All(button => session.LinksFrom(button) is [{ Event: ControlEvent.Press, Action: StudioAction.Navigate } link] && link.Target == page) &&
+        Check(buttons.All(button => session.LinksFrom(button) is [{ Event: ControlEvent.Press, Action: LinkAction.Navigate } link] && link.Target == page) &&
             session.Selected.Count == 4 && session.Undo() && session.Document.Serialize() == built.Serialize() && session.Redo(), "three buttons linked at once: one undo step, the selection stays");
         var linked = session.Document;
         session.CreateLinks(buttons, page);
@@ -33,10 +34,10 @@ internal static partial class Program
         // An arrow let go in the empty
         session.Select("mute");
         string made = session.CreateLinksToNew(session.LinkSources, popup: true);
-        Check(session.Screen(made) is { Kind: ScreenKind.Popup, Name: "Popup 2" } && session.LinksFrom("mute") is [{ Action: StudioAction.ShowPopup } shows] && shows.Target == made && session.Selection == "mute" &&
+        Check(session.Screen(made) is { Kind: ScreenKind.Popup, Name: "Popup 2" } && session.LinksFrom("mute") is [{ Action: LinkAction.ShowPopup } shows] && shows.Target == made && session.Selection == "mute" &&
             session.Undo() && ReferenceEquals(session.Document, linked), "a new popup with the link to it is one undo step");
         made = session.CreateLinksToNew(["mute"], popup: false);
-        Check(session.Screen(made).Kind == ScreenKind.Page && session.LinksFrom("mute") is [{ Action: StudioAction.Navigate }], "the same with a page");
+        Check(session.Screen(made).Kind == ScreenKind.Page && session.LinksFrom("mute") is [{ Action: LinkAction.Navigate }], "the same with a page");
         var single = new EditorSession(home);
         single.SetMode(EditorMode.Logic);
         made = single.CreateLinksToNew(["mute"], popup: false);
@@ -45,7 +46,7 @@ internal static partial class Program
         // Copied from one button, given to others
         session.Undo();
         session.CreateLinks(["mute"], popup);
-        session.EditLink(session.LinksFrom("mute")[0].Key, ControlEvent.Release, StudioAction.HidePopup);
+        session.EditLink(session.LinksFrom("mute")[0].Key, ControlEvent.Release, LinkAction.HidePopup);
         session.CreateLinks(["mute"], page);
         session.Select("mute");
         var set = session.SelectionLinks!;
@@ -53,7 +54,7 @@ internal static partial class Program
         session.SelectMany(buttons);
         Check(session.SelectionLinks is null && session.CanTakeLinks(set), "links are copied from one button and given to several");
         session.GiveLinks(set);
-        Check(buttons.All(button => session.LinksFrom(button) is [{ Action: StudioAction.Navigate }, { Event: ControlEvent.Release, Action: StudioAction.HidePopup } hides] && hides.Target == popup) &&
+        Check(buttons.All(button => session.LinksFrom(button) is [{ Action: LinkAction.Navigate }, { Event: ControlEvent.Release, Action: LinkAction.HidePopup } hides] && hides.Target == popup) &&
             session.Undo() && ReferenceEquals(session.Document, before), "given links keep their event and action, join those there and are one undo step");
         var other = new EditorSession(session.Document);
         other.SetMode(EditorMode.Logic);
@@ -96,7 +97,7 @@ internal static partial class Program
         CheckFlow();
     }
 
-    static void CheckScreenMap(StudioDocument home)
+    static void CheckScreenMap(Document home)
     {
         var audio = AudioSample();
         int across = audio.Size.Width + ScreenMap.Gap, down = audio.Size.Height + ScreenMap.Below;
@@ -107,7 +108,7 @@ internal static partial class Program
         session.PlaceScreen("volume", new(across, down));
         Check(session.Places["volume"] == new ScreenPlace(across, down) && session.Places["home"] == new ScreenPlace(0, 0) && session.Places["audio"] == new ScreenPlace(across, 0), "map: one screen moves, the others stay");
         var moved = session.Document;
-        var reopened = StudioDocument.Read(moved.Serialize());
+        var reopened = Document.Read(moved.Serialize());
         Check(reopened.Serialize() == moved.Serialize() && new EditorSession(reopened).Places.SequenceEqual(session.Places) && Ids(reopened).SequenceEqual(Ids(audio)) && reopened.Behavior!.Links.SequenceEqual(audio.Behavior!.Links),
             "map: saved and opened again with the same places, IDs and links");
         Check(moved.ForPanel().Serialize() == audio.Serialize(), "map: a panel gets nothing of it");
@@ -140,21 +141,21 @@ internal static partial class Program
 
         Check(Asked(audio, $$"""[{"op":"placeScreen","screen":"volume","x":{{across}},"y":{{down}}}]""").Serialize() == moved.Serialize(), "map: an agent places a screen as the editor does");
         Check(Asked(session.Document, """[{"op":"arrangeScreens"}]""").Serialize() == laid.Serialize() &&
-            Extron.Studio.Core.Agent.StudioCommands.Describe(audio, moved) is [{ } told] && (string)told["change"]! == "screenMoved", "map: and lays them out; the answer names what moved");
+            Editor.Core.Agent.EditorCommands.Describe(audio, moved) is [{ } told] && (string)told["change"]! == "screenMoved", "map: and lays them out; the answer names what moved");
         Reject(() => audio.PlaceScreen("nowhere", 0, 0), "map: an unknown screen");
         foreach (string place in new[] { "[1]", "[1,\"2\"]", "7", "[2000000,0]", "null" })
-            Reject(() => StudioDocument.Read(moved.Serialize().Replace($"\"place\":[{across},{down}]", $"\"place\":{place}")), $"map: a file with the place {place}");
+            Reject(() => Document.Read(moved.Serialize().Replace($"\"place\":[{across},{down}]", $"\"place\":{place}")), $"map: a file with the place {place}");
     }
 
     static void CheckFlow()
     {
-        static IEnumerable<string> Told(StudioDocument document) => document.Flow().Problems.Select(item => $"{item.Key} {item.Problem}");
+        static IEnumerable<string> Told(Document document) => document.Flow().Problems.Select(item => $"{item.Key} {item.Problem}");
         var audio = AudioSample();
         Check(Told(audio).SequenceEqual(["audio NoWayOut"]), "flow: a page whose popup only closes is a dead end");
         Check(!Told(AudioWithWayBack()).Any(), "flow: a way on through the popup is enough");
         var page = audio.AddPage("Lost");
         Check(Told(page.Document).SequenceEqual(["audio NoWayOut", $"{page.Key} NoWayIn"]), "flow: a page nothing leads to is told once, not as a dead end too");
-        var held = audio.RemoveLink(audio.Behavior!.Links.First(link => link.Action == StudioAction.HidePopup).Key);
+        var held = audio.RemoveLink(audio.Behavior!.Links.First(link => link.Action == LinkAction.HidePopup).Key);
         Check(Told(held).SequenceEqual(["audio NoWayOut", "volume NoWayOut"]), "flow: a popup no button closes");
         Check(!Told(audio.WithLinks([])).Any(), "flow: nothing is said of a project without links, its program runs it");
 
@@ -162,7 +163,7 @@ internal static partial class Program
         var line = new StatusModel(session);
         var read = line.Read();
         Check(read.Problems.Select(problem => problem.Kind).SequenceEqual([ProblemKind.NoWayOut, ProblemKind.NoWayOut]) && read is { Errors: 0, Warnings: 2 } &&
-            Extron.Studio.Core.Agent.StudioCommands.Check(session.Document).Select(issue => (string?)issue!["screen"]).SequenceEqual(read.Problems.Select(problem => problem.Screen)), "status: the window and the agent tell the same dead ends");
+            Editor.Core.Agent.EditorCommands.Check(session.Document).Select(issue => (string?)issue!["screen"]).SequenceEqual(read.Problems.Select(problem => problem.Screen)), "status: the window and the agent tell the same dead ends");
         line.Show(read.Problems[1]);
         Check(session.ActiveScreen == "volume" && session.Selection is null, "status: a click on it shows the screen");
         Check(line.Idle() is [{ Screen: "volume", Buttons: ["close-volume"] } idle] && read.Warnings == 2, "status: a button without a link is told apart and not counted");

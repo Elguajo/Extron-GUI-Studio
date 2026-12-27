@@ -1,7 +1,8 @@
-using Extron.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Extron.Studio.Canvas;
+namespace Editor.Canvas;
 
 // Button, Label, Shape or Slider drawn on a screen: a drag gives the rect, a click the kind's usual size.
 public sealed class CreateControlTool : ICanvasTool
@@ -65,8 +66,8 @@ public sealed class CreateControlTool : ICanvasTool
 
     private Placed Page() => SceneLayout.Place(session).First(p => p.Screen.Key == screen);
 
-    // Whole panel pixels inside the panel, from any corner to the opposite one
-    public static PixelRect RectFor(PanelSize size, string kind, double fromX, double fromY, double toX, double toY, bool click)
+    // Whole pixels inside the screen, from any corner to the opposite one
+    public static PixelRect RectFor(CanvasSize size, string kind, double fromX, double fromY, double toX, double toY, bool click)
     {
         static int Round(double n) => (int)Math.Round(n, MidpointRounding.AwayFromZero);
         int x = Math.Clamp(Round(click ? fromX : Math.Min(fromX, toX)), 0, size.Width - 1);

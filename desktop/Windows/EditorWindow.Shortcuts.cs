@@ -1,6 +1,6 @@
 using System.Windows;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // Help › Keyboard shortcuts, Ctrl+/ and the button in the status bar (05-073): every key at a glance, as in Excel for
 // the web. The keys themselves are changed in Settings › Keys.

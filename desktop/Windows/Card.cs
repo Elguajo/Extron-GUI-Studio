@@ -4,7 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // A floating panel over the canvas with PopkaStudio's shadow (studio.css .card: 0 14px 40px rgba(0,0,0,.45)).
 // A DropShadowEffect on the panel is run again on every frame the canvas under it changes: panning ran at 30 fps

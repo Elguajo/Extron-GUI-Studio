@@ -1,6 +1,7 @@
 using System.IO;
-using Extron.Studio.Canvas;
-using Extron.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
 // 05-079: the state the selected buttons are drawn in while they are edited. A way to look: the document, the history and
@@ -9,7 +10,7 @@ internal static partial class Program
 {
     static void CheckShownState()
     {
-        var sample = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Restaurant.studio.json")));
+        var sample = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Restaurant.json")));
         var session = new EditorSession(sample);
         var buttons = session.Screens[0].Layers.Where(layer => layer.Kind == "button").Select(layer => layer.Key).ToList();
         var (one, two, other) = (buttons[0], buttons[1], buttons[2]);
@@ -23,7 +24,7 @@ internal static partial class Program
             using var bitmap = new SKBitmap(session.Size.Width, session.Size.Height);
             using (var canvas = new SKCanvas(bitmap)) CanvasRenderer.DrawScreen(canvas, session, session.Screens[0], session.Size);
             var rect = session.RectOf(key);
-            return bitmap.GetPixel(rect.X + rect.Width / 2, rect.Y + 5);
+            return bitmap.GetPixel((int)(rect.X + rect.Width / 2), (int)rect.Y + 5);
         }
         bool Drawn(string key, SKColor colour) => !Draws || At(key) == colour;
         SKColor Fill(string key, string role) => SKColor.Parse(session.Layer(key)!.Data["states"]![role]!["fill"]!.GetValue<string>());

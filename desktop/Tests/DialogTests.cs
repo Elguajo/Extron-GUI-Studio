@@ -6,8 +6,8 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
-using Extron.Studio.Core;
-using Extron.Studio.Windows;
+using Editor.Core.Model;
+using Editor.Windows;
 
 internal static partial class Program
 {
@@ -24,7 +24,7 @@ internal static partial class Program
         var file = Path.Combine(dir, "Dialogs.studio.json");
         var window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
         window.Show();
-        window.CreateProject(file, "tlp-pro-300m-portrait");
+        window.CreateProject(file, "portrait");
         string disk = File.ReadAllText(file);
         window.Session.AddScreen(false);
         var root = (Grid)window.Content;

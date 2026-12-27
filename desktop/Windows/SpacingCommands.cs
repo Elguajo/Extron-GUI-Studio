@@ -1,7 +1,7 @@
 using System.Windows.Input;
-using Extron.Studio.Core;
+using Editor.Core.Model;
 
-namespace Extron.Studio.Windows;
+namespace Editor.Windows;
 
 // The gaps between the selected layers: shared out equally, larger, smaller, none (GUI Designer's Horizontal and
 // Vertical Spacing, 05-057)

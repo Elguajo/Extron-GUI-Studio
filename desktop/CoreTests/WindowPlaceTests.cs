@@ -1,4 +1,4 @@
-using Extron.Studio.Core;
+using Editor.Core.Panels;
 
 // 05-015: a side panel's own window on the monitors there are
 internal static partial class Program
@@ -20,6 +20,6 @@ internal static partial class Program
 
         Check(main.Meets(new(1919, 1039, 400, 600)) && !main.Meets(new(1920, 0, 400, 600)) && !main.Meets(new(0, 1040, 400, 600)) && !main.Meets(new(-400, 0, 400, 600)), "own window: it lies on another by a corner, not by standing beside");
         Check(!SideDock.Out(-24, 300, 0, 0, 1440, 900) && SideDock.Out(-25, 300, 0, 0, 1440, 900) && SideDock.Out(1465, 300, 0, 0, 1440, 900) &&
-            SideDock.Out(700, -25, 0, 0, 1440, 900) && SideDock.Out(700, 925, 0, 0, 1440, 900) && !SideDock.Out(700, 924, 0, 0, 1440, 900), "own window: more than 24 px past any edge of the Studio window");
+            SideDock.Out(700, -25, 0, 0, 1440, 900) && SideDock.Out(700, 925, 0, 0, 1440, 900) && !SideDock.Out(700, 924, 0, 0, 1440, 900), "own window: more than 24 px past any edge of the editor window");
     }
 }

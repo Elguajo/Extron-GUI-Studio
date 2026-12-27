@@ -1,5 +1,6 @@
 using System.IO;
-using Extron.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
 // 05-008, step 9: Try is a run beside the editor. Whatever the finger does, the document, the undo history, the mode,
 // the screen and the selection are afterwards as they were, and the next run starts from the beginning.
@@ -7,7 +8,7 @@ internal static partial class Program
 {
     static void CheckTry()
     {
-        var sample = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var sample = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         foreach (var mode in new[] { EditorMode.Design, EditorMode.Logic })
         {
             var session = new EditorSession(sample);
@@ -95,7 +96,7 @@ internal static partial class Program
         Check(popup.TryPage == "home" && popup.ActiveScreen == "volume", "Try from a popup starts on the start page");
         popup.StopTry();
         Check(popup.ActiveScreen == "volume", "leaving Try shows the popup again");
-        var broken = new EditorSession(sample.WithLinks([new VisualLink("lost", "open-audio", ControlEvent.Press, StudioAction.Navigate, "nowhere")]));
+        var broken = new EditorSession(sample.WithLinks([new VisualLink("lost", "open-audio", ControlEvent.Press, LinkAction.Navigate, "nowhere")]));
         Reject(broken.StartTry, "Try refuses a broken link");
         Check(!broken.Trying && broken.CanEdit, "a refused Try leaves the editor as it was");
     }

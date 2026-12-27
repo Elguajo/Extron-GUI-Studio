@@ -1,4 +1,4 @@
-namespace Jilo.Studio.Core.Panels;
+namespace Editor.Core.Panels;
 
 // The project tabs of the top bar (05-054): how wide they are and which one is shown after another is closed. The rules
 // are Figma's: all tabs are the same width and share the room once it is short.

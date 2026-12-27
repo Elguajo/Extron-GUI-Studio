@@ -3,16 +3,17 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-026: which tool takes a press, and what is under the mouse, decided without a window
 internal static partial class Program
 {
-    static void CheckCanvasInput(StudioDocument home)
+    static void CheckCanvasInput(Document home)
     {
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var camera = new Camera(.5, 40, 60);
         var session = new EditorSession(audio);
         PressResult Press(string chosen, double x, double y, bool twice = false)
@@ -69,7 +70,7 @@ internal static partial class Program
         window.Close();
 
         // The window's own mouse handler. A test cannot place the mouse, so the view brings each spot under it
-        window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
+        window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"));
         w = window.Session;
         var surface = (FrameworkElement)window.FindName("Surface");
         var mouse = Mouse.GetPosition(surface);

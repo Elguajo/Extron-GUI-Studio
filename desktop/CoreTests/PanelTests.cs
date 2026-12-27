@@ -1,8 +1,9 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Agent;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Agent;
+using Editor.Core.Panels;
 
 // 05-008, step 7: the editor's panels without a window. After every action, undo and reopen a panel says what the
 // document's own JSON says.
@@ -11,7 +12,7 @@ internal static partial class Program
     static void CheckPanels(string dir)
     {
         string file = Path.Combine(dir, "Panels.studio.json");
-        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"), file);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"), file);
         using var project = ProjectFile.Open(file);
         var sample = project.Saved;
         CheckLayerList(project, sample);
@@ -36,11 +37,11 @@ internal static partial class Program
         Check(session.Mode == EditorMode.Design && !session.Trying && !session.Undo() && !session.Redo() && told == 0, "blank: no Logic, no Try, no history");
         Reject(() => session.AddScreen(false), "blank: a page needs a panel");
         Reject(() => session.Settle("Room"), "blank: there is nothing to save");
-        Reject(() => session.ChoosePanel("tlp-pro-999", "Room"), "blank: an unknown panel");
+        Reject(() => session.ChoosePreset("tlp-pro-999", "Room"), "blank: an unknown panel");
         Check(session.Blank, "blank: a refused panel changes nothing");
-        session.ChoosePanel("portrait", "New");
-        Check(!session.Blank && session.CanEdit && session.CanUndo && !session.Edited && session.Size == new PanelSize(320, 480) && told == 1, "blank: the panel makes it a project");
-        Reject(() => session.ChoosePanel("landscape", "New"), "blank: the panel is chosen once");
+        session.ChoosePreset("portrait", "New");
+        Check(!session.Blank && session.CanEdit && session.CanUndo && !session.Edited && session.Size == new CanvasSize(320, 480) && told == 1, "blank: the panel makes it a project");
+        Reject(() => session.ChoosePreset("landscape", "New"), "blank: the panel is chosen once");
         session.AddScreen(false);
         session.SetMode(EditorMode.Logic);
         Check(session.Edited && session.Undo() && !session.Edited && !session.Blank && session.Undo() && session.Blank && session.Mode == EditorMode.Design && !session.Undo(), "blank: undo goes back to the empty canvas, in Design");
@@ -57,28 +58,28 @@ internal static partial class Program
         Reject(() => session.ChooseCanvas(new(0, 100), "Room"), "own size: an empty canvas");
         Check(session.Blank, "own size: a refused one changes nothing");
         session.ChooseCanvas(new(900, 500), "Room");
-        Check(!session.Blank && session.Size == new PanelSize(900, 500) && session.Document.Profile is null && !session.Edited && session.CanUndo, "own size: the project has it");
+        Check(!session.Blank && session.Size == new CanvasSize(900, 500) && session.Document.Preset is null && !session.Edited && session.CanUndo, "own size: the project has it");
         string key = session.AddLayer("button", new PixelRect(700, 400, 120, 42));
         Check(new StatusModel(session).Read().Problems.Count == 0, "own size: the edge is the canvas's");
         session.Select(null);
         var card = new InspectorModel(session);
         card.Apply(card.Begin(EditorSession.CanvasWidth, "900")!, "760");
-        Check(session.Size == new PanelSize(760, 500) && new StatusModel(session).Read() is { Warnings: 1 } && session.Undo() && session.Size.Width == 900, "own size: the width is a field, one step back; what no longer fits is a warning");
+        Check(session.Size == new CanvasSize(760, 500) && new StatusModel(session).Read() is { Warnings: 1 } && session.Undo() && session.Size.Width == 900, "own size: the width is a field, one step back; what no longer fits is a warning");
         Reject(() => card.Apply(card.Begin(EditorSession.CanvasHeight, "500")!, "tall"), "own size: a height in words");
         Reject(() => card.Apply(card.Begin(EditorSession.CanvasHeight, "500")!, "10001"), "own size: a height too large");
-        session.SetPanel("landscape");
-        Check(session.Document.Profile == "landscape" && session.Size.Width == 1280 && session.RectOf(key) == new PixelRect(700, 400, 120, 42), "own size: a touch panel takes it over, the controls stay");
-        Reject(() => session.SetPanel("portrait"), "own size: a touch panel is not changed");
+        session.SetPreset("landscape");
+        Check(session.Document.Preset == "landscape" && session.Size.Width == 1280 && session.RectOf(key) == new PixelRect(700, 400, 120, 42), "own size: a touch panel takes it over, the controls stay");
+        Reject(() => session.SetPreset("portrait"), "own size: a touch panel is not changed");
         Reject(() => session.EditProperty(session.ActiveScreen, EditorSession.CanvasWidth, "500", true), "own size: a touch panel's size is its own");
-        Check(session.Undo() && session.Document.Profile is null && session.Undo() && session.Undo() && session.Blank && session.Redo() && session.Size == new PanelSize(900, 500), "own size: undo leads back to the empty canvas");
+        Check(session.Undo() && session.Document.Preset is null && session.Undo() && session.Undo() && session.Blank && session.Redo() && session.Size == new CanvasSize(900, 500), "own size: undo leads back to the empty canvas");
 
         // The agent's operations
-        var drawn = StudioDocument.Create(new PanelSize(900, 500), "Room");
-        var (document, _) = StudioCommands.ApplyAll(drawn, new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 }));
-        var overview = StudioCommands.Overview(document);
-        Check(document.Size == new PanelSize(400, 300) && overview["profile"] is null && overview["schema"]!.GetValue<string>() == "jilo/3" &&
-            StudioCommands.ApplyAll(document, new JsonArray(new JsonObject { ["op"] = "setPanel", ["profile"] = "portrait" })).Document.Profile == "portrait", "own size: the agent sees and changes it");
-        Reject(() => StudioCommands.ApplyAll(StudioDocument.Create("landscape", "Room"), new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 })), "own size: the agent keeps a touch panel's size");
+        var drawn = Document.Create(new CanvasSize(900, 500), "Room");
+        var (document, _) = EditorCommands.ApplyAll(drawn, new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 }));
+        var overview = EditorCommands.Overview(document);
+        Check(document.Size == new CanvasSize(400, 300) && overview["profile"] is null && overview["schema"]!.GetValue<string>() == "jilo/4" &&
+            EditorCommands.ApplyAll(document, new JsonArray(new JsonObject { ["op"] = "setPreset", ["profile"] = "portrait" })).Document.Preset == "portrait", "own size: the agent sees and changes it");
+        Reject(() => EditorCommands.ApplyAll(Document.Create("landscape", "Room"), new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 })), "own size: the agent keeps a touch panel's size");
     }
 
     // 05-054: the project tabs
@@ -120,7 +121,7 @@ internal static partial class Program
         return new EditorSession(copy.Saved);
     }
 
-    static void CheckInspector(ProjectFile project, StudioDocument sample)
+    static void CheckInspector(ProjectFile project, Document sample)
     {
         var session = new EditorSession(sample);
         var card = new InspectorModel(session);
@@ -129,7 +130,7 @@ internal static partial class Program
         {
             var state = panel.Read();
             var data = s.Document.Snapshot();
-            var screens = data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Append(data["offline"]).ToList();
+            var screens = data["pages"]!.AsArray().Concat(data["popups"]!.AsArray()).Append(data["offline"]).Where(screen => screen is not null).ToList();
             var screen = screens.Single(n => (string)n!["page"]!["key"]! == s.ActiveScreen)!;
             if (!JsonNode.DeepEquals(state.Screen.Page, screen["page"])) return false;
             var layers = screen["layers"]!.AsArray().Where(l => s.Selected.Contains((string)l!["key"]!)).ToList();
@@ -186,14 +187,14 @@ internal static partial class Program
 
         session.SetMode(EditorMode.Logic);
         bool logic = card is { ShowsProperties: false, ShowsCode: true } && card.Read() is { CanRename: false, Hint: BehaviorHint.None } && card.Begin("W", "172") is null &&
-            card.ActionsFor("to-audio").Count == 0 && card.ActionsFor("show-volume").SequenceEqual([StudioAction.ShowPopup, StudioAction.HidePopup]);
+            card.ActionsFor("to-audio").Count == 0 && card.ActionsFor("show-volume").SequenceEqual([LinkAction.ShowPopup, LinkAction.HidePopup]);
         session.StartTry();
         bool hidden = !card.Shown;
         session.StopTry();
         Check(logic && hidden && card.Shown, "inspector: Logic shows the record and the link's actions, Try only the head");
     }
 
-    static void CheckScreenList(ProjectFile project, StudioDocument sample)
+    static void CheckScreenList(ProjectFile project, Document sample)
     {
         var session = new EditorSession(sample);
         var tree = new ScreenList(session);
@@ -209,7 +210,7 @@ internal static partial class Program
                 expected.Add((null, "Popup", "popups", 0, false));
                 if (panel.PopupsOpen) expected.AddRange(popups.Select(n => Row(n, "popup", 1)));
             }
-            if ((bool)data["offline"]!["enabled"]!) expected.Add(Row(data["offline"], "offline"));
+            if ((bool?)data["offline"]?["enabled"] == true) expected.Add(Row(data["offline"], "offline"));
             return panel.Rows().Select(r => (r.Key, r.Name, r.Kind, r.Level, r.Selected)).SequenceEqual(expected);
         }
 
@@ -246,11 +247,11 @@ internal static partial class Program
         session.SetMode(EditorMode.Logic);
         Check(!tree.CanStart("audio") && !tree.CanRename("audio"), "screen list: Logic changes no screens");
 
-        var single = new ScreenList(new EditorSession(StudioDocument.Read(ReadHome())));
-        Check(single.Rows().Single() is { Key: "home", Kind: "start", Selected: true }, "screen list: the single page of a Studio/1 project starts the panel");
+        var single = new ScreenList(new EditorSession(Document.Read(ReadHome())));
+        Check(single.Rows().Single() is { Key: "home", Kind: "start", Selected: true }, "screen list: the single page of a version 1 project starts the panel");
     }
 
-    static void CheckLayerList(ProjectFile project, StudioDocument sample)
+    static void CheckLayerList(ProjectFile project, Document sample)
     {
         var session = new EditorSession(sample);
         var list = new LayerList(session);

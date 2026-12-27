@@ -1,7 +1,8 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
 // 05-019: an edit reads again only what it changed, and a draft is written without the window waiting for it. What is
@@ -84,7 +85,7 @@ internal static partial class Program
             var rects = fresh.SelectedLayers.Select(layer => layer.Rect).ToArray();
             var look = fresh.SelectedLayers;
             var alike = fresh.Selection is null ? [] : fresh.OwnerOf(fresh.Selection)!.Layers
-                .Where(layer => fresh.IsSelected(layer.Key) || layer.Free && look.Any(one => StudioDocument.LookAlike(one.Data, layer.Data))).Select(layer => layer.Key);
+                .Where(layer => fresh.IsSelected(layer.Key) || layer.Free && look.Any(one => Document.LookAlike(one.Data, layer.Data))).Select(layer => layer.Key);
             return session.SelectedLayers.Select(layer => (layer.Key, layer.Rect, layer.Name, layer.Locked, layer.Hidden, layer.Group))
                     .SequenceEqual(look.Select(layer => (layer.Key, layer.Rect, layer.Name, layer.Locked, layer.Hidden, layer.Group))) &&
                 session.SelectedLayers.Zip(look).All(two => JsonNode.DeepEquals(two.First.Data, two.Second.Data)) &&
@@ -151,8 +152,8 @@ internal static partial class Program
             looks.Add(turned);
         }
         bool hashes = true;
-        foreach (var a in looks) foreach (var b in looks) hashes &= !StudioDocument.LookAlike(a, b) || StudioDocument.LookHash(a) == StudioDocument.LookHash(b);
-        Check(hashes && StudioDocument.LookAlike(looks[0], looks[4]), "kept looks: layers that look alike have one hash, whatever the letters, the order and the form of a number");
+        foreach (var a in looks) foreach (var b in looks) hashes &= !Document.LookAlike(a, b) || Document.LookHash(a) == Document.LookHash(b);
+        Check(hashes && Document.LookAlike(looks[0], looks[4]), "kept looks: layers that look alike have one hash, whatever the letters, the order and the form of a number");
     }
 
     // The colours and the glyphs kept for a layer draw the pixels a new session draws
@@ -273,7 +274,7 @@ internal static partial class Program
               "flat": [{}, [], true, "x"], "lists": [[1, 2], [], [{ "a": [] }]] }
             """);
         string path = Path.Combine(dir, "Text.studio.json");
-        using (var file = ProjectFile.Create(path, StudioDocument.Read(data.ToJsonString())))
+        using (var file = ProjectFile.Create(path, Document.Read(data.ToJsonString())))
         {
             string text = File.ReadAllText(path), start = "        \"native\": {\n";
             string native = text[text.IndexOf(start, StringComparison.Ordinal)..];
@@ -284,7 +285,7 @@ internal static partial class Program
                 """  "flat": [{}, [], true, "x"],""", """  "lists": [""", """    [1, 2],""", """    [],""", """    [""", """      {""", """        "a": []""", """      }""", """    ]""", """  ]""", """}"""
             }.Select(line => $"        {line}\n"));
             Check(native.StartsWith(expected[..^1], StringComparison.Ordinal), $"project text: odd words, numbers and lists are written as before {native[..Math.Min(native.Length, expected.Length)]}");
-            Check(StudioDocument.Read(text).Serialize() == StudioDocument.Read(data.ToJsonString()).Serialize(), "project text: they are read back the same");
+            Check(Document.Read(text).Serialize() == Document.Read(data.ToJsonString()).Serialize(), "project text: they are read back the same");
         }
         File.Delete(path);
     }
@@ -292,9 +293,9 @@ internal static partial class Program
     // Versions of the document share what an edit left alone, so an edit must never reach an earlier one
     static void CheckSharedVersions()
     {
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var page = audio.Behavior!.StartPage;
-        (string Name, Func<StudioDocument, StudioDocument> Do)[] edits =
+        (string Name, Func<Document, Document> Do)[] edits =
         [
             ("a move", d => d.MoveLayer("open-audio", 3, 4)),
             ("a size", d => d.WithRect("open-audio", new(1, 2, 30, 40))),
@@ -315,7 +316,7 @@ internal static partial class Program
             ("pasted", d => d.PasteLayers(d.TakeLayers(["open-audio"], "here"), [page, "audio"], 7, 7, home: true).Document),
             ("a page", d => d.AddPage("Hall").Document),
             ("a popup", d => d.AddPopup("Sources").Document),
-            ("a link", d => d.AddLink("open-audio-2", ControlEvent.Press, StudioAction.Navigate, page).Document),
+            ("a link", d => d.AddLink("open-audio-2", ControlEvent.Press, LinkAction.Navigate, page).Document),
             ("a deleted link's button", d => d.DeleteLayer("open-audio")),
             ("the Offline Page", d => d.WithOfflinePage(true)),
             ("the start page", d => d.WithStartPage("audio")),
@@ -323,7 +324,7 @@ internal static partial class Program
             ("the panel's view", d => d.ForPanel()),
         ];
         var history = new EditHistory(audio);
-        var versions = new List<(string Name, StudioDocument Document, string Text)> { ("the file", audio, audio.Serialize()) };
+        var versions = new List<(string Name, Document Document, string Text)> { ("the file", audio, audio.Serialize()) };
         var wrong = new List<string>();
         foreach (var (name, act) in edits)
         {
@@ -331,7 +332,7 @@ internal static partial class Program
             if (ReferenceEquals(made, versions[^1].Document)) wrong.Add($"{name}: no edit");
             versions.Add((name, made, made.Serialize()));
             // What was not checked again must hold for the whole
-            var read = StudioDocument.Read(made.Serialize());
+            var read = Document.Read(made.Serialize());
             if (!read.Behavior!.Links.SequenceEqual(made.Behavior!.Links) || !read.Behavior.Issues.SequenceEqual(made.Behavior.Issues) ||
                 read.Behavior.StartPage != made.Behavior.StartPage || read.Size != made.Size || Run(read) != Run(made)) wrong.Add($"{name}: links");
         }
@@ -341,7 +342,7 @@ internal static partial class Program
         Check(wrong.Count == 0, $"versions: no edit reaches an earlier version, undo and redo go to the very same one {string.Join(", ", wrong)}");
 
         // What every link does from every page
-        static string Run(StudioDocument document) => string.Join(' ', from page in document.Snapshot()["pages"]!.AsArray()
+        static string Run(Document document) => string.Join(' ', from page in document.Snapshot()["pages"]!.AsArray()
             from link in document.Behavior!.Links
             let preview = document.Behavior!.StartPreview(page!["page"]!["key"]!.GetValue<string>())
             select $"{preview.Dispatch(link.Source, link.Event)} {preview.Page} {preview.Popup}");
@@ -375,15 +376,15 @@ internal static partial class Program
 
         var broken = JsonNode.Parse(ReadHome())!.AsObject();
         broken["layers"]!.AsArray().Add(5);
-        Reject(() => StudioDocument.Read(broken.ToJsonString()), "a file whose layer is not a layer");
+        Reject(() => Document.Read(broken.ToJsonString()), "a file whose layer is not a layer");
 
-        static string Hash(StudioDocument document) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(document.Serialize())));
+        static string Hash(Document document) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(document.Serialize())));
     }
 
     static void CheckKeptViews()
     {
         var session = new EditorSession(LargeProject(pages: 4, perPage: 12));
-        // The session against a new one of the same document: every view and, where Studio draws, every pixel
+        // The session against a new one of the same document: every view and, where the editor draws, every pixel
         bool Whole()
         {
             var fresh = new EditorSession(session.Document);
@@ -503,7 +504,7 @@ internal static partial class Program
         Check(ProjectFile.Peek(path).Serialize() == start.Serialize() && file.Saved.SameText(start), "save: an older one under way does not come over a newer one");
 
         // The edit goes on while the draft of the same document is written
-        var read = StudioDocument.Read(start.Serialize());
+        var read = Document.Read(start.Serialize());
         var writing = file.KeepDraftLater(read);
         var next = read;
         for (int i = 0; i < 20; i++) next = next.MoveLayer("p2-l1", 1, 0);
@@ -530,5 +531,5 @@ internal static partial class Program
         Check(told, "draft: a failure reaches the one who waits for it");
     }
 
-    static bool SameText(this StudioDocument document, StudioDocument other) => document.Serialize() == other.Serialize();
+    static bool SameText(this Document document, Document other) => document.Serialize() == other.Serialize();
 }

@@ -5,10 +5,12 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHost
 {

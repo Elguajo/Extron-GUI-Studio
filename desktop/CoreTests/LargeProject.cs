@@ -1,15 +1,15 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
+using Editor.Core.Model;
 
 // A project of any size for the memory check and for desktop/Bench
 internal static partial class Program
 {
-    static StudioDocument LargeProject(int pages, int perPage)
+    static Document LargeProject(int pages, int perPage)
     {
         var template = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Home.json"));
         var layers = JsonNode.Parse(template)!["layers"]!.AsArray();
-        var data = StudioDocument.Create("landscape", "Large").Snapshot();
+        var data = Document.Create(new CanvasSize(1280, 800), "Large").Snapshot();
         var list = data["pages"]!.AsArray();
         list.Clear();
         int objectId = 1, controlId = 1;
@@ -38,9 +38,15 @@ internal static partial class Program
             });
         }
         data["startPage"] = "p1";
-        return StudioDocument.Read(Envelope(data));
+        data.Remove("integrations");  // numbers of an edition: the earlier version has them on the elements
+        // The sample's layers are of an earlier version, so the project is too
+        data["offline"] = new JsonObject
+        {
+            ["enabled"] = false, ["page"] = new JsonObject { ["key"] = "offline", ["name"] = "Offline Page", ["objectId"] = 65535 }, ["layers"] = new JsonArray()
+        };
+        return Document.Read(Envelope(data, "jilo/3"));
     }
 
-    static string Envelope(JsonObject data) =>
-        new JsonObject { ["schema"] = "jilo/2", ["document"] = data.DeepClone() }.ToJsonString();
+    static string Envelope(JsonObject data, string schema = "jilo/4") =>
+        new JsonObject { ["schema"] = schema, ["document"] = data.DeepClone() }.ToJsonString();
 }

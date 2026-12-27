@@ -1,6 +1,6 @@
-using Jilo.Studio.Core;
+using Editor.Core.Model;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The width, the height or both of the layer chosen first, for all selected (05-058)
 internal static class SizeCommands

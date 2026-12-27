@@ -4,12 +4,13 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 using SkiaSharp;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // A project on the home page (05-074): its card, its line in the list and its row among the starred ones. The name is
 // known at once, what is read from the disk comes later: a project may lie on a network that is slow or away.
@@ -24,6 +25,7 @@ public sealed class HomeFile(string path, string name, bool sample) : INotifyPro
     public bool Sample { get; } = sample;
     public string Folder => Sample ? "" : System.IO.Path.GetDirectoryName(Path) ?? "";
     public string Tip => Sample ? Name : Path;
+    public override string ToString() => Name;  // the lists of projects ask for it
 
     // null: not read yet, or it cannot be read
     public ImageSource? Picture { get; private set; }
@@ -49,7 +51,7 @@ public sealed class HomeFile(string path, string name, bool sample) : INotifyPro
     }
 
     // What the disk holds. Read away from the window's thread; the picture is drawn on it.
-    internal sealed record Look(DateTime? Written, StudioDocument? Document);
+    internal sealed record Look(DateTime? Written, Document? Document);
 
     internal static Look Read(string path)
     {
@@ -57,7 +59,7 @@ public sealed class HomeFile(string path, string name, bool sample) : INotifyPro
         {
             if (!File.Exists(path)) return new(null, null);
             var written = File.GetLastWriteTime(path);
-            // A damaged project or a newer Studio's has no picture; what is wrong with it is said when it is opened
+            // A damaged project or a newer version's has no picture; what is wrong with it is said when it is opened
             try { return new(written, ProjectFile.Peek(path)); }
             catch (Exception ex) when (EditorWindow.FileError(ex)) { return new(written, null); }
         }
@@ -66,7 +68,7 @@ public sealed class HomeFile(string path, string name, bool sample) : INotifyPro
 
     // open: the project as it is in its tab, newer than the file. The document alone: what the editor shows meanwhile, as a
     // button in Feedback (05-079), is not the project's look
-    internal void Show(Look look, StudioDocument? open, Func<StudioDocument, string> panel)
+    internal void Show(Look look, Document? open, Func<Document, string> panel)
     {
         (Written, Gone, Known) = (look.Written, look.Written is null, true);
         try
@@ -74,7 +76,7 @@ public sealed class HomeFile(string path, string name, bool sample) : INotifyPro
             var session = (open ?? look.Document) is { } document ? new EditorSession(document) : null;
             Picture = session is null ? null : Draw(session);
             Panel = session is null ? "" : panel(session.Document);
-            Kind = session is null ? null : session.Document.Profile ?? "";
+            Kind = session is null ? null : Edition.PresetOf(session.Document) ?? "";
         }
         catch (Exception ex) when (EditorWindow.FileError(ex)) { (Picture, Panel, Kind) = (null, "", null); }
         Tell();

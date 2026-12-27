@@ -1,12 +1,12 @@
 using System.Diagnostics;
 using System.IO;
-using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
 internal static partial class Program
 {
     // 05-074: a copy and another name from the home page
-    static void CheckFileNames(StudioDocument home, string dir)
+    static void CheckFileNames(Document home, string dir)
     {
         string At(string name) => Path.Combine(dir, name);
         string hall = At("Hall.jilo"), older = At("Hall.studio.json");
@@ -57,7 +57,7 @@ internal static partial class Program
 
     // 03-002: the project file like PopkaStudio's save_project (revision check, temporary file, replace), with the
     // fixes from audit 02-001: a conflict or a failed write keeps the local version, nothing is lost silently.
-    static void CheckStorage(StudioDocument home, string root)
+    static void CheckStorage(Document home, string root)
     {
         CheckFileNames(home, Directory.CreateDirectory(Path.Combine(root, "names")).FullName);
         string dir = Directory.CreateDirectory(Path.Combine(root, "storage")).FullName;
@@ -113,13 +113,13 @@ internal static partial class Program
             "second window is refused with the first window's version");
         string copyPath = Path.Combine(dir, "Home (copy).studio.json");
         using (var copy = b.SaveCopy(fromB, copyPath))
-            Check(copy.Saved.Serialize() == fromB.Serialize() && StudioDocument.Read(File.ReadAllText(copyPath)).Serialize() == fromB.Serialize() &&
+            Check(copy.Saved.Serialize() == fromB.Serialize() && Document.Read(File.ReadAllText(copyPath)).Serialize() == fromB.Serialize() &&
                 ProjectFile.Open(path).Use(f => f.Saved.Serialize()) == fromA.Serialize(), "local version saved as a copy");
         Reject(() => b.SaveCopy(fromB, copyPath), "copy does not overwrite a file");
         a.Dispose();
         b.Dispose();
 
-        // A file outside Studio changed it (Git, a text editor): the next save is refused too.
+        // A file outside the editor changed it (Git, a text editor): the next save is refused too.
         var c = ProjectFile.Open(path);
         File.WriteAllText(path, File.ReadAllText(path).Replace("Room Audio", "Room Sound"));
         Reject(() => c.Save(c.Saved.MoveLayer("card", 1, 1)), "external change is a conflict");
@@ -139,7 +139,7 @@ internal static partial class Program
                 "failed write leaves the old file and a draft, no temporary file");
         }
         d.Save(local);
-        Check(StudioDocument.Read(File.ReadAllText(path)).Serialize() == local.Serialize() && Leftovers(dir).Count == 0,
+        Check(Document.Read(File.ReadAllText(path)).Serialize() == local.Serialize() && Leftovers(dir).Count == 0,
             "next save succeeds and removes the draft");
 
         // Recovery: a draft of a window that is gone is offered; a live window's draft is not.
@@ -168,19 +168,26 @@ internal static partial class Program
             later.DiscardRecovered();
         }
 
-        // Studio/2 with links round-trips through the file.
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        // version 2 with links round-trips through the file.
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         string audioPath = Path.Combine(dir, "Audio.studio.json");
         using (ProjectFile.Create(audioPath, audio)) { }
-        Check(ProjectFile.Open(audioPath).Use(f => f.Saved.Serialize()) == audio.Serialize(), "Studio/2 with links survives the file");
+        Check(ProjectFile.Open(audioPath).Use(f => f.Saved.Serialize()) == audio.Serialize(), "version 2 with links survives the file");
         File.WriteAllText(Path.Combine(dir, "Broken.studio.json"), "{\"schema\":\"jilo/99\",\"document\":{}}");
         Reject(() => ProjectFile.Open(Path.Combine(dir, "Broken.studio.json")), "unknown version is not opened");
         string packed = Path.Combine(dir, "Packed.jilo");
         using (var zip = System.IO.Compression.ZipFile.Open(packed, System.IO.Compression.ZipArchiveMode.Create)) zip.CreateEntry("project.json");
         byte[] archive = File.ReadAllBytes(packed);
-        Reject(() => ProjectFile.Open(packed), "a packed .jilo of a later Studio is not opened");
+        Reject(() => ProjectFile.Open(packed), "a packed .jilo of a later editor is not opened");
         Check(File.ReadAllBytes(packed).SequenceEqual(archive), "a packed .jilo is left as it was");
         File.Delete(packed);
+
+        // Unsaved new projects left behind: today's .jilo and the .studio.json of earlier versions, never a held or a dot file
+        string spares = Directory.CreateDirectory(Path.Combine(root, "spares")).FullName;
+        foreach (string name in new[] { "new.jilo", "old.studio.json", ".hidden.jilo", ".hidden.studio.json" })
+            ProjectFile.Create(Path.Combine(spares, name), home).Dispose();
+        using (ProjectFile.Create(Path.Combine(spares, "held.jilo"), home))
+            Check(string.Join(" ", ProjectFile.Abandoned(spares).Select(Path.GetFileName)) == "new.jilo old.studio.json", "abandoned: .jilo and earlier .studio.json, not the held one");
     }
 
     // 03-003: 200 undo steps of a large project stay within 100 MB (866 MB when every step was a live document).

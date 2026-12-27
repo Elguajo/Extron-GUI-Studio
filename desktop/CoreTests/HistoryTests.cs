@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
 internal static partial class Program
 {
@@ -13,9 +14,9 @@ internal static partial class Program
 
     // 03-001: undo and redo like PopkaStudio's state.js: whole-document snapshots, one step per drag
     // (beginGesture) and per series of edits with the same key within 1.5 s; Try stays outside the history.
-    static void CheckHistory(StudioDocument home)
+    static void CheckHistory(Document home)
     {
-        var mutePress = new VisualLink("mute-home", "mute", ControlEvent.Press, StudioAction.Navigate, "home");
+        var mutePress = new VisualLink("mute-home", "mute", ControlEvent.Press, LinkAction.Navigate, "home");
         var linked = home.WithLinks([mutePress]);
         string original = linked.Serialize();
         var clock = new ManualClock();
@@ -30,7 +31,7 @@ internal static partial class Program
             "undo brings Volume back with 104/8102 in its place");
         var volume = Layer(history.Current, "volume");
         Check(PageKeys(history.Current).SequenceEqual(["card", "title", "mute", "volume"]) &&
-            volume["objectId"]!.GetValue<int>() == 104 && volume["controlId"]!.GetValue<int>() == 8102,
+            volume.Id("objectId") == 104 && volume.Id("controlId") == 8102,
             "Volume is fourth again as 104/8102");
         Check(history.Redo() && history.Current.Serialize() == deleted.Serialize() && history.Undo(),
             "redo deletes Volume again, undo restores it");
@@ -61,8 +62,8 @@ internal static partial class Program
         Check(Rect(dragged, "mute").SequenceEqual([127, 224, 172, 66]), "drag moves Mute by 15,6");
         Check(history.Undo() && history.Current.Serialize() == original && !history.CanUndo, "one undo for the whole drag");
         Check(history.Redo() && history.Current.Serialize() == dragged.Serialize() &&
-            Layer(history.Current, "mute")["objectId"]!.GetValue<int>() == 103 &&
-            Layer(history.Current, "mute")["controlId"]!.GetValue<int>() == 8101, "redo restores the drag with 103/8101");
+            Layer(history.Current, "mute").Id("objectId") == 103 &&
+            Layer(history.Current, "mute").Id("controlId") == 8101, "redo restores the drag with 103/8101");
         history.BeginGesture();
         history.Apply(d => d.MoveLayer("mute", 4, 0));
         history.Apply(d => d.MoveLayer("mute", -4, 0));
@@ -86,7 +87,7 @@ internal static partial class Program
         Check(history.Undo() && history.Current.Serialize() == dragged.Serialize(), "A, Au, Aud are one step");
         Check(history.Redo() && history.Redo() && history.Current.Serialize() == audio && !history.CanRedo &&
             JsonNode.DeepEquals(Layer(history.Current, "mute")["states"]!["normal"], Layer(dragged, "mute")["states"]!["normal"]) &&
-            Layer(history.Current, "mute")["controlId"]!.GetValue<int>() == 8101, "redo restores the states with 8101");
+            Layer(history.Current, "mute").Id("controlId") == 8101, "redo restores the states with 8101");
         history.Undo();
         Typed("Muted!");
         Check(!history.CanRedo, "a new edit clears redo");
@@ -109,9 +110,9 @@ internal static partial class Program
         Check(history.Current == before && history.CanRedo, "edit without change adds no step");
 
         // Arrows: create, retarget and delete are one step each.
-        var audioDoc = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audioDoc = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var arrows = new EditHistory(audioDoc, clock);
-        var back = new VisualLink("back-home", "open-volume", ControlEvent.Release, StudioAction.Navigate, "home");
+        var back = new VisualLink("back-home", "open-volume", ControlEvent.Release, LinkAction.Navigate, "home");
         var created = arrows.Apply(d => d.WithLinks([.. d.Behavior!.Links, back]));
         var retargeted = arrows.Apply(d => d.WithLinks(d.Behavior!.Links.Select(l => l.Key == "back-home" ? l with { Target = "audio" } : l)));
         var removed = arrows.Apply(d => d.WithLinks(d.Behavior!.Links.Where(l => l.Key != "back-home")));
@@ -140,8 +141,8 @@ internal static partial class Program
             !homeLayersAfterMove.Contains("open-audio") &&
             audioLayersAfterMove.SequenceEqual(["open-volume", "open-audio"]) &&
             allMovedLayers[0]!["key"]!.GetValue<string>() == "open-audio" &&
-            allMovedLayers[0]!["objectId"]!.GetValue<int>() == 101 &&
-            allMovedLayers[0]!["controlId"]!.GetValue<int>() == 8101 &&
+            allMovedLayers[0]!.Id("objectId") == 101 &&
+            allMovedLayers[0]!.Id("controlId") == 8101 &&
             movedLink.Source == "open-audio" &&
             movedLink.Target == "audio" &&
             movedDoc.Behavior.Issues.Count == 0,
@@ -166,24 +167,24 @@ internal static partial class Program
         Reject(() => many.EndGesture(), "end without a gesture");
     }
 
-    static StudioDocument Edit(StudioDocument document, Action<JsonObject> change)
+    static Document Edit(Document document, Action<JsonObject> change)
     {
         var data = document.Snapshot();
         change(data);
-        return StudioDocument.Read(Envelope(data));
+        return Document.Read(Envelope(data));
     }
 
-    static IEnumerable<string> PageKeys(StudioDocument document) =>
+    static IEnumerable<string> PageKeys(Document document) =>
         document.Snapshot()["pages"]![0]!["layers"]!.AsArray().Select(l => l!["key"]!.GetValue<string>());
 
-    static JsonNode Layer(StudioDocument document, string key) => Layer(document.Snapshot(), key);
+    static JsonNode Layer(Document document, string key) => Layer(document.Snapshot(), key);
 
     static JsonNode Layer(JsonObject data, string key) =>
         data["pages"]![0]!["layers"]!.AsArray().First(l => l!["key"]!.GetValue<string>() == key)!;
 
-    static int[] Rect(StudioDocument document, string key) =>
+    static int[] Rect(Document document, string key) =>
         Layer(document, key)["rect"]!.AsArray().Select(v => v!.GetValue<int>()).ToArray();
 
-    static string Text(StudioDocument document) =>
+    static string Text(Document document) =>
         Layer(document, "mute")["states"]!["feedback"]!["text"]!.GetValue<string>();
 }

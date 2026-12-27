@@ -1,25 +1,25 @@
 using System.IO;
-using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
 // 05-010: alignment by selection without a key object. Input → expected result as written in
 // docs/history/05-010-group-selection.md: Mute and Volume of Home line up inside their common frame (112, 218,
 // 658 × 66), one layer lines up with its 1280 × 800 screen, one command is one undo step.
 internal static partial class Program
 {
-    static void CheckAlignment(StudioDocument home, string root)
+    static void CheckAlignment(Document home, string root)
     {
-        // The arithmetic: size and the other axis stay; a centre between two pixels rounds away from zero as Move does
+        // The arithmetic: size and the other axis stay; a centre between two pixels is exact
         var frame = new PixelRect(10, 20, 100, 50);
         var box = new PixelRect(40, 30, 21, 10);
         Check(LayerGeometry.Align(box, frame, LayerAlign.Left) == box with { X = 10 } &&
-            LayerGeometry.Align(box, frame, LayerAlign.HorizontalCenter) == box with { X = 50 } &&
+            LayerGeometry.Align(box, frame, LayerAlign.HorizontalCenter) == box with { X = 49.5 } &&
             LayerGeometry.Align(box, frame, LayerAlign.Right) == box with { X = 89 } &&
             LayerGeometry.Align(box, frame, LayerAlign.Top) == box with { Y = 20 } &&
             LayerGeometry.Align(box, frame, LayerAlign.VerticalCenter) == box with { Y = 40 } &&
             LayerGeometry.Align(box, frame, LayerAlign.Bottom) == box with { Y = 60 } &&
-            LayerGeometry.Align(new(0, 0, 3, 1), new(-10, 0, 10, 1), LayerAlign.HorizontalCenter).X == -7,
-            "alignment arithmetic: whole pixels, size kept, half a pixel rounds away from zero");
+            LayerGeometry.Align(new(0, 0, 3, 1), new(-10, 0, 10, 1), LayerAlign.HorizontalCenter).X == -6.5,
+            "alignment arithmetic: size kept, a centre between two pixels is exact");
 
         // 05-061: several layers stretched with their frame. Four buttons in two rows, 100 wide with gaps of 10
         PixelRect[] four = [new(50, 20, 100, 40), new(160, 20, 100, 40), new(50, 70, 100, 40), new(160, 70, 100, 40)];
@@ -103,7 +103,7 @@ internal static partial class Program
             "one layer: each alignment is its own undo step");
 
         // Where it is not allowed: nothing selected, Logic, Try, layers of two screens, an unknown layer
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var a = new EditorSession(audio);
         a.AlignSelection(LayerAlign.Left);
         Check(!a.CanAlign && !a.CanUndo, "nothing selected: alignment is off and does nothing");
@@ -146,5 +146,5 @@ internal static partial class Program
 
     // Every layer's key, Object ID and Control ID in document order
     static List<string> Identities(EditorSession session) => [.. session.Screens.SelectMany(screen => screen.Layers)
-        .Select(layer => $"{layer.Key}:{layer.Data["objectId"]}:{layer.Data["controlId"]}")];
+        .Select(layer => $"{layer.Key}:{layer.Data.FindId("objectId")}:{layer.Data.FindId("controlId")}")];
 }

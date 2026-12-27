@@ -4,10 +4,10 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The picture and the name of what may stand on the Control Panel, the toolbar and the properties panel.
 internal static class PanelItems
@@ -28,8 +28,8 @@ internal static class PanelItems
     {
         ["DuplicateAction"] = "Copy", ["UnlockAll"] = "Unlocked", ["ShowAll"] = "Shown", ["DottedGrid"] = "Dots", ["OfflinePage"] = "Offline", ["MakeStartPage"] = "Home", ["StartScreen"] = "Home", ["CustomizeBar"] = "Customize", ["CustomizeTools"] = "Customize", ["CustomizeSections"] = "Customize",
         ["kinds"] = "SelectAll", ["similar"] = "SelectSimilar", ["fill"] = "Colors", ["text"] = "Label", ["font"] = "FontSize", ["radius"] = "Radius", ["range"] = "Range",
-        ["align"] = "AlignLeft", ["toscreen"] = "ScreenHorizontalCenter", ["gap"] = "GapX", ["same"] = "SameWidth", ["geometry"] = "Geometry", ["id"] = "Ids", ["order"] = "BringToFront",
-        ["behavior"] = "Logic", ["connect"] = "Link", ["map"] = "ArrangeScreens", ["ids"] = "Ids"
+        ["align"] = "AlignLeft", ["toscreen"] = "ScreenHorizontalCenter", ["gap"] = "GapX", ["same"] = "SameWidth", ["geometry"] = "Geometry", ["order"] = "BringToFront",
+        ["behavior"] = "Logic", ["connect"] = "Link", ["map"] = "ArrangeScreens", ["id"] = "Ids", ["ids"] = "Ids"
     };
 
     // "ExportCommand" has IconExport, "AddButton" the tool's own. Public for the tests: every item has one.

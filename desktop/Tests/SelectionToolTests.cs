@@ -1,5 +1,5 @@
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
 
 internal static partial class Program
 {

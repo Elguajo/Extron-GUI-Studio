@@ -1,7 +1,7 @@
 using System.Windows.Input;
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // Groups, the lock and hiding (05-071, 05-075, 05-076). They stand in the Layer menu itself, a line between the two.
 // The session is asked for each time: every tab has its own, and the menu is made before the first one.

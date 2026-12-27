@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
 // 05-008, step 8: the rules of each control kind in one place
 internal static partial class Program
@@ -18,12 +19,12 @@ internal static partial class Program
         Check(ControlCatalog.All.All(kind => LayerPainters.Knows(kind.Key)) && !LayerPainters.Knows("gauge"), "catalog: the canvas has a painter for every kind");
         foreach (var kind in ControlCatalog.All)
         {
-            var session = new EditorSession(StudioDocument.Create("landscape", "Room"));
+            var session = new EditorSession(Document.Create("landscape", "Room"));
             string key = session.AddLayer(kind.Key, new PixelRect(10, 10, kind.Width, kind.Height));
             var data = session.Layer(key)!.Data;
             // Only what a new control leaves out may be missing: a button has no corner radius until it gets one
             var missing = kind.Properties.Keys.Where(path => path.Split('.').Aggregate((JsonNode?)data, (node, part) => (node as JsonObject)?[part]) is null).ToList();
-            Check((data["controlId"] is not null) == kind.NeedsControlId && (data["states"] is not null) == kind.HasStates &&
+            Check(!data.AsObject().ContainsKey("integrations") && !data.AsObject().ContainsKey("objectId") && (data["states"] is not null) == kind.HasStates &&
                 missing.SequenceEqual(kind.Key == "button" ? ["native.radius"] : Array.Empty<string>()),
                 $"catalog: a new {kind.Key} has what its rules say");
             session.SetMode(EditorMode.Logic);

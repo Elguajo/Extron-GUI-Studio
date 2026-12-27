@@ -3,17 +3,18 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-027: the chosen tool, Hand and the Hand that Space holds, first without a window
 internal static partial class Program
 {
     static void CheckToolChoice()
     {
-        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json");
-        var session = new EditorSession(StudioDocument.Read(File.ReadAllText(sample)));
+        string sample = Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json");
+        var session = new EditorSession(Document.Read(File.ReadAllText(sample)));
         var choice = new ToolChoice();
         Check(choice.Active(session) == "Move" && !choice.Draws && choice.Fits(EditorMode.Design) && choice.Fits(EditorMode.Logic), "Move is the first tool and stays in both modes");
         choice.Choose("shape");

@@ -3,9 +3,9 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
-// Where cut and copied layers wait (05-075). The window has Windows' own, so they go to another tab and another Studio.
+// Where cut and copied layers wait (05-075). The window has Windows' own, so they go to another tab and another editor window.
 public interface ILayerClipboard
 {
     // Asked whenever a menu or a bar is shown, so it does not open the clipboard

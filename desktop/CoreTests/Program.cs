@@ -1,11 +1,11 @@
-using Jilo.Studio.Core;
+using Editor.Core.Model;
 
 internal static partial class Program
 {
     static void Main()
     {
-        var dir = Directory.CreateTempSubdirectory("StudioCoreTests-");
-        try { CheckCore(StudioDocument.Read(StudioDocument.Read(ReadHome()).Serialize()), dir.FullName); }
+        var dir = Directory.CreateTempSubdirectory("EditorCoreTests-");
+        try { CheckCore(Document.Read(Document.Read(ReadHome()).Serialize()), dir.FullName); }
         finally { dir.Delete(true); }
     }
 }

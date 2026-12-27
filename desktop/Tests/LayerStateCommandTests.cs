@@ -1,6 +1,5 @@
 using System.Windows.Input;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Windows;
 
 // 05-071, 05-075, 05-076, 05-096: group, lock and hide in the window. The operations are checked in CoreTests.
 internal static partial class Program

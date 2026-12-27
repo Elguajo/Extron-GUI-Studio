@@ -1,7 +1,6 @@
 using System.Windows.Input;
-using Jilo.Studio.Core;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // Layer order: one layer or all the way, to the front or to the back (05-014)
 internal static class OrderCommands

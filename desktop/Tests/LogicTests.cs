@@ -2,21 +2,22 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
 
 // 05-084: several buttons, an arrow's line and an arrow let go in the empty
 internal static partial class Program
 {
-    static void CheckLogicCanvas(StudioDocument audio)
+    static void CheckLogicCanvas(Document audio)
     {
         // Home gets two buttons more, one locked and one hidden among them
         var built = audio.AddLayer("home", "button", new(120, 400, 140, 60)).Document.AddLayer("home", "button", new(120, 500, 140, 60)).Document
             .AddLayer("home", "button", new(120, 600, 140, 60)).Document.AddLayer("home", "label", new(300, 400, 140, 60)).Document;
         built = built.LockLayers(["button-1"], true).HideLayers(["button-3"], true);
-        string file = Path.Combine(Path.GetTempPath(), $"StudioLogic-{Guid.NewGuid():N}.studio.json");
+        string file = Path.Combine(Path.GetTempPath(), $"EditorLogic-{Guid.NewGuid():N}.studio.json");
         File.WriteAllText(file, built.Serialize());
         var view = new Camera(.25, 40, 120);
         int step = built.Size.Width + SceneLayout.Gap;
@@ -53,9 +54,9 @@ internal static partial class Program
             Check(!session.CanUndo && items.Select(item => (string)item.Header).SequenceEqual([Loc.T("NewPage"), Loc.T("NewPopup"), $"Home · {Loc.T("Screen.Page")}", $"Audio · {Loc.T("Screen.Page")}", $"Volume · {Loc.T("Screen.Popup")}"]),
                 "an arrow let go in the empty asks where it leads");
             items[1].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            Check(session.Screens.Count == 4 && session.LinksFrom("button-2") is [{ Action: StudioAction.ShowPopup }] && window.ActiveTool == "Link" && session.Undo() && !session.CanUndo, "New popup: made and linked in one undo step");
+            Check(session.Screens.Count == 4 && session.LinksFrom("button-2") is [{ Action: LinkAction.ShowPopup }] && window.ActiveTool == "Link" && session.Undo() && !session.CanUndo, "New popup: made and linked in one undo step");
             items[3].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-            Check(session.LinksFrom("button-2") is [{ Action: StudioAction.Navigate, Target: "audio" }] && session.Undo(), "a screen there is: linked");
+            Check(session.LinksFrom("button-2") is [{ Action: LinkAction.Navigate, Target: "audio" }] && session.Undo(), "a screen there is: linked");
             window.Press(On(0, 180, 530), none);
             window.DragTo(On(0, built.Size.Width + 120, 900), none);
             window.EditKey(Key.Escape, none);

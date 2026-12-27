@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <!-- The product: Directory.Build.props reads editions/<Edition> -->
+    <AssemblyName>$([System.Text.RegularExpressions.Regex]::Match($(EditionText), '"executable": "([A-Za-z0-9.]+)"').Groups[1].Value)</AssemblyName>
+    <RootNamespace>Editor.Windows</RootNamespace>
+    <ApplicationIcon>$(EditionFolder)app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- About shows it; the installer's build passes the release's own -->
+    <Version Condition="'$(Version)' == ''">0.1.0-dev</Version>
+    <!-- The installer's build is compiled ahead: the editor starts about a tenth sooner for 8 MB more (05-019) -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Editor.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The canvas on the GPU: Skia draws with OpenGL into a Direct3D surface that WPF shows as a D3DImage -->
+    <PackageReference Include="OpenTK.GLWpfControl" Version="4.3.6" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="$(EditionFolder)app.ico" Link="Edition/app.ico" />
+    <EmbeddedResource Include="$(EditionFolder)edition.json" LogicalName="edition.json" />
+    <ProjectReference Include="../Canvas/Editor.Canvas.csproj" />
+    <Resource Include="$(EditionFolder)icons/*.ico" LinkBase="Edition/icons" />
+    <!-- The common samples, or the edition's own: Home, Audio, Restaurant and Boardroom -->
+    <Content Include="../Samples/*.json" Condition="!Exists('$(EditionFolder)samples')" LinkBase="Samples" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(EditionFolder)samples/*.json" LinkBase="Samples" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- integrations/<name>/integration.props says what a device maker's format adds: its projects, its window code, its files -->
+  <Import Project="$(IntegrationFolder)integration.props" Condition="'$(Integration)' != '' And Exists('$(IntegrationFolder)integration.props')" />
+  <Target Name="CheckEdition" BeforeTargets="BeforeBuild;CoreCompile">
+    <Error Condition="'$(EditionText)' == ''" Text="Unknown edition $(Edition): there is no editions/$(Edition)/edition.json" />
+    <Error Condition="'$(Integration)' == '' And !$([System.Text.RegularExpressions.Regex]::IsMatch($(EditionText), '&quot;integrations&quot;: \[\]'))" Text="The edition $(Edition) names integrations as one name or none: &quot;integrations&quot;: [&quot;name&quot;]" />
+    <Error Condition="'$(Integration)' != '' And !Exists('$(IntegrationFolder)integration.props')" Text="The edition $(Edition) asks for the integration $(Integration), and there is no integrations/$(Integration)" />
+  </Target>
+</Project>

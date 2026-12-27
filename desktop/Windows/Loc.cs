@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Windows.Data;
 using System.Windows.Markup;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The interface language: English by default, Russian as a translation, as PopkaStudio's i18n.js. Unlike PopkaStudio
 // the switch needs no restart: XAML binds every text to Loc's indexer, which notifies when the language changes.
@@ -11,7 +11,7 @@ public sealed class Loc : INotifyPropertyChanged
     public static Loc Instance { get; } = new();
     public static readonly string[] Languages = ["en", "ru"];
 
-    // key → (English, Russian). {0}, {1} are filled by Format. A group of commands keeps its texts in its own file (05-098).
+    // key → (English, Russian). {0}, {1} are filled by Format, {app} is the edition's name, {ext} the ending of its files. A group of commands keeps its texts in its own file (05-098).
     private static readonly Dictionary<string, (string En, string Ru)> Common = new(StringComparer.Ordinal)
     {
         ["DragBar"] = ("Drag to move · Double-click to reset", "Перетащите панель · Двойной щелчок вернёт её на место"),
@@ -27,7 +27,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["LayersWindow"] = ("Pages and layers in own window", "Страницы и слои в отдельном окне"),
         ["InspectorWindow"] = ("Inspector in own window", "Инспектор в отдельном окне"),
         ["OwnWindow"] = ("Own window", "В отдельное окно"),
-        ["DockBack"] = ("Back to the Jilo window", "Вернуть в окно Jilo"),
+        ["DockBack"] = ("Back to the {app} window", "Вернуть в окно {app}"),
         ["SideTabs"] = ("Panels in tabs", "Панели во вкладках"),
         ["JoinTabs"] = ("Combine into tabs", "Сложить во вкладки"),
         ["PartTabs"] = ("Separate tabs", "Разделить вкладки"),
@@ -67,6 +67,10 @@ public sealed class Loc : INotifyPropertyChanged
         ["Untitled"] = ("Untitled", "Без имени"),
         ["UntitledTip"] = ("{0}: not saved to a file yet", "{0}: ещё не сохранён в файл"),
         ["CanvasHead"] = ("Canvas", "Холст"),
+        ["Preset.landscape"] = ("Landscape", "Landscape"),
+        ["Preset.portrait"] = ("Portrait", "Portrait"),
+        ["Preset.wide"] = ("Full HD", "Full HD"),
+        ["Preset.tablet"] = ("Tablet", "Tablet"),
         ["TouchPanels"] = ("Canvas size", "Размер холста"),
         ["NoPanel"] = ("No canvas preset", "Произвольный размер"),
         ["PanelOrDrawNote"] = ("Choose a canvas preset or draw a canvas of any size.", "Выберите размер холста или нарисуйте холст любого размера."),
@@ -88,7 +92,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["CanvasOnly"] = ("Canvas only", "Только холст"),
         ["Website"] = ("Project website", "Сайт проекта"),
         ["ReportProblem"] = ("Report a problem…", "Сообщить о проблеме…"),
-        ["About"] = ("About Jilo", "О программе"),
+        ["About"] = ("About {app}", "О программе"),
         // {0} is PopkaStudio, a link
         ["AboutCredit"] = ("Based on {0} by PopaSpinka and contributors.",
             "Основано на {0} от PopaSpinka и участников."),
@@ -141,7 +145,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["SaveAs"] = ("Save as…", "Сохранить как…"),
         ["SavePrompt"] = ("Save changes to {0}?", "Сохранить изменения в {0}?"),
         ["NewPath"] = ("Choose a new file name. That file already exists.", "Файл уже существует. Выберите новое имя."),
-        ["SaveConflict"] = ("The file changed outside Jilo. Save your changes as a new file?", "Файл изменён вне Jilo. Сохранить ваши правки в новом файле?"),
+        ["SaveConflict"] = ("The file changed outside {app}. Save your changes as a new file?", "Файл изменён вне {app}. Сохранить ваши правки в новом файле?"),
         ["DraftError"] = ("Could not save the draft. Save a copy.\n{0}", "Не удалось записать черновик. Сохраните копию.\n{0}"),
         ["RecoverFile"] = ("There is an unsaved draft of {0} from {1:g}.", "Есть несохранённый черновик {0} от {1:g}."),
         ["RecoverTitle"] = ("Recover changes?", "Восстановить изменения?"),
@@ -284,7 +288,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["KeysLeft"] = ("“{1}” has no key now.", "У команды «{1}» больше нет клавиши."),
         ["KeysGiven"] = ("{0} is taken from “{1}”.", "{0} больше не относится к «{1}»."),
         ["KeysHeld"] = ("{0} stays with “{1}”. Reset that one too.", "{0} осталось за «{1}». Сбросьте и её."),
-        ["KeysReserved"] = ("{0} is kept for Jilo or Windows.", "{0} нужно самой Jilo или Windows."),
+        ["KeysReserved"] = ("{0} is kept for {app} or Windows.", "{0} нужно самой {app} или Windows."),
         ["KeysNeedsLetter"] = ("A tool takes one letter, A to Z.", "Инструменту подходит одна буква, от A до Z."),
         ["KeysNeedsModifier"] = ("This command also works while you type: add Ctrl or Alt.", "Команда работает и при вводе текста: добавьте Ctrl или Alt."),
         ["KeysTyping"] = ("{0} edits text, and this command works while you type.", "{0} правит текст, а команда работает и при вводе."),
@@ -302,7 +306,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["ShortcutsOwnOff"] = ("Your own shortcuts are off.", "Свои сочетания выключены."),
         ["ShortcutsAction"] = ("Description", "Описание"),
         ["ShortcutsKeys"] = ("Shortcut", "Сочетание клавиш"),
-        ["ShortcutsFixed"] = ("Esc, Enter, Space, Tab, the arrow keys and F10 are kept for Jilo and cannot be changed.", "Esc, Enter, Пробел, Tab, стрелки и F10 закреплены за Jilo, изменить их нельзя."),
+        ["ShortcutsFixed"] = ("Esc, Enter, Space, Tab, the arrow keys and F10 are kept for {app} and cannot be changed.", "Esc, Enter, Пробел, Tab, стрелки и F10 закреплены за {app}, изменить их нельзя."),
         ["ShortcutsOwn"] = ("Use my own shortcuts", "Использовать свои сочетания"),
         ["ShortcutsChange"] = ("Change…", "Изменить…"),
         ["ShortcutsChangeTip"] = ("Open Settings → Keys", "Открыть «Настройки → Клавиши»"),
@@ -320,7 +324,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["FixedNudge"] = ("Move by 1 pixel", "Сдвинуть на 1 пиксель"),
         ["FixedNudgeFar"] = ("Move by 10 pixels", "Сдвинуть на 10 пикселей"),
         ["AppIconTab"] = ("App icon", "Иконка приложения"),
-        ["AppIconTip"] = ("Choose how Jilo appears in the title bar and taskbar.", "Выберите вид Jilo в заголовке окна и на панели задач."),
+        ["AppIconTip"] = ("Choose how {app} appears in the title bar and taskbar.", "Выберите вид {app} в заголовке окна и на панели задач."),
         ["Close"] = ("Close (Esc)", "Закрыть (Esc)"),
         ["LanguageTip"] = ("The interface language. It changes at once; projects stay as they are.", "Язык интерфейса. Меняется сразу, проекты не затрагивает."),
         ["ScreensHead"] = ("Screens", "Экраны"),
@@ -342,7 +346,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["TextHead"] = ("Text", "Текст"),
         ["ColorsHead"] = ("Colors", "Цвета"),
         ["IdsHead"] = ("Key", "Ключ"),
-        ["CodeHead"] = ("Jilo JSON", "Jilo JSON"),
+        ["CodeHead"] = ("{app} JSON", "{app} JSON"),
         ["CopyCodeTip"] = ("Copy the record", "Скопировать запись"),
         ["Copied"] = ("Copied: {0}", "Скопировано: {0}"),
         ["CopyFailed"] = ("The clipboard is busy. Try again.", "Буфер обмена занят. Попробуйте ещё раз."),
@@ -407,7 +411,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["ProjectTip"] = ("Project: {0}", "Проект: {0}"),
         ["Problems"] = ("Problems: errors {0}, warnings {1}", "Проблемы: ошибок {0}, предупреждений {1}"),
         ["NoProblems"] = ("No problems", "Проблем нет"),
-        ["OutsidePanel"] = ("{0}: outside the canvas", "{0}: за краем холста"),
+        ["OutsideCanvas"] = ("{0}: outside the canvas", "{0}: за краем холста"),
         ["BrokenLink"] = ("{0}: a link is broken, Try is blocked", "{0}: связь повреждена, Try не запустится"),
         ["NoWayIn"] = ("{0}: no link leads here from the start page", "{0}: со стартовой страницы сюда не попасть"),
         ["NoWayOut"] = ("{0}: no button leaves it", "{0}: ни одна кнопка не ведёт дальше"),
@@ -421,8 +425,8 @@ public sealed class Loc : INotifyPropertyChanged
         ["SelectedCount"] = ("{0} · selected: {1}", "{0} · выбрано: {1}"),
         ["PointerTip"] = ("The mouse on the screen under it, in canvas pixels", "Мышь на странице под ней, в пикселях холста"),
         ["TryStatus"] = ("Try · {0} · Esc to leave", "Try · {0} · Esc — выход"),
-        ["Filter"] = ("Jilo project (*.jilo)|*.jilo", "Проект Jilo (*.jilo)|*.jilo"),
-        ["SaveFilter"] = ("Jilo project (*.jilo)|*.jilo", "Проект Jilo (*.jilo)|*.jilo"),
+        ["Filter"] = ("{app} project (*{ext})|*{ext}", "Проект {app} (*{ext})|*{ext}"),
+        ["SaveFilter"] = ("{app} project (*{ext})|*{ext}", "Проект {app} (*{ext})|*{ext}"),
         ["Language"] = ("Language", "Язык"),
         ["Theme"] = ("Theme", "Тема"),
         ["ThemeTip"] = ("Colours of the editor, not of the project", "Цвета редактора, не проекта"),
@@ -454,7 +458,10 @@ public sealed class Loc : INotifyPropertyChanged
         LayerStateCommands.Texts
     ];
 
-    private static readonly Dictionary<string, (string En, string Ru)> Texts = Parts.SelectMany(part => part).DistinctBy(text => text.Key).ToDictionary(StringComparer.Ordinal);
+    private static readonly Dictionary<string, (string En, string Ru)> Texts = Integration.Current.SelectMany(one => one.Texts).Concat(Parts.SelectMany(part => part)).DistinctBy(text => text.Key)
+        .ToDictionary(text => text.Key, text => (Named(text.Value.En), Named(text.Value.Ru)), StringComparer.Ordinal);
+
+    private static string Named(string text) => text.Replace("{app}", Edition.Current.Name).Replace("{ext}", Edition.Current.Extension);
 
     private string language = "en";
 

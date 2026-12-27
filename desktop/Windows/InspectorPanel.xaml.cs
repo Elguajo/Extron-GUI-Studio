@@ -3,10 +3,11 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // What the Control Panel and the inspector ask of the window around them. The session, the settings and the model change
 // with the shown tab, so they are asked for each time.
@@ -263,7 +264,7 @@ public partial class InspectorPanel : Border
         PairOf("Layout")?.UpdateValues(rect.Width.ToString(CultureInfo.InvariantCulture), rect.Height.ToString(CultureInfo.InvariantCulture));
         if (session.Selected.Count < 2 || PairOf("Spacing") is not { } gaps) return;
         // After an edit the session knows them already; the layers of a gesture stand elsewhere than in the document
-        int? Gap(LayerAxis axis) => moved is null ? session.SelectionGap(axis) : session.GapAt(moved, axis);
+        double? Gap(LayerAxis axis) => moved is null ? session.SelectionGap(axis) : session.GapAt(moved, axis);
         gaps.UpdateValues(Inspector.GapText(Gap(LayerAxis.Horizontal)), Inspector.GapText(Gap(LayerAxis.Vertical)));
     }
 

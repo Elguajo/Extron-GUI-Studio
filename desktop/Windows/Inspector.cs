@@ -6,10 +6,11 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows.Media;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The right card's two tabs, built from the layer's record. Properties after Figma's Design panel: sections with a
 // line between them, a title in sentence case, fields with their key inside, colours as a swatch and a hex.
@@ -26,6 +27,7 @@ internal sealed class InspectorSectionSlot : INotifyPropertyChanged
 {
     public string Title { get; private set; } = "";
     public ObservableCollection<InspectorRowSlot> Rows { get; } = [];
+    public override string ToString() => Title;  // for a screen reader, as the slot's row below
     public event PropertyChangedEventHandler? PropertyChanged;
 
     public void Update(InspectorSection section)
@@ -47,6 +49,14 @@ internal sealed class InspectorSectionSlot : INotifyPropertyChanged
 internal sealed class InspectorRowSlot(object value) : INotifyPropertyChanged
 {
     private object current = value;
+    // The slot is reused, so what a screen reader says is asked of the row it holds now: the labels on its fields
+    public override string ToString() => current switch
+    {
+        FieldPair field => field.RightKey is null ? field.LeftName : $"{field.LeftName}, {field.RightKey}",
+        ColorRow color => color.Label ?? color.First.Tip,
+        ValueRow line => line.Key,
+        _ => ""
+    };
     public object Value
     {
         get => current;
@@ -144,7 +154,10 @@ public sealed record ValueRow(string Key, string Value, Brush? Swatch = null, st
 public enum CodeKind { Plain, Key, Text, Number, Literal }
 
 // A behaviour row: what it says, and the layer a click selects (a link into this screen) or null (the button's own)
-public sealed record BehaviorRow(string Text, string? Source = null, string? LinkKey = null);
+public sealed record BehaviorRow(string Text, string? Source = null, string? LinkKey = null)
+{
+    public override string ToString() => Text;  // said by a screen reader instead of the record's dump
+}
 
 public static class Inspector
 {
@@ -153,7 +166,7 @@ public static class Inspector
     // Several layers: the frame around them, read-only, and the gaps between them. The first rows match a layer's, so a
     // drag updates them the same way. A dash: the gaps differ or the layers overlap on that axis. Buttons have their
     // states here too (05-063).
-    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, int? gapX, int? gapY, ControlBarModel shared, bool locked = false) =>
+    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, double? gapX, double? gapY, ControlBarModel shared, bool locked = false) =>
     [
         new("Position", [new FieldPair("X", Num(bounds.X), "Y", Num(bounds.Y))]),
         new("Layout", [new FieldPair("W", Num(bounds.Width), "H", Num(bounds.Height))]),
@@ -175,7 +188,7 @@ public static class Inspector
             { Tip = Loc.Format(field.Tip + "Tip", Name(field)), Property = field.Path };
     }
 
-    public static string GapText(int? gap) => gap is { } pixels ? Num(pixels) : "—";
+    public static string GapText(double? gap) => gap is { } pixels ? Num(pixels) : "—";
 
     // The number a program works with; the internal one is a section the user may add (05-079)
     // Where the layer is, then what ControlCatalog says of its kind, then its IDs
@@ -188,8 +201,24 @@ public static class Inspector
             new("Position", [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: Free("X"), RightProperty: Free("Y"))]),
             new("Layout", [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height), LeftProperty: Free("W"), RightProperty: Free("H"))]),
             .. Sections(ControlCatalog.Find(layer.Kind)?.Card ?? [], data),
+            .. Numbers(data)
         ];
     }
+
+    // The numbers this program gives (ProjectSetup): the one a program works with, then the internal ones, a section the
+    // user may add (05-079)
+    private static IEnumerable<InspectorSection> Numbers(JsonObject data)
+    {
+        foreach (var rule in ProjectSetup.Current.Numbers.OrderByDescending(rule => rule.Editable))
+            if (Str(At(data, rule.Path)) is { } number)
+                yield return rule.Editable ? new(PanelSections.Ids, [new FieldPair(rule.Label, number, Wide: true, LeftProperty: rule.Path) { LeftTip = NumberTip(rule) }])
+                    : new(PanelSections.ObjectId, [new FieldPair("", number, Wide: true) { LeftName = rule.Label, LeftTip = NumberTip(rule) }]);
+    }
+
+    private static IEnumerable<ValueRow> NumberRows(JsonObject data) => ProjectSetup.Current.Numbers.OrderByDescending(rule => rule.Editable)
+        .Select(rule => (Rule: rule, Number: Str(At(data, rule.Path)))).Where(one => one.Number is not null).Select(one => new ValueRow(one.Rule.Label, one.Number!, Tip: NumberTip(one.Rule)));
+
+    private static string? NumberTip(NumberRule rule) => Loc.Complete(rule.Name + "Tip") ? Loc.T(rule.Name + "Tip") : null;
 
     // A described card (05-028) filled from a layer's record. A section without rows is left out.
     public static IEnumerable<InspectorSection> Sections(IReadOnlyList<PropertySection> card, JsonObject data)
@@ -238,7 +267,7 @@ public static class Inspector
         var node => LayerView.Number(node) is { } number ? number > 0 : Color(Str(node)) is not null
     };
 
-    private static JsonNode? At(JsonObject data, string path)
+    public static JsonNode? At(JsonObject data, string path)
     {
         JsonNode? node = data;
         foreach (string part in path.Split('.')) node = (node as JsonObject)?[part];
@@ -248,7 +277,7 @@ public static class Inspector
     // Nothing selected: the screen and the project, as Figma's right panel shows the page with nothing selected
     public static IReadOnlyList<InspectorSection> ScreenDesign(EditorSession session, ScreenView screen, string panel)
     {
-        bool own = session.Document.Profile is null;  // a canvas drawn, not a touch panel's
+        bool own = session.Document.Preset is null;  // a canvas drawn, not a touch panel's
         // An empty page is white, as a new page of GUI Designer
         var background = Color(screen.Background ?? "#FFFFFF")!;
         if (screen.Background is null) background = background with { Tip = Loc.T("DefaultBackgroundTip") };
@@ -266,6 +295,7 @@ public static class Inspector
                 new FieldPair(Loc.T("StartKey"), start, Wide: true),
                 new FieldPair(Loc.T("PagesKey"), Num(pages), Loc.T("PopupsKey"), Num(popups)),
                 new FieldPair("Offline Page", Loc.T(offline ? "On" : "Off"), Wide: true)]),
+            .. Numbers(screen.Page)
         ];
     }
 
@@ -273,10 +303,10 @@ public static class Inspector
     {
         var sections = new List<InspectorSection>
         {
-            new("Ids", [new ValueRow("key", screen.Key)]),
+            new("Ids", [.. NumberRows(screen.Page), new ValueRow("key", screen.Key)]),
         };
         var project = new List<object>();
-        project.Add(session.Document.Profile is { } profile ? new ValueRow("profile", profile) : new ValueRow("canvas", $"{session.Size.Width} × {session.Size.Height}"));
+        project.Add(session.Document.Preset is { } preset ? new ValueRow("profile", preset) : new ValueRow("canvas", $"{session.Size.Width} × {session.Size.Height}"));
         if (session.StartPage is { } start) project.Add(new ValueRow("startPage", start));
         if (project.Count > 0) sections.Add(new("Project", project));
         if (Color(screen.Background) is { } background)
@@ -289,6 +319,7 @@ public static class Inspector
     {
         var data = layer.Data;
         var ids = new List<object>();
+        ids.AddRange(NumberRows(data));
         ids.Add(new ValueRow("key", layer.Key));
         var sections = new List<InspectorSection>
         {
@@ -400,7 +431,7 @@ public static class Inspector
         catch (Exception e) when (e is FormatException or NotSupportedException) { return null; }
     }
 
-    private static string Num(int value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Num(double value) => Pixels.Text(value);
 
     private static string? Str(JsonNode? node) => node switch
     {

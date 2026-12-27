@@ -1,14 +1,15 @@
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 public sealed record AppIcon(string Name, ImageSource Image);
 
 public static class AppIcons
 {
-    public const string Default = "Jilo";
-    private static readonly string[] Names = [Default];
+    // An edition has one icon of its own, or several looks of it (Product.Icons)
+    private static readonly IReadOnlyList<string> Names = Edition.Current.Icons is { Count: > 0 } icons ? icons : [Edition.Current.Name];
+    public static readonly string Default = Names[0];
 
     public static bool IsSupported(string? name) => Names.Contains(name);
 
@@ -19,7 +20,7 @@ public static class AppIcons
 
     private static AppIcon Load(string name)
     {
-        var uri = new Uri($"pack://application:,,,/{typeof(AppIcons).Assembly.GetName().Name};component/Assets/Icons/{name}.ico");
+        var uri = new Uri($"pack://application:,,,/{typeof(AppIcons).Assembly.GetName().Name};component/Edition/{(name == Default ? "app" : $"icons/{name}")}.ico");
         var decoder = BitmapDecoder.Create(uri, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
         var image = decoder.Frames.MaxBy(frame => frame.PixelWidth)!;
         image.Freeze();

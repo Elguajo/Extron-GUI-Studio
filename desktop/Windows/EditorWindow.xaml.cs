@@ -1,16 +1,17 @@
 using System.ComponentModel;
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Canvas;
+using Editor.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The editor: one canvas for Design and Logic, Try started from either (decision of 18.12.2026). The canvas is
 // drawn by CanvasRenderer; everything it shows comes from EditorSession, so the window holds no document state.
@@ -36,6 +37,8 @@ public sealed class SideRow(PanelRow row, System.Windows.Media.Geometry icon) : 
     public Thickness Indent => new(8 + Row.Level * 20, 0, 4, 0);
     public Visibility TwistVisibility => Row.Open is null ? Visibility.Collapsed : Visibility.Visible;
     public double TwistAngle => Row.Open == false ? -90 : 0;
+    // What a screen reader says for the row: the list asks each item for it. The house on the start page has no words.
+    public override string ToString() => Row.Kind == "start" ? $"{Name}, {Loc.T("StartPageNote")}" : Name;
 }
 
 public partial class EditorWindow : Window
@@ -481,7 +484,7 @@ public partial class EditorWindow : Window
                  session.Document.Behavior is { } graph && graph.Links.FirstOrDefault(l => l.Key == key) is { } link)
         {
             var menu = Menu(element);
-            bool Available(ControlEvent trigger, StudioAction action) => graph.FindEquivalentLink(link.Source, trigger, action, link.Target, key) is null;
+            bool Available(ControlEvent trigger, LinkAction action) => graph.FindEquivalentLink(link.Source, trigger, action, link.Target, key) is null;
             Item(menu, "Press", () => session.EditLink(key, ControlEvent.Press), Available(ControlEvent.Press, link.Action));
             Item(menu, "Release", () => session.EditLink(key, ControlEvent.Release), Available(ControlEvent.Release, link.Action));
             foreach (var action in inspector.ActionsFor(key))
@@ -890,8 +893,8 @@ public partial class EditorWindow : Window
     // "Press → Audio", "Press → show Volume", "Release → hide Volume"
     public static string Describe(BehaviorStep step) => $"{step.Event} → " + step.Action switch
     {
-        StudioAction.Navigate => step.Target,
-        StudioAction.ShowPopup => Loc.Format("Show", step.Target),
+        LinkAction.Navigate => step.Target,
+        LinkAction.ShowPopup => Loc.Format("Show", step.Target),
         _ => Loc.Format("Hide", step.Target)
     };
 

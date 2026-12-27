@@ -1,7 +1,8 @@
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 // Move in Logic: a screen taken by its name and put elsewhere on the map (05-084), as a frame in Figma. The screen stays
 // until the release, a pale one shows where it will stand. Near the line of another screen it takes that line; Alt lets

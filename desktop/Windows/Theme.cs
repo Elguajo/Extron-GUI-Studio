@@ -1,7 +1,7 @@
 using System.Windows;
-using Jilo.Studio.Canvas;
+using Editor.Canvas;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The editor's colours (05-049): one of Themes/*.xaml on the application, where menus and popups find them too, for they
 // are outside the window's tree. Everything takes them by reference, so a switch repaints what is open and changes

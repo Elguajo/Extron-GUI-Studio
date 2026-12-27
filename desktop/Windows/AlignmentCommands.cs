@@ -1,7 +1,7 @@
 using System.Windows.Input;
-using Jilo.Studio.Core;
+using Editor.Core.Model;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 internal static class AlignmentCommands
 {

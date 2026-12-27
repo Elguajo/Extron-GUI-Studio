@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Jilo.Studio.Core.Panels;
+namespace Editor.Core.Panels;
 
 public enum AgoUnit { Now, Minutes, Hours, Yesterday, Days, Date }
 

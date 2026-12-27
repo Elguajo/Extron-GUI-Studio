@@ -1,6 +1,6 @@
-# People who help Studio
+# People who helped Extron GUI Studio, the editor Jilo comes from
 
-[Make a first contribution](CONTRIBUTING.md#first-contributions) · [Community](COMMUNITY.md) · [Code contributors](https://github.com/Elguajo/Extron-GUI-Studio/graphs/contributors)
+[Code contributors](https://github.com/Elguajo/Extron-GUI-Studio/graphs/contributors)
 
 Testing, translation, documentation, design research and bug reports count alongside code.
 

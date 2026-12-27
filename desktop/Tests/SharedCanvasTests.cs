@@ -1,9 +1,10 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 using SkiaSharp;
 
 internal static partial class Program
@@ -47,7 +48,7 @@ internal static partial class Program
 
     static void CheckSharedCanvas()
     {
-        var layout = new EditorSession(StudioDocument.Create("landscape", "Spacing"));
+        var layout = new EditorSession(Document.Create("landscape", "Spacing"));
         layout.AddLayer("button", new(100, 150, 80, 40));
         layout.AddLayer("button", new(200, 150, 80, 40));
         var start = new PixelRect(400, 350, 80, 40);
@@ -92,6 +93,11 @@ internal static partial class Program
         var spaced = Snap(303, 152);
         Check(spaced.Rect == new PixelRect(300, 150, 80, 40) && spaced.Guides.Horizontal?.Length == 20,
             "third button repeats the 20 px gap while aligned on the row");
+        // A layer between two pixels: sides meet there, but no centre pulls a layer off the whole pixels
+        var apart = new EditorSession(Document.Create("landscape", "Fractions"));
+        string other = apart.AddLayer("button", new PixelRect(100.5, 300, 81, 40)), held = apart.AddLayer("button", new PixelRect(500, 600, 80, 40));
+        PixelRect Beside(double x) => Snapping.Apply(apart.RectOf(held), Grip.None, x - 500, -300, 1, apart.Screens[0], apart.Size, [held], false, false).Rect;
+        Check(other != held && Beside(99).X == 100.5 && Beside(103).X == 101.5 && Beside(184).X == 181.5 && Beside(120).X == 120, "a layer between two pixels: sides snap to it exactly, everything else lands on whole pixels");
         var ratio = Snapping.Apply(start, Grip.Right | Grip.Bottom, 157, 80, 1, layout.Screens[0], layout.Size, [key], true, false);
         Check(ratio.Rect.Right == 640 && ratio.Rect.Width == ratio.Rect.Height * 2, "Shift resize snaps and keeps the ratio");
         using (var preview = new CanvasRenderer.DragPreview(layout, key) { Guides = new(100, null) })
@@ -120,7 +126,7 @@ internal static partial class Program
         string[] fixedBars = ["LeftPanel", "RightPanel", "ToolBar", "ZoomBar"];
         foreach (string name in fixedBars) AppSettings.Current.Panels[name] = new(Folded: name.EndsWith("Bar"), X: .5, Y: .5);
         AppSettings.Current.Panels["Bar"] = new(Folded: true);
-        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json"));
+        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"));
         var session = window.Session;
         var pages = SceneLayout.Place(session);
         var cam = window.View = new Camera(1, 0, 0);
@@ -141,7 +147,7 @@ internal static partial class Program
         window.DragTo(new Point(offset + 320, 300), ModifierKeys.Alt);
         window.EndDrag();
         Check(session.ActiveScreen == "audio" && session.RectOf("open-audio") == new PixelRect(302, 288, 172, 66) &&
-            session.BehaviorOf("open-audio").Count > 0 && (int)session.Layer("open-audio")!.Data["objectId"]! == 101,
+            session.BehaviorOf("open-audio").Count > 0 && session.Layer("open-audio")!.Data.Id("objectId") == 101,
             "moving to another page preserves identity, links and pointer offset");
         Check(session.Undo() && !session.CanUndo && session.ActiveScreen == "home" && session.Document.Serialize() == before,
             "one undo restores screen, order and geometry");

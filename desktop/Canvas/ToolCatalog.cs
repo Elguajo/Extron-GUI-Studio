@@ -1,6 +1,7 @@
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 public delegate ICanvasTool? BeginGesture(EditorSession session, Camera camera, double x, double y);
 

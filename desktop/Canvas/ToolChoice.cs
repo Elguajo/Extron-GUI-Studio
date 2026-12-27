@@ -1,6 +1,6 @@
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 // The tool the bottom bar has chosen, by its name in ToolCatalog; and the Hand that Space holds over
 // it for a moment, as in Figma (05-027). Which tool the mouse has follows from both, so no tool needs a flag of its own.

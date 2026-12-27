@@ -1,6 +1,6 @@
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 // A gesture held at the edge of the field scrolls it, so a screen outside the window can be reached (05-082).
 public static class EdgeScroll

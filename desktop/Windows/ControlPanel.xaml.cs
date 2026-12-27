@@ -5,11 +5,12 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
-using static Jilo.Studio.Windows.PanelItems;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
+using static Editor.Windows.PanelItems;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // All that the Control Panel knows of the window around it, beside what both panels ask for (IPanelHost)
 internal interface IControlPanelHost : IPanelHost
@@ -231,7 +232,7 @@ public partial class ControlPanel : Card
             Share("H", one => one.Height);
             return;
 
-            void Share(string field, Func<PixelRect, int> side) => barFields[field].Text = rects.Select(side).Distinct().ToList() is [var shared] ? Number(shared) : "—";
+            void Share(string field, Func<PixelRect, double> side) => barFields[field].Text = rects.Select(side).Distinct().ToList() is [var shared] ? Number(shared) : "—";
         }
         foreach (var (field, value) in new[] { ("X", rect.X), ("Y", rect.Y), ("W", rect.Width), ("H", rect.Height) }) barFields[field].Text = Number(value);
     }
@@ -272,8 +273,26 @@ public partial class ControlPanel : Card
         "behavior" => BehaviorContent(to),
         "connect" => ConnectContent(to),
         "map" => IconCommands(to, "ArrangeScreens"),
+        "id" when ControlBar.EditedNumber is { } number => ValueField(to, "ID", number.Label, 48, () => number.Path),
+        "ids" => IdsContent(to),
         _ => throw new InvalidOperationException("Unknown toolbar section")
     };
+
+    // The numbers of what is selected, or of the screen: a click copies one
+    private Action IdsContent(StackPanel to)
+    {
+        string? Id(NumberRule rule) => session.Selection is null ? Inspector.At(session.Screen(session.ActiveScreen).Page, rule.Path)?.ToJsonString() : bar.Text(rule.Path);
+        var buttons = ProjectSetup.Current.Numbers.Select(rule => (Rule: rule, Button: BarButton(to, "", () => { if (Id(rule) is { } id) host.CopyText(id); }))).ToList();
+        return () =>
+        {
+            foreach (var (rule, button) in buttons)
+            {
+                button.Visibility = Id(rule) is null ? Visibility.Collapsed : Visibility.Visible;
+                button.Content = $"{rule.Label} {Id(rule)}";
+                Tell(button, Loc.Format("CopyValueTip", rule.Label));
+            }
+        };
+    }
 
     private Button BarButton(StackPanel to, object content, Action click)
     {
@@ -286,7 +305,7 @@ public partial class ControlPanel : Card
 
     private Geometry Glyph(string key) => (Geometry)FindResource(key);
     private System.Windows.Shapes.Path BarIcon(string icon) => Icon(this, icon);
-    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(double value) => Pixels.Text(value);
 
     private Action CommandContent(StackPanel to, Command command)
     {

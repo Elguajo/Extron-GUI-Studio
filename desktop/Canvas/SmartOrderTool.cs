@@ -1,7 +1,8 @@
-using Jilo.Studio.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 using SkiaSharp;
 
-namespace Jilo.Studio.Canvas;
+namespace Editor.Canvas;
 
 // A pink ring (05-106). A click marks the object, Shift one more; a drag takes it, or all the marked ones, to another
 // place of the row. Everything stays until the release: a pale copy follows the mouse and a blue line shows the place.

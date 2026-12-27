@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Editor.Canvas" />
+    <InternalsVisibleTo Include="Editor.Core.Tests" />
+    <InternalsVisibleTo Include="Editor.Tests" />
+    <!-- The project of an integration has this assembly name (docs/architecture.ru.md) -->
+    <InternalsVisibleTo Include="Editor.Integration" />
+  </ItemGroup>
+</Project>

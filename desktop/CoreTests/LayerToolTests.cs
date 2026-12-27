@@ -1,14 +1,15 @@
 using System.IO;
 using System.Text.Json.Nodes;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Agent;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Agent;
+using Editor.Core.Panels;
 
 // The first wave of tools for layers (docs/reference/DESIGN_TOOLS.ru.md): the list's drag (05-069), a copy that repeats
 // (05-070), lock and hide (05-071). Home: Card, Title, Mute, Volume from the back to the front.
 internal static partial class Program
 {
-    static void CheckLayerTools(StudioDocument home, string dir)
+    static void CheckLayerTools(Document home, string dir)
     {
         CheckListDrop(home, dir);
         CheckCopyRepeat(home);
@@ -18,9 +19,9 @@ internal static partial class Program
     }
 
     static string Stack(EditorSession session) => string.Join(" ", session.Screen(session.ActiveScreen).Layers.Select(layer => layer.Key));
-    static StudioDocument Asked(StudioDocument document, string batch) => StudioCommands.ApplyAll(document, JsonNode.Parse(batch)!.AsArray()).Document;
+    static Document Asked(Document document, string batch) => EditorCommands.ApplyAll(document, JsonNode.Parse(batch)!.AsArray()).Document;
 
-    static void CheckListDrop(StudioDocument home, string dir)
+    static void CheckListDrop(Document home, string dir)
     {
         var session = new EditorSession(home);
         var list = new LayerList(session);
@@ -60,7 +61,7 @@ internal static partial class Program
         Check(!list.Drop(4), "list drop: Logic keeps the order");
     }
 
-    static void CheckCopyRepeat(StudioDocument home)
+    static void CheckCopyRepeat(Document home)
     {
         var session = new EditorSession(home);
         var mute = session.RectOf("mute");
@@ -77,7 +78,7 @@ internal static partial class Program
         session.DuplicateSelection();
         var row = session.Screens[0].Layers.Where(layer => layer.Kind == "button").ToList();
         Check(row.Select(layer => layer.X - mute.X).SequenceEqual([0, 100, 200, 300]) && row.All(layer => layer.Y == mute.Y), "Ctrl+D after the drag goes on by the same 100 px");
-        Check(row.Select(layer => layer.Data["controlId"]!.GetValue<int>()).Distinct().Count() == 4 && row.Select(layer => layer.Data["objectId"]!.GetValue<int>()).Distinct().Count() == 4,
+        Check(row.Select(layer => layer.Data.Id("controlId")).Distinct().Count() == 4 && row.Select(layer => layer.Data.Id("objectId")).Distinct().Count() == 4,
             "every copy has a Control ID and an Object ID of its own");
 
         // The copy moved by hand or by the arrows: its whole way from the original counts
@@ -98,9 +99,9 @@ internal static partial class Program
         session.Nudge(0, 200);
         session.DuplicateSelection();
         Check(session.SelectionBounds!.Value.Y - new EditorSession(home).RectOf("title").Y == 2 * 212, "a group repeats its way too");
-        int home_X(string key) => new EditorSession(home).RectOf(key).X;
+        double home_X(string key) => new EditorSession(home).RectOf(key).X;
 
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         session = new EditorSession(audio);
         session.Select("open-audio");
         var there = session.RectOf("open-audio") with { X = 700 };
@@ -114,7 +115,7 @@ internal static partial class Program
         Check(session.Undo() && !session.CanUndo && session.Document.Serialize() == audio.Serialize(), "a copy to another page is one undo step");
     }
 
-    static void CheckLockAndHide(StudioDocument home, string dir)
+    static void CheckLockAndHide(Document home, string dir)
     {
         var session = new EditorSession(home);
         var list = new LayerList(session);
@@ -174,7 +175,7 @@ internal static partial class Program
         Check(string.Join(" ", new EditorSession(panel).Screens[0].Layers.Select(layer => layer.Key)) == "card title mute volume" && !panel.Serialize().Contains("\"locked\"") && !panel.Serialize().Contains("\"hidden\"") &&
             ReferenceEquals(home.ForPanel(), home), "for a panel: every layer, the hidden one too, without the marks of the editor; without them the document itself");
 
-        var audio = StudioDocument.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.studio.json")));
+        var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         var linked = audio.HideLayers(["open-audio"], true);
         Check(linked.Behavior!.Links.Count == audio.Behavior!.Links.Count && linked.ForPanel().Serialize() == audio.Serialize(),
             "for a panel: a hidden button keeps its links");
@@ -190,6 +191,6 @@ internal static partial class Program
         Check(run.TryPage == "audio", "lock: Try presses the button as usual");
         var bad = home.Snapshot();
         bad["layers"]![2]!["locked"] = "yes";
-        Reject(() => StudioDocument.Read(bad.ToJsonString()), "a lock that is not true or false");
+        Reject(() => Document.Read(bad.ToJsonString()), "a lock that is not true or false");
     }
 }

@@ -3,9 +3,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
-using Jilo.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
+using Editor.Windows;
 
 // 05-014: the arrange panel in a shown window. Its groups run, list and turn over their commands as Illustrator's
 // toolbar groups; the panel docks at either side, comes off and remembers its place (05-041).
@@ -366,25 +367,25 @@ internal static partial class Program
         w.Select("mute");
         window.UpdateLayout();
         string button = Titles();
-        Check(button == "Position Layout States Text ID +" && more.IsVisible, "sections: a button's as before, … under them");
+        Check(button == "Position Layout States Text +" && more.IsVisible, "sections: a button's as before, … under them");
         Check(PanelSections.All.All(section => Loc.Complete(section + "Head")) && ControlCatalog.All.SelectMany(kind => kind.Card).All(section => PanelSections.All.Contains(section.Title)),
             "sections: every section of every kind has a place and a name");
         Click((Button)((Border)more).Child);
-        Check(window.Customizing && !body.IsVisible && !behavior.IsVisible && Chips() == string.Join(" ", PanelSections.Usual) && list.Children.OfType<Button>().All(line => Equals(line.Tag, "on") == (line.DataContext is not "ObjectId")) &&
-            At(card).Right == At(right).X - 12 && ((StackPanel)window.ControlPanel.FindName("ControlItems")).IsVisible, "sections: … shows all of them as a list, whatever is selected, the card beside the panel; the Object ID waits there");
+        Check(window.Customizing && !body.IsVisible && !behavior.IsVisible && Chips() == string.Join(" ", PanelSections.Usual) && list.Children.OfType<Button>().All(line => Equals(line.Tag, "on")) &&
+            At(card).Right == At(right).X - 12 && ((StackPanel)window.ControlPanel.FindName("ControlItems")).IsVisible, "sections: … shows all of them as a list, whatever is selected, the card beside the panel");
 
         // Off, back, along
         Click(Line("Text"));
         Click(Chip("Behavior"));
         Check(!Chips().Contains("Text", StringComparison.Ordinal) && !Chips().Contains("Behavior", StringComparison.Ordinal) && AppSettings.Load(AppSettings.DefaultPath).SectionsHidden is ["Text", "Behavior"], "sections: a click takes one off, in the list or on the panel, saved at once");
-        window.PlaceSection("Ids", 0);
+        window.PlaceSection("States", 0);
         Rect layout = At(Chip("Layout"));
         Check(window.DropAt(new(layout.X + 40, layout.Y + 4)) == 2 && window.DropAt(new(layout.X + 40, layout.Bottom - 4)) == 3 && window.DropAt(new(space.ActualWidth / 2, 300)) is null, "sections: a dragged one lands before the one whose upper half it is over");
-        Chip("States").Focus();
-        Check(window.CustomizeKey(Key.Up, ModifierKeys.Control) && (FocusManager.GetFocusedElement(window) as Button)?.DataContext is "States" && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing,
+        Chip("Appearance").Focus();
+        Check(window.CustomizeKey(Key.Up, ModifierKeys.Control) && (FocusManager.GetFocusedElement(window) as Button)?.DataContext is "Appearance" && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing,
             "sections: the keyboard moves one, Esc closes the list");
         window.UpdateLayout();
-        Check(Titles() == "ID Position Layout States" && body.IsVisible && chips.Children.Count == 0, "sections: the panel has the user's order without those taken off");
+        Check(Titles() == "States Position Layout" && body.IsVisible && chips.Children.Count == 0, "sections: the panel has the user's order without those taken off");
 
         // The values still follow the layer, wherever their section stands
         string Pair(string key) { var pair = (FieldPair)window.InspectorPanel.Sections.First(section => section.Key == key).Rows[0]; return $"{pair.LeftValue}, {pair.RightValue}"; }
@@ -392,12 +393,12 @@ internal static partial class Program
         Check(Pair("Position") == "113, 218" && Pair("Layout") == "172, 66" && w.Undo(), "sections: an arrow key moves the layer, its fields follow in their new place");
         window.TakeOffSection("Position");
         window.EditKey(Key.Right, ModifierKeys.None);
-        Check(Titles() == "ID Layout States" && Pair("Layout") == "172, 66" && w.RectOf("mute").X == 113 && w.Undo(), "sections: without the position a layer still moves");
+        Check(Titles() == "States Layout" && Pair("Layout") == "172, 66" && w.RectOf("mute").X == 113 && w.Undo(), "sections: without the position a layer still moves");
         w.SelectMany(["mute", "volume", "title"]);
         window.EditKey(Key.Right, ModifierKeys.None);
         Check(Titles() == "Layout Gaps" && w.Undo(), "sections: several layers keep the same choice");
         w.Select(null);
-        Check(Titles() == "Background Panel Project", "sections: so does the screen");
+        Check(Titles() == "Background Canvas Project", "sections: so does the screen");
 
         // Logic is not touched: there the panel is the button's behaviour and its record
         w.Select("mute");
@@ -426,23 +427,6 @@ internal static partial class Program
         Click(Part<Button>("CustomizeReset"));
         window.CustomizeSections(false);
         Check(Titles() == button && AppSettings.Load(AppSettings.DefaultPath) is { SectionOrder.Count: 0, SectionsHidden.Count: 0 } && w.Document.Serialize() == untouched, "sections: the reset returns every section, the project is not touched");
-
-        // 05-079: the Object ID, put there by the user, for every kind and the screen; only to be read
-        window.CustomizeSections(true);
-        Click(Line("ObjectId"));
-        window.CustomizeSections(false);
-        string Own() => window.InspectorPanel.Sections.SingleOrDefault(section => section.Key == "ObjectId")?.Rows is [FieldPair { LeftProperty: null, LeftKey: "", LeftName: "Object ID", LeftTip.Length: > 0 } pair] ? pair.LeftValue : "";
-        string mute = $"{Titles()} {Own()}";
-        w.Select("card");
-        string shape = $"{Titles()} {Own()}";
-        w.Select(null);
-        Check(mute == "Position Layout States Text ID Object ID + 103" && shape == "Position Layout Appearance Fill Object ID 101" && Titles() == "Background Panel Project Object ID +" && Own() == "100" &&
-            AppSettings.Load(AppSettings.DefaultPath).SectionOrder.Contains("ObjectId"), $"sections: the Object ID stands where the user put it ({mute}; {shape}; {Titles()} {Own()})");
-        w.Select("mute");
-        window.CustomizeSections(true);
-        Click(Part<Button>("CustomizeReset"));
-        window.CustomizeSections(false);
-        Check(Titles() == button && Own() == "" && w.Document.Serialize() == untouched, "sections: the reset takes it off again");
 
         // The words
         window.CustomizeSections(true);

@@ -1,10 +1,11 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
+using Editor.Core.Model;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // Logic's own menus (05-084). What a link may be is EditorSession's to say.
 public partial class EditorWindow

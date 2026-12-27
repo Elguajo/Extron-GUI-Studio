@@ -6,11 +6,11 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using SkiaSharp;
-using Jilo.Studio.Canvas;
+using Editor.Canvas;
 using OpenTK.Graphics.OpenGL;
 using OpenTK.Wpf;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The canvas element. Skia draws on the GPU (OpenGL into a Direct3D surface that WPF shows as a D3DImage, so the
 // floating panels over the canvas stay as they are); where the driver cannot share OpenGL with

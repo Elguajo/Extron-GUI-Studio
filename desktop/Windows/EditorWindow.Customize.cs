@@ -2,11 +2,9 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Panels;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // Filling the Control Panel (05-037), the vertical toolbar and the properties panel (05-046), as Illustrator's All Tools and
 // Affinity's Customize Toolbar: a card lists what may stand there. An item is dragged onto the panel, along it or off it;
@@ -251,7 +249,7 @@ public partial class EditorWindow
         CustomizeList.Children.Clear();
         foreach (var group in all.Where(item => words.All(word => $"{item.Path} {LabelOf(item.Id)}".Contains(word, StringComparison.CurrentCultureIgnoreCase))).GroupBy(item => item.Path))
         {
-            CustomizeList.Children.Add(new TextBlock { Text = group.Key == "" ? "Studio" : group.Key, FontSize = 12, Margin = new Thickness(8, 8, 0, 4) }.Themed(TextBlock.ForegroundProperty, "Dim"));
+            CustomizeList.Children.Add(new TextBlock { Text = group.Key == "" ? Loc.T("GeneralTab") : group.Key, FontSize = 12, Margin = new Thickness(8, 8, 0, 4) }.Themed(TextBlock.ForegroundProperty, "Dim"));
             foreach (var (id, _) in group)
             {
                 bool on = items.Contains(id);

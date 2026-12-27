@@ -1,0 +1,80 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The core and the canvas know no window, so their checks must build and run without Windows.
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Test the core without WPF
+        run: dotnet run --project desktop/CoreTests -c Release
+
+  # An edition is a folder editions/<Edition> with its edition.json
+  editions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: List the editions
+        id: list
+        shell: pwsh
+        run: |
+          $keys = @(Get-ChildItem editions -Directory |
+            Where-Object { Test-Path (Join-Path $_.FullName 'edition.json') } |
+            ForEach-Object Name | Sort-Object)
+          if (-not $keys) { throw 'No editions found' }
+          $list = ConvertTo-Json -InputObject $keys -Compress
+          Write-Host "Editions: $list"
+          "list=$list" >> $env:GITHUB_OUTPUT
+
+  windows:
+    needs: editions
+    name: windows (${{ matrix.edition }})
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(needs.editions.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish and test the edition
+        shell: pwsh
+        env:
+          EDITION: ${{ matrix.edition }}
+        run: ./build.ps1 -Edition $env:EDITION -Test
+      - name: Keep the build
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.edition }}-win-x64
+          path: artifacts/${{ matrix.edition }}/
+          if-no-files-found: error
+          retention-days: 7

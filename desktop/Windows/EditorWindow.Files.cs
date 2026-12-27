@@ -1,16 +1,15 @@
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 using Microsoft.Win32;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 public partial class EditorWindow
 {
@@ -20,7 +19,9 @@ public partial class EditorWindow
     private bool canResume => tab is not null;
     private readonly DispatcherTimer draftTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private static readonly string Samples = Path.Combine(AppContext.BaseDirectory, "Samples");
-    private static readonly string[] SampleFiles = [.. new[] { "Home.json", "Audio.studio.json", "Restaurant.studio.json", "Boardroom.studio.json" }.Select(name => Path.Combine(Samples, name))];
+    // The project's file, or the name it would get: a project not saved yet has only that
+    public string ProjectPath => project is null ? tab?.Name + ProjectFile.Extension : path;
+    private static readonly string[] SampleFiles = [.. new[] { "Home.json", "Audio.json", "Restaurant.json", "Boardroom.json" }.Select(name => Path.Combine(Samples, name))];
     // New projects not saved to a file yet
     private static string SpareFolder => Path.Combine(Path.GetDirectoryName(AppSettings.DefaultPath)!, "Untitled");
     private static bool Sample(string file)
@@ -92,9 +93,9 @@ public partial class EditorWindow
     public static string TargetName(string file, bool json) =>
         file.EndsWith(ProjectFile.Extension, StringComparison.OrdinalIgnoreCase) ? file : file + ProjectFile.Extension;
 
-    public void CreateProject(string target, string profile)
+    public void CreateProject(string target, string preset)
     {
-        Attach(ProjectFile.Create(target, StudioDocument.Create(profile, NameFrom(target))));
+        Attach(ProjectFile.Create(target, Document.Create(preset, NameFrom(target))));
     }
 
     private static string NameFrom(string file) => ProjectFile.Title(file);
@@ -108,7 +109,7 @@ public partial class EditorWindow
         if (file is not null) TryOpen(file);
     }
 
-    // New projects an ended Studio left unsaved come back as they were, unsaved still
+    // New projects an ended editor left unsaved come back as they were, unsaved still
     public void RestoreUntitled()
     {
         foreach (string file in ProjectFile.Abandoned(SpareFolder))
@@ -277,7 +278,7 @@ public partial class EditorWindow
             else
             {
                 Directory.CreateDirectory(SpareFolder);
-                tab.Spare = ProjectFile.Create(Path.Combine(SpareFolder, $"{Guid.NewGuid():N}.studio.json"), session.Document);
+                tab.Spare = ProjectFile.Create(Path.Combine(SpareFolder, $"{Guid.NewGuid():N}{ProjectFile.Extension}"), session.Document);
             }
             tab.DraftWarning = false;
         }

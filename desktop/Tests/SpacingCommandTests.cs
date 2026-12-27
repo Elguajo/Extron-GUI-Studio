@@ -1,6 +1,7 @@
 using System.Windows.Input;
-using Jilo.Studio.Core;
-using Jilo.Studio.Windows;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Windows;
 
 // 05-010, 05-095: the gap commands in the window. The operation itself is checked in CoreTests/SpacingTests.cs.
 internal static partial class Program

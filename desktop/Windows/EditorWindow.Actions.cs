@@ -2,16 +2,15 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Controls.Primitives;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Canvas;
+using Editor.Core.Model;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 public partial class EditorWindow
 {
     private (string Kind, Point From)? controlToolDrag;
-    private const string ControlDragFormat = "Jilo.Studio.ControlKind";
+    private const string ControlDragFormat = "Editor.ControlKind";
 
     private void ControlToolDown(object sender, MouseButtonEventArgs e)
     {

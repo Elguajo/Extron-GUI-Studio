@@ -2,10 +2,10 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Jilo.Studio.Canvas;
-using Jilo.Studio.Core;
+using Editor.Canvas;
+using Editor.Core.Editing;
 
-namespace Jilo.Studio.Windows;
+namespace Editor.Windows;
 
 // The bottom bar's tools (04-006), built from ToolCatalog: this file knows none of them by name but Move, Hand and Canvas
 public partial class EditorWindow

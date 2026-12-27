@@ -1,12 +1,12 @@
-using System.IO;
-using Jilo.Studio.Core;
-using Jilo.Studio.Core.Panels;
+using Editor.Core.Editing;
+using Editor.Core.Model;
+using Editor.Core.Panels;
 
 // 05-037: what the Control Panel edits and what stands on it, without a window. Input → expected result on Home:
 // Card 800 × 320, Title 390 × 56, Mute 172 × 66 at 112, 218, Volume 440 × 40 at 330, 230 on a 1280 × 800 screen.
 internal static partial class Program
 {
-    static void CheckControlBarModel(StudioDocument home)
+    static void CheckControlBarModel(Document home)
     {
         string untouched = home.Serialize();
         EditorSession Picked(params string[] keys) { var s = new EditorSession(home); s.SelectMany(keys); return s; }
@@ -122,7 +122,7 @@ internal static partial class Program
         fresh.GiveLook(look);
         var got = fresh.Layer("mute")!.Data;
         Check(got["states"]!["normal"]!["fill"]!.GetValue<string>() == "#112233" && got["font"]!["size"]!.GetValue<int>() == 31 && got["states"]!["normal"]!["text"]!.GetValue<string>() == "Mute" &&
-            got["controlId"]!.GetValue<int>() == 8101 && fresh.RectOf("mute") == new PixelRect(112, 218, 172, 66) && OneStep(fresh), "look: colours and font arrive, text, ID and place stay, one undo step");
+            got.Id("controlId") == 8101 && fresh.RectOf("mute") == new PixelRect(112, 218, 172, 66) && OneStep(fresh), "look: colours and font arrive, text, ID and place stay, one undo step");
         fresh = Picked("title", "card", "volume");
         string slider = fresh.Layer("volume")!.Data.ToJsonString(), shapeOf = fresh.Layer("card")!.Data.ToJsonString();
         fresh.GiveLook(look);
@@ -204,9 +204,9 @@ internal static partial class Program
         Check(alike.Similar.Count == 0, "similar: a tool of Design");
         var small = alike.Layer("title")!.Data.DeepClone().AsObject();
         small["textColor"] = small["textColor"]!.GetValue<string>().ToLowerInvariant();
-        Check(StudioDocument.LookAlike(alike.Layer("title")!.Data, small) && !StudioDocument.LookAlike(alike.Layer("title")!.Data, alike.Layer("mute")!.Data), "similar: a colour in small letters is the same, another kind is not");
+        Check(Document.LookAlike(alike.Layer("title")!.Data, small) && !Document.LookAlike(alike.Layer("title")!.Data, alike.Layer("mute")!.Data), "similar: a colour in small letters is the same, another kind is not");
         small.Remove("textAlign");
-        Check(!StudioDocument.LookAlike(alike.Layer("title")!.Data, small) && !StudioDocument.LookAlike(small, alike.Layer("title")!.Data), "similar: a property only one of them has is a difference, asked either way");
+        Check(!Document.LookAlike(alike.Layer("title")!.Data, small) && !Document.LookAlike(small, alike.Layer("title")!.Data), "similar: a property only one of them has is a difference, asked either way");
         alike = Picked("title");
         alike.AddScreen(false);
         string elsewhere = alike.ActiveScreen;
@@ -216,7 +216,7 @@ internal static partial class Program
         // Shared values and the project's colours
         var several = new ControlBarModel(Picked("mute", "volume"));
         Check(several.Text("X") is null && several.SharedKind is null && new ControlBarModel(Picked("mute")).Text("states.feedback.fill") == "#9E223D" &&
-            new ControlBarModel(Picked("volume")).Text("controlId") == "8102", "values: one layer's own, nothing where layers differ");
+            new ControlBarModel(Picked("volume")).Text("name") == "Volume", "values: one layer's own, nothing where layers differ");
         Check(string.Join(" ", new ControlBarModel(Picked("volume")).Colors().Select(color => color.Word)) == "LevelKey TrackKey ThumbKey" &&
             string.Join(" ", new ControlBarModel(Picked("title")).Colors().Select(color => color.Path)) == "textColor" && new ControlBarModel(Picked("mute")).Colors().Count == 0, "values: the colours of a kind come from the catalog");
         var colors = several.ProjectColors();

@@ -8,16 +8,12 @@ public static class PanelSections
     // Leads to Logic and closes the panel, wherever the others stand
     public const string Behavior = "Behavior";
 
-    // The internal number (05-079): nothing to do with it in Design, so it stands there only once the user puts it there.
-    // The order written down then has it, and an earlier version of the editor passes over the name.
-    public const string ObjectId = "ObjectId";
-
-    // Every section in its usual order: the place, the screen's own, what ControlCatalog says of a kind, the IDs
+    // Every section in its usual order: the place, the screen's own, what ControlCatalog says of a kind
     public static readonly IReadOnlyList<string> All =
         ["Position", "Layout", "Spacing", "Background", "Panel", "Project", "Appearance", "States", "Text", "Fill", "Stroke", Behavior];
 
     // Those that stand there until the user changes something
-    public static readonly IReadOnlyList<string> Usual = [.. All.Where(section => section != ObjectId)];
+    public static readonly IReadOnlyList<string> Usual = All;
 
     // Those that stand on the panel, in the user's order. One neither ordered nor taken off comes after the one it usually follows.
     public static IReadOnlyList<string> Shown(IReadOnlyList<string> order, IReadOnlyList<string> hidden)

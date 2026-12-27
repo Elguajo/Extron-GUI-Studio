@@ -74,7 +74,7 @@ public sealed class SmartSizeTool : ICanvasTool
     {
         if (!IsCurrent || Preview is null) return;
         var frame = CanvasRenderer.ToView(camera, page, Rect);
-        SmartHandles.DrawLabel(canvas, FormattableString.Invariant($"{Rect.Width} × {Rect.Height}"), _ => new(frame.MidX, frame.Bottom + 18));
+        SmartHandles.DrawLabel(canvas, $"{Pixels.Text(Rect.Width)} × {Pixels.Text(Rect.Height)}", _ => new(frame.MidX, frame.Bottom + 18));
     }
 
     public void Dispose()

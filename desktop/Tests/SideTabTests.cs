@@ -85,7 +85,7 @@ internal static partial class Program
         window.ShowSide("RightPanel");
         Settle();
         var width = Visuals<TextBox>(window).First(field => Equals(field.Tag, "W") && field.IsVisible);
-        int was = window.Session.RectOf("open-audio").Width;
+        double was = window.Session.RectOf("open-audio").Width;
         if (width.Focus())
         {
             width.Text = (was + 10).ToString();

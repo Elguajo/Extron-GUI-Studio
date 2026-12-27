@@ -34,7 +34,7 @@ internal static partial class Program
             {
                 using var bitmap = new SkiaSharp.SKBitmap(1280, 800);
                 using (var canvas = new SkiaSharp.SKCanvas(bitmap)) window.Paint(canvas);
-                return Enumerable.Range(rect.Y - 2, 5).Any(y => Near(bitmap.GetPixel(rect.X + rect.Width / 3, y), "#4C8DFF"));
+                return Enumerable.Range((int)rect.Y - 2, 5).Any(y => Near(bitmap.GetPixel((int)(rect.X + rect.Width / 3), y), "#4C8DFF"));
             }
             session.Select(null);
             string document = session.Document.Serialize();

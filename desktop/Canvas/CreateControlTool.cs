@@ -66,7 +66,7 @@ public sealed class CreateControlTool : ICanvasTool
 
     private Placed Page() => SceneLayout.Place(session).First(p => p.Screen.Key == screen);
 
-    // Whole panel pixels inside the panel, from any corner to the opposite one
+    // Whole pixels inside the screen, from any corner to the opposite one
     public static PixelRect RectFor(CanvasSize size, string kind, double fromX, double fromY, double toX, double toY, bool click)
     {
         static int Round(double n) => (int)Math.Round(n, MidpointRounding.AwayFromZero);

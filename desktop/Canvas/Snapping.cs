@@ -4,8 +4,8 @@ using SkiaSharp;
 
 namespace Editor.Canvas;
 
-// Local panel coordinates. A centre can be a half pixel, but a translation must be integral.
-public readonly record struct EqualGaps(int First, int Second, int Length, int Cross);
+// Local panel coordinates. Sides meet at any fraction; a centre snaps only where the layer lands on a whole pixel.
+public readonly record struct EqualGaps(double First, double Second, double Length, double Cross);
 
 public readonly record struct SnapGuides(double? X, double? Y, EqualGaps? Horizontal = null, EqualGaps? Vertical = null)
 {
@@ -67,8 +67,8 @@ public static class Snapping
         }
         if (move)
         {
-            var horizontalGaps = x.Spacing(raw.Y + raw.Height / 2);
-            var verticalGaps = y.Spacing(raw.X + raw.Width / 2);
+            var horizontalGaps = x.Spacing(raw.Y + Math.Floor(raw.Height / 2));
+            var verticalGaps = y.Spacing(raw.X + Math.Floor(raw.Width / 2));
             return (raw with { X = raw.X + x.Delta, Y = raw.Y + y.Delta }, new(x.Line, y.Line, horizontalGaps, verticalGaps));
         }
 
@@ -87,22 +87,23 @@ public static class Snapping
             X = raw.X + (left ? x.Delta : 0), Y = raw.Y + (top ? y.Delta : 0),
             Width = raw.Width + (left ? -x.Delta : x.Delta), Height = raw.Height + (top ? -y.Delta : y.Delta)
         };
-        return (result, new SnapGuides((left ? result.X : result.Right) == x.Line ? x.Line : null,
-            (top ? result.Y : result.Bottom) == y.Line ? y.Line : null));
+        return (result, new SnapGuides(On(x.Line, left ? result.X : result.Right), On(y.Line, top ? result.Y : result.Bottom)));
     }
 
-    private struct Axis(int start, int length, bool move, bool leading, double scale, bool enabled)
+    private static double? On(double? line, double side) => line is { } at && Pixels.Same(at, side) ? line : null;
+
+    private struct Axis(double start, double length, bool move, bool leading, double scale, bool enabled)
     {
         public double? Line;
-        public int Delta;
+        public double Delta;
 
         // Keep only the two nearest non-overlapping intervals on each side.
-        private (int A, int B)? before, after, previous, next;
+        private (double A, double B)? before, after, previous, next;
 
-        public void Neighbor(int origin, int extent)
+        public void Neighbor(double origin, double extent)
         {
             if (!enabled) return;
-            int end = origin + extent;
+            double end = origin + extent;
             if (end <= start)
             {
                 if (before is null || end > before.Value.B) { previous = before; before = (origin, end); }
@@ -115,22 +116,22 @@ public static class Snapping
             }
         }
 
-        public EqualGaps? Spacing(int cross)
+        public EqualGaps? Spacing(double cross)
         {
             EqualGaps? result = null;
-            if (before is { } l && after is { } r && (r.A - l.B - length) % 2 == 0)
+            if (before is { } l && after is { } r && Pixels.IsWhole(l.B + (r.A - l.B - length) / 2))
             {
-                int gap = (r.A - l.B - length) / 2;
+                double gap = (r.A - l.B - length) / 2;
                 result = MatchGap(l.B + gap, new(l.B, r.A - gap, gap, cross));
             }
             if (before is { } b && previous is { } p)
             {
-                int gap = b.A - p.B;
+                double gap = b.A - p.B;
                 result = MatchGap(b.B + gap, new(p.B, b.B, gap, cross)) ?? result;
             }
             if (after is { } a && next is { } n)
             {
-                int gap = n.A - a.B;
+                double gap = n.A - a.B;
                 result = MatchGap(a.A - gap - length, new(a.A - gap, a.B, gap, cross)) ?? result;
             }
             return result;
@@ -138,40 +139,40 @@ public static class Snapping
 
         private bool spacing;
 
-        private EqualGaps? MatchGap(int position, EqualGaps gaps)
+        private EqualGaps? MatchGap(double position, EqualGaps gaps)
         {
             if (gaps.Length <= 0 || gaps.Length * scale < 4) return null;
-            if (position == start + Delta && (Line.HasValue || spacing)) return gaps;
+            if (Pixels.Same(position, start + Delta) && (Line.HasValue || spacing)) return gaps;
             Check(position, start);
-            if (position != start + Delta) return null;
+            if (!Pixels.Same(position, start + Delta)) return null;
             Line = null;
             spacing = true;
             return gaps;
         }
 
-        public void Consider(int origin, int extent)
+        public void Consider(double origin, double extent)
         {
             if (!enabled || (Line.HasValue && Delta == 0)) return;
             Match(origin);
             Match(origin + extent);
-            Match(origin + extent / 2.0);
+            Match(origin + extent / 2, side: false);
         }
 
-        private void Match(double target)
+        private void Match(double target, bool side = true)
         {
-            if (move || leading) Check(target, start);
-            if (move || !leading) Check(target, start + length);
-            if (move) Check(target, start + length / 2.0);
+            if (move || leading) Check(target, start, side);
+            if (move || !leading) Check(target, start + length, side);
+            if (move) Check(target, start + length / 2, side: false);
         }
 
-        private void Check(double target, double anchor)
+        private void Check(double target, double anchor, bool side = true)
         {
             double delta = target - anchor;
-            if (delta != Math.Truncate(delta) || Math.Abs(delta) * scale > Radius ||
+            if ((!side && !Pixels.IsWhole((move ? start : anchor) + delta)) || Math.Abs(delta) * scale > Radius ||
                 ((Line.HasValue || spacing) && Math.Abs(delta) >= Math.Abs(Delta))) return;
             if (!move && length + (leading ? -delta : delta) < 1) return;
             Line = target;
-            Delta = (int)delta;
+            Delta = delta;
         }
     }
 }

@@ -49,7 +49,7 @@ internal static partial class Program
         var second = window.Projects[1];
         window.Session.Select("open-audio");
         window.Session.Nudge(7, 0);
-        int moved = window.Session.RectOf("open-audio").X;
+        double moved = window.Session.RectOf("open-audio").X;
         window.View = new(2, -300, -120);
         window.ShowTab(window.Projects[0]);
         Check(Names() == "*One Two Three" && !window.Modified && !window.Session.CanUndo && window.Session.RectOf("open-audio").X == moved - 7 && second.Modified &&

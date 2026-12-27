@@ -39,19 +39,19 @@ public static class EditorCommands
             Schema(("screen", "string", "The page or popup key."), ("field", "string", "name or background."), ("value", "string", Value))),
         new("addControl", $"Adds a {Kinds} in front of a screen's layers; the editor gives its key. Result: key.", CommandEffect.Edit,
             Schema(("screen", "string", "The page or popup key."), ("kind", "string", Kinds + "."),
-                ("x", "integer", "Left edge in pixels."), ("y", "integer", "Top edge in pixels."),
-                ("width", "integer", "At least 1."), ("height", "integer", "At least 1."))),
+                ("x", "number", "Left edge in pixels."), ("y", "number", "Top edge in pixels."),
+                ("width", "number", "At least 1."), ("height", "number", "At least 1."))),
         new("setProperty", "Changes one field of a layer. Read the layer first: only fields it has can change; its IDs cannot.", CommandEffect.Edit,
             Schema(("layer", "string", LayerField),
                 ("field", "string", "A path in the layer: name, text, textColor, fillColor, font.size, native.radius, min, max, states.normal.text, states.pressed.fill and alike."),
                 ("value", "string", Value))),
         new("setRect", "Places and resizes a layer.", CommandEffect.Edit,
-            Schema(("layer", "string", LayerField), ("x", "integer", "Left edge in pixels."), ("y", "integer", "Top edge in pixels."),
-                ("width", "integer", "At least 1."), ("height", "integer", "At least 1."))),
+            Schema(("layer", "string", LayerField), ("x", "number", "Left edge in pixels."), ("y", "number", "Top edge in pixels."),
+                ("width", "number", "At least 1."), ("height", "number", "At least 1."))),
         new("moveLayer", "Shifts a layer by dx, dy pixels.", CommandEffect.Edit,
-            Schema(("layer", "string", LayerField), ("dx", "integer", "Pixels to the right."), ("dy", "integer", "Pixels down."))),
+            Schema(("layer", "string", LayerField), ("dx", "number", "Pixels to the right."), ("dy", "number", "Pixels down."))),
         new("placeLayer", "Puts a layer's top-left corner at x, y; its size stays.", CommandEffect.Edit,
-            Schema(("layer", "string", LayerField), ("x", "integer", "Left edge in pixels."), ("y", "integer", "Top edge in pixels."))),
+            Schema(("layer", "string", LayerField), ("x", "number", "Left edge in pixels."), ("y", "number", "Top edge in pixels."))),
         new("reorderLayer", "Puts a layer just above or below another layer of the same screen.", CommandEffect.Edit,
             Schema(("layer", "string", LayerField), ("target", "string", "The layer to place it next to."),
                 ("above", "boolean", "true: in front of target; false: behind it."))),
@@ -63,7 +63,7 @@ public static class EditorCommands
         new("deleteLayer", "Deletes a layer together with the links that start at it.", CommandEffect.Delete,
             Schema(("layer", "string", LayerField))),
         new("moveLayers", "Shifts several layers of one screen together by dx, dy pixels.", CommandEffect.Edit,
-            Schema(("layers", "array", LayersField), ("dx", "integer", "Pixels to the right."), ("dy", "integer", "Pixels down."))),
+            Schema(("layers", "array", LayersField), ("dx", "number", "Pixels to the right."), ("dy", "number", "Pixels down."))),
         new("stepLayers", "Moves several layers of one screen one step forward or backward; the group keeps its own order.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("forward", "boolean", "true: toward the front; false: toward the back."))),
         new("stackLayers", "Moves several layers of one screen all the way to the front or the back; the group keeps its own order.", CommandEffect.Edit,
@@ -88,7 +88,7 @@ public static class EditorCommands
         new("matchLayers", "Gives layers of one screen the width, the height or both of one of them; their top left corners stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("like", "string", "The key of the layer whose size the others take."), ("axis", "string", "horizontal: the width; vertical: the height; both."))),
         new("scaleLayers", "Stretches two or more layers of one screen together into a new common frame: places and sizes change in proportion, font sizes, IDs and links stay.", CommandEffect.Edit,
-            Schema(("layers", "array", LayersField), ("x", "integer", "Left side of the new frame."), ("y", "integer", "Its top."), ("width", "integer", "Its width, 1 or more."), ("height", "integer", "Its height, 1 or more."))),
+            Schema(("layers", "array", LayersField), ("x", "number", "Left side of the new frame."), ("y", "number", "Its top."), ("width", "number", "Its width, 1 or more."), ("height", "number", "Its height, 1 or more."))),
         new("tidyLayers", "Puts two or more scattered layers of one screen into a row, a column or a grid with even gaps, read line by line; sizes, IDs, links and the group's top left corner stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("shape", "string", "row, column or grid."))),
         new("copyLook", "Gives layers of one screen the look of a layer: font, colours of every state, text alignment, corners and lines. Texts, places, IDs and ranges stay. A layer of another kind takes the font alone.", CommandEffect.Edit,
@@ -98,17 +98,17 @@ public static class EditorCommands
         new("distributeLayers", "Gives three or more layers of one screen equal gaps along one axis; their common frame, sizes, order, IDs and links stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."))),
         new("spaceLayers", "Sets the gap between neighbouring layers of one screen along one axis; the first layer stays, the others follow it.", CommandEffect.Edit,
-            Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("gap", "integer", "Pixels between neighbours, 0 up to the canvas size."))),
+            Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("gap", "number", "Pixels between neighbours, 0 up to the canvas size."))),
         new("stepGaps", "Makes every gap between neighbouring layers of one screen larger or smaller by the same number of pixels; the first layer stays, layers that touch come no closer.", CommandEffect.Edit,
-            Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("by", "integer", "Pixels: more than 0 larger, less than 0 smaller."))),
+            Schema(("layers", "array", LayersField), ("axis", "string", "horizontal or vertical."), ("by", "number", "Pixels: more than 0 larger, less than 0 smaller."))),
         new("spaceEvenly", "Sets one gap on one axis for layers that stand in an even row, column or grid; the first layer stays. Unlike spaceLayers it keeps a grid a grid.", CommandEffect.Edit,
-            Schema(("layers", "array", EvenField), ("axis", "string", "horizontal or vertical."), ("gap", "integer", "Pixels, 0 up to the canvas size."))),
+            Schema(("layers", "array", EvenField), ("axis", "string", "horizontal or vertical."), ("gap", "number", "Pixels, 0 up to the canvas size."))),
         new("moveInLayout", "Reorders layers that stand in an even row, column or grid: some of them go before or after another one, the rest make room, the gaps stay.", CommandEffect.Edit,
             Schema(("layers", "array", EvenField), ("moved", "array", "Keys of those to move."), ("target", "string", "The layer they go next to."), ("after", "boolean", "true: behind the target, false: before it."))),
         new("swapInLayout", "Swaps two layers of an even row, column or grid; the gaps stay.", CommandEffect.Edit,
             Schema(("layers", "array", EvenField), ("layer", "string", "One layer's key."), ("target", "string", "The other one's."))),
         new("resizeInLayout", "Resizes layers of an even row, column or grid: one of them gets the rect, the others in resized grow or shrink as many times, the rest make room, the gaps stay.", CommandEffect.Edit,
-            Schema(("layers", "array", EvenField), ("resized", "array", "Keys of those to resize."), ("layer", "string", "The one of them that gets the rect. Same x and y: what stands before it stays."), ("x", "integer", "Its left side."), ("y", "integer", "Its top."), ("width", "integer", "Its width, 1 or more."), ("height", "integer", "Its height, 1 or more."))),
+            Schema(("layers", "array", EvenField), ("resized", "array", "Keys of those to resize."), ("layer", "string", "The one of them that gets the rect. Same x and y: what stands before it stays."), ("x", "number", "Its left side."), ("y", "number", "Its top."), ("width", "number", "Its width, 1 or more."), ("height", "number", "Its height, 1 or more."))),
         new("duplicateInLayout", "Copies layers of an even row, column or grid; each copy stands right after its original, the rest make room. Result: keys of the copies.", CommandEffect.Edit,
             Schema(("layers", "array", EvenField), ("copied", "array", "Keys of those to copy."))),
         new("deleteFromLayout", "Deletes layers of an even row, column or grid together with the links that start at them; the rest close up.", CommandEffect.Delete,
@@ -198,12 +198,12 @@ public static class EditorCommands
             case "setRect":
                 return (document.WithRect(Text(op, "layer"), Frame(op)), Done());
             case "moveLayer":
-                return (document.MoveLayer(Text(op, "layer"), Number(op, "dx"), Number(op, "dy")), Done());
+                return (document.MoveLayer(Text(op, "layer"), Length(op, "dx"), Length(op, "dy")), Done());
             case "placeLayer":
             {
                 string key = Text(op, "layer");
                 var rect = Rect(document, key);
-                return (document.MoveLayer(key, checked(Number(op, "x") - rect[0]!.GetValue<int>()), checked(Number(op, "y") - rect[1]!.GetValue<int>())), Done());
+                return (document.MoveLayer(key, Length(op, "x") - Pixels.Side(rect, 0), Length(op, "y") - Pixels.Side(rect, 1)), Done());
             }
             case "reorderLayer":
                 return (document.ReorderLayer(Text(op, "layer"), Text(op, "target"), Flag(op, "above")), Done());
@@ -215,7 +215,7 @@ public static class EditorCommands
             case "deleteLayer":
                 return (document.DeleteLayer(Text(op, "layer")), Done());
             case "moveLayers":
-                return (document.MoveLayers(Texts(op, "layers"), Number(op, "dx"), Number(op, "dy")), Done());
+                return (document.MoveLayers(Texts(op, "layers"), Length(op, "dx"), Length(op, "dy")), Done());
             case "stepLayers":
                 return (document.StepLayers(Texts(op, "layers"), Flag(op, "forward")), Done());
             case "stackLayers":
@@ -242,7 +242,7 @@ public static class EditorCommands
             case "matchLayers":
                 return (document.MatchLayers(Texts(op, "layers"), Text(op, "like"), Text(op, "axis") == "both" ? null : Axis(op)), Done());
             case "scaleLayers":
-                return (document.ScaleLayers(Texts(op, "layers"), new(Number(op, "x"), Number(op, "y"), Number(op, "width"), Number(op, "height"))), Done());
+                return (document.ScaleLayers(Texts(op, "layers"), new(Length(op, "x"), Length(op, "y"), Length(op, "width"), Length(op, "height"))), Done());
             case "tidyLayers":
                 return (document.TidyLayers(Texts(op, "layers"), Text(op, "shape") switch
                 {
@@ -258,17 +258,17 @@ public static class EditorCommands
             case "distributeLayers":
                 return (document.SpaceLayers(Texts(op, "layers"), Axis(op)), Done());
             case "spaceLayers":
-                return (document.SpaceLayers(Texts(op, "layers"), Axis(op), Number(op, "gap")), Done());
+                return (document.SpaceLayers(Texts(op, "layers"), Axis(op), Length(op, "gap")), Done());
             case "stepGaps":
-                return (document.StepGaps(Texts(op, "layers"), Axis(op), Number(op, "by")), Done());
+                return (document.StepGaps(Texts(op, "layers"), Axis(op), Length(op, "by")), Done());
             case "spaceEvenly":
-                return (document.SpaceEvenly(Texts(op, "layers"), Axis(op), Number(op, "gap")), Done());
+                return (document.SpaceEvenly(Texts(op, "layers"), Axis(op), Length(op, "gap")), Done());
             case "moveInLayout":
                 return (document.MoveInLayout(Texts(op, "layers"), Texts(op, "moved"), Text(op, "target"), Flag(op, "after")), Done());
             case "swapInLayout":
                 return (document.SwapInLayout(Texts(op, "layers"), Text(op, "layer"), Text(op, "target")), Done());
             case "resizeInLayout":
-                return (document.ResizeInLayout(Texts(op, "layers"), Texts(op, "resized"), Text(op, "layer"), new(Number(op, "x"), Number(op, "y"), Number(op, "width"), Number(op, "height"))), Done());
+                return (document.ResizeInLayout(Texts(op, "layers"), Texts(op, "resized"), Text(op, "layer"), new(Length(op, "x"), Length(op, "y"), Length(op, "width"), Length(op, "height"))), Done());
             case "duplicateInLayout":
                 var doubled = document.DuplicateInLayout(Texts(op, "layers"), Texts(op, "copied"));
                 var made = Done();
@@ -486,7 +486,7 @@ public static class EditorCommands
             ? rect
             : throw new InvalidOperationException($"Layer '{key}' has no rect.");
 
-    private static PixelRect Frame(JsonObject op) => new(Number(op, "x"), Number(op, "y"), Number(op, "width"), Number(op, "height"));
+    private static PixelRect Frame(JsonObject op) => new(Length(op, "x"), Length(op, "y"), Length(op, "width"), Length(op, "height"));
 
     private static ControlEvent Event(JsonObject op) => Text(op, "event") switch
     {
@@ -555,6 +555,11 @@ public static class EditorCommands
         op[field] is JsonValue v && v.GetValueKind() == JsonValueKind.Number && v.TryGetValue(out int n) ? n
             : op[field] is JsonValue d && d.GetValueKind() == JsonValueKind.Number && d.TryGetValue(out double x) && x == Math.Floor(x) && x is >= int.MinValue and <= int.MaxValue ? (int)x
             : throw new InvalidOperationException($"\"{field}\" must be a whole number.");
+
+    // Of a layer: parts of a pixel are rounded to hundredths
+    private static double Length(JsonObject op, string field) =>
+        op[field] is JsonValue v && v.GetValueKind() == JsonValueKind.Number && Pixels.TryRead(v, out double n) ? n
+            : throw new InvalidOperationException($"\"{field}\" must be a number of pixels.");
 
     private static bool Flag(JsonObject op, string field) =>
         op[field]?.GetValueKind() is JsonValueKind.True or JsonValueKind.False ? op[field]!.GetValue<bool>()

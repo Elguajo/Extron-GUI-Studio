@@ -166,7 +166,7 @@ public static class Inspector
     // Several layers: the frame around them, read-only, and the gaps between them. The first rows match a layer's, so a
     // drag updates them the same way. A dash: the gaps differ or the layers overlap on that axis. Buttons have their
     // states here too (05-063).
-    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, int? gapX, int? gapY, ControlBarModel shared, bool locked = false) =>
+    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, double? gapX, double? gapY, ControlBarModel shared, bool locked = false) =>
     [
         new("Position", [new FieldPair("X", Num(bounds.X), "Y", Num(bounds.Y))]),
         new("Layout", [new FieldPair("W", Num(bounds.Width), "H", Num(bounds.Height))]),
@@ -188,7 +188,7 @@ public static class Inspector
             { Tip = Loc.Format(field.Tip + "Tip", Name(field)), Property = field.Path };
     }
 
-    public static string GapText(int? gap) => gap is { } pixels ? Num(pixels) : "—";
+    public static string GapText(double? gap) => gap is { } pixels ? Num(pixels) : "—";
 
     // The number a program works with; the internal one is a section the user may add (05-079)
     // Where the layer is, then what ControlCatalog says of its kind, then its IDs
@@ -413,7 +413,7 @@ public static class Inspector
         catch (Exception e) when (e is FormatException or NotSupportedException) { return null; }
     }
 
-    private static string Num(int value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Num(double value) => Pixels.Text(value);
 
     private static string? Str(JsonNode? node) => node switch
     {

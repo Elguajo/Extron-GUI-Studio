@@ -42,7 +42,7 @@ internal static partial class Program
             }
             void To(ICanvasTool tool, double x, double y, bool shift = false) { var at = camera.ToView(x, y); tool.Update(camera, at.X, at.Y, shift, false); }
             SmartHandle? Over(double x, double y) { var at = camera.ToView(x, y); return CanvasInput.Hover(s, camera, at.X, at.Y).Smart; }
-            int[] Xs() => [.. keys.Select(key => s.RectOf(key).X)];
+            double[] Xs() => [.. keys.Select(key => s.RectOf(key).X)];
 
             Check(Over(150, 625) is { Axis: LayerAxis.Horizontal, Slot: 0 } && Over(270, 625) is { Slot: 1, Axis: not null } && (zoom < 1 ? Over(90, 625) is null : Over(90, 625) is { Axis: null, Slot: 0 }) &&
                 Over(65, 610) is null, $"zoom {zoom}: a bar in each gap, a ring on each button large enough");

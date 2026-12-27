@@ -24,7 +24,7 @@ internal static partial class Program
             using var bitmap = new SKBitmap(session.Size.Width, session.Size.Height);
             using (var canvas = new SKCanvas(bitmap)) CanvasRenderer.DrawScreen(canvas, session, session.Screens[0], session.Size);
             var rect = session.RectOf(key);
-            return bitmap.GetPixel(rect.X + rect.Width / 2, rect.Y + 5);
+            return bitmap.GetPixel((int)(rect.X + rect.Width / 2), (int)rect.Y + 5);
         }
         bool Drawn(string key, SKColor colour) => !Draws || At(key) == colour;
         SKColor Fill(string key, string role) => SKColor.Parse(session.Layer(key)!.Data["states"]![role]!["fill"]!.GetValue<string>());

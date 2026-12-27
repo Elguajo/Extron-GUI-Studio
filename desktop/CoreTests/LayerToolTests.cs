@@ -99,7 +99,7 @@ internal static partial class Program
         session.Nudge(0, 200);
         session.DuplicateSelection();
         Check(session.SelectionBounds!.Value.Y - new EditorSession(home).RectOf("title").Y == 2 * 212, "a group repeats its way too");
-        int home_X(string key) => new EditorSession(home).RectOf(key).X;
+        double home_X(string key) => new EditorSession(home).RectOf(key).X;
 
         var audio = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         session = new EditorSession(audio);

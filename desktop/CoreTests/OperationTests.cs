@@ -198,7 +198,7 @@ internal static partial class Program
             $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":16}]""",
             [.. strangers.Select(keys => $$"""[{"op":"spaceLayers","layers":{{keys}},"axis":"vertical","gap":16}]"""),
                 $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":-1}]""", $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":801}]""",
-                $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":1.5}]""", $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical"}]"""]);
+                $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":"1.5"}]""", $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical"}]"""]);
         Same("group gaps larger", EditorMode.Design, s => Trio(s).StepSelectionGaps(LayerAxis.Horizontal, 7),
             $$"""[{"op":"stepGaps","layers":{{trio}},"axis":"horizontal","by":7}]""",
             [.. strangers.Select(keys => $$"""[{"op":"stepGaps","layers":{{keys}},"axis":"horizontal","by":7}]"""),

@@ -29,8 +29,7 @@ public sealed class LayerClip
 
     internal static PixelRect RectOf(JsonObject layer)
     {
-        var rect = layer["rect"]!.AsArray();
-        return new(rect[0]!.GetValue<int>(), rect[1]!.GetValue<int>(), rect[2]!.GetValue<int>(), rect[3]!.GetValue<int>());
+        return Pixels.Read(layer["rect"]!.AsArray());
     }
 
     public string Write() => new JsonObject
@@ -60,8 +59,8 @@ public sealed class LayerClip
     private static bool Sound(JsonObject layer) =>
         layer["key"] is JsonValue key && key.TryGetValue(out string? name) && DocumentRules.IsKey(name) &&
         layer["kind"] is JsonValue kind && kind.TryGetValue(out string? type) && ControlCatalog.Find(type) is not null &&
-        layer["rect"] is JsonArray { Count: 4 } rect && rect.All(side => side is JsonValue value && value.TryGetValue(out int _)) &&
-        rect[2]!.GetValue<int>() > 0 && rect[3]!.GetValue<int>() > 0;
+        layer["rect"] is JsonArray { Count: 4 } rect && rect.All(side => Pixels.TryRead(side, out _)) &&
+        Pixels.Read(rect) is { Width: > 0, Height: > 0 };
 }
 
 public sealed partial class Document
@@ -105,7 +104,7 @@ public sealed partial class Document
     // numbers while they are free, as GUI Designer's "keep IDs the same", and takes the next free ones otherwise. So
     // cut layers come back as they were, and a second paste of them, or a copy beside the original, gets its own.
     // home: the clip was taken in this project, so its links know their screens and every pasted button gets them.
-    public LayerCopies PasteLayers(LayerClip clip, IReadOnlyCollection<string> screenKeys, int dx = 0, int dy = 0, bool home = false)
+    public LayerCopies PasteLayers(LayerClip clip, IReadOnlyCollection<string> screenKeys, double dx = 0, double dy = 0, bool home = false)
     {
         if (screenKeys.Count == 0) throw new InvalidOperationException("No screens are given.");
         var draft = new Draft(this);
@@ -132,7 +131,7 @@ public sealed partial class Document
                 numbers.Give(copy, keep: true);
                 copy.Remove(DocumentRules.Locked);  // as a duplicate: pasted to be put somewhere
                 var rect = LayerClip.RectOf(copy);
-                copy["rect"] = new JsonArray(checked(rect.X + dx), checked(rect.Y + dy), rect.Width, rect.Height);
+                copy["rect"] = Pixels.Write(rect with { X = rect.X + dx, Y = rect.Y + dy });
                 // A picture belongs to its project: without it the state shows its fill
                 foreach (var (_, state) in copy["states"] as JsonObject ?? [])
                     if (state is JsonObject look && look["image"]?.GetValue<string>() is { } image && !resources.Contains(image)) look.Remove("image");

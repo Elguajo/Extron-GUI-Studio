@@ -162,10 +162,10 @@ public sealed class ControlBarModel(EditorSession session)
 
     private static string? Value(LayerView layer, string field) => field switch
     {
-        "X" => layer.X.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        "Y" => layer.Y.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        "W" => layer.Width.ToString(System.Globalization.CultureInfo.InvariantCulture),
-        "H" => layer.Height.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        "X" => Pixels.Text(layer.X),
+        "Y" => Pixels.Text(layer.Y),
+        "W" => Pixels.Text(layer.Width),
+        "H" => Pixels.Text(layer.Height),
         _ => At(layer.ReadData, field) switch
         {
             null => null,

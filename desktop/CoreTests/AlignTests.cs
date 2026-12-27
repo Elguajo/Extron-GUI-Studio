@@ -9,17 +9,17 @@ internal static partial class Program
 {
     static void CheckAlignment(Document home, string root)
     {
-        // The arithmetic: size and the other axis stay; a centre between two pixels rounds away from zero as Move does
+        // The arithmetic: size and the other axis stay; a centre between two pixels is exact
         var frame = new PixelRect(10, 20, 100, 50);
         var box = new PixelRect(40, 30, 21, 10);
         Check(LayerGeometry.Align(box, frame, LayerAlign.Left) == box with { X = 10 } &&
-            LayerGeometry.Align(box, frame, LayerAlign.HorizontalCenter) == box with { X = 50 } &&
+            LayerGeometry.Align(box, frame, LayerAlign.HorizontalCenter) == box with { X = 49.5 } &&
             LayerGeometry.Align(box, frame, LayerAlign.Right) == box with { X = 89 } &&
             LayerGeometry.Align(box, frame, LayerAlign.Top) == box with { Y = 20 } &&
             LayerGeometry.Align(box, frame, LayerAlign.VerticalCenter) == box with { Y = 40 } &&
             LayerGeometry.Align(box, frame, LayerAlign.Bottom) == box with { Y = 60 } &&
-            LayerGeometry.Align(new(0, 0, 3, 1), new(-10, 0, 10, 1), LayerAlign.HorizontalCenter).X == -7,
-            "alignment arithmetic: whole pixels, size kept, half a pixel rounds away from zero");
+            LayerGeometry.Align(new(0, 0, 3, 1), new(-10, 0, 10, 1), LayerAlign.HorizontalCenter).X == -6.5,
+            "alignment arithmetic: size kept, a centre between two pixels is exact");
 
         // 05-061: several layers stretched with their frame. Four buttons in two rows, 100 wide with gaps of 10
         PixelRect[] four = [new(50, 20, 100, 40), new(160, 20, 100, 40), new(50, 70, 100, 40), new(160, 70, 100, 40)];

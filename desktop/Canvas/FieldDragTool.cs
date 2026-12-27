@@ -59,7 +59,7 @@ public sealed class FieldDragTool : ICanvasTool
         _ => rect with { Height = Sum(rect.Height, 1) }
     };
 
-    private int Sum(int value, int least) => (int)Math.Clamp((long)value + by, least, int.MaxValue);
+    private double Sum(double value, int least) => Math.Clamp(value + by, least, int.MaxValue);
 
     public void Commit()
     {

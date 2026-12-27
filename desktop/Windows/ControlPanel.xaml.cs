@@ -232,7 +232,7 @@ public partial class ControlPanel : Card
             Share("H", one => one.Height);
             return;
 
-            void Share(string field, Func<PixelRect, int> side) => barFields[field].Text = rects.Select(side).Distinct().ToList() is [var shared] ? Number(shared) : "—";
+            void Share(string field, Func<PixelRect, double> side) => barFields[field].Text = rects.Select(side).Distinct().ToList() is [var shared] ? Number(shared) : "—";
         }
         foreach (var (field, value) in new[] { ("X", rect.X), ("Y", rect.Y), ("W", rect.Width), ("H", rect.Height) }) barFields[field].Text = Number(value);
     }
@@ -287,7 +287,7 @@ public partial class ControlPanel : Card
 
     private Geometry Glyph(string key) => (Geometry)FindResource(key);
     private System.Windows.Shapes.Path BarIcon(string icon) => Icon(this, icon);
-    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+    private static string Number(double value) => Pixels.Text(value);
 
     private Action CommandContent(StackPanel to, Command command)
     {

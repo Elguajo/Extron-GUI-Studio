@@ -1,3 +1,4 @@
+using Editor.Core.Model;
 using SkiaSharp;
 
 namespace Editor.Canvas;
@@ -13,12 +14,12 @@ internal static class GapMarks
         var tick = horizontal ? new SKPoint(0, 4) : new SKPoint(4, 0);
         var span = (float)(gaps.Length * camera.Scale);
         var step = horizontal ? new SKPoint(span, 0) : new SKPoint(0, span);
-        var label = gaps.Length.ToString();
+        var label = Pixels.Text(gaps.Length);
         float width = font.MeasureText(label) + 8;
         Mark(gaps.First);
         Mark(gaps.Second);
 
-        void Mark(int start)
+        void Mark(double start)
         {
             var a = camera.ToView(target.X + (horizontal ? start : gaps.Cross), target.Y + (horizontal ? gaps.Cross : start));
             var b = a + step;

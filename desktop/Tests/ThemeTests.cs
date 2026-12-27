@@ -27,7 +27,7 @@ internal static partial class Program
         {
             using var bitmap = new SKBitmap(1280, 800);
             using (var canvas = new SKCanvas(bitmap)) CanvasRenderer.Draw(canvas, session, camera, tool, hover, false, null);
-            return [.. Enumerable.Range(mute.X - 6, 13).Select(x => bitmap.GetPixel(x, mute.Y + mute.Height / 2))];
+            return [.. Enumerable.Range((int)mute.X - 6, 13).Select(x => bitmap.GetPixel(x, (int)(mute.Y + mute.Height / 2)))];
         }
         static Color Wpf(SKColor c) => Color.FromRgb(c.Red, c.Green, c.Blue);
         Palette.Use(CanvasColors.Light);

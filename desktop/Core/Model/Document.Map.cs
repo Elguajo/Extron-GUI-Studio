@@ -47,7 +47,7 @@ public sealed partial class Document
             [.. screen.Layers.Where(layer => ControlCatalog.RunsLinks(layer["kind"]?.GetValue<string>())).OrderBy(layer => Side(layer, 1)).ThenBy(layer => Side(layer, 0)).Select(LayerClip.KeyOf)]))];
     }
 
-    private static int Side(JsonObject layer, int i) => layer["rect"] is JsonArray { Count: 4 } rect ? rect[i]!.GetValue<int>() : 0;
+    private static double Side(JsonObject layer, int i) => layer["rect"] is JsonArray { Count: 4 } rect ? Pixels.Side(rect, i) : 0;
 
     private Document WithPlaces(IReadOnlyDictionary<string, ScreenPlace> places)
     {

@@ -47,7 +47,7 @@ public sealed class DrawCanvasTool : ICanvasTool
     public void Commit()
     {
         if (!IsCurrent || Rect is not { } rect) return;
-        session.ChooseCanvas(new(rect.Width, rect.Height), name);
+        session.ChooseCanvas(new((int)rect.Width, (int)rect.Height), name);
         Made = rect;
     }
 

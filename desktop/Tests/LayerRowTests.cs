@@ -184,7 +184,7 @@ internal static partial class Program
         window.DragTo(at + new Vector(100, 0), ModifierKeys.Alt);
         window.ChangeModifiers(ModifierKeys.Alt | ModifierKeys.Shift);
         using (var shot = Shot())
-            Check(shot.Same(mute.X + 8, mute.Y + 33) && shot.Same(mute.X + 108, mute.Y + 33) && session.Document.Serialize() == document, "Alt+drag: the button stays drawn and its copy goes with the mouse");
+            Check(shot.Same((int)mute.X + 8, (int)mute.Y + 33) && shot.Same((int)mute.X + 108, (int)mute.Y + 33) && session.Document.Serialize() == document, "Alt+drag: the button stays drawn and its copy goes with the mouse");
         window.Release();
         string copy = session.Selection!;
         Check(copy != "mute" && session.RectOf("mute") == mute && session.RectOf(copy) == mute with { X = mute.X + 100 } && ((ItemsControl)window.FindName("LayerRows")).Items.Count == 5,
@@ -209,13 +209,13 @@ internal static partial class Program
 
         // Snapping: 3 px from the left side of the title. Alt from the press says nothing about it, let go and pressed again it does
         double left = session.RectOf("title").X - mute.X + 3;
-        int Landed(params ModifierKeys[] after)
+        double Landed(params ModifierKeys[] after)
         {
             session.Select("mute");
             window.Press(at, after[0]);
             foreach (var keys in after) window.DragTo(at + new Vector(left, 150), keys);
             window.Release();
-            int x = session.RectOf(session.Selection!).X;
+            double x = session.RectOf(session.Selection!).X;
             session.Undo();
             return x - session.RectOf("title").X;
         }
@@ -267,7 +267,7 @@ internal static partial class Program
         session.Hide(["mute"], true);
         session.Select(null);
         using (var hidden = new Picture(window))
-            Check(shown.At(mute.X + 8, mute.Y + 33) != hidden.At(mute.X + 8, mute.Y + 33) && hidden.At(mute.X + 8, mute.Y + 33) == hidden.At(mute.X - 10, mute.Y + 33),
+            Check(shown.At((int)mute.X + 8, (int)mute.Y + 33) != hidden.At((int)mute.X + 8, (int)mute.Y + 33) && hidden.At((int)mute.X + 8, (int)mute.Y + 33) == hidden.At((int)mute.X - 10, (int)mute.Y + 33),
                 "hidden: the canvas shows what is behind the layer");
         session.Undo();
     }

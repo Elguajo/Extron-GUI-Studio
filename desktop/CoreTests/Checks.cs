@@ -49,6 +49,7 @@ internal static partial class Program
         CheckLayerTools(doc, dir);
         CheckAlignment(doc, dir);
         CheckSpacing(doc, dir);
+        CheckFractions(doc);
         CheckSmartSelection();
         CheckWindowPlace();
         CheckPixelText(doc);

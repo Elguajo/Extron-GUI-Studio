@@ -21,7 +21,7 @@ public sealed partial class Document
         var layer = new JsonObject
         {
             ["key"] = key, ["kind"] = kind, ["name"] = $"{title} {n}",
-            ["rect"] = new JsonArray(rect.X, rect.Y, rect.Width, rect.Height)
+            ["rect"] = Pixels.Write(rect)
         };
         control.Fill(layer, title, target.Page["background"]?.GetValue<string>());
         target.Insert(target.Layers.Count, layer);

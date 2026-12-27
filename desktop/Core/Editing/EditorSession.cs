@@ -7,7 +7,7 @@ public enum EditorMode { Design, Logic }
 
 // What the canvas draws: a read-only copy of one layer or screen. Data is the layer's own JSON, cloned,
 // so drawing can never change the document.
-public sealed record LayerView(string Key, string Kind, string Name, int X, int Y, int Width, int Height, JsonObject Data)
+public sealed record LayerView(string Key, string Kind, string Name, double X, double Y, double Width, double Height, JsonObject Data)
 {
     private readonly JsonObject supplied = Data;
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayerView, JsonObject> Copies = new();
@@ -334,14 +334,14 @@ public sealed partial class EditorSession
     // are the same objects; an edit and a new selection always bring new ones.
     private sealed class Picked(IReadOnlyList<ScreenView> screens, IReadOnlyList<string> keys, IReadOnlyList<LayerView> layers)
     {
-        private readonly (int? Same, bool Any)?[] gaps = new (int?, bool)?[2];
+        private readonly (double? Same, bool Any)?[] gaps = new (double?, bool)?[2];
         public bool Of(IReadOnlyList<ScreenView> screensNow, IReadOnlyList<string> keysNow) => ReferenceEquals(screens, screensNow) && ReferenceEquals(keys, keysNow);
         public IReadOnlyList<LayerView> Layers => layers;
         public PixelRect[] Rects { get; } = [.. layers.Select(layer => layer.Rect)];
         public PixelRect? Bounds => bounds ??= LayerGeometry.Bounds(Rects);
         private PixelRect? bounds;
         public bool Locked { get; } = layers.Any(layer => layer.Locked);
-        public (int? Same, bool Any) Gaps(LayerAxis axis) => gaps[(int)axis] ??= LayerGeometry.Gaps(Rects, axis);
+        public (double? Same, bool Any) Gaps(LayerAxis axis) => gaps[(int)axis] ??= LayerGeometry.Gaps(Rects, axis);
         // The same layers moved together: the gaps between them stay
         public void Moved(Picked before) => before.gaps.CopyTo(gaps, 0);
     }
@@ -499,14 +499,14 @@ public sealed partial class EditorSession
         RequireEdit();
         if (!screen && field is "X" or "Y" or "W" or "H")
         {
-            int pixels = PixelText.Read(value);
+            double pixels = PixelText.Read(value);
             var rect = RectOf(key);
             SetRect(key, field switch { "X" => rect with { X = pixels }, "Y" => rect with { Y = pixels }, "W" => rect with { Width = pixels }, _ => rect with { Height = pixels } });
             return;
         }
         if (screen && field is CanvasWidth or CanvasHeight)
         {
-            int pixels = PixelText.Read(value);
+            int pixels = PixelText.Whole(value);
             Commit(history.Apply(d => d.WithCanvasSize(field == CanvasWidth ? d.Size with { Width = pixels } : d.Size with { Height = pixels })));
             return;
         }
@@ -524,7 +524,7 @@ public sealed partial class EditorSession
         if (Selected.Count == 0) return;
         if (Selected.Count == 1) { EditProperty(Selection!, field, value); return; }
         if (field is not ("X" or "Y" or "W" or "H")) { Commit(history.Apply(d => d.WithProperties(Selected, field, value))); return; }
-        int pixels = PixelText.Read(value);
+        double pixels = PixelText.Read(value);
         SetRects(SelectedLayers.ToDictionary(layer => layer.Key, layer => field switch
         {
             "X" => layer.Rect with { X = pixels }, "Y" => layer.Rect with { Y = pixels },
@@ -656,7 +656,7 @@ public sealed partial class EditorSession
     public bool CanAlign => CanPlace && Selected.Count > 0;
 
     // Equal gaps by selection (05-010): shared out inside the common frame, or a given number of pixels. One undo step.
-    public void SpaceSelection(LayerAxis axis, int? gap = null)
+    public void SpaceSelection(LayerAxis axis, double? gap = null)
     {
         RequireEdit();
         if (gap is null && !CanSpace) return;
@@ -704,7 +704,7 @@ public sealed partial class EditorSession
         return by > 0 || (by < 0 && (EvenGrid is { } grid ? grid.GapAfter(0, axis) > 0 : Now.Gaps(axis).Any));
     }
 
-    public int? SelectionGap(LayerAxis axis) => EvenGrid is { } grid ? grid.Gap(axis) : Now.Gaps(axis).Same;
+    public double? SelectionGap(LayerAxis axis) => EvenGrid is { } grid ? grid.Gap(axis) : Now.Gaps(axis).Same;
 
     public void SetStartPage()
     {
@@ -860,11 +860,11 @@ public sealed partial class EditorSession
             if (same?.Key != own) same = known.Value.GetValueOrDefault(own);
             if (same is not null && ReferenceEquals(same.Source, layer)) return same;
             if (same is not null && !geometryOnly && JsonNode.DeepEquals(same.ReadData, layer)) return same with { Source = layer };
-            var rect = layer["rect"]?.AsArray().Select(v => v!.GetValue<int>()).ToArray() ?? [0, 0, 0, 0];
+            var rect = layer["rect"] is JsonArray { Count: 4 } sides ? Pixels.Read(sides) : default;
             if (same is not null && geometryOnly)
-                return same with { X = rect[0], Y = rect[1], Width = rect[2], Height = rect[3], Data = layer, Source = layer, Look = same.Look };
+                return same with { X = rect.X, Y = rect.Y, Width = rect.Width, Height = rect.Height, Data = layer, Source = layer, Look = same.Look };
             return new LayerView(own, layer["kind"]?.GetValue<string>() ?? "",
-                layer["name"]?.GetValue<string>() ?? "", rect[0], rect[1], rect[2], rect[3], layer) { Source = layer };
+                layer["name"]?.GetValue<string>() ?? "", rect.X, rect.Y, rect.Width, rect.Height, layer) { Source = layer };
         }).ToList();
         return new ScreenView(key, page["name"]?.GetValue<string>() ?? "", kind,
             page["background"]?.GetValue<string>(), layers.AsReadOnly(), page.DeepClone().AsObject()) { Source = source };

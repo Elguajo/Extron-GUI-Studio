@@ -29,13 +29,13 @@ public sealed partial class EditorSession
         RequireEdit();
         var frame = clip.Bounds;
         var (x, y) = middle ?? (Size.Width / 2.0, Size.Height / 2.0);
-        int dx = Within(x, frame.Width, Size.Width) - frame.X, dy = Within(y, frame.Height, Size.Height) - frame.Y;
+        double dx = Within(x, frame.Width, Size.Width) - frame.X, dy = Within(y, frame.Height, Size.Height) - frame.Y;
         var taken = Screen(ActiveScreen).Layers.Select(layer => layer.Rect).ToHashSet();
         var first = LayerClip.RectOf(clip.Layers[0]);
         while (taken.Contains(first with { X = first.X + dx, Y = first.Y + dy })) (dx, dy) = (dx + Document.CopyShift, dy + Document.CopyShift);
         Put(clip, [ActiveScreen], dx, dy);
 
-        static int Within(double middle, int length, int room) => length >= room ? 0 : (int)Math.Clamp(Math.Round(middle - length / 2.0), 0, room - length);
+        static double Within(double middle, double length, int room) => length >= room ? 0 : Math.Clamp(Math.Round(middle - length / 2), 0, room - length);
     }
 
     public void PasteInPlace(LayerClip clip)
@@ -67,7 +67,7 @@ public sealed partial class EditorSession
     }
 
     // One undo step. What landed on the screen shown is selected.
-    private void Put(LayerClip clip, IReadOnlyList<string> screens, int dx, int dy)
+    private void Put(LayerClip clip, IReadOnlyList<string> screens, double dx, double dy)
     {
         var pasted = Document.PasteLayers(clip, screens, dx, dy, clip.Origin == origin);
         if (screens[0] == ActiveScreen) Selected = [.. pasted.Keys.Take(clip.Count)];

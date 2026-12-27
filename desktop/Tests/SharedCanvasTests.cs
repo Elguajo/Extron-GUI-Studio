@@ -93,6 +93,11 @@ internal static partial class Program
         var spaced = Snap(303, 152);
         Check(spaced.Rect == new PixelRect(300, 150, 80, 40) && spaced.Guides.Horizontal?.Length == 20,
             "third button repeats the 20 px gap while aligned on the row");
+        // A layer between two pixels: sides meet there, but no centre pulls a layer off the whole pixels
+        var apart = new EditorSession(Document.Create("landscape", "Fractions"));
+        string other = apart.AddLayer("button", new PixelRect(100.5, 300, 81, 40)), held = apart.AddLayer("button", new PixelRect(500, 600, 80, 40));
+        PixelRect Beside(double x) => Snapping.Apply(apart.RectOf(held), Grip.None, x - 500, -300, 1, apart.Screens[0], apart.Size, [held], false, false).Rect;
+        Check(other != held && Beside(99).X == 100.5 && Beside(103).X == 101.5 && Beside(184).X == 181.5 && Beside(120).X == 120, "a layer between two pixels: sides snap to it exactly, everything else lands on whole pixels");
         var ratio = Snapping.Apply(start, Grip.Right | Grip.Bottom, 157, 80, 1, layout.Screens[0], layout.Size, [key], true, false);
         Check(ratio.Rect.Right == 640 && ratio.Rect.Width == ratio.Rect.Height * 2, "Shift resize snaps and keeps the ratio");
         using (var preview = new CanvasRenderer.DragPreview(layout, key) { Guides = new(100, null) })

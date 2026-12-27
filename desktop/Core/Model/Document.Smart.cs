@@ -37,15 +37,15 @@ public sealed class SmartSelection
     {
         if (frame != default && (frame.Width, frame.Height) != (frames[unit].Width, frames[unit].Height))
             return units[unit].Keys.Zip(LayerGeometry.Scale([.. units[unit].Values], frame), KeyValuePair.Create);
-        int dx = frame.X - frames[unit].X, dy = frame.Y - frames[unit].Y;
+        double dx = frame.X - frames[unit].X, dy = frame.Y - frames[unit].Y;
         return units[unit].Select(layer => KeyValuePair.Create(layer.Key, layer.Value with { X = layer.Value.X + dx, Y = layer.Value.Y + dy }));
     }
 
-    internal Dictionary<string, PixelRect> Places(IReadOnlyList<int> order, (LayerAxis, int)? gap = null) =>
+    internal Dictionary<string, PixelRect> Places(IReadOnlyList<int> order, (LayerAxis, double)? gap = null) =>
         order.Zip(Layout.Lay(order, gap)).SelectMany(pair => Put(pair.First, pair.Second)).ToDictionary(StringComparer.Ordinal);
 
     // Every layer with another gap on one axis, for the canvas and the document alike
-    public IReadOnlyDictionary<string, PixelRect> Spaced(LayerAxis axis, int gap) => Places(Layout.Order, (axis, gap));
+    public IReadOnlyDictionary<string, PixelRect> Spaced(LayerAxis axis, double gap) => Places(Layout.Order, (axis, gap));
 
     // How much of the way of a held side its own object takes, when others between it and the end that stays grow too:
     // one half with one more of its size. So the side keeps to the mouse. far: the right or the bottom side.
@@ -77,10 +77,11 @@ public sealed class SmartSelection
         sized[first] = to;
         return Layout.Order.Zip(Layout.Resized(sized, first)).SelectMany(pair => Put(pair.First, pair.Second)).ToDictionary(StringComparer.Ordinal);
 
-        static (int At, int Length) Side(int from, int length, int to, int newLength, int at, int own)
+        static (double At, double Length) Side(double from, double length, double to, double newLength, double at, double own)
         {
-            int size = Math.Max(1, (int)Math.Round((double)own * newLength / Math.Max(1, length), MidpointRounding.AwayFromZero));
-            return (to == from ? at : to + newLength == from + length ? at + own - size : at + (int)Math.Round((own - size) / 2.0, MidpointRounding.AwayFromZero), size);
+            if (newLength == length) return (at, own);
+            double size = Math.Max(1, Pixels.ToWhole(own * newLength / Math.Max(1, length)));
+            return (to == from ? at : Pixels.Same(to + newLength, from + length) ? at + own - size : at + Pixels.ToWhole((own - size) / 2), size);
         }
     }
 }
@@ -103,11 +104,11 @@ public sealed partial class Document
         ?? throw new InvalidOperationException("The layers do not stand in an even row, column or grid. Tidy them up first.");
 
     // One gap everywhere on the axis; the first layer stays
-    public Document SpaceEvenly(IReadOnlyCollection<string> layerKeys, LayerAxis axis, int gap)
+    public Document SpaceEvenly(IReadOnlyCollection<string> layerKeys, LayerAxis axis, double gap)
     {
         var smart = Even(layerKeys);
         int most = axis == LayerAxis.Horizontal ? Size.Width : Size.Height;
-        if (gap < 0 || gap > most) throw new InvalidOperationException($"The gap must be a whole number of pixels from 0 to {most}.");
+        if (gap < 0 || gap > most) throw new InvalidOperationException($"The gap must be a number of pixels from 0 to {most}.");
         if (smart.Layout.GapAfter(0, axis) is null) throw new InvalidOperationException("The layers have no gaps that way.");
         return Settled(smart.Spaced(axis, gap));
     }

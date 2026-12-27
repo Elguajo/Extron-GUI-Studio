@@ -200,8 +200,8 @@ internal static partial class Program
             using var bitmap = new SkiaSharp.SKBitmap(1280, 800);
             using (var canvas = new SkiaSharp.SKCanvas(bitmap)) window.Paint(canvas);
             int white = 0;
-            for (int y = mute.Y - 9; y <= mute.Y; y++)
-                for (int x = mute.X - 9; x <= mute.X; x++)
+            for (int y = (int)mute.Y - 9; y <= mute.Y; y++)
+                for (int x = (int)mute.X - 9; x <= mute.X; x++)
                     if (bitmap.GetPixel(x, y) == SkiaSharp.SKColors.White) white++;
             return white;
         }

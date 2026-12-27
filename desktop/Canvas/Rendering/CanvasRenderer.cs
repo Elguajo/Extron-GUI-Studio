@@ -382,7 +382,7 @@ public static class CanvasRenderer
 
         private void DrawRun(SKCanvas canvas, EditorSession session, SKPicture picture, List<LayerView> layers)
         {
-            if (moving.Count > 1 && !apart && (Rect.Width, Rect.Height) == (Start.Width, Start.Height)) canvas.DrawPicture(picture, Rect.X - Start.X, Rect.Y - Start.Y);
+            if (moving.Count > 1 && !apart && (Rect.Width, Rect.Height) == (Start.Width, Start.Height)) canvas.DrawPicture(picture, (float)(Rect.X - Start.X), (float)(Rect.Y - Start.Y));
             else foreach (var layer in layers) LayerPainters.Draw(canvas, session, layer, RectOf(layer));
         }
 

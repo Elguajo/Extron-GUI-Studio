@@ -262,7 +262,7 @@ public sealed partial class Document
     // covers a copy. One layer's copy lands right after it, as before. Keys come back in the order asked for.
     // dx, dy: how far the copies stand from their originals (05-070). screen: another one for the copies, in front there.
     // The buttons' arrows are copied with them (05-084).
-    public LayerCopies DuplicateLayers(IReadOnlyCollection<string> layerKeys, int dx = CopyShift, int dy = CopyShift, string? screen = null)
+    public LayerCopies DuplicateLayers(IReadOnlyCollection<string> layerKeys, double dx = CopyShift, double dy = CopyShift, string? screen = null)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
@@ -286,8 +286,7 @@ public sealed partial class Document
             copy.Remove(DocumentRules.Locked);  // a copy is made to be put somewhere
             if (copy["rect"] is JsonArray { Count: 4 } rect)
             {
-                rect[0] = checked(rect[0]!.GetValue<int>() + dx);
-                rect[1] = checked(rect[1]!.GetValue<int>() + dy);
+                Shift(rect, dx, dy);
             }
             made.Add(copy);
             copies[key] = copyKey;
@@ -321,10 +320,10 @@ public sealed partial class Document
 
     // Like PopkaStudio's moveLayer: one command shifts the layer; keys, IDs and links stay as they are.
     // The core does not know the preset size, so bounds are left to export validation.
-    public Document MoveLayer(string key, int dx, int dy) => MoveLayers([key], dx, dy);
+    public Document MoveLayer(string key, double dx, double dy) => MoveLayers([key], dx, dy);
 
     // The layers of one screen shift together or not at all.
-    public Document MoveLayers(IReadOnlyCollection<string> layerKeys, int dx, int dy)
+    public Document MoveLayers(IReadOnlyCollection<string> layerKeys, double dx, double dy)
     {
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
@@ -334,15 +333,20 @@ public sealed partial class Document
             if (layer["rect"] is not JsonArray { Count: 4 } rect)
                 throw new InvalidDataException($"Layer '{layer["key"]}' has no rect.");
             if ((dx, dy) != (0, 0)) RequireUnlocked(layer);
-            rect[0] = checked(rect[0]!.GetValue<int>() + dx);
-            rect[1] = checked(rect[1]!.GetValue<int>() + dy);
+            Shift(rect, dx, dy);
         }
         // A translation only changes the checked integer coordinates. The frame, flags,
         // resources, layer keys and behavior were validated in the source document.
         return new Document(frame, [.. draft.Screens.Select(screen => screen.Finish())], Size, Behavior);
     }
 
-    // The canvas's drag and resize (05-003): the whole rect at once, in whole panel pixels as GDL keeps them.
+    private static void Shift(JsonArray rect, double dx, double dy)
+    {
+        rect[0] = Pixels.Node(Pixels.Round(Pixels.Side(rect, 0) + dx));
+        rect[1] = Pixels.Node(Pixels.Round(Pixels.Side(rect, 1) + dy));
+    }
+
+    // The canvas's drag and resize (05-003): the whole rect at once.
     // A control is at least 1 × 1; bounds against the preset are left to export validation, as for MoveLayer.
     public Document WithRect(string key, PixelRect rect) =>
         WithRects(new Dictionary<string, PixelRect> { [key] = rect });
@@ -352,7 +356,7 @@ public sealed partial class Document
     {
         foreach (var (key, rect) in rects)
             if (rect.Width < 1 || rect.Height < 1)
-                throw new InvalidOperationException($"Layer '{key}' needs a size of at least 1 × 1, not {rect.Width} × {rect.Height}.");
+                throw new InvalidOperationException($"Layer '{key}' needs a size of at least 1 × 1, not {Pixels.Text(rect.Width)} × {Pixels.Text(rect.Height)}.");
         var draft = new Draft(this);
         var (owner, indexes) = FindGroup(draft.Screens, rects.Keys.ToList());
         foreach (int index in indexes)
@@ -362,9 +366,9 @@ public sealed partial class Document
             if (layer["rect"] is not JsonArray { Count: 4 } before)
                 throw new InvalidDataException($"Layer '{key}' has no rect.");
             var rect = rects[key];
-            if (before.Select(side => side!.GetValue<int>()).SequenceEqual([rect.X, rect.Y, rect.Width, rect.Height])) continue;
+            if (Pixels.Read(before) == rect) continue;
             RequireUnlocked(layer);
-            owner.Edit(index)["rect"] = new JsonArray(rect.X, rect.Y, rect.Width, rect.Height);
+            owner.Edit(index)["rect"] = Pixels.Write(rect);
         }
         return new Document(draft);
     }
@@ -473,22 +477,22 @@ public sealed partial class Document
 
     // Equal gaps along one axis (05-010). Without a gap the outer layers hold the common frame and the ones between
     // them move, so it takes three; with a gap the first layer stays, as no key object can be chosen yet.
-    public Document SpaceLayers(IReadOnlyCollection<string> layerKeys, LayerAxis axis, int? gap = null)
+    public Document SpaceLayers(IReadOnlyCollection<string> layerKeys, LayerAxis axis, double? gap = null)
     {
         var rects = GroupRects(layerKeys);
         int least = gap is null ? 3 : 2, most = axis == LayerAxis.Horizontal ? Size.Width : Size.Height;
         if (rects.Count < least) throw new InvalidOperationException($"Equal spacing needs at least {least} layers.");
-        if (gap < 0 || gap > most) throw new InvalidOperationException($"The gap must be a whole number of pixels from 0 to {most}.");
+        if (gap < 0 || gap > most) throw new InvalidOperationException($"The gap must be a number of pixels from 0 to {most}.");
         return Placed(rects, LayerGeometry.Space([.. rects.Values], axis, gap));
     }
 
     // GUI Designer's Increase and Decrease (05-057): every gap by so many pixels, the first layer stays
-    public Document StepGaps(IReadOnlyCollection<string> layerKeys, LayerAxis axis, int by)
+    public Document StepGaps(IReadOnlyCollection<string> layerKeys, LayerAxis axis, double by)
     {
         var rects = GroupRects(layerKeys);
         int most = axis == LayerAxis.Horizontal ? Size.Width : Size.Height;
         if (rects.Count < 2) throw new InvalidOperationException("A gap needs at least 2 layers.");
-        if (by < -most || by > most) throw new InvalidOperationException($"The step must be a whole number of pixels from -{most} to {most}.");
+        if (by < -most || by > most) throw new InvalidOperationException($"The step must be a number of pixels from -{most} to {most}.");
         return Placed(rects, LayerGeometry.StepGaps([.. rects.Values], axis, by));
     }
 

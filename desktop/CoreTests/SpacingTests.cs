@@ -10,11 +10,11 @@ internal static partial class Program
 {
     static void CheckSpacing(Document home, string root)
     {
-        // The arithmetic: a remainder leaves gaps that differ by a pixel, the frame and the order given stay
+        // The arithmetic: what does not divide leaves parts of a pixel, the frame and the order given stay
         PixelRect[] four = [new(40, 5, 10, 10), new(0, 1, 10, 10), new(12, 2, 10, 10), new(20, 3, 10, 10)];
         var shared = LayerGeometry.Space(four, LayerAxis.Horizontal);
-        Check(shared.SequenceEqual([four[0], four[1], four[2] with { X = 13 }, four[3] with { X = 27 }]) &&
-            LayerGeometry.Space(shared, LayerAxis.Horizontal).SequenceEqual(shared), "equal gaps: a remainder is spread by whole pixels, the outer layers stay, repeating changes nothing");
+        Check(shared.SequenceEqual([four[0], four[1], four[2] with { X = 13.33 }, four[3] with { X = 26.67 }]) &&
+            LayerGeometry.Space(shared, LayerAxis.Horizontal).SequenceEqual(shared), "equal gaps: what does not divide is shared to the hundredth, the outer layers stay, repeating changes nothing");
         PixelRect[] crowded = [new(0, 0, 50, 10), new(10, 0, 50, 10), new(50, 0, 50, 10)];
         Check(LayerGeometry.Space(crowded, LayerAxis.Horizontal).Select(r => r.X).SequenceEqual([0, 25, 50]), "layers wider than their frame overlap equally");
         Check(LayerGeometry.Gap([new(0, 0, 10, 10), new(36, 0, 10, 10), new(18, 0, 10, 10)], LayerAxis.Horizontal) == 8 &&
@@ -59,7 +59,7 @@ internal static partial class Program
         card.Apply(edit, "20");
         Check(same && session.RectOf("mute") == m && session.RectOf("volume") == v with { X = 304 } && session.SelectionGap(LayerAxis.Horizontal) == 20 &&
             session.Undo() && !session.CanUndo, "the gap field: two layers, the first stays, one undo step");
-        foreach (string bad in new[] { "abc", "", "-1", "1281", "1.5" }) Reject(() => card.Apply(edit, bad), $"gap field: \"{bad}\"");
+        foreach (string bad in new[] { "abc", "", "-1", "1281", "1.555" }) Reject(() => card.Apply(edit, bad), $"gap field: \"{bad}\"");
         Check(!session.CanUndo && card.Holds(edit), "a refused gap changes nothing");
         session.SelectMany(["mute", "volume", "title"]);
         Check(!card.Holds(edit), "another group of layers drops the edit");

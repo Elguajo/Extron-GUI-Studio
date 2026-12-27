@@ -74,8 +74,8 @@ internal static partial class Program
         var (document, keys) = Buttons(ButtonRow(4, 20));
         string untouched = document.Serialize();
         EditorSession Row() { var s = new EditorSession(document); s.SelectMany(keys); return s; }
-        int[] Xs(EditorSession s) => [.. keys.Where(key => s.Layer(key) is not null).Select(key => s.RectOf(key).X)];
-        void Edit(string name, Action<EditorSession> act, params int[] xs)
+        double[] Xs(EditorSession s) => [.. keys.Where(key => s.Layer(key) is not null).Select(key => s.RectOf(key).X)];
+        void Edit(string name, Action<EditorSession> act, params double[] xs)
         {
             var s = Row();
             var ids = keys.ToDictionary(key => key, key => (s.Layer(key)!.Data.FindId("objectId").ToString(), s.Layer(key)!.Data.FindId("controlId").ToString()));

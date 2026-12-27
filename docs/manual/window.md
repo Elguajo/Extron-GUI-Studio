@@ -32,6 +32,7 @@ Press **Ctrl+K** and type a part of its name. The list also shows the keys of ea
 | See everything | **Ctrl+0** |
 | See real pixels | **Ctrl+1** |
 | Show or hide the dot grid | **Ctrl+'** |
+| See the edges of controls without their fills | **Ctrl+Shift+O**, [in Design](design.md#outline-view) |
 
 ## Arrange the panels
 

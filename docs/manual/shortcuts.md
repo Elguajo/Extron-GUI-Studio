@@ -78,6 +78,7 @@ To see only what you changed, click **Show my own** in the list. To go back to t
 | **Ctrl+0** | Fit everything |
 | **Ctrl+1** | Zoom to 100% |
 | **Ctrl+'** | Dot grid |
+| **Ctrl+Shift+O** | Outline view, in Design |
 | **Ctrl+\\** | Canvas only |
 | **Ctrl+Alt+0** | Put the panels back |
 | **Ctrl+K** | Find a command, a screen or a control |

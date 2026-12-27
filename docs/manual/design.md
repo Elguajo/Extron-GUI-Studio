@@ -97,6 +97,14 @@ Both are saved with the project.
 > **Hidden controls are exported**
 > Hiding works only in Studio. In the GDL file and on the panel a hidden control is visible. The export dialog names the hidden ones; delete those the panel does not need. Locks are not written to GDL either.
 
+## Outline view
+
+A transparent button or one under a shape is hard to find on the canvas. Press **Ctrl+Shift+O**, or choose **View**, then **Outline view**. Design shows the edge of every control without fills and text, also where another control covers it.
+
+![The Hall audio screen in outline view: only the edges of the card, the buttons and the sliders, and Mute is selected](../screenshots/studio-outline-light.png)
+
+You can select, move and resize as usual. A click still takes the front control, so pick a covered one in **Pages and layers**. Layers you have hidden stay hidden. The same keys bring the colors back. Logic, Try and the export do not change.
+
 ## Set the states of a button
 
 A button has three states. Each has its own text, fill and text color under **States** in the inspector. When you change the text, change it in all three.

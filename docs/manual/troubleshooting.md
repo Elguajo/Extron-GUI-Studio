@@ -36,8 +36,18 @@ Click the numbers to see the list. A click on a line shows the screen and select
 | **Outside the panel** | A warning. A part of the control is beyond the edge, and the export refuses it |
 | **No link leads here from the start page** | A warning. The page or popup cannot be reached on the panel by your links |
 | **No button leaves it** | A warning. There is no way on from the page, or nothing closes the popup |
+| **An ID is used more than once** | A warning. Two controls or pages have the same Control ID or Object ID, so the control program cannot tell them apart. The export refuses such a project |
+| **An ID is not an allowed number** | A warning. GUI Designer does not take it: a Control ID goes from 1 to 65535 |
 
-The last two appear only in a project that has links. Under them the list shows how many buttons on each screen have no link. This is not a problem: such buttons usually run the equipment from the control program.
+The two warnings about links appear only in a project that has links. Under them the list shows how many buttons on each screen have no link. This is not a problem: such buttons usually run the equipment from the control program.
+
+### Correct an ID
+
+Studio never changes an ID by itself, because the control program may rely on it.
+
+- **Control ID.** Select the control and type a free number under **ID**.
+- **Object ID of a control.** Duplicate the control with **Ctrl+D**, delete the original and type its Control ID into the copy. The copy keeps the links and gets a free Object ID.
+- **Object ID of a page.** Studio cannot change it yet. [Send us the project's numbers](#report-a-problem) and tell us where the file comes from.
 
 ## The screens are out of view
 

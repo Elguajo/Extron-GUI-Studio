@@ -1,4 +1,5 @@
 using System.IO;
+using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -22,6 +23,7 @@ internal static partial class Program
     {
         CheckExtronTexts();
         CheckIds(home, dir);
+        CheckWrongIds(home);
         CheckTouchPanels(home, dir);
         CheckExportCard();
     }
@@ -37,6 +39,35 @@ internal static partial class Program
         Loc.Instance.Language = "en";
         Check(EditorWindow.TargetName("Room", false) == "Room.sgdl" && EditorWindow.TargetName("Room.v2", false) == "Room.v2.sgdl" && EditorWindow.TargetName("Room.SGDL", false) == "Room.SGDL" && EditorWindow.TargetName("Room.gdl", false) == "Room.gdl.sgdl",
             "sgdl: the name in the save window gets its ending");
+    }
+
+    // 05-112: the problem list names an ID exactly when the export would refuse it
+    static void CheckWrongIds(Document home)
+    {
+        Document With(string? layer, string id, int value)
+        {
+            var data = JsonNode.Parse(home.Serialize())!;
+            var screen = data["document"]!["pages"] is JsonArray pages ? pages[0]! : data["document"]!;
+            var element = layer is null ? screen["page"]! : screen["layers"]!.AsArray().Single(one => (string)one!["key"]! == layer)!;
+            element["integrations"]!["extron"]!["ids"]![id] = value;
+            return Document.Read(data.ToJsonString());
+        }
+        bool Exports(Document document)
+        {
+            try { return NativeHomeExport.CreateFile(document).Length > 0; }
+            catch (NativeExportRefusedException) { return false; }
+        }
+        foreach (var (layer, id, value, wrong) in new (string?, string, int, int)[]
+        {
+            ("mute", "controlId", 0, 1), ("mute", "controlId", 65535, 0), ("mute", "controlId", 65536, 1), ("mute", "controlId", 8102, 2),
+            ("mute", "objectId", -1, 1), ("mute", "objectId", 70000, 0), ("mute", "objectId", 104, 2), (null, "objectId", 65534, 0), (null, "objectId", 65535, 1), (null, "objectId", 103, 2)
+        })
+        {
+            var document = With(layer, id, value);
+            var found = document.WrongNumbers();
+            Check(found.Count == wrong && Exports(document) == (wrong == 0) && found.All(one => one.Label == (id == "controlId" ? "Control ID" : "Object ID") && one.Value == $"{value}"),
+                $"IDs: {layer ?? "page"} with {id} {value} is {(wrong == 0 ? "fine" : "named")}, and the export agrees");
+        }
     }
 
     static void CheckIds(Document home, string dir)

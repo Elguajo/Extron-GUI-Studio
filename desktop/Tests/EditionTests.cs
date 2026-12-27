@@ -22,7 +22,7 @@ internal static partial class Program
             made.Close();
         }
         home.Close();
-        CheckEditionConfig();
+        if (Edition.Current.Integrations.Count == 0) CheckEditionConfig();  // looks at other editions, so once is enough
         foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Samples")))
         {
             var w = new EditorWindow(file);

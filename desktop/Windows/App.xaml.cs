@@ -11,7 +11,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
         // One button on the taskbar for an edition, wherever its folder lies
-        _ = SetCurrentProcessExplicitAppUserModelID(Edition.Current.AppId);
+        if (Edition.Current.AppId is { } id) _ = SetCurrentProcessExplicitAppUserModelID(id);
         ProjectFile.EarlierFolder = Path.Combine(Path.GetDirectoryName(AppSettings.DefaultPath)!, "Before jilo-4");
         // A command-line project takes precedence over startup preferences.
         var settings = AppSettings.Current;

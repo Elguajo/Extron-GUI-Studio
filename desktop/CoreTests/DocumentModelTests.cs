@@ -103,25 +103,30 @@ internal static partial class Program
         Reject(() => plain.WithProperty("page-1", "name", "offline page", screen: true), "Offline Page name is reserved while there is none");
 
         // Off and empty, but not as it was made: what it holds stays for later
-        foreach (var (integrations, why) in new[]
+        var usual = ProjectSetup.Current;
+        ProjectSetup.Current = usual with { Numbers = [new("acme", "place", ["page"])] };
+        try
         {
-            ("""{"acme":{"ids":{"place":4321}}}""", "a number of its own"),
-            ("""{"acme":{"ids":{"place":1}},"other":{"note":"keep"}}""", "data of an integration the editor does not know"),
-            ("""{"acme":{"ids":{"place":2},"note":"keep"}}""", "more than the number")
-        })
-        {
-            var numbered = plain.Snapshot();
-            numbered["integrations"] = JsonNode.Parse("""{"acme":{"numbers":{"place":["page"]}}}""");
-            numbered["pages"]![0]!["page"]!["integrations"] = JsonNode.Parse("""{"acme":{"ids":{"place":1000}}}""");
-            var made = Document.Read(Envelope(numbered)).WithOfflinePage(true);
-            Check(made.WithOfflinePage(false).Snapshot()["offline"] is null, "Offline Page: with the number it was given, it leaves nothing");
-            var own1 = made.Snapshot();
-            own1["offline"]!["page"]!["integrations"] = JsonNode.Parse(integrations);
-            var holds = Document.Read(Envelope(own1));
-            var kept1 = Document.Read(holds.WithOfflinePage(false).Serialize());
-            Check(kept1.Snapshot()["offline"] is { } page && !page["enabled"]!.GetValue<bool>() && page["page"]!["integrations"]!.ToJsonString() == integrations &&
-                kept1.WithOfflinePage(true).Serialize() == holds.Serialize(), "Offline Page: switched off, it keeps " + why);
+            foreach (var (integrations, why) in new[]
+            {
+                ("""{"acme":{"ids":{"place":4321}}}""", "a number of its own"),
+                ("""{"acme":{"ids":{"place":1}},"other":{"note":"keep"}}""", "data of an integration the editor does not know"),
+                ("""{"acme":{"ids":{"place":2},"note":"keep"}}""", "more than the number")
+            })
+            {
+                var numbered = plain.Snapshot();
+                numbered["pages"]![0]!["page"]!["integrations"] = JsonNode.Parse("""{"acme":{"ids":{"place":1000}}}""");
+                var made = Document.Read(Envelope(numbered)).WithOfflinePage(true);
+                Check(made.Snapshot()["offline"]!["page"]!["integrations"]!.ToJsonString() == """{"acme":{"ids":{"place":1}}}""" && made.WithOfflinePage(false).Snapshot()["offline"] is null, "Offline Page: with the number it was given, it leaves nothing");
+                var own1 = made.Snapshot();
+                own1["offline"]!["page"]!["integrations"] = JsonNode.Parse(integrations);
+                var holds = Document.Read(Envelope(own1));
+                var kept1 = Document.Read(holds.WithOfflinePage(false).Serialize());
+                Check(kept1.Snapshot()["offline"] is { } page && !page["enabled"]!.GetValue<bool>() && page["page"]!["integrations"]!.ToJsonString() == integrations &&
+                    kept1.WithOfflinePage(true).Serialize() == holds.Serialize(), "Offline Page: switched off, it keeps " + why);
+            }
         }
+        finally { ProjectSetup.Current = usual; }
 
         // Data of two makers, one of them unknown, on the project, a page and a layer
         var data = audio.Snapshot();

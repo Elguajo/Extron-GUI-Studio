@@ -36,7 +36,6 @@ public sealed partial class Document
     {
         Size = SizeOf(data);
         Integrations.Check(data);
-        Integrations.CheckRules(data);
         foreach (var screen in ScreensOf(data)) DocumentRules.CheckPage(screen["page"]);
         foreach (var screen in ScreensOf(data))
             foreach (var layer in screen["layers"] as JsonArray ?? [])
@@ -78,20 +77,18 @@ public sealed partial class Document
 
     private static (string Field, JsonNode Value) CanvasOf(JsonObject data) => data["canvas"] is { } canvas ? ("canvas", canvas.DeepClone()) : ("profile", data["profile"]!.DeepClone());
 
-    // The numbers this program gives, for a project that does not know them yet. They depend on the project alone, so
-    // until it is saved every opening gives the same ones.
+    // The numbers this program gives, for the elements that have none yet: of a program without them, or of a kind that
+    // got them later. They depend on the project alone, so until it is saved every opening gives the same ones.
     private Document SetUp()
     {
-        var rules = ProjectSetup.Current.Numbers;
-        if (rules.All(rule => frame[Integrations.Field]?[rule.Integration]?["numbers"] is not null)) return this;
         var draft = new Draft(this);
-        Integrations.AddRules(draft.EditFrame(), rules);
-        rules = Integrations.RulesOf(draft.Frame);
+        if (!Elements(draft.Screens).Any(Integrations.Lacks)) return this;
         var numbers = NumbersOf(draft.Screens);
         foreach (var screen in draft.Screens)
         {
-            numbers.Make(screen.EditPage(), rules);
-            for (int i = 0; i < screen.Layers.Count; i++) numbers.Make(screen.Edit(i), rules);
+            if (Integrations.Lacks(screen.Page)) numbers.Make(screen.EditPage());
+            for (int i = 0; i < screen.Layers.Count; i++)
+                if (Integrations.Lacks(screen.Layers[i])) numbers.Make(screen.Edit(i));
         }
         return new Document(draft) { Converted = Converted };
     }
@@ -132,6 +129,7 @@ public sealed partial class Document
             throw new InvalidDataException("Invalid document fields.");
         if (!latest) Convert(root);
         if (studio || EarlierStudio.Is(root)) EarlierStudio.Convert(root);
+        Integrations.DropRules(root, ProjectSetup.Current.Numbers);
         return new Document(root, interactive) { Converted = !latest }.SetUp();
     }
 
@@ -172,10 +170,10 @@ public sealed partial class Document
 
     public ScreenAdded AddPopup(string name) => AddScreen(name, true);
 
-    // A page made anew, with the numbers the project gives
-    private JsonObject Numbered(JsonObject screen, Draft draft)
+    // A page made anew, with its numbers
+    private static JsonObject Numbered(JsonObject screen, Draft draft)
     {
-        if (Integrations.RulesOf(frame) is { Count: > 0 } rules) NumbersOf(draft.Screens).Make(screen["page"]!.AsObject(), rules);
+        if (screen["page"]!.AsObject() is var page && Integrations.Lacks(page)) NumbersOf(draft.Screens).Make(page);
         return screen;
     }
 

@@ -23,7 +23,7 @@ public sealed partial class Document
             ["key"] = key, ["kind"] = kind, ["name"] = $"{title} {n}",
             ["rect"] = Pixels.Write(rect)
         };
-        if (Integrations.RulesOf(frame) is { Count: > 0 } rules) NumbersOf(draft.Screens).Make(layer, rules);
+        if (Integrations.Lacks(layer)) NumbersOf(draft.Screens).Make(layer);
         control.Fill(layer, title, target.Page["background"]?.GetValue<string>());
         target.Insert(target.Layers.Count, layer);
         return new(new Document(draft), key);

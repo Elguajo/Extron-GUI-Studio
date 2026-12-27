@@ -10,8 +10,8 @@ public sealed record WrongNumber(string Screen, string? Layer, string Path, stri
 // What a device maker's format needs a project to keep (docs/schema-4.ru.md): "integrations": { "<name>": { … } } of the
 // project, of a page or of a layer. The editor does not read it and hands it on as it is, also when it does not know the
 // name. One rule is common: "ids" holds numbers the maker tells elements apart by. Each is the only one of its kind in the
-// project, so a copy gets the next free one. A new element gets one where the project itself says so in "numbers"
-// (NumberRule), and has none otherwise.
+// project, so a copy gets the next free one. Which elements must have one says the program (NumberRule), not the project:
+// one that lacks it gets it as the project opens.
 internal static class Integrations
 {
     public const string Field = "integrations";
@@ -28,35 +28,17 @@ internal static class Integrations
             throw new InvalidDataException($"'{Field}' holds an object for each integration.");
     }
 
-    // The project's own part, besides
-    public static void CheckRules(JsonObject project)
+    // Version 4 kept the rules in the project until 0.5.0. This program goes by its own, so what is written of them there
+    // is dropped; those of an integration it does not know stay, as everything of it does.
+    public static void DropRules(JsonObject project, IEnumerable<NumberRule> own)
     {
-        foreach (var (name, one) in project[Field] as JsonObject ?? [])
-            if (one!.AsObject().TryGetPropertyValue(Rules, out var rules) && !(rules is JsonObject named && named.All(rule => DocumentRules.IsName(rule.Key) &&
-                rule.Value is JsonArray kinds && kinds.All(kind => kind is JsonValue value && value.TryGetValue(out string? text) && DocumentRules.IsKey(text)))))
-                throw new InvalidDataException($"'{Rules}' of '{name}' lists for each number the kinds of elements that have it.");
-    }
-
-    public static List<NumberRule> RulesOf(JsonObject project) =>
-        [.. from one in project[Field] as JsonObject ?? []
-            from rule in one.Value![Rules] as JsonObject ?? []
-            select new NumberRule(one.Key, rule.Key, [.. rule.Value!.AsArray().Select(kind => kind!.GetValue<string>())])];
-
-    // The rules of an integration the project does not have yet
-    public static bool AddRules(JsonObject project, IEnumerable<NumberRule> rules)
-    {
-        bool added = false;
-        foreach (var those in rules.GroupBy(rule => rule.Integration))
+        if (project[Field] is not JsonObject all) return;
+        foreach (string name in own.Select(rule => rule.Integration).Distinct())
         {
-            var all = project[Field] as JsonObject;
-            if (all is null) project[Field] = all = [];
-            var one = all[those.Key] as JsonObject;
-            if (one is null) all[those.Key] = one = [];
-            if (one.ContainsKey(Rules)) continue;
-            one[Rules] = new JsonObject(those.Select(rule => KeyValuePair.Create(rule.Name, (JsonNode?)new JsonArray([.. rule.Kinds.Select(kind => (JsonNode?)kind)]))));
-            added = true;
+            if (all[name] is not JsonObject one || !one.Remove(Rules)) continue;
+            if (one.Count == 0) all.Remove(name);
         }
-        return added;
+        if (all.Count == 0) project.Remove(Field);
     }
 
     // integrations.<name>.ids.<number>: the path a person's own number is set by
@@ -137,23 +119,20 @@ internal static class Integrations
                     var those = Taken(name, kind);
                     int? own = Number(value);
                     if (keep && (own is not { } kept || those.Add(kept))) continue;
-                    int id = Free(those, own ?? Largest, kind);
+                    int last = Limit(ProjectSetup.Current.Numbers.FirstOrDefault(rule => rule.Integration == name && rule.Name == kind), copy);
+                    int id = Free(those, own ?? last, last, kind);
                     ids[kind] = id;
                     those.Add(id);
                 }
         }
 
-        // The numbers a new element is to have and has not: the lowest free ones
-        public void Make(JsonObject element, IEnumerable<NumberRule> rules)
+        // The numbers an element is to have and has not: the lowest free ones. A wrong one stays: it is for a person to change.
+        public void Make(JsonObject element)
         {
-            string kind = element["kind"]?.GetValue<string>() ?? "page";
-            foreach (var rule in rules)
+            foreach (var rule in Missing(element))
             {
-                if (!rule.Kinds.Contains(kind) && !(kind != "page" && rule.Kinds.Contains("layer"))) continue;
-                // A wrong one stays too: it is for a person to change
-                if (element[Field]?[rule.Integration]?[Ids]?[rule.Name] is not null) continue;
                 var those = Taken(rule.Integration, rule.Name);
-                int id = Free(those, Largest, rule.Name);
+                int last = Limit(rule, element), id = Free(those, last, last, rule.Name);
                 those.Add(id);
                 var all = element[Field] as JsonObject;
                 if (all is null) element[Field] = all = [];
@@ -165,12 +144,28 @@ internal static class Integrations
             }
         }
 
+        private static int Limit(NumberRule? rule, JsonObject element) => Math.Min(Largest, Last(rule, KindOf(element)));
+
         // Upward from the original, then from the start, so copies stay near it
-        private static int Free(HashSet<int> those, int from, string kind)
+        private static int Free(HashSet<int> those, int from, int last, string kind)
         {
-            for (int step = 1; step <= Largest; step++)
-                if ((from - 1 + step) % Largest + 1 is var id && !those.Contains(id)) return id;
-            throw new InvalidOperationException($"No free {kind} in 1–{Largest}.");
+            for (int step = 1; step <= last; step++)
+                if (((long)from - 1 + step) % last + 1 is var id && !those.Contains((int)id)) return (int)id;
+            throw new InvalidOperationException($"No free {kind} in 1–{last}.");
         }
     }
+
+    private static string KindOf(JsonObject element) => element["kind"]?.GetValue<string>() ?? "page";
+
+    // The numbers of this program an element of its kind must have and has not
+    private static List<NumberRule> Missing(JsonObject element)
+    {
+        var rules = ProjectSetup.Current.Numbers;
+        if (rules.Count == 0) return [];
+        string kind = KindOf(element);
+        return [.. rules.Where(rule => (rule.Kinds.Contains(kind) || (kind != "page" && rule.Kinds.Contains("layer"))) &&
+            (element[Field]?[rule.Integration]?[Ids] is not { } ids || (ids is JsonObject own && own[rule.Name] is null)))];
+    }
+
+    public static bool Lacks(JsonObject element) => Missing(element).Count > 0;
 }

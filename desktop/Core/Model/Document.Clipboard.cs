@@ -111,7 +111,6 @@ public sealed partial class Document
         var screens = draft.Screens;
         var keys = KeysOf(screens);
         var numbers = NumbersOf(screens);
-        var rules = Integrations.RulesOf(this.frame);
         ReserveLinkEnds(keys);
         foreach (var link in Behavior?.Links ?? []) keys.Add(link.Key);
         foreach (var link in clip.Links) keys.Add(link["key"]!.GetValue<string>());  // these come back with their layers
@@ -130,7 +129,7 @@ public sealed partial class Document
                 if (!keys.Add(key)) keys.Add(key = Enumerable.Range(2, int.MaxValue - 2).Select(n => $"{LayerClip.KeyOf(original)}-{n}").First(k => !keys.Contains(k)));
                 copy["key"] = key;
                 numbers.Give(copy, keep: true);
-                numbers.Make(copy, rules);  // from a project that gives none
+                numbers.Make(copy);  // from a project that gives none
                 copy.Remove(DocumentRules.Locked);  // as a duplicate: pasted to be put somewhere
                 var rect = LayerClip.RectOf(copy);
                 copy["rect"] = Pixels.Write(rect with { X = rect.X + dx, Y = rect.Y + dy });

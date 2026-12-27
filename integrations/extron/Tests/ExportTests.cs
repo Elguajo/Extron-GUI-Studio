@@ -57,6 +57,20 @@ internal static partial class Program
         string bad = Path.Combine(dir, "bad.exui");
         Reject(() => StudioExporter.ExportExui(Document.Read(Envelope(invalid)), bad), "duplicate ID");
         Check(!File.Exists(bad), "rejected package not published");
+        // Copied and put in another order, a layer still goes out, its place in the package follows the order
+        var arranged = Document.Read(doc.DuplicateLayer("mute").Document.ReorderLayer("volume", "mute", above: false).Serialize());
+        string order = Path.Combine(dir, "arranged.exui");
+        StudioExporter.ExportExui(arranged, order);
+        using (var zip = ZipFile.OpenRead(order))
+        {
+            using var stream = zip.GetEntry("screen.json")!.Open();
+            var controls = JsonNode.Parse(stream)!["elements"]!.AsArray().Select(e => e!["controlId"]?.GetValue<int>()).Where(id => id is not null);
+            Check(controls.SequenceEqual([8102, 8101, 8103]), "EXUI/5 accepts a copy and a new order");
+        }
+        // The kit has no pages: links are not left out quietly
+        string interactive = Path.Combine(dir, "interactive.exui");
+        Reject(() => StudioExporter.ExportExui(Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"))), interactive), "no lossy interactive export");
+        Check(!File.Exists(interactive), "interactive package absent");
         if (registry is null) { Console.WriteLine("SKIP the A/B checks of ExporterKit: EXTRON_STUDIO_DONORS does not name a donors.json"); return; }
         var b = doc.Snapshot();
         var feedback = b["layers"]![2]!["states"]!["feedback"]!;

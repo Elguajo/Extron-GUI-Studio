@@ -17,8 +17,8 @@ Studio lets the second operation refer to the result of the first. This is the o
 
 ## What happens if someone else saves?
 
-1. The client calls `studio_overview` and reads the file revision and available layer keys.
-2. It passes that revision and the operations to `studio_edit` with `dryRun` enabled. The expected changes are one screen and one link.
+1. The client calls `editor_overview` and reads the file revision and available layer keys.
+2. It passes that revision and the operations to `editor_edit` with `dryRun` enabled. The expected changes are one screen and one link.
 3. If the file still has the same revision, committing the batch saves the project and creates one undo step. An invalid second operation leaves the original file intact.
 4. If another editor saved first, the old revision conflicts. Read the updated overview and reconsider the change before submitting again.
 

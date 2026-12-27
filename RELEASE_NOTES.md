@@ -2,11 +2,62 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.4.3 · Next Design tools · Unreleased
+## 0.5.0 · Outline view and safer projects · 2026-12-27
 
-Nothing here is in a release yet, and nothing is built yet.
+**Dev v0.5.0-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.0-preview) · [Build from source](README.md#run-from-source)
 
-- **Outline view.** See the edges of every control, also the transparent and covered ones. [Plan](docs/reference/DESIGN_TOOLS.ru.md#outline-view)
+See the edges of every control without fills and text, get a warning about IDs the control program could confuse, and keep a copy of each earlier project.
+
+**Before you update.** Projects from 0.4.2 and earlier open as before. The first save writes a new format that 0.4.2 cannot open, so Studio keeps a copy of the earlier file first. Update every computer that shares a project.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### See through the design
+
+A transparent button or one under a shape is hard to find on the canvas. Press **Ctrl+Shift+O** and Design shows only the edges.
+
+![The Hall audio screen in outline view: only the edges of the card, the buttons and the sliders, and Mute is selected](docs/screenshots/studio-outline-light.png)
+
+- **Work as usual.** Select, move and resize while the outlines are on. Pick a covered control in **Pages and layers**.
+- **Only the view changes.** Your colors, Logic, Try and the export stay as they are. Press the same keys to go back.
+
+[Details and tests](docs/history/05-105-outline-view.md) · [Manual](docs/manual/design.md#outline-view)
+
+### Wrong IDs are named
+
+Two buttons with one Control ID look the same to the control program. Studio now warns about them in the status line as soon as the project opens, along with IDs that GUI Designer does not take. Click the number to see the controls.
+
+Studio never changes an ID by itself, because your program may rely on it. The export still refuses such a project and names the control and the allowed range.
+
+[Details and tests](docs/history/05-112-extron-in-shared-core.md) · [How to correct an ID](docs/manual/troubleshooting.md#correct-an-id)
+
+### Your earlier project stays
+
+Before the first save in the new format Studio copies the earlier file to `%LOCALAPPDATA%\Extron GUI Studio\Before jilo-4`, or beside the project if that folder cannot be written. If no copy can be made, it does not save.
+
+[Manual](docs/manual/projects.md#projects-from-studio-042-and-earlier)
+
+### Between two pixels
+
+Place a control of an odd width exactly in the middle. **X**, **Y**, **W** and **H** keep two decimals: `100/3` gives 33.33. In 0.4.2 Studio refused such a result.
+
+A GDL holds whole pixels, so the export rounds the sides and the export window names the controls. The project keeps its own numbers.
+
+[Details and tests](docs/history/05-110-whole-pixels-in-gdl.md) · [Manual](docs/manual/export.md#parts-of-a-pixel)
+
+### Also new
+
+- **Popups in Try.** A tap beside the controls of an open popup no longer moves a slider on the page under it.
+- **Offline Page.** An empty one keeps its ID when you switch it off and on again.
+- **Screen readers** say the names of screens, layers and links in the lists.
+- **One core with Jilo.** Studio now shares its canvas and editing tools with [Jilo](https://github.com/Jilo-App/jilo), our editor for other interfaces. GDL, Extron IDs and touch panels stay in Studio. [Details](docs/history/05-109-shared-core.md)
+- **AI agents.** The commands of the [MCP server](desktop/Mcp/) are now called `editor_…` instead of `studio_…`. If you connected it, update the path and the skill.
+
+### Checked for this release
+
+The editor passed @@CHECKS@@ checks, and both reference GDL files matched their expected hashes. The new picture comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-114-dev-release-0-5-0.md)
+
+Still open: a second monitor and 150% scaling, Verify and Save and Build in GUI Designer of a project with several pages or with rounded controls, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel.
 
 ## 0.4.2 · Even rows and panel windows · 2026-12-27
 

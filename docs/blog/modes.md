@@ -4,7 +4,7 @@
 
 Select Mute on Home. In Design the inspector shows three visual states. Switch to Logic and the same button has a Control ID, a JSON record and no actions. That last detail matters. A button can look finished before it has anything to do.
 
-The Home sample tests layout and export. For behavior, open [Audio.studio.json](../../editions/ExtronStudio/samples/Audio.json) in the [editor](../../README.md#run-from-source). The button labels are Russian even with the English interface. They belong to the project.
+The Home sample tests layout and export. For behavior, open [the Audio sample](../../editions/ExtronStudio/samples/Audio.json) in the [editor](../../README.md#run-from-source). The button labels are Russian even with the English interface. They belong to the project.
 
 ![Logic shows the Boardroom sample: Home, Audio, Lighting and the End meeting popup joined by arrows](../screenshots/studio-boardroom-logic-light.png)
 

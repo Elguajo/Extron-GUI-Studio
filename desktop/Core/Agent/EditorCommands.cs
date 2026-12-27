@@ -12,7 +12,7 @@ public sealed record CommandInfo(string Name, string Summary, CommandEffect Effe
 // The edits agents may make (04-004, docs/research/agents). Every channel uses this one list: the MCP server,
 // a command line, the built-in assistant of v3.0 and the tests. Each operation calls the same Document method
 // as the editor, so the document's own checks apply; nothing here writes the document's JSON directly.
-// Object and Control IDs are always given by the core, never by the agent.
+// The numbers of an integration are always given by the core, never by the agent.
 public static class EditorCommands
 {
     private const string LayerField = "The layer's key, as editor_overview lists it.";
@@ -23,9 +23,9 @@ public static class EditorCommands
 
     public static readonly IReadOnlyList<CommandInfo> Operations =
     [
-        new("addPage", "Adds a page at the end with the next free key and Object ID. Result: key.", CommandEffect.Edit,
+        new("addPage", "Adds a page at the end with the next free key. Result: key.", CommandEffect.Edit,
             Schema(("name", "string", "The page name, unique among screens."))),
-        new("addPopup", "Adds a popup with the next free key and Object ID. Result: key.", CommandEffect.Edit,
+        new("addPopup", "Adds a popup with the next free key. Result: key.", CommandEffect.Edit,
             Schema(("name", "string", "The popup name, unique among screens."))),
         new("setStartPage", "Makes a page the start page, the one the project opens on.", CommandEffect.Edit,
             Schema(("page", "string", "A page key (not a popup)."))),
@@ -325,10 +325,10 @@ public static class EditorCommands
                 if (DocumentRules.GroupOf(layer) is { } group) item["group"] = group;
                 layers.Add(item);
             }
-            screens.Add(new JsonObject
-            {
-                ["key"] = page["key"]?.DeepClone(), ["name"] = page["name"]?.DeepClone(), ["kind"] = kind, ["layers"] = layers
-            });
+            var shown = new JsonObject { ["key"] = page["key"]?.DeepClone(), ["name"] = page["name"]?.DeepClone(), ["kind"] = kind };
+            if (page[Integrations.Field] is { } own) shown[Integrations.Field] = own.DeepClone();
+            shown["layers"] = layers;
+            screens.Add(shown);
         }
         var result = new JsonObject
         {

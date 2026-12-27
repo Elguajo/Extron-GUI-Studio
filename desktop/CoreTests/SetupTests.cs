@@ -59,6 +59,10 @@ internal static partial class Program
         try
         {
             Check(ProjectFile.Extension == ".sgdl" && EditorSession.Empty().Size == new CanvasSize(900, 600), "setup: its files' ending, its first preset for an empty window");
+            string said = "";
+            try { new Editor.Core.Agent.AgentWorkspace(Path.GetTempPath()).Resolve("room.gdl"); }
+            catch (InvalidOperationException ex) { said = ex.Message; }
+            Check(said.Contains("room.sgdl") && !said.Contains(".jilo"), "setup: an agent is told the ending of this edition's files");
             var made = Document.Create("wall", "Room");
             var one = made.AddLayer("page-1", "button", new PixelRect(0, 0, 100, 50)).Document;
             Check(made.Preset == "wall" && one.Snapshot()["pages"]![0]!["layers"]![0]!["integrations"]!.ToJsonString() == """{"acme":{"ids":{"join":1,"place":2}}}""" && Document.Create("landscape", "Room").Snapshot()["profile"]?.ToString() == "landscape",

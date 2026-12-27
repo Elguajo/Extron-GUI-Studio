@@ -78,7 +78,7 @@ internal static partial class Program
         var (document, _) = EditorCommands.ApplyAll(drawn, new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 }));
         var overview = EditorCommands.Overview(document);
         Check(document.Size == new CanvasSize(400, 300) && overview["profile"] is null && overview["schema"]!.GetValue<string>() == "jilo/3" &&
-            EditorCommands.ApplyAll(document, new JsonArray(new JsonObject { ["op"] = "setPanel", ["profile"] = "portrait" })).Document.Preset == "portrait", "own size: the agent sees and changes it");
+            EditorCommands.ApplyAll(document, new JsonArray(new JsonObject { ["op"] = "setPreset", ["profile"] = "portrait" })).Document.Preset == "portrait", "own size: the agent sees and changes it");
         Reject(() => EditorCommands.ApplyAll(Document.Create("landscape", "Room"), new JsonArray(new JsonObject { ["op"] = "setCanvasSize", ["width"] = 400, ["height"] = 300 })), "own size: the agent keeps a touch panel's size");
     }
 

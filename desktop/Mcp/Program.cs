@@ -48,12 +48,12 @@ public static class EditorTools
         {
             var text = new StringBuilder("""
                 Jilo projects. Work in this order:
-                1. studio_overview: read the project, its revision, screens, layers (keys, rects, IDs) and links.
-                2. studio_edit with dryRun=true: check what a batch of operations would change.
-                3. studio_edit with dryRun=false and the same revision: the batch is saved as one undo step.
-                4. On a conflict, read studio_overview again: the editor or someone else saved the project.
+                1. editor_overview: read the project, its revision, screens, layers (keys, rects, IDs) and links.
+                2. editor_edit with dryRun=true: check what a batch of operations would change.
+                3. editor_edit with dryRun=false and the same revision: the batch is saved as one undo step.
+                4. On a conflict, read editor_overview again: the editor or someone else saved the project.
                 Keys address everything; Leave internal identifiers unchanged.
-                Operations (fields as in studio_commands):
+                Operations (fields as in editor_commands):
                 """);
             foreach (var op in EditorCommands.Operations) text.Append($"\n- {op.Name}: {op.Summary}");
             text.Append("\nIn a batch, \"$N\" in a field or a list means what operation N returned: its key or keys.");
@@ -61,8 +61,8 @@ public static class EditorTools
         }
     }
 
-    [McpServerTool(Name = "studio_commands", Title = "Studio edit operations", ReadOnly = true, Idempotent = true, OpenWorld = false)]
-    [Description("Lists the operations studio_edit accepts, each with a JSON Schema of its fields, and the canvas presets.")]
+    [McpServerTool(Name = "editor_commands", Title = "Edit operations", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Lists the operations editor_edit accepts, each with a JSON Schema of its fields, and the canvas presets.")]
     public static string Commands() => Run(() => new JsonObject
     {
         ["operations"] = new JsonArray(EditorCommands.Operations.Select(op => (JsonNode?)new JsonObject
@@ -76,44 +76,44 @@ public static class EditorTools
         }).ToArray())
     });
 
-    [McpServerTool(Name = "studio_overview", Title = "Read a Studio project", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "editor_overview", Title = "Read a project", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Reads a project: revision, canvas size, screens with their layers (key, kind, name, rect [x, y, width, height], Object and Control ID), links and issues.")]
     public static string Overview(AgentWorkspace workspace,
         [Description("Project path inside the project folder, e.g. room.jilo or room.studio.json.")] string project) =>
         Run(() => workspace.Overview(project));
 
-    [McpServerTool(Name = "studio_layer", Title = "Read one layer", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [McpServerTool(Name = "editor_layer", Title = "Read one layer", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Reads all fields of one layer: states, colours, text.")]
     public static string Layer(AgentWorkspace workspace,
         [Description("Project path inside the project folder.")] string project,
         [Description("The layer's key.")] string key) =>
         Run(() => workspace.Layer(project, key));
 
-    [McpServerTool(Name = "studio_create", Title = "Create a Studio project", Destructive = false, Idempotent = false, OpenWorld = false)]
+    [McpServerTool(Name = "editor_create", Title = "Create a project", Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates a new empty project: one start page, Offline Page off. Never overwrites a file.")]
     public static string Create(AgentWorkspace workspace,
         [Description("New project path inside the project folder, e.g. rooms/board.jilo.")] string project,
-        [Description("Canvas preset from studio_commands, e.g. landscape.")] string profile,
+        [Description("Canvas preset from editor_commands, e.g. landscape.")] string profile,
         [Description("Project name.")] string name) =>
         Run(() => workspace.Create(project, profile, name));
 
-    [McpServerTool(Name = "studio_edit", Title = "Edit a Studio project", Destructive = true, Idempotent = false, OpenWorld = false)]
+    [McpServerTool(Name = "editor_edit", Title = "Edit a project", Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description("Applies a batch of operations in order, all or none, as one undo step, and saves. revision must be the one " +
-        "studio_overview returned; dryRun=true only reports the changes. Deleting a layer or a link is destructive.")]
+        "editor_overview returned; dryRun=true only reports the changes. Deleting a layer or a link is destructive.")]
     public static string Edit(AgentWorkspace workspace,
         [Description("Project path inside the project folder.")] string project,
         [Description("The revision read last.")] string revision,
-        [Description("Operations, e.g. [{\"op\":\"placeLayer\",\"layer\":\"mute\",\"x\":100,\"y\":200}]. See studio_commands.")] JsonElement operations,
+        [Description("Operations, e.g. [{\"op\":\"placeLayer\",\"layer\":\"mute\",\"x\":100,\"y\":200}]. See editor_commands.")] JsonElement operations,
         [Description("true: report what would change and save nothing.")] bool dryRun = false) =>
         Run(() => workspace.Edit(project, revision,
             JsonNode.Parse(operations.GetRawText()) as JsonArray ?? throw new InvalidOperationException("operations must be an array."), dryRun));
 
-    [McpServerTool(Name = "studio_undo", Title = "Undo the last batch", Destructive = true, Idempotent = false, OpenWorld = false)]
+    [McpServerTool(Name = "editor_undo", Title = "Undo the last batch", Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description("Undoes this server's last batch on the project and saves. History starts again when the project is changed outside.")]
     public static string Undo(AgentWorkspace workspace, [Description("Project path inside the project folder.")] string project) =>
         Run(() => workspace.Undo(project));
 
-    [McpServerTool(Name = "studio_redo", Title = "Redo a batch", Destructive = true, Idempotent = false, OpenWorld = false)]
+    [McpServerTool(Name = "editor_redo", Title = "Redo a batch", Destructive = true, Idempotent = false, OpenWorld = false)]
     [Description("Redoes the batch undone last and saves.")]
     public static string Redo(AgentWorkspace workspace, [Description("Project path inside the project folder.")] string project) =>
         Run(() => workspace.Redo(project));

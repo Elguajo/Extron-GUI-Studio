@@ -15,7 +15,7 @@ public sealed record CommandInfo(string Name, string Summary, CommandEffect Effe
 // Object and Control IDs are always given by the core, never by the agent.
 public static class EditorCommands
 {
-    private const string LayerField = "The layer's key, as studio_overview lists it.";
+    private const string LayerField = "The layer's key, as editor_overview lists it.";
     private const string LayersField = "The layers' keys, all on one screen.";
     private const string EvenField = "The keys of all layers of the row, column or grid; tidyLayers makes one.";
     private static readonly string Kinds = string.Join(", ", ControlCatalog.All.SkipLast(1).Select(kind => kind.Key)) + " or " + ControlCatalog.All[^1].Key;
@@ -31,8 +31,8 @@ public static class EditorCommands
             Schema(("page", "string", "A page key (not a popup)."))),
         new("setOfflinePage", "Switches the Offline Page on or off.", CommandEffect.Edit,
             Schema(("enabled", "boolean", "Whether the panel shows the Offline Page when it loses the controller."))),
-        new("setPanel", "Gives a project with a canvas of its own size (preset null) a canvas preset; rects stay as they are.", CommandEffect.Edit,
-            Schema(("profile", "string", "A preset studio_commands lists."))),
+        new("setPreset", "Gives a project with a canvas of its own size (preset null) a canvas preset; rects stay as they are.", CommandEffect.Edit,
+            Schema(("profile", "string", "A preset editor_commands lists."))),
         new("setCanvasSize", "Changes the size of a canvas that has no preset (preset null).", CommandEffect.Edit,
             Schema(("width", "integer", $"1 to {DocumentRules.LargestCanvas} pixels."), ("height", "integer", $"1 to {DocumentRules.LargestCanvas} pixels."))),
         new("setScreenProperty", "Renames a page or popup or sets a screen's background.", CommandEffect.Edit,
@@ -184,7 +184,7 @@ public static class EditorCommands
                 return (document.WithStartPage(Text(op, "page")), Done());
             case "setOfflinePage":
                 return (document.WithOfflinePage(Flag(op, "enabled")), Done());
-            case "setPanel":
+            case "setPreset":
                 return (document.WithPreset(Text(op, "profile")), Done());
             case "setCanvasSize":
                 return (document.WithCanvasSize(new(Number(op, "width"), Number(op, "height"))), Done());

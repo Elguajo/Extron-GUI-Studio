@@ -2,13 +2,71 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.4.2 · Separate panel windows · Unreleased
+## 0.4.3 · Next Design tools · Unreleased
 
-Nothing here is in a release yet.
+Nothing here is in a release yet, and nothing is built yet.
 
-- **Screen names on the map.** After **Arrange screens by links** the names of the lower screens no longer run into the screens above them. On a small map a long name is cut short, and a name with no room at all shows again when you zoom in. [Details](docs/history/05-102-screen-names-on-map.md)
-- **Smart selection.** Select an even row, column or grid and pink handles appear on it. Drag a bar to change all gaps, drag a ring to reorder, hold **Ctrl** to swap two controls. Click a ring, then drag a side of that control: the row makes room. **Gaps** in the inspector now works with grids too. [Details](docs/history/05-106-smart-selection.md)
-- **Panels on a second monitor.** A side panel floats inside the Studio window and cannot leave it yet. [Plan](docs/history/05-015-panel-layout.md) · [Comparison of Blender and Adobe](docs/reference/WINDOW_LAYOUT.ru.md)
+- **Outline view.** See the edges of every control, also the transparent and covered ones. [Plan](docs/reference/DESIGN_TOOLS.ru.md#outline-view)
+
+## 0.4.2 · Even rows and panel windows · 2026-12-27
+
+**Dev v0.4.2-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.4.2-preview) · [Build from source](README.md#run-from-source)
+
+Space and reorder a row of buttons right on the canvas, let the size fields count, and put a side panel on a second monitor. Files from 0.4.0 and 0.4.1 open as before.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### Space and reorder an even row
+
+Select a row, a column or a grid with even gaps and move the mouse over it. Pink handles appear.
+
+![Four sound sources in an even row: a pink ring in the middle of each button and a pink bar in each gap](docs/screenshots/studio-smart-row-light.png)
+
+- **Drag a bar** to change all gaps in that direction.
+- **Drag a ring** to put a control in another place. The others make room. Hold **Ctrl** to swap two controls.
+- **Click a ring**, then drag a side of that control to resize it. The gaps stay.
+- **Gaps** in the inspector now works with grids too.
+
+[Details and tests](docs/history/05-106-smart-selection.md) · [Manual](docs/manual/design.md#even-rows-and-grids)
+
+### Let the fields count
+
+- **Type a sum.** `1280/4` in **W** gives 320. **X**, **Y**, **W** and **H** take `+`, `-`, `*` and `/`. If the result is not a whole number of pixels, Studio names the two nearest ones and changes nothing.
+- **Drag the letter** of a field to the right or left to change its value. **Shift** goes by 10, **Esc** cancels, and one undo takes the change back.
+
+[Details and tests](docs/history/05-104-geometry-fields.md) · [Manual](docs/manual/design.md#place-them-exactly)
+
+### A side panel in its own window
+
+Drag **Pages and layers** or the inspector past the edge of the Studio window and let go.
+
+![The Studio window with the Hall audio screen, and beside it the inspector in a window of its own showing the Mute button](docs/screenshots/studio-panel-window-light.png)
+
+- **It stays there.** Studio opens the panel in the same place next time. If that monitor is gone, the window comes to the one you have.
+- **Both panels** can have a window each, or share one as tabs.
+- **Bring it back** with the arrow at its top, or put all panels in their usual places with **Ctrl+Alt+0**.
+
+We tested it on one monitor. If you have two, especially with different scaling, [tell us how it works](https://github.com/Elguajo/Extron-GUI-Studio/issues).
+
+[Details and tests](docs/history/05-015-panel-layout.md) · [Manual](docs/manual/window.md#arrange-the-panels)
+
+### Also new
+
+- **Screen names on the map.** After **Arrange screens by links** the names of the lower screens no longer run into the screens above them. A long name is cut short on a small map. [Details](docs/history/05-102-screen-names-on-map.md)
+
+### Checked for this release
+
+The editor passed 2,763 checks, and both reference GDL files matched their expected hashes. The pictures come from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-108-dev-release-0-4-2.md)
+
+Still open: a second monitor and 150% scaling, a swap with **Ctrl** with a real mouse, Verify and Save and Build of a project with several pages, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel.
+
+### Every change since 0.4.1
+
+| Change | Commit |
+| --- | --- |
+| Screen names on the map keep clear of other screens | [404a060](https://github.com/Elguajo/Extron-GUI-Studio/commit/404a060) |
+| Handles on even rows, columns and grids | [9d1a4b6](https://github.com/Elguajo/Extron-GUI-Studio/commit/9d1a4b6) |
+| Fields that count, names to drag, side panels in their own windows | [33d0575](https://github.com/Elguajo/Extron-GUI-Studio/commit/33d0575) |
 
 ## 0.4.1 · Faster linking, pages in GDL and button states · 2026-12-26
 

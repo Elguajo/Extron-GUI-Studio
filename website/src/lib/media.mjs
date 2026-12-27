@@ -45,6 +45,8 @@ export const media = [
   'docs/screenshots/studio-selection-light.png',
   'docs/screenshots/studio-draw-canvas-light.png',
   'docs/screenshots/studio-side-tabs-light.png',
+  'docs/screenshots/studio-smart-row-light.png',
+  'docs/screenshots/studio-panel-window-light.png',
   'docs/screenshots/studio-try.gif',
   'docs/screenshots/studio-try-still.png',
   'docs/screenshots/studio-design.png',

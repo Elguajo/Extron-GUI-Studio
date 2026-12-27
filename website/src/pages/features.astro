@@ -106,6 +106,25 @@ const more = [
       </figure>
     </section>
 
+    <section id="even-rows" class="feature is-wide content-max" aria-labelledby="even-rows-heading">
+      <div class="feature-copy reveal">
+        <div>
+          <NewIn version="0.4.2" />
+          <h2 id="even-rows-heading"><span>Space a row.</span> Drag one gap.</h2>
+        </div>
+        <p>Select an even row, column or grid. Drag a pink bar and all gaps change together. Drag a ring to put a button in another place, and the others make room.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-smart-row-light.png"
+          size={[1715, 993]}
+          area={[455, 264, 836, 368]}
+          phone={[670, 340, 460, 200]}
+          alt="Four sound sources in an even row. Each button has a pink ring in the middle, and each gap has a pink bar."
+        />
+      </figure>
+    </section>
+
     <section id="groups" class="feature is-flipped content-max" aria-labelledby="groups-heading">
       <div class="feature-copy reveal">
         <NewIn version="0.4.0" />
@@ -328,6 +347,23 @@ const more = [
       </figure>
     </section>
 
+    <section id="panel-windows" class="feature is-flipped content-max" aria-labelledby="panel-windows-heading">
+      <div class="feature-copy reveal">
+        <NewIn version="0.4.2" />
+        <h2 id="panel-windows-heading"><span>Panels on a second monitor.</span> The canvas on the first.</h2>
+        <p>Drag a side panel past the edge of the Studio window and it gets a window of its own. It opens in the same place next time.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-panel-window-light.png"
+          size={[2137, 993]}
+          area={[1240, 40, 897, 640]}
+          phone={[1740, 50, 397, 330]}
+          alt="The inspector stands in its own window beside the Studio window and shows the selected Mute button."
+        />
+      </figure>
+    </section>
+
     <section id="panels" class="feature is-wide content-max" aria-labelledby="panels-heading">
       <div class="feature-copy reveal">
         <h2 id="panels-heading"><span>Set up the editor.</span> Keep only what you use.</h2>
@@ -344,7 +380,7 @@ const more = [
       <ul class="feature-points reveal">
         <li id="control-panel"><strong>Control Panel</strong> Colors, text and alignment of the selection in one row, in your order. With nothing selected, pick all buttons or labels of the screen at once.</li>
         <li id="fill"><strong>Toolbar and inspector</strong> Choose which tools and sections they show.</li>
-        <li><strong>Side panels</strong> Dock them at either edge, float them over the canvas or collapse them.</li>
+        <li><strong>Side panels</strong> Dock them at either edge, float them over the canvas, give them their own windows or collapse them.</li>
       </ul>
     </section>
 

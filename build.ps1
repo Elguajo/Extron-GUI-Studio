@@ -71,6 +71,9 @@ try {
                 dotnet build "desktop/$project" -c Release
                 if ($LASTEXITCODE) { throw "$project does not build" }
             }
+            # A short run: the files it reads must be beside it
+            dotnet run --project desktop/Bench -c Release --no-build -- 100
+            if ($LASTEXITCODE) { throw 'Bench does not run' }
         }
     }
     Write-Host "Ready: $out/$($product.executable).exe"

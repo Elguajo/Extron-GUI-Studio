@@ -4,6 +4,41 @@ param(
     [switch]$Test
 )
 $ErrorActionPreference = 'Stop'
+
+# Every part of the window tests in its own process, half as many at once as there are processors
+function Test-Parts([string]$exe, [string[]]$parts) {
+    $logs = Join-Path ([IO.Path]::GetTempPath()) "EditorTests-$([Guid]::NewGuid().ToString('N'))"
+    New-Item -ItemType Directory $logs | Out-Null
+    try {
+        $limit = [Math]::Max(1, [int]([Environment]::ProcessorCount / 2))
+        $runs = @()
+        foreach ($part in $parts) {
+            while (@($runs | Where-Object { -not $_.Process.HasExited }).Count -ge $limit) { Start-Sleep -Milliseconds 200 }
+            $log = Join-Path $logs "$($part.TrimStart('-')).log"
+            $process = Start-Process $exe $part -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+            $null = $process.Handle  # without it Windows PowerShell forgets the exit code
+            $runs += [pscustomobject]@{ Part = $part; Process = $process; Log = $log }
+        }
+        $failed = @()
+        $total = 0
+        foreach ($run in $runs) {
+            # A broken check may wait in an open dialog for ever
+            if (-not $run.Process.WaitForExit(300000)) { $run.Process.Kill(); $run.Process.WaitForExit() }
+            $passed = @(Select-String -LiteralPath $run.Log -Pattern '^PASS ').Count
+            $total += $passed
+            Write-Host "$($run.Part): $passed checks, exit code $($run.Process.ExitCode)"
+            if ($run.Process.ExitCode) {
+                $failed += $run.Part
+                Get-Content -LiteralPath $run.Log -Tail 3
+                Get-Content -LiteralPath "$($run.Log).err"
+            }
+        }
+        Write-Host "Checks passed: $total"
+        if ($failed) { throw "Tests failed: $($failed -join ', ')" }
+    }
+    finally { Remove-Item -Recurse -Force $logs }
+}
+
 Push-Location $PSScriptRoot
 try {
     $catalog = Get-Content -Raw -Encoding UTF8 editions/catalog.json | ConvertFrom-Json
@@ -16,10 +51,9 @@ try {
     if ($Test) {
         dotnet build desktop/Tests -c Release "-p:Edition=$Edition"
         if ($LASTEXITCODE) { throw 'Test build failed' }
-        $options = @()
-        if ($Edition -ne 'Jilo') { $options += '--smoke' }
-        & "./desktop/Tests/bin/$Edition/Release/net10.0-windows/Editor.Tests.exe" @options
-        if ($LASTEXITCODE) { throw 'Window tests failed' }
+        $exe = (Resolve-Path "desktop/Tests/bin/$Edition/Release/net10.0-windows/Editor.Tests.exe").Path
+        $parts = if ($Edition -eq 'Jilo') { & $exe --list } else { '--smoke' }
+        Test-Parts $exe @($parts)
         if ($Edition -eq 'Jilo') {
             dotnet run --project desktop/CoreTests -c Release
             if ($LASTEXITCODE) { throw 'Model tests failed' }

@@ -1,46 +1,71 @@
 using System.IO;
-using System.IO.Compression;
-using System.Security.Cryptography;
-using System.Text.Json.Nodes;
 using Jilo.Studio.Core;
-
-using Jilo.Studio.Windows;
 
 internal static partial class Program
 {
+    // The run's parts share only the sample, so separate processes can take them at once: build.ps1 does. --list names them,
+    // no argument runs them all, one after another.
+    private static readonly Dictionary<string, Action<StudioDocument, string>> Parts = new()
+    {
+        ["--smoke"] = (_, dir) => CheckJilo(dir),
+        ["--core"] = CheckCore,
+        ["--editor"] = (doc, dir) =>
+        {
+            CheckEditor(doc);
+            CheckProjectWindow(dir);
+            CheckMainScenario(doc, dir);
+            CheckMoveResize(doc);
+            CheckPanelActions(doc);
+            CheckFieldEditor(doc);
+            CheckControlKinds();
+            CheckDescriptions();
+            CheckDialogs(dir);
+        },
+        ["--canvas"] = (doc, _) =>
+        {
+            CheckSharedCanvas();
+            CheckGroupSelection(doc);
+            CheckAlignKeys();
+            CheckSpacingCommands();
+            CheckSizeCommands();
+            CheckOrderCommands();
+            CheckLayerStateCommands();
+            CheckArrangePanel();
+            CheckToolbar();
+            CheckUsualTools();
+            CheckPanelSections();
+            CheckScreenNames();
+            CheckCanvasTools(doc);
+            CheckCanvasInput(doc);
+            CheckToolChoice();
+            CheckSmartHandles();
+            CheckFieldDragTool();
+        },
+        ["--sides"] = (_, _) => { CheckSidePanels(); CheckSideTabs(); CheckSideWindows(); },
+        ["--status"] = (_, dir) => { CheckStatusLine(dir); CheckRowHover(dir); CheckLayerRows(dir); },
+        ["--top"] = (_, dir) => { CheckTopBar(dir); CheckAbout(); CheckTabs(dir); CheckNewCanvas(dir); },
+        ["--home"] = (_, dir) => { CheckHome(dir); CheckHomeFiles(dir); },
+        ["--control"] = (_, dir) => { CheckControlBar(dir); CheckFieldDragWindow(); },
+        ["--keys"] = (_, dir) => { CheckKeys(dir); CheckShortcuts(dir); },
+        ["--theme"] = (_, dir) => { CheckThemes(dir); CheckCards(); },
+        ["--dpi"] = (_, _) => { CheckDpi(); CheckCanvasLoss(); }
+    };
+
     [STAThread]
     static void Main(string[] args)
     {
+        if (args is ["--list"]) { Console.WriteLine(string.Join("\n", Parts.Keys)); return; }
         Check(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
             System.Runtime.InteropServices.Architecture.X64, "x64 Windows process");
+        if (args.FirstOrDefault(arg => !Parts.ContainsKey(arg)) is { } unknown) throw new ArgumentException($"Unknown part {unknown}. Parts: {string.Join(" ", Parts.Keys)}");
         // The theme stands on the application. This one runs no App and does not end with a window
         _ = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown };
         var dir = Directory.CreateTempSubdirectory("StudioTests-");
-        try { Run(dir.FullName, args); }
+        try
+        {
+            Environment.SetEnvironmentVariable("JILO_SETTINGS", Path.Combine(dir.FullName, "settings.json"));
+            foreach (string part in args.Length > 0 ? args : [.. Parts.Keys]) Parts[part](StudioDocument.Read(ReadHome()), dir.FullName);
+        }
         finally { dir.Delete(true); }
-    }
-
-    static void Run(string dir, string[] args)
-    {
-        Environment.SetEnvironmentVariable("JILO_SETTINGS", Path.Combine(dir, "settings.json"));
-        var doc = StudioDocument.Read(ReadHome());
-        CheckJilo(dir);
-        if (args is ["--smoke"]) return;
-        CheckSharedCanvas();
-        CheckGroupSelection(doc);
-        CheckAlignKeys();
-        CheckSpacingCommands();
-        CheckSizeCommands();
-        CheckOrderCommands();
-        CheckLayerStateCommands();
-        CheckArrangePanel();
-        CheckToolbar();
-        CheckUsualTools();
-        CheckScreenNames();
-        CheckCanvasTools(doc);
-        CheckCanvasInput(doc);
-        CheckToolChoice();
-        CheckSmartHandles();
-        CheckFieldDragTool();
     }
 }

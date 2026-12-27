@@ -10,5 +10,6 @@
     <ProjectReference Include="../Windows/Editor.Windows.csproj" />
     <!-- The core's checks live in CoreTests, which runs them without WPF; the full run repeats them here -->
     <Compile Include="../CoreTests/*.cs" Exclude="../CoreTests/Program.cs" LinkBase="Core" />
+    <Content Include="../CoreTests/Versions/*.json;../CoreTests/Versions/*.jilo" LinkBase="Versions" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -16,7 +16,7 @@ Use Windows x64, PowerShell and the .NET 10 SDK. The published folder requires .
 .\artifacts\Jilo\Jilo.exe
 ```
 
-Open **Examples → Restaurant**, choose Logic and start Try. Return to Design and save a copy as a .jilo project. Use Ctrl+N for an empty canvas. The preliminary JSON format retains internal numeric identifiers, integer pixel geometry and the offline screen from Studio. Jilo does not claim SGDL or GDL compatibility.
+Open **Examples → Restaurant**, choose Logic and start Try. Return to Design and save a copy as a .jilo project. Use Ctrl+N for an empty canvas. The JSON format is preliminary. Device numbers and the Offline Page are optional, layers can stand at fractions of a pixel. Projects of earlier Jilo versions open as before; the first save converts them, and a copy of the earlier file is kept next to the settings. Jilo does not claim SGDL or GDL compatibility.
 
 ## Build another edition
 
@@ -29,4 +29,4 @@ These independent previews share the full editor and have separate executables a
 
 An edition is one folder in [editions](editions): a description (`edition.json`) and an icon. To add one, copy `editions/Jilo` under a new name, change its name, executable and data folder, and pass the folder name as -Edition. No C# changes are needed. Canvas sizes of an edition are stored in projects as plain sizes, so every other edition opens them.
 
-[Руководство на русском](docs/editions.ru.md) · [Source and credits](docs/UPSTREAM_ATTRIBUTION.md) · [MIT](LICENSE)
+[Руководство на русском](docs/editions.ru.md) · [Архитектура](docs/architecture.ru.md) · [Source and credits](docs/UPSTREAM_ATTRIBUTION.md) · [MIT](LICENSE)

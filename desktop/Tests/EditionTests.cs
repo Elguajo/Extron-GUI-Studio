@@ -11,10 +11,16 @@ internal static partial class Program
     {
         var home = new EditorWindow(null);
         Check(home.Title == Edition.Name && home.WelcomeOpen, "Jilo Home");
-        Check(!home.MainMenu.All().Any(x => x.Command.Id == "ExportCommand"), "no vendor export");
-        Check(!Document.Presets.Keys.Any(key => key.StartsWith("tlp-")), "neutral sizes");
-        home.NewProject("wide");
-        Check(home.Session.Size == new CanvasSize(1920,1080), "device-free full HD preset");
+        Check(Edition.Current.Integrations.Count > 0 || !home.MainMenu.All().Any(x => x.Command.Id == "ExportCommand"), "no vendor export");
+        Check(Edition.Current.Integrations.Count > 0 || !Document.Presets.Keys.Any(key => key.StartsWith("tlp-")), "neutral sizes");
+        Check(!Edition.Current.GeneralPresets || Document.Presets["wide"] == new CanvasSize(1920,1080), "device-free full HD preset");
+        foreach (var (key, size) in Edition.Presets)
+        {
+            var made = new EditorWindow(null);
+            made.NewProject(key);
+            Check(made.Session.Size == size && made.Session.Document.Preset == key, "a new project of every size: " + key);
+            made.Close();
+        }
         home.Close();
         CheckEditionConfig();
         foreach (string file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Samples")))

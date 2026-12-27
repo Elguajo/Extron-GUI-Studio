@@ -12,4 +12,6 @@
     <Compile Include="../CoreTests/*.cs" Exclude="../CoreTests/Program.cs" LinkBase="Core" />
     <Content Include="../CoreTests/Versions/*.json;../CoreTests/Versions/*.jilo;../CoreTests/Versions/*.sgdl" LinkBase="Versions" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- What an integration adds to be checked: a part of the run (Program.Integration in Program.cs) -->
+  <Import Project="$(IntegrationFolder)tests.props" Condition="'$(Integration)' != '' And Exists('$(IntegrationFolder)tests.props')" />
 </Project>

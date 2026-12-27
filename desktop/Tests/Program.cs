@@ -55,9 +55,13 @@ internal static partial class Program
         ["--names"] = (_, _) => CheckAutomationNames()
     };
 
+    // An integration's own part, where the edition has one: integrations/<name>/tests.props
+    static partial void AddIntegration(Dictionary<string, Action<Document, string>> parts);
+
     [STAThread]
     static void Main(string[] args)
     {
+        AddIntegration(Parts);
         if (args is ["--list"]) { Console.WriteLine(string.Join("\n", Parts.Keys)); return; }
         Check(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
             System.Runtime.InteropServices.Architecture.X64, "x64 Windows process");

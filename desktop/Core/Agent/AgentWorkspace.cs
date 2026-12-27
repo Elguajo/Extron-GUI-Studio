@@ -149,7 +149,7 @@ public sealed class AgentWorkspace(string root) : IDisposable
         if (!path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException($"'{project}' is outside the project folder.");
         if (!ProjectFile.IsProject(path))
-            throw new InvalidOperationException("A project is a .jilo or .studio.json file, for example room.jilo.");
+            throw new InvalidOperationException($"A project is a {ProjectFile.Extension} or .studio.json file, for example room{ProjectFile.Extension}.");
         return path;
     }
 }

@@ -26,7 +26,7 @@ Studio стоит на коммите `d6d57d4`, от него и отделил
 | | `editions/`: название, значок, ссылки, размеры холста |
 | | У Studio: `integrations/extron` (экспорт GDL, SGDL), `lib/ExtronStudio.GDL`, `addons`, установщик |
 
-Точный список лежит в [paths.txt](../tools/shared/paths.txt).
+Точный список лежит в [paths.txt](../tools/shared/paths.txt). Строки с `!` — это руководства внутри общих папок, у каждой программы они свои: `AGENTS.md`, описание MCP и навык для агентов.
 
 ## Как Studio стоит на ядре
 

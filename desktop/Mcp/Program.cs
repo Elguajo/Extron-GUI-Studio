@@ -11,7 +11,7 @@ using Microsoft.Extensions.Logging;
 using ModelContextProtocol;
 using ModelContextProtocol.Server;
 
-// Jilo over MCP (04-004, docs/research/agents): an agent reads and edits .jilo and .studio.json projects inside
+// The editor over MCP (04-004, docs/research/agents): an agent reads and edits the edition's projects inside
 // one folder, with the same core commands as the editor. stdio only: no network port is opened.
 // Usage: Editor.Mcp.exe [--root <project folder>]; the folder defaults to the current one.
 string root = Directory.GetCurrentDirectory();
@@ -55,6 +55,7 @@ public static class EditorTools
             2. editor_edit with dryRun=true: check what a batch of operations would change.
             3. editor_edit with dryRun=false and the same revision: the batch is saved as one undo step.
             4. On a conflict, read editor_overview again: the editor or someone else saved the project.
+            A new project ends in {product.Extension}, for example room{product.Extension}. Earlier .studio.json files open too.
             Keys address everything. "integrations" holds what a device maker's format needs: leave it as it is.
             Operations (fields as in editor_commands):
             """);
@@ -81,7 +82,7 @@ public static class EditorTools
     [McpServerTool(Name = "editor_overview", Title = "Read a project", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Reads a project: revision, canvas size, screens with their layers (key, kind, name, rect [x, y, width, height]), links and issues.")]
     public static string Overview(AgentWorkspace workspace,
-        [Description("Project path inside the project folder, e.g. room.jilo or room.studio.json.")] string project) =>
+        [Description("Project path inside the project folder.")] string project) =>
         Run(() => workspace.Overview(project));
 
     [McpServerTool(Name = "editor_layer", Title = "Read one layer", ReadOnly = true, Idempotent = true, OpenWorld = false)]
@@ -94,8 +95,8 @@ public static class EditorTools
     [McpServerTool(Name = "editor_create", Title = "Create a project", Destructive = false, Idempotent = false, OpenWorld = false)]
     [Description("Creates a new empty project: one start page, Offline Page off. Never overwrites a file.")]
     public static string Create(AgentWorkspace workspace,
-        [Description("New project path inside the project folder, e.g. rooms/board.jilo.")] string project,
-        [Description("Canvas preset from editor_commands, e.g. landscape.")] string profile,
+        [Description("New project path inside the project folder, with the ending the server's instructions name.")] string project,
+        [Description("Canvas preset from editor_commands.")] string profile,
         [Description("Project name.")] string name) =>
         Run(() => workspace.Create(project, profile, name));
 

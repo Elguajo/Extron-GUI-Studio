@@ -10,3 +10,7 @@ desktop/Licenses
 desktop/Directory.Build.props
 editions/Jilo
 tools/shared
+!desktop/Core/AGENTS.md
+!desktop/Canvas/AGENTS.md
+!desktop/Mcp/README.ru.md
+!desktop/Mcp/skill

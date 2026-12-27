@@ -21,14 +21,21 @@ if (-not (git merge-base HEAD $commit)) { throw "$From has no common history wit
 git merge-base --is-ancestor $commit HEAD
 if ($LASTEXITCODE -eq 0) { "Everything of $From is here already."; exit }
 
-$others = @('--', '.') + (Get-Content (Join-Path $PSScriptRoot paths.txt) | Where-Object { $_ } | ForEach-Object { ":(exclude)$_" })
+# A line with "!" is a file each repository keeps for itself inside a shared folder: its guides
+$lines = @(Get-Content (Join-Path $PSScriptRoot paths.txt) | Where-Object { $_ })
+$others = @('.') + ($lines | Where-Object { $_ -notlike '!*' } | ForEach-Object { ":(exclude)$_" })
+$own = @($lines | Where-Object { $_ -like '!*' } | ForEach-Object { $_.Substring(1) })
+function Restore-Here([string[]]$paths) {
+    Invoke-Git reset --quiet HEAD '--' @paths | Out-Null
+    if (Invoke-Git diff --name-only '--' @paths) { Invoke-Git checkout --quiet '--' @paths | Out-Null }
+    Invoke-Git clean -fdq '--' @paths | Out-Null
+}
 # A conflict ends it with an error too; those in the shared folders are left to resolve
 & git -c core.safecrlf=false merge --no-commit --no-ff --quiet $commit 2>&1 | Out-Null
 if (-not (Test-Path (Invoke-Git rev-parse --git-path MERGE_HEAD))) { throw "The merge of $From did not start." }
 # The tree was clean, so what differs outside the shared folders came with the merge
-Invoke-Git reset --quiet HEAD @others | Out-Null
-if (Invoke-Git diff --name-only @others) { Invoke-Git checkout --quiet @others | Out-Null }
-Invoke-Git clean -fdq @others | Out-Null
+Restore-Here $others
+foreach ($path in $own) { Restore-Here $path }
 
 $open = @(Invoke-Git diff --name-only --diff-filter=U)
 if ($open) {

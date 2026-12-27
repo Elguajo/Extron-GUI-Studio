@@ -82,6 +82,18 @@ internal static partial class Program
         Check(Problems() == "0 0" && (string)Part<Button>("StatusSave").Content == "● Not saved", "status bar: undo takes the warning away");
         session.Redo();  // as saved, so closing asks nothing
 
+        // Numbers used twice (05-112): the list names the number and the layer
+        var twice = JsonNode.Parse(AudioWithWayBack().Serialize())!;
+        foreach (var layer in twice["document"]!["pages"]![0]!["layers"]!.AsArray().Concat(twice["document"]!["popups"]![0]!["layers"]!.AsArray()).Take(2))
+            layer!["integrations"] = JsonNode.Parse("""{"acme":{"ids":{"join":7}}}""");
+        string wrong = Path.Combine(dir, "Wrong numbers.json");
+        File.WriteAllText(wrong, twice.ToJsonString());
+        window.Open(wrong);
+        var lines = window.ProblemMenu().Items.Cast<MenuItem>().Take(2).ToList();
+        Check(Problems() == "0 2" && lines.All(entry => ((string)entry.Header).EndsWith(": join 7 is used more than once") && entry.IsEnabled), "status bar: numbers used twice are warnings that lead to their layers");
+        window.Open(file);
+        session = window.Session;
+
         // The pointer. A test cannot place the mouse, so the view brings each spot under it
         var surface = Part<FrameworkElement>("Surface");
         var mouse = Mouse.GetPosition(surface);

@@ -17,6 +17,7 @@ public partial class EditorWindow
     private CommandMenu mainMenu = null!;
     private Dictionary<string, Command> commands = [];
     private LayerLook? copiedLook;  // kept while the window is open, for every project in it (05-058)
+    private bool outlines;
     private bool canvasOnly;  // Ctrl+\: the side panels and the toolbar are away for this run
 
     private static EditionLinks Links => Edition.Current.Links;
@@ -121,6 +122,7 @@ public partial class EditorWindow
                 new Command("ZoomFull", () => ZoomAt(1 / camera.Scale, Middle), Open, new Shortcut(Key.D1, ctrl)) { WhileTyping = true },
                 null,
                 new Command("DottedGrid", () => ShowGrid(!settings.DottedGrid), Open, new Shortcut(Key.OemQuotes, ctrl)) { WhileTyping = true, On = () => settings.DottedGrid },
+                new Command("OutlineView", () => ShowOutlines(!outlines), Edit, new Shortcut(Key.O, ctrl | shift)) { WhileTyping = true, On = () => outlines },
                 new Command("HoverOutline", ToggleHoverOutline, Open) { On = () => settings.HoverOutline }),
             new CommandMenu("WindowMenu",
                 Panel("LayersBar", () => SideSeen(LeftPanel), show => SeeSide(LeftPanel, show)),
@@ -241,6 +243,15 @@ public partial class EditorWindow
         settings.DottedGrid = shown;
         settings.Save();
         UpdateStatus();
+        Surface.Invalidate();
+    }
+
+    // The edges of the layers instead of their look, in Design (05-105). It lasts until it is switched off or the window
+    // closes: a project opened the next day without its colours would look broken.
+    private void ShowOutlines(bool shown)
+    {
+        outlines = shown;
+        UpdateControlBar();
         Surface.Invalidate();
     }
 

@@ -31,6 +31,7 @@ internal static partial class Program
             CheckCanvasInput(doc);
             CheckToolChoice();
             CheckSmartHandles();
+            CheckOutlineView();
             CheckFieldDragTool();
         },
         ["--arrange"] = (_, _) =>

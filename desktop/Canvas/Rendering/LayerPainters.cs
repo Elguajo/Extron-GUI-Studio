@@ -31,6 +31,10 @@ public static class LayerPainters
         else Unknown(canvas, rect);
     }
 
+    // The form of a layer's edge for the outline view: the radius of its corners, or an ellipse
+    internal static (float Radius, bool Ellipse) Corners(LayerView layer) => layer.Kind is "button" or "shape" && layer.ReadData["native"] is JsonObject native
+        ? (Number(native["radius"]), layer.Kind == "shape" && Text(native["shape"]) == "ellipse") : default;
+
     // What of the session the layers' look depends on besides the ScreenView itself.
     internal static string State(EditorSession session, ScreenView screen)
     {

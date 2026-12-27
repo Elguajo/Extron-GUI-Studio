@@ -57,6 +57,9 @@ internal static partial class Program
         Check(session.RectOf("mute").X == 15.5, "fractions: the clipboard keeps them");
         var asked = EditorCommands.ApplyAll(home, JsonNode.Parse("""[{"op":"placeLayer","layer":"mute","x":15.5,"y":218},{"op":"moveLayer","layer":"mute","dx":0.25,"dy":0.125}]""")!.AsArray()).Document;
         Check(new EditorSession(asked).RectOf("mute") is { X: 15.75, Y: 218.13 }, "fractions: an agent's numbers are rounded to the hundredth");
+        var past = home.WithRect("mute", new(-0.5, 218, 100.5, 48));
+        Check(EditorCommands.Check(asked).Count == EditorCommands.Check(home).Count && EditorCommands.Check(past).Count(issue => (string?)issue!["layer"] == "mute") == 1 &&
+            EditorCommands.Overview(Document.Read(past.Serialize()))["issues"]!.AsArray().Count == EditorCommands.Check(past).Count, "fractions: an agent reads a project that has them");
         Reject(() => EditorCommands.ApplyAll(home, JsonNode.Parse("""[{"op":"setCanvasSize","width":100.5,"height":100}]""")!.AsArray()), "fractions: an agent's canvas size");
 
         // Aligned to the middle of the screen: exact

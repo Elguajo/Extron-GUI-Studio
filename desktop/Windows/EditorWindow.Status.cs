@@ -18,9 +18,9 @@ public partial class EditorWindow
     private Point? pointer;  // the mouse over the canvas
     private readonly DispatcherTimer messageTimer = new() { Interval = TimeSpan.FromSeconds(1.6) };
 
-    private string PanelModel => session.Document.Profile is { } profile ? PanelName(profile) : Loc.T("CustomSize");
+    private string PanelModel => session.Document.Preset is { } preset ? PresetName(preset) : Loc.T("CustomSize");
 
-    private static string PanelName(string profile) => Edition.PresetName(profile);
+    private static string PresetName(string preset) => Edition.PresetName(preset);
 
     private void UpdateStatus()
     {

@@ -36,7 +36,7 @@ public static class Snapping
 
     // Compare each anchor to the raw gesture, never to the previous snapped preview.
     public static (PixelRect Rect, SnapGuides Guides) Apply(PixelRect start, Grip grip, double dx, double dy,
-        double scale, ScreenView screen, PanelSize size, IReadOnlyCollection<string> moving, bool shift, bool alt, bool lockY = false,
+        double scale, ScreenView screen, CanvasSize size, IReadOnlyCollection<string> moving, bool shift, bool alt, bool lockY = false,
         (LayerAxis Axis, IReadOnlyCollection<string> Keys)? row = null)
     {
         bool move = grip == Grip.None;

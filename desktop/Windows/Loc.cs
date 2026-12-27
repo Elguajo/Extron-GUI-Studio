@@ -407,7 +407,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["ProjectTip"] = ("Project: {0}", "Проект: {0}"),
         ["Problems"] = ("Problems: errors {0}, warnings {1}", "Проблемы: ошибок {0}, предупреждений {1}"),
         ["NoProblems"] = ("No problems", "Проблем нет"),
-        ["OutsidePanel"] = ("{0}: outside the canvas", "{0}: за краем холста"),
+        ["OutsideCanvas"] = ("{0}: outside the canvas", "{0}: за краем холста"),
         ["BrokenLink"] = ("{0}: a link is broken, Try is blocked", "{0}: связь повреждена, Try не запустится"),
         ["NoWayIn"] = ("{0}: no link leads here from the start page", "{0}: со стартовой страницы сюда не попасть"),
         ["NoWayOut"] = ("{0}: no button leaves it", "{0}: ни одна кнопка не ведёт дальше"),

@@ -14,7 +14,7 @@ public static class ScreenMap
     public const int Farthest = 1_000_000;
 
     // own: the place each screen was given, or null. One added later stands to the right of the others.
-    public static IReadOnlyList<ScreenPlace> Places(IReadOnlyList<ScreenPlace?> own, PanelSize size)
+    public static IReadOnlyList<ScreenPlace> Places(IReadOnlyList<ScreenPlace?> own, CanvasSize size)
     {
         int next = own.Any(place => place is not null) ? own.Max(place => place?.X ?? int.MinValue) + size.Width + Gap : 0;
         var places = new ScreenPlace[own.Count];
@@ -27,7 +27,7 @@ public static class ScreenMap
     }
 
     // The place asked for, or the nearest beside, above or below another screen when it would run into one
-    public static ScreenPlace Free(IReadOnlyCollection<ScreenPlace> others, ScreenPlace wanted, PanelSize size)
+    public static ScreenPlace Free(IReadOnlyCollection<ScreenPlace> others, ScreenPlace wanted, CanvasSize size)
     {
         bool Clear(ScreenPlace at) => Math.Abs(at.X) <= Farthest && Math.Abs(at.Y) <= Farthest &&
             others.All(other => Math.Abs(at.X - other.X) >= size.Width + Close || Math.Abs(at.Y - other.Y) >= size.Height + Close);
@@ -44,7 +44,7 @@ public static class ScreenMap
     // By the links: the start page on the left, then the pages it leads to, then theirs; a popup under the page that opens
     // it. A column stands level with the middle of the others. What nothing leads to lies in a row below.
     // buttons: a screen's, from the top left, so the arrows cross less.
-    public static IReadOnlyDictionary<string, ScreenPlace> ByLinks(IReadOnlyList<FlowScreen> screens, IReadOnlyList<VisualLink> links, string start, PanelSize size)
+    public static IReadOnlyDictionary<string, ScreenPlace> ByLinks(IReadOnlyList<FlowScreen> screens, IReadOnlyList<VisualLink> links, string start, CanvasSize size)
     {
         var flow = new ScreenFlow(screens, links, start);
         var columns = new List<List<string>>();

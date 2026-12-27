@@ -249,7 +249,7 @@ public static class Inspector
     // Nothing selected: the screen and the project, as Figma's right panel shows the page with nothing selected
     public static IReadOnlyList<InspectorSection> ScreenDesign(EditorSession session, ScreenView screen, string panel)
     {
-        bool own = session.Document.Profile is null;  // a canvas drawn, not a touch panel's
+        bool own = session.Document.Preset is null;  // a canvas drawn, not a touch panel's
         // An empty page is white, as a new page of GUI Designer
         var background = Color(screen.Background ?? "#FFFFFF")!;
         if (screen.Background is null) background = background with { Tip = Loc.T("DefaultBackgroundTip") };
@@ -277,7 +277,7 @@ public static class Inspector
             new("Ids", [new ValueRow("key", screen.Key)]),
         };
         var project = new List<object>();
-        project.Add(session.Document.Profile is { } profile ? new ValueRow("profile", profile) : new ValueRow("canvas", $"{session.Size.Width} × {session.Size.Height}"));
+        project.Add(session.Document.Preset is { } preset ? new ValueRow("profile", preset) : new ValueRow("canvas", $"{session.Size.Width} × {session.Size.Height}"));
         if (session.StartPage is { } start) project.Add(new ValueRow("startPage", start));
         if (project.Count > 0) sections.Add(new("Project", project));
         if (Color(screen.Background) is { } background)

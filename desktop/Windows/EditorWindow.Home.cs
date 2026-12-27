@@ -29,8 +29,8 @@ public partial class EditorWindow
     private void SetupHome()
     {
         HomeButton.Click += (_, _) => RunFromMenu(commands["StartScreen"]);
-        HomePanels.ItemsSource = Document.Profiles.Select(panel => Outline(panel.Key, panel.Value, false, true,
-            Loc.Format("NewFor", PanelName(panel.Key), Measure(panel.Value)))).ToList();
+        HomePanels.ItemsSource = Document.Presets.Select(panel => Outline(panel.Key, panel.Value, false, true,
+            Loc.Format("NewFor", PresetName(panel.Key), Measure(panel.Value)))).ToList();
         HomeVersion.Text = $"{Edition.Name} {AppVersion}";
         (HomeAsList.IsChecked, HomeAsGrid.IsChecked) = (settings.HomeList, !settings.HomeList);
         ShowHomeView();
@@ -44,13 +44,13 @@ public partial class EditorWindow
         HomeSortChoice.Click += (_, _) => HomeSortMenu().IsOpen = true;
     }
 
-    private static string Measure(PanelSize size) => $"{size.Width} × {size.Height}";
+    private static string Measure(CanvasSize size) => $"{size.Width} × {size.Height}";
 
     // The language changed
     private void LabelHome()
     {
-        HomePanels.ItemsSource = Document.Profiles.Select(panel => Outline(panel.Key, panel.Value, false, true,
-            Loc.Format("NewFor", PanelName(panel.Key), Measure(panel.Value)))).ToList();
+        HomePanels.ItemsSource = Document.Presets.Select(panel => Outline(panel.Key, panel.Value, false, true,
+            Loc.Format("NewFor", PresetName(panel.Key), Measure(panel.Value)))).ToList();
         foreach (var file in homeFiles.Values) file.Tell();
         if (WelcomeOpen) ShowFiles();
     }
@@ -120,10 +120,10 @@ public partial class EditorWindow
         AutomationProperties.SetName(HomeSortChoice, Loc.Format("ChoiceSort", HomeSortText.Text));
     }
 
-    private static string PanelChoice(string? panel) => panel is null ? Loc.T("AllPanels") : panel == "" ? Loc.T("OwnSize") : PanelName(panel);
+    private static string PanelChoice(string? panel) => panel is null ? Loc.T("AllPanels") : panel == "" ? Loc.T("OwnSize") : PresetName(panel);
 
     // Public for the tests
-    public ContextMenu HomePanelMenu() => Choices(HomePanelChoice, [null, .. Document.Profiles.Keys, ""], PanelChoice, homePanel, panel => homePanel = panel);
+    public ContextMenu HomePanelMenu() => Choices(HomePanelChoice, [null, .. Document.Presets.Keys, ""], PanelChoice, homePanel, panel => homePanel = panel);
 
     public ContextMenu HomeSortMenu() => Choices(HomeSortChoice, Enum.GetNames<HomeSort>(), sort => Loc.T("Sort" + sort), settings.HomeSort, sort =>
     {
@@ -157,7 +157,7 @@ public partial class EditorWindow
         await Dispatcher.InvokeAsync(() =>
         {
             file.Show(look, TabOf(file.Path)?.Session.Document,
-                document => document.Profile is { } profile ? PanelName(profile) : Measure(document.Size));
+                document => document.Preset is { } preset ? PresetName(preset) : Measure(document.Size));
             ArrangeFiles();
         });
     }
@@ -196,12 +196,12 @@ public partial class EditorWindow
     private void OpenClick(object sender, RoutedEventArgs e) => OpenProject();
 
     // A project for the panel, as the plus makes one: no question, the file is chosen at the first save
-    private void HomePanelClick(object sender, RoutedEventArgs e) => NewProject(((PanelPreset)((FrameworkElement)sender).DataContext).Profile);
+    private void HomePanelClick(object sender, RoutedEventArgs e) => NewProject(((CanvasPreset)((FrameworkElement)sender).DataContext).Key);
 
-    public void NewProject(string profile)
+    public void NewProject(string preset)
     {
         NewCanvas();
-        TakePreset(profile);
+        TakePreset(preset);
     }
 
     private void StarFile(HomeFile file)

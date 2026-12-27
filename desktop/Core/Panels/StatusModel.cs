@@ -4,7 +4,7 @@ using Editor.Core.Agent;
 
 namespace Editor.Core.Panels;
 
-public enum ProblemKind { BrokenLink, OutsidePanel, NoWayIn, NoWayOut }
+public enum ProblemKind { BrokenLink, OutsideCanvas, NoWayIn, NoWayOut }
 
 // One line of the problem list. Screen and Layer say what a click selects; Layer is null when the screen itself is
 // meant (05-084), both are null when nothing on a screen stands for the problem (a link whose button is gone). The window has the words in its language.
@@ -70,7 +70,7 @@ public sealed class StatusModel(EditorSession session)
         foreach (var screen in session.Screens)
             foreach (var layer in screen.Layers)
                 if (EditorCommands.Outside(layer.Rect, session.Size))
-                    found.Add(new(false, ProblemKind.OutsidePanel, "rect", screen.Key, screen.Name, layer.Key, layer.Name));
+                    found.Add(new(false, ProblemKind.OutsideCanvas, "rect", screen.Key, screen.Name, layer.Key, layer.Name));
         if (session.Document.Behavior is { } graph)
             foreach (var (key, problem) in new ScreenFlow([.. session.Screens.Select(screen => new FlowScreen(screen.Key, screen.Kind,
                 [.. screen.Layers.Where(layer => ControlCatalog.RunsLinks(layer.Kind)).Select(layer => layer.Key)]))], graph.Links, graph.StartPage).Problems)

@@ -42,8 +42,8 @@ internal static partial class Program
 
         // Version 3 is version 2 with a size in place of the touch panel; with one the project is version 2 again
         var sized = Document.Read(File.ReadAllText(Path.Combine(samples, "canvas-v3.json")));
-        var paneled = sized.WithPanel("landscape");
-        Check(sized.Profile is null && sized.Size == new PanelSize(1366, 768) && File.ReadAllText(Path.Combine(dir, "copy-canvas-v3.json")) == File.ReadAllText(Path.Combine(samples, "canvas-v3.json")).ReplaceLineEndings("\n") &&
+        var paneled = sized.WithPreset("landscape");
+        Check(sized.Preset is null && sized.Size == new CanvasSize(1366, 768) && File.ReadAllText(Path.Combine(dir, "copy-canvas-v3.json")) == File.ReadAllText(Path.Combine(samples, "canvas-v3.json")).ReplaceLineEndings("\n") &&
             paneled.Serialize() == Document.Read(File.ReadAllText(Path.Combine(samples, "audio-v2.json"))).Serialize(), "a canvas of its own size is version 3, with a touch panel the same project is version 2");
         string text = sized.Serialize();
         foreach (var (from, to) in new[] { ("1366", "0"), ("1366", "10001"), ("1366", "12.5"), ("\"width\":1366,", ""), ("jilo/3", "jilo/2"), ("\"canvas\":{", "\"profile\":\"landscape\",\"canvas\":{") })

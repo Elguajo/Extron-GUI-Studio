@@ -75,7 +75,7 @@ public sealed class HomeFile(string path, string name, bool sample) : INotifyPro
             var session = (open ?? look.Document) is { } document ? new EditorSession(document) : null;
             Picture = session is null ? null : Draw(session);
             Panel = session is null ? "" : panel(session.Document);
-            Kind = session is null ? null : session.Document.Profile ?? "";
+            Kind = session is null ? null : session.Document.Preset ?? "";
         }
         catch (Exception ex) when (EditorWindow.FileError(ex)) { (Picture, Panel, Kind) = (null, "", null); }
         Tell();

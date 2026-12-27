@@ -25,7 +25,7 @@ internal static partial class Program
         session.SetRect(layer.Key, layer.Rect with { X = -10 });
         var outside = line.Read();
         Check(outside.Errors == 0 && outside.Warnings == 1 && outside.Problems[0] is
-            { Kind: ProblemKind.OutsidePanel, Field: "rect", Link: null } found &&
+            { Kind: ProblemKind.OutsideCanvas, Field: "rect", Link: null } found &&
             found.Layer == layer.Key && found.LayerName == layer.Name && found.Screen == screen.Key && found.ScreenName == screen.Name,
             "status: a layer past the edge is one warning with its screen and name");
         Check(outside.Warnings == EditorCommands.Check(session.Document).Count(i => (string)i!["severity"]! == "warning"),

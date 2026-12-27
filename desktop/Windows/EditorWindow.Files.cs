@@ -91,9 +91,9 @@ public partial class EditorWindow
     public static string TargetName(string file, bool json) =>
         file.EndsWith(ProjectFile.Extension, StringComparison.OrdinalIgnoreCase) ? file : file + ProjectFile.Extension;
 
-    public void CreateProject(string target, string profile)
+    public void CreateProject(string target, string preset)
     {
-        Attach(ProjectFile.Create(target, Document.Create(profile, NameFrom(target))));
+        Attach(ProjectFile.Create(target, Document.Create(preset, NameFrom(target))));
     }
 
     private static string NameFrom(string file) => ProjectFile.Title(file);

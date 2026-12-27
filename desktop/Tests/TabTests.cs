@@ -238,7 +238,7 @@ internal static partial class Program
         // The choice, back and forth
         Click(Row("Portrait"));
         var session = window.Session;
-        Check(!session.Blank && session.Size == new PanelSize(320, 480) && session.Screens is [{ Name: "Page 1" }] && window.ActiveTool == "Move" && !window.PresetsShown &&
+        Check(!session.Blank && session.Size == new CanvasSize(320, 480) && session.Screens is [{ Name: "Page 1" }] && window.ActiveTool == "Move" && !window.PresetsShown &&
             window.InspectorPanel.IsVisible && window.InspectorPanel.Line!.StartsWith("Page 1") && Part<TextBlock>("StatusPanel").Text == "Portrait · 320 × 480", "canvas: a click gives it the panel and the first page");
         Check(!window.Modified && Can("SaveProject") && window.View.Scale > 0.5 && Part<Button>("StatusSave").Content is "● Not saved" && Spares() == 0, "canvas: nothing is made yet, so closing would not ask, but it can be saved");
         Check(window.EditKey(Key.Z, ctrl) && session.Blank && window.PresetsShown && Can("Redo") && window.EditKey(Key.Y, ctrl) && !session.Blank && session.Size.Width == 320, "canvas: undo takes the panel away, redo brings it back");
@@ -317,7 +317,7 @@ internal static partial class Program
         window.DragTo(new Point(400, 200), ModifierKeys.None);
         window.Release();
         Settle();
-        Check(window.Session.Size == new PanelSize(600, 300) && window.View is { Scale: 0.5, X: 400, Y: 200 } && window.ActiveTool == "Move" && !window.PresetsShown, "own size: it lies where it was drawn, from any corner");
+        Check(window.Session.Size == new CanvasSize(600, 300) && window.View is { Scale: 0.5, X: 400, Y: 200 } && window.ActiveTool == "Move" && !window.PresetsShown, "own size: it lies where it was drawn, from any corner");
         var panel = window.InspectorPanel.Sections.Single(section => section.Key == "Panel");
         Check(panel.Rows is [FieldPair { LeftValue: "Custom size" }, FieldPair { LeftValue: "600", RightValue: "300", LeftProperty: "canvas.width", RightProperty: "canvas.height" }] &&
             Part<TextBlock>("StatusPanel").Text == "Custom size · 600 × 300", "own size: its width and height are fields in the right panel");
@@ -328,12 +328,12 @@ internal static partial class Program
         window.ToolKey(Key.F, true);
         Check(window.Presets.All(one => one is { Can: true, Current: false }) && Part<TextBlock>("PresetNote").Text.StartsWith("The canvas has its own size"), "own size: any touch panel can still be chosen");
         Click(Row("Portrait"));
-        Check(window.Session.Document.Profile == "portrait" && window.Session.Screens.Count == 2 && !window.PresetsShown && window.EditKey(Key.Z, ctrl) && window.Session.Size.Width == 600, "own size: chosen, it takes the pages over, one step back");
+        Check(window.Session.Document.Preset == "portrait" && window.Session.Screens.Count == 2 && !window.PresetsShown && window.EditKey(Key.Z, ctrl) && window.Session.Size.Width == 600, "own size: chosen, it takes the pages over, one step back");
         string own = Path.Combine(dir, "Own.studio.json");
         window.SaveProject(own);
         window.CloseTab(window.Project!);
         window.Open(own);
-        Check(window.Session.Size == new PanelSize(600, 300) && window.Session.Screens.Count == 2 && window.Session.Document.Name == "Own" && !window.Modified, "own size: it is in the file");
+        Check(window.Session.Size == new CanvasSize(600, 300) && window.Session.Screens.Count == 2 && window.Session.Document.Name == "Own" && !window.Modified, "own size: it is in the file");
         window.Close();
         PixelRect Drawn(double x, double y, bool shift, bool alt) => Editor.Canvas.DrawCanvasTool.RectFor(100, 100, x, y, shift, alt);
         Check(Drawn(160, 130, false, false) == new PixelRect(100, 100, 60, 30) && Drawn(40, 70, true, false) == new PixelRect(40, 40, 60, 60) && Drawn(160, 130, false, true) == new PixelRect(40, 70, 120, 60) &&

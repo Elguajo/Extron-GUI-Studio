@@ -24,7 +24,7 @@ internal static partial class Program
         var room = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
         ProjectFile.Create(big, room).Dispose();
         ProjectFile.Create(small, Document.Create("portrait", "Door")).Dispose();
-        ProjectFile.Create(own, Document.Create(new PanelSize(600, 400), "Bar")).Dispose();
+        ProjectFile.Create(own, Document.Create(new CanvasSize(600, 400), "Bar")).Dispose();
         File.WriteAllText(broken, "{");
         File.SetLastWriteTime(big, DateTime.Now.AddHours(-3));
         File.SetLastWriteTime(small, DateTime.Now.AddHours(-1));

@@ -301,7 +301,7 @@ public static class CanvasRenderer
     }
 
     // One screen in its own panel pixels: background, then the layers back to front.
-    public static void DrawScreen(SKCanvas canvas, EditorSession session, ScreenView screen, PanelSize size, DragPreview? drag = null)
+    public static void DrawScreen(SKCanvas canvas, EditorSession session, ScreenView screen, CanvasSize size, DragPreview? drag = null)
     {
         using var fill = new SKPaint { Color = ParseColor(screen.Background) ?? Palette.Page };
         canvas.DrawRect(0, 0, size.Width, size.Height, fill);
@@ -432,7 +432,7 @@ public static class CanvasRenderer
         StablePages.Remove(surface);
     }
 
-    private static void DrawStablePage(SKCanvas canvas, EditorSession session, ScreenView screen, PanelSize size)
+    private static void DrawStablePage(SKCanvas canvas, EditorSession session, ScreenView screen, CanvasSize size)
     {
         var surface = canvas.Surface;
         if (surface is null)
@@ -473,7 +473,7 @@ public static class CanvasRenderer
     }
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ScreenView, Recorded> Pictures = new();
-    private sealed record LayerBlock(PanelSize Size, LayerView[] Layers, SKPicture Picture);
+    private sealed record LayerBlock(CanvasSize Size, LayerView[] Layers, SKPicture Picture);
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<LayerView, LayerBlock> Blocks = new();
 
     private static void DrawLayers(SKCanvas canvas, EditorSession session, ScreenView screen)

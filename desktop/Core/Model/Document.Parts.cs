@@ -30,11 +30,11 @@ public sealed partial class Document
     }
 
     // Parts that were checked already
-    private Document(JsonObject frame, JsonObject[][] layers, PanelSize size, BehaviorGraph? behavior) =>
+    private Document(JsonObject frame, JsonObject[][] layers, CanvasSize size, BehaviorGraph? behavior) =>
         (this.frame, this.layers, Size, Behavior) = (frame, layers, size, behavior);
 
-    private static PanelSize SizeOf(JsonObject frame) =>
-        frame["canvas"] is { } canvas ? DocumentRules.Canvas(canvas) : DocumentRules.Profile(frame["profile"]?.GetValue<string>());
+    private static CanvasSize SizeOf(JsonObject frame) =>
+        frame["canvas"] is { } canvas ? DocumentRules.Canvas(canvas) : DocumentRules.Preset(frame["profile"]?.GetValue<string>());
 
     // Pages, popups and the Offline Page. A Studio/1 document is one screen itself.
     private static List<JsonObject> ScreensOf(JsonObject root) => root.ContainsKey("pages") ? DocumentRules.Screens(root) : [root];

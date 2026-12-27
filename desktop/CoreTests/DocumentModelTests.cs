@@ -4,12 +4,12 @@ using Editor.Core.Model;
 
 internal static partial class Program
 {
-    // 02-006: profile, start page, Offline Page, button states and resource references in Studio/2.
+    // 02-006: preset, start page, Offline Page, button states and resource references in Studio/2.
     static void CheckDocumentModel(Document home)
     {
         var empty = Document.Create("landscape", "Room");
         var data = empty.Snapshot();
-        Check(empty.Size == new PanelSize(1280, 800) && empty.Behavior!.StartPage == "page-1" &&
+        Check(empty.Size == new CanvasSize(1280, 800) && empty.Behavior!.StartPage == "page-1" &&
             data["pages"]!.AsArray().Count == 1 && data["pages"]![0]!["page"]!["name"]!.GetValue<string>() == "Page 1" &&
             data["offline"]!["enabled"]!.GetValue<bool>() == false &&
             data["offline"]!["page"]!["name"]!.GetValue<string>() == "Offline Page" &&
@@ -28,7 +28,7 @@ internal static partial class Program
             reopened.Snapshot()["offline"]!["enabled"]!.GetValue<bool>() &&
             JsonNode.DeepEquals(reopened.Snapshot(), edited.Snapshot()) && empty.Serialize() == before,
             "start page and Offline Page survive save and reopen");
-        Check(Document.Create("portrait", "Lectern").Size == new PanelSize(320, 480),
+        Check(Document.Create("portrait", "Lectern").Size == new CanvasSize(320, 480),
             "300M Portrait is 320 x 480");
 
         var linked = Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json")));
@@ -39,7 +39,7 @@ internal static partial class Program
         Reject(() => edited.AddPage("Page 1"), "page name already taken");
         Reject(() => edited.AddPage("offline page"), "Offline Page name is reserved");
         Reject(() => edited.AddPage(" "), "page needs a name");
-        Reject(() => Document.Create("tlp-pro-999", "Room"), "unknown profile on create");
+        Reject(() => Document.Create("tlp-pro-999", "Room"), "unknown preset on create");
         Check(edited.Serialize() == reopened.Serialize() && linked.Serialize() == linkedBefore,
             "rejected page edits leave documents unchanged");
 
@@ -56,14 +56,14 @@ internal static partial class Program
         string text = Envelope(upgraded);
         var homeAgain = Document.Read(Document.Read(text).Serialize());
         var mute = homeAgain.Snapshot()["pages"]![0]!["layers"]![2]!;
-        Check(homeAgain.Size == new PanelSize(1280, 800) &&
+        Check(homeAgain.Size == new CanvasSize(1280, 800) &&
             JsonNode.DeepEquals(mute["states"], states) && mute["states"]!.AsObject().Count == 3 &&
             JsonNode.DeepEquals(homeAgain.Snapshot()["resources"], upgraded["resources"]) &&
             homeAgain.Snapshot()["pages"]![0]!["layers"]!.AsArray().Select(l => l!["key"]!.GetValue<string>())
                 .SequenceEqual(["card", "title", "mute", "volume"]),
             "Home in Studio/2 keeps layer order, three Mute states, image and style references");
 
-        RejectEdit(upgraded, d => d["profile"] = "tlp-pro-999", "unknown profile on read");
+        RejectEdit(upgraded, d => d["profile"] = "tlp-pro-999", "unknown preset on read");
         RejectEdit(upgraded, d => d.Remove("offline"), "Studio/2 without Offline Page");
         RejectEdit(upgraded, d => d["offline"]!["enabled"] = "yes", "Offline flag must be true or false");
         RejectEdit(upgraded, d => Mute(d)["states"]!["normal"]!["image"] = "missing", "state image needs a known resource");

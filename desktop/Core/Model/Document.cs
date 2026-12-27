@@ -15,16 +15,16 @@ public sealed partial class Document
     private const string Family = "jilo/";
     private const string Legacy = "jilo/1";
     private const string Interactive = "jilo/2";
-    // Since 24.12.2026 (05-054): canvas { width, height } stands where version 2 has the profile, the rest is the same.
+    // Since 24.12.2026 (05-054): canvas { width, height } stands where version 2 has the preset, the rest is the same.
     // A project with a touch panel is still written as version 2, so the Studios before this one open it.
     private const string Sized = "jilo/3";
     public BehaviorGraph? Behavior { get; }
-    public PanelSize Size { get; }
+    public CanvasSize Size { get; }
     public string Name => frame["name"]!.GetValue<string>();
     // The touch panel; null while the canvas has a size of its own
-    public string? Profile => frame["profile"]?.GetValue<string>();
-    internal string Schema => Behavior is null ? Legacy : Profile is null ? Sized : Interactive;
-    public static IReadOnlyDictionary<string, PanelSize> Profiles => DocumentRules.Profiles;
+    public string? Preset => frame["profile"]?.GetValue<string>();
+    internal string Schema => Behavior is null ? Legacy : Preset is null ? Sized : Interactive;
+    public static IReadOnlyDictionary<string, CanvasSize> Presets => DocumentRules.Presets;
     public const int LargestCanvas = DocumentRules.LargestCanvas;
 
     // A whole document from a file or built anew: every rule is checked. The tree becomes this document's.
@@ -44,24 +44,24 @@ public sealed partial class Document
     }
 
     // An empty project: one start page, the Offline Page switched off, no popups, resources or links.
-    public static Document Create(string profile, string name)
+    public static Document Create(string preset, string name)
     {
-        if (!DocumentRules.Profiles.ContainsKey(profile)) throw new InvalidOperationException($"Unknown panel profile '{profile}'.");
+        if (!DocumentRules.Presets.ContainsKey(preset)) throw new InvalidOperationException($"Unknown canvas preset '{preset}'.");
         if (string.IsNullOrWhiteSpace(name)) throw new InvalidOperationException("A project needs a name.");
-        return new Document(Canonical(profile, name, "page-1", Offline("offline", DocumentRules.OfflineObjectId),
+        return new Document(Canonical(preset, name, "page-1", Offline("offline", DocumentRules.OfflineObjectId),
             new JsonArray(Screen("page-1", "Page 1", 1)), new JsonArray(), new JsonArray(), new JsonArray()), true);
     }
 
     // The same on a canvas of any size, as a frame drawn in Figma: the touch panel is chosen later or never
-    public static Document Create(PanelSize size, string name)
+    public static Document Create(CanvasSize size, string name)
     {
-        var data = Create(DocumentRules.Profiles.Keys.First(), name).Snapshot();
+        var data = Create(DocumentRules.Presets.Keys.First(), name).Snapshot();
         data.Remove("profile");
         data.Insert(0, "canvas", Canvas(size));
         return new Document(data, true);
     }
 
-    private static JsonObject Canvas(PanelSize size) => new() { ["width"] = size.Width, ["height"] = size.Height };
+    private static JsonObject Canvas(CanvasSize size) => new() { ["width"] = size.Width, ["height"] = size.Height };
 
     private static readonly JsonDocumentOptions Strict = new() { AllowDuplicateProperties = false };
 
@@ -146,20 +146,20 @@ public sealed partial class Document
     }
 
     // A canvas of its own size becomes a touch panel's. Rects stay: what no longer fits is the check's to say.
-    public Document WithPanel(string profile)
+    public Document WithPreset(string preset)
     {
-        var draft = DraftFor(nameof(WithPanel));
-        if (!DocumentRules.Profiles.ContainsKey(profile)) throw new InvalidOperationException($"Unknown panel profile '{profile}'.");
-        if (Profile is not null) throw new InvalidOperationException("The project has its touch panel already.");
+        var draft = DraftFor(nameof(WithPreset));
+        if (!DocumentRules.Presets.ContainsKey(preset)) throw new InvalidOperationException($"Unknown canvas preset '{preset}'.");
+        if (Preset is not null) throw new InvalidOperationException("The project has its touch panel already.");
         draft.EditFrame().Remove("canvas");
-        draft.EditFrame().Insert(0, "profile", profile);
+        draft.EditFrame().Insert(0, "profile", preset);
         return new Document(draft);
     }
 
-    public Document WithCanvasSize(PanelSize size)
+    public Document WithCanvasSize(CanvasSize size)
     {
         var draft = DraftFor(nameof(WithCanvasSize));
-        if (Profile is not null) throw new InvalidOperationException("The touch panel sets the size of this canvas.");
+        if (Preset is not null) throw new InvalidOperationException("The touch panel sets the size of this canvas.");
         draft.EditFrame()["canvas"] = Canvas(size);
         return new Document(draft);
     }
@@ -194,10 +194,10 @@ public sealed partial class Document
         ? new Draft(this)
         : throw new InvalidOperationException($"{operation} needs a Studio/2 document.");
 
-    private static JsonObject Canonical(string profile, string name, string startPage, JsonObject offline,
+    private static JsonObject Canonical(string preset, string name, string startPage, JsonObject offline,
         JsonArray pages, JsonArray popups, JsonArray resources, JsonArray links) => new()
     {
-        ["profile"] = profile, ["name"] = name, ["startPage"] = startPage, ["offline"] = offline,
+        ["profile"] = preset, ["name"] = name, ["startPage"] = startPage, ["offline"] = offline,
         ["pages"] = pages, ["popups"] = popups, ["resources"] = resources, ["links"] = links
     };
 
@@ -317,7 +317,7 @@ public sealed partial class Document
     }
 
     // Like PopkaStudio's moveLayer: one command shifts the layer; keys, IDs and links stay as they are.
-    // The core does not know the profile size, so bounds are left to export validation.
+    // The core does not know the preset size, so bounds are left to export validation.
     public Document MoveLayer(string key, int dx, int dy) => MoveLayers([key], dx, dy);
 
     // The layers of one screen shift together or not at all.
@@ -340,7 +340,7 @@ public sealed partial class Document
     }
 
     // The canvas's drag and resize (05-003): the whole rect at once, in whole panel pixels as GDL keeps them.
-    // A control is at least 1 × 1; bounds against the profile are left to export validation, as for MoveLayer.
+    // A control is at least 1 × 1; bounds against the preset are left to export validation, as for MoveLayer.
     public Document WithRect(string key, PixelRect rect) =>
         WithRects(new Dictionary<string, PixelRect> { [key] = rect });
 

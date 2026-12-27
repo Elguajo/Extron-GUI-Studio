@@ -63,7 +63,7 @@ internal static partial class Program
 
         // A touch panel makes a project without a question, as the plus does
         var panels = Part<ItemsControl>("HomePanels");
-        Check(string.Join(", ", panels.Items.Cast<PanelPreset>().Select(one => one.Tip)) == "New project for Landscape, 1280 × 800, New project for Portrait, 320 × 480, New project for Full HD, 1920 × 1080, New project for Tablet, 1024 × 768", "home page: offers the canvas sizes");
+        Check(string.Join(", ", panels.Items.Cast<CanvasPreset>().Select(one => one.Tip)) == "New project for Landscape, 1280 × 800, New project for Portrait, 320 × 480, New project for Full HD, 1920 × 1080, New project for Tablet, 1024 × 768", "home page: offers the canvas sizes");
         Click((Button)VisualTreeHelper.GetChild(panels.ItemContainerGenerator.ContainerFromIndex(1), 0));
         Check(!window.WelcomeOpen && window.Project is { File: null, Name: "Untitled" } && window.Session.Size.Width == 320 && window.ActiveTool == "Move", "home page: a click on a panel starts its project, the file is asked for at the first save");
         window.ShowWelcome();

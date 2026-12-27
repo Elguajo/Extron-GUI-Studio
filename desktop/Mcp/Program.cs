@@ -70,7 +70,7 @@ public static class EditorTools
             ["op"] = op.Name, ["summary"] = op.Summary, ["destructive"] = op.Effect == CommandEffect.Delete,
             ["fields"] = op.Parameters.DeepClone()
         }).ToArray()),
-        ["profiles"] = new JsonArray(Document.Profiles.Select(p => (JsonNode?)new JsonObject
+        ["profiles"] = new JsonArray(Document.Presets.Select(p => (JsonNode?)new JsonObject
         {
             ["profile"] = p.Key, ["width"] = p.Value.Width, ["height"] = p.Value.Height
         }).ToArray())

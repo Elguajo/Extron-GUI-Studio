@@ -31,9 +31,9 @@ public static class EditorCommands
             Schema(("page", "string", "A page key (not a popup)."))),
         new("setOfflinePage", "Switches the Offline Page on or off.", CommandEffect.Edit,
             Schema(("enabled", "boolean", "Whether the panel shows the Offline Page when it loses the controller."))),
-        new("setPanel", "Gives a project with a canvas of its own size (profile null) its touch panel; rects stay as they are.", CommandEffect.Edit,
-            Schema(("profile", "string", "A profile studio_commands lists."))),
-        new("setCanvasSize", "Changes the size of a canvas that has no touch panel (profile null).", CommandEffect.Edit,
+        new("setPanel", "Gives a project with a canvas of its own size (preset null) its touch panel; rects stay as they are.", CommandEffect.Edit,
+            Schema(("profile", "string", "A preset studio_commands lists."))),
+        new("setCanvasSize", "Changes the size of a canvas that has no touch panel (preset null).", CommandEffect.Edit,
             Schema(("width", "integer", $"1 to {DocumentRules.LargestCanvas} pixels."), ("height", "integer", $"1 to {DocumentRules.LargestCanvas} pixels."))),
         new("setScreenProperty", "Renames a page or popup or sets a screen's background.", CommandEffect.Edit,
             Schema(("screen", "string", "The page or popup key."), ("field", "string", "name or background."), ("value", "string", Value))),
@@ -185,7 +185,7 @@ public static class EditorCommands
             case "setOfflinePage":
                 return (document.WithOfflinePage(Flag(op, "enabled")), Done());
             case "setPanel":
-                return (document.WithPanel(Text(op, "profile")), Done());
+                return (document.WithPreset(Text(op, "profile")), Done());
             case "setCanvasSize":
                 return (document.WithCanvasSize(new(Number(op, "width"), Number(op, "height"))), Done());
             case "setScreenProperty":
@@ -397,7 +397,7 @@ public static class EditorCommands
     }
 
     // The rule alone: the status bar asks it of every layer after every edit
-    internal static bool Outside(PixelRect rect, PanelSize size) =>
+    internal static bool Outside(PixelRect rect, CanvasSize size) =>
         rect.X < 0 || rect.Y < 0 || rect.X + rect.Width > size.Width || rect.Y + rect.Height > size.Height;
 
     // What a batch changes, for a dry run and for the answer after it applied: layers added, removed, moved,

@@ -22,12 +22,12 @@ public sealed class AgentWorkspace(string root) : IDisposable
 
     public string Root { get; } = System.IO.Path.GetFullPath(root);
 
-    public JsonObject Create(string project, string profile, string name)
+    public JsonObject Create(string project, string preset, string name)
     {
         string path = Resolve(project);
         if (System.IO.File.Exists(path)) throw new InvalidOperationException($"'{project}' already exists.");
         System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)!);
-        var file = ProjectFile.Create(path, Document.Create(profile, name));
+        var file = ProjectFile.Create(path, Document.Create(preset, name));
         Forget(path);
         open[path] = new Open(file, new EditHistory(file.Saved));
         return Answer(project, open[path], new JsonObject { ["created"] = true });

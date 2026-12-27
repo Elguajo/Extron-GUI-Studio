@@ -174,19 +174,19 @@ public sealed partial class EditorSession
     }
 
     public static EditorSession Empty(TimeProvider? clock = null) =>
-        new(Document.Create(Document.Profiles.Keys.First(), "Studio"), clock) { Blank = true };
+        new(Document.Create(Document.Presets.Keys.First(), "Studio"), clock) { Blank = true };
 
     // The canvas gets its panel and first page. Undo takes both away again, as Figma's undo a frame.
-    public void ChoosePanel(string profile, string name) => Begin(() => Document.Create(profile, name));
+    public void ChoosePreset(string preset, string name) => Begin(() => Document.Create(preset, name));
 
     // Or a size of its own, drawn on the empty canvas
-    public void ChooseCanvas(PanelSize size, string name) => Begin(() => Document.Create(size, name));
+    public void ChooseCanvas(CanvasSize size, string name) => Begin(() => Document.Create(size, name));
 
     // A drawn canvas gets its touch panel later
-    public void SetPanel(string profile)
+    public void SetPreset(string preset)
     {
         RequireEdit();
-        Commit(history.Apply(d => d.WithPanel(profile)));
+        Commit(history.Apply(d => d.WithPreset(preset)));
     }
 
     private void Begin(Func<Document> create)
@@ -209,7 +209,7 @@ public sealed partial class EditorSession
         Commit(history.Current);
     }
 
-    public PanelSize Size => Document.Size;
+    public CanvasSize Size => Document.Size;
 
     public ScreenView Screen(string key) => Screens.First(screen => screen.Key == key);
 

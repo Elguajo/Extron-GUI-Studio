@@ -13,7 +13,7 @@ public static class Edition
 
     private static readonly Dictionary<string, string> Labels = new(StringComparer.Ordinal);
     public static string Name { get; }
-    public static IReadOnlyDictionary<string, PanelSize> Sizes { get; }
+    public static IReadOnlyDictionary<string, CanvasSize> Sizes { get; }
     public static string PresetName(string key) => Labels[key];
 
     static Edition()
@@ -28,7 +28,7 @@ public static class Edition
             ?? throw new InvalidDataException("Missing product description.");
         ArgumentException.ThrowIfNullOrWhiteSpace(product.Name);
         Name = product.Name;
-        var sizes = new Dictionary<string, PanelSize>(StringComparer.Ordinal);
+        var sizes = new Dictionary<string, CanvasSize>(StringComparer.Ordinal);
         void Add(Preset preset)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(preset.Key);

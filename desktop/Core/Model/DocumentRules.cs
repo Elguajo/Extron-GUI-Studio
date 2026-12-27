@@ -4,10 +4,10 @@ using System.Text.RegularExpressions;
 
 namespace Editor.Core.Model;
 
-public readonly record struct PanelSize(int Width, int Height);
+public readonly record struct CanvasSize(int Width, int Height);
 
 // What a Studio/2 document must satisfy before it is used. The rules mirror the GDL format checked in
-// GUI Designer (EXUI v1/v2 of the exporter, E-016): known profile, Offline Page as its own screen,
+// GUI Designer (EXUI v1/v2 of the exporter, E-016): known preset, Offline Page as its own screen,
 // unique screen names, three button states and resources declared once and referenced by key.
 internal static partial class DocumentRules
 {
@@ -16,8 +16,8 @@ internal static partial class DocumentRules
     public const int OfflineObjectId = 65535;
     public static readonly string[] Roles = ["normal", "feedback", "pressed"];
 
-    // Panel size comes from the profile and is never stored, so a page cannot disagree with its panel (E-017).
-    public static IReadOnlyDictionary<string, PanelSize> Profiles => Edition.Sizes;
+    // Panel size comes from the preset and is never stored, so a page cannot disagree with its panel (E-017).
+    public static IReadOnlyDictionary<string, CanvasSize> Presets => Edition.Sizes;
 
     [GeneratedRegex("^[a-z][a-z0-9]*([.-][a-z0-9]+)*$")]
     private static partial Regex KeyPattern();
@@ -56,15 +56,15 @@ internal static partial class DocumentRules
 
     public static bool IsKey(string? value) => value is { Length: <= 100 } && KeyPattern().IsMatch(value);
 
-    public static PanelSize Profile(string? profile) =>
-        profile is not null && Profiles.TryGetValue(profile, out var size)
+    public static CanvasSize Preset(string? preset) =>
+        preset is not null && Presets.TryGetValue(preset, out var size)
             ? size
-            : throw new InvalidDataException($"Unknown panel profile '{profile}'.");
+            : throw new InvalidDataException($"Unknown canvas preset '{preset}'.");
 
     // A canvas of its own size, for a project that has no touch panel (yet)
     public const int LargestCanvas = 10000;
 
-    public static PanelSize Canvas(JsonNode? canvas) =>
+    public static CanvasSize Canvas(JsonNode? canvas) =>
         canvas is JsonObject { Count: 2 } size && Pixels(size["width"]) is { } width && Pixels(size["height"]) is { } height
             ? new(width, height)
             : throw new InvalidDataException($"The canvas needs a width and a height from 1 to {LargestCanvas} pixels.");

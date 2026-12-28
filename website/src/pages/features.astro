@@ -1,6 +1,7 @@
 ---
 // The whole window first, then the features in the order of work, each with one readable part of the editor, then a
-// short list of the rest. The inspector and the themes have a switch.
+// short list of the rest. A feature that is a gesture is an animated picture with a still for reduced motion. The
+// inspector and the themes have a switch.
 // What changed in a version belongs in RELEASE_NOTES.md.
 import Site from '../layouts/Site.astro';
 import Crop from '../components/Crop.astro';
@@ -97,11 +98,12 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-snapping-light.png"
-          size={[1715, 993]}
-          area={[666, 333, 612, 446]}
-          phone={[684, 392, 440, 250]}
-          alt="The Stage mics button snaps into line with the buttons beside it. Two guides cross at its corner and two equal gaps of 12 pixels are marked."
+          src="studio-demo-snapping.gif"
+          still="studio-demo-snapping-still.png"
+          size={[612, 446]}
+          area={[0, 0, 612, 446]}
+          phone={[18, 59, 440, 250]}
+          alt="The Stage mics button is dragged back into its row. Guides appear along the way, and it snaps into line with two equal gaps of 12 pixels."
         />
       </figure>
     </section>
@@ -116,11 +118,12 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-smart-row-light.png"
-          size={[1715, 993]}
-          area={[472, 281, 802, 353]}
-          phone={[670, 340, 460, 200]}
-          alt="Four sound sources in an even row. Each button has a pink ring in the middle, and each gap has a pink bar."
+          src="studio-demo-even-rows.gif"
+          still="studio-demo-even-rows-still.png"
+          size={[802, 353]}
+          area={[0, 0, 802, 353]}
+          phone={[198, 59, 460, 200]}
+          alt="Four sound sources in an even row. A pink bar is dragged and all gaps grow together, then the first button is dragged to the third place and the others make room."
         />
       </figure>
     </section>
@@ -133,11 +136,12 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-outline-light.png"
-          size={[1715, 993]}
-          area={[455, 225, 838, 575]}
-          phone={[675, 340, 610, 440]}
-          alt="The Hall audio screen in outline view. Only the edges of the card, the buttons and the slider are drawn, and the Mute button is selected."
+          src="studio-demo-outline.gif"
+          still="studio-demo-outline-still.png"
+          size={[838, 575]}
+          area={[0, 0, 838, 575]}
+          phone={[220, 115, 610, 440]}
+          alt="The Hall audio screen switches to outline view, where only the edges are drawn. The Mute button is moved and put back, and the usual view returns."
         />
       </figure>
     </section>
@@ -150,11 +154,12 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-grouped-light.png"
-          size={[1715, 993]}
-          area={[664, 386, 611, 395]}
-          phone={[670, 541, 605, 240]}
-          alt="The volume controls of the Hall audio screen selected as one group: minus, slider, plus, level and Mute stand in one frame."
+          src="studio-demo-groups.gif"
+          still="studio-demo-groups-still.png"
+          size={[611, 395]}
+          area={[0, 0, 611, 395]}
+          phone={[6, 155, 605, 240]}
+          alt="The volume controls are grouped. One click on Mute selects them all, and they move together."
         />
       </figure>
     </section>
@@ -167,11 +172,12 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-button-states-light.png"
-          size={[1715, 993]}
-          area={[1050, 470, 665, 310]}
-          phone={[1110, 470, 605, 310]}
-          alt="The Mute button in its gold Feedback colors on the canvas. The name Feedback is highlighted beside its colors in the inspector."
+          src="studio-demo-states.gif"
+          still="studio-demo-states-still.png"
+          size={[665, 310]}
+          area={[0, 0, 665, 310]}
+          phone={[60, 0, 605, 310]}
+          alt="A click on Feedback, then Pressed, then Normal in the inspector. The Mute button on the canvas changes to the colors of each state."
         />
       </figure>
     </section>
@@ -238,11 +244,12 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-boardroom-logic-light.png"
-          size={[1920, 880]}
-          area={[165, 325, 1310, 330]}
-          phone={[180, 355, 640, 260]}
-          alt="Four screens of the Boardroom sample in Logic: Home, Audio, Lighting and the End meeting popup. The arrow of the selected Audio button is bright, the others are pale."
+          src="studio-demo-logic.gif"
+          still="studio-demo-logic-still.png"
+          size={[1080, 272]}
+          area={[0, 0, 1080, 272]}
+          phone={[12, 25, 528, 214]}
+          alt="Four screens of the Boardroom sample in Logic. An arrow is dragged from the Audio button to the Audio screen and stays there as a link."
         />
       </figure>
     </section>
@@ -271,11 +278,12 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-draw-canvas-light.png"
-          size={[1715, 993]}
-          area={[617, 0, 1098, 640]}
-          phone={[617, 0, 590, 250]}
-          alt="Boardroom and Untitled open in tabs. Untitled has an empty canvas, with two touch panels to choose from on the right."
+          src="studio-demo-tabs.gif"
+          still="studio-demo-tabs-still.png"
+          size={[1080, 729]}
+          area={[0, 0, 1080, 729]}
+          phone={[40, 0, 660, 720]}
+          alt="The plus beside the Boardroom tab opens an empty Untitled tab. A canvas of 480 by 300 is drawn there with one drag."
         />
       </figure>
     </section>
@@ -288,11 +296,12 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-projects-light.png"
-          size={[1715, 993]}
-          area={[0, 0, 1240, 640]}
-          phone={[347, 60, 900, 430]}
-          alt="The Home page: recent projects as cards with their start pages, a search and the starred Restaurant project on the left."
+          src="studio-demo-projects.gif"
+          still="studio-demo-projects-still.png"
+          size={[1080, 557]}
+          area={[0, 0, 1080, 557]}
+          phone={[0, 0, 780, 500]}
+          alt="On the Home page the search is typed in, only the matching project stays, and the other recent projects come back when the search is cleared."
         />
       </figure>
     </section>

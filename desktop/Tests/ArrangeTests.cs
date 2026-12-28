@@ -169,8 +169,8 @@ internal static partial class Program
         Check(w.RectOf("mute") == here && w.Selection == "mute", "Ctrl+Z: the arrows undone, the resize stays");
         window.EditKey(System.Windows.Input.Key.Z, System.Windows.Input.ModifierKeys.Control);
         Check(w.RectOf("mute") == mute && w.Selection == "mute", "Ctrl+Z again: the resize undone");
-        window.EditKey(System.Windows.Input.Key.Y, System.Windows.Input.ModifierKeys.Control);
-        Check(w.RectOf("mute") == here, "Ctrl+Y redoes the resize");
+        window.EditKey(System.Windows.Input.Key.Z, System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift);
+        Check(w.RectOf("mute") == here, "Ctrl+Shift+Z redoes the resize");
         w.SetMode(EditorMode.Logic);
         Check(!window.EditKey(System.Windows.Input.Key.Right, System.Windows.Input.ModifierKeys.None) && w.RectOf("mute") == here &&
             SceneLayout.GripAt(w, window.View, here.Right + 2, here.Y + 5) == Grip.None, "Logic: no arrows, no grips");

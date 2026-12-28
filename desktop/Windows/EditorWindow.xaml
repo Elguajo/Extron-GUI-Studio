@@ -774,6 +774,8 @@
   <GeometryGroup x:Key="IconFit"><PathGeometry Figures="M2.5,6 V2.5 H6 M10,2.5 H13.5 V6 M13.5,10 V13.5 H10 M6,13.5 H2.5 V10"/></GeometryGroup>
   <GeometryGroup x:Key="IconZoomFull"><PathGeometry Figures="M3,5 L4.5,4 V12 M11.5,5 L13,4 V12 M8,6.5 V6.51 M8,9.5 V9.51"/></GeometryGroup>
   <GeometryGroup x:Key="IconOutlineView"><PathGeometry Figures="M2.5,2.5 H10.5 V10.5 H2.5 Z M5.5,5.5 H13.5 V13.5 H5.5 Z"/></GeometryGroup>
+  <GeometryGroup x:Key="IconOutlineHidden"><PathGeometry Figures="M2.5,4.5 V2.5 H4.5 M7,2.5 H9 M11.5,2.5 H13.5 V4.5 M13.5,7 V9 M13.5,11.5 V13.5 H11.5 M9,13.5 H7 M4.5,13.5 H2.5 V11.5 M2.5,9 V7"/></GeometryGroup>
+  <GeometryGroup x:Key="IconOutlineBounds"><PathGeometry Figures="M2.5,2.5 H13.5 V13.5 H2.5 Z"/><EllipseGeometry Center="8,8" RadiusX="3.2" RadiusY="3.2"/></GeometryGroup>
   <GeometryGroup x:Key="IconHoverOutline"><PathGeometry Figures="M13.5,6.5 V2.5 H2.5 V12 H6 M8,7.5 L13.5,10 L11,11 L10,13.5 Z"/></GeometryGroup>
   <GeometryGroup x:Key="IconLayersBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M6,3 V13"/></GeometryGroup>
   <GeometryGroup x:Key="IconInspectorBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M10,3 V13"/></GeometryGroup>
@@ -1513,6 +1515,9 @@
      <ToggleButton x:Name="StatusGrid" Style="{StaticResource StatusToggle}" Click="StatusGridClick"
                    ToolTip="{local:T DottedGrid}" AutomationProperties.Name="{local:T DottedGrid}">
       <Path Style="{StaticResource Icon}" Data="{StaticResource IconDots}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
+     </ToggleButton>
+     <ToggleButton x:Name="StatusOutline" Style="{StaticResource StatusToggle}" Click="StatusOutlineClick" AutomationProperties.Name="{local:T OutlineView}">
+      <Path Style="{StaticResource Icon}" Data="{StaticResource IconOutlineView}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
      </ToggleButton>
      <StackPanel x:Name="ZoomBar" Orientation="Horizontal" AutomationProperties.Name="{local:T ZoomBarName}">
       <Button Style="{StaticResource StatusButton}" Click="ZoomOut" ToolTip="{local:T ZoomOut}" AutomationProperties.Name="{local:T ZoomOut}">−</Button>

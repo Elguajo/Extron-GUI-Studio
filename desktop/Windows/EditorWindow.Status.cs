@@ -41,6 +41,8 @@ public partial class EditorWindow
         StatusScreen.Text = state.Selected == 0 ? state.ScreenName : Loc.Format("SelectedCount", state.ScreenName, state.Selected);
         StatusScreen.ToolTip = state.ScreenName;
         StatusGrid.IsChecked = settings.DottedGrid;
+        var lines = commands["OutlineView"];
+        (StatusOutline.IsEnabled, StatusOutline.IsChecked, StatusOutline.ToolTip) = (lines.Can, outlines && lines.Can, lines.Label);
         StatusKeys.ToolTip = Loc.T("ShortcutsTitle") + commands["KeysCommand"].Hint;
         ShowSaved();
         ShowPointer();
@@ -85,6 +87,8 @@ public partial class EditorWindow
     private void StatusSaveClick(object sender, RoutedEventArgs e) => SaveInteractive();
 
     private void StatusGridClick(object sender, RoutedEventArgs e) => ShowGrid(StatusGrid.IsChecked == true);
+
+    private void StatusOutlineClick(object sender, RoutedEventArgs e) => ShowOutlines(StatusOutline.IsChecked == true);
 
     private void ProblemsClick(object sender, RoutedEventArgs e) => ProblemMenu().IsOpen = true;
 

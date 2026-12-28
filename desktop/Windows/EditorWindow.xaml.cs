@@ -288,7 +288,7 @@ public partial class EditorWindow : Window
         var near = ActiveTool == ToolChoice.Move && (tool is null or MoveResizeTool) && panFrom is null ? pointer : null;
         pointsNear = near is { } at && HandlesNear(at);
         CanvasRenderer.Draw(canvas, session, camera, tool, settings.HoverOutline ? hover : null, settings.DottedGrid, hoverLink,
-            near is { } mouse ? new((float)mouse.X, (float)mouse.Y) : null, outlines);
+            near is { } mouse ? new((float)mouse.X, (float)mouse.Y) : null, Outlines);
         looseTool?.DrawOver(canvas, camera);
     }
 
@@ -575,7 +575,7 @@ public partial class EditorWindow : Window
     // no mouse: the handlers call the same three.
     public void Press(Point at, ModifierKeys modifiers, bool twice = false)
     {
-        var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt), modifiers.HasFlag(ModifierKeys.Control));
+        var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt), modifiers.HasFlag(ModifierKeys.Control), Outlines);
         if (press.Canvas) { PressCanvas(at); return; }
         BeginTool(press.Tool);
         if (press.Tool is not null) heldFrom = at;
@@ -608,7 +608,7 @@ public partial class EditorWindow : Window
         }
         if (tool is not null) { DragTo(at, Keyboard.Modifiers); return; }
         if (ActiveTool != ToolChoice.Move) return;
-        var under = CanvasInput.Hover(session, camera, at.X, at.Y);
+        var under = CanvasInput.Hover(session, camera, at.X, at.Y, Outlines);
         Surface.Cursor = under.Link is not null ? Cursors.Hand : SmartCursor(under.Smart) ?? GripCursor(under.Grip);
         if (under.Layer != hover || under.Link != hoverLink || pointsNear || HandlesNear(at))
         {

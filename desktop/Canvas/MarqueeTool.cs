@@ -12,7 +12,7 @@ public sealed class MarqueeTool : ICanvasTool
     private readonly EditorSession session;
     private readonly IReadOnlyList<ScreenView> screens;
     private readonly IReadOnlyList<string> kept;  // with Shift the frame adds to what was selected
-    private readonly bool shift;
+    private readonly bool shift, hidden;         // hidden: the outline view shows the hidden layers, so they are taken too
     private readonly string? page;                // the screen the frame began on; null in the gap between screens
     private readonly double viewX, viewY, fromX, fromY;
     private double toX, toY;
@@ -21,10 +21,11 @@ public sealed class MarqueeTool : ICanvasTool
     public bool Active { get; private set; }
     public IReadOnlyList<string> Keys { get; private set; }
 
-    public MarqueeTool(EditorSession session, Camera camera, double x, double y, bool shift)
+    public MarqueeTool(EditorSession session, Camera camera, double x, double y, bool shift, bool hidden = false)
     {
         this.session = session;
         this.shift = shift;
+        this.hidden = hidden;
         screens = session.Screens;
         kept = shift ? session.Selected : [];
         Keys = kept;
@@ -47,7 +48,7 @@ public sealed class MarqueeTool : ICanvasTool
         var found = SceneLayout.Place(session)
             .Where(place => page is null || place.Screen.Key == page)
             .OrderBy(place => Math.Abs(place.X + session.Size.Width / 2.0 - fromX) + Math.Abs(place.Y + session.Size.Height / 2.0 - fromY))
-            .Select(place => Whole(place.Screen, place.Screen.Layers.Where(layer => (session.CanLink ? !layer.Hidden && ControlCatalog.RunsLinks(layer.Kind) : layer.Free) &&
+            .Select(place => Whole(place.Screen, place.Screen.Layers.Where(layer => (session.CanLink ? !layer.Hidden && ControlCatalog.RunsLinks(layer.Kind) : layer.Free || hidden && !layer.Locked) &&
                 place.X + layer.X >= left && place.X + layer.Rect.Right <= right &&
                 place.Y + layer.Y >= top && place.Y + layer.Rect.Bottom <= bottom).ToList()))
             .FirstOrDefault(keys => keys.Count > 0) ?? [];

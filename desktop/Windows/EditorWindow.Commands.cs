@@ -18,6 +18,7 @@ public partial class EditorWindow
     private Dictionary<string, Command> commands = [];
     private LayerLook? copiedLook;  // kept while the window is open, for every project in it (05-058)
     private bool outlines;
+    private OutlineLook? Outlines => outlines ? new(settings.OutlineHidden, settings.OutlineBounds) : null;
     private bool canvasOnly;  // Ctrl+\: the side panels and the toolbar are away for this run
 
     private static EditionLinks Links => Edition.Current.Links;
@@ -73,7 +74,7 @@ public partial class EditorWindow
                 new Command("ExitCommand", Close, Always) { OtherKey = "Alt+F4" }),
             new CommandMenu("EditMenu",
                 new Command("Undo", () => session.Undo(), () => Live() && session.CanUndo, new Shortcut(Key.Z, ctrl)),
-                new Command("Redo", () => session.Redo(), () => Live() && session.CanRedo, new Shortcut(Key.Y, ctrl), new Shortcut(Key.Z, ctrl | shift)),
+                new Command("Redo", () => session.Redo(), () => Live() && session.CanRedo, new Shortcut(Key.Z, ctrl | shift)),
                 null,
                 // Illustrator's keys (05-075)
                 new Command("CutLayers", CutLayers, Picked, new Shortcut(Key.X, ctrl)),
@@ -122,7 +123,11 @@ public partial class EditorWindow
                 new Command("ZoomFull", () => ZoomAt(1 / camera.Scale, Middle), Open, new Shortcut(Key.D1, ctrl)) { WhileTyping = true },
                 null,
                 new Command("DottedGrid", () => ShowGrid(!settings.DottedGrid), Open, new Shortcut(Key.OemQuotes, ctrl)) { WhileTyping = true, On = () => settings.DottedGrid },
-                new Command("OutlineView", () => ShowOutlines(!outlines), Edit, new Shortcut(Key.O, ctrl | shift)) { WhileTyping = true, On = () => outlines },
+                new CommandMenu("OutlineMenu",
+                    // Illustrator's key, whose redo is Ctrl+Shift+Z alone, and Figma's. In a field Ctrl+Y is still the text's own redo.
+                    new Command("OutlineView", () => ShowOutlines(!outlines), Edit, new Shortcut(Key.Y, ctrl), new Shortcut(Key.O, ctrl | shift)) { On = () => outlines },
+                    new Command("OutlineHidden", () => ChangeOutlines(() => settings.OutlineHidden = !settings.OutlineHidden), Edit) { On = () => settings.OutlineHidden },
+                    new Command("OutlineBounds", () => ChangeOutlines(() => settings.OutlineBounds = !settings.OutlineBounds), Edit) { On = () => settings.OutlineBounds }),
                 new Command("HoverOutline", ToggleHoverOutline, Open) { On = () => settings.HoverOutline }),
             new CommandMenu("WindowMenu",
                 Panel("LayersBar", () => SideSeen(LeftPanel), show => SeeSide(LeftPanel, show)),
@@ -246,12 +251,21 @@ public partial class EditorWindow
         Surface.Invalidate();
     }
 
-    // The edges of the layers instead of their look, in Design (05-105). It lasts until it is switched off or the window
-    // closes: a project opened the next day without its colours would look broken.
+    // The layers in lines instead of their look, in Design (05-105). It lasts until it is switched off or the window
+    // closes: a project opened the next day without its colours would look broken. What it shows besides is kept (05-117).
     private void ShowOutlines(bool shown)
     {
         outlines = shown;
-        UpdateControlBar();
+        UpdateStatus();
+        // The key was redo before: whoever pressed it for that has to see the way back
+        if (shown) Say(Loc.Format("OutlineOn", commands["OutlineView"].Keys));
+        Surface.Invalidate();
+    }
+
+    private void ChangeOutlines(Action change)
+    {
+        change();
+        settings.Save();
         Surface.Invalidate();
     }
 

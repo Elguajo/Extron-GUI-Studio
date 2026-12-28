@@ -11,11 +11,10 @@ public enum SelectionAction { None, Move, MoveOrToggle, MoveOrSelect, Marquee, P
 // Only the window controls pointer capture and the available viewport.
 public static class SelectionTool
 {
-    public static SelectionAction Press(EditorSession session, Camera camera, double x, double y, bool doubleClick, bool shift = false, bool alone = false)
+    public static SelectionAction Press(EditorSession session, Camera camera, double x, double y, bool doubleClick, bool shift = false, bool alone = false, OutlineLook? outlines = null)
     {
         if (session.Trying) return SelectionAction.None;
-        var hit = SceneLayout.Hit(session, camera, x, y);
-        if (hit is not { } spot)
+        if (CanvasInput.Under(session, camera, x, y, outlines) is not { } spot)
         {
             if (SceneLayout.NameAt(session, camera, x, y) is { } named)
             {
@@ -32,8 +31,7 @@ public static class SelectionTool
             session.SetMode(EditorMode.Design);
             return SelectionAction.None;
         }
-        var key = session.PickAt(spot.Screen, spot.X, spot.Y);
-        if (key is null)
+        if (spot.Key is not { } key)
         {
             // In Logic the click chooses the screen; with Shift the frame adds to the buttons selected
             if (session.ActiveScreen != spot.Screen.Key || (session.CanLink && !shift)) session.ShowScreen(spot.Screen.Key);

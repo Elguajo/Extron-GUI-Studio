@@ -25,15 +25,52 @@ public static class LayerPainters
     internal static void Draw(SKCanvas canvas, EditorSession session, LayerView layer, PixelRect? preview = null)
     {
         if (layer.Hidden) return;
-        var geometry = preview ?? layer.Rect;
-        var rect = SKRect.Create((float)geometry.X, (float)geometry.Y, (float)geometry.Width, (float)geometry.Height);
+        var rect = Place(preview ?? layer.Rect);
         if (Kinds.TryGetValue(layer.Kind, out var painter)) painter.Draw(canvas, session, layer, rect);
         else Unknown(canvas, rect);
     }
 
-    // The form of a layer's edge for the outline view: the radius of its corners, or an ellipse
-    internal static (float Radius, bool Ellipse) Corners(LayerView layer) => layer.Kind is "button" or "shape" && layer.ReadData["native"] is JsonObject native
-        ? (Number(native["radius"]), layer.Kind == "shape" && Text(native["shape"]) == "ellipse") : default;
+    internal static SKRect Place(PixelRect rect) => SKRect.Create((float)rect.X, (float)rect.Y, (float)rect.Width, (float)rect.Height);
+
+    // The lines of a layer in the outline view, the ones the painters below fill. bounds: its place as well, where its form
+    // is another one. A label is its text; without one its place is all there is to see.
+    internal static IEnumerable<Contour> Contours(EditorSession session, LayerView layer, PixelRect at, bool bounds)
+    {
+        var rect = Place(at);
+        var native = layer.ReadData["native"] as JsonObject;
+        switch (layer.Kind)
+        {
+            case "button":
+                yield return new(rect, Number(native?["radius"]));
+                yield break;
+            case "label":
+                if (bounds || TextOf(session, layer) is null) yield return new(rect, Soft: true);
+                yield break;
+            case "shape":
+                bool ellipse = Text(native?["shape"]) == "ellipse";
+                float radius = Number(native?["radius"]), thickness = Number(native?["thickness"]);
+                yield return new(rect, radius, ellipse);
+                if (thickness > 0 && 2 * thickness < Math.Min(rect.Width, rect.Height) && Color(native?["strokeColor"]) is { Alpha: > 0 })
+                    yield return new(CanvasRenderer.Inflate(rect, -thickness), Math.Max(0, radius - thickness / 2), ellipse, Soft: true);
+                if (bounds && ellipse) yield return new(rect, Soft: true);
+                yield break;
+            case "slider":
+                var parts = PartsOf(session, layer, rect);
+                yield return new(parts.Bar, parts.Radius);
+                yield return new(parts.Thumb, Ellipse: parts.Round);
+                if (bounds) yield return new(rect, Soft: true);
+                yield break;
+            default:
+                yield return new(rect);
+                yield break;
+        }
+    }
+
+    // The text a layer is drawn with
+    internal static TextInk? TextOf(EditorSession session, LayerView layer) => layer.Kind switch
+    {
+        "button" => InkOfButton(session, layer).Text, "label" => InkOfLabel(layer).Text, _ => null
+    };
 
     // What of the session the layers' look depends on besides the ScreenView itself.
     internal static string State(EditorSession session, ScreenView screen)
@@ -49,7 +86,7 @@ public static class LayerPainters
     private sealed record ButtonInk(string Role, SKColor Fill, float Radius, TextInk? Text);
     private sealed record LabelInk(TextInk? Text);
 
-    private static void Button(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
+    private static ButtonInk InkOfButton(EditorSession session, LayerView layer)
     {
         string role = session.StateOf(layer.Key);
         if (layer.Look.Drawn is not ButtonInk ink || ink.Role != role)
@@ -59,17 +96,25 @@ public static class LayerPainters
             layer.Look.Drawn = ink = new(role, Color(state?["fill"]) ?? SKColors.Gray, Number((data["native"] as JsonObject)?["radius"]),
                 TextInk.Of(Text(state?["text"]), Color(state?["textColor"]), Text(state?["textAlign"]) ?? "middle-center", data["font"]));
         }
+        return ink;
+    }
+
+    private static LabelInk InkOfLabel(LayerView layer)
+    {
+        if (layer.Look.Drawn is not LabelInk ink)
+            layer.Look.Drawn = ink = new(TextInk.Of(Text(layer.ReadData["text"]), Color(layer.ReadData["textColor"]), Text(layer.ReadData["textAlign"]), layer.ReadData["font"]));
+        return ink;
+    }
+
+    private static void Button(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
+    {
+        var ink = InkOfButton(session, layer);
         using var paint = new SKPaint { Color = ink.Fill, IsAntialias = true };
         canvas.DrawRoundRect(rect, ink.Radius, ink.Radius, paint);
         ink.Text?.Draw(canvas, rect);
     }
 
-    private static void Label(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
-    {
-        if (layer.Look.Drawn is not LabelInk ink)
-            layer.Look.Drawn = ink = new(TextInk.Of(Text(layer.ReadData["text"]), Color(layer.ReadData["textColor"]), Text(layer.ReadData["textAlign"]), layer.ReadData["font"]));
-        ink.Text?.Draw(canvas, rect);
-    }
+    private static void Label(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect) => InkOfLabel(layer).Text?.Draw(canvas, rect);
 
     private static void Shape(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
     {
@@ -87,8 +132,9 @@ public static class LayerPainters
         }
     }
 
-    // GUI Designer's slider: a track, the filled part up to the value and the thumb (E-030 defaults in the sample).
-    private static void Slider(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
+    private readonly record struct SliderParts(SKRect Bar, SKRect Filled, SKRect Thumb, float Radius, bool Round);
+
+    private static SliderParts PartsOf(EditorSession session, LayerView layer, SKRect rect)
     {
         var native = layer.ReadData["native"] as JsonObject;
         string orientation = Text(layer.ReadData["orientation"]) ?? "left-to-right";
@@ -99,19 +145,27 @@ public static class LayerPainters
         var bar = vertical
             ? SKRect.Create(rect.MidX - track / 2, rect.Top, track, rect.Height)
             : SKRect.Create(rect.Left, rect.MidY - track / 2, rect.Width, track);
-        using var back = new SKPaint { Color = Color(native?["trackColor"]) ?? SKColors.DimGray, IsAntialias = true };
-        canvas.DrawRoundRect(bar, radius, radius, back);
         float at = vertical
             ? (float)(orientation == "top-to-bottom" ? rect.Top + t * rect.Height : rect.Bottom - t * rect.Height)
             : (float)(orientation == "right-to-left" ? rect.Right - t * rect.Width : rect.Left + t * rect.Width);
         var filled = vertical
             ? (orientation == "top-to-bottom" ? new SKRect(bar.Left, bar.Top, bar.Right, at) : new SKRect(bar.Left, at, bar.Right, bar.Bottom))
             : (orientation == "right-to-left" ? new SKRect(at, bar.Top, bar.Right, bar.Bottom) : new SKRect(bar.Left, bar.Top, at, bar.Bottom));
+        var thumb = vertical ? SKRect.Create(rect.MidX - tw / 2, at - th / 2, tw, th) : SKRect.Create(at - tw / 2, rect.MidY - th / 2, tw, th);
+        return new(bar, filled, thumb, radius, Text(native?["thumbType"]) == "ellipse");
+    }
+
+    // GUI Designer's slider: a track, the filled part up to the value and the thumb (E-030 defaults in the sample).
+    private static void Slider(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
+    {
+        var native = layer.ReadData["native"] as JsonObject;
+        var (bar, filled, thumb, radius, round) = PartsOf(session, layer, rect);
+        using var back = new SKPaint { Color = Color(native?["trackColor"]) ?? SKColors.DimGray, IsAntialias = true };
+        canvas.DrawRoundRect(bar, radius, radius, back);
         using var fill = new SKPaint { Color = Color(layer.ReadData["fillColor"]) ?? Palette.Level, IsAntialias = true };
         canvas.DrawRoundRect(filled, radius, radius, fill);
-        var thumb = vertical ? SKRect.Create(rect.MidX - tw / 2, at - th / 2, tw, th) : SKRect.Create(at - tw / 2, rect.MidY - th / 2, tw, th);
         using var knob = new SKPaint { Color = Color(native?["thumbColor"]) ?? SKColors.White, IsAntialias = true };
-        if (Text(native?["thumbType"]) == "ellipse") canvas.DrawOval(thumb, knob); else canvas.DrawRect(thumb, knob);
+        if (round) canvas.DrawOval(thumb, knob); else canvas.DrawRect(thumb, knob);
     }
 
     private static void Unknown(SKCanvas canvas, SKRect rect)
@@ -128,7 +182,7 @@ public static class LayerPainters
         private readonly SKColor color;
         private readonly string vertical;
         private readonly SKTextAlign align;
-        private readonly float width, ascent, descent;
+        private readonly float width, ascent, descent, size;
 
         private TextInk(SKTextBlob glyphs, SKFont font, string text, SKColor color, string align)
         {
@@ -137,7 +191,7 @@ public static class LayerPainters
             vertical = parts[0];
             this.align = (parts.Length > 1 ? parts[1] : "left") switch { "center" => SKTextAlign.Center, "right" => SKTextAlign.Right, _ => SKTextAlign.Left };
             width = this.align == SKTextAlign.Left ? 0 : font.MeasureText(text);
-            (ascent, descent) = (font.Metrics.Ascent, font.Metrics.Descent);
+            (ascent, descent, size) = (font.Metrics.Ascent, font.Metrics.Descent, font.Size);
         }
 
         public static TextInk? Of(string? text, SKColor? color, string? align, JsonNode? font)
@@ -148,6 +202,23 @@ public static class LayerPainters
         }
 
         public void Draw(SKCanvas canvas, SKRect rect)
+        {
+            using var paint = new SKPaint { Color = color, IsAntialias = true };
+            Draw(canvas, rect, paint);
+        }
+
+        // Letters lower than this on the screen would run together as contours and are filled, as Illustrator does with all
+        private const float Readable = 22;
+
+        // line: its width is in pixels of the screen
+        public void DrawContour(SKCanvas canvas, SKRect rect, SKPaint line)
+        {
+            float scale = canvas.TotalMatrix.ScaleX;
+            using var paint = new SKPaint { Color = line.Color, IsAntialias = true, IsStroke = size * scale >= Readable * line.StrokeWidth, StrokeWidth = line.StrokeWidth / scale };
+            Draw(canvas, rect, paint);
+        }
+
+        private void Draw(SKCanvas canvas, SKRect rect, SKPaint paint)
         {
             const float pad = 4;
             float x = align switch
@@ -162,7 +233,6 @@ public static class LayerPainters
                 "bottom" => rect.Bottom - pad - descent,
                 _ => rect.MidY - (ascent + descent) / 2
             };
-            using var paint = new SKPaint { Color = color, IsAntialias = true };
             canvas.DrawText(glyphs, x, y, paint);
         }
     }

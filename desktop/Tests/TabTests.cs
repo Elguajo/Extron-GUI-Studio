@@ -241,7 +241,7 @@ internal static partial class Program
         Check(!session.Blank && session.Size == new CanvasSize(320, 480) && session.Screens is [{ Name: "Page 1" }] && window.ActiveTool == "Move" && !window.PresetsShown &&
             window.InspectorPanel.IsVisible && window.InspectorPanel.Line!.StartsWith("Page 1") && Part<TextBlock>("StatusPanel").Text == "Portrait · 320 × 480", "canvas: a click gives it the panel and the first page");
         Check(!window.Modified && Can("SaveProject") && window.View.Scale > 0.5 && Part<Button>("StatusSave").Content is "● Not saved" && Spares() == 0, "canvas: nothing is made yet, so closing would not ask, but it can be saved");
-        Check(window.EditKey(Key.Z, ctrl) && session.Blank && window.PresetsShown && Can("Redo") && window.EditKey(Key.Y, ctrl) && !session.Blank && session.Size.Width == 320, "canvas: undo takes the panel away, redo brings it back");
+        Check(window.EditKey(Key.Z, ctrl) && session.Blank && window.PresetsShown && Can("Redo") && window.EditKey(Key.Z, ctrl | ModifierKeys.Shift) && !session.Blank && session.Size.Width == 320, "canvas: undo takes the panel away, redo brings it back");
         window.EditKey(Key.Z, ctrl);
         Click(Row("Landscape"));
         Check(session.Size.Width == 1280 && !session.CanRedo && window.Session == session, "canvas: after undo another panel can be chosen");

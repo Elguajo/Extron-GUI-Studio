@@ -56,7 +56,7 @@ internal static partial class Program
             Check(keyed.All(slot => all.Any(row => row.Text == string.Join(", ", window.Keymap.Of(slot.Id)))), "shortcuts: every key of the editor is listed");
             Check(all.Select(row => (row.Name, row.Group)).Distinct().Count() == all.Count && all.All(row => row.Name != "" && !row.Name.StartsWith("Fixed") && !row.Text.Contains('—') && !row.Changed),
                 "shortcuts: each line once, with its name and its keys");
-            Check(Row("Redo").Parts.SequenceEqual([new("Ctrl", "+"), new("Y", "or"), new("Ctrl", "+"), new("Shift", "+"), new("Z", "")]), "shortcuts: two ways to do the same are told apart");
+            Check(Row("Outline view").Parts.SequenceEqual([new("Ctrl", "+"), new("Y", "or"), new("Ctrl", "+"), new("Shift", "+"), new("O", "")]) && Row("Redo").Parts.SequenceEqual([new("Ctrl", "+"), new("Shift", "+"), new("Z", "")]), "shortcuts: two ways to do the same are told apart");
             Check(Row("Zoom in").Text == "Ctrl+=" && Row("Keyboard shortcuts").Text == "Ctrl+/" && Row("Deselect").Text == "Esc" && Row("Pull out a copy").Text == "Alt+drag" && Row("Select one layer inside a group") is { Text: "Ctrl+click", Group: "Layer" } && Row("Exit").Text == "Alt+F4",
                 "shortcuts: signs, fixed keys and the mouse");
             Check(!Part<ToggleButton>("OwnSwitch").IsEnabled && !Part<ToggleButton>("OwnOnly").IsEnabled, "shortcuts: nothing of the user's own, nothing to switch");
@@ -141,7 +141,7 @@ internal static partial class Program
 
             Loc.Instance.Language = "ru";
             Open();
-            Check(Row("Рука, пока клавиша нажата").Text == "Пробел" && Row("Повторить").Parts[1].After == "или" && list.Title == "Сочетания клавиш", "shortcuts: in Russian");
+            Check(Row("Рука, пока клавиша нажата").Text == "Пробел" && Row("Контурный вид").Parts[1].After == "или" && list.Title == "Сочетания клавиш", "shortcuts: in Russian");
         }
         finally
         {

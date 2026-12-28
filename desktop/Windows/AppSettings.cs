@@ -31,6 +31,8 @@ public sealed class AppSettings
     public string Theme { get; set; } = Windows.Theme.Default;  // of the editor, not of the project
     public bool DottedGrid { get; set; } = true;        // PopkaStudio's field: dots 18 px apart
     public bool HoverOutline { get; set; } = true;      // stage.js: a thin frame round the layer under the mouse
+    public bool OutlineHidden { get; set; }            // the outline view shows hidden layers too
+    public bool OutlineBounds { get; set; }            // and the place of a layer whose form is another one
     public bool ReopenLast { get; set; }
     public List<string> RecentProjects { get; set; } = [];
     public List<string> StarredProjects { get; set; } = [];

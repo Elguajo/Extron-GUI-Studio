@@ -13,8 +13,9 @@ public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip
 // gesture it gets; it names none of them.
 public static class CanvasInput
 {
-    // tool: what ToolChoice says is active
-    public static PressResult Press(EditorSession session, Camera camera, string tool, double x, double y, bool twice, bool shift, bool alt = false, bool ctrl = false)
+    // tool: what ToolChoice says is active. outlines: the outline view is on, and a layer is taken by its line
+    public static PressResult Press(EditorSession session, Camera camera, string tool, double x, double y, bool twice, bool shift, bool alt = false, bool ctrl = false,
+        OutlineLook? outlines = null)
     {
         if (tool == ToolChoice.Hand) return new(Pan: true);
         if (tool == ToolChoice.Canvas) return new(Canvas: true);
@@ -35,12 +36,12 @@ public static class CanvasInput
         // The handles of an even row stand over its layers (05-106)
         if (SmartHandles.At(session, camera, x, y) is { } smart)
             return new(smart.Axis is null ? new SmartOrderTool(session, smart, x, y, add: shift, swap: ctrl) : new SmartGapTool(session, smart, x, y));
-        var action = SelectionTool.Press(session, camera, x, y, twice, shift, ctrl);
+        var action = SelectionTool.Press(session, camera, x, y, twice, shift, ctrl, outlines);
         return action switch
         {
             SelectionAction.Move or SelectionAction.MoveOrToggle or SelectionAction.MoveOrSelect =>
                 new(new MoveResizeTool(session, session.Selection!, Grip.None, x, y, action, copy: alt)),
-            SelectionAction.Marquee => new(new MarqueeTool(session, camera, x, y, shift)),
+            SelectionAction.Marquee => new(new MarqueeTool(session, camera, x, y, shift, outlines?.Hidden == true)),
             SelectionAction.MoveScreen => new(new MoveScreenTool(session, camera, session.ActiveScreen, x, y)),
             SelectionAction.Pan => new(Pan: true),
             SelectionAction.FocusScreen => new(FocusScreen: true),
@@ -48,10 +49,19 @@ public static class CanvasInput
         };
     }
 
-    public static HoverResult Hover(EditorSession session, Camera camera, double x, double y)
+    // The screen under the mouse and what a click takes there. In the outline view a layer may stand out of its screen.
+    internal static (ScreenView Screen, string? Key)? Under(EditorSession session, Camera camera, double x, double y, OutlineLook? outlines)
+    {
+        var hit = SceneLayout.Hit(session, camera, x, y);
+        if (outlines is not null && OutlineView.Works(session))
+            return OutlineView.PickAt(session, camera, x, y, outlines) is { } line ? line : hit is { } page ? (page.Screen, null) : null;
+        return hit is { } at ? (at.Screen, session.PickAt(at.Screen, at.X, at.Y)) : null;
+    }
+
+    public static HoverResult Hover(EditorSession session, Camera camera, double x, double y, OutlineLook? outlines = null)
     {
         var link = LinkCurves.EndAt(session, camera, x, y) ?? LinkCurves.LineAt(session, camera, x, y);
-        var layer = link is null && SceneLayout.Hit(session, camera, x, y) is { } at ? session.PickAt(at.Screen, at.X, at.Y) : null;
+        var layer = link is null ? Under(session, camera, x, y, outlines)?.Key : null;
         var grip = SceneLayout.GripAt(session, camera, x, y);
         return new(layer, link, grip, link is null && grip == Grip.None ? SmartHandles.At(session, camera, x, y) : null);
     }

@@ -26,7 +26,7 @@ internal static partial class Program
         Check(window.Session.RectOf("open-audio") == moved && window.Modified, "main scenario: a button is moved");
         window.EditKey(Key.Z, ModifierKeys.Control);
         bool undone = window.Session.Document.Serialize() == original.Serialize() && !window.Modified;
-        window.EditKey(Key.Y, ModifierKeys.Control);
+        window.EditKey(Key.Z, ModifierKeys.Control | ModifierKeys.Shift);
         Check(undone && window.Session.RectOf("open-audio") == moved, "main scenario: undo and redo");
 
         // A button drawn on the second screen, then an arrow from it to the first

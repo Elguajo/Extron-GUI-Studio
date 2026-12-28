@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Editor.Canvas;
 using Editor.Core.Editing;
 using Editor.Core.Model;
+using Editor.Core.Panels;
 using SkiaSharp;
 
 // 05-019: an edit reads again only what it changed, and a draft is written without the window waiting for it. What is
@@ -78,6 +79,7 @@ internal static partial class Program
         var random = new Random(519);
         var session = new EditorSession(LargeProject(2, 60));
         var layers = session.Screen("p1").Layers.Select(layer => layer.Key).ToArray();
+        var status = new StatusModel(session);
         bool Agrees()
         {
             var fresh = new EditorSession(session.Document);
@@ -93,7 +95,8 @@ internal static partial class Program
                 new[] { LayerAxis.Horizontal, LayerAxis.Vertical }.All(axis => session.SelectionGap(axis) == LayerGeometry.Gap(rects, axis) &&
                     new[] { 1, -1 }.All(by => session.CanStepGaps(axis, by) ==
                         (rects.Length > 1 && !session.SelectionLocked && !LayerGeometry.StepGaps(rects, axis, by).SequenceEqual(rects)))) &&
-                session.Similar.SequenceEqual(alike);
+                session.Similar.SequenceEqual(alike) && session.Smart is null == fresh.Smart is null &&
+                status.Read().Problems.SequenceEqual(new StatusModel(fresh).Read().Problems);
         }
         string failed = "";
         for (int i = 0; i < 300 && failed == ""; i++)

@@ -48,6 +48,18 @@ internal static partial class Program
             Check(told.Count == 6 && told.All(issue => (string)issue!["severity"]! == "warning") && told.Select(issue => (string?)issue!["layer"] ?? (string)issue["screen"]!).SequenceEqual(shown.Select(problem => problem.Layer ?? problem.Screen)) &&
                 shown[1] is { Error: false, Kind: ProblemKind.NumberTaken } seen && seen.Number == "Control ID " + taken && shown[4] is { Kind: ProblemKind.NumberWrong, Number: "Control ID 70000" }, "wrong numbers: the window and the agent name the same elements");
 
+            // The window's list is not read again for an arrow key (05-019), and is for every other edit
+            var kept = new StatusModel(session);
+            string Told() => string.Join("; ", kept.Read().Problems.Where(problem => problem.Number is not null).Select(problem => problem.Layer + problem.Number));
+            string Fresh() => string.Join("; ", new StatusModel(session).Read().Problems.Where(problem => problem.Number is not null).Select(problem => problem.Layer + problem.Number));
+            string six = Told();
+            session.Select(c);
+            session.Nudge(5, 0);
+            bool moves = Told() == six && Fresh() == six;
+            session.DeleteSelection();
+            bool gone = Told() != six && Told() == Fresh();
+            Check(moves && gone && session.Undo() && Told() == six && session.Undo() && Told() == six, "wrong numbers: kept while a layer moves, read again after a deletion and its undo");
+
             // By hand, one at a time
             session.EditProperty(b, control, "9001");
             session.EditProperty(c, control, "9002");

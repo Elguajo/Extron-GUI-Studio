@@ -1,0 +1,115 @@
+{
+  "schema": "jilo/5",
+  "metadata": {
+    "id": "room-1",
+    "name": "Room",
+    "description": "Navigation"
+  },
+  "document": {
+    "canvas": {
+      "width": 1366,
+      "height": 768
+    },
+    "startPage": "home",
+    "pages": [
+      {
+        "page": {
+          "key": "home",
+          "name": "Home"
+        },
+        "layers": [
+          {
+            "key": "open-audio",
+            "name": "Audio",
+            "kind": "button",
+            "rect": [
+              112.25,
+              80,
+              160,
+              48
+            ],
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Audio"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Audio"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Audio"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "page": {
+          "key": "audio",
+          "name": "Audio"
+        },
+        "layers": [
+          {
+            "key": "audio-home",
+            "name": "Home",
+            "kind": "button",
+            "rect": [
+              112.25,
+              80,
+              160,
+              48
+            ],
+            "states": {
+              "normal": {
+                "name": "Normal",
+                "text": "Home"
+              },
+              "feedback": {
+                "name": "Feedback",
+                "text": "Home"
+              },
+              "pressed": {
+                "name": "Pressed",
+                "text": "Home"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "popups": [],
+    "links": [
+      {
+        "key": "to-audio",
+        "source": "open-audio",
+        "event": "press",
+        "action": "navigate",
+        "target": "audio"
+      },
+      {
+        "key": "to-home",
+        "source": "audio-home",
+        "event": "press",
+        "action": "navigate",
+        "target": "home"
+      }
+    ]
+  },
+  "library": {
+    "assets": []
+  },
+  "editor": {
+    "layout": {
+      "home": {
+        "x": 0,
+        "y": 0
+      },
+      "audio": {
+        "x": 2000,
+        "y": 100
+      }
+    }
+  }
+}

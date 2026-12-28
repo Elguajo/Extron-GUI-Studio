@@ -4,6 +4,8 @@ Find the current decision and its original record before changing behavior. This
 
 | Subject | Current decision | Original record |
 | --- | --- | --- |
+| Jilo document | One logical project with metadata, document, library, logic, optional integrations and editor data. Keep links in one place. Explicit version 5 copies initially support the editable version 4 feature set. | [Approved structure and implementation status, 28.12.2026](../format/JILO_PROJECT.ru.md) |
+| Jilo and integrations | Design the standalone Jilo format first. Jilo uses `.jilo`, Studio uses `.sgdl`, and each further integration gets its own extension. Develop shared code in Studio. The Jilo container is undecided. | [Design order, 28.12.2026](../history/05-116-sgdl-zip.md#порядок-проектирования) |
 | Scope | Complete GUI Designer parity in stages 02–09 first. GCP and IPCP follow in stage 10. | [Technical plan, 17.12.2026](../EXTRON_RESEARCH_AND_IMPLEMENTATION_PLAN.ru.md#после-приёмки-паритета-gui-designer--функции-gcp) |
 | Reference | Existing Studio behavior and design system guide editor interactions. GUI Designer establishes the native file format and result. | [Roadmap, product concept](../DEVELOPMENT_ROADMAP.ru.md#концепция-продукта), [Modern editor practices](../reference/MODERN_EDITOR_PRACTICES.ru.md#принцип) |
 | Modes | One canvas, Design for layout, Logic for editing behavior, Try runs from both modes and returns to the original mode. | [Roadmap, 18.12.2026](../DEVELOPMENT_ROADMAP.ru.md#концепция-продукта) |

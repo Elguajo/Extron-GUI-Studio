@@ -36,9 +36,6 @@ Both **Esc** and **Enter** keep what you typed. **Ctrl+Z** then takes back the w
 
 **Edit text** is also in the **Layer** menu and in the menu of a row in the layer list.
 
-> **Newer than 0.5.0**
-> In 0.5.0 text is changed only in the inspector and on the Control Panel.
-
 ## Place them exactly
 
 Controls snap to the edges and centers of the screen and of their neighbors. Equal gaps show their size in pixels.

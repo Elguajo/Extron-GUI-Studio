@@ -2,6 +2,59 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
+## 0.5.1 · Type on the canvas · 2026-12-28
+
+**Dev v0.5.1-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.1-preview) · [Build from source](README.md#run-from-source)
+
+Double-click a button and type. The wheel now zooms smoothly to the spot under your mouse.
+
+Projects keep the format of 0.5.0, so both versions open the same files. Coming from 0.4.2 or earlier, read [Before you update](#050--outline-view-and-safer-projects--2026-12-27) first.
+
+The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### Type where the text stands
+
+Double-click a label or a button and change its text right there, in its own font, size and color. Press **Esc** or click elsewhere to keep it. **Ctrl+Z** takes the whole edit back.
+
+![A double click on the Stage mics button opens its text on the canvas, Band mics is typed in its place, and one undo brings the old text back](docs/screenshots/studio-demo-text.gif)
+
+- **Replace all the words.** Select the control, press **Enter** and type.
+- **Write a new label.** Press **T**, click an empty place and type.
+- **All three states at once.** A button gets the new text in Normal, Feedback and Pressed while they have the same one. If the texts differ, only the state you see changes.
+- **One line.** **Enter** finishes the text. Text of several lines is not supported yet.
+
+To try it, open the Restaurant sample, go to **Hall audio** and double-click **Stage mics**.
+
+[Details and tests](docs/history/05-118-canvas-text.md) · [Manual](docs/manual/design.md#edit-text-on-the-canvas)
+
+### A smooth zoom
+
+Each turn of the wheel used to jump by 16%. Now the canvas glides to the new size, and the spot under the mouse stays in place. The keys **Ctrl+=**, **Ctrl+-** and **Ctrl+1** and the buttons in the status line move the same way.
+
+With animations turned off in Windows the size changes at once, as before. A touchpad was not tested. If the zoom feels slow or sharp with your mouse, [tell us](https://github.com/Elguajo/Extron-GUI-Studio/issues).
+
+[Details and tests](docs/history/05-119-smooth-zoom.md) · [Manual](docs/manual/window.md)
+
+### Also new
+
+- **Project tabs** end before **Find** and no longer move when you resize the right panel. [Details](docs/history/05-054-project-tabs.md)
+- **AI agents** can change the text of a control with the new `setText` operation of the [MCP server](desktop/Mcp/).
+
+### Checked for this release
+
+The editor passed 3,311 checks, and both reference GDL files matched their expected hashes. The new animation comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-120-dev-release-0-5-1.md)
+
+Still open: the zoom with a physical mouse and a touchpad, installing over 0.4.2, a second monitor and 150% scaling, Verify and Save and Build in GUI Designer of a project with several pages or with rounded controls, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel.
+
+### Every change since 0.5.0
+
+| Change | Commit |
+| --- | --- |
+| The row of tabs ends before the search | [7bdaf82](https://github.com/Elguajo/Extron-GUI-Studio/commit/7bdaf82) |
+| The zoom glides to its goal | [6b3e7ba](https://github.com/Elguajo/Extron-GUI-Studio/commit/6b3e7ba) |
+| A double click edits the text of a label or a button | [72d8e83](https://github.com/Elguajo/Extron-GUI-Studio/commit/72d8e83) |
+| Groundwork for shared styles and button components, not in the editor yet | [92b3797](https://github.com/Elguajo/Extron-GUI-Studio/commit/92b3797) |
+
 ## 0.5.0 · Outline view and safer projects · 2026-12-27
 
 **Dev v0.5.0-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.0-preview) · [Build from source](README.md#run-from-source)

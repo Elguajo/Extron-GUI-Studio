@@ -46,7 +46,7 @@ Every project has its own tab, with its own undo history and view. The plus open
 
 ## Design
 
-Draw buttons, labels, shapes and sliders, then edit position, text, colors and the Normal, Feedback and Pressed states in the inspector. Select several layers with **Shift** or a marquee and move, copy or reorder them together. **Ctrl+G** keeps them as a group. Paste them on another screen, in another project tab or on every page: a control you cut keeps its Extron IDs, and a copy gets its own where they are taken.
+Draw buttons, labels, shapes and sliders. Double-click a button or a label to type its text on the canvas. Edit position, text, colors and the Normal, Feedback and Pressed states in the inspector. Select several layers with **Shift** or a marquee and move, copy or reorder them together. **Ctrl+G** keeps them as a group. Paste them on another screen, in another project tab or on every page: a control you cut keeps its Extron IDs, and a copy gets its own where they are taken.
 
 Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Press **Alt** after the drag has started to move freely. Hold it before the drag to pull out a copy, then press **Ctrl+D** for the next one at the same distance.
 
@@ -117,7 +117,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.5.0-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.0-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.5.1-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.1-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |

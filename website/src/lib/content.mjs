@@ -14,8 +14,7 @@ export const studioVersion = devVersion.split('-')[0];
 export const pages = {
   'ROADMAP.md': 'roadmap/',
   'RELEASE_NOTES.md': 'download/release-notes/',
-  'COMMUNITY.md': 'community/',
-  'CONTRIBUTING.md': 'community/',
+  'CONTRIBUTING.md': 'blog/contributing/',
   'CONTRIBUTORS.md': 'contributors/',
   'GOVERNANCE.md': 'governance/',
   'CODE_OF_CONDUCT.md': 'conduct/',
@@ -35,7 +34,7 @@ export const docsPath = (path) => {
   return 'docs/' + (folder === 'development' ? 'guides/' : '') + (name === 'README' ? '' : name.toLowerCase().replaceAll('_', '-') + '/');
 };
 
-// The guides in the order Community lists them
+// The guides in the order the developer blog lists them
 export const guides = [
   { title: 'Getting started', description: 'First build and report', slug: 'getting-started' },
   { title: 'Project structure', description: 'Find files by task', slug: 'project-structure' },
@@ -50,11 +49,12 @@ export const guides = [
 // The tag above the title of the other documents, and a lead where the text has no short opening paragraph.
 const heroes = {
   'docs/blog/README.md': { chip: 'Developer blog', text: 'Behind the editor' },
+  'CONTRIBUTING.md': { chip: 'Developer blog', text: 'From first build to pull request' },
   'ROADMAP.md': { chip: 'Roadmap', lead: 'What works in the editor today, what comes next and where help matters.' },
   'COMPATIBILITY.md': { chip: 'Status', text: 'Panels & software' },
-  'GOVERNANCE.md': { chip: 'Community', text: 'Governance', lead: 'Modules, reviews, decisions and releases.' },
-  'CODE_OF_CONDUCT.md': { chip: 'Community', text: 'Working together' },
-  'CONTRIBUTORS.md': { chip: 'Community', text: 'Built in the open' },
+  'GOVERNANCE.md': { chip: 'Project', text: 'Governance', lead: 'Modules, reviews, decisions and releases.' },
+  'CODE_OF_CONDUCT.md': { chip: 'Project', text: 'Working together' },
+  'CONTRIBUTORS.md': { chip: 'Project', text: 'Built in the open' },
 };
 
 // What search results and link previews say about each document. Every page of its own needs one.
@@ -64,6 +64,7 @@ const descriptions = {
   'GOVERNANCE.md': 'How Extron GUI Studio is developed: modules, reviews, decisions and Dev and Stable releases.',
   'CODE_OF_CONDUCT.md': 'How people work together in the issues, reviews and discussions of Extron GUI Studio.',
   'CONTRIBUTORS.md': 'People who help Extron GUI Studio, what their checks changed and how contributions are credited.',
+  'CONTRIBUTING.md': 'How to build and test Extron GUI Studio, choose a first task and send a change.',
   'docs/blog/origins.md': 'What Extron GUI Studio kept from PopkaStudio, an editor for ESP32 screens, and what it left behind.',
   'docs/blog/canvas.md': 'Why a faster drawing path still left the Studio canvas at 30 fps, and what brought it to 60.',
   'docs/blog/modes.md': 'What happens to the selection and the project when a preview in Try ends.',
@@ -167,15 +168,8 @@ export function blog() {
 // Text of a piece of rendered HTML, for the places that escape it again.
 const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
-// A document as one part of a longer page: without its title and the row of links under it,
-// with every heading one level lower.
-export function part(source) {
-  const html = article(source).html
-    .replace(/^\s*<p>(?:<a [^>]*>[^<]*<\/a>(?: · )?)+<\/p>\s*/, '')
-    .replace(/<(\/?)h([2-5])\b/g, (_, close, level) => '<' + close + 'h' + (Number(level) + 1));
-  const topics = [...html.matchAll(/<h3 id="([^"]+)">(.*?)<\/h3>/g)].map(([, id, title]) => ({ id, title: title.replace(/<[^>]+>/g, '') }));
-  return { html, topics };
-}
+// The second-level headings of rendered HTML, for the list of topics beside a long text.
+export const topicsOf = (html) => [...html.matchAll(/<h2 id="([^"]+)">(.*?)<\/h2>/g)].map(([, id, title]) => ({ id, title: plain(title) }));
 
 // Each "## 0.3 · Visual editor · Unreleased" section of RELEASE_NOTES.md is one version,
 // newest first. The last part becomes the release date once the version ships.

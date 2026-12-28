@@ -1,15 +1,15 @@
 ---
-// docs/blog/README.md with its table of articles shown as cards.
+// docs/blog/README.md with its table of articles shown as cards, then the developer guides.
 import Site from '../../layouts/Site.astro';
 import InfoCard from '../../components/InfoCard.astro';
 import PageHero from '../../components/PageHero.astro';
 import SectionIntro from '../../components/SectionIntro.astro';
-import { blog } from '../../lib/content.mjs';
+import { blog, guides, repo, url } from '../../lib/content.mjs';
 const { title, text, section, before, articles, after } = blog();
 ---
-<Site title={title} active="blog/" description="How Extron GUI Studio is built: the canvas, editor modes, native GDL and the command server for AI agents.">
+<Site title={title} active="blog/" description="How Extron GUI Studio is built: articles about the canvas, editor modes and native GDL, and the developer guides.">
   <PageHero chip="Developer blog" text={text} title={title}>
-    <Fragment slot="lead">Read about the canvas, GDL and the command server for AI agents.</Fragment>
+    <Fragment slot="lead">Articles about the canvas, GDL and AI agents, and the guides for working on Studio yourself.</Fragment>
   </PageHero>
   <div class="container-page article-page">
     <SectionIntro id={section.id} chip="Articles" text={section.date} title={section.title} />
@@ -21,6 +21,22 @@ const { title, text, section, before, articles, after } = blog();
     </ul>
     <div class="article is-closing" set:html={after} />
   </div>
+  <section class="section pt-0" aria-labelledby="developer-guides">
+    <div class="container-page">
+      <SectionIntro id="developer-guides" chip="Documentation" text="For developers" title="Developer guides" />
+      <ul class="link-list content-max mt-[var(--space-intro-content)] grid gap-5 md:grid-cols-2 md:gap-6">
+        {guides.map(({ title, description, slug }, index) => (
+          <li class="reveal" style={`--delay: ${(index % 2) * 90}ms`}>
+            <a class="link-card" href={url('docs/guides/' + slug + '/')}>
+              <span><strong>{title}</strong><span>{description}</span></span>
+              <span class="link-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="section-note"><a class="text-link" href={url('blog/contributing/')}>Build, test and send a change</a> · <a class="text-link" href={repo + '/discussions'}>Ask a question ↗</a></p>
+    </div>
+  </section>
 </Site>
 <style>
   .blog-lead{margin-top:var(--space-intro-content)}

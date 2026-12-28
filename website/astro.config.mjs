@@ -8,7 +8,7 @@ export default defineConfig({
   base,
   trailingSlash: 'always',
   output: 'static',
-  // Addresses published before Features, the per-version release notes and the shared Community page,
+  // Addresses published before Features, the per-version release notes and the move of Community to the developer blog,
   // and the guides before the documentation became a site of its own.
   // The release notes also by the short address a person would type.
   redirects: {
@@ -16,7 +16,8 @@ export default defineConfig({
     '/releases': base + '/download/release-notes/',
     '/releases/notes': base + '/download/release-notes/0.3/',
     '/releases/0.3': base + '/features/',
-    '/contribute': base + '/community/',
+    '/contribute': base + '/blog/contributing/',
+    '/community': base + '/blog/contributing/',
     ...Object.fromEntries(guides.map((guide) => ['/guides/' + guide, base + '/docs/guides/' + guide + '/'])),
   },
 });

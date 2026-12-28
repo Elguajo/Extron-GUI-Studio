@@ -4,9 +4,9 @@ import OpenTasks from '../components/OpenTasks.astro';
 import PageHero from '../components/PageHero.astro';
 import { document as load, pages } from '../lib/content.mjs';
 export function getStaticPaths() {
-  // Release notes have a page per version, COMMUNITY.md and CONTRIBUTING.md share pages/community.astro,
+  // Release notes have a page per version, CONTRIBUTING.md is pages/blog/contributing.astro,
   // the list of articles is pages/blog/index.astro.
-  const separate = ['RELEASE_NOTES.md', 'COMMUNITY.md', 'CONTRIBUTING.md', 'docs/blog/README.md'];
+  const separate = ['RELEASE_NOTES.md', 'CONTRIBUTING.md', 'docs/blog/README.md'];
   return Object.entries(pages).filter(([source]) => !separate.includes(source)).map(([source, path]) => ({
     params: { slug: path.replace(/\/$/, '') },
     props: { source, path },

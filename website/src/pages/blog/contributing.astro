@@ -1,0 +1,15 @@
+---
+// CONTRIBUTING.md as a page of the developer blog, with its topics beside the text.
+import Site from '../../layouts/Site.astro';
+import PageHero from '../../components/PageHero.astro';
+import WithTopics from '../../components/WithTopics.astro';
+import { document as load, topicsOf, url } from '../../lib/content.mjs';
+const { title, description, chip, text, lead, html } = load('CONTRIBUTING.md');
+---
+<Site title={title} active="blog/" description={description}>
+  <PageHero chip={chip} text={text} title={title}>
+    <Fragment slot="lead" set:html={lead} />
+    <Fragment slot="note"><a href={url('blog/')}>← Developer blog</a></Fragment>
+  </PageHero>
+  <WithTopics topics={topicsOf(html)}><Fragment set:html={html} /></WithTopics>
+</Site>

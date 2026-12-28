@@ -111,8 +111,8 @@ You see a control also where another one covers it or where it stands out of the
 
 Small letters are filled so that you can read them. Logic, Try and the export do not change.
 
-> **In 0.5.0 Ctrl+Y is redo**
-> There the outline view has **Ctrl+Shift+O** only and shows just the edges. Redo is now **Ctrl+Shift+Z**. While you type in a field, **Ctrl+Y** still repeats your typing.
+> **Redo is Ctrl+Shift+Z**
+> **Ctrl+Y** repeated a step up to 0.4.2 and in the builds of 0.5.0 before December 28. While you type in a field, it still repeats your typing.
 
 ## Set the states of a button
 

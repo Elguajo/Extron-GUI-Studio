@@ -74,7 +74,7 @@ Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a 
 <img src="docs/screenshots/studio-snapping-light.png" alt="Stage mics snaps into line with the buttons beside it; guides mark the shared edges and two equal gaps of 12 pixels" width="80%" />
 </div>
 
-Press **Ctrl+Y** to see the screen in lines and press it again to bring the colors back. A button under a shape shows up, and a click on its line selects it. In 0.5.0 this view shows only the edges and has **Ctrl+Shift+O**.
+Press **Ctrl+Y** to see the screen in lines and press it again to bring the colors back. A button under a shape shows up, and a click on its line selects it.
 
 <div align="center">
 <img src="docs/screenshots/studio-demo-outline.gif" alt="

@@ -2,45 +2,32 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.5.1 · Outline view in full · Unreleased
-
-### See and pick what is covered
-
-The outline view now shows the form of each control: letters, the track and thumb of a slider, an ellipse, the parts that stand out of the screen. Press **Ctrl+Y**, as in Illustrator, and press it again to go back. **Ctrl+Shift+O** works too.
-
-![Outline view in action: Ctrl+Y shows the Hall audio screen in lines, the Mute button under a shape is taken by its line and moved out, and Ctrl+Y brings the colors back](docs/screenshots/studio-demo-outline.gif)
-
-- **Pick by the line.** Click the line of a covered control to select it. Inside overlapping controls a click takes the smallest one.
-- **Show more.** **View**, **Outlines** can include hidden layers and the whole area of labels, sliders and ellipses.
-- **Redo is now Ctrl+Shift+Z only.** Ctrl+Y now belongs to the outline view. In a text field it still repeats your typing.
-
-To try it, open the Restaurant sample, go to **Hall audio** and press **Ctrl+Y**.
-
-[Details and tests](docs/history/05-117-outline-view-full.md) · [Manual](docs/manual/design.md#outline-view)
-
 ## 0.5.0 · Outline view and safer projects · 2026-12-27
 
 **Dev v0.5.0-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.0-preview) · [Build from source](README.md#run-from-source)
 
-See the edges of every control without fills and text, get a warning about IDs the control program could confuse, and keep a copy of each earlier project.
+See every control in lines, also one under another, get a warning about IDs the control program could confuse, and keep a copy of each earlier project.
 
 **Before you update.** Projects from 0.4.2 and earlier open as before. The first save writes a new format that 0.4.2 cannot open, so Studio keeps a copy of the earlier file first. Update every computer that shares a project.
 
 The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
 
-**Updated twice on 2026-12-28.** The installer was built again with the changes under [Updated on December 28](#updated-on-december-28). The version number is the same, so if you already have 0.5.0, download it once more. Projects saved in any of these builds open in the others.
+**Updated three times on 2026-12-28.** The installer was built again with the changes under [Updated on December 28](#updated-on-december-28). The version number is the same, so if you already have 0.5.0, download it once more. Projects saved in any of these builds open in the others.
 
 ### See through the design
 
-A transparent button or one under a shape is hard to find on the canvas. Press **Ctrl+Shift+O** and Design shows only the edges.
+A transparent button or one under a shape is hard to find on the canvas. Press **Ctrl+Y**, as in Illustrator, and Design shows every control in lines. Press it again to bring the colors back.
 
-![The Hall audio screen in outline view: only the edges of the card, the buttons and the sliders, and Mute is selected](docs/screenshots/studio-outline-light.png)
+![Outline view in action: Ctrl+Y shows the Hall audio screen in lines, the Mute button under a shape is taken by its line and moved out, and Ctrl+Y brings the colors back](docs/screenshots/studio-demo-outline.gif)
 
-- **Work as usual.** Select, move and resize while the outlines are on. Pick a covered control in **Pages and layers**.
-- **Only the view changes.** Your colors, Logic, Try and the export stay as they are. Press the same keys to go back.
+- **Pick a covered control.** Click its line. Inside overlapping controls a click takes the smallest one.
+- **Work as usual.** Select, move and resize. Your colors, Logic, Try and the export stay as they are.
+- **See more.** **View**, **Outlines** can include hidden layers and the whole area of labels, sliders and ellipses.
+- **Redo is now Ctrl+Shift+Z.** Ctrl+Y belongs to the outline view. In a text field it still repeats your typing.
 
-[Details and tests](docs/history/05-105-outline-view.md) · [Manual](docs/manual/design.md#outline-view)
+To try it, open the Restaurant sample, go to **Hall audio** and press **Ctrl+Y**.
 
+[Details and tests](docs/history/05-117-outline-view-full.md) · [Manual](docs/manual/design.md#outline-view)
 ### Wrong IDs are named
 
 Two buttons with one Control ID look the same to the control program. Studio now warns about them in the status line as soon as the project opens, along with IDs that GUI Designer does not take. Click the number to see the controls.
@@ -73,7 +60,8 @@ A GDL holds whole pixels, so the export rounds the sides and the export window n
 
 ### Updated on December 28
 
-- **Faster arrow keys.** In the earlier builds of 0.5.0 each press read the IDs of the whole project again. On a page with 1,000 controls, moving one or 50 of them now takes about half the time. Moving all 1,000 at once is faster too, but still slower than we want.
+- **Outline view in full.** The earlier builds of 0.5.0 showed only the edges, with **Ctrl+Shift+O**. That key still works. Now you see letters, the parts of a slider and what stands out of the screen, and **Ctrl+Y** switches the view instead of repeating a step.
+- **Faster arrow keys.** In the first builds of 0.5.0 each press read the IDs of the whole project again. On a page with 1,000 controls, moving one or 50 of them now takes about half the time. Moving all 1,000 at once is faster too, but still slower than we want.
 - **IDs for new kinds of controls.** When Studio learns a new control, earlier projects will give it the right IDs too. The IDs you have stay the same.
 - **Copying from an old version.** Controls copied in Studio 0.4.2 or earlier can no longer be pasted. Open the project in the new version and copy them there.
 - **AI agents** create new projects only as `.sgdl`. They still open the earlier `.studio.json` files.
@@ -82,7 +70,7 @@ A GDL holds whole pixels, so the export rounds the sides and the export window n
 
 ### Checked for this release
 
-The editor passed 3,113 checks, and both reference GDL files matched their expected hashes. The new picture comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-114-dev-release-0-5-0.md)
+The editor passed 3,134 checks, and both reference GDL files matched their expected hashes. The new animation comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-114-dev-release-0-5-0.md)
 
 Still open: installing over 0.4.2, a second monitor and 150% scaling, Verify and Save and Build in GUI Designer of a project with several pages or with rounded controls, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel.
 
@@ -92,6 +80,8 @@ The main changes. The [full list](https://github.com/Elguajo/Extron-GUI-Studio/c
 
 | Change | Commit |
 | --- | --- |
+| A held key turns a switch once | [f4c08bf](https://github.com/Elguajo/Extron-GUI-Studio/commit/f4c08bf) |
+| The outline view shows forms and picks by the line, Ctrl+Y | [8ac582a](https://github.com/Elguajo/Extron-GUI-Studio/commit/8ac582a) |
 | An arrow key no longer reads the IDs of the whole project | [7b1d7e2](https://github.com/Elguajo/Extron-GUI-Studio/commit/7b1d7e2) |
 | Studio itself gives the rules of its IDs and the Offline Page | [dc86fd3](https://github.com/Elguajo/Extron-GUI-Studio/commit/dc86fd3) |
 | A project keeps its IDs without the rules | [b4265e2](https://github.com/Elguajo/Extron-GUI-Studio/commit/b4265e2) |

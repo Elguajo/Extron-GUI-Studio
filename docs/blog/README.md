@@ -4,8 +4,6 @@
 
 ## Inside the visual editor · December 2026
 
-![The Restaurant sample in Design, with Mute selected and its three states in the inspector](../screenshots/studio-home-design-light.png)
-
 | Article | Question |
 | --- | --- |
 | [From PopkaStudio to Extron GUI Studio](origins.md) | Which parts of an ESP32 editor belong in a touchpanel design tool? |

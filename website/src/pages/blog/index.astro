@@ -13,7 +13,7 @@ const { title, text, section, before, articles, after } = blog();
   </PageHero>
   <div class="container-page article-page">
     <SectionIntro id={section.id} chip="Articles" text={section.date} title={section.title} />
-    <div class="article is-showcase blog-lead" set:html={before} />
+    {before.trim() && <div class="article is-showcase blog-lead" set:html={before} />}
     <ul class="content-max blog-cards">
       {articles.map(({ title, question, topic, href }, index) => (
         <InfoCard label={topic} title={title} href={href} action="Read the article →" delay={(index % 2) * 90}><Fragment set:html={question} /></InfoCard>

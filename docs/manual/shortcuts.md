@@ -76,6 +76,7 @@ To see only what you changed, click **Show my own** in the list. To go back to t
 
 | Keys | Action |
 | --- | --- |
+| Mouse wheel | Zoom at the mouse |
 | **Ctrl+=**, **Ctrl+-** | Zoom in, out |
 | **Ctrl+0** | Fit everything |
 | **Ctrl+1** | Zoom to 100% |

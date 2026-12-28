@@ -28,7 +28,7 @@ Press **Ctrl+K** and type a part of its name. The list also shows the keys of ea
 | To | Do this |
 | --- | --- |
 | Move the view | Hold **Space** and drag, or press **H** |
-| Zoom | **Ctrl+=** and **Ctrl+-** |
+| Zoom | Turn the wheel: the spot under the mouse stays in place. Or **Ctrl+=** and **Ctrl+-** |
 | See everything | **Ctrl+0** |
 | See real pixels | **Ctrl+1** |
 | Show or hide the dot grid | **Ctrl+'** |

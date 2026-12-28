@@ -16,6 +16,7 @@ public sealed partial class Document
     private Document(Draft draft)
     {
         var from = draft.From;
+        Project5 = from.Project5;
         frame = draft.Frame;
         layers = [.. draft.Screens.Select(screen => screen.Finish())];
         bool framed = !ReferenceEquals(frame, from.frame);
@@ -68,7 +69,19 @@ public sealed partial class Document
         return whole;
     }
 
-    internal JsonObject Envelope() => new() { ["schema"] = Schema, ["document"] = Snapshot() };
+    // Explicit conversion for a copy. Never change the format of the open document.
+    public Document AsJilo5() => Project5 is not null ? this :
+        new Document(frame, layers, Size, Behavior) { Project5 = new(new JsonObject(), null) };
+
+    internal JsonObject Envelope()
+    {
+        var root = new JsonObject { ["schema"] = Schema, ["document"] = Snapshot() };
+        if (Project5 is null) return root;
+        var project = Jilo5.FromV4(root, Library5);
+        var metadata = project["metadata"]!.AsObject();
+        foreach (var (key, value) in Project5.Metadata) metadata.Add(key, value?.DeepClone());
+        return project;
+    }
 
     // The same envelope as UTF-8, for a step of the history
     internal void WriteTo(Stream stream)
@@ -80,7 +93,8 @@ public sealed partial class Document
     public string Serialize() => Envelope().ToJsonString();
 
     internal bool SameAs(Document other) => ReferenceEquals(this, other) ||
-        ((Behavior is null) == (other.Behavior is null) && Same(frame, other.frame) && layers.Length == other.layers.Length &&
+        ((Project5?.SameAs(other.Project5) ?? other.Project5 is null) &&
+         (Behavior is null) == (other.Behavior is null) && Same(frame, other.frame) && layers.Length == other.layers.Length &&
             layers.Zip(other.layers).All(two => ReferenceEquals(two.First, two.Second) ||
                 (two.First.Length == two.Second.Length && two.First.Zip(two.Second).All(pair => Same(pair.First, pair.Second)))));
 
@@ -120,7 +134,7 @@ public sealed partial class Document
             JsonObject[] own = [.. list.Select(layer => known.TryGetValue(LayerClip.KeyOf(layer), out var same) && Same(layer, same) ? same : Alone(layer))];
             return i < live.layers.Length && own.SequenceEqual(live.layers[i]) ? live.layers[i] : own;
         }).ToArray();
-        return new Document(Same(frame, live.frame) ? live.frame : Alone(frame), lists, Size, Behavior);
+        return new Document(Same(frame, live.frame) ? live.frame : Alone(frame), lists, Size, Behavior) { Project5 = Project5 };
     }
 
     // What an edit works on. Everything it reads belongs to the version it began with; what it changes it asks for by an

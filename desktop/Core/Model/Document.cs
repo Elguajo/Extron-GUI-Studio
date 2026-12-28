@@ -17,6 +17,15 @@ public sealed partial class Document
     private const string Family = "jilo/";
     private const int Latest = 4;
     internal const string Schema = "jilo/4";
+    // New projects still use schema 4. A schema 5 document keeps its envelope through edits and history.
+    private sealed record ProjectData(JsonObject Metadata, ComponentLibrary? Library)
+    {
+        public bool SameAs(ProjectData? other) => ReferenceEquals(this, other) ||
+            (other is not null && JsonNode.DeepEquals(Metadata, other.Metadata) &&
+             (ReferenceEquals(Library, other.Library) || Library?.SameAs(other.Library) == true));
+    }
+    private ProjectData? Project5 { get; init; }
+    private ComponentLibrary? Library5 => Project5?.Library;
     // Read from a file of an earlier version, which the next save turns into this one
     internal bool Converted { get; private init; }
     public BehaviorGraph? Behavior { get; }
@@ -101,6 +110,15 @@ public sealed partial class Document
     private static Document Read(JsonNode? json)
     {
         var root = json as JsonObject ?? throw new InvalidDataException("Expected a JSON object.");
+        ProjectData? project = null;
+        if (root["schema"] is JsonValue tag && tag.TryGetValue<string>(out var id) && id == Jilo5.Schema)
+        {
+            var converted = Jilo5.ToV4(root, out var library);
+            var metadata = root["metadata"]!.DeepClone().AsObject();
+            metadata.Remove("name"); // The editable name lives in the frame.
+            project = new(metadata, library);
+            root = converted;
+        }
         int version = 1;  // without an envelope
         if (root.ContainsKey("schema"))
         {
@@ -125,8 +143,8 @@ public sealed partial class Document
             (!sized && string.IsNullOrWhiteSpace(root["profile"]?.GetValue<string>())))
             throw new InvalidDataException("Invalid document fields.");
         if (!latest) EarlierVersions.Convert(root);
-        EarlierVersions.DropRules(root);
-        return new Document(root, interactive) { Converted = !latest }.SetUp();
+        if (project is null) EarlierVersions.DropRules(root);
+        return new Document(root, interactive) { Converted = !latest, Project5 = project }.SetUp();
     }
 
     public Document WithLinks(IEnumerable<VisualLink> links)
@@ -142,7 +160,7 @@ public sealed partial class Document
         var whole = Canonical(CanvasOf(updated), updated["name"]!.GetValue<string>(),
             screen["page"]!["key"]!.GetValue<string>(), new JsonArray(screen), BehaviorGraph.Encode(links));
         if (updated[Integrations.Field] is { } kept) whole[Integrations.Field] = kept.DeepClone();
-        return new Document(whole, true);
+        return new Document(whole, true) { Project5 = Project5 };
     }
 
     // A new page goes last with the next free key page-N.
@@ -215,7 +233,7 @@ public sealed partial class Document
                 done[document.frame] = named = document.frame.DeepClone().AsObject();
                 named["name"] = name;
             }
-            return new Document(named, document.layers, document.Size, document.Behavior);
+            return new Document(named, document.layers, document.Size, document.Behavior) { Project5 = document.Project5 };
         };
     }
 
@@ -388,7 +406,7 @@ public sealed partial class Document
         }
         // A translation only changes the checked integer coordinates. The frame, flags,
         // resources, layer keys and behavior were validated in the source document.
-        return new Document(frame, [.. draft.Screens.Select(screen => screen.Finish())], Size, Behavior);
+        return new Document(frame, [.. draft.Screens.Select(screen => screen.Finish())], Size, Behavior) { Project5 = Project5 };
     }
 
     private static void Shift(JsonArray rect, double dx, double dy)

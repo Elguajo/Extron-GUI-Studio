@@ -8,6 +8,8 @@ namespace Editor.Core.Model;
 public sealed class LayerClip
 {
     private const string Schema = "jilo/layers-2";
+    private const string InstanceSchema = "jilo/layers-3";
+    internal bool HasInstances { get; init; }
 
     public string Origin { get; }
     internal IReadOnlyList<JsonObject> Layers { get; }
@@ -32,7 +34,7 @@ public sealed class LayerClip
 
     public string Write() => new JsonObject
     {
-        ["schema"] = Schema, ["origin"] = Origin, ["screen"] = Screen,
+        ["schema"] = HasInstances ? InstanceSchema : Schema, ["origin"] = Origin, ["screen"] = Screen,
         ["layers"] = new JsonArray([.. Layers.Select(layer => layer.DeepClone())]),
         ["links"] = new JsonArray([.. Links.Select(link => link.DeepClone())])
     }.ToJsonString();
@@ -45,9 +47,13 @@ public sealed class LayerClip
         {
             if (JsonNode.Parse(text, documentOptions: new JsonDocumentOptions { AllowDuplicateProperties = false }) is not JsonObject root) return null;
             // Of this version alone: a project is kept for years, the clipboard for a minute (05-112, B5)
-            if (root["schema"]?.GetValue<string>() != Schema) return null;
+            var schema = root["schema"]?.GetValue<string>();
+            if (schema is not (Schema or InstanceSchema)) return null;
+            if (schema == InstanceSchema && !root["layers"]!.AsArray().Any(item =>
+                item is JsonObject layer && layer["component"] is JsonValue reference &&
+                reference.TryGetValue<string>(out var key) && DocumentRules.IsKey(key))) return null;
             return new(root["origin"]!.GetValue<string>(), root["layers"]!.AsArray().Select(layer => layer!.AsObject()), root["links"]!.AsArray().Select(link => link!.AsObject()),
-                root["screen"]?.GetValue<string>());
+                root["screen"]?.GetValue<string>()) { HasInstances = schema == InstanceSchema };
         }
         catch (Exception ex) when (ex is JsonException or InvalidDataException or InvalidOperationException or NullReferenceException or FormatException) { return null; }
     }
@@ -66,7 +72,10 @@ public sealed partial class Document
         var (owner, indexes) = FindGroup(new Draft(this).Screens, layerKeys);
         var taken = layerKeys.ToHashSet(StringComparer.Ordinal);
         var links = (frame["links"] as JsonArray ?? []).Select(link => link!.AsObject()).Where(link => taken.Contains(link["source"]!.GetValue<string>()));
-        return new(origin, indexes.Select(index => owner.Layers[index].DeepClone().AsObject()), links.Select(link => link.DeepClone().AsObject()).ToList(), owner.Key);
+        return new(origin, indexes.Select(index => owner.Layers[index].DeepClone().AsObject()), links.Select(link => link.DeepClone().AsObject()).ToList(), owner.Key)
+        {
+            HasInstances = Library5 is not null && indexes.Any(index => owner.Layers[index].ContainsKey("component"))
+        };
     }
 
     // A copy does what its original does (05-084): each gets the original's arrows, in their order. A button that closes
@@ -121,6 +130,21 @@ public sealed partial class Document
             foreach (var original in clip.Layers)
             {
                 var copy = original.DeepClone().AsObject();
+                if (copy.ContainsKey("component") || copy.ContainsKey("overrides"))
+                {
+                    if (!clip.HasInstances && Project5 is not null)
+                        throw new InvalidOperationException("Copied fields conflict with component properties.");
+                    // The clipboard carries the resolved appearance. A foreign project may have no
+                    // library, or the same component key may stand for a different definition.
+                    if (clip.HasInstances && home && copy["component"] is JsonValue component && component.TryGetValue<string>(out var componentKey) &&
+                        Library5 is { } library && library.Contains(componentKey))
+                        library.Resolve(copy);
+                    else if (clip.HasInstances)
+                    {
+                        copy.Remove("component");
+                        copy.Remove("overrides");
+                    }
+                }
                 string key = LayerClip.KeyOf(copy);
                 if (!keys.Add(key)) keys.Add(key = Enumerable.Range(2, int.MaxValue - 2).Select(n => $"{LayerClip.KeyOf(original)}-{n}").First(k => !keys.Contains(k)));
                 copy["key"] = key;

@@ -34,6 +34,10 @@ internal static partial class Program
                 first = Holds(old.Saved);
                 whole = old.Saved.Serialize();
                 old.SaveCopy(old.Saved, copy).Dispose();
+                Check(JsonNode.Parse(File.ReadAllText(copy))!["schema"]!.GetValue<string>() == "jilo/4", $"{file} still saves as jilo/4");
+                var converted = Document.Read(old.Saved.AsJilo5().Serialize());
+                Check(JsonNode.DeepEquals(old.Saved.Snapshot(), converted.Snapshot()),
+                    $"{file} keeps the whole document when explicitly converted to jilo/5");
             }
             Check(first == ids && ProjectFile.Open(copy).Use(f => (Holds(f.Saved), f.Saved.Serialize())) == (ids, whole) && File.ReadAllBytes(path).SequenceEqual(bytes),
                 $"{file} opens; its copy keeps IDs, links and every value, the original is untouched");
@@ -54,11 +58,11 @@ internal static partial class Program
 
         // A file from a later editor: said plainly, and left alone
         string newer = Path.Combine(dir, "newer.studio.json");
-        File.WriteAllText(newer, """{"schema":"jilo/5","document":{}}""");
+        File.WriteAllText(newer, """{"schema":"jilo/6","document":{}}""");
         string? said = null;
         try { ProjectFile.Open(newer).Dispose(); }
         catch (InvalidDataException ex) { said = ex.Message; }
-        Check(said?.Contains("newer version of the editor") == true && File.ReadAllText(newer).Contains("jilo/5"), $"a newer format is refused with the reason ({said})");
+        Check(said?.Contains("newer version of the editor") == true && File.ReadAllText(newer).Contains("jilo/6"), $"a newer format is refused with the reason ({said})");
     }
 
     const string AudioIds = "home=100/- open-audio=101/8101 audio=200/- open-volume=201/8201 volume=300/- close-volume=301/8301 " +

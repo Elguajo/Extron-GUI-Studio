@@ -231,8 +231,14 @@ public sealed partial class Document
             {
                 if (look.Fields["states"]![role] is not JsonObject from) continue;
                 var into = state!.AsObject();
+                if (Library5 is not null && layer.ContainsKey("component") && !JsonNode.DeepEquals(into["fill"], from["fill"]))
+                {
+                    // An absent fill contributes no override. Keep the link to the shared style.
+                    if (from["fill"] is { } fill) SetInstanceStateOverride(layer, role, "fill", fill, shared: false);
+                }
                 foreach (string field in from.Select(one => one.Key).Union(into.Select(one => one.Key)).Where(field => field is not ("name" or "text")).ToList()) Put(into, from, field);
             }
+            if (layer.ContainsKey("component")) Library5?.Resolve(layer);
             changed |= !JsonNode.DeepEquals(before, layer);
         }
         return changed ? new Document(draft) : this;
@@ -276,7 +282,38 @@ public sealed partial class Document
         else if (!screen && ControlCatalog.Find(node["kind"]?.GetValue<string>())?.Properties.TryGetValue(field, out var rule) == true)
             parsed = Parse(rule, field, value, node);
         else throw new InvalidOperationException($"Property '{field}' cannot be edited.");
-        parent[member] = parsed;
+        if (!screen && draft.From.Library5 is { } library && node.ContainsKey("component") && parts is ["states", var role, "text" or "fill"])
+        {
+            SetInstanceStateOverride(node, role, member, parsed, shared: role == "normal");
+            library.Resolve(node);
+        }
+        else parent[member] = parsed;
+    }
+
+    // Edits to the normal appearance use the instance-wide property. Other state edits and copied
+    // appearances need the state-specific field so that feedback and pressed can remain distinct.
+    private static void SetInstanceStateOverride(JsonObject layer, string role, string field, JsonNode value, bool shared)
+    {
+        var overrides = layer["overrides"] as JsonObject;
+        if (overrides is null) layer["overrides"] = overrides = new JsonObject();
+        if (shared)
+        {
+            overrides[field] = value.DeepClone();
+            if (overrides["states"] is JsonObject states && states[role] is JsonObject state)
+            {
+                state.Remove(field);
+                if (state.Count == 0) states.Remove(role);
+                if (states.Count == 0) overrides.Remove("states");
+            }
+        }
+        else
+        {
+            var states = overrides["states"] as JsonObject;
+            if (states is null) overrides["states"] = states = new JsonObject();
+            var state = states[role] as JsonObject;
+            if (state is null) states[role] = state = new JsonObject();
+            state[field] = value.DeepClone();
+        }
     }
 
     private static JsonNode? At(JsonNode? node, IEnumerable<string> path) => path.Aggregate(node, (at, part) => (at as JsonObject)?[part]);

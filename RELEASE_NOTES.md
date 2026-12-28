@@ -2,13 +2,6 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.5.1 · Extron ID rules · Unreleased
-
-This is in the source code and not in a release yet.
-
-- **IDs for new kinds of controls.** When Studio learns a new control, earlier projects give it the right IDs too. The IDs you have stay the same. [Details and tests](docs/history/05-112-extron-in-shared-core.md)
-- **Copying from an old version.** Controls copied in Studio 0.4.2 or earlier can no longer be pasted. Open the project in the new version and copy them there.
-
 ## 0.5.0 · Outline view and safer projects · 2026-12-27
 
 **Dev v0.5.0-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.0-preview) · [Build from source](README.md#run-from-source)
@@ -18,6 +11,8 @@ See the edges of every control without fills and text, get a warning about IDs t
 **Before you update.** Projects from 0.4.2 and earlier open as before. The first save writes a new format that 0.4.2 cannot open, so Studio keeps a copy of the earlier file first. Update every computer that shares a project.
 
 The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+**Updated on 2026-12-28.** The installer was built again with the changes under [Updated on December 28](#updated-on-december-28). If you installed 0.5.0 before that, download it once more: the version number is the same. Projects saved in either build open in the other.
 
 ### See through the design
 
@@ -60,9 +55,17 @@ A GDL holds whole pixels, so the export rounds the sides and the export window n
 - **One core with Jilo.** Studio now shares its canvas and editing tools with [Jilo](https://github.com/Jilo-App/jilo), our editor for other interfaces. GDL, Extron IDs and touch panels stay in Studio. [Details](docs/history/05-109-shared-core.md)
 - **AI agents.** The commands of the [MCP server](desktop/Mcp/) are now called `editor_…` instead of `studio_…`. If you connected it, update the path and the skill.
 
+### Updated on December 28
+
+- **IDs for new kinds of controls.** When Studio learns a new control, earlier projects will give it the right IDs too. The IDs you have stay the same.
+- **Copying from an old version.** Controls copied in Studio 0.4.2 or earlier can no longer be pasted. Open the project in the new version and copy them there.
+- **AI agents** create new projects only as `.sgdl`. They still open the earlier `.studio.json` files.
+
+[Details and tests](docs/history/05-112-extron-in-shared-core.md)
+
 ### Checked for this release
 
-The editor passed 3,079 checks, and both reference GDL files matched their expected hashes. The new picture comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-114-dev-release-0-5-0.md)
+The editor passed 3,130 checks, and both reference GDL files matched their expected hashes. The new picture comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-114-dev-release-0-5-0.md)
 
 Still open: installing over 0.4.2, a second monitor and 150% scaling, Verify and Save and Build in GUI Designer of a project with several pages or with rounded controls, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel.
 
@@ -72,6 +75,10 @@ The main changes. The [full list](https://github.com/Elguajo/Extron-GUI-Studio/c
 
 | Change | Commit |
 | --- | --- |
+| Studio itself gives the rules of its IDs and the Offline Page | [dc86fd3](https://github.com/Elguajo/Extron-GUI-Studio/commit/dc86fd3) |
+| A project keeps its IDs without the rules | [b4265e2](https://github.com/Elguajo/Extron-GUI-Studio/commit/b4265e2) |
+| Layers copied in an earlier version are not pasted | [32a7391](https://github.com/Elguajo/Extron-GUI-Studio/commit/32a7391) |
+| What is opened and what a new project may be called are two lists | [fd0d412](https://github.com/Elguajo/Extron-GUI-Studio/commit/fd0d412) |
 | Outline view | [548150f](https://github.com/Elguajo/Extron-GUI-Studio/commit/548150f) |
 | Repeated and out-of-range IDs are named | [e09e55c](https://github.com/Elguajo/Extron-GUI-Studio/commit/e09e55c) |
 | Studio's own largest IDs, manual pages | [d3b7989](https://github.com/Elguajo/Extron-GUI-Studio/commit/d3b7989) |

@@ -3,6 +3,8 @@
 Takes the work of a sister repository into this one: the folders of paths.txt are merged as Git
 does, everything else stays as it is here. One local commit, nothing is pushed.
 
+The core is edited in Studio, and take-studio.yml of Jilo runs this script every hour. By hand:
+
   git remote add studio https://github.com/Elguajo/Extron-GUI-Studio.git     # once
   ./tools/shared/take.ps1 studio/main
 #>
@@ -18,8 +20,14 @@ function Invoke-Git {
 }
 
 # Git uses NUL separators for names that may need quoting or contain spaces.
+# They are UTF-8 whatever the console is set to.
 function Read-GitFields {
-    $raw = (Invoke-Git @args) -join "`n"
+    $console = [Console]::OutputEncoding
+    try {
+        [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+        $raw = (Invoke-Git @args) -join "`n"
+    }
+    finally { [Console]::OutputEncoding = $console }
     if ($raw) { $raw.Split([char]0, [StringSplitOptions]::RemoveEmptyEntries) }
 }
 

@@ -15,6 +15,30 @@ Press **1** to work in Design. Your screens lie side by side on the canvas, and 
 
 Press the key, then click the screen or drag to set the size. After one control Studio returns to the Move tool. [Control properties](properties.md) lists what each of them has.
 
+## Edit text on the canvas
+
+Double-click a label or a button and type. The words stay in their place, font and color at any zoom.
+
+| To | Do this |
+| --- | --- |
+| Put the caret between two letters | Double-click there |
+| Replace all the words | Select the control, press **Enter** and type |
+| Select a word, or everything | While typing, double-click the word, or press **Ctrl+A** |
+| Finish | Press **Esc** or **Enter**, or click elsewhere |
+| Write a new label | Press **T**, click an empty place and type |
+
+Both **Esc** and **Enter** keep what you typed. **Ctrl+Z** then takes back the whole edit in one step; while you type, it takes back your typing. The text is one line.
+
+- **A button** gets the new text in all three states while they have the same one. If the texts differ, or you chose **Feedback** or **Pressed** in the inspector, only the state you see changes.
+- **In a group** the first double-click selects one control, the next one opens its text.
+- **With the Label tool** a click on a label edits it. Drag to draw a new label over it.
+- **An empty label stays**, because the control system may fill it. Delete it if you do not need it.
+
+**Edit text** is also in the **Layer** menu and in the menu of a row in the layer list.
+
+> **Newer than 0.5.0**
+> In 0.5.0 text is changed only in the inspector and on the Control Panel.
+
 ## Place them exactly
 
 Controls snap to the edges and centers of the screen and of their neighbors. Equal gaps show their size in pixels.
@@ -77,7 +101,7 @@ A pasted control keeps its Object ID and Control ID while they are free, and get
 
 ![The volume controls of the Hall audio screen selected as one group; a line marks their rows in the layer list](../screenshots/studio-grouped-light.png)
 
-- **One control inside.** Hold **Ctrl** and click it, or double-click it. The next click inside the group takes one control too. Click elsewhere to leave the group.
+- **One control inside.** Hold **Ctrl** and click it, or double-click it. Another double-click [edits its text](#edit-text-on-the-canvas). The next click inside the group takes one control too. Click elsewhere to leave the group.
 - **In the list.** A line marks the rows of grouped controls. A click on a row selects that control alone.
 - **Copies** of a group are a new group.
 
@@ -116,7 +140,7 @@ Small letters are filled so that you can read them. Logic, Try and the export do
 
 ## Set the states of a button
 
-A button has three states. Each has its own text, fill and text color under **States** in the inspector. When you change the text, change it in all three.
+A button has three states. Each has its own text, fill and text color under **States** in the inspector. Text typed [on the canvas](#edit-text-on-the-canvas) goes to all three while they are the same. In the inspector, change it in each.
 
 | State | When the panel shows it |
 | --- | --- |

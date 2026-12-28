@@ -38,6 +38,8 @@ To see only what you changed, click **Show my own** in the list. To go back to t
 | **Alt+drag** | Pull out a copy |
 | **Ctrl+D** | Duplicate, or repeat the last copy |
 | **Delete** | Delete |
+| **Enter**, or a double click | [Edit the text](design.md#edit-text-on-the-canvas) of a label or a button |
+| **Esc**, **Enter** | Finish the text and keep it |
 | **Ctrl+Shift+C** | Copy appearance |
 | **Ctrl+Shift+B** | Paste appearance |
 | **Arrow keys** | Move by 1 pixel, with **Shift** by 10 |

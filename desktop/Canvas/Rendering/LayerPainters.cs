@@ -5,6 +5,22 @@ using SkiaSharp;
 
 namespace Editor.Canvas;
 
+// The words of a layer for the field they are typed in (05-118), so that they stay where they are drawn. In pixels of the
+// panel; Baseline is measured from the top of the layer. Align: left, center or right.
+public sealed class TextPlace(SKFont font, SKColor color, string align, float baseline)
+{
+    public const float Pad = 4;  // between the words and the side of the layer they stand at
+
+    // The font that is there, which may not be the one the project names
+    public string Family => font.Typeface.FamilyName;
+    public bool Bold => font.Typeface.IsBold;
+    public float Size => font.Size;
+    public SKColor Color => color;
+    public string Align => align;
+    public float Baseline => baseline;
+    public float Width(string text) => font.MeasureText(text);
+}
+
 // How each control kind of Core's ControlCatalog looks, one painter per kind (05-008, step 8). A layer of another kind
 // is drawn as a dashed frame: the document keeps it, the editor cannot show it.
 public static class LayerPainters
@@ -14,11 +30,14 @@ public static class LayerPainters
 
     private static readonly Dictionary<string, Painter> Kinds = new(StringComparer.Ordinal)
     {
-        ["button"] = new(Button, (session, layer) => session.StateOf(layer.Key) is var role && role != "normal" ? $"{layer.Key}!{role};" : ""),
-        ["label"] = new(Label),
+        ["button"] = new(Button, (session, layer) => (session.StateOf(layer.Key) is var role && role != "normal" ? $"{layer.Key}!{role};" : "") + Typed(session, layer)),
+        ["label"] = new(Label, Typed),
         ["shape"] = new(Shape),
         ["slider"] = new(Slider, (session, layer) => $"{layer.Key}={session.SliderValue(layer.Key):R};")
     };
+
+    // Its words are being typed: the field with them stands in their place (05-118)
+    private static string Typed(EditorSession session, LayerView layer) => session.TextEdited == layer.Key ? $"{layer.Key}|;" : "";
 
     public static bool Knows(string kind) => Kinds.ContainsKey(kind);
 
@@ -67,10 +86,22 @@ public static class LayerPainters
     }
 
     // The text a layer is drawn with
-    internal static TextInk? TextOf(EditorSession session, LayerView layer) => layer.Kind switch
+    internal static TextInk? TextOf(EditorSession session, LayerView layer) => session.TextEdited == layer.Key ? null : layer.Kind switch
     {
         "button" => InkOfButton(session, layer).Text, "label" => InkOfLabel(layer).Text, _ => null
     };
+
+    // Where the words of a layer stand and what they are drawn with, whether it has any now or not; null for a kind without them
+    public static TextPlace? PlaceOf(EditorSession session, LayerView layer)
+    {
+        var data = layer.ReadData;
+        var from = layer.Kind switch { "label" => data, "button" => (data["states"]?[session.StateOf(layer.Key)] ?? data["states"]?["normal"]) as JsonObject, _ => null };
+        if (from is null) return null;
+        var parts = (Text(from["textAlign"]) ?? (layer.Kind == "button" ? "middle-center" : "middle-left")).Split('-');
+        var font = TextInk.FontOf(data["font"]);
+        return new(font, Color(from["textColor"]) ?? SKColors.Black, parts.Length > 1 ? parts[1] : "left",
+            TextInk.Baseline(parts[0], Place(layer.Rect with { X = 0, Y = 0 }), font.Metrics.Ascent, font.Metrics.Descent));
+    }
 
     // What of the session the layers' look depends on besides the ScreenView itself.
     internal static string State(EditorSession session, ScreenView screen)
@@ -111,10 +142,10 @@ public static class LayerPainters
         var ink = InkOfButton(session, layer);
         using var paint = new SKPaint { Color = ink.Fill, IsAntialias = true };
         canvas.DrawRoundRect(rect, ink.Radius, ink.Radius, paint);
-        ink.Text?.Draw(canvas, rect);
+        TextOf(session, layer)?.Draw(canvas, rect);
     }
 
-    private static void Label(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect) => InkOfLabel(layer).Text?.Draw(canvas, rect);
+    private static void Label(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect) => TextOf(session, layer)?.Draw(canvas, rect);
 
     private static void Shape(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
     {
@@ -194,10 +225,13 @@ public static class LayerPainters
             (ascent, descent, size) = (font.Metrics.Ascent, font.Metrics.Descent, font.Size);
         }
 
+        public static SKFont FontOf(JsonNode? font) =>
+            CanvasRenderer.Font(Text(font?["family"]) ?? "Arial", font?["bold"]?.GetValue<bool>() == true, Number(font?["size"], 14), subpixel: true);
+
         public static TextInk? Of(string? text, SKColor? color, string? align, JsonNode? font)
         {
             if (string.IsNullOrEmpty(text)) return null;
-            var skFont = CanvasRenderer.Font(Text(font?["family"]) ?? "Arial", font?["bold"]?.GetValue<bool>() == true, Number(font?["size"], 14), subpixel: true);
+            var skFont = FontOf(font);
             return SKTextBlob.Create(text, skFont) is { } glyphs ? new(glyphs, skFont, text, color ?? SKColors.Black, align ?? "middle-left") : null;
         }
 
@@ -220,21 +254,21 @@ public static class LayerPainters
 
         private void Draw(SKCanvas canvas, SKRect rect, SKPaint paint)
         {
-            const float pad = 4;
             float x = align switch
             {
                 SKTextAlign.Center => rect.MidX - width * 0.5f,
-                SKTextAlign.Right => rect.Right - pad - width,
-                _ => rect.Left + pad
+                SKTextAlign.Right => rect.Right - TextPlace.Pad - width,
+                _ => rect.Left + TextPlace.Pad
             };
-            float y = vertical switch
-            {
-                "top" => rect.Top + pad - ascent,
-                "bottom" => rect.Bottom - pad - descent,
-                _ => rect.MidY - (ascent + descent) / 2
-            };
-            canvas.DrawText(glyphs, x, y, paint);
+            canvas.DrawText(glyphs, x, Baseline(vertical, rect, ascent, descent), paint);
         }
+
+        internal static float Baseline(string vertical, SKRect rect, float ascent, float descent) => vertical switch
+        {
+            "top" => rect.Top + TextPlace.Pad - ascent,
+            "bottom" => rect.Bottom - TextPlace.Pad - descent,
+            _ => rect.MidY - (ascent + descent) / 2
+        };
     }
 
     private static string? Text(JsonNode? node) => node is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;

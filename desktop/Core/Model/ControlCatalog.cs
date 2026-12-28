@@ -55,6 +55,8 @@ public sealed record ControlKind(string Key, int Width, int Height, IReadOnlyLis
     // What may be edited besides the name and the Control ID, as a path in the layer
     public IReadOnlyDictionary<string, PropertyRule> Properties { get; } = Card.SelectMany(section => section.Rows)
         .SelectMany(row => new[] { row.First, row.Second }).Where(field => field?.Rule is not null).ToDictionary(field => field!.Path, field => field!.Rule!.Value);
+    // It is its words and nothing else: a new one is typed at once, and its tool takes one that is there (05-118)
+    public bool IsText => Properties.ContainsKey("text");
     // Writes the fields of a new control; title is its first text, background the colour behind it
     internal Action<JsonObject, string, string?> Fill { get; init; } = (_, _, _) => { };
 }
@@ -79,6 +81,10 @@ public static class ControlCatalog
     // The button's state a colour or a text belongs to ("states.feedback.fill"), null for any other field
     public static string? RoleOf(string? field) =>
         field?.Split('.') is ["states", var role, "fill" or "textColor" or "text"] && DocumentRules.Roles.Contains(role) ? role : null;
+
+    // Where the words of a control are that it shows in this state, null for one without words
+    public static string? TextField(string? kind, string role) => Find(kind) is not { } known ? null
+        : known.IsText ? "text" : known.Properties.ContainsKey($"states.{role}.text") ? $"states.{role}.text" : null;
 
     private static ControlKind Button() => new("button", 172, 66,
     [

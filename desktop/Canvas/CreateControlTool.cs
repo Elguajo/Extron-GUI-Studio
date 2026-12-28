@@ -12,7 +12,11 @@ public sealed class CreateControlTool : ICanvasTool
     private readonly string kind, screen;
     private readonly double viewX, viewY, fromX, fromY;  // the press: in the view and on the screen
 
+    private readonly string? under;  // the text a click takes instead of making another over it, as Figma's text tool
+    private bool click = true;
+
     public PixelRect Rect { get; private set; }
+    public (string Key, bool AtClick)? Typed { get; private set; }
 
     private CreateControlTool(EditorSession session, string kind, (ScreenView Screen, double X, double Y) at, double x, double y)
     {
@@ -23,6 +27,7 @@ public sealed class CreateControlTool : ICanvasTool
         (viewX, viewY) = (x, y);
         (fromX, fromY) = (at.X, at.Y);
         Rect = RectFor(session.Size, kind, fromX, fromY, fromX, fromY, click: true);
+        if (ControlCatalog.Get(kind).IsText && session.PickAt(at.Screen, fromX, fromY) is { } key && session.Layer(key)!.Kind == kind) under = key;
     }
 
     // Null outside the screens
@@ -43,19 +48,21 @@ public sealed class CreateControlTool : ICanvasTool
         if (!IsCurrent) return false;
         var (worldX, worldY) = camera.ToWorld(x, y);
         var page = Page();
-        bool click = Math.Sqrt((x - viewX) * (x - viewX) + (y - viewY) * (y - viewY)) < MoveResizeTool.Threshold;
+        click = Math.Sqrt((x - viewX) * (x - viewX) + (y - viewY) * (y - viewY)) < MoveResizeTool.Threshold;
         Rect = RectFor(session.Size, kind, fromX, fromY, worldX - page.X, worldY - page.Y, click);
         return true;
     }
 
     public void Commit()
     {
-        if (IsCurrent) session.AddLayer(kind, Rect);
+        if (!IsCurrent) return;
+        if (click && under is not null) Typed = (under, true);
+        else if (session.AddLayer(kind, Rect) is var made && ControlCatalog.Get(kind).IsText) Typed = (made, false);
     }
 
     public void DrawOver(SKCanvas canvas, Camera camera)
     {
-        if (!IsCurrent) return;
+        if (!IsCurrent || click && under is not null) return;
         var page = Page();
         var first = camera.ToView(page.X + Rect.X, page.Y + Rect.Y);
         var last = camera.ToView(page.X + Rect.Right, page.Y + Rect.Bottom);

@@ -34,18 +34,23 @@ public sealed class FieldEditor
 
     internal FieldEditor(IFieldHost host) => this.host = host;
 
-    internal bool Typing => open is not null;
+    // The typing on the canvas, which ends together with that in the fields
+    internal CanvasText? Words { get; set; }
+
+    internal bool Typing => open is not null || Words?.Typing == true;
     internal bool IsTyping(TextBox box) => open?.Box == box;
 
     // Applies the field still being typed into, by taking the keyboard from it
     internal void Finish()
     {
         if (open is not null) host.LeaveField();
+        Words?.Finish();
     }
 
     // Drops the edit once another layer, screen or project took the card: a reused box must not keep the previous one's
     internal void DropForeign()
     {
+        Words?.Follow();
         if (open is not { } field || (field.Card == host.Inspector && host.Inspector.Holds(field.Edit))) return;
         Close();
         host.LeaveField();

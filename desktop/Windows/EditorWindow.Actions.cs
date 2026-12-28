@@ -125,6 +125,7 @@ public partial class EditorWindow
         layerList.Hold(key);
         var menu = Menu(this);
         menu.Placement = PlacementMode.MousePoint;
+        Item(menu, "EditText");
         Item(menu, "RenameLayer");
         Item(menu, "LockLayer");
         Item(menu, "HideLayer");

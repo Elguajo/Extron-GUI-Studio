@@ -4,7 +4,7 @@ namespace Editor.Canvas;
 
 // MoveOrToggle and MoveOrSelect: a drag moves the whole selection, so what the click means waits for a release
 // without a movement: with Shift it takes the layer out, without it leaves only this layer selected (Figma).
-public enum SelectionAction { None, Move, MoveOrToggle, MoveOrSelect, Marquee, Pan, FocusScreen, MoveScreen }
+public enum SelectionAction { None, Move, MoveOrToggle, MoveOrSelect, Marquee, Pan, FocusScreen, MoveScreen, Text }
 
 // Resolve a press after the active tool and resize handles have had first refusal.
 // alone: Ctrl is held, so a grouped layer is taken without its group.
@@ -50,12 +50,14 @@ public static class SelectionTool
             else session.Pick(key, alone);
             return SelectionAction.Move;
         }
-        // Inside a group: a double click, or Ctrl, takes the layer itself (05-076)
-        if ((doubleClick || alone) && !shift && session.GroupOf(key).Count > 1)
+        // Inside a group: a double click, or Ctrl, takes the layer itself (05-076). Taken already, it goes on to its words
+        if ((doubleClick || alone) && !shift && session.Selected.Count > 1 && session.GroupOf(key).Count > 1)
         {
             session.Pick(key, alone: true);
             return SelectionAction.Move;
         }
+        // Its words are typed where they stand, as in Figma (05-118)
+        if (doubleClick && !shift && session.HasText(key)) return SelectionAction.Text;
         bool several = session.Selected.Count > 1;
         session.SelectMany(session.Selected, key);  // the held layer leads the group
         return shift ? SelectionAction.MoveOrToggle : several ? SelectionAction.MoveOrSelect : SelectionAction.Move;

@@ -48,7 +48,8 @@ public partial class EditorWindow : Window
     private ScreenList screenList = null!;
     private InspectorModel inspector = null!;
     private readonly AppSettings settings = AppSettings.Current;
-    private Camera camera = new(1, 0, 0);
+    private Camera seen = new(1, 0, 0);
+    private Camera camera { get => seen; set { seen = value; words?.Place(); } }  // words being typed go with the view
     private bool fitted = true;          // the view follows the window until the user zooms or pans
     private string? hover;
     private string? hoverLink;  // Logic: the link whose end is under the mouse
@@ -75,6 +76,7 @@ public partial class EditorWindow : Window
         FieldEditor.SetCurrent(this, fields);
         InitializeComponent();
         AboutName.Text = Edition.Name;
+        SetupWords();
         SetupTools();
         SetupCommands();
         SetupKeys();
@@ -420,6 +422,7 @@ public partial class EditorWindow : Window
 
     private void SetMode(EditorMode mode)
     {
+        fields.Finish();  // what is being typed is applied first, by a key too
         if (session.Trying) ToggleTry();
         session.SetMode(mode);
     }
@@ -443,6 +446,7 @@ public partial class EditorWindow : Window
 
     private void ToggleTry()
     {
+        fields.Finish();
         if (session.Trying)
         {
             session.StopTry();
@@ -575,6 +579,7 @@ public partial class EditorWindow : Window
     // no mouse: the handlers call the same three.
     public void Press(Point at, ModifierKeys modifiers, bool twice = false)
     {
+        words.Finish();  // the click that leaves the words does its own work too
         var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt), modifiers.HasFlag(ModifierKeys.Control), Outlines);
         if (press.Canvas) { PressCanvas(at); return; }
         BeginTool(press.Tool);
@@ -582,6 +587,7 @@ public partial class EditorWindow : Window
         if (press.Pan) StartPan(at);
         clickedFrom = press.Pan && ActiveTool == ToolChoice.Move ? at : null;
         if (press.FocusScreen) FocusScreen();
+        if (press.Text is { } text) EditText(text, at);
     }
 
     private void SurfaceMove(object sender, MouseEventArgs e) => PointAt(e.GetPosition(Surface));
@@ -704,10 +710,13 @@ public partial class EditorWindow : Window
         bool returnToMove = tool?.ReturnToMoveOnFinish == true;
         var canvas = tool as DrawCanvasTool;
         var (held, loose, at) = (tool, commit ? tool?.LooseEnds ?? [] : [], heldAt);
+        var click = heldAt ?? heldFrom;
         EndTool(commit, released: commit);
         if (loose.Count > 0 && at is { } end) AskTarget(held!, loose, end);
         if (canvas is not null && commit) CanvasDrawn(canvas.Made);
         if (returnToMove) ChooseTool(ToolChoice.Move);
+        // A text just made waits for its words, one that was clicked is edited (05-118)
+        if (commit && held?.Typed is { } typed) EditText(typed.Key, typed.AtClick ? click : null);
     }
 
     // A drag of a known layer without looking under the mouse, for the tests

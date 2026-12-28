@@ -182,6 +182,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["NewPage"] = ("New page", "Новая страница"),
         ["NewPopup"] = ("New popup", "Новый popup"),
         ["RenameAction"] = ("Rename", "Переименовать"),
+        ["EditText"] = ("Edit text", "Изменить текст"),
         ["CutLayers"] = ("Cut", "Вырезать"),
         ["CopyLayers"] = ("Copy", "Копировать"),
         ["PasteLayers"] = ("Paste", "Вставить"),

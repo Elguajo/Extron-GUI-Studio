@@ -4,7 +4,8 @@ using Editor.Core.Model;
 namespace Editor.Canvas;
 
 // What a press asks of the window: a gesture to hold, or a change of the view, which belongs to the window.
-public readonly record struct PressResult(ICanvasTool? Tool = null, bool Pan = false, bool FocusScreen = false, bool Canvas = false);
+// Text: the layer whose words are to be typed.
+public readonly record struct PressResult(ICanvasTool? Tool = null, bool Pan = false, bool FocusScreen = false, bool Canvas = false, string? Text = null);
 
 // What lies under the mouse while no button is down: a link's end or line, else a layer, and the selected layer's grip.
 public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip, SmartHandle? Smart = null);
@@ -45,6 +46,8 @@ public static class CanvasInput
             SelectionAction.MoveScreen => new(new MoveScreenTool(session, camera, session.ActiveScreen, x, y)),
             SelectionAction.Pan => new(Pan: true),
             SelectionAction.FocusScreen => new(FocusScreen: true),
+            // Several may still be selected: the one under the mouse, as the click before it left it
+            SelectionAction.Text => new(Text: Under(session, camera, x, y, outlines)!.Value.Key),
             _ => default
         };
     }

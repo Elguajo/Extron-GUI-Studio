@@ -50,6 +50,8 @@ public static class EditorCommands
             Schema(("layer", "string", LayerField),
                 ("field", "string", "A path in the layer: name, text, textColor, fillColor, font.size, native.radius, min, max, states.normal.text, states.pressed.fill and alike."),
                 ("value", "string", Value))),
+        new("setText", "Changes the words of a label or a button, as typing on the canvas does. While a button says the same in all its states, all of them get the new words; otherwise Normal alone does.", CommandEffect.Edit,
+            Schema(("layer", "string", LayerField), ("text", "string", "The new words, one line."))),
         new("setRect", "Places and resizes a layer.", CommandEffect.Edit,
             Schema(("layer", "string", LayerField), ("x", "number", "Left edge in pixels."), ("y", "number", "Top edge in pixels."),
                 ("width", "number", "At least 1."), ("height", "number", "At least 1."))),
@@ -200,6 +202,8 @@ public static class EditorCommands
                 return (control.Document, Done(control.Key));
             case "setProperty":
                 return (document.WithProperty(Text(op, "layer"), Field(op), Text(op, "value")), Done());
+            case "setText":
+                return (document.WithText(Text(op, "layer"), "normal", Text(op, "text")), Done());
             case "setRect":
                 return (document.WithRect(Text(op, "layer"), Frame(op)), Done());
             case "moveLayer":

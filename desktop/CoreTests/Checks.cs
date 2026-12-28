@@ -76,6 +76,7 @@ internal static partial class Program
         CheckCatalog();
         CheckTry();
         CheckShownState();
+        CheckTexts();
         CheckLogic(doc);
     }
 }

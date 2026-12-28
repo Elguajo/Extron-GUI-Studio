@@ -110,7 +110,8 @@ public partial class EditorWindow
                 null,
                 .. LayerStateCommands.Create(() => session, Open),
                 null,
-                new Command("RenameLayer", Rename, () => Edit() && layerList.CanRename) { Name = () => Loc.T("RenameAction") }
+                new Command("RenameLayer", Rename, () => Edit() && layerList.CanRename) { Name = () => Loc.T("RenameAction") },
+                new Command("EditText", () => EditText(session.Selection!), () => Edit() && session.Selected.Count == 1 && session.HasText(session.Selection)) { OtherKey = "Enter" }
             ]),
             new CommandMenu("ViewMenu",
                 new Command("DesignCommand", () => SetMode(EditorMode.Design), Chosen, new Shortcut(Key.D1)) { Name = () => "Design", On = () => !session.Trying && session.Mode == EditorMode.Design },
@@ -173,6 +174,8 @@ public partial class EditorWindow
         if (tool is not null && !typing) { if (key == Key.Escape) FinishTool(commit: false); return true; }
         if (commands.Values.FirstOrDefault(command => command.Has(key, modifiers)) is { } command)
             return (!typing || command.WhileTyping) && (repeat && command.On is not null || command.Run());
+        // Held down it would open again what it has just closed
+        if (key == Key.Enter && modifiers == ModifierKeys.None && !typing && !repeat && CanvasHasKeys) return commands["EditText"].Run();
         if (typing || WelcomeOpen || modifiers is not (ModifierKeys.None or ModifierKeys.Shift) || !session.CanEdit || session.Selection is null) return false;
         int step = modifiers == ModifierKeys.Shift ? 10 : 1;
         (int dx, int dy) = key switch

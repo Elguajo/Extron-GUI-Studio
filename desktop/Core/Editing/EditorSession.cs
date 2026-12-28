@@ -43,6 +43,10 @@ public sealed record LayerView(string Key, string Kind, string Name, double X, d
     public static double? Number(JsonNode? node) => node is not JsonValue value ? null
         : value.TryGetValue<double>(out double number) ? number : value.TryGetValue<int>(out int whole) ? whole : null;
 
+    // A text of the layer by its path: "states.normal.text"
+    internal static string? At(JsonObject data, string path) =>
+        path.Split('.').Aggregate((JsonNode?)data, (at, part) => (at as JsonObject)?[part]) is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
     // Lists and screen readers show the layer by its name.
     public override string ToString() => Name;
 }

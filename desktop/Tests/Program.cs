@@ -29,6 +29,7 @@ internal static partial class Program
             CheckScreenNames();
             CheckCanvasTools(doc);
             CheckCanvasInput(doc);
+            CheckCanvasText();
             CheckToolChoice();
             CheckSmartHandles();
             CheckOutlineView();

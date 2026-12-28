@@ -37,6 +37,8 @@ public interface ICanvasTool : IDisposable
     bool ScrollsAtEdge => false;
     // Buttons whose arrow would end in the empty now: let go there, the window asks where it leads (05-084)
     IReadOnlyList<string> LooseEnds => [];
+    // After the commit: the layer whose words are typed next, and whether from the place of the click or all anew (05-118)
+    (string Key, bool AtClick)? Typed => null;
     // The hover and selection frames give way to what the tool draws
     bool HidesFrames => false;
     // Drawn last, over the finished canvas

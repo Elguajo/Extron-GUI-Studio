@@ -231,7 +231,7 @@ public static class CanvasRenderer
                     canvas.DrawRect(0, 0, size.Width, size.Height, page);
                 }
                 else if (!logic && !session.Trying && !touchedByDrag && p.Screen.Layers.Count >= 256 &&
-                    session.ShownState == "normal" && (ParseColor(p.Screen.Background) ?? Palette.Page).Alpha == 255)
+                    session.ShownState == "normal" && session.TextEdited is null && (ParseColor(p.Screen.Background) ?? Palette.Page).Alpha == 255)
                     DrawStablePage(canvas, session, p.Screen, size);
                 else DrawScreen(canvas, session, p.Screen, size, drag);
                 if (session.Trying && session.TryPopup is { } popup) DrawLayers(canvas, session, session.Screen(popup));
@@ -266,7 +266,8 @@ public static class CanvasRenderer
             GroupFrame(canvas, session, camera, placed, drag, pointer);
             if (drag is null) SmartHandles.Draw(canvas, session, camera, pointer);
         }
-        else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, FrameLine, !logic && !session.SelectionLocked, drag, pointer);
+        else if (session.Selection is { } selected) Frame(canvas, session, camera, placed, selected, FrameLine,
+            !logic && !session.SelectionLocked && session.TextEdited is null, drag, pointer);  // no corners round words being typed
 
         // In the panel pixels of a page, not cut to it
         void In(Placed page, Action draw)
@@ -502,7 +503,7 @@ public static class CanvasRenderer
         string state = LayerPainters.State(session, screen);
         if (!Pictures.TryGetValue(screen, out var recorded) || recorded.State != state)
         {
-            var picture = screen.Layers.Count >= 256 && !session.Trying && session.ShownState == "normal"
+            var picture = screen.Layers.Count >= 256 && !session.Trying && session.ShownState == "normal" && session.TextEdited is null
                 ? RecordDenseLayers(session, screen.Layers)
                 : RecordLayers(session, screen.Layers);
             recorded = new Recorded(state, picture);

@@ -12,7 +12,7 @@ See the edges of every control without fills and text, get a warning about IDs t
 
 The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
 
-**Updated on 2026-12-28.** The installer was built again with the changes under [Updated on December 28](#updated-on-december-28). If you installed 0.5.0 before that, download it once more: the version number is the same. Projects saved in either build open in the other.
+**Updated twice on 2026-12-28.** The installer was built again with the changes under [Updated on December 28](#updated-on-december-28). The version number is the same, so if you already have 0.5.0, download it once more. Projects saved in any of these builds open in the others.
 
 ### See through the design
 
@@ -57,15 +57,16 @@ A GDL holds whole pixels, so the export rounds the sides and the export window n
 
 ### Updated on December 28
 
+- **Faster arrow keys.** In the earlier builds of 0.5.0 each press read the IDs of the whole project again. On a page with 1,000 controls, moving one or 50 of them now takes about half the time. Moving all 1,000 at once is faster too, but still slower than we want.
 - **IDs for new kinds of controls.** When Studio learns a new control, earlier projects will give it the right IDs too. The IDs you have stay the same.
 - **Copying from an old version.** Controls copied in Studio 0.4.2 or earlier can no longer be pasted. Open the project in the new version and copy them there.
 - **AI agents** create new projects only as `.sgdl`. They still open the earlier `.studio.json` files.
 
-[Details and tests](docs/history/05-112-extron-in-shared-core.md)
+[Details and tests](docs/history/05-112-extron-in-shared-core.md) · [Measurements](docs/reference/PERFORMANCE.ru.md#28122026--парные-серии-память-и-регрессия-в-050)
 
 ### Checked for this release
 
-The editor passed 3,130 checks, and both reference GDL files matched their expected hashes. The new picture comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-114-dev-release-0-5-0.md)
+The editor passed 3,113 checks, and both reference GDL files matched their expected hashes. The new picture comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-114-dev-release-0-5-0.md)
 
 Still open: installing over 0.4.2, a second monitor and 150% scaling, Verify and Save and Build in GUI Designer of a project with several pages or with rounded controls, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel.
 
@@ -75,6 +76,7 @@ The main changes. The [full list](https://github.com/Elguajo/Extron-GUI-Studio/c
 
 | Change | Commit |
 | --- | --- |
+| An arrow key no longer reads the IDs of the whole project | [7b1d7e2](https://github.com/Elguajo/Extron-GUI-Studio/commit/7b1d7e2) |
 | Studio itself gives the rules of its IDs and the Offline Page | [dc86fd3](https://github.com/Elguajo/Extron-GUI-Studio/commit/dc86fd3) |
 | A project keeps its IDs without the rules | [b4265e2](https://github.com/Elguajo/Extron-GUI-Studio/commit/b4265e2) |
 | Layers copied in an earlier version are not pasted | [32a7391](https://github.com/Elguajo/Extron-GUI-Studio/commit/32a7391) |

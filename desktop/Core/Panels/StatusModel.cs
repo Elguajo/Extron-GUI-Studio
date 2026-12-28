@@ -28,6 +28,8 @@ public sealed class StatusModel(EditorSession session)
 {
     private Document? checkedDocument;
     private IReadOnlyList<Problem> problems = [];
+    private Document? numbersOf;
+    private IReadOnlyList<WrongNumber> wrongNumbers = [];
 
     public StatusState Read() => new(session.Blank ? "" : session.Screen(session.ActiveScreen).Name, session.Selected.Count, Problems());
 
@@ -75,7 +77,9 @@ public sealed class StatusModel(EditorSession session)
             foreach (var (key, problem) in new ScreenFlow([.. session.Screens.Select(screen => new FlowScreen(screen.Key, screen.Kind,
                 [.. screen.Layers.Where(layer => ControlCatalog.RunsLinks(layer.Kind)).Select(layer => layer.Key)]))], graph.Links, graph.StartPage).Problems)
                 found.Add(new(false, problem == FlowProblem.NoWayIn ? ProblemKind.NoWayIn : ProblemKind.NoWayOut, "links", key, session.Screen(key).Name));
-        foreach (var wrong in session.Document.WrongNumbers())
+        // They are read from all the elements of the project, and an arrow key changes none
+        if (!ReferenceEquals(numbersOf, session.BeforeMoves)) (numbersOf, wrongNumbers) = (session.BeforeMoves, session.Document.WrongNumbers());
+        foreach (var wrong in wrongNumbers)
             if (session.Screens.FirstOrDefault(one => one.Key == wrong.Screen) is { } owner)
                 found.Add(new(false, wrong.Taken ? ProblemKind.NumberTaken : ProblemKind.NumberWrong, wrong.Path, owner.Key, owner.Name,
                     wrong.Layer, wrong.Layer is { } layer ? session.Layer(layer)!.Name : null, Number: $"{wrong.Label} {wrong.Value}"));

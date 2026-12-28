@@ -54,21 +54,35 @@ internal static class Integrations
     // the special screen, whose number is the maker's own. How large a number may be says the program (ProjectSetup).
     public static IReadOnlyList<WrongNumber> Wrong(IEnumerable<(string Screen, string? Layer, string? Kind, JsonObject Element)> elements)
     {
-        var all = (from one in elements
-                   from those in Of(one.Element)
-                   from id in those.Ids
-                   where id.Value is JsonValue value && value.GetValueKind() == JsonValueKind.Number
-                   select (one.Screen, one.Layer, one.Kind, Integration: those.Name, Name: id.Key, Number: Number(id.Value), Text: id.Value!.ToJsonString())).ToList();
-        var twice = all.Where(one => one.Number is not null).GroupBy(one => (one.Integration, one.Name, one.Number)).Where(same => same.Skip(1).Any()).Select(same => same.Key).ToHashSet();
+        var all = elements.Select(one => (one.Screen, one.Layer, one.Kind, Given: ReadGiven(one.Element))).Where(one => one.Given.Length > 0).ToList();
+        var kinds = new Dictionary<(string, string), (HashSet<int> Seen, HashSet<int> Twice, NumberRule? Rule)>();
+        foreach (var (_, _, _, given) in all)
+            foreach (var one in given)
+            {
+                if (!kinds.TryGetValue((one.Integration, one.Name), out var those))
+                    kinds[(one.Integration, one.Name)] = those = ([], [], ProjectSetup.Current.Numbers.FirstOrDefault(rule => rule.Integration == one.Integration && rule.Name == one.Name));
+                if (one.Number is { } id && !those.Seen.Add(id)) those.Twice.Add(id);
+            }
         var wrong = new List<WrongNumber>();
-        foreach (var one in all)
-        {
-            bool taken = twice.Contains((one.Integration, one.Name, one.Number));
-            var rule = ProjectSetup.Current.Numbers.FirstOrDefault(rule => rule.Integration == one.Integration && rule.Name == one.Name);
-            if (taken || one.Number is not { } number || number > Last(rule, one.Kind))
-                wrong.Add(new(one.Screen, one.Layer, $"{Field}.{one.Integration}.{Ids}.{one.Name}", rule is { Label.Length: > 0 } ? rule.Label : one.Name, one.Text, taken));
-        }
+        foreach (var (screen, layer, kind, given) in all)
+            foreach (var one in given)
+            {
+                var (_, twice, rule) = kinds[(one.Integration, one.Name)];
+                bool taken = one.Number is { } id && twice.Contains(id);
+                if (taken || one.Number is not { } number || number > Last(rule, kind))
+                    wrong.Add(new(screen, layer, $"{Field}.{one.Integration}.{Ids}.{one.Name}", rule is { Label.Length: > 0 } ? rule.Label : one.Name, one.Value.ToJsonString(), taken));
+            }
         return wrong;
+    }
+
+    private static (string Integration, string Name, int? Number, JsonValue Value)[] ReadGiven(JsonObject element)
+    {
+        if (element[Field] is not JsonObject) return [];
+        var given = new List<(string, string, int?, JsonValue)>();
+        foreach (var (name, ids) in Of(element))
+            foreach (var (kind, node) in ids)
+                if (node is JsonValue value && value.GetValueKind() == JsonValueKind.Number) given.Add((name, kind, Number(value), value));
+        return [.. given];
     }
 
     private static int Last(NumberRule? rule, string? kind) => kind is null || rule?.Largest is not { } largest ? int.MaxValue

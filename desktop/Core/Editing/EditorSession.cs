@@ -170,6 +170,7 @@ public sealed partial class EditorSession
         first = document;
         history = new EditHistory(document, clock);
         Screens = Read(document, []);
+        BeforeMoves = document;
         ActiveScreen = document.Behavior?.StartPage ?? Screens[0].Key;
     }
 
@@ -731,6 +732,9 @@ public sealed partial class EditorSession
         // Moving a layer changes only its rect. Its look, visibility, order and selection stay the same.
         if (similar is { } kept && ReferenceEquals(kept.Document, before) && ReferenceEquals(kept.Selection, Selected))
             similar = (next, Selected, kept.Keys);
+        // Layers that do not stand evenly do not begin to when all of them move by the same whole pixels
+        if (smart is { Value: null } uneven && ReferenceEquals(uneven.Document, before) && ReferenceEquals(uneven.Selection, Selected))
+            smart = (next, Selected, null);
         Commit(next, moved: true);
     }
 
@@ -761,11 +765,14 @@ public sealed partial class EditorSession
     // The canvas reads the document again; the selection and the screen stay while their keys exist (an undo of
     // a copy may take the selected layer away).
     // moved: nothing but the places of the selected layers changed, all by the same way
+    internal Document BeforeMoves { get; private set; }  // the same object while nothing but places changed
+
     private void Commit(Document document, bool moved = false)
     {
         var before = moved && picked?.Of(Screens, Selected) == true ? picked : null;
         Screens = Read(document, Screens, geometryOnly: moved);
         if (before is not null) Now.Moved(before);
+        if (!moved) BeforeMoves = document;
         if (!Screens.Any(screen => screen.Key == ActiveScreen)) ActiveScreen = document.Behavior?.StartPage ?? Screens[0].Key;
         if (!moved && Selection is not null)
         {

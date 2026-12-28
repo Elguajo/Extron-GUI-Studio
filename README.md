@@ -74,7 +74,10 @@ Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a 
 <img src="docs/screenshots/studio-snapping-light.png" alt="Stage mics snaps into line with the buttons beside it; guides mark the shared edges and two equal gaps of 12 pixels" width="80%" />
 </div>
 
-## Logic
+Press **Ctrl+Y** to see the screen in lines and press it again to bring the colors back. A button under a shape shows up, and a click on its line selects it. In 0.5.0 this view shows only the edges and has **Ctrl+Shift+O**.
+
+<div align="center">
+<img src="docs/screenshots/studio-demo-outline.gif" alt="
 
 All pages and popups sit side by side, and every link is an arrow. Press **L** and drag from a button, or from several selected ones, to a screen. Let go on the empty canvas to add a new page or popup. Select a button and only its arrows stay bright. Click an arrow and press **Delete** to remove it, or drag its end to another screen. **Ctrl+C** and **Ctrl+V** give the links of one button to others. Drag a screen by its name to arrange the map, and press **Ctrl+K** to find a screen or a Control ID. Object ID, Control ID and the Studio JSON are in the same panel.
 
@@ -167,6 +170,7 @@ The restaurant is made up. [Boardroom](editions/ExtronStudio/samples/Boardroom.j
 | **Ctrl+Tab** · **Ctrl+Shift+Tab** · **Ctrl+W** | Next · previous · close tab |
 | **Ctrl+K** · **F10** · **Ctrl+/** | Find a command · open the menu · all shortcuts |
 | **Ctrl+=** · **Ctrl+-** · **Ctrl+0** · **Ctrl+1** | Zoom in · out · fit everything · 100% |
+| **Ctrl+Y** | Outline view on and off |
 | **Ctrl+\\** · **Ctrl+'** | Canvas only · dot grid |
 | **Ctrl+Alt+0** | Put the panels back |
 | **Ctrl+Alt+E** | Export GDL |

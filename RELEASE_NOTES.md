@@ -6,13 +6,13 @@
 
 ### See and pick what is covered
 
-The outline view now shows the form of each control: letters, the track and thumb of a slider, an ellipse, the parts that stand out of the screen. Press **Ctrl+Y**, as in Illustrator. **Ctrl+Shift+O** works too.
+The outline view now shows the form of each control: letters, the track and thumb of a slider, an ellipse, the parts that stand out of the screen. Press **Ctrl+Y**, as in Illustrator, and press it again to go back. **Ctrl+Shift+O** works too.
 
-![The Hall audio screen in outline view: the buttons, the slider and the texts in lines, and Mute is selected](docs/screenshots/studio-outline-text-light.png)
+![Outline view in action: Ctrl+Y shows the Hall audio screen in lines, the Mute button under a shape is taken by its line and moved out, and Ctrl+Y brings the colors back](docs/screenshots/studio-demo-outline.gif)
 
 - **Pick by the line.** Click the line of a covered control to select it. Inside overlapping controls a click takes the smallest one.
 - **Show more.** **View**, **Outlines** can include hidden layers and the whole area of labels, sliders and ellipses.
-- **Redo is now Ctrl+Shift+Z only.** Ctrl+Y opened the way for the outline view. In a text field it still repeats your typing.
+- **Redo is now Ctrl+Shift+Z only.** Ctrl+Y now belongs to the outline view. In a text field it still repeats your typing.
 
 To try it, open the Restaurant sample, go to **Hall audio** and press **Ctrl+Y**.
 

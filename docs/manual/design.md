@@ -99,18 +99,20 @@ Both are saved with the project.
 
 ## Outline view
 
-A transparent button or one under a shape is hard to find on the canvas. Press **Ctrl+Y**, or choose **View**, **Outlines**, then **Outline view**. **Ctrl+Shift+O** and the button in the status bar do the same. Design shows every control in lines without fills, also where another control covers it or where it stands out of the screen.
+A transparent button or one under a shape is hard to find on the canvas. Press **Ctrl+Y** once, and Design shows every control in lines without fills. Press it again to bring the colors back.
 
-![The Hall audio screen in outline view: the buttons, the slider and the texts in lines, and Mute is selected](../screenshots/studio-outline-text-light.png)
+You see a control also where another one covers it or where it stands out of the screen. The same switch is under **View**, **Outlines**, **Outline view**, on **Ctrl+Shift+O** and beside the dot grid in the status line.
+
+![Outline view in action: Ctrl+Y shows the Hall audio screen in lines, the Mute button under a shape is taken by its line and moved out, and Ctrl+Y brings the colors back](../screenshots/studio-demo-outline.gif)
 
 - **Pick a covered control.** Click its line. Inside overlapping controls a click takes the smallest one.
-- **Work as usual.** Select, move and resize. The same keys bring the colors back.
+- **Work as usual.** Select, move and resize.
 - **See more.** In **View**, **Outlines**, turn on **Include hidden layers** to show and select them, dashed. **Include object bounds** shows the whole area of a label, a slider and an ellipse.
 
 Small letters are filled so that you can read them. Logic, Try and the export do not change.
 
-> **Ctrl+Y was redo until 0.5.0**
-> Redo is **Ctrl+Shift+Z**. While you type in a field, **Ctrl+Y** still repeats your typing.
+> **In 0.5.0 Ctrl+Y is redo**
+> There the outline view has **Ctrl+Shift+O** only and shows just the edges. Redo is now **Ctrl+Shift+Z**. While you type in a field, **Ctrl+Y** still repeats your typing.
 
 ## Set the states of a button
 

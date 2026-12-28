@@ -50,6 +50,8 @@ public readonly record struct Camera(double Scale, double X, double Y)
 {
     public SKPoint ToView(double x, double y) => new((float)(x * Scale + X), (float)(y * Scale + Y));
     public (double X, double Y) ToWorld(double x, double y) => ((x - X) / Scale, (y - Y) / Scale);
+    // Another scale with this point of the window kept in place
+    public Camera ZoomedAt(double scale, double x, double y) => new(scale, x - (x - X) * scale / Scale, y - (y - Y) * scale / Scale);
 }
 
 public sealed record Placed(ScreenView Screen, double X, double Y);

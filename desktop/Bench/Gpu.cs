@@ -168,6 +168,9 @@ internal static partial class Program
             session.SelectMany(Enumerable.Range(1, size * 7 / 10).Select(i => $"p3-l{i}").ToArray());
             Frame(session.DeleteSelection);
             Time("Page switch, 30 % layers", i => session.ShowScreen(i % 2 == 0 ? "p1" : "p3"));
+            // Every frame of a zoom has a scale of its own, so nothing drawn before it is of use (05-119)
+            session.ShowScreen("p1");
+            Time("Zoom", i => window.View = new Camera(.5 * Math.Pow(1.005, i % 100), 40, 40));
             Console.WriteLine($"Frames drawn: {frames}; GPU renewals: {surface.Renewals}");
             window.SaveProject(); // Only the generated temporary project is changed.
             return rows;

@@ -122,6 +122,7 @@ public partial class EditorWindow
         fields.Finish();
         if (Trying) ToggleTry();
         EndTool(commit: false);
+        FinishZoom();
         EndPan();
         choice.HoldHand(false);
         ChooseTool(ToolChoice.Move);

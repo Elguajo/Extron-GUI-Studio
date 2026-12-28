@@ -121,7 +121,7 @@ public partial class EditorWindow
                 new Command("ZoomIn", () => ZoomAt(1.25, Middle), Open, new Shortcut(Key.OemPlus, ctrl)) { WhileTyping = true },
                 new Command("ZoomOut", () => ZoomAt(0.8, Middle), Open, new Shortcut(Key.OemMinus, ctrl)) { WhileTyping = true },
                 new Command("Fit", Fit, Open, new Shortcut(Key.D0, ctrl)) { WhileTyping = true },
-                new Command("ZoomFull", () => ZoomAt(1 / camera.Scale, Middle), Open, new Shortcut(Key.D1, ctrl)) { WhileTyping = true },
+                new Command("ZoomFull", () => ZoomTo(1, Middle), Open, new Shortcut(Key.D1, ctrl)) { WhileTyping = true },
                 null,
                 new Command("DottedGrid", () => ShowGrid(!settings.DottedGrid), Open, new Shortcut(Key.OemQuotes, ctrl)) { WhileTyping = true, On = () => settings.DottedGrid },
                 new CommandMenu("OutlineMenu",

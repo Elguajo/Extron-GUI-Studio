@@ -127,8 +127,15 @@ internal static partial class Program
 
         // Keys that came with the menu
         ModifierKeys ctrl = ModifierKeys.Control;
-        Check(window.EditKey(Key.D1, ctrl) && Math.Abs(window.View.Scale - 1) < 1e-9, "Ctrl+1: 100 %");
-        Check(window.EditKey(Key.OemPlus, ctrl) && Math.Abs(window.View.Scale - 1.25) < 1e-9 && window.EditKey(Key.OemMinus, ctrl) && Math.Abs(window.View.Scale - 1) < 1e-9, "Ctrl+= and Ctrl+−: the zoom");
+        // The zoom glides to its goal (05-119)
+        bool Zoomed(double scale)
+        {
+            var time = System.Diagnostics.Stopwatch.StartNew();
+            while (window.Zooming && time.ElapsedMilliseconds < 3000) Settle();
+            return Math.Abs(window.View.Scale - scale) < 1e-9;
+        }
+        Check(window.EditKey(Key.D1, ctrl) && Zoomed(1), "Ctrl+1: 100 %");
+        Check(window.EditKey(Key.OemPlus, ctrl) && Zoomed(1.25) && window.EditKey(Key.OemMinus, ctrl) && Zoomed(1), "Ctrl+= and Ctrl+−: the zoom");
         Check(window.EditKey(Key.OemQuotes, ctrl) && !saved.DottedGrid && Part<ToggleButton>("StatusGrid").IsChecked == false && window.EditKey(Key.OemQuotes, ctrl) && saved.DottedGrid,
             "Ctrl+': the grid, the status bar follows");
         window.EditKey(Key.D0, ctrl);

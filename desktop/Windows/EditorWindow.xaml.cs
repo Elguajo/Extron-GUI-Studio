@@ -119,7 +119,7 @@ public partial class EditorWindow : Window
         Surface.LostMouseCapture += (_, _) => { EndTool(commit: tool?.CommitOnLostCapture == true); EndPan(); Surface.Invalidate(); };
         Closed += (_, _) =>
         {
-            StopPanFrames();
+            StopCamera();
             Loc.Instance.PropertyChanged -= languageChanged;
             Theme.Changed -= ThemeChanged;
             session.Changed -= SessionChanged;
@@ -151,7 +151,7 @@ public partial class EditorWindow : Window
     public Camera View
     {
         get => camera;
-        set { StopPanFrames(); camera = value; fitted = false; Surface.Invalidate(); }
+        set { StopCamera(); camera = value; fitted = false; Surface.Invalidate(); }
     }
 
     private void ThemeChanged()
@@ -398,20 +398,9 @@ public partial class EditorWindow : Window
     private void Fit()
     {
         if (Surface.ActualWidth <= 0) return;
-        StopPanFrames();
+        StopCamera();
         camera = SceneLayout.Fit(session, Surface.ActualWidth, Surface.ActualHeight, Covered());
         fitted = true;
-        ShowZoom();
-        Surface.Invalidate();
-    }
-
-    private void ZoomAt(double factor, Point at)
-    {
-        StopPanFrames();
-        double scale = Math.Clamp(camera.Scale * factor, 0.05, 8);
-        double k = scale / camera.Scale;
-        camera = new Camera(scale, at.X - (at.X - camera.X) * k, at.Y - (at.Y - camera.Y) * k);
-        fitted = false;
         ShowZoom();
         Surface.Invalidate();
     }
@@ -436,7 +425,7 @@ public partial class EditorWindow : Window
         double cy = (Surface.ActualHeight + inset.Top - inset.Bottom) / 2;
         double scale = Math.Min(Math.Max(1, Surface.ActualWidth - inset.Left - inset.Right - 48) / session.Size.Width,
             Math.Max(1, Surface.ActualHeight - inset.Top - inset.Bottom - 96) / session.Size.Height);
-        StopPanFrames();
+        StopCamera();
         camera = new Camera(scale, cx - (page.X + session.Size.Width / 2.0) * scale,
             cy - (page.Y + session.Size.Height / 2.0) * scale);
         ShowZoom();
@@ -452,6 +441,7 @@ public partial class EditorWindow : Window
             session.StopTry();
             if (beforeTry is { } previous)
             {
+                StopCamera();
                 (camera, fitted) = previous;
                 beforeTry = null;
                 ShowZoom();
@@ -462,6 +452,7 @@ public partial class EditorWindow : Window
         }
         try
         {
+            FinishZoom();
             beforeTry = (camera, fitted);
             session.StartTry();
             Fit();
@@ -662,6 +653,7 @@ public partial class EditorWindow : Window
     {
         if (next is null) return;
         EndTool(commit: false);
+        StopZoom();  // a gesture measures by the scale it began at
         tool = next;
         if (next.ScrollsAtEdge) CompositionTarget.Rendering += EdgeFrame;
         if (next.PulledLink is not null) hoverLink = null;  // the arrow has left the place it was found at
@@ -735,6 +727,7 @@ public partial class EditorWindow : Window
             if (clickedFrom is { } first && (at - first).Length > ClickReach) clickedFrom = null;
             if (panTarget is null) CompositionTarget.Rendering += PanFrame;
             panTarget = (panTarget ?? new Point(camera.X, camera.Y)) + (at - from);
+            zoom.Shift(at.X - from.X, at.Y - from.Y);
             panFrom = at;
             fitted = false;
             return;
@@ -846,8 +839,6 @@ public partial class EditorWindow : Window
         _ => null
     };
 
-    private void SurfaceWheel(object sender, MouseWheelEventArgs e) => ZoomAt(Math.Exp(e.Delta / 120.0 * 0.15), e.GetPosition(Surface));
-
     private void StartPan(Point at)
     {
         EndPan();
@@ -896,8 +887,6 @@ public partial class EditorWindow : Window
         MoveCamera(target);
     }
 
-    private void ZoomIn(object sender, RoutedEventArgs e) => ZoomAt(1.25, Middle);
-    private void ZoomOut(object sender, RoutedEventArgs e) => ZoomAt(0.8, Middle);
     private void FitClick(object sender, RoutedEventArgs e) => Fit();
 
     // "Press → Audio", "Press → show Volume", "Release → hide Volume"

@@ -22,12 +22,13 @@
 
 ## Общее ядро с Jilo
 
-Studio и [Jilo](https://github.com/Jilo-App/jilo) — разные программы на одном ядре, общую правку пишем один раз. Решение от 27.12.2026. [Устройство](docs/development/ARCHITECTURE.md#the-shared-core).
+Studio и [Jilo](https://github.com/Jilo-App/jilo) — разные программы на одном ядре, общую правку пишем один раз, в Studio. Решения от 27 и 28.12.2026. [Устройство](docs/development/ARCHITECTURE.md#the-shared-core).
 
 - **Общие папки** перечислены в [paths.txt](tools/shared/paths.txt): Core, Canvas, Windows, их тесты и другие. Ничего про Extron, GDL и тачпанели в них не добавляйте, это проверяет `BoundaryTests`. Строки с `!` — руководства, у каждой программы они свои.
 - **Своё у Studio** — [integrations/extron](integrations/extron) (экспорт, его окно, SGDL и их проверки), [editions/ExtronStudio](editions/ExtronStudio) (название, значки, тачпанели, номера ID), `lib/ExtronStudio.GDL` и установщик.
-- **Коммиты.** Общую правку и правку для Extron делайте отдельными коммитами. Общее из Jilo берите скриптом `tools/shared/take.ps1`, файлы вручную не копируйте.
-- **Проверки.** `./dev.ps1 test` запускает общие проверки на редакции Jilo и проверки Studio.
+- **Порядок.** Общее ядро правьте здесь. Jilo каждый час сам забирает последний коммит Studio с зелёным CI и проверяет его у себя ([сценарий](https://github.com/Jilo-App/jilo/blob/main/.github/workflows/take-studio.yml)). В Jilo ядро не правьте. Если правка там всё же появилась, заберите её скриптом `tools/shared/take.ps1`, файлы вручную не копируйте.
+- **Коммиты.** Общую правку и правку для Extron делайте отдельными коммитами.
+- **Проверки.** `./dev.ps1 test` запускает общие проверки на редакции Jilo и проверки Studio. Замеры скорости делайте только здесь, повторять их в Jilo не нужно.
 
 ## Цели и решения пользователя
 

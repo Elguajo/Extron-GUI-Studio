@@ -17,6 +17,7 @@ Find the current decision and its original record before changing behavior. This
 | Extron IDs | The rules of Object ID and Control ID belong to Studio, a project keeps the numbers alone. An issued number never changes, an element that lacks one gets it when the project opens. A person may set a Control ID, nobody sets an Object ID, an agent sets neither. | [05-112, owner decision 27.12.2026](../history/05-112-extron-in-shared-core.md#решения-владельца-от-27122026) |
 | Offline Page | The core has a common special screen, Studio gives its name and meaning. | [05-112](../history/05-112-extron-in-shared-core.md) |
 | Earlier formats | Projects of versions 1 to 3 are read in the shared core, because Jilo's own earlier projects need it too. | [05-112](../history/05-112-extron-in-shared-core.md) |
+| Shared core | The core common with Jilo is edited in Studio. Jilo takes it every hour after both sets of checks. Speed is measured in Studio only. | [05-111, owner decision 28.12.2026](../history/05-111-shared-transfer.md) |
 | Logic actions | Back and Hide All Popups are deferred pending the owner's decision on the format. | [05-084](../history/05-084-logic-tools.md), [current step](../CURRENT.md) |
 | Documentation | User manual in Markdown under `docs/manual`, published via the separate documentation site. | [Documentation decision](../reference/DOCUMENTATION.ru.md#решение) |
 | Releases | Dev and Stable are the two channels. Promotion requires the regression checks and owner acceptance. | [Governance](../../GOVERNANCE.md#releases) |

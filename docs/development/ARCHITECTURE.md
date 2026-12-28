@@ -28,9 +28,9 @@ A feature that helps someone who has never heard of Extron is common: write it o
 
 1. **Write one example.** Change the color Accent: Mute and Volume follow, one undo brings both back.
 2. **Decide what reaches the GDL before writing code:** a native control, final values, or a picture named in the export report. Nothing visible may be lost silently.
-3. **Write the common part in the Jilo repository,** on its own branch. Start with the operation in Core, its test and undo, then add the gesture and the button. The editor, keys and agent commands call the same operation.
-4. **Take it into Studio** with `take.ps1`, as described below.
-5. **Add the export in Studio** as a separate commit and check the GDL.
+3. **Write the common part here,** in the shared folders. Start with the operation in Core, its test and undo, then add the gesture and the button. The editor, keys and agent commands call the same operation.
+4. **Add the export** as a separate commit and check the GDL.
+5. **Jilo takes the common part by itself,** as described below.
 
 Fractional coordinates work this way. The project keeps hundredths of a pixel, [GdlSource](../../integrations/extron/Export/GdlSource.cs) rounds them, and the export window names the rounded controls.
 
@@ -49,7 +49,11 @@ Studio and [Jilo](https://github.com/Jilo-App/jilo) are two programs on one edit
 
 A project keeps Object ID and Control ID under `integrations.extron.ids` of an element and its touch panel under `canvas.preset`. `GdlSource` puts them back where the export expects them.
 
-**Work on it once.** Put a common change and an Extron change in separate commits. Take the other program's common changes as a merge, never by copying files:
+**Work on it once, in Studio.** Put a common change and an Extron change in separate commits. Every hour [a workflow of Jilo](https://github.com/Jilo-App/jilo/blob/main/.github/workflows/take-studio.yml) looks for the newest commit on `main` that passed the checks of Studio. It merges the shared folders, runs the checks of Jilo and only then moves Jilo's `main`. To have it at once, run `gh workflow run take-studio.yml -R Jilo-App/jilo`.
+
+**When it fails.** Nothing reaches Jilo's `main`, and GitHub reports the failed run. If the checks failed, the merge stays on Jilo's branch `studio-core`: fix the core in Studio, and the next hour takes the fix. If both programs changed the same lines, make the merge by hand.
+
+**By hand.** Leave the core alone in Jilo. A change that did begin there comes to Studio as a merge, never by copying files:
 
 ```powershell
 git fetch https://github.com/Jilo-App/jilo.git main

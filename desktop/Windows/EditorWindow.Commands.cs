@@ -165,14 +165,14 @@ public partial class EditorWindow
 
     // The keys (05-034): the command that has them, the arrows (1 px, Shift 10 px, as PopkaStudio main.js) and Esc during
     // a drag. While a field is typed into only the commands that allow it; nothing during a gesture but Esc. False: the
-    // key did nothing here. Public for the tests.
-    public bool EditKey(Key key, ModifierKeys modifiers)
+    // key did nothing here. repeat: the key is held down; a switch turns once for a press. Public for the tests.
+    public bool EditKey(Key key, ModifierKeys modifiers, bool repeat = false)
     {
         if (RowDragging) { if (key == Key.Escape) EndRowDrag(); return true; }
         bool typing = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
         if (tool is not null && !typing) { if (key == Key.Escape) FinishTool(commit: false); return true; }
         if (commands.Values.FirstOrDefault(command => command.Has(key, modifiers)) is { } command)
-            return (!typing || command.WhileTyping) && command.Run();
+            return (!typing || command.WhileTyping) && (repeat && command.On is not null || command.Run());
         if (typing || WelcomeOpen || modifiers is not (ModifierKeys.None or ModifierKeys.Shift) || !session.CanEdit || session.Selection is null) return false;
         int step = modifiers == ModifierKeys.Shift ? 10 : 1;
         (int dx, int dy) = key switch

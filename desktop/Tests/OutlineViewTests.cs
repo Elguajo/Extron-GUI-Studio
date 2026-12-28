@@ -104,7 +104,10 @@ internal static partial class Program
         Check(command is { Text: "Outline view", Keys: "Ctrl+Y" } && command.On!() == false && window.EditKey(Key.Y, ModifierKeys.Control) && command.On() && Inside() == Palette.Ring && fill != Palette.Ring,
             "outline view: Ctrl+Y shows the lines, as in Illustrator");
         Check(button is { IsChecked: true, IsEnabled: true } && ((System.Windows.Controls.TextBlock)window.FindName("Status")).Text == "Outline view. Ctrl+Y brings the colors back", "outline view: the status bar shows it and names the way back");
-        Check(window.EditKey(Key.O, ModifierKeys.Control | ModifierKeys.Shift) && !command.On!() && button.IsChecked == false && window.EditKey(Key.O, ModifierKeys.Control | ModifierKeys.Shift) && command.On(), "outline view: Ctrl+Shift+O does the same, as in Figma");
+        Check(window.EditKey(Key.Y, ModifierKeys.Control, repeat: true) && window.EditKey(Key.Y, ModifierKeys.Control, repeat: true) && window.EditKey(Key.Y, ModifierKeys.Control, repeat: true) && command.On!() && Inside() == Palette.Ring,
+            "outline view: a held key switches once");
+        Check(window.EditKey(Key.Y, ModifierKeys.Control) && !command.On!() && button.IsChecked == false && Inside() == fill && window.View == camera && ReferenceEquals(own.Document, document), "outline view: the second Ctrl+Y brings the usual view back");
+        Check(window.EditKey(Key.O, ModifierKeys.Control | ModifierKeys.Shift) && command.On!() && window.EditKey(Key.O, ModifierKeys.Control | ModifierKeys.Shift) && !command.On!() && window.EditKey(Key.Y, ModifierKeys.Control) && command.On!(), "outline view: Ctrl+Shift+O does the same, as in Figma");
         Check(ReferenceEquals(own.Document, document) && own.Undo() && window.EditKey(Key.Z, ModifierKeys.Control | ModifierKeys.Shift) && ReferenceEquals(own.Document, document), "outline view: Ctrl+Shift+Z is the redo");
         own.Select(null);
 

@@ -526,7 +526,7 @@ public partial class EditorWindow : Window
             else if (key == Key.Escape || commands["SettingsCommand"].Has(key, modifiers)) { ShowSettings(false); e.Handled = true; }
             return;
         }
-        if (EditKey(key, modifiers)) { e.Handled = true; return; }
+        if (EditKey(key, modifiers, e.IsRepeat)) { e.Handled = true; return; }
         if (key == Key.F10 && modifiers == ModifierKeys.None) { OpenMenu(); e.Handled = true; return; }
         if (WelcomeOpen) { if (key == Key.Escape && canResume) { CloseWelcome(); e.Handled = true; } return; }
         if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase || modifiers != ModifierKeys.None) return;

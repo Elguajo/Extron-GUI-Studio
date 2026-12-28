@@ -152,22 +152,22 @@ public partial class EditorWindow
         FitTabs();
     }
 
-    // From the left side panel's edge to the right one's, as the Control Panel below; where a panel is folded or away, as
-    // far as the buttons beside the tabs
+    // From the left side panel's edge, or the buttons where it is folded or away, to the search. The right end does not
+    // follow the right panel: the row stays in place while that panel is resized, folded or detached
     private void FitTabs()
     {
         if (TopBar.ActualWidth <= 0 || !TopTools.IsArrangeValid || !FindButton.IsArrangeValid) return;
         double tools = TopTools.TranslatePoint(new Point(TopTools.ActualWidth, 0), TopBar).X;
         double find = FindButton.TranslatePoint(new Point(), TopBar).X;
         double start = Math.Max(tools, Docked(DockSide.Left)), end = find - 8;
-        if (!WelcomeOpen) end = Math.Min(end, TopBar.ActualWidth - Docked(DockSide.Right));
-        else
+        if (WelcomeOpen)
         {
             // The page's side ends where the tabs begin, so they stay in place; both panels docked at the left are too wide for it
             start = Math.Min(start, Math.Max(tools, HomeSideMost));
             HomeSide.Width = start;
         }
         TopTabs.Margin = new(start, 0, 0, -1);
+        TopField.Margin = new(start, 0, 0, 0);
         double room = Math.Max(0, end - start);
         TopTabs.Width = room;
         var (each, shown) = TabRow.Widths(row.Count, room - PlusWidth);

@@ -1219,6 +1219,8 @@
   <!-- The top bar (05-034), Windows' caption and the menu in one: the editor's icon hides the menu, as Figma's -->
   <local:Card x:Name="TopBar" Flat="True" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
    <Grid>
+   <!-- The bar is dark from the tabs to its end, under the search and the window's buttons: one row with no line in it -->
+   <Border x:Name="TopField" Background="{DynamicResource Backdrop}"/>
    <DockPanel LastChildFill="False">
     <Menu x:Name="TopMenu" DockPanel.Dock="Left" IsMainMenu="False" FontFamily="Segoe UI" FontSize="13" Background="Transparent" VerticalAlignment="Center" Margin="6,0,4,0" WindowChrome.IsHitTestVisibleInChrome="True">
      <MenuItem x:Name="MainMenuItem" Style="{StaticResource MenuIcon}" ToolTip="{local:T MainMenu}" AutomationProperties.Name="{local:T MainMenu}"/>
@@ -1271,13 +1273,12 @@
      </StackPanel>
     </Button>
    </DockPanel>
-   <!-- The project tabs (05-054) between the side panels. The place they leave moves the window -->
+   <!-- The project tabs (05-054) from the left side panel to the search. The place they leave moves the window -->
    <!-- Darker than the bar, so that the shown tab stands out of the row; the tabs reach over the line at its bottom -->
    <local:Card x:Name="TopTabs" Flat="True" HorizontalAlignment="Left" Margin="0,0,0,-1" Background="{DynamicResource Backdrop}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
    <DockPanel LastChildFill="False" Margin="0,0,0,-1">
-    <!-- Over the side panels' own lines, so that each goes on up to the top of the window -->
+    <!-- Over the left side panel's own line, which so goes on up to the top of the window -->
     <Border DockPanel.Dock="Left" Width="1" Margin="-1,0,0,0" Background="{DynamicResource Line}"/>
-    <Border DockPanel.Dock="Right" Width="1" Margin="0,0,-1,0" Background="{DynamicResource Line}"/>
     <ItemsControl x:Name="ProjectTabs" DockPanel.Dock="Left" Focusable="False" WindowChrome.IsHitTestVisibleInChrome="True" AutomationProperties.Name="{local:T Tabs}">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
      <ItemsControl.ItemTemplate>

@@ -2,6 +2,22 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
+## 0.5.1 · Outline view in full · Unreleased
+
+### See and pick what is covered
+
+The outline view now shows the form of each control: letters, the track and thumb of a slider, an ellipse, the parts that stand out of the screen. Press **Ctrl+Y**, as in Illustrator. **Ctrl+Shift+O** works too.
+
+![The Hall audio screen in outline view: the buttons, the slider and the texts in lines, and Mute is selected](docs/screenshots/studio-outline-text-light.png)
+
+- **Pick by the line.** Click the line of a covered control to select it. Inside overlapping controls a click takes the smallest one.
+- **Show more.** **View**, **Outlines** can include hidden layers and the whole area of labels, sliders and ellipses.
+- **Redo is now Ctrl+Shift+Z only.** Ctrl+Y opened the way for the outline view. In a text field it still repeats your typing.
+
+To try it, open the Restaurant sample, go to **Hall audio** and press **Ctrl+Y**.
+
+[Details and tests](docs/history/05-117-outline-view-full.md) · [Manual](docs/manual/design.md#outline-view)
+
 ## 0.5.0 · Outline view and safer projects · 2026-12-27
 
 **Dev v0.5.0-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.0-preview) · [Build from source](README.md#run-from-source)

@@ -162,7 +162,7 @@ The restaurant is made up. [Boardroom](editions/ExtronStudio/samples/Boardroom.j
 | **Alt+drag** | Pull out a copy |
 | **Ctrl+G** · **Ctrl+Shift+G** | Group · ungroup |
 | **Ctrl+2** · **Ctrl+3** | Lock · hide, with **Alt** unlock all · show all |
-| **Ctrl+Z** · **Ctrl+Y** | Undo · redo |
+| **Ctrl+Z** · **Ctrl+Shift+Z** | Undo · redo |
 | **Ctrl+N** · **Ctrl+O** · **Ctrl+S** | New canvas · open · save |
 | **Ctrl+Tab** · **Ctrl+Shift+Tab** · **Ctrl+W** | Next · previous · close tab |
 | **Ctrl+K** · **F10** · **Ctrl+/** | Find a command · open the menu · all shortcuts |

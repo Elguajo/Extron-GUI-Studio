@@ -99,11 +99,18 @@ Both are saved with the project.
 
 ## Outline view
 
-A transparent button or one under a shape is hard to find on the canvas. Press **Ctrl+Shift+O**, or choose **View**, then **Outline view**. Design shows the edge of every control without fills and text, also where another control covers it.
+A transparent button or one under a shape is hard to find on the canvas. Press **Ctrl+Y**, or choose **View**, **Outlines**, then **Outline view**. **Ctrl+Shift+O** and the button in the status bar do the same. Design shows every control in lines without fills, also where another control covers it or where it stands out of the screen.
 
-![The Hall audio screen in outline view: only the edges of the card, the buttons and the sliders, and Mute is selected](../screenshots/studio-outline-light.png)
+![The Hall audio screen in outline view: the buttons, the slider and the texts in lines, and Mute is selected](../screenshots/studio-outline-text-light.png)
 
-You can select, move and resize as usual. A click still takes the front control, so pick a covered one in **Pages and layers**. Layers you have hidden stay hidden. The same keys bring the colors back. Logic, Try and the export do not change.
+- **Pick a covered control.** Click its line. Inside overlapping controls a click takes the smallest one.
+- **Work as usual.** Select, move and resize. The same keys bring the colors back.
+- **See more.** In **View**, **Outlines**, turn on **Include hidden layers** to show and select them, dashed. **Include object bounds** shows the whole area of a label, a slider and an ellipse.
+
+Small letters are filled so that you can read them. Logic, Try and the export do not change.
+
+> **Ctrl+Y was redo until 0.5.0**
+> Redo is **Ctrl+Shift+Z**. While you type in a field, **Ctrl+Y** still repeats your typing.
 
 ## Set the states of a button
 

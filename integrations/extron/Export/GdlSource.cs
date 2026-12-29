@@ -35,6 +35,13 @@ internal static class GdlSource
             foreach (var layer in screen["layers"]!.AsArray().OfType<JsonObject>())
             {
                 foreach (string mark in Marks) layer.Remove(mark);
+                // The version 5 snapshot holds the resolved button like any other control. The panel gets those
+                // values, while the references and overrides stay in the editable source project.
+                if (document.IsComponentInstance(layer))
+                {
+                    layer.Remove("component");
+                    layer.Remove("overrides");
+                }
                 Lift(layer);
                 if (Fraction(layer) is { } rect) layer["rect"] = Whole(rect);
                 layer.TryAdd("controlId", null);  // EXUI/5 and the GDL library expect the field on every layer

@@ -63,6 +63,9 @@ public static class StudioExporter
         if (document.Behavior is not null)
             throw new InvalidDataException("Studio/2 projects cannot be exported yet. Keep pages and links in the Studio format.");
         var data = GdlSource.Of(document);
+        // EXUI has no project binding section, so it cannot carry an Extron binding contract.
+        if ((data["integrations"] as JsonObject)?["extron"] is JsonObject extron && extron.ContainsKey("bindingFormat"))
+            throw new InvalidDataException("Extron project bindings cannot be exported to EXUI yet.");
         var elements = data["layers"]!.AsArray();
         foreach (var node in elements)
         {

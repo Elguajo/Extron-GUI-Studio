@@ -1,0 +1,136 @@
+{
+  "schema": "jilo/5",
+  "metadata": {
+    "name": "Room"
+  },
+  "library": {
+    "assets": [],
+    "styles": [
+      {
+        "key": "primary",
+        "fill": "#2458CE"
+      }
+    ],
+    "components": [
+      {
+        "key": "nav-button",
+        "kind": "button",
+        "style": "primary",
+        "properties": {
+          "text": "Home"
+        }
+      }
+    ]
+  },
+  "integrations": {
+    "example": {
+      "version": 1,
+      "bindingFormat": "jilo/bindings-1",
+      "bindings": [
+        {
+          "key": "audio-action",
+          "target": "open-audio",
+          "data": {
+            "channel": 7
+          }
+        }
+      ]
+    }
+  },
+  "document": {
+    "canvas": {
+      "width": 1280,
+      "height": 800,
+      "preset": "tlp-pro-1025m"
+    },
+    "startPage": "home",
+    "pages": [
+      {
+        "page": {
+          "key": "home",
+          "name": "Home",
+          "integrations": {
+            "extron": {
+              "ids": {
+                "objectId": 118
+              }
+            }
+          }
+        },
+        "layers": [
+          {
+            "key": "open-audio",
+            "component": "nav-button",
+            "rect": [
+              112.25,
+              80,
+              160,
+              48
+            ],
+            "overrides": {
+              "text": "Audio"
+            },
+            "integrations": {
+              "extron": {
+                "ids": {
+                  "objectId": 116,
+                  "controlId": 8110
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "page": {
+          "key": "audio",
+          "name": "Audio",
+          "integrations": {
+            "extron": {
+              "ids": {
+                "objectId": 134
+              }
+            }
+          }
+        },
+        "layers": [
+          {
+            "key": "audio-home",
+            "component": "nav-button",
+            "rect": [
+              112.25,
+              80,
+              160,
+              48
+            ],
+            "integrations": {
+              "extron": {
+                "ids": {
+                  "objectId": 121,
+                  "controlId": 8112
+                }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "popups": [],
+    "links": [
+      {
+        "key": "to-audio",
+        "source": "open-audio",
+        "event": "press",
+        "action": "navigate",
+        "target": "audio"
+      },
+      {
+        "key": "to-home",
+        "source": "audio-home",
+        "event": "press",
+        "action": "navigate",
+        "target": "home"
+      }
+    ]
+  }
+}

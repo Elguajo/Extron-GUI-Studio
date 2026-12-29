@@ -136,6 +136,7 @@ internal static partial class Program
 
         SaveEvidence(home, moved, renamed);
         RunWholePixels(home);
+        CheckComponentExport(home, Directory.CreateDirectory(Path.Combine(dir, "component-export")).FullName);
         RunNativePages(Directory.CreateDirectory(Path.Combine(dir, "pages")).FullName);
         RunNativeLayouts(home, Directory.CreateDirectory(Path.Combine(dir, "layouts")).FullName, Edited);
     }

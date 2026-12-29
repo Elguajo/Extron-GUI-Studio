@@ -10,6 +10,7 @@ public sealed class LayerClip
     private const string Schema = "jilo/layers-2";
     private const string InstanceSchema = "jilo/layers-3";
     internal bool HasInstances { get; init; }
+    internal string? CutToken { get; set; }
 
     public string Origin { get; }
     internal IReadOnlyList<JsonObject> Layers { get; }
@@ -32,12 +33,17 @@ public sealed class LayerClip
         return Pixels.Read(layer["rect"]!.AsArray());
     }
 
-    public string Write() => new JsonObject
+    public string Write()
     {
-        ["schema"] = HasInstances ? InstanceSchema : Schema, ["origin"] = Origin, ["screen"] = Screen,
-        ["layers"] = new JsonArray([.. Layers.Select(layer => layer.DeepClone())]),
-        ["links"] = new JsonArray([.. Links.Select(link => link.DeepClone())])
-    }.ToJsonString();
+        var root = new JsonObject
+        {
+            ["schema"] = HasInstances ? InstanceSchema : Schema, ["origin"] = Origin, ["screen"] = Screen,
+            ["layers"] = new JsonArray([.. Layers.Select(layer => layer.DeepClone())]),
+            ["links"] = new JsonArray([.. Links.Select(link => link.DeepClone())])
+        };
+        if (CutToken is not null) root["cut"] = CutToken;
+        return root.ToJsonString();
+    }
 
     // Any program can write to the clipboard, so what is not a clip of the editor is null and never reaches a document
     public static LayerClip? Read(string? text)
@@ -53,7 +59,7 @@ public sealed class LayerClip
                 item is JsonObject layer && layer["component"] is JsonValue reference &&
                 reference.TryGetValue<string>(out var key) && DocumentRules.IsKey(key))) return null;
             return new(root["origin"]!.GetValue<string>(), root["layers"]!.AsArray().Select(layer => layer!.AsObject()), root["links"]!.AsArray().Select(link => link!.AsObject()),
-                root["screen"]?.GetValue<string>()) { HasInstances = schema == InstanceSchema };
+                root["screen"]?.GetValue<string>()) { HasInstances = schema == InstanceSchema, CutToken = root["cut"]?.GetValue<string>() };
         }
         catch (Exception ex) when (ex is JsonException or InvalidDataException or InvalidOperationException or NullReferenceException or FormatException) { return null; }
     }
@@ -110,13 +116,16 @@ public sealed partial class Document
     // cut layers come back as they were, and a second paste of them, or a copy beside the original, gets its own.
     // home: the clip was taken in this project, so its links know their screens and every pasted button gets them.
     public LayerCopies PasteLayers(LayerClip clip, IReadOnlyCollection<string> screenKeys, double dx = 0, double dy = 0, bool home = false)
+        => PasteLayers(clip, screenKeys, dx, dy, home, null);
+
+    internal LayerCopies PasteLayers(LayerClip clip, IReadOnlyCollection<string> screenKeys, double dx, double dy, bool home, IReadOnlySet<string>? restoring)
     {
         if (screenKeys.Count == 0) throw new InvalidOperationException("No screens are given.");
         var draft = new Draft(this);
         var screens = draft.Screens;
         var keys = KeysOf(screens);
         var numbers = NumbersOf(screens);
-        ReserveLinkEnds(keys);
+        ReserveLinkEnds(keys, home ? restoring : null);
         foreach (var link in Behavior?.Links ?? []) keys.Add(link.Key);
         foreach (var link in clip.Links) keys.Add(link["key"]!.GetValue<string>());  // these come back with their layers
         var groups = GroupKeys(screens);

@@ -204,6 +204,7 @@ public sealed partial class EditorSession
     private void Begin(Func<Document> create)
     {
         if (!Blank) throw new InvalidOperationException("The project has its canvas already.");
+        cutBindings = null;
         first = create();
         history = new EditHistory(first, clock);
         (Blank, fromBlank) = (false, true);
@@ -745,6 +746,7 @@ public sealed partial class EditorSession
     public bool Undo()
     {
         if (Trying || !CanUndo) return false;
+        cutBindings = null;
         if (history.Undo()) { Commit(history.Current); return true; }
         if (!fromBlank) return false;
         (Blank, Mode, Selected) = (true, EditorMode.Design, []);
@@ -755,6 +757,7 @@ public sealed partial class EditorSession
     public bool Redo()
     {
         if (Trying || !CanRedo) return false;
+        cutBindings = null;
         if (Blank) Blank = false;
         else history.Redo();
         Commit(history.Current);
@@ -773,6 +776,11 @@ public sealed partial class EditorSession
 
     private void Commit(Document document, bool moved = false)
     {
+        if (cutBindings is { } cut)
+        {
+            var missing = document.Bindings.Where(binding => binding.Missing).Select(binding => binding.Target).ToHashSet(StringComparer.Ordinal);
+            if (!cut.Targets.IsSubsetOf(missing)) cutBindings = null;
+        }
         var before = moved && picked?.Of(Screens, Selected) == true ? picked : null;
         Screens = Read(document, Screens, geometryOnly: moved);
         if (before is not null) Now.Moved(before);

@@ -292,8 +292,14 @@ public sealed partial class Document
 
     // A link that lost its end keeps the key for repair, so a new page or copy must not take that key over:
     // the link would silently start working with another element.
-    private void ReserveLinkEnds(HashSet<string> keys)
+    private void ReserveLinkEnds(HashSet<string> keys, IReadOnlySet<string>? restoring = null)
     {
+        if (Project5 is not null && frame.ContainsKey(Integrations.Field))
+            foreach (var entry in IntegrationBindings.Entries(frame))
+            {
+                var target = entry.Binding["target"]!.GetValue<string>();
+                if (restoring?.Contains(target) != true) keys.Add(target);
+            }
         foreach (var link in Behavior?.Links ?? [])
         {
             keys.Add(link.Source);

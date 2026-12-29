@@ -4,6 +4,9 @@ namespace Editor.Core.Model;
 
 public sealed partial class Document
 {
+    // Older documents can contain an unrelated, opaque field named "component".
+    public bool IsComponentInstance(JsonObject layer) => Library5 is not null && layer.ContainsKey("component");
+
     private ComponentLibrary Components => Project5 is null
         ? throw new InvalidOperationException("Components require a version 5 project.")
         : Library5 ?? ComponentLibrary.Empty;

@@ -57,6 +57,9 @@ internal static partial class Program
         CheckProjectV5(dir);
         CheckInstanceEditing(dir);
         CheckComponentInstances(dir);
+        CheckIntegrationBindings(dir);
+        CheckBindingCreation();
+        CheckBindingClipboard();
         CheckProjectSetup();
         CheckHistoryMemory();
         CheckSpeed(dir);

@@ -48,7 +48,7 @@ internal static class Jilo5
             DocumentRules.CheckPlace(page);
         }
         if (root.ContainsKey(Integrations.Field)) document[Integrations.Field] = root[Integrations.Field]?.DeepClone();
-        Integrations.Check(document);
+        IntegrationBindings.Check(document);
         return new JsonObject { ["schema"] = "jilo/4", ["document"] = document };
     }
 
@@ -58,6 +58,7 @@ internal static class Jilo5
         if (Text(root["schema"]) != "jilo/4") throw Unsupported("schema");
         // Envelope supplies a fresh snapshot, never a frame shared with another edit.
         var document = Object(Take(root, "document"), "document");
+        IntegrationBindings.Check(document);
         var metadata = new JsonObject { ["name"] = Take(document, "name") };
         if (string.IsNullOrWhiteSpace(Text(metadata["name"]))) throw Unsupported("name");
         var library = new JsonObject { ["assets"] = Take(document, "resources") ?? new JsonArray() };

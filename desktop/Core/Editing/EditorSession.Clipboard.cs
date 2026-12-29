@@ -7,10 +7,12 @@ public sealed partial class EditorSession
     // ---------- Cut, copy and paste (05-075) ----------
 
     private readonly string origin = Guid.NewGuid().ToString("N");
+    private (string Text, HashSet<string> Targets)? cutBindings;
 
     public LayerClip CopySelection()
     {
         RequireEdit();
+        cutBindings = null;
         return Document.TakeLayers(Taken, origin);
     }
 
@@ -18,8 +20,15 @@ public sealed partial class EditorSession
     public void CutSelection(Action<LayerClip> keep)
     {
         RequireEdit();
-        keep(Document.TakeLayers(Taken, origin));
+        var clip = Document.TakeLayers(Taken, origin);
+        var targets = Document.Bindings.Where(binding => !binding.Missing).Select(binding => binding.Target)
+            .Intersect(clip.Layers.Select(LayerClip.KeyOf), StringComparer.Ordinal).ToHashSet(StringComparer.Ordinal);
+        if (targets.Count > 0) clip.CutToken = Guid.NewGuid().ToString("N");
+        keep(clip);
+        cutBindings = null;
         DeleteSelection();
+        targets.RemoveWhere(key => Layer(key) is not null);
+        if (targets.Count > 0) cutBindings = (clip.Write(), targets);
     }
 
     // Onto the screen shown, round a point of it, as Illustrator pastes into the middle of the view; no point: the middle
@@ -69,7 +78,12 @@ public sealed partial class EditorSession
     // One undo step. What landed on the screen shown is selected.
     private void Put(LayerClip clip, IReadOnlyList<string> screens, double dx, double dy)
     {
-        var pasted = Document.PasteLayers(clip, screens, dx, dy, clip.Origin == origin);
+        bool home = clip.Origin == origin;
+        // The clipboard alone cannot authorize reuse of a missing binding target. Only the exact
+        // clip issued by this session's successful cut can restore it, once.
+        var restoring = home && cutBindings is { } cut && cut.Text == clip.Write() ? cut.Targets : null;
+        var pasted = Document.PasteLayers(clip, screens, dx, dy, home, restoring);
+        cutBindings = null;
         if (screens[0] == ActiveScreen) Selected = [.. pasted.Keys.Take(clip.Count)];
         Commit(history.Apply(_ => pasted.Document));
     }

@@ -70,8 +70,13 @@ public sealed partial class Document
     }
 
     // Explicit conversion for a copy. Never change the format of the open document.
-    public Document AsJilo5() => Project5 is not null ? this :
-        new Document(frame, layers, Size, Behavior) { Project5 = new(new JsonObject(), null) };
+    public Document AsJilo5()
+    {
+        if (Project5 is not null) return this;
+        // A version 4 vendor may have used the new reserved field for its own format.
+        IntegrationBindings.Check(frame);
+        return new Document(frame, layers, Size, Behavior) { Project5 = new(new JsonObject(), null) };
+    }
 
     internal JsonObject Envelope()
     {

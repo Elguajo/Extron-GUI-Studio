@@ -24,7 +24,19 @@ Start Studio. The first start shows four examples. Open **Home** or **Audio** to
 
 ## Update or remove
 
-Run the installer of the new version. It removes the previous one first. To remove Studio, use the list of installed apps in Windows.
+Studio 0.5.1 and earlier require a manual update. Save your work, close Studio and run the new installer. Use this method once more when the first version with built-in updates ships.
+
+### Built-in updates
+
+In versions with built-in updates, Studio checks GitHub for a newer version on your channel at startup and every six hours. You can keep working offline. If there is no update, the title bar stays unchanged.
+
+1. Select **Update available** in the title bar to download the installer. You can keep editing while the percentage changes.
+2. After Studio verifies the download, select **Update and restart**. Close any other instances of Studio first.
+3. Save changes when prompted. **Cancel** keeps the editor open and stops installation. If you close Studio normally, you will need to download the update again.
+
+Studio reopens saved project files that are still available. If an update fails, you can download the installer manually. Builds run directly from the source do not check for updates.
+
+To remove Studio, use the list of installed apps in Windows.
 
 ## Run from the source
 

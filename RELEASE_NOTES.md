@@ -2,9 +2,9 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.5.2 · Updates inside the editor · Unreleased
+## 0.5.2 · Updates inside the editor · 2026-12-30
 
-**Dev v0.5.2-preview.3 for Windows x64**
+**Dev v0.5.2-preview.3 for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.2-preview.3)
 
 Install this version manually if you already have Studio 0.5.1 or earlier. Future Dev updates will appear in the title bar. Select **Update available**, keep editing while the installer downloads, then select **Update and restart**. Save changes when asked. Cancel keeps the editor open.
 

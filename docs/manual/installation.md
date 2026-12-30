@@ -24,7 +24,7 @@ Start Studio. The first start shows four examples. Open **Home** or **Audio** to
 
 ## Update or remove
 
-Studio 0.5.1 and earlier require a manual update. Save your work, close Studio and run the new installer. Use this method once more when the first version with built-in updates ships.
+Studio 0.5.1 and earlier require a manual update. Save your work, close Studio and run the new installer. Use this method once more to install Studio 0.5.2-preview.3, the first release with built-in updates.
 
 ### Built-in updates
 

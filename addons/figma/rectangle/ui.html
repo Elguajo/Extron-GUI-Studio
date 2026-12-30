@@ -1,0 +1,62 @@
+<meta charset="utf-8">
+<style>
+body{font:13px/1.5 Inter,sans-serif;background:var(--figma-color-bg);color:var(--figma-color-text);margin:14px}
+button,input{border-radius:6px;padding:8px;border:1px solid var(--figma-color-border);font:inherit}
+button{background:var(--figma-color-bg-brand);color:white;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+input{width:108px}
+div{margin:9px 0}
+#report{white-space:pre-wrap;font:12px/1.55 monospace}
+</style>
+<b>Studio Rectangle</b>
+<div><button id="create">Create test rectangle</button></div>
+<input id="pin" aria-label="Pairing code" placeholder="Pairing code" maxlength="8">
+<button id="push">Send rectangle</button>
+<div><button id="pull" disabled>Return to Figma</button></div>
+<div role="status" id="report">Select a rectangle or create one on an empty page.</div>
+<script>
+const get = id => document.getElementById(id);
+const post = pluginMessage => parent.postMessage({pluginMessage},"*");
+const report = get("report");
+let ws, before, after;
+get("create").onclick = () => post({type:"create"});
+get("push").onclick = () => {
+  const code = get("pin").value;
+  if (!/^[0-9]{8}$/.test(code)) { report.textContent = "Enter 8 digits"; return; }
+  get("push").disabled = true;
+  get("create").disabled = true;
+  ws = new WebSocket("ws://localhost:38479/rectangle");
+  ws.onopen = () => ws.send(JSON.stringify({code}));
+  ws.onmessage = event => {
+    const msg = JSON.parse(event.data);
+    if (msg.type === "imported") {
+      report.textContent = before + "\nStudio: " + msg.key + " · edit on canvas";
+      get("pull").disabled = false;
+    } else if (msg.type === "ready" || msg.type === "update") post(msg);
+  };
+  ws.onclose = event => {
+    get("pull").disabled = true;
+    if (event.code === 1000 && event.reason === "verified" && after)
+      report.textContent = before + "\nPASS " + after;
+    else if (!report.textContent.startsWith("Error")) report.textContent = "Disconnected. Restart the test.";
+  };
+};
+get("pull").onclick = () => {
+  get("pull").disabled = true;
+  ws.send(JSON.stringify({type:"return"}));
+};
+window.onmessage = event => {
+  if (event.origin !== "https://www.figma.com") return;
+  const m = event.data.pluginMessage;
+  if (!m) return;
+  if (m.type === "error") {
+    report.textContent = m.text;
+    if (ws) ws.close();
+    return;
+  }
+  const label = m.id + " [" + m.rect.join(", ") + "]";
+  if (m.type === "created") report.textContent = label;
+  if (m.type === "source") { before = label + " " + m.fill; ws.send(JSON.stringify(m)); }
+  if (m.type === "ack") { after = label + " · layers " + m.count; ws.send(JSON.stringify(m)); }
+};
+</script>

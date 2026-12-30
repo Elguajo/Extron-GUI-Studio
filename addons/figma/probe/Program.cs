@@ -8,7 +8,7 @@ var app = builder.Build();
 app.UseWebSockets();
 app.MapGet("/probe", async (HttpContext context) =>
 {
-    if (!context.WebSockets.IsWebSocketRequest || context.Request.Host.Value != "127.0.0.1:38479")
+    if (!context.WebSockets.IsWebSocketRequest || context.Request.Host.Value != "localhost:38479")
         return Results.BadRequest();
 
     using var socket = await context.WebSockets.AcceptWebSocketAsync();

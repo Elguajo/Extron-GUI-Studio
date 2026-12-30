@@ -14,8 +14,8 @@ let socket, start, ack;
 run.onclick = () => {
   run.disabled = true;
   ack = null;
-  log.textContent = "Подключение к 127.0.0.1:38479…";
-  socket = new WebSocket("ws://127.0.0.1:38479/probe");
+  log.textContent = "Подключение к localhost:38479…";
+  socket = new WebSocket("ws://localhost:38479/probe");
   const timer = setTimeout(() => socket.close(), 12000);
   socket.onopen = () => post({type:"start"});
   socket.onmessage = e => {
@@ -34,7 +34,11 @@ run.onclick = () => {
 };
 window.onmessage = e => {
   const msg = e.data.pluginMessage;
-  if (e.source !== parent || !msg || socket.readyState !== WebSocket.OPEN) return;
+  if (!msg || socket.readyState !== WebSocket.OPEN) return;
+  if (e.origin !== "https://www.figma.com") {
+    log.textContent = "Unexpected origin: " + e.origin;
+    return;
+  }
   if (msg.type === "button") start = msg.x;
   else if (msg.ack) ack = msg;
   else return socket.close();

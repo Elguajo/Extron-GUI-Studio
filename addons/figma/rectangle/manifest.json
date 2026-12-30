@@ -1,0 +1,13 @@
+{
+  "name": "Studio Rectangle",
+  "id": "studio-rectangle-dev",
+  "api": "1.0.0",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "main": "code.js",
+  "ui": "ui.html",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["ws://localhost:38479"]
+  }
+}

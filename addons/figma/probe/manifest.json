@@ -8,6 +8,6 @@
   "ui": "ui.html",
   "networkAccess": {
     "allowedDomains": ["none"],
-    "devAllowedDomains": ["ws://127.0.0.1:38479"]
+    "devAllowedDomains": ["ws://localhost:38479"]
   }
 }

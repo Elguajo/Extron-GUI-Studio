@@ -10,7 +10,7 @@ Install this version manually if you already have Studio 0.5.1 or earlier. Futur
 
 Studio checks the signed release description and installer digest before running the existing installer. It reopens saved project files after a restart. The Windows installer includes .NET Desktop Runtime 10.0.16 and is unsigned.
 
-See the [installation guide](docs/manual/installation.md#built-in-updates) for the update steps.
+The released installer was tested on Windows using the public GitHub update feed. Studio detected the update, verified the download, restarted and restored two saved project tabs. [Installation guide](docs/manual/installation.md#built-in-updates) · [Release record](docs/history/05-121-desktop-updates.md).
 
 ## 0.5.1 · Type on the canvas · 2026-12-28
 

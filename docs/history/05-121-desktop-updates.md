@@ -20,3 +20,11 @@
 
 - CI кандидата 7b9d440 прошёл все три задачи ([run](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/52720912360)). Локальная ошибка Ctrl+\ не воспроизвелась на CI.
 - Подписанный [feed](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/updates) и [Studio v0.5.2-preview.3](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.2-preview.3) опубликованы. SHA-256 9F3CD3884CD4F260A9BA00904A4E11771AF50E080970000CC4AE3AB797A5D41D. Далее проверка живой загрузки и синхронизация Jilo.
+
+## 2026-12-30 · Приёмка двух опубликованных выпусков
+
+- Studio main 08e79d3 прошёл [CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/52721880508). [Сайт](https://elguajo.github.io/Extron-GUI-Studio/download/), руководство и Release Notes 0.5.2 отвечают HTTP 200 с новым текстом и ссылкой.
+- Jilo переняла Studio через [штатную синхронизацию](https://github.com/Jilo-App/Jilo/actions/runs/52722612223): все семь задач зелёные, 9cb012f в main. [v0.1.1-dev](https://github.com/Jilo-App/Jilo/releases/tag/v0.1.1-dev) и [feed](https://github.com/Jilo-App/Jilo/releases/tag/updates) опубликованы. SHA-256 7EC7B4AD98EABFA8CFCD8C0020481ABF512815F01B7BEB316B175B9FA3E290A6. Хеши двух EXE совпали с digest GitHub.
+- На компьютере владельца проверен полный сценарий через настоящий интерфейс и публичный GitHub: Studio 0.5.2-dev.2 → 0.5.2-preview.3, Jilo 0.1.0-dev.1 → 0.1.1-dev. В каждой редакции подтверждены обнаружение, загрузка с проверкой, нажатие Update and restart, новый номер в реестре и восстановление двух вкладок (UI Automation). Логи Studio-public-feed.log и Jilo-public-feed.log в build/Installer/sandbox-check. Рабочие установки оставлены на опубликованных версиях.
+- Все прежние локальные ветки и отдельный чистый worktree Studio входят в main. В Jilo локальные ветки также входят в main, собственная документация в be7aadd. Локальная папка эксперимента addons/figma/probe не относится к задаче.
+- Следующий шаг при очередном Dev-выпуске — по инструкции tools/shared/updates.md проверить новый установщик, подписать описание, загрузить точный EXE, затем сменить dev.json. Stable остаётся открытым. Восстановление при выключении питания и сертификат Authenticode не проверены.

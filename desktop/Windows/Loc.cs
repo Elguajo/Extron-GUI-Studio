@@ -92,6 +92,10 @@ public sealed class Loc : INotifyPropertyChanged
         ["CanvasOnly"] = ("Canvas only", "Только холст"),
         ["Website"] = ("Project website", "Сайт проекта"),
         ["ReportProblem"] = ("Report a problem…", "Сообщить о проблеме…"),
+        ["UpdateAvailable"] = ("↑ Update available", "↑ Доступно обновление"),
+        ["UpdateProgress"] = ("Downloading {0}%", "Загрузка {0}%"),
+        ["UpdateRestart"] = ("↻ Update and restart", "↻ Обновить и перезапустить"),
+        ["UpdateFailed"] = ("Could not update the application. Try again later.", "Не удалось обновить приложение. Повторите попытку позже."),
         ["About"] = ("About {app}", "О программе"),
         // {0} is PopkaStudio, a link
         ["AboutCredit"] = ("Based on {0} by PopaSpinka and contributors.",

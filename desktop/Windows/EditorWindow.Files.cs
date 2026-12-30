@@ -123,7 +123,7 @@ public partial class EditorWindow
         }
     }
 
-    private void TryOpen(string file)
+    internal void TryOpen(string file)
     {
         try { Open(file); }
         catch (Exception ex) when (FileError(ex)) { Warn(ex.Message); }

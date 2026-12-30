@@ -1226,6 +1226,7 @@
      <MenuItem x:Name="MainMenuItem" Style="{StaticResource MenuIcon}" ToolTip="{local:T MainMenu}" AutomationProperties.Name="{local:T MainMenu}"/>
     </Menu>
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+     <Button x:Name="UpdateButton" Visibility="Collapsed" Style="{StaticResource Flat}" Background="{DynamicResource Panel2}" Height="26" Padding="8,0" Margin="0,0,8,0" AutomationProperties.Name="{local:T UpdateAvailable}"/>
      <Button x:Name="MinimizeButton" Style="{StaticResource WindowButton}" ToolTip="{local:T Minimize}" AutomationProperties.Name="{local:T Minimize}">&#xE921;</Button>
      <Button x:Name="MaximizeButton" Style="{StaticResource WindowButton}"/>
      <Button x:Name="CloseButton" Style="{StaticResource WindowButton}" Tag="close" ToolTip="{local:T CloseWindow}" AutomationProperties.Name="{local:T CloseWindow}">&#xE8BB;</Button>

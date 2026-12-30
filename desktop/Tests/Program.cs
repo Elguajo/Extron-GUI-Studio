@@ -55,7 +55,8 @@ internal static partial class Program
         ["--shortcuts"] = (_, dir) => CheckShortcuts(dir),
         ["--theme"] = (_, dir) => { CheckThemes(dir); CheckCards(); },
         ["--dpi"] = (_, _) => { CheckDpi(); CheckCanvasLoss(); },
-        ["--names"] = (_, _) => CheckAutomationNames()
+        ["--names"] = (_, _) => CheckAutomationNames(),
+        ["--updates"] = (_, dir) => CheckUpdates(dir)
     };
 
     // An integration's own part, where the edition has one: integrations/<name>/tests.props

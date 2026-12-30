@@ -1,0 +1,13 @@
+{
+  "name": "Studio Bridge Probe",
+  "id": "studio-bridge-probe-dev",
+  "api": "1.0.0",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "main": "code.js",
+  "ui": "ui.html",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": ["ws://127.0.0.1:38479"]
+  }
+}

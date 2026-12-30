@@ -1,0 +1,44 @@
+<meta charset="utf-8">
+<style>
+body{background:var(--figma-color-bg);color:var(--figma-color-text);font:13px/1.5 Inter,sans-serif;margin:16px}
+button{background:#1769df;color:white;border:0;border-radius:6px;padding:9px 14px}
+p{min-height:40px;margin:10px 0}
+</style>
+<b>Figma ↔ Studio Core</b>
+<p id="log" role="status"></p>
+<button id="run">Проверить ещё раз</button>
+<script>
+const log = document.querySelector("#log"), run = document.querySelector("#run");
+const post = pluginMessage => parent.postMessage({pluginMessage}, "*");
+let socket, start, ack;
+run.onclick = () => {
+  run.disabled = true;
+  ack = null;
+  log.textContent = "Подключение к 127.0.0.1:38479…";
+  socket = new WebSocket("ws://127.0.0.1:38479/probe");
+  const timer = setTimeout(() => socket.close(), 12000);
+  socket.onopen = () => post({type:"start"});
+  socket.onmessage = e => {
+    try {
+      const {id, rect} = JSON.parse(e.data);
+      post({type:"result", id, rect});
+    } catch { socket.close(); }
+  };
+  socket.onclose = e => {
+    clearTimeout(timer);
+    log.textContent = ack && e.code === 1000 && e.reason === "verified"
+      ? "PASS · x " + start + " → " + ack.x + " px · ACK " + ack.ack.slice(0,8)
+      : "FAIL · Проверьте запуск Probe и порт 38479. Код " + e.code;
+    run.disabled = false;
+  };
+};
+window.onmessage = e => {
+  const msg = e.data.pluginMessage;
+  if (e.source !== parent || !msg || socket.readyState !== WebSocket.OPEN) return;
+  if (msg.type === "button") start = msg.x;
+  else if (msg.ack) ack = msg;
+  else return socket.close();
+  socket.send(JSON.stringify(msg));
+};
+run.click();
+</script>

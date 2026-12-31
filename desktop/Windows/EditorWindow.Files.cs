@@ -170,6 +170,7 @@ public partial class EditorWindow
         inspector = new(session);
         screenList = new(session, screenList?.PopupsOpen ?? true);
         status = new(session);
+        SearchIn(session);
         session.Changed += SessionChanged;
         session.StateShown += StateShown;
     }

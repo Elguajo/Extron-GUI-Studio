@@ -8,7 +8,7 @@ What stands where in Studio, and how to arrange it your way.
 
 1. **Main menu and Home.** Every command is behind the Studio icon. The house beside it opens the [Home page](projects.md#the-home-page) with your projects. Next come Undo, Redo and the switches for the panels.
 2. **Project tabs.** Each open project has its own tab, undo history and view. The plus opens a new canvas.
-3. **Screens.** Pages and popups of the project. **+ New** adds one.
+3. **Screens.** Pages and popups of the project. Click **+** to add one. Click the heading to fold the list away: it then shows the name of the open screen. **Layers** folds the same way.
 4. **Layers.** The controls of the current screen, from front to back. [Drag, lock and hide them](design.md#order-lock-and-hide-layers) here.
 5. **Control Panel.** Quick settings for what you selected: colors, font size, alignment and size. With nothing selected it counts the controls of each type and selects them.
 6. **Toolbar.** Same size, tidy up, copy appearance and layer order.
@@ -22,6 +22,13 @@ What stands where in Studio, and how to arrange it your way.
 Press **Ctrl+K** and type a part of its name. The list also shows the keys of each command, so you learn them as you go. For a control you can type its Control ID, such as `8101`: **Enter** selects it and brings its screen into view. [Keyboard shortcuts](shortcuts.md) has them all.
 
 ![The search with 8102 typed in: it found the Audio button on the Home page](../screenshots/studio-find-light.png)
+
+To look through the project itself, press **Ctrl+F** or click the magnifier above the screens. The search takes the place of the two lists. It finds screens and controls by name, by the text on them and by Control ID.
+
+- **Enter** goes to the next result, **Shift+Enter** to the previous one. A click on a result selects it and brings it into view.
+- Click **This screen** to look on all screens.
+- The button beside the field leaves one kind of control, matches case or finds whole words only.
+- **Esc** brings the lists back. What you found stays selected.
 
 ## Move around the canvas
 

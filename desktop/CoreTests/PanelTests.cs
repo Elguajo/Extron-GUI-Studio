@@ -17,6 +17,7 @@ internal static partial class Program
         var sample = project.Saved;
         CheckLayerList(project, sample);
         CheckScreenList(project, sample);
+        CheckLayerSearch(sample);
         CheckInspector(project, sample);
         CheckTabRow();
         CheckHomePage();

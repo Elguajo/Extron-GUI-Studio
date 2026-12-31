@@ -288,6 +288,8 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHos
     {
         settings.Panels.Clear();
         settings.SideTab = null;
+        settings.ScreensFolded = settings.LayersFolded = false;
+        ShowListHeads();
         settings.ControlBarHidden = false;  // what stands on the panels has its own reset
         UpdateControlBar();
         ShowCanvasOnly(false);

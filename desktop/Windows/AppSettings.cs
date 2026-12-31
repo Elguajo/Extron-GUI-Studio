@@ -19,6 +19,8 @@ public sealed class AppSettings
 
     public Dictionary<string, PanelLayout> Panels { get; set; } = [];
     public string? SideTab { get; set; }  // the side panels share one place as tabs: the one in front. null: each has its own
+    public bool ScreensFolded { get; set; }  // the lists of the left panel, folded to their heads
+    public bool LayersFolded { get; set; }
     public List<string>? Toolbar { get; set; }  // the vertical toolbar's tools, once changed
     public List<string> HiddenTools { get; set; } = [];  // up to 0.3.4: groups taken off it; read into Toolbar
     public List<string> SectionOrder { get; set; } = [];  // the properties panel's sections, once moved

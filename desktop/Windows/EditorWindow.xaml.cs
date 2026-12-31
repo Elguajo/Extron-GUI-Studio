@@ -90,6 +90,7 @@ public partial class EditorWindow : Window
         ScreenFit.Attach(this);
         SetupBars();
         SetupTopBar();
+        SetupLists();
         LabelTools();
         SetupTabs();
         SetupHome();
@@ -138,6 +139,7 @@ public partial class EditorWindow : Window
         foreach (var one in row) one.Rename();
         LabelTopBar();
         LabelTools();
+        LabelLists();
         ControlStrip.Relabel();
         fillingShown = null;
         UpdateControlBar();
@@ -211,15 +213,16 @@ public partial class EditorWindow : Window
         PanelButton.ToolTip = session.Blank ? Loc.T("NoPanel") : session.Document.SpecialName is { } special
             ? Loc.Format("PanelButtonTipSpecial", PanelModel, session.Size.Width, session.Size.Height, special) : Loc.Format("PanelButtonTip", PanelModel, session.Size.Width, session.Size.Height);
         ShowRows(ScreenRows, screenList.Rows(), ScreenIcon);
-        LayersTitle.Text = layerList.Title;
-        LayersDot.Visibility = LayersTitle.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         ShowLayerRows();
+        ShowListHeads();
+        ShowFoundLayers();
 
         ShowInspector();
         ShowPresets();
         DesignMode.IsEnabled = LogicMode.IsEnabled = TryButton.IsEnabled = !session.Blank;
         foreach (var one in ToolCatalog.All) toolButtons[one.Name].IsEnabled = !session.Blank || CanTake(one);
         NewScreenButton.IsEnabled = PanelButton.IsEnabled = session.CanEdit;
+        LayerSearchButton.IsEnabled = commands["FindLayers"].Can;
         bool logic = session.Mode == EditorMode.Logic;
         UpdateStatus();
         ShowZoom();
@@ -528,6 +531,7 @@ public partial class EditorWindow : Window
         if (ToolKey(e.Key, down: true, e.IsRepeat)) { e.Handled = true; return; }
         if (e.Key != Key.Escape) return;
         if (session.Trying) ToggleTry();
+        else if (LayerSearchOpen && session.Selection is null) ShowLayerSearch(false);
         else if (session.ClearMarks()) Surface.Invalidate();  // the row stays selected, as leaving it in Figma
         else session.Select(null);
         e.Handled = true;

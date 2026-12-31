@@ -91,7 +91,10 @@ public partial class EditorWindow
                 null,
                 new Command("SelectAll", () => session.SelectAll(), Edit, new Shortcut(Key.A, ctrl)),
                 new Command("SelectSimilar", () => session.SelectSimilar(), () => Edit() && session.Similar.Count > session.Selected.Count),
-                new Command("Deselect", () => session.Select(null), () => Live() && session.Selection is not null) { OtherKey = "Esc" }),
+                new Command("Deselect", () => session.Select(null), () => Live() && session.Selection is not null) { OtherKey = "Esc" },
+                null,
+                // Figma's key (05-122)
+                new Command("FindLayers", () => ShowLayerSearch(true), () => Live() && !session.Blank, new Shortcut(Key.F, ctrl)) { WhileTyping = true }),
             new CommandMenu("ScreenMenu",
             [
                 new Command("NewPage", () => AddScreen(false), Edit),

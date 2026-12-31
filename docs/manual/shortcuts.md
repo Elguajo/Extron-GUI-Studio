@@ -85,6 +85,7 @@ To see only what you changed, click **Show my own** in the list. To go back to t
 | **Ctrl+\\** | Canvas only |
 | **Ctrl+Alt+0** | Put the panels back |
 | **Ctrl+K** | Find a command, a screen or a control |
+| **Ctrl+F** | Find screens and layers in the left panel |
 | **F10** | Open the main menu |
 | **Ctrl+/** | All keyboard shortcuts |
 | **Ctrl+,** | Settings |

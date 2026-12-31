@@ -232,7 +232,7 @@ internal static partial class Program
         Settle();
         Check(Part<UIElement>("PresetPanel").IsVisible && !window.InspectorPanel.IsVisible && window.InspectorPanel.Line is null &&
             string.Join(", ", window.Presets.Select(one => $"{one.Name} {one.Size} {one.Can}")) == "Landscape 1280 × 800 True, Portrait 320 × 480 True, Full HD 1920 × 1080 True, Tablet 1024 × 768 True", "canvas: the right panel offers the touch panels with their sizes");
-        Check(Part<ItemsControl>("ScreenRows").Items.Count == 0 && Part<ItemsControl>("LayerRows").Items.Count == 0 && Part<TextBlock>("LayersTitle").Text == "" && !Part<UIElement>("LayersDot").IsVisible &&
+        Check(Part<ItemsControl>("ScreenRows").Items.Count == 0 && Part<ItemsControl>("LayerRows").Items.Count == 0 && (string)Part<ToggleButton>("ScreensHead").Content == "Screens" &&
             Part<TextBlock>("StatusPanel").Text == "No canvas preset" && Part<TextBlock>("StatusScreen").Text == "" && !Part<UIElement>("StatusSave").IsVisible, "canvas: no page, layer or model is named before the choice");
         Check(!new[] { "SaveProject", "SaveAs", "Undo", "Redo", "NewPage", "AddButton", "SelectAll", "LogicCommand", "TryCommand", "CustomizeSections" }.Any(Can) && Can("AddCanvas") && Can("CloseTab") && Can("NewCommand") &&
             !Part<UIElement>("TryButton").IsEnabled && !Part<UIElement>("LogicMode").IsEnabled && !Part<UIElement>("ButtonTool").IsEnabled && Part<UIElement>("CanvasTool").IsEnabled, "canvas: what needs a page waits for the panel");

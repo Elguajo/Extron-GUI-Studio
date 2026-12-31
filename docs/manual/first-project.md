@@ -30,7 +30,7 @@ The inspector now shows the button. Under **States** give **Normal**, **Feedback
 
 ### Add a second page
 
-Click **+ New** above the list of screens and choose **New page**. Name it **Audio** and set the same background. Draw a label with **T**, a slider with **S** and a button **Back** with **B**. **Ctrl+0** shows both pages.
+Click **+** above the list of screens and choose **New page**. Name it **Audio** and set the same background. Draw a label with **T**, a slider with **S** and a button **Back** with **B**. **Ctrl+0** shows both pages.
 
 ![Home with the Audio button and beside it the Audio page with a title, a slider and a Back button](../screenshots/studio-lesson-pages-light.png)
 

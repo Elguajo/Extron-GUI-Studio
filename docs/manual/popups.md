@@ -14,7 +14,7 @@ In Design, draw a button on **Home** and give its states the text **End meeting*
 
 ### Add the popup
 
-Click **+ New** above the list of screens and choose **New popup**. Click its name in the inspector and type **Confirm**.
+Click **+** above the list of screens and choose **New popup**. Click its name in the inspector and type **Confirm**.
 
 ### Draw the window
 

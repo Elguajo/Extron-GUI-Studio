@@ -26,7 +26,7 @@ No file has been tested on a physical panel yet. [Compatibility](../../COMPATIBI
 - Turn a control by an angle other than 90°.
 - Use images.
 
-This manual describes Dev version 0.5.1. The [release notes](../../RELEASE_NOTES.md) list what changed since.
+This manual describes Dev version 0.5.3. The [release notes](../../RELEASE_NOTES.md) list what changed since.
 
 ## Where your work stays
 

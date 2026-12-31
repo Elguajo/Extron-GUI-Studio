@@ -62,9 +62,9 @@ The Control Panel under the menu shows the colors, text and font size of what yo
 <img src="docs/screenshots/studio-selection-light.png" alt="Four sound sources selected on the Restaurant panel, with a point on each corner of the frame around them; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels" width="80%" />
 </div>
 
-The toolbar on the left gives the selected controls the same size, tidies them up into a row, a column or a grid, copies the appearance of one control to others and changes the layer order. Click **…** under its tools to choose which of them stand there. The inspector has the same **…** for its sections. The toolbar and the side panels dock at either edge or float, dragged by the dots at the top. Drag a side panel past the edge of the Studio window, and it gets its own window for a second monitor. Drop one side panel on the other and they share one place as tabs. Drag the inner edge of a side panel to change its width.
+The toolbar on the left gives the selected controls the same size, tidies them up into a row, a column or a grid, copies the appearance of one control to others and changes the layer order. Click **…** under its tools to choose which of them stand there. The inspector has the same **…** for its sections, and beside **Rotation** it turns the selection by 90° or flips it. The toolbar and the side panels dock at either edge or float, dragged by the dots at the top. Drag a side panel past the edge of the Studio window, and it gets its own window for a second monitor. Drop one side panel on the other and they share one place as tabs. **Window → Workspace** keeps a panel layout under a name. Drag the inner edge of a side panel to change its width.
 
-Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, **Ctrl+/** to see and change every shortcut, and **Ctrl+\\** to leave only the canvas. The window is dark or light: **Settings → General → Theme**.
+Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a command by name, **Ctrl+F** to find a screen or a layer, **Ctrl+/** to see and change every shortcut, and **Ctrl+\\** to leave only the canvas. The window is dark or light: **Settings → General → Theme**.
 
 <div align="center">
 <img src="docs/screenshots/studio-toolbar-list-light.png" alt="The list of tools open beside the toolbar: Size, Tidy up, Layer order, Copy appearance and Paste appearance are chosen" width="80%" />
@@ -117,7 +117,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.5.1-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.1-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.5.3-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.3-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |

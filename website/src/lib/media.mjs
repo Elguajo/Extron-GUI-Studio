@@ -55,6 +55,8 @@ export const media = [
   'docs/screenshots/studio-demo-even-rows-still.png',
   'docs/screenshots/studio-demo-text.gif',
   'docs/screenshots/studio-demo-text-still.png',
+  'docs/screenshots/studio-demo-turn.gif',
+  'docs/screenshots/studio-demo-turn-still.png',
   'docs/screenshots/studio-demo-outline.gif',
   'docs/screenshots/studio-demo-outline-still.png',
   'docs/screenshots/studio-demo-groups.gif',

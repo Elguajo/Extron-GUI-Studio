@@ -2,6 +2,83 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
+## 0.5.3 · Rotate, search and workspaces · Unreleased
+
+**Dev v0.5.3-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.3-preview) · [Build from source](README.md#run-from-source)
+
+Turn a volume row into a fader with two clicks. Find a layer by name, and keep a panel layout for each way you work.
+
+With 0.5.2 installed, choose **Update available** in the title bar. From 0.5.1 or earlier, run the installer once. The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### Rotate and flip
+
+Three buttons beside **Rotation** in the inspector turn the selection 90° to the right or flip it. They work on one control or on several as one piece, and **Ctrl+Z** takes each step back.
+
+![A minus button, the Volume slider and a plus button turn into a column with one click, and a second click flips it so that plus stands on top](docs/screenshots/studio-demo-turn.gif)
+
+- **Flip from the keyboard.** **Shift+H** swaps left and right, **Shift+V** swaps top and bottom.
+- **Texts stay level.** A button swaps its width and height, and its text stays easy to read.
+- **Quarter turns only.** A control in a GDL file has no angle, so Studio does not offer one.
+
+A slider you turned or flipped, or a label you flipped, works in Studio and in Try. The GDL export refuses it by name until you turn it back.
+
+To try it, open the Restaurant sample, go to **Hall audio** and select **Quieter**, **Volume** and **Louder**.
+
+[Details and tests](docs/history/05-126-turn-and-flip.md) · [Manual](docs/manual/arrange.md#rotation)
+
+### Find a screen or a layer
+
+Press **Ctrl+F** or click the magnifier beside **Screens**, then type a name, the text on a control or its Control ID. Click a heading to fold its list and give the other one more room. Studio remembers which lists you folded.
+
+[Details and tests](docs/history/05-122-screens-fold-search.md) · [Manual](docs/manual/window.md#find-a-command-a-screen-or-a-control)
+
+### A layout for each way you work
+
+A workspace keeps where the panels stand and which of them are shown. **Essentials** is the usual one, and **Compact** puts both side panels on the right as tabs. Arrange the panels your way and choose **Window → Workspace → New workspace…** to keep your own.
+
+**Ctrl+Alt+0** now returns the current workspace to its saved layout. The six commands that detach a panel left the menu: drag the panel by its dots, or find the command with **Ctrl+K**.
+
+[Details and tests](docs/history/05-125-workspaces.md) · [Manual](docs/manual/window.md#workspaces)
+
+### Scrolling without jumps
+
+Lists and panels now glide under the wheel. A touchpad scrolled ten times too fast, and that is fixed. With animations turned off in Windows, the content moves at once.
+
+So far this is measured with simulated input. If it feels wrong with your mouse or touchpad, [tell us](https://github.com/Elguajo/Extron-GUI-Studio/issues).
+
+[Details and tests](docs/history/05-128-smooth-scroll.md)
+
+### Also new
+
+- **Tooltips** show the name of a tool and its key. To read what a tool does as well, turn on **Settings → General → Tool descriptions**. [Details](docs/history/05-123-tooltips.md)
+- **Settings → Keys** opens about four times faster, and the shortcuts window three times. [Details](docs/history/05-124-key-lists.md)
+- **Project tabs** start in the same place whether the left panel is open or closed. [Details](docs/history/05-054-project-tabs.md)
+- **A project packed in a ZIP** opens from a `.sgdl` file. **Ctrl+S** saves a copy as a usual project, and the package stays as it was. [Manual](docs/manual/projects.md)
+- **A manual page** covers [alignment, rotation, position and size](docs/manual/arrange.md).
+- **AI agents** can rotate and flip with the new `turnLayers` operation of the [MCP server](desktop/Mcp/).
+
+### Checked for this release
+
+The editor passed 3,719 checks, and both reference GDL files matched their expected hashes. Projects keep the format of 0.5.2: both versions open each other's files, one with a turned slider included. The new pictures and the animation come from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-129-dev-release-0-5-3.md)
+
+Still open: scrolling and tooltips with a physical mouse and touchpad, a second monitor and 150% scaling, Verify and Save and Build in GUI Designer of a project with several pages or with rounded controls, a clean Windows without .NET, Home A/B acceptance in GUI Designer and a physical panel.
+
+### Every change since 0.5.2
+
+| Change | Commit |
+| --- | --- |
+| Rotate by 90° and flip, in the inspector, the menu and for an agent | [8d46c24](https://github.com/Elguajo/Extron-GUI-Studio/commit/8d46c24) |
+| The GDL export refuses a turned slider by name | [6e0fb67](https://github.com/Elguajo/Extron-GUI-Studio/commit/6e0fb67) |
+| Lists of screens and layers fold, the search takes their place | [9ee838c](https://github.com/Elguajo/Extron-GUI-Studio/commit/9ee838c) |
+| Workspaces take the place of the Detach commands | [3c3a05a](https://github.com/Elguajo/Extron-GUI-Studio/commit/3c3a05a) |
+| Lists and panels scroll smoothly | [35ffa7d](https://github.com/Elguajo/Extron-GUI-Studio/commit/35ffa7d) |
+| Tooltips in the look of the editor, descriptions by choice | [e3e7b73](https://github.com/Elguajo/Extron-GUI-Studio/commit/e3e7b73), [90eff47](https://github.com/Elguajo/Extron-GUI-Studio/commit/90eff47) |
+| Lists of keys build only the rows in view | [6d4789b](https://github.com/Elguajo/Extron-GUI-Studio/commit/6d4789b) |
+| The row of tabs starts in one place | [4eba35b](https://github.com/Elguajo/Extron-GUI-Studio/commit/4eba35b) |
+| Projects packed in a ZIP open and save as a copy | [257f2f1](https://github.com/Elguajo/Extron-GUI-Studio/commit/257f2f1), [376b854](https://github.com/Elguajo/Extron-GUI-Studio/commit/376b854) |
+| Manual page on alignment, rotation, position and size | [6bde652](https://github.com/Elguajo/Extron-GUI-Studio/commit/6bde652), [f0717dd](https://github.com/Elguajo/Extron-GUI-Studio/commit/f0717dd) |
+| Research, not in the editor: macOS, the exchange with Figma, target compatibility | [78cab70](https://github.com/Elguajo/Extron-GUI-Studio/commit/78cab70), [393d2df](https://github.com/Elguajo/Extron-GUI-Studio/commit/393d2df), [e7b2556](https://github.com/Elguajo/Extron-GUI-Studio/commit/e7b2556), [28f18de](https://github.com/Elguajo/Extron-GUI-Studio/commit/28f18de) |
+
 ## 0.5.2 · Updates inside the editor · 2026-12-30
 
 **Dev v0.5.2-preview.3 for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.2-preview.3)

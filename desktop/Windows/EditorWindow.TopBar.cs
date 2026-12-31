@@ -63,13 +63,20 @@ public partial class EditorWindow
     private void LabelTopBar()
     {
         LabelUpdate();
-        HomeButton.ToolTip = commands["StartScreen"].Label;
-        UndoButton.ToolTip = commands["Undo"].Label;
-        RedoButton.ToolTip = commands["Redo"].Label;
-        FindButton.ToolTip = Loc.T("FindButton") + commands["FindCommand"].Hint;
-        NewTabButton.ToolTip = Loc.T("NewTab") + commands["NewCommand"].Hint;
-        SettingsButton.ToolTip = Loc.T("SettingsTitle") + commands["SettingsCommand"].Hint;
-        OpenButton.ToolTip = Loc.T("OpenTip") + commands["Open"].Hint;
+        Tip.Set(HomeButton, commands["StartScreen"]);
+        Tip.Set(UndoButton, commands["Undo"]);
+        Tip.Set(RedoButton, commands["Redo"]);
+        Tip.Set(FindButton, Loc.T("FindButton"), commands["FindCommand"].Keys);
+        Tip.Set(NewTabButton, Loc.T("NewTab"), commands["NewCommand"].Keys);
+        Tip.Set(SettingsButton, Loc.T("SettingsTitle"), commands["SettingsCommand"].Keys);
+        Tip.Set(OpenButton, Loc.T("OpenTip"), commands["Open"].Keys);
+        Tip.SetPattern(DesignMode, Loc.T("DesignTip"), commands["DesignCommand"].Keys);
+        Tip.SetPattern(LogicMode, Loc.T("LogicTip"), commands["LogicCommand"].Keys);
+        Tip.SetPattern(TryButton, Loc.T("TryTip"), commands["TryCommand"].Keys);
+        Tip.Set(ZoomOutButton, commands["ZoomOut"]);
+        Tip.Set(ZoomValue, commands["Fit"]);
+        Tip.Set(ZoomInButton, commands["ZoomIn"]);
+        Tip.Set(StatusGrid, commands["DottedGrid"]);
         FindKeys.Text = commands["FindCommand"].Keys;
         ShowWindowState();
     }

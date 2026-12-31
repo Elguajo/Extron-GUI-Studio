@@ -60,4 +60,10 @@ internal static class PanelItems
         element.ToolTip = tip;
         AutomationProperties.SetName(element, tip);
     }
+
+    public static void Tell(FrameworkElement element, string name, string keys, string rest = "", bool teaches = false)
+    {
+        Tip.Set(element, name, keys, rest, teaches);
+        AutomationProperties.SetName(element, (string)element.ToolTip);
+    }
 }

@@ -42,8 +42,9 @@ public partial class EditorWindow
         StatusScreen.ToolTip = state.ScreenName;
         StatusGrid.IsChecked = settings.DottedGrid;
         var lines = commands["OutlineView"];
-        (StatusOutline.IsEnabled, StatusOutline.IsChecked, StatusOutline.ToolTip) = (lines.Can, outlines && lines.Can, lines.Label);
-        StatusKeys.ToolTip = Loc.T("ShortcutsTitle") + commands["KeysCommand"].Hint;
+        (StatusOutline.IsEnabled, StatusOutline.IsChecked) = (lines.Can, outlines && lines.Can);
+        Tip.Set(StatusOutline, lines);
+        Tip.Set(StatusKeys, Loc.T("ShortcutsTitle"), commands["KeysCommand"].Keys);
         ShowSaved();
         ShowPointer();
         ShowTopBar();
@@ -54,7 +55,9 @@ public partial class EditorWindow
         StatusSave.Visibility = session.Blank ? Visibility.Collapsed : Visibility.Visible;
         bool untitled = tab is { File: null };
         StatusSave.Content = Loc.T(Modified || untitled ? "NotSaved" : !copyOnly ? "Saved" : Sample(path) ? "Example" : "CopyOnly");
-        StatusSave.ToolTip = (untitled ? Loc.Format("SavedTip", tab!.Tip, commands["SaveProject"].Label) : Loc.Format(copyOnly ? "ExampleTip" : "SavedTip", path, commands["SaveProject"].Label)) + "\n" + Loc.Format("ProjectTip", session.Document.Name);
+        string project = "\n" + Loc.Format("ProjectTip", session.Document.Name);
+        if (copyOnly && !untitled) StatusSave.ToolTip = Loc.Format("ExampleTip", path) + project;
+        else Tip.Set(StatusSave, commands["SaveProject"].Text, commands["SaveProject"].Keys, "\n" + (untitled ? tab!.Tip : path) + project);
         StatusSave.Themed(ForegroundProperty, Modified ? "Text" : "Dim");
     }
 

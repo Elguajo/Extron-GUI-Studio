@@ -15,7 +15,7 @@ internal static partial class Program
         string settingsPath = Path.Combine(settingsDir.FullName, "settings.json");
         Environment.SetEnvironmentVariable("JILO_SETTINGS", settingsPath);
         var fresh = AppSettings.Load(settingsPath);
-        Check(fresh.Language == "en" && fresh.DottedGrid && fresh.HoverOutline && !fresh.ReopenLast && fresh.AppIcon == AppIcons.Default,
+        Check(fresh.Language == "en" && fresh.DottedGrid && fresh.HoverOutline && !fresh.ToolNotes && !fresh.ReopenLast && fresh.AppIcon == AppIcons.Default,
             "settings default to English, dotted grid and hover outline on");
         new AppSettings { Language = "ru", DottedGrid = false, ReopenLast = true, LastProject = "C:\\x.json", AppIcon = "Jilo" }.Save(settingsPath);
         var kept = AppSettings.Load(settingsPath);

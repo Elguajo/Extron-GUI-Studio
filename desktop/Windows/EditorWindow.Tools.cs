@@ -30,7 +30,7 @@ public partial class EditorWindow
     // The language or the keys changed
     private void LabelTools()
     {
-        foreach (var tool in ToolCatalog.All) toolButtons[tool.Name].ToolTip = Loc.Format(tool.Title + "ToolTip", ToolLetter(tool) is { } letter ? $" ({letter})" : "");
+        foreach (var tool in ToolCatalog.All) Tip.SetPattern(toolButtons[tool.Name], Loc.T(tool.Title + "ToolTip"), $"{ToolLetter(tool)}");
     }
 
     private void ChooseTool(string name) => toolButtons[name].IsChecked = true;

@@ -58,6 +58,7 @@ internal static partial class Program
         ["--theme"] = (_, dir) => { CheckThemes(dir); CheckCards(); },
         ["--dpi"] = (_, _) => { CheckDpi(); CheckCanvasLoss(); },
         ["--names"] = (_, _) => CheckAutomationNames(),
+        ["--tips"] = (_, _) => CheckTips(),
         ["--updates"] = (_, dir) => CheckUpdates(dir)
     };
 

@@ -47,5 +47,6 @@
  <SolidColorBrush x:Key="CodeNumber" Color="#A8D8A0"/>
  <SolidColorBrush x:Key="CodeLiteral" Color="#D3A6F2"/>
  <DropShadowEffect x:Key="DialogShadow" BlurRadius="40" ShadowDepth="12" Direction="270" Opacity="0.55" Color="Black"/>
+ <DropShadowEffect x:Key="TipShadow" BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.4" Color="Black"/>
  <DropShadowEffect x:Key="AccentGlow" BlurRadius="8" ShadowDepth="0" Color="#4C8DFF" Opacity="0.6"/>
 </ResourceDictionary>

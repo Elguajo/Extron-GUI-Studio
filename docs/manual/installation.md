@@ -52,4 +52,4 @@ dotnet run --project desktop/Windows -c Release
 
 ## Language and theme
 
-Press **Ctrl+,** to open **Settings**. In **General** you choose English or Russian and the dark or light theme. The theme changes the editor only, never your project.
+Press **Ctrl+,** to open **Settings**. In **General** you choose English or Russian and the dark or light theme. The theme changes the editor only, never your project. Point at a tool to see its name and key. Turn on **Tool descriptions** there to read what it does as well.

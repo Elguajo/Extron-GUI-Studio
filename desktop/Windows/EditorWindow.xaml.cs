@@ -313,6 +313,7 @@ public partial class EditorWindow : Window
         ThemeLight.IsChecked = Theme.IsLight;
         GridSwitch.IsChecked = settings.DottedGrid;
         HoverSwitch.IsChecked = settings.HoverOutline;
+        NotesSwitch.IsChecked = settings.ToolNotes;
         ReopenSwitch.IsChecked = settings.ReopenLast;
         updating = false;
         ShowSettings(true);
@@ -386,6 +387,7 @@ public partial class EditorWindow : Window
     {
         settings.DottedGrid = GridSwitch.IsChecked == true;
         settings.HoverOutline = HoverSwitch.IsChecked == true;
+        settings.ToolNotes = NotesSwitch.IsChecked == true;
         settings.ReopenLast = ReopenSwitch.IsChecked == true;
         settings.Save();
         UpdateStatus();

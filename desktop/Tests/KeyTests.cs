@@ -115,7 +115,7 @@ internal static partial class Program
             string Text() => w.Document.Serialize();
             string before = Text();
             Check(!window.EditKey(Key.D, ctrl) && Text() == before && window.EditKey(Key.J, ctrl) && Text() != before && w.Undo() && Text() == before, "own keys: the new one works, the old one does not");
-            Check(!window.ToolKey(Key.B, down: true) && window.ToolKey(Key.G, down: true) && window.ActiveTool == "button" && ((string)Part<RadioButton>("ButtonTool").ToolTip).StartsWith("Button (G) —") &&
+            Check(!window.ToolKey(Key.B, down: true) && window.ToolKey(Key.G, down: true) && window.ActiveTool == "button" && ((string)Part<RadioButton>("ButtonTool").ToolTip).StartsWith("Button (G) —") && Tip.GetParts(Part<RadioButton>("ButtonTool")) is { Name: "Button", Keys: "G" } &&
                 window.CommandOf("AddButton").Keys == "G", "own keys: a tool's letter, its tooltip and its menu line");
             Check(window.EditKey(Key.F2, none) && window.SettingsOpen, "own keys: Settings opens by its new key");
             window.ShowSettings(false);

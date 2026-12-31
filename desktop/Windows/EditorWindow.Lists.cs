@@ -63,7 +63,7 @@ public partial class EditorWindow
     // The language or the keys changed
     private void LabelLists()
     {
-        LayerSearchButton.ToolTip = Loc.T("FindLayers") + commands["FindLayers"].Hint;
+        Tip.Set(LayerSearchButton, commands["FindLayers"]);
         LayerSearchList.Tag = null;
     }
 

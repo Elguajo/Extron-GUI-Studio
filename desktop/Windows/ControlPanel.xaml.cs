@@ -314,7 +314,7 @@ public partial class ControlPanel : Card
         {
             button.IsEnabled = command.Can;
             button.Tag = command.On?.Invoke() == true ? "on" : null;
-            Tell(button, command.Label);
+            Tell(button, command.Text, command.Keys);
         };
     }
 
@@ -470,8 +470,8 @@ public partial class ControlPanel : Card
             button.IsEnabled = bar.MoreSimilar;
             count.Visibility = bar.MoreSimilar ? Visibility.Visible : Visibility.Collapsed;
             count.Text = Number(bar.SimilarCount);
-            Tell(button, bar.MoreSimilar ? $"{commands["SelectSimilar"].Label} · {bar.SimilarCount} · {session.Screen(session.ActiveScreen).Name}"
-                : $"{commands["SelectSimilar"].Text} · {Loc.T("SimilarNone")}");
+            Tell(button, commands["SelectSimilar"].Text, bar.MoreSimilar ? commands["SelectSimilar"].Keys : "",
+                bar.MoreSimilar ? $" · {bar.SimilarCount} · {session.Screen(session.ActiveScreen).Name}" : $" · {Loc.T("SimilarNone")}");
         };
     }
 
@@ -510,7 +510,7 @@ public partial class ControlPanel : Card
             string[] steps = ["GapMore" + axis, "GapLess" + axis];
             var show = IconCommands(to, ["Space" + axis, .. steps, "GapNone" + axis]);
             var buttons = to.Children.OfType<Button>().ToList()[^3..^1];
-            show += () => { foreach (var (button, id) in buttons.Zip(steps)) Tell(button, $"{commands[id].Label} · {Loc.T("GapStepTip")}"); };
+            show += () => { foreach (var (button, id) in buttons.Zip(steps)) Tell(button, commands[id].Text, commands[id].Keys, $" · {Loc.T("GapStepTip")}", teaches: true); };
             return show + ValueField(to, icon, $"{Loc.T("SpacingHead")}: {Loc.T(tip)}", 34, () => field, () => Inspector.GapText(session.SelectionGap(axis)));
         }
         return Axis(LayerAxis.Horizontal, "IconGapX", InspectorModel.GapX, "GapXKey") + Axis(LayerAxis.Vertical, "IconGapY", InspectorModel.GapY, "GapYKey");

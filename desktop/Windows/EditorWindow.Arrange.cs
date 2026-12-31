@@ -134,7 +134,7 @@ public partial class EditorWindow
             return;
         }
         button.IsEnabled = group is null ? command.Can : group.Commands.Any(one => one.Can);
-        button.ToolTip = button.IsEnabled || NeedOf(item) is not { } need ? command.Label : $"{command.Text} · {Loc.T(need)}";
+        if (button.IsEnabled || NeedOf(item) is not { } need) Tip.Set(button, command); else Tip.Set(button, command.Text, rest: $" · {Loc.T(need)}");
         AutomationProperties.SetName(button, command.Text);
     }
 

@@ -19,7 +19,7 @@
   <DockPanel>
    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
     <Button x:Name="CloseButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Width="28" Height="28" Padding="0" Margin="0,0,-6,0" VerticalAlignment="Center"
-            ToolTip="{local:T Close}" AutomationProperties.Name="{local:T Close}">
+            ToolTip="{local:T Close}" local:Tip.EndKeys="Esc" AutomationProperties.Name="{local:T Close}">
      <Path Style="{StaticResource Icon}" Data="M4.5,4.5 L11.5,11.5 M11.5,4.5 L4.5,11.5" HorizontalAlignment="Center"
            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
     </Button>

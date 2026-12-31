@@ -61,6 +61,19 @@ internal static partial class Program
             $"Mute X +1 changes only its four X copies ({string.Join("; ", movedDiff.Take(5))})");
         Check(Controls(NativeHomeExport.CreateFile(moved, FixedId))[2].Rect.SequenceEqual([113, 218, 172, 66]), "moved Mute exported from memory");
 
+        // 05-126: what a turn changes and the export cannot write is refused by name, turned back it is the same file
+        foreach (var (layer, turn, back, path) in new[] { ("volume", LayerTurn.Right, 3, "orientation"), ("volume", LayerTurn.FlipHorizontal, 1, "orientation"), ("title", LayerTurn.FlipHorizontal, 1, "textAlign") })
+        {
+            var turned = home.TurnLayers([layer], turn);
+            string says = "";
+            try { NativeHomeExport.CreateFile(turned, FixedId); }
+            catch (NativeExportRefusedException refusal) { says = refusal.Reason == "Fixed" ? refusal.Message : ""; }
+            for (int i = 0; i < back; i++) turned = turned.TurnLayers([layer], turn);
+            Check(says.Contains(path) && NativeHomeExport.CreateFile(turned, FixedId).AsSpan().SequenceEqual(NativeHomeExport.CreateFile(home, FixedId)),
+                $"{layer} after {turn}: refused, turned back it exports the same bytes ({says})");
+        }
+        Check(Controls(NativeHomeExport.CreateFile(home.TurnLayers(["mute"], LayerTurn.Right), FixedId))[2].Rect.SequenceEqual([165, 165, 66, 172]), "a turned button is exported in its new place");
+
         // Edit 2: Normal text of Mute in a separate copy (no editor command for text yet).
         var data = home.Snapshot();
         data["layers"]![2]!["states"]!["normal"]!["text"] = "Silence";

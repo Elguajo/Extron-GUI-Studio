@@ -72,6 +72,7 @@ public partial class EditorWindow : Window
     public EditorWindow(string? file)
     {
         Theme.Apply(settings.Theme);
+        SmoothScroll.Enable();
         fields = new(this);
         FieldEditor.SetCurrent(this, fields);
         InitializeComponent();

@@ -1,13 +1,10 @@
 namespace Editor.Canvas;
 
-// The way from one zoom to the next. Each turn of the wheel only moves the goal, and the scale follows it as a critically
-// damped spring: it sets off and arrives softly, keeps its speed from one turn to the next and never swings past the goal.
-// The spring works on the logarithm of the scale, so every zoom feels alike, and by the time passed, not by the frames.
+// The way from one zoom to the next. Each turn of the wheel only moves the goal, and the scale follows it as a Spring.
+// It works on the logarithm of the scale, so every zoom feels alike.
 public sealed class ZoomGlide
 {
     public const double Least = 0.05, Most = 8;
-    // In 1/ms. A turn of the wheel is nine tenths done in some 100 ms
-    private const double Pull = 1 / 26.0;
     // Half a pixel over the width of a window
     private const double Rest = 0.0002;
 
@@ -42,10 +39,8 @@ public sealed class ZoomGlide
     public Camera Step(Camera camera, double milliseconds)
     {
         if (!Moving) return camera;
-        double gap = Math.Log(camera.Scale / goal), push = speed + Pull * gap, fade = Math.Exp(-Pull * milliseconds);
-        gap = (gap + push * milliseconds) * fade;
-        speed = (speed - Pull * push * milliseconds) * fade;
-        if (Math.Abs(gap) < Rest && Math.Abs(speed) < Rest * Pull) return End(camera);
+        (double gap, speed) = Spring.Step(Math.Log(camera.Scale / goal), speed, milliseconds);
+        if (Math.Abs(gap) < Rest && Math.Abs(speed) < Rest * Spring.Pull) return End(camera);
         return camera.ZoomedAt(Math.Clamp(goal * Math.Exp(gap), Least, Most), x, y);
     }
 

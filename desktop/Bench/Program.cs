@@ -11,6 +11,7 @@ using SkiaSharp;
 // What one action costs in projects of 100, 500, 1000 and 3000 layers, 50 on a page. A window step is the action, the
 // WPF layout and the canvas drawn on the CPU, without the GPU and the screen, so a run repeats on one computer.
 // Usage: dotnet run --project desktop/Bench -c Release
+// -- --scroll: how lists and panels move under the wheel (Scroll.cs)
 internal static partial class Program
 {
     const int Warm = 5, Steps = 30;
@@ -20,11 +21,12 @@ internal static partial class Program
     {
         var dir = Directory.CreateTempSubdirectory("EditorBench-");
         Environment.SetEnvironmentVariable("JILO_SETTINGS", Path.Combine(dir.FullName, "settings.json"));
-        bool soak = args.FirstOrDefault() == "--soak", gpu = soak || args.FirstOrDefault() == "--gpu";
+        bool soak = args.FirstOrDefault() == "--soak", scroll = args.FirstOrDefault() == "--scroll", gpu = soak || scroll || args.FirstOrDefault() == "--gpu";
         Environment.SetEnvironmentVariable("JILO_CANVAS", gpu ? null : "cpu");
         _ = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };  // the theme stands on it
         try
         {
+            if (scroll) { MeasureScroll(dir); return; }
             if (soak)
             {
                 MeasureGpu(1000, dir.FullName, args.Length > 1 ? double.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 10);

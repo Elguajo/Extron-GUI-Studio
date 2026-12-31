@@ -29,7 +29,8 @@ try {
     $bytes = [Security.Cryptography.ProtectedData]::Unprotect($protected, $null, 'CurrentUser')
     $read = 0
     $key.ImportPkcs8PrivateKey($bytes, [ref]$read)
-    if ($key.ExportSubjectPublicKeyInfoPem() -cne [IO.File]::ReadAllText($public).Trim()) { throw 'Wrong signing key.' }
+    # Git on Windows checks the public key out with CRLF: compare the key, not the line ends
+    if ($key.ExportSubjectPublicKeyInfoPem().ReplaceLineEndings() -cne [IO.File]::ReadAllText($public).Trim().ReplaceLineEndings()) { throw 'Wrong signing key.' }
     if ($BackupFile) {
         $destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($BackupFile)
         if ($destination.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Keep backups outside the repository.' }

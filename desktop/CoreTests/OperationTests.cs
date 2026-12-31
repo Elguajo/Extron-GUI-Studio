@@ -225,6 +225,11 @@ internal static partial class Program
                 $$"""[{"op":"tidyLayers","layers":{{trio}},"shape":"{{shape.ToString().ToLowerInvariant()}}"}]""",
                 [.. strangers.Select(keys => $$"""[{"op":"tidyLayers","layers":{{keys}},"shape":"row"}]"""), $$"""[{"op":"tidyLayers","layers":{{trio}},"shape":"pile"}]""",
                     """[{"op":"tidyLayers","layers":["open-audio"],"shape":"row"}]"""]);
+        // 05-126: a quarter turn and the mirror images
+        foreach (var turn in Enum.GetValues<LayerTurn>())
+            Same($"group turn {turn}", EditorMode.Design, s => Group(s).TurnSelection(turn),
+                $$"""[{"op":"turnLayers","layers":{{pair}},"turn":"{{char.ToLowerInvariant(turn.ToString()[0]) + turn.ToString()[1..]}}"}]""",
+                [.. strangers.Select(keys => $$"""[{"op":"turnLayers","layers":{{keys}},"turn":"right"}]"""), $$"""[{"op":"turnLayers","layers":{{pair}},"turn":"left"}]"""]);
         // Its layers look alike, so one of them is painted first
         var painted = audio.WithProperty("open-audio", "states.normal.fill", "#112233");
         var dressing = new EditorSession(painted);

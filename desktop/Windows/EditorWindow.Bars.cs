@@ -244,9 +244,9 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHos
 
     EditorSession IPanelHost.Session => session;
     AppSettings IPanelHost.Settings => settings;
-    IReadOnlyDictionary<string, Command> IControlPanelHost.Commands => commands;
+    IReadOnlyDictionary<string, Command> IPanelHost.Commands => commands;
     InspectorModel IPanelHost.Inspector => inspector;
-    void IControlPanelHost.Run(Command command) => RunFromMenu(command);
+    void IPanelHost.Run(Command command) => RunFromMenu(command);
     void IControlPanelHost.RefreshPanel() => UpdateControlBar();
     FieldEditor IPanelHost.Fields => fields;
     void IControlPanelHost.CommitGeometry(Action change) => CommitGeometry(change);

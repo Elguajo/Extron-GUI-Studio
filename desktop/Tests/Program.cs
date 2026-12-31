@@ -41,6 +41,7 @@ internal static partial class Program
             CheckAlignKeys();
             CheckSpacingCommands();
             CheckSizeCommands();
+            CheckTurnCommands();
             CheckOrderCommands();
             CheckLayerStateCommands();
             CheckArrangePanel();

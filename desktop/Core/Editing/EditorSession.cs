@@ -661,6 +661,21 @@ public sealed partial class EditorSession
     // With one layer the screen is the frame (Figma), so any selection in Design can be aligned
     public bool CanAlign => CanPlace && Selected.Count > 0;
 
+    // A quarter turn or a mirror image of what is selected, one undo step (05-126)
+    public void TurnSelection(LayerTurn turn)
+    {
+        RequireEdit();
+        if (CanTurn(turn)) Commit(history.Apply(d => d.TurnLayers(Selected, turn)));
+    }
+
+    // False where it would look the same: a shape by itself has no left and right
+    public bool CanTurn(LayerTurn turn)
+    {
+        if (!CanPlace || Selected.Count == 0) return false;
+        PixelRect[] rects = [.. SelectedLayers.Select(layer => layer.Rect)];
+        return !LayerGeometry.Turn(rects, turn).SequenceEqual(rects) || SelectedLayers.Any(layer => Document.TurnedFields(layer.ReadData, turn).Any());
+    }
+
     // Equal gaps by selection (05-010): shared out inside the common frame, or a given number of pixels. One undo step.
     public void SpaceSelection(LayerAxis axis, double? gap = null)
     {

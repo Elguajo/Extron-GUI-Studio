@@ -259,7 +259,7 @@ internal static partial class Program
             window.CommandOf("CustomizeTools").On!() && !window.CommandOf("CustomizeBar").On!(), "toolbar: … opens the list beside it, the Control Panel stays as it is");
         Check(Equals(Line("GroupSpace").Tag, "on") && Line(back).Tag is null && window.ToolOf("GroupSpace")!.IsEnabled, "toolbar: the list marks the tools that stand there");
         string listed = string.Join(" ", list.Children.OfType<Button>().Select(line => Short(line.DataContext)));
-        Check(listed == "Size Tidy Look Order AlignX AlignY Space CopyLook PasteLook AlignLeft AlignHorizontalCenter AlignRight AlignTop AlignVerticalCenter AlignBottom SpaceHorizontal SpaceVertical SameWidth SameHeight SameSize TidyRow TidyColumn TidyGrid BringToFront BringForward SendBackward SendToBack",
+        Check(listed == "Size Tidy Turn Look Order AlignX AlignY Space CopyLook PasteLook AlignLeft AlignHorizontalCenter AlignRight AlignTop AlignVerticalCenter AlignBottom SpaceHorizontal SpaceVertical SameWidth SameHeight SameSize TidyRow TidyColumn TidyGrid RotateRight FlipHorizontal FlipVertical BringToFront BringForward SendBackward SendToBack",
             $"toolbar: the list has the tools alone, no files, edits, windows or help ({listed})");
         Click(Line(back));
         Click(Line(down));

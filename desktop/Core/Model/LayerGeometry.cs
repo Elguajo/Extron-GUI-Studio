@@ -249,6 +249,21 @@ public static class LayerGeometry
         return new PixelRect(x, y, w, h);
     }
 
+    // Layers turned a quarter to the right about the middle of their common frame, or mirrored in it (05-126). The frame moves
+    // by whole pixels, half a one is dropped towards zero: what stood on whole pixels stays on them, and four turns lead back.
+    public static IReadOnlyList<PixelRect> Turn(IReadOnlyList<PixelRect> rects, LayerTurn turn)
+    {
+        if (Bounds(rects) is not { } frame) return rects;
+        double aside = Math.Truncate((frame.Width - frame.Height) / 2);
+        return [.. rects.Select(rect => turn switch
+        {
+            LayerTurn.Right => new PixelRect(frame.X + aside + frame.Bottom - rect.Bottom, frame.Y - aside + rect.X - frame.X, rect.Height, rect.Width),
+            LayerTurn.FlipHorizontal => rect with { X = frame.X + frame.Right - rect.Right },
+            LayerTurn.FlipVertical => rect with { Y = frame.Y + frame.Bottom - rect.Bottom },
+            _ => throw new ArgumentOutOfRangeException(nameof(turn))
+        })];
+    }
+
     // Several layers stretched with their common frame (05-061), places and sizes alike. In whole pixels equal sizes stay
     // equal, layers that touch keep touching and the outer ones stay on the frame; a gap may differ by a pixel. No layer
     // gets smaller than 1 px.

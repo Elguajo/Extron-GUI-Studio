@@ -9,6 +9,7 @@ public static class Toolbar
     [
         ("GroupSize", ["SameSize", "SameWidth", "SameHeight"]),
         ("GroupTidy", ["TidyRow", "TidyColumn", "TidyGrid"]),
+        ("GroupTurn", ["RotateRight", "FlipHorizontal", "FlipVertical"]),
         ("GroupLook", ["CopyLook", "PasteLook"]),
         ("GroupOrder", ["BringToFront", "BringForward", "SendBackward", "SendToBack"]),
         ("GroupAlignX", ["AlignLeft", "AlignHorizontalCenter", "AlignRight"]),

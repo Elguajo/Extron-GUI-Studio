@@ -55,6 +55,7 @@ internal sealed class InspectorRowSlot(object value) : INotifyPropertyChanged
         FieldPair field => field.RightKey is null ? field.LeftName : $"{field.LeftName}, {field.RightKey}",
         ColorRow color => color.Label ?? color.First.Tip,
         ValueRow line => line.Key,
+        TurnRow => Loc.T("TurnKey"),
         _ => ""
     };
     public object Value
@@ -166,14 +167,17 @@ public static class Inspector
     // Several layers: the frame around them, read-only, and the gaps between them. The first rows match a layer's, so a
     // drag updates them the same way. A dash: the gaps differ or the layers overlap on that axis. Buttons have their
     // states here too (05-063).
-    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, double? gapX, double? gapY, ControlBarModel shared, bool locked = false) =>
+    public static IReadOnlyList<InspectorSection> Group(PixelRect bounds, double? gapX, double? gapY, ControlBarModel shared, bool locked = false, TurnRow? turn = null) =>
     [
-        new("Position", [new FieldPair("X", Num(bounds.X), "Y", Num(bounds.Y))]),
+        new("Position", Place(new("X", Num(bounds.X), "Y", Num(bounds.Y)), turn)),
         new("Layout", [new FieldPair("W", Num(bounds.Width), "H", Num(bounds.Height))]),
         new("Spacing", [new FieldPair(Loc.T("GapXKey"), GapText(gapX), Loc.T("GapYKey"), GapText(gapY),
             LeftProperty: locked ? null : InspectorModel.GapX, RightProperty: locked ? null : InspectorModel.GapY)]),
         .. shared.Kind is { HasStates: true } kind ? [new InspectorSection("States", SharedStates(kind, shared))] : Array.Empty<InspectorSection>(),
     ];
+
+    // X and Y, then the turns (05-126)
+    private static IReadOnlyList<object> Place(FieldPair at, TurnRow? turn) => turn is null ? [at] : [at, turn];
 
     // The colours of each state as the selected buttons share them, a dash where they differ; one typed goes to all of
     // them. Each button keeps its own text, so there is no field for it.
@@ -192,13 +196,13 @@ public static class Inspector
 
     // The number a program works with; the internal one is a section the user may add (05-079)
     // Where the layer is, then what ControlCatalog says of its kind, then its IDs
-    public static IReadOnlyList<InspectorSection> Design(LayerView layer)
+    public static IReadOnlyList<InspectorSection> Design(LayerView layer, TurnRow? turn = null)
     {
         var data = layer.Data;
         string? Free(string field) => layer.Locked ? null : field;  // a locked layer's place and size are only read
         return
         [
-            new("Position", [new FieldPair("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: Free("X"), RightProperty: Free("Y"))]),
+            new("Position", Place(new("X", Num(layer.X), "Y", Num(layer.Y), LeftProperty: Free("X"), RightProperty: Free("Y")), turn)),
             new("Layout", [new FieldPair("W", Num(layer.Width), "H", Num(layer.Height), LeftProperty: Free("W"), RightProperty: Free("H"))]),
             .. Sections(ControlCatalog.Find(layer.Kind)?.Card ?? [], data),
             .. Numbers(data)

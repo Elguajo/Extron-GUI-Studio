@@ -479,6 +479,7 @@ public sealed class Loc : INotifyPropertyChanged
         SpacingCommands.Texts,
         SizeCommands.Texts,
         TidyCommands.Texts,
+        TurnCommands.Texts,
         OrderCommands.Texts,
         LayerStateCommands.Texts
     ];

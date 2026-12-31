@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Editor.Core.Editing;
 using Editor.Core.Model;
+using Editor.Core.Panels;
 using Editor.Windows;
 
 // 05-054: the project tabs in the top bar, as Figma's.
@@ -155,7 +156,7 @@ internal static partial class Program
         Check(asked == 3 && !window.IsVisible && File.ReadAllText(files[2]) == disk && File.ReadAllText(files[1]) != disk && Directory.GetFiles(dir, ".*.draft").Length == 0 &&
             Directory.GetFiles(dir, ".*.owner").Length == 0, "tabs: the window asks about each project and leaves nothing beside the files");
 
-        // The room: from the left side panel to the search, shared once it is short
+        // The room: from the usual edge of the left side panel to the search, shared once it is short
         window = new EditorWindow(files[0]) { ShowActivated = false, ShowInTaskbar = false, Width = 1440 };
         window.Show();
         Settle();
@@ -182,10 +183,35 @@ internal static partial class Program
         Settle();
         Check(Between(), "tabs: the same with Russian names");
         Loc.Instance.Language = "en";
+        // The left panel wider, folded, detached, hidden and with the right one beside it: the start of the row stays in place
+        double start = Left("TopTabs"), usual = Right("LeftPanel");
+        var strayed = new List<string>();
+        void Stays(string what)
+        {
+            Settle();
+            if (Left("TopTabs") != start || Right("TopTabs") != end) strayed.Add($"{what} {Left("TopTabs"):0.#}–{Right("TopTabs"):0.#}");
+        }
+        window.WidenSide("LeftPanel", usual + 120);
+        Stays("wider");
+        bool wider = Right("LeftPanel") > usual + 50;
+        window.DetachSide("LeftPanel", true);
+        Stays("wider and detached");
+        window.DetachSide("LeftPanel", false);
+        window.UsualSide("LeftPanel");
+        window.DetachSide("LeftPanel", true);
+        Stays("detached");
+        window.DetachSide("LeftPanel", false);
         window.CommandOf("LayersBar").Run();
-        Settle();
-        Check(Left("TopTabs") >= Right("TopTools") - 0.5 && Left("TopTabs") < Right("TopTools") + 1, "tabs: beside the buttons once the panel is folded");
+        Stays("folded");
         window.CommandOf("LayersBar").Run();
+        window.CommandOf("CanvasOnly").Run();
+        Stays("hidden");
+        window.CommandOf("CanvasOnly").Run();
+        window.DetachSide("RightPanel", false, DockSide.Left);
+        Stays("both at the left");
+        window.DetachSide("RightPanel", false, DockSide.Right);
+        Stays("back");
+        Check(wider && strayed.Count == 0 && Right("TopTools") <= start && Between(), $"tabs: the row starts in the same place whatever the left panel does ({start:0.#}, buttons to {Right("TopTools"):0.#}) {string.Join("; ", strayed)}");
         Check(window.Projects[0].Width == 200, "tabs: one is no wider than it needs");
         for (int i = 0; i < 9; i++)
         {

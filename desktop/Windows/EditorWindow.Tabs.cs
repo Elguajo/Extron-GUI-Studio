@@ -10,12 +10,12 @@ using Editor.Core.Panels;
 
 namespace Editor.Windows;
 
-// The project tabs (05-054) in the top bar between the side panels, as Figma's: a click shows a project as it was left,
-// a drag moves its tab, the cross or the middle button closes it, the plus opens an empty canvas. The home page beside
-// them is not a tab (05-074, EditorWindow.Home.cs): while it is open none of them is the current one.
+// The project tabs (05-054) in the top bar, from the left panel's usual edge to the search, as Figma's: a click shows a
+// project as it was left, a drag moves its tab, the cross or the middle button closes it, the plus opens an empty
+// canvas. The home page beside them is not a tab (05-074, EditorWindow.Home.cs): while it is open none of them is the current one.
 public partial class EditorWindow
 {
-    private const double PlusWidth = 34, HomeSideMost = 400;
+    private const double PlusWidth = 34;
     private readonly ObservableCollection<ProjectTab> row = [];
     private ProjectTab? tab;       // the project the window works with, under the home page too
     private ProjectTab? heldTab;   // under the pressed mouse
@@ -152,20 +152,16 @@ public partial class EditorWindow
         FitTabs();
     }
 
-    // From the left side panel's edge, or the buttons where it is folded or away, to the search. The right end does not
-    // follow the right panel: the row stays in place while that panel is resized, folded or detached
+    // From the left side panel's usual edge to the search. Neither end follows the panels: the row stays in place while
+    // they are resized, folded or detached. Only the buttons push its start, once one more of them shows up
     private void FitTabs()
     {
         if (TopBar.ActualWidth <= 0 || !TopTools.IsArrangeValid || !FindButton.IsArrangeValid) return;
         double tools = TopTools.TranslatePoint(new Point(TopTools.ActualWidth, 0), TopBar).X;
         double find = FindButton.TranslatePoint(new Point(), TopBar).X;
-        double start = Math.Max(tools, Docked(DockSide.Left)), end = find - 8;
-        if (WelcomeOpen)
-        {
-            // The page's side ends where the tabs begin, so they stay in place; both panels docked at the left are too wide for it
-            start = Math.Min(start, Math.Max(tools, HomeSideMost));
-            HomeSide.Width = start;
-        }
+        // Rounded as the panel itself is (Docked), so that their lines meet
+        double start = Math.Max(tools, Math.Round(UsualWidth(LeftPanel) * PixelScale) / PixelScale), end = find - 8;
+        HomeSide.Width = start;  // the home page's side ends where the tabs begin
         TopTabs.Margin = new(start, 0, 0, -1);
         TopField.Margin = new(start, 0, 0, 0);
         double room = Math.Max(0, end - start);

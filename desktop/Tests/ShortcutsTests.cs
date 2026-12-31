@@ -61,6 +61,20 @@ internal static partial class Program
                 "shortcuts: signs, fixed keys and the mouse");
             Check(!Part<ToggleButton>("OwnSwitch").IsEnabled && !Part<ToggleButton>("OwnOnly").IsEnabled, "shortcuts: nothing of the user's own, nothing to switch");
 
+            // Only the rows in view are built (05-124)
+            var rows = Part<ItemsControl>("List");
+            ContentPresenter? Shown(ShortcutRow row) => rows.ItemContainerGenerator.ContainerFromItem(row) as ContentPresenter;
+            Settle(list);
+            int built = all.Count(row => Shown(row) is not null);
+            Check(built > 5 && built < all.Count && Shown(all[^1]) is null, $"shortcuts: the rows out of view are not built ({built} of {all.Count})");
+            var scroll = Below<ScrollViewer>(rows).First();
+            scroll.ScrollToBottom();
+            Settle(list);
+            Check(Shown(all[^1]) is { } end && end.TranslatePoint(new(0, end.ActualHeight), scroll).Y <= scroll.ActualHeight + 1, "shortcuts: the last row is reached");
+            Part<TextBox>("Search").Text = "ctrl";
+            Settle(list);
+            Check(scroll.VerticalOffset == 0 && Shown(list.Rows[0]) is not null, "shortcuts: a search starts from the top");
+
             Part<TextBox>("Search").Text = "ctrl+d";
             Check(Row("Duplicate").Text == "Ctrl+D" && list.Rows.Count == 1 && Part<Button>("Clear").Visibility == Visibility.Visible, "shortcuts: found by the key");
             Part<TextBox>("Search").Text = "edit pull";

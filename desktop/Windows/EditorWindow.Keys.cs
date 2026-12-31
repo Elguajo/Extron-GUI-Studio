@@ -133,6 +133,15 @@ public partial class EditorWindow
         ShowKeyRows();
     }
 
+    // The rows beside the one Tab has come to are shown with it. They are built only in view, and a held Tab would find
+    // none after the last one and leave the list. Under the mouse nothing moves, or the click would miss
+    private void KeyFocused(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (Mouse.LeftButton == MouseButtonState.Pressed || (e.NewFocus as FrameworkElement)?.DataContext is not KeyRow row) return;
+        if (KeysList.ItemContainerGenerator.ContainerFromItem(row) is FrameworkElement { ActualHeight: > 0 and var height } shown)
+            shown.BringIntoView(new Rect(0, -height, 1, 3 * height));
+    }
+
     private void KeyLost(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (recording is not null && (sender as FrameworkElement)?.DataContext == recording) StopKeys();

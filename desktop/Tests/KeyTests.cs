@@ -1,13 +1,19 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
 using Editor.Core.Editing;
 using Editor.Windows;
 
 // 05-067: the user's own keys, and what may not be taken
 internal static partial class Program
 {
+    static IEnumerable<T> Below<T>(DependencyObject at) where T : DependencyObject => Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(at))
+        .Select(i => VisualTreeHelper.GetChild(at, i)).SelectMany(child => Below<T>(child).Prepend(child as T).OfType<T>());
+
     static void CheckKeys(string dir)
     {
         const ModifierKeys ctrl = ModifierKeys.Control, alt = ModifierKeys.Alt, shift = ModifierKeys.Shift, none = ModifierKeys.None;
@@ -78,6 +84,45 @@ internal static partial class Program
             window.UpdateLayout();
             Check(window.SettingsOpen && Part<RadioButton>("KeysTab").IsChecked == true && window.KeyRows.Count == window.Keymap.Slots.Count && !Part<Button>("KeysReset").IsEnabled,
                 "Settings › Keys: it has every command and tool");
+            // Only the rows in view are built, or Settings would open a quarter of a second later (05-124)
+            var list = Part<ItemsControl>("KeysList");
+            Button Plate(string id) => Below<Button>(list).Single(button => AutomationProperties.GetAutomationId(button) == id);
+            Settle(window);
+            int built = window.KeyRows.Count(row => list.ItemContainerGenerator.ContainerFromItem(row) is not null);
+            Check(built > 5 && built < window.KeyRows.Count, "Settings › Keys: the rows out of view are not built");
+            var scroll = Below<ScrollViewer>(list).First();
+            Check(Math.Abs(scroll.ExtentHeight / (32 * window.KeyRows.Count) - 1) < 0.03 && scroll.ScrollableHeight > 0, $"Settings › Keys: the scroll bar knows every row ({scroll.ExtentHeight:0} for {window.KeyRows.Count})");
+            var first = Plate(window.KeyRows[0].Id);
+            Keyboard.Focus(first);
+            if (first.IsKeyboardFocused)
+            {
+                window.RecordFor(window.KeyRows[0]);
+                scroll.ScrollToBottom();
+                Settle(window);
+                Check(window.KeyRows[0].Recording && first.IsKeyboardFocused, "Settings › Keys: scrolled away, the row still waits for its key");
+                window.RecordFor(null);
+                scroll.ScrollToTop();
+                Settle(window);
+                // As a held Tab sends it: the next one comes as soon as the rows are laid out, before the editor is idle
+                foreach (var way in new[] { FocusNavigationDirection.Next, FocusNavigationDirection.Previous })
+                {
+                    var seen = new HashSet<string>();
+                    for (int i = 0; i < 2 * window.KeyRows.Count && Keyboard.FocusedElement is Button { DataContext: KeyRow row } at; i++)
+                    {
+                        seen.Add(row.Id);
+                        if (seen.Count == window.KeyRows.Count) break;
+                        at.MoveFocus(new TraversalRequest(way));
+                        window.Dispatcher.Invoke(() => { }, DispatcherPriority.Input);
+                    }
+                    if (!window.IsActive) { Console.WriteLine("SKIP Settings › Keys: a held Tab, another window took the keyboard"); break; }
+                    Check(seen.Count == window.KeyRows.Count, $"Settings › Keys: a held Tab goes through every row, {way} ({seen.Count})");
+                }
+            }
+            else Console.WriteLine("SKIP Settings › Keys: Tab, the window has no keyboard focus");
+            scroll.ScrollToBottom();
+            Settle(window);
+            Check(Plate(window.KeyRows[^1].Id).IsVisible, "Settings › Keys: the last row is reached");
+
             Part<TextBox>("KeysSearch").Text = "layer dupl";
             Check(window.KeyRows.Count == 0, "Settings › Keys: every word has to be there");
             Part<TextBox>("KeysSearch").Text = "ctrl+d";

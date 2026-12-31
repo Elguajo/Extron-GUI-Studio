@@ -1836,8 +1836,15 @@
        </Grid>
        <Grid>
         <TextBlock x:Name="KeysNothing" Text="{local:T NothingFound}" Foreground="{DynamicResource Dim}" Margin="2,8" Visibility="Collapsed"/>
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-         <ItemsControl x:Name="KeysList" Focusable="False" Margin="0,0,6,0" AutomationProperties.Name="{local:T KeysTab}">
+        <!-- Only the rows in view are built, as in the layers (05-124) -->
+        <ItemsControl x:Name="KeysList" Focusable="False" GotKeyboardFocus="KeyFocused" AutomationProperties.Name="{local:T KeysTab}"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
+          <ItemsControl.Template>
+           <ControlTemplate TargetType="ItemsControl">
+            <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"><ItemsPresenter Margin="0,0,6,0"/></ScrollViewer>
+           </ControlTemplate>
+          </ItemsControl.Template>
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
            <DataTemplate>
             <DockPanel Height="32">
@@ -1853,8 +1860,7 @@
             <DataTemplate.Triggers><DataTrigger Binding="{Binding Changed}" Value="True"><Setter TargetName="Back" Property="Visibility" Value="Visible"/></DataTrigger></DataTemplate.Triggers>
            </DataTemplate>
           </ItemsControl.ItemTemplate>
-         </ItemsControl>
-        </ScrollViewer>
+        </ItemsControl>
        </Grid>
       </DockPanel>
       <StackPanel x:Name="AppIconPane" Margin="0,0,10,0" Visibility="Collapsed">

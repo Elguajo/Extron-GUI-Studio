@@ -47,6 +47,9 @@ public partial class ShortcutsWindow : Window
     // Public for the tests
     public IReadOnlyList<ShortcutRow> Rows => List.ItemsSource as IReadOnlyList<ShortcutRow> ?? [];
 
+    // The list's own, from its template: only then it builds just the rows in view
+    private ScrollViewer Scroll { get { List.ApplyTemplate(); return (ScrollViewer)List.Template.FindName("Scroll", List); } }
+
     private void SwitchOwn(bool own)
     {
         if (reading) return;

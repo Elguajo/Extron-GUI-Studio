@@ -98,8 +98,15 @@
      </Border>
      <Grid>
       <TextBlock x:Name="Nothing" Text="{local:T NothingFound}" Foreground="{DynamicResource Dim}" Margin="12,14" Visibility="Collapsed"/>
-      <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Margin="0,2,2,2">
-       <ItemsControl x:Name="List" Focusable="False" Margin="12,0,8,0" AutomationProperties.Name="{local:T ShortcutsTitle}">
+      <!-- Only the rows in view are built, as in the layers (05-124) -->
+       <ItemsControl x:Name="List" Focusable="False" Margin="0,2,2,2" AutomationProperties.Name="{local:T ShortcutsTitle}"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
+        <ItemsControl.Template>
+         <ControlTemplate TargetType="ItemsControl">
+          <ScrollViewer x:Name="Scroll" CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False"><ItemsPresenter Margin="12,0,8,0"/></ScrollViewer>
+         </ControlTemplate>
+        </ItemsControl.Template>
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemContainerStyle>
          <Style TargetType="ContentPresenter"><Setter Property="AutomationProperties.Name" Value="{Binding Spoken}"/></Style>
         </ItemsControl.ItemContainerStyle>
@@ -134,7 +141,6 @@
          </DataTemplate>
         </ItemsControl.ItemTemplate>
        </ItemsControl>
-      </ScrollViewer>
      </Grid>
     </DockPanel>
    </Border>

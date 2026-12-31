@@ -2,7 +2,7 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.5.3 · Rotate, search and workspaces · Unreleased
+## 0.5.3 · Rotate, search and workspaces · 2026-12-31
 
 **Dev v0.5.3-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.3-preview) · [Build from source](README.md#run-from-source)
 

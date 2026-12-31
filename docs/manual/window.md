@@ -44,14 +44,26 @@ To look through the project itself, press **Ctrl+F** or click the magnifier abov
 ## Arrange the panels
 
 - **Move a panel.** Drag it by the dots at its top. It docks at the left or right edge, or floats where you leave it.
-- **Put a panel on a second monitor.** Drag it past the edge of the Studio window. A blue frame shows where it will stand. Let go, and the panel gets its own window. The same is under **Own window** when you right-click the dots, and in the list of panels beside Undo and Redo.
+- **Put a panel on a second monitor.** Drag it past the edge of the Studio window. A blue frame shows where it will stand. Let go, and the panel gets its own window. The same is under **Own window** when you right-click the dots.
 - **Bring it back.** Click the arrow at the top of the panel, or drag it by the dots to the left or right edge of the Studio window.
 - **Two panels in one place.** Drag **Pages and layers** onto the middle of the inspector. Each gets a tab, and the canvas gets the free side.
 - **Change the width.** Drag the edge of a panel beside the canvas. Double-click it for the usual width.
 - **Choose what stands on it.** Click **☰** on the Control Panel, or **…** on the toolbar and in the inspector. Drag items on, off or along the panel.
 - **Leave only the canvas.** Press **Ctrl+\\**. Press it again to bring the panels back.
-- **Start over.** **Ctrl+Alt+0** puts every panel back in its usual place.
+- **Start over.** **Ctrl+Alt+0** puts every panel back in its place in the current [workspace](#workspaces).
 
 ![The Studio window with the Hall audio screen, and beside it the inspector in a window of its own showing the Mute button](../screenshots/studio-panel-window-light.png)
 
 A panel in its own window works as before: it follows the selection, and the keyboard shortcuts are the same. Studio opens it in the same place next time. If that monitor is gone, the window comes to the one you have. The windows are hidden in **Try** and on the Home page. A window that lies on the Studio window also steps aside while **Settings** is open.
+
+## Workspaces
+
+A workspace remembers where the panels stand and which of them are shown. Switch between them in the list of panels beside Undo and Redo, or in the main menu: **Window → Workspace**.
+
+- **Essentials** is the usual one: screens and layers on the left, the inspector on the right.
+- **Compact** puts both on the right as tabs, so the canvas gets the left side.
+- **Your own.** Arrange the panels, choose **New workspace…** and give it a name. One with the inspector on a second monitor and one for the laptop alone are a good start.
+
+Move panels as you like: each workspace keeps the changes when you switch to another one. **Ctrl+Alt+0** takes them back. To save the panels as they stand now, choose **New workspace…** again and type the same name.
+
+The tools, fields and sections you chose for the panels are the same in every workspace.

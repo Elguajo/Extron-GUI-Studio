@@ -19,6 +19,7 @@ public sealed class AppSettings
 
     public Dictionary<string, PanelLayout> Panels { get; set; } = [];
     public string? SideTab { get; set; }  // the side panels share one place as tabs: the one in front. null: each has its own
+    public Workspaces Workspaces { get; set; } = new();  // the arrangements by name; Panels and its neighbours are the one in use
     public bool ScreensFolded { get; set; }  // the lists of the left panel, folded to their heads
     public bool LayersFolded { get; set; }
     public List<string>? Toolbar { get; set; }  // the vertical toolbar's tools, once changed
@@ -67,6 +68,7 @@ public sealed class AppSettings
             settings.SectionsHidden ??= [];
             settings.ControlBar ??= [];
             settings.Keys ??= [];
+            (settings.Workspaces ??= new()).Mend();
             if (!Loc.Languages.Contains(settings.Language)) settings.Language = "en";
             if (!Windows.Theme.Names.Contains(settings.Theme)) settings.Theme = Windows.Theme.Default;
             if (!AppIcons.IsSupported(settings.AppIcon)) settings.AppIcon = AppIcons.Default;

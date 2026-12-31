@@ -283,20 +283,4 @@ public partial class EditorWindow : IControlPanelHost, IInspectorHost, IFieldHos
     }
     void IFieldHost.Refuse(string reason) => Dialog.Ask(this, Loc.T("InvalidProperty"), reason, Loc.T("Ok"));
     void IFieldHost.RefreshPanel() => UpdateControlBar();
-
-    public void ResetBars()
-    {
-        settings.Panels.Clear();
-        settings.SideTab = null;
-        settings.ScreensFolded = settings.LayersFolded = false;
-        ShowListHeads();
-        settings.ControlBarHidden = false;  // what stands on the panels has its own reset
-        UpdateControlBar();
-        ShowCanvasOnly(false);
-        foreach (var bar in bars) ApplyBar(bar);
-        ApplyArrange();
-        ShowArrange();
-        settings.Save();
-        if (fitted) Fit();
-    }
 }

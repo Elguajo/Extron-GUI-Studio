@@ -859,6 +859,9 @@
   <GeometryGroup x:Key="IconLayersWindow"><PathGeometry Figures="M7,6 V3 H14 V11 H10 M2,6 H10 V14 H2 Z M5,6 V14"/></GeometryGroup>
   <GeometryGroup x:Key="IconInspectorWindow"><PathGeometry Figures="M7,6 V3 H14 V11 H10 M2,6 H10 V14 H2 Z M7,6 V14"/></GeometryGroup>
   <GeometryGroup x:Key="IconDockBack"><PathGeometry Figures="M7,3 H13.5 V13 H2.5 V8 M2.5,3 L8,8.5 M8,5 V8.5 H4.5"/></GeometryGroup>
+  <GeometryGroup x:Key="IconWorkspaceEssentials"><PathGeometry Figures="M2,3 H14 V13 H2 Z M5.5,3 V13 M10.5,3 V13"/></GeometryGroup>
+  <GeometryGroup x:Key="IconWorkspaceCompact"><PathGeometry Figures="M2,3 H14 V13 H2 Z M9.5,3 V13 M9.5,6 H14"/></GeometryGroup>
+  <GeometryGroup x:Key="IconNewWorkspace"><PathGeometry Figures="M13.5,7 V3 H2.5 V12 H7.5 M5.5,3 V12 M12,9.5 V14.5 M9.5,12 H14.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconSideTabs"><PathGeometry Figures="M2,6 H14 V13 H2 Z M2,6 V3 H7.5 V6 M7.5,3 H13 V6"/></GeometryGroup>
   <GeometryGroup x:Key="IconControlBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M2,6.5 H14"/></GeometryGroup>
   <GeometryGroup x:Key="IconArrangeBar"><PathGeometry Figures="M2,3 H14 V13 H2 Z M5,5.5 V10.5 H7.5 V5.5 Z"/></GeometryGroup>

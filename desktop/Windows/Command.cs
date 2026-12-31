@@ -66,6 +66,8 @@ public sealed class Command(string id, Action run, Func<bool> can, params Shortc
     public string? Icon { get; init; }
     // Its keys work while a field is typed into
     public bool WhileTyping { get; init; }
+    // Off: the menu does not show it. The command search, Settings › Keys and the panels the user fills still have it.
+    public bool InMenu { get; init; } = true;
     // A key that something else reads: a tool's letter, Esc, Alt+F4
     public string? OtherKey { get; set; }
 

@@ -184,14 +184,14 @@ Select a row, a column or a grid with even gaps and move the mouse over it. Pink
 - **Click a ring**, then drag a side of that control to resize it. The gaps stay.
 - **Gaps** in the inspector now works with grids too.
 
-[Details and tests](docs/history/05-106-smart-selection.md) · [Manual](docs/manual/design.md#even-rows-and-grids)
+[Details and tests](docs/history/05-106-smart-selection.md) · [Manual](docs/manual/arrange.md#even-rows-and-grids)
 
 ### Let the fields count
 
 - **Type a sum.** `1280/4` in **W** gives 320. **X**, **Y**, **W** and **H** take `+`, `-`, `*` and `/`. If the result is not a whole number of pixels, Studio names the two nearest ones and changes nothing.
 - **Drag the letter** of a field to the right or left to change its value. **Shift** goes by 10, **Esc** cancels, and one undo takes the change back.
 
-[Details and tests](docs/history/05-104-geometry-fields.md) · [Manual](docs/manual/design.md#place-them-exactly)
+[Details and tests](docs/history/05-104-geometry-fields.md) · [Manual](docs/manual/arrange.md#let-studio-count)
 
 ### A side panel in its own window
 

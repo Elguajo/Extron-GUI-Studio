@@ -6,7 +6,7 @@ Select a control in Design. Its properties stand in the inspector on the right, 
 
 ![The inspector for a button, a label, a shape and a slider side by side](../screenshots/studio-properties-light.png)
 
-Some properties are shown but cannot be changed in Studio yet: the font, its weight, the alignment of text, the form of a shape and the direction of a slider.
+Some properties are shown but cannot be changed in Studio yet: the font, its weight and the form of a shape. The alignment of text and the direction of a slider change only when you [rotate or flip](arrange.md#rotation) the control.
 
 ## Every control
 
@@ -14,7 +14,8 @@ Some properties are shown but cannot be changed in Studio yet: the font, its wei
 | --- | --- |
 | **Name** | Click it at the top of the inspector. It helps you find the control and is not shown on the panel |
 | **X**, **Y** | The top left corner, in pixels of the panel |
-| **W**, **H** | Width and height in pixels. All four fields [count for you](design.md#place-them-exactly): `1280/4` gives 320 |
+| **W**, **H** | Width and height in pixels. All four fields [count for you](arrange.md#let-studio-count): `1280/4` gives 320 |
+| **Rotation** | Three buttons: [rotate 90° right, flip horizontal, flip vertical](arrange.md#rotation). There is no angle to type |
 | **Control ID** | For a button or slider: an unused number from 1 to 65535. The control system uses it to address the control. In GUI Designer this is the field **ID**. Labels and shapes have none |
 | **Object ID** | The internal number in GDL. Studio gives it, and it cannot be changed. It stands in Logic. To see it in Design too, click **…** in the inspector and add **Object ID** |
 
@@ -46,7 +47,8 @@ A button can also have [links](logic-and-try.md). They run on one of two events:
 | **Text** | Any text | The word Label |
 | **Size** | Font size | 24 |
 | **Fill** | The color of the text | Light on a dark page, dark on a light one |
-| **Font**, **Weight**, **Align** | Shown only | Arial, Regular, middle-left |
+| **Font**, **Weight** | Shown only | Arial, Regular |
+| **Align** | A flip moves text from the left to the right | middle-left |
 
 ## Shape
 
@@ -71,7 +73,7 @@ To add an outline, set its weight and color on the Control Panel. The inspector 
 | **Level** | The color of the filled part | `49A6D8` |
 | **Track** | The color of the empty part | `455872` |
 | **Thumb** | The color of the handle | `F7FAFF` |
-| **Direction** | Shown only | left-to-right |
+| **Direction** | A rotation or a flip changes it. The export takes only left-to-right | left-to-right |
 
 ## Page and popup
 

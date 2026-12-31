@@ -22,7 +22,8 @@ No file has been tested on a physical panel yet. [Compatibility](../../COMPATIBI
 
 - Export popups or the Offline Page to GDL, or open a GDL file.
 - Delete a page or popup.
-- Change the font, its weight or the alignment of text.
+- Change the font, its weight or, except by a flip, the alignment of text.
+- Turn a control by an angle other than 90°.
 - Use images.
 
 This manual describes Dev version 0.5.1. The [release notes](../../RELEASE_NOTES.md) list what changed since.

@@ -42,7 +42,7 @@ To see only what you changed, click **Show my own** in the list. To go back to t
 | **Esc**, **Enter** | Finish the text and keep it |
 | **Ctrl+Shift+C** | Copy appearance |
 | **Ctrl+Shift+B** | Paste appearance |
-| **Arrow keys** | Move by 1 pixel, with **Shift** by 10 |
+| **Arrow keys** | [Move](arrange.md#position) by 1 pixel, with **Shift** by 10 |
 | **Drag** the letter **X**, **Y**, **W** or **H** | Change the value by 1 pixel, with **Shift** by 10 |
 
 ## Arrange
@@ -52,6 +52,7 @@ To see only what you changed, click **Show my own** in the list. To go back to t
 | **Alt+A**, **Alt+H**, **Alt+D** | Align left, center, right |
 | **Alt+W**, **Alt+V**, **Alt+S** | Align top, middle, bottom |
 | **Ctrl+Alt+H**, **Ctrl+Alt+V** | Equal horizontal, vertical gaps |
+| **Shift+H**, **Shift+V** | [Flip](arrange.md#rotation) horizontal, vertical |
 | **Ctrl+drag** a pink ring | Swap two controls of an even row or grid |
 | **Ctrl+]**, **Ctrl+[** | One step forward, back |
 | **Ctrl+Shift+]**, **Ctrl+Shift+[** | To the front, to the back |

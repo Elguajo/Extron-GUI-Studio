@@ -98,6 +98,8 @@ public static class EditorCommands
             Schema(("layers", "array", LayersField), ("x", "number", "Left side of the new frame."), ("y", "number", "Its top."), ("width", "number", "Its width, 1 or more."), ("height", "number", "Its height, 1 or more."))),
         new("tidyLayers", "Puts two or more scattered layers of one screen into a row, a column or a grid with even gaps, read line by line; sizes, IDs, links and the group's top left corner stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("shape", "string", "row, column or grid."))),
+        new("turnLayers", "Turns layers of one screen a quarter to the right or mirrors them, as one picture about the middle of their common frame. A slider takes its new direction, a mirrored text its other side; texts stay level, IDs and links stay. No angle is kept.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("turn", "string", "right, flipHorizontal or flipVertical."))),
         new("copyLook", "Gives layers of one screen the look of a layer: font, colours of every state, text alignment, corners and lines. Texts, places, IDs and ranges stay. A layer of another kind takes the font alone.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField), ("from", "string", "The key of the layer to take the look from, on any screen."))),
         new("setProperties", "Changes one field of several layers of one screen to the same value: every layer takes it or none does. IDs cannot be changed.", CommandEffect.Edit,
@@ -252,6 +254,14 @@ public static class EditorCommands
                 return (document.MatchLayers(Texts(op, "layers"), Text(op, "like"), Text(op, "axis") == "both" ? null : Axis(op)), Done());
             case "scaleLayers":
                 return (document.ScaleLayers(Texts(op, "layers"), new(Length(op, "x"), Length(op, "y"), Length(op, "width"), Length(op, "height"))), Done());
+            case "turnLayers":
+                return (document.TurnLayers(Texts(op, "layers"), Text(op, "turn") switch
+                {
+                    "right" => LayerTurn.Right,
+                    "flipHorizontal" => LayerTurn.FlipHorizontal,
+                    "flipVertical" => LayerTurn.FlipVertical,
+                    var other => throw new InvalidOperationException($"Unknown turn '{other}': right, flipHorizontal or flipVertical.")
+                }), Done());
             case "tidyLayers":
                 return (document.TidyLayers(Texts(op, "layers"), Text(op, "shape") switch
                 {

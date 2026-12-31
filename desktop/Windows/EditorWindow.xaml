@@ -701,6 +701,33 @@
    </Setter>
   </Style>
 
+  <!-- One of the inspector's three turns: they share a field's plate -->
+  <Style x:Key="TurnButton" TargetType="Button">
+   <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+   <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="B" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="6">
+       <Path Style="{StaticResource Icon}" Data="{TemplateBinding Tag}" Stroke="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{DynamicResource Panel3}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+       </Trigger>
+       <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource Off}"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+
   <!-- The three dots under the toolbar's tools and the inspector's sections: they open the list that fills them -->
   <Style x:Key="MoreDots" TargetType="Button" BasedOn="{StaticResource Flat}">
    <Setter Property="Height" Value="24"/>
@@ -877,6 +904,10 @@
   <GeometryGroup x:Key="IconTidyRow"><RectangleGeometry Rect="1.5,5.5,3.4,5" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="6.3,5.5,3.4,5" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="11.1,5.5,3.4,5" RadiusX="1" RadiusY="1"/></GeometryGroup>
   <GeometryGroup x:Key="IconTidyColumn"><RectangleGeometry Rect="5.5,1.5,5,3.4" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="5.5,6.3,5,3.4" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="5.5,11.1,5,3.4" RadiusX="1" RadiusY="1"/></GeometryGroup>
   <GeometryGroup x:Key="IconTidyGrid"><RectangleGeometry Rect="2,2,4.7,4.7" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.3,2,4.7,4.7" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="2,9.3,4.7,4.7" RadiusX="1" RadiusY="1"/><RectangleGeometry Rect="9.3,9.3,4.7,4.7" RadiusX="1" RadiusY="1"/></GeometryGroup>
+  <!-- A sheet under an arrow to the right; two halves on the sides of the mirror's line -->
+  <GeometryGroup x:Key="IconRotateRight"><PathGeometry Figures="M8,6 L12,10 L8,14 L4,10 Z M3.5,5.5 A5,5 0 0 1 11.5,3.8 M11.8,1.5 V4.2 H9.1"/></GeometryGroup>
+  <GeometryGroup x:Key="IconFlipHorizontal"><PathGeometry Figures="M8,2 V14 M5.5,4.8 V11.2 L2,8 Z M10.5,4.8 V11.2 L14,8 Z"/></GeometryGroup>
+  <GeometryGroup x:Key="IconFlipVertical"><PathGeometry Figures="M2,8 H14 M4.8,5.5 H11.2 L8,2 Z M4.8,10.5 H11.2 L8,14 Z"/></GeometryGroup>
   <!-- A pipette takes the look, a roller gives it -->
   <GeometryGroup x:Key="IconCheck"><PathGeometry Figures="M3,8.5 L6.5,12 L13,4.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconCopyLook"><PathGeometry Figures="M9.2,5 L3.4,10.8 L2.5,13.5 L5.2,12.6 L11,6.8 M7.8,3.6 L12.4,8.2 M10.1,5.9 L12,4 C12.9,3.1 12.9,3.1 13.3,2.7"/></GeometryGroup>

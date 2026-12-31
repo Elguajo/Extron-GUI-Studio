@@ -34,6 +34,7 @@ public partial class EditorWindow
             axis => CommitGeometry(() => session.RemoveSelectionGaps(axis)));
         var size = SizeCommands.Create(() => Open() && session.CanMatch, axis => CommitGeometry(() => session.MatchSelection(axis)));
         var tidy = TidyCommands.Create(shape => Open() && session.CanTidy(shape), shape => CommitGeometry(() => session.TidySelection(shape)));
+        var turn = TurnCommands.Create(way => Open() && session.CanTurn(way), way => session.TurnSelection(way));
         var order = OrderCommands.Create(up => Edit() && session.CanReorder(up), up => session.ReorderSelection(up), front => session.StackSelection(front));
 
         bool Always() => true;
@@ -109,7 +110,7 @@ public partial class EditorWindow
                 new CommandMenu("AddMenu", [.. ToolCatalog.All.Where(tool => tool.Mode == EditorMode.Design).Select(tool =>
                     new Command("Add" + tool.Title, () => TakeTool(tool.Name), () => Open() && CanTake(tool)) { Name = () => Loc.T("Kind." + tool.Name) })]),
                 null,
-                alignment.Selection, alignment.Screen, spacing, size, tidy, order,
+                alignment.Selection, alignment.Screen, spacing, size, tidy, turn, order,
                 null,
                 .. LayerStateCommands.Create(() => session, Open),
                 null,

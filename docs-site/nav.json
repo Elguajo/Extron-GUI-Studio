@@ -18,6 +18,7 @@
           "pages": [
             "docs/manual/window.md",
             "docs/manual/design.md",
+            "docs/manual/arrange.md",
             "docs/manual/logic-and-try.md",
             "docs/manual/popups.md",
             "docs/manual/projects.md",
@@ -63,6 +64,7 @@
   ],
   "names": {
     "docs/manual/README.md": "Introduction",
+    "docs/manual/arrange.md": "Align, rotate and resize",
     "docs/development/README.md": "Overview",
     "docs/development/GETTING_STARTED.md": "Getting started",
     "docs/development/PROJECT_STRUCTURE.md": "Project structure",

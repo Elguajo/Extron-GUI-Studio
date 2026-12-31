@@ -58,6 +58,13 @@
          </Grid>
         </DockPanel>
        </DataTemplate>
+       <DataTemplate DataType="{x:Type local:TurnRow}">
+        <Grid Margin="0,0,0,6">
+         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+         <TextBlock Text="{local:T TurnKey}" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+         <Border Grid.Column="1" Margin="4,0,0,0" Height="28" CornerRadius="6" Background="{DynamicResource Panel2}"><local:TurnButtons/></Border>
+        </Grid>
+       </DataTemplate>
        <DataTemplate x:Key="PropertySection">
         <Border Style="{DynamicResource Group}" Padding="0,12,0,6">
          <StackPanel>

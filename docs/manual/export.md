@@ -52,6 +52,8 @@ Studio writes no file rather than one with something missing. The dialog names t
 | Another panel than TLP Pro 1025M | Not supported yet |
 | A shape has an outline | Set its weight to 0 and its color to `00000000` on the Control Panel |
 | Bold text or another font than Arial | Studio cannot change these yet. Delete the control and draw a new one |
+| A slider does not run from left to right | [Rotate or flip](arrange.md#rotation) it until **Direction** says left-to-right |
+| The text of a label is not at the left | Flip the label back with **Shift+H** |
 | Two controls share an ID | Give one of them another number under **ID** |
 | A control goes beyond the page | Move it back inside 1280 × 800 |
 

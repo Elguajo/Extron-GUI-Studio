@@ -15,8 +15,6 @@ namespace Editor.Windows;
 // All that the Control Panel knows of the window around it, beside what both panels ask for (IPanelHost)
 internal interface IControlPanelHost : IPanelHost
 {
-    IReadOnlyDictionary<string, Command> Commands { get; }
-    void Run(Command command);
     void RefreshPanel();
     void CommitGeometry(Action change);
     void OpenTargets(Button anchor, IReadOnlyList<string> sources);

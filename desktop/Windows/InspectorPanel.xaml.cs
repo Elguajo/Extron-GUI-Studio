@@ -17,6 +17,8 @@ internal interface IPanelHost
     AppSettings Settings { get; }
     InspectorModel Inspector { get; }  // the fields of both panels are edited through it
     FieldEditor Fields { get; }  // the typing in a field, the same in both
+    IReadOnlyDictionary<string, Command> Commands { get; }
+    void Run(Command command);
     void OpenBehavior(object sender, RoutedEventArgs e);
     void CopyText(string text);
 }
@@ -67,7 +69,7 @@ public partial class InspectorPanel : Border
                 PropsIcon.Data = Glyph("IconGroup");
                 PropsTitle.Text = Loc.Format("SelectedLayers", state.Count);
                 PropsKind.Text = state.Screen.Name;
-                ShowProperties(Inspector.Group(state.Bounds!.Value, session.SelectionGap(LayerAxis.Horizontal), session.SelectionGap(LayerAxis.Vertical), new(session), session.SelectionLocked));
+                ShowProperties(Inspector.Group(state.Bounds!.Value, session.SelectionGap(LayerAxis.Horizontal), session.SelectionGap(LayerAxis.Vertical), new(session), session.SelectionLocked, Turn()));
                 ShowCode([], []);
                 BehaviorTitle.Text = Loc.T("BehaviorHead");
                 break;
@@ -76,7 +78,7 @@ public partial class InspectorPanel : Border
                 PropsTitle.Text = layer.Name;
                 string kind = Loc.T("Kind." + layer.Kind);
                 PropsKind.Text = $"{(kind.StartsWith("Kind.", StringComparison.Ordinal) ? layer.Kind : kind)} · {state.Screen.Name}";
-                ShowProperties(Inspector.Design(layer));
+                ShowProperties(Inspector.Design(layer, Turn()));
                 ShowCodeOf(layer);
                 BehaviorTitle.Text = Loc.T("BehaviorHead");
                 break;
@@ -108,6 +110,8 @@ public partial class InspectorPanel : Border
 
         static Visibility Show(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
     }
+
+    private TurnRow Turn() => new([host.Commands["RotateRight"], host.Commands["FlipHorizontal"], host.Commands["FlipVertical"]], host.Run);
 
     // The panel's head line as shown ("Mute | Button · Home"), null while the card is its head alone (for tests)
     public string? Line => Visibility == Visibility.Visible ? $"{PropsTitle.Text} | {PropsKind.Text}" : null;
@@ -210,7 +214,7 @@ public partial class InspectorPanel : Border
         if (width <= 0) return;
         foreach (var layer in session.Screen(session.ActiveScreen).Layers.DistinctBy(item => item.Kind))
         {
-            PrepareLayout(PropSections, propertyLayouts, Arranged(Inspector.Design(layer)), "PropertySection", width);
+            PrepareLayout(PropSections, propertyLayouts, Arranged(Inspector.Design(layer, Turn())), "PropertySection", width);
             PrepareLayout(CodeSections, codeLayouts, Inspector.Code(layer), "CodeSection", width);
         }
     }
@@ -262,6 +266,8 @@ public partial class InspectorPanel : Border
     {
         PairOf("Position")?.UpdateValues(rect.X.ToString(CultureInfo.InvariantCulture), rect.Y.ToString(CultureInfo.InvariantCulture));
         PairOf("Layout")?.UpdateValues(rect.Width.ToString(CultureInfo.InvariantCulture), rect.Height.ToString(CultureInfo.InvariantCulture));
+        if (moved is null)
+            foreach (var turn in Sections.SelectMany(section => section.Rows).OfType<TurnRow>()) turn.Refresh();
         if (session.Selected.Count < 2 || PairOf("Spacing") is not { } gaps) return;
         // After an edit the session knows them already; the layers of a gesture stand elsewhere than in the document
         double? Gap(LayerAxis axis) => moved is null ? session.SelectionGap(axis) : session.GapAt(moved, axis);

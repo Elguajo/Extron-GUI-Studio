@@ -11,7 +11,7 @@ public sealed class SgdlConflictException(string path, string revision)
 
 // A .sgdl project on disk (06-008, section 10 of docs/format/SGDL_SPEC.ru.md), with the rules and the code of ProjectFile:
 // a revision is the hash of the file, a save goes through a checked temporary file and a replace. Drafts and windows
-// stay with ProjectFile until the editor takes the container.
+// stay with ProjectFile, which reads the editor's own jilo/5 from the same container (05-116).
 public sealed class SgdlFile
 {
     // More than any project within the limits of the specification, so a wrong file is refused before it fills the memory

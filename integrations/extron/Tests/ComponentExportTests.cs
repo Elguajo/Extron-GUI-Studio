@@ -21,6 +21,10 @@ internal static partial class Program
         static (int ObjectId, int ControlId) Ids(JsonObject layer) => (layer.Id("objectId"), layer.Id("controlId"));
         Check(initial.Preset == "tlp-pro-1025m" && initial.Size == new CanvasSize(1280, 800) &&
             initial.Serialize() == ProjectFile.Peek(path).Serialize() && initial.Behavior!.Links.SequenceEqual(links), "component SGDL: Studio opens the fixture with both links and its actual panel preset");
+        string packed = Path.Combine(dir, "Room-packed.sgdl");
+        File.WriteAllBytes(packed, Pack(("project.json", original)));
+        using (var file = ProjectFile.Open(packed))
+            Check(file.Packed && file.Saved.Serialize() == initial.Serialize() && file.Saved.Preset == initial.Preset, "component SGDL: packed in a ZIP it is the same project, with its IDs, links and panel");
         var session = new EditorSession(initial);
         Check(session.RectOf(first).X == 112.25 && session.RectOf(second).X == 112.25, "component SGDL: the editor keeps fractional geometry");
 

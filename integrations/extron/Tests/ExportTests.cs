@@ -92,6 +92,17 @@ internal static partial class Program
             using var stream = zip.GetEntry("screen.json")!.Open();
             Check(JsonNode.Parse(stream)!["elements"]![2]!["rect"]!.ToJsonString() == "[590,100,101,50]" && status.Contains("whole pixels") && status.EndsWith("Mute."), $"EXUI/5 has whole pixels: {status}");
         }
+        // 05-116: the same project in a ZIP package gives the same package for the kit
+        string packed = Path.Combine(dir, "half-packed.sgdl"), packedPackage = Path.Combine(dir, "half-packed.exui");
+        File.WriteAllBytes(packed, Pack(("project.json", System.Text.Encoding.UTF8.GetBytes(Document.Read(File.ReadAllText(source)).AsJilo5().Serialize()))));
+        Extron.Studio.ExportWindow.Export(packed, packedPackage, "", gdl: false);
+        string Screen(string package)
+        {
+            using var zip = ZipFile.OpenRead(package);
+            using var stream = zip.GetEntry("screen.json")!.Open();
+            return JsonNode.Parse(stream)!.ToJsonString();
+        }
+        Check(Screen(packedPackage) == Screen(halfPackage), "EXUI/5 from a packed project is that of the plain one");
         // The kit has no pages: links are not left out quietly
         string interactive = Path.Combine(dir, "interactive.exui");
         Reject(() => StudioExporter.ExportExui(Document.Read(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Samples", "Audio.json"))), interactive), "no lossy interactive export");

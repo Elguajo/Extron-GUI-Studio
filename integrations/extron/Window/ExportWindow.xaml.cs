@@ -196,7 +196,7 @@ public partial class ExportWindow : Window
     internal static string Export(string source, string output, string registry, bool gdl)
     {
         // A package has whole pixels already
-        var project = gdl && source.EndsWith(".exui", StringComparison.OrdinalIgnoreCase) ? null : Document.Read(File.ReadAllText(source));
+        var project = gdl && source.EndsWith(".exui", StringComparison.OrdinalIgnoreCase) ? null : ProjectFile.Peek(source);
         if (!gdl)
         {
             StudioExporter.ExportExui(project!, output);

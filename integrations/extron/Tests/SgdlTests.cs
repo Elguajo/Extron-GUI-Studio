@@ -164,8 +164,8 @@ internal static partial class Program
 
         CheckSgdlFile(Directory.CreateDirectory(Path.Combine(dir, "file")).FullName, original, example);
 
-        // The editor does not take the container yet and leaves it alone
-        Reject(() => ProjectFile.Open(file), "sgdl: the editor's own files stay as they are until the structure is approved");
+        // The editor reads jilo/5 from a package (05-116). This draft structure is another one: refused by its name and left alone
+        Reject(() => ProjectFile.Open(file), "sgdl: the editor does not take the draft structure for its own");
         Check(File.ReadAllBytes(file).SequenceEqual(original) && ProjectFile.Create(Path.Combine(dir, "Now.sgdl"), Document.Create("tlp-pro-1025m", "Now")).Use(f => !SgdlPackage.Is(File.ReadAllBytes(f.Path))),
             "sgdl: the refused file is untouched, a new project is still written as JSON");
     }

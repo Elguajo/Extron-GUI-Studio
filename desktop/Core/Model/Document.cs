@@ -107,6 +107,18 @@ public sealed partial class Document
     // UTF-8, without a string of the whole document on the way (EditHistory)
     internal static Document Read(Stream json) => Read(JsonNode.Parse(json, documentOptions: Strict));
 
+    // The project.json of a package. Inside one there is version 5 alone, as the owner decided on 31.12.2026: earlier
+    // versions were never packed, and another maker's structure is not guessed at.
+    internal static Document ReadPackage(JsonObject project)
+    {
+        string? schema = (project["schema"] ?? project["format"]) is JsonValue tag && tag.TryGetValue<string>(out var id) ? id : null;
+        if (!project.ContainsKey("schema") || schema != Jilo5.Schema)
+            throw new ProjectPackageException($"it holds {schema ?? "a project without a version"}, this editor reads {Jilo5.Schema} from a package");
+        if (project["library"]?["assets"] is JsonArray { Count: > 0 })
+            throw new ProjectPackageException("it names pictures that are not in it", pictures: true);
+        return Read(project);
+    }
+
     private static Document Read(JsonNode? json)
     {
         var root = json as JsonObject ?? throw new InvalidDataException("Expected a JSON object.");

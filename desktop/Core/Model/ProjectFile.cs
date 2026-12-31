@@ -51,13 +51,17 @@ public sealed class ProjectFile : IDisposable
     public string Path { get; private set; }
     public string Revision { get; private set; }
     public Document Saved { get; private set; }
+    // The file is a ZIP package (05-116). It opens and its drafts are kept, but this editor cannot write one yet, and JSON
+    // never takes its place: its work is saved as a copy.
+    public bool Packed { get; }
     public IReadOnlyList<RecoveredDraft> Recovered => recovered.AsReadOnly();
 
-    private ProjectFile(string path, Document saved, string revision, string? draftFolder = null)
+    private ProjectFile(string path, Document saved, string revision, string? draftFolder = null, bool packed = false)
     {
         draftDirectory = draftFolder ?? System.IO.Path.GetDirectoryName(path)!;
         Path = path;
         Saved = saved;
+        Packed = packed;
         earlier = saved.Converted;
         Revision = revision;
         // Held while the window is open; the system removes it when the process ends, even in a crash.
@@ -109,11 +113,11 @@ public sealed class ProjectFile : IDisposable
     {
         path = System.IO.Path.GetFullPath(path);
         byte[] bytes = System.IO.File.ReadAllBytes(path);
-        return new ProjectFile(path, Decode(bytes), Hash(bytes));
+        return new ProjectFile(path, Decode(path, bytes), Hash(bytes), packed: ProjectPackage.Is(bytes));
     }
 
     // What the file holds, for a look at it: no owner, no drafts, nothing beside the file (05-074)
-    public static Document Peek(string path) => Decode(System.IO.File.ReadAllBytes(path));
+    public static Document Peek(string path) => Decode(path, System.IO.File.ReadAllBytes(path));
 
     // The name a person knows the project by: the file's without its ending
     public static string Title(string path)
@@ -201,7 +205,7 @@ public sealed class ProjectFile : IDisposable
         path = System.IO.Path.GetFullPath(path);
         byte[] bytes = System.IO.File.ReadAllBytes(path);
         Directory.CreateDirectory(draftFolder);
-        return new ProjectFile(path, Decode(bytes), Hash(bytes), draftFolder);
+        return new ProjectFile(path, Decode(path, bytes), Hash(bytes), draftFolder, ProjectPackage.Is(bytes));
     }
 
     public bool IsModified(Document current) => !current.SameAs(Saved);
@@ -236,7 +240,8 @@ public sealed class ProjectFile : IDisposable
                     ? System.IO.File.ReadAllBytes(Path)
                     : throw new IOException($"'{System.IO.Path.GetFileName(Path)}' is gone.");
                 string revision = Hash(disk);
-                if (revision != Revision) throw new ProjectConflictException(Path, Decode(disk), revision);
+                if (revision != Revision) throw new ProjectConflictException(Path, Decode(Path, disk), revision);
+                if (Packed) throw new IOException($"'{System.IO.Path.GetFileName(Path)}' is a packed project. This version of the editor opens it but cannot save it in place yet. Save a copy.");
                 if (earlier) KeepEarlier(disk);
                 Replace(Path, bytes, overwrite: true);
             }
@@ -409,8 +414,16 @@ public sealed class ProjectFile : IDisposable
 
     private static byte[] Encode(Document document) => ProjectText.Format(document.Envelope());
 
-    // The next .jilo is planned as a ZIP (docs/format/SGDL_SPEC.ru.md). This editor tells it from a damaged file and leaves it alone.
-    private static Document Decode(byte[] bytes) => bytes.AsSpan().StartsWith("PK"u8)
-        ? throw new InvalidDataException("This project was saved by a newer version of the editor. Update the editor to open it.")
-        : Document.Read(Encoding.UTF8.GetString(bytes).TrimStart('﻿'));
+    // JSON or a ZIP package is told by the content: both are in use under one ending. The container of .jilo is not chosen
+    // yet, so a packed one is a later editor's: told from a damaged file and left alone.
+    private const string PackedEnding = ".sgdl";
+
+    private static Document Decode(string path, byte[] bytes)
+    {
+        if (!ProjectPackage.Is(bytes)) return Document.Read(Encoding.UTF8.GetString(bytes).TrimStart('﻿'));
+        if (!path.EndsWith(PackedEnding, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("This project was saved by a newer version of the editor. Update the editor to open it.");
+        try { return Document.ReadPackage(ProjectPackage.Read(bytes)); }
+        catch (ProjectPackageException ex) { throw new InvalidDataException($"This project file cannot be opened: {ex.Message}. The file was not changed.", ex); }
+    }
 }

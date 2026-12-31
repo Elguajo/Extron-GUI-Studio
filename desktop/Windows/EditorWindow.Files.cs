@@ -153,7 +153,7 @@ public partial class EditorWindow
         if (IsLoaded) OfferRecovery();
     }
 
-    private void Attach(ProjectFile next) => Attach(new ProjectTab(next, new EditorSession(next.Saved), Sample(next.Path)));
+    private void Attach(ProjectFile next) => Attach(new ProjectTab(next, new EditorSession(next.Saved), Sample(next.Path) || next.Packed));
 
     private void Attach(ProjectTab fresh)
     {

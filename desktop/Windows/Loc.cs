@@ -427,6 +427,7 @@ public sealed class Loc : INotifyPropertyChanged
         ["Saved"] = ("Saved", "Сохранено"),
         ["NotSaved"] = ("● Not saved", "● Не сохранено"),
         ["Example"] = ("Example", "Пример"),
+        ["CopyOnly"] = ("Saves as a copy", "Сохраняется копией"),
         ["SavedTip"] = ("{0}\n{1}", "{0}\n{1}"),
         ["ExampleTip"] = ("{0}\nClick to save your own copy", "{0}\nЩелчок сохранит вашу копию"),
         ["SelectedCount"] = ("{0} · selected: {1}", "{0} · выбрано: {1}"),

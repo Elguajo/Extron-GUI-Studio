@@ -58,6 +58,7 @@ internal static partial class Program
         CheckInstanceEditing(dir);
         CheckComponentInstances(dir);
         CheckIntegrationBindings(dir);
+        CheckPackages(dir);
         CheckBindingCreation();
         CheckBindingClipboard();
         CheckProjectSetup();

@@ -40,6 +40,10 @@ If another program changed the file in the meantime, Studio does not write over 
 | `.studio.json` | A project of Studio 0.3.5 and earlier. It opens, and you can still save to it |
 | `.gdl` | A GUI Designer project. Studio [writes it](export.md), but does not open it yet |
 
+### Packed projects
+
+A `.sgdl` file can also be a ZIP package with the project inside. Studio opens it and shows its picture on the home page. It cannot save into the package yet: the status line says **Saves as a copy**, and **Ctrl+S** asks for a new file name. The copy is a usual project file, and the package stays as it was. A package with pictures inside does not open yet.
+
 ### Projects from Studio 0.4.2 and earlier
 
 They open as before, with the same screens, links, Object IDs and Control IDs. The first save writes the file in the current format, which Studio 0.4.2 and earlier cannot open. Studio puts a copy of the earlier file into `%LOCALAPPDATA%\Extron GUI Studio\Before jilo-4` first. If that folder cannot be written, the copy goes beside the project. If no copy can be made, the project is not saved and the file stays as it was.

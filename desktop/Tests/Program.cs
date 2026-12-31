@@ -14,6 +14,7 @@ internal static partial class Program
         {
             CheckEditor(doc);
             CheckProjectWindow(dir);
+            CheckPackedProject(dir);
             CheckMainScenario(doc, dir);
             CheckMoveResize(doc);
             CheckPanelActions(doc);

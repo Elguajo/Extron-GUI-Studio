@@ -53,7 +53,7 @@ public partial class EditorWindow
     {
         StatusSave.Visibility = session.Blank ? Visibility.Collapsed : Visibility.Visible;
         bool untitled = tab is { File: null };
-        StatusSave.Content = Loc.T(Modified || untitled ? "NotSaved" : copyOnly ? "Example" : "Saved");
+        StatusSave.Content = Loc.T(Modified || untitled ? "NotSaved" : !copyOnly ? "Saved" : Sample(path) ? "Example" : "CopyOnly");
         StatusSave.ToolTip = (untitled ? Loc.Format("SavedTip", tab!.Tip, commands["SaveProject"].Label) : Loc.Format(copyOnly ? "ExampleTip" : "SavedTip", path, commands["SaveProject"].Label)) + "\n" + Loc.Format("ProjectTip", session.Document.Name);
         StatusSave.Themed(ForegroundProperty, Modified ? "Text" : "Dim");
     }

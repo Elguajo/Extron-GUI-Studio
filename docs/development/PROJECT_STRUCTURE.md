@@ -76,8 +76,8 @@ Check [TryTests.cs](../../desktop/CoreTests/TryTests.cs) for simulation isolatio
 
 ### sgdl
 
-Editor files use [EditorWindow.Files.cs](../../desktop/Windows/EditorWindow.Files.cs) and `ProjectFile.Open`, `Save` and `Decode` in [ProjectFile.cs](../../desktop/Core/Model/ProjectFile.cs). `.sgdl` with JSON opens, ZIP is refused and left intact. Check [VersionTests.cs](../../desktop/CoreTests/VersionTests.cs) and [StorageTests.cs](../../desktop/CoreTests/StorageTests.cs).
-The draft ZIP implementation uses `SgdlFile.Open` and `Save` in [SgdlFile.cs](../../integrations/extron/Sgdl/SgdlFile.cs), `SgdlProject.Read` in [SgdlProject.cs](../../integrations/extron/Sgdl/SgdlProject.cs) and `SgdlPackage.Read` in [SgdlPackage.cs](../../integrations/extron/Sgdl/SgdlPackage.cs). Check [SgdlTests.cs](../../integrations/extron/Tests/SgdlTests.cs) and the [format status](../format/README.ru.md).
+Editor files use [EditorWindow.Files.cs](../../desktop/Windows/EditorWindow.Files.cs) and `ProjectFile.Open`, `Save` and `Decode` in [ProjectFile.cs](../../desktop/Core/Model/ProjectFile.cs). A `.sgdl` is JSON or a ZIP with `jilo/5` inside, told by the content. [ProjectPackage.cs](../../desktop/Core/Model/ProjectPackage.cs) reads the ZIP; it opens for saving as a copy only, writing a ZIP comes later. Check [PackageTests.cs](../../desktop/CoreTests/PackageTests.cs), [VersionTests.cs](../../desktop/CoreTests/VersionTests.cs) and [StorageTests.cs](../../desktop/CoreTests/StorageTests.cs), in the window [PackedProjectTests.cs](../../desktop/Tests/PackedProjectTests.cs).
+The draft structure `sgdl/0.1` is separate, the editor does not open it. It uses `SgdlFile.Open` and `Save` in [SgdlFile.cs](../../integrations/extron/Sgdl/SgdlFile.cs), `SgdlProject.Read` in [SgdlProject.cs](../../integrations/extron/Sgdl/SgdlProject.cs) and `SgdlPackage.Read` in [SgdlPackage.cs](../../integrations/extron/Sgdl/SgdlPackage.cs). Check [SgdlTests.cs](../../integrations/extron/Tests/SgdlTests.cs) and the [format status](../format/README.ru.md).
 
 ### links
 

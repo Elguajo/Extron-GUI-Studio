@@ -47,6 +47,7 @@ internal static partial class Program
         },
         ["--toolbar"] = (_, _) => { CheckToolbar(); CheckUsualTools(); CheckPanelSections(); },
         ["--sides"] = (_, _) => { CheckSidePanels(); CheckSideTabs(); CheckSideWindows(); },
+        ["--workspaces"] = (_, _) => CheckWorkspaces(),
         ["--lists"] = (_, dir) => CheckListHeads(dir),
         ["--status"] = (_, dir) => { CheckStatusLine(dir); CheckRowHover(dir); CheckLayerRows(dir); },
         ["--top"] = (_, dir) => { CheckTopBar(dir); CheckAbout(); },

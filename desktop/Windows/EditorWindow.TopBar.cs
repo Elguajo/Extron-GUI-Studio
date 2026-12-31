@@ -100,7 +100,7 @@ public partial class EditorWindow
     private void FillMenu(ItemsControl owner, CommandMenu menu)
     {
         owner.Items.Clear();
-        foreach (var entry in menu.Entries())
+        foreach (var entry in menu.Entries().Where(entry => entry is not Command { InMenu: false }))
             owner.Items.Add(entry switch
             {
                 Command command => CommandItem(command),

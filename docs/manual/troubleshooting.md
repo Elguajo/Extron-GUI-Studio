@@ -57,7 +57,7 @@ Press **Ctrl+0** to see them all.
 
 ## A panel is gone
 
-Press **Ctrl+Alt+0** to put every panel back. If only the canvas is left, press **Ctrl+\\**.
+Press **Ctrl+Alt+0** to put every panel back. In a [workspace](window.md#workspaces) of your own they go to the places you saved. For the usual places choose **Window → Workspace → Essentials** and press **Ctrl+Alt+0** again. If only the canvas is left, press **Ctrl+\\**.
 
 ## A tool is dimmed
 

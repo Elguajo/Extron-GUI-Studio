@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
 from datetime import date, timedelta
 import sys
@@ -12,17 +13,20 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PORT = 11434
 REPO = "Elguajo/Extron-GUI-Studio"
+# A document that outgrew the model's context is given in part: the headings to take. NEWEST is the first version of the notes.
+NEWEST = "newest version"
+NOTES = ("RELEASE_NOTES.md", (NEWEST,))
 TASKS = {
     "issue": ("One newcomer issue with title, steps, expected result and evidence to report.",
-              ("COMMUNITY.md", "ROADMAP.md")),
+              ("COMMUNITY.md", ("ROADMAP.md", ("Where help matters now", "Milestones")))),
     "release": ("Draft release highlights. Separate unreleased features, limits and future work.",
-                ("RELEASE_NOTES.md", "ROADMAP.md")),
+                (NOTES, ("ROADMAP.md", ("Where help matters now", "Milestones", "Independent GDL export")))),
     "roadmap": ("Identify discrepancies between milestones and the latest reported changes.",
-                ("ROADMAP.md", "RELEASE_NOTES.md")),
+                (("ROADMAP.md", ("Milestones", "Shared plans for Studio and Jilo", "Independent GDL export")), NOTES)),
     "blog": ("Propose a developer article with a reproducible demo and evidence links.",
-             ("docs/blog/README.md", "RELEASE_NOTES.md")),
+             ("docs/blog/README.md", NOTES)),
     "weekly": ("Summarize dated commits only. Distinguish planned checks from completed work.",
-               ("ROADMAP.md",)),
+               (("ROADMAP.md", ("Milestones",)),)),
 }
 
 
@@ -39,13 +43,25 @@ def api(route, payload=None, *, port=DEFAULT_PORT):
         return json.load(response)
 
 
+def part(text, headings):
+    """The sections under these level-two headings, in the order of the document."""
+    found = {s.split("\n", 1)[0][3:].strip(): s.strip() for s in re.split(r"(?m)^(?=## )", text) if s.startswith("## ")}
+    headings = [next(iter(found), NEWEST) if h == NEWEST else h for h in headings]
+    missing = [h for h in headings if h not in found]
+    if missing:
+        raise ValueError(f"No section {', '.join(missing)}. Correct the headings in TASKS.")
+    return "\n\n".join(text for heading, text in found.items() if heading in headings)
+
+
 def sources(task):
     result = {}
-    for name in TASKS[task][1]:
+    for source in TASKS[task][1]:
+        name, headings = source if isinstance(source, tuple) else (source, None)
         path = (ROOT / name).resolve(strict=True)
         if not path.is_relative_to(ROOT):
             raise ValueError(f"Source outside checkout: {name}")
-        result[name] = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8")
+        result[name] = part(text, headings) if headings else text
     if task == "weekly":
         result["git log (last seven days)"] = subprocess.check_output(
             ["git", "log", "--since=7 days ago", "--format=%as %h %s", "--no-merges"],

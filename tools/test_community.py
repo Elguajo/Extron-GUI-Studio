@@ -14,6 +14,18 @@ class CommunityTests(unittest.TestCase):
         self.assertEqual(set(docs), {"COMMUNITY.md", "ROADMAP.md"})
         self.assertIn("Home", docs["ROADMAP.md"])
 
+    def test_every_document_fits(self):
+        for task in ("issue", "release", "roadmap", "blog"):
+            with self.subTest(task):
+                self.assertTrue(all(community.sources(task).values()))
+
+    def test_part(self):
+        text = "# Notes\nintro\n## 0.2 · B\nnew\n### Fixed\nbug\n## 0.1 · A\nold\n"
+        self.assertEqual(community.part(text, (community.NEWEST,)), "## 0.2 · B\nnew\n### Fixed\nbug")
+        self.assertEqual(community.part(text, ("0.1 · A",)), "## 0.1 · A\nold")
+        with self.assertRaisesRegex(ValueError, "No section Gone"):
+            community.part(text, ("Gone",))
+
     def test_remote_or_missing_model_never_gets_prompt(self):
         for models in ([], [{"name": "qwen3:8b", "remote_host": "remote"}]):
             with patch.object(community, "api", return_value={"models": models}) as api:

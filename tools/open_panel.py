@@ -101,8 +101,9 @@ def from_open(panel):
             control = dict(control)
             key, kind = control.pop("id"), control.pop("type")
             fields = {swap(RENAME.get(kind, {})).get(k, k): v for k, v in control.items()}
-            names = swap(NATIVE.get(kind, {})) | ({k: k for k in ("radius",)} if kind == "shape" else {}) | (
-                {k: k for k in ("trackColor", "trackWidth", "thumbColor", "thumbWidth", "thumbHeight", "thumbType")} if kind == "slider" else {})
+            # Studio keeps a radius in native for every kind, a button too; the slider's is trackRadius
+            own = ("trackColor", "trackWidth", "thumbColor", "thumbWidth", "thumbHeight", "thumbType") if kind == "slider" else ("radius",)
+            names = swap(NATIVE.get(kind, {})) | {k: k for k in own}
             native = {names[k]: fields.pop(k) for k in list(fields) if k in names}
             layers.append({"key": key, "kind": kind, **ids[key], **fields, **({"native": native} if native else {})})
         page = {k: v for k, v in item.items() if k not in ("id", "role", "controls", "enabled")}

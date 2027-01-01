@@ -27,6 +27,12 @@ class OpenPanel(unittest.TestCase):
                 self.assertEqual(op.problems(panel), [])
                 self.assertEqual(by_event(op.from_open(panel)), by_event(studio))
 
+    def test_rounded_button(self):
+        studio = op.load(ROOT / "editions/ExtronStudio/samples/Boardroom.json")
+        button = next(layer for layer in studio["document"]["pages"][0]["layers"] if layer["kind"] == "button")
+        button["native"] = {"radius": 12}
+        self.assertEqual(by_event(op.from_open(op.to_open(studio))), by_event(studio))
+
     def test_no_vendor_words_outside_targets(self):
         panel = op.to_open(op.load(ROOT / "editions/ExtronStudio/samples/Boardroom.json"))
         del panel["targets"]

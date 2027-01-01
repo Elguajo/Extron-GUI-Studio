@@ -81,7 +81,7 @@ Press **Ctrl+Y** to see the screen in lines and press it again to bring the colo
 
 All pages and popups sit side by side, and every link is an arrow. Press **L** and drag from a button, or from several selected ones, to a screen. Let go on the empty canvas to add a new page or popup. Select a button and only its arrows stay bright. Click an arrow and press **Delete** to remove it, or drag its end to another screen. **Ctrl+C** and **Ctrl+V** give the links of one button to others. Drag a screen by its name to arrange the map, and press **Ctrl+K** to find a screen or a Control ID. Object ID, Control ID and the Studio JSON are in the same panel.
 
-<img src="docs/screenshots/studio-demo-logic.gif" alt="Logic: with the Link tool an arrow is dragged from the Audio button to the Audio screen" width="100%" />
+<img src="docs/screenshots/studio-demo-logic.gif" alt="Logic: with the Link tool an arrow is dragged from the Audio button to the Hall audio screen" width="100%" />
 
 ## Try
 

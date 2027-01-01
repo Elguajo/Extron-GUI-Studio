@@ -6,7 +6,7 @@ Link buttons to pages and popups, then press them as you would on the panel.
 
 Press **2** for Logic. All pages and popups stand on one map, and every link is an arrow from a button to the screen it opens.
 
-![Logic: with the Link tool an arrow is dragged from the Audio button to the Audio screen](../screenshots/studio-demo-logic.gif)
+![Logic: with the Link tool an arrow is dragged from the Audio button to the Hall audio screen](../screenshots/studio-demo-logic.gif)
 
 Select a button and only its arrows stay bright, the others turn pale. Click the name of a screen to see the arrows that start or end there. A click on the empty canvas brings all of them back.
 

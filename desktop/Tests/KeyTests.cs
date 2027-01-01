@@ -92,33 +92,58 @@ internal static partial class Program
             Check(built > 5 && built < window.KeyRows.Count, "Settings › Keys: the rows out of view are not built");
             var scroll = Below<ScrollViewer>(list).First();
             Check(Math.Abs(scroll.ExtentHeight / (32 * window.KeyRows.Count) - 1) < 0.03 && scroll.ScrollableHeight > 0, $"Settings › Keys: the scroll bar knows every row ({scroll.ExtentHeight:0} for {window.KeyRows.Count})");
-            var first = Plate(window.KeyRows[0].Id);
-            Keyboard.Focus(first);
-            if (first.IsKeyboardFocused)
+            // Another program's window may take the keyboard while the rows are laid out (05-133): then the step is made again
+            bool taken = false;
+            window.Deactivated += (_, _) => taken = true;
+            bool Kept(Action<Button> step)
             {
-                window.RecordFor(window.KeyRows[0]);
-                scroll.ScrollToBottom();
-                Settle(window);
-                Check(window.KeyRows[0].Recording && first.IsKeyboardFocused, "Settings › Keys: scrolled away, the row still waits for its key");
-                window.RecordFor(null);
-                scroll.ScrollToTop();
-                Settle(window);
-                // As a held Tab sends it: the next one comes as soon as the rows are laid out, before the editor is idle
-                foreach (var way in new[] { FocusNavigationDirection.Next, FocusNavigationDirection.Previous })
+                for (int i = 0; i < 5; i++)
                 {
-                    var seen = new HashSet<string>();
-                    for (int i = 0; i < 2 * window.KeyRows.Count && Keyboard.FocusedElement is Button { DataContext: KeyRow row } at; i++)
-                    {
-                        seen.Add(row.Id);
-                        if (seen.Count == window.KeyRows.Count) break;
-                        at.MoveFocus(new TraversalRequest(way));
-                        window.Dispatcher.Invoke(() => { }, DispatcherPriority.Input);
-                    }
-                    if (!window.IsActive) { Console.WriteLine("SKIP Settings › Keys: a held Tab, another window took the keyboard"); break; }
-                    Check(seen.Count == window.KeyRows.Count, $"Settings › Keys: a held Tab goes through every row, {way} ({seen.Count})");
+                    window.Activate();
+                    window.RecordFor(null);
+                    scroll.ScrollToTop();
+                    Settle(window);
+                    var first = Plate(window.KeyRows[0].Id);
+                    taken = false;
+                    Keyboard.Focus(first);
+                    if (!first.IsKeyboardFocused) continue;
+                    step(first);
+                    if (!taken) return true;
                 }
+                return false;
             }
-            else Console.WriteLine("SKIP Settings › Keys: Tab, the window has no keyboard focus");
+            bool waits = false;
+            if (Kept(first =>
+                {
+                    window.RecordFor(window.KeyRows[0]);
+                    scroll.ScrollToBottom();
+                    Settle(window);
+                    waits = window.KeyRows[0].Recording && first.IsKeyboardFocused;
+                }))
+                Check(waits, "Settings › Keys: scrolled away, the row still waits for its key");
+            else Console.WriteLine("SKIP Settings › Keys: scrolled away, another window took the keyboard");
+            window.RecordFor(null);
+            // As a held Tab sends it: the next one comes as soon as the rows are laid out, before the editor is idle
+            FocusNavigationDirection[] ways = [FocusNavigationDirection.Next, FocusNavigationDirection.Previous];
+            var reached = new int[ways.Length];
+            if (Kept(_ =>
+                {
+                    for (int way = 0; way < ways.Length; way++)
+                    {
+                        var seen = new HashSet<string>();
+                        for (int i = 0; i < 2 * window.KeyRows.Count && Keyboard.FocusedElement is Button { DataContext: KeyRow row } at; i++)
+                        {
+                            seen.Add(row.Id);
+                            if (seen.Count == window.KeyRows.Count) break;
+                            at.MoveFocus(new TraversalRequest(ways[way]));
+                            window.Dispatcher.Invoke(() => { }, DispatcherPriority.Input);
+                        }
+                        reached[way] = seen.Count;
+                    }
+                }))
+                for (int way = 0; way < ways.Length; way++)
+                    Check(reached[way] == window.KeyRows.Count, $"Settings › Keys: a held Tab goes through every row, {ways[way]} ({reached[way]})");
+            else Console.WriteLine("SKIP Settings › Keys: a held Tab, another window took the keyboard");
             scroll.ScrollToBottom();
             Settle(window);
             Check(Plate(window.KeyRows[^1].Id).IsVisible, "Settings › Keys: the last row is reached");

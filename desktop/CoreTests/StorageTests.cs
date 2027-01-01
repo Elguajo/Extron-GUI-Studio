@@ -28,6 +28,8 @@ internal static partial class Program
         ProjectFile.Copy(hall, At("Now.jilo"), moved);
         Check(ProjectFile.Peek(At("Now.jilo")).Serialize() == moved.Serialize() && ProjectFile.Peek(hall).Serialize() == home.Serialize(), "copy: of the project as its window shows it, the file stays");
 
+        CheckOneName(home, moved, Directory.CreateDirectory(At("one name")).FullName);
+
         // A project no window holds, with the draft of one that crashed
         string left = At(".Hall.jilo.abc.draft");
         using (var file = ProjectFile.Open(hall)) { file.KeepDraft(moved); File.Move(Directory.GetFiles(dir, ".Hall.jilo.*.draft").Single(), left); }
@@ -53,6 +55,44 @@ internal static partial class Program
             Check(ProjectFile.Peek(held.Path).Serialize() == moved.Serialize(), "rename: the next save goes to the new name");
         }
         Check(Directory.GetFiles(dir, ".*").Length == 0, "rename: nothing is left beside the files");
+    }
+
+    // 05-132: two files that come to one name at the same moment. One gets it, the other is refused and loses nothing.
+    static void CheckOneName(Document one, Document two, string dir)
+    {
+        string At(string name) => Path.Combine(dir, name);
+        string first = one.Serialize(), second = two.Serialize();
+        bool[] Race(Action a, Action b)
+        {
+            var done = new bool[2];
+            using var start = new Barrier(2);
+            void Run(int i, Action act)
+            {
+                start.SignalAndWait();
+                try { act(); done[i] = true; }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+            }
+            Parallel.Invoke(() => Run(0, a), () => Run(1, b));
+            return done;
+        }
+        int copies = 0, names = 0;
+        const int rounds = 100;
+        for (int i = 0; i < rounds; i++)
+        {
+            string target = At($"Copy {i}.jilo");
+            var done = Race(() => ProjectFile.Copy(target, target, one), () => ProjectFile.Copy(target, target, two));
+            if (done[0] != done[1] && ProjectFile.Peek(target).Serialize() == (done[0] ? first : second)) copies++;
+
+            string a = At($"A {i}.jilo"), b = At($"B {i}.jilo"), name = At($"Name {i}.jilo");
+            ProjectFile.Copy(a, a, one);
+            ProjectFile.Copy(b, b, two);
+            done = Race(() => ProjectFile.Rename(a, name), () => ProjectFile.Rename(b, name));
+            if (done[0] != done[1] && ProjectFile.Peek(name).Serialize() == (done[0] ? first : second) &&
+                ProjectFile.Peek(done[0] ? b : a).Serialize() == (done[0] ? second : first)) names++;
+        }
+        Check(copies == rounds, $"copy: of two made at once under one name the first stays whole ({copies} of {rounds})");
+        Check(names == rounds, $"rename: of two projects given one name at once neither is lost ({names} of {rounds})");
+        Check(Directory.GetFiles(dir, ".*").Length == 0, "copy and rename at once leave nothing beside the files");
     }
 
     // 03-002: the project file like PopkaStudio's save_project (revision check, temporary file, replace), with the

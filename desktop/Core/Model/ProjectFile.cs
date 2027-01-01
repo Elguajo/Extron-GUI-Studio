@@ -187,10 +187,10 @@ public sealed class ProjectFile : IDisposable
             throw new InvalidOperationException($"'{System.IO.Path.GetFileName(path)}' is open in another editor window. Close it there to rename it.");
         var moves = Directory.GetFiles(folder, prefix + "*.draft").Select(draft => (From: draft, To: Beside(draft, path, target))).Prepend((From: path, To: target)).ToList();
         int done = 0;
-        try { for (; done < moves.Count; done++) System.IO.File.Move(moves[done].From, moves[done].To); }
+        try { for (; done < moves.Count; done++) Place(moves[done].From, moves[done].To); }
         catch
         {
-            while (done-- > 0) System.IO.File.Move(moves[done].To, moves[done].From);
+            while (done-- > 0) Place(moves[done].To, moves[done].From);
             throw;
         }
     }
@@ -398,7 +398,8 @@ public sealed class ProjectFile : IDisposable
                 stream.Flush(flushToDisk: true);
             }
             check?.Invoke(temp);
-            System.IO.File.Move(temp, target, overwrite);
+            if (overwrite) System.IO.File.Move(temp, target, overwrite: true);
+            else Place(temp, target);
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -407,6 +408,25 @@ public sealed class ProjectFile : IDisposable
         finally
         {
             System.IO.File.Delete(temp);
+        }
+    }
+
+    // Moves a file to a name nobody has. Windows refuses a taken name in the same step. Elsewhere .NET looks first and then
+    // renames over whatever is there, so of two files that came at once one was lost (05-132): the name is taken first.
+    private static void Place(string from, string target)
+    {
+        // Another case of the same name can be the same file, which has the name already
+        if (OperatingSystem.IsWindows() || string.Equals(from, target, StringComparison.OrdinalIgnoreCase))
+        {
+            System.IO.File.Move(from, target);
+            return;
+        }
+        new FileStream(target, FileMode.CreateNew, FileAccess.Write).Dispose();
+        try { System.IO.File.Move(from, target, overwrite: true); }
+        catch
+        {
+            System.IO.File.Delete(target);
+            throw;
         }
     }
 

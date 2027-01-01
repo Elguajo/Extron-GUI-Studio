@@ -55,7 +55,7 @@ These are [long-term goals with example checks (RU)](docs/DEVELOPMENT_ROADMAP.ru
 
 ## Independent GDL export
 
-The [stages 04–09 plan](docs/DEVELOPMENT_ROADMAP.ru.md#независимый-экспорт-gdl) starts with [Home on the TLP Pro 1025M](docs/history/04-015-native-home.md). Native export already works without a kit for the pages of a TLP Pro 1025M project. Popups are refused until their part of stage 06. We plan to extend coverage to controls, resources, pages and popups, compare previews and test edits to existing GDL files. We will retire ExporterKit from the editor once each supported profile passes editing, Verify, Save and Build, and reopening in GUI Designer. The goal is to create editable files on Windows without installing GUI Designer or supplying a donor project.
+The [stages 04–09 plan](docs/DEVELOPMENT_ROADMAP.ru.md#независимый-экспорт-gdl) starts with [Home on the TLP Pro 1025M](docs/history/04-015-native-home.md). Native export already works without a kit for the pages of a TLP Pro 1025M project. Popups are refused until their part of stage 06. The [remaining work by stage and priority (RU)](docs/DEVELOPMENT_ROADMAP.ru.md#паритет-с-gui-designer-по-приоритетам) covers additional controls, resources, popups, the Offline Page, preview checks and editing existing GDL files. We will retire ExporterKit from the editor once each supported profile passes editing, Verify, Save and Build, and reopening in GUI Designer. The goal is to create editable files on Windows without installing GUI Designer or supplying a donor project.
 
 ## Community & Open Development
 

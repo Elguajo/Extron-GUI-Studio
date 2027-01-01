@@ -199,7 +199,7 @@ internal static partial class Program
             Loc.Instance.Language = "en";
             window.ResetKeys();
             Check(settings.Keys.Count == 0 && !window.Keymap.AnyChanged && window.CommandOf("FindCommand").Keys == "Ctrl+K" && window.CommandOf("AddButton").Keys == "B", "own keys: Reset all");
-            Check(!window.EditKey(Key.F2, none) && window.EditKey(Key.OemComma, ctrl) && window.SettingsOpen, "own keys: Ctrl+, opens Settings again");
+            Check((!window.EditKey(Key.F2, none) || !window.SettingsOpen) && window.EditKey(Key.OemComma, ctrl) && window.SettingsOpen, "own keys: Ctrl+, opens Settings again");
         }
         finally
         {

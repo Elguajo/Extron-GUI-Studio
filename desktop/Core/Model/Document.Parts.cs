@@ -184,6 +184,37 @@ public sealed partial class Document
             nodes = ScreensOf(root);
         }
 
+        // At a place among the pages or among the popups (Document.Screens)
+        public void InsertScreen(JsonObject screen, string collection, int index)
+        {
+            var root = EditFrame();
+            root[collection]!.AsArray().Insert(index, screen);
+            screens.Insert(First(collection) + index, new DraftScreen(this, []));
+            nodes = ScreensOf(root);
+        }
+
+        public void RemoveScreen(string collection, int index)
+        {
+            var root = EditFrame();
+            screens.RemoveAt(First(collection) + index);
+            root[collection]!.AsArray().RemoveAt(index);
+            nodes = ScreensOf(root);
+        }
+
+        public void MoveScreen(string collection, int from, int to)
+        {
+            var root = EditFrame();
+            var list = root[collection]!.AsArray();
+            var (screen, layers) = (list[from], screens[First(collection) + from]);
+            list.RemoveAt(from);
+            list.Insert(to, screen);
+            screens.Remove(layers);
+            screens.Insert(First(collection) + to, layers);
+            nodes = ScreensOf(root);
+        }
+
+        private int First(string collection) => collection == "pages" ? 0 : Frame["pages"]!.AsArray().Count;
+
         // The special screen, the last of the screens, comes or, for null, goes
         public void PutSpecial(JsonObject? screen)
         {

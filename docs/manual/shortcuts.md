@@ -37,7 +37,9 @@ To see only what you changed, click **Show my own** in the list. To go back to t
 | **Ctrl+A** | Select everything on the screen |
 | **Alt+drag** | Pull out a copy |
 | **Ctrl+D** | Duplicate, or repeat the last copy |
-| **Delete** | Delete |
+| **Delete**, **Backspace** | Delete |
+| **F2**, or a double click in the list | [Rename](design.md#rename) a control or a screen |
+| **Right click** | [Menu](design.md#right-click-on-the-canvas) of what is under the mouse, in Design |
 | **Enter**, or a double click | [Edit the text](design.md#edit-text-on-the-canvas) of a label or a button |
 | **Esc**, **Enter** | Finish the text and keep it |
 | **Ctrl+Shift+C** | Copy appearance |

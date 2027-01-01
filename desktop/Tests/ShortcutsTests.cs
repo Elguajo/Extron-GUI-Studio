@@ -85,7 +85,7 @@ internal static partial class Program
             Check(list.Rows.Count == all.Count, "shortcuts: the cross clears the search");
 
             var groups = list.GroupMenu().Items.Cast<MenuItem>().ToList();
-            Check(string.Join(" ", groups.Select(item => item.Header)) == "All shortcuts Tools General File Edit Layer View Window Help" && groups[0].IsChecked, "shortcuts: the groups are the menus");
+            Check(string.Join(" ", groups.Select(item => item.Header)) == "All shortcuts Tools General File Edit Screen Layer View Window Help" && groups[0].IsChecked, "shortcuts: the groups are the menus");
             groups[1].RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
             Check(list.Rows.Count > 0 && list.Rows.All(row => row.Group == "Tools") && Part<TextBlock>("GroupName").Text == "Tools" && list.Rows.Any(row => row.Text == "B"), "shortcuts: one group");
 

@@ -34,6 +34,12 @@ public static class EditorCommands
             Schema(("name", "string", "The page name, unique among screens."))),
         new("addPopup", "Adds a popup with the next free key. Result: key.", CommandEffect.Edit,
             Schema(("name", "string", "The popup name, unique among screens."))),
+        new("duplicateScreen", "Copies a page or popup right after it: new keys and numbers, the links of its buttons are copied, links to the original stay with it. Result: key.", CommandEffect.Edit,
+            Schema(("screen", "string", "A page or popup key."))),
+        new("reorderScreen", "Puts a page elsewhere among the pages, or a popup among the popups. An exported file lists them in this order.", CommandEffect.Edit,
+            Schema(("screen", "string", "A page or popup key."), ("index", "integer", "Its place among those of its kind, 0 is the first."))),
+        new("deleteScreen", "Deletes a page or popup with its layers, their links and every link that leads to it. The last page stays; if the start page goes, the first page left is the start page. Result: links, how many went.", CommandEffect.Delete,
+            Schema(("screen", "string", "A page or popup key."))),
         new("setStartPage", "Makes a page the start page, the one the project opens on.", CommandEffect.Edit,
             Schema(("page", "string", "A page key (not a popup)."))),
         new("setPreset", "Gives a project with a canvas of its own size (preset null) a canvas preset; rects stay as they are.", CommandEffect.Edit,
@@ -189,6 +195,16 @@ public static class EditorCommands
             case "addPopup":
                 var popup = document.AddPopup(Text(op, "name"));
                 return (popup.Document, Done(popup.Key));
+            case "duplicateScreen":
+                var twin = document.DuplicateScreen(Text(op, "screen"));
+                return (twin.Document, Done(twin.Key));
+            case "reorderScreen":
+                return (document.ReorderScreen(Text(op, "screen"), Number(op, "index")), Done());
+            case "deleteScreen":
+                var deleted = document.DeleteScreen(Text(op, "screen"));
+                var went = Done();
+                went["links"] = deleted.Links;
+                return (deleted.Document, went);
             case "setStartPage":
                 return (document.WithStartPage(Text(op, "page")), Done());
             case var special when special == ProjectSetup.Current.Special?.Operation:
@@ -432,6 +448,8 @@ public static class EditorCommands
             changes.Add(Change("screenAdded", key, $"Screen '{screen["page"]!["name"]}' added."));
         foreach (var (key, _) in oldScreens.Where(s => !newScreens.ContainsKey(s.Key)))
             changes.Add(Change("screenRemoved", key, $"Screen '{key}' removed."));
+        if (!newScreens.Keys.Where(oldScreens.ContainsKey).SequenceEqual(oldScreens.Keys.Where(newScreens.ContainsKey)))
+            changes.Add(Change("screensReordered", "", $"The screens are now in this order: {string.Join(", ", newScreens.Keys)}."));
         foreach (var (key, (screen, layer)) in newLayers)
         {
             if (!oldLayers.TryGetValue(key, out var old))

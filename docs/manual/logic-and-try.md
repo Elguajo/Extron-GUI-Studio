@@ -46,11 +46,17 @@ Design shows the same row, and a click on it opens Logic with that button.
 - **A popup** opens over a page. [Popups](popups.md) shows how to open and close one.
 - **Offline Page** is the page for a panel that has lost its connection. Switch it on under **Screen** in the main menu.
 
-To choose the start page, open **Screen** in the main menu and click **Make start page**. To rename a screen, click its name in the inspector while nothing on it is selected.
+To choose the start page, open **Screen** in the main menu and click **Make start page**. To [rename a screen](design.md#rename), double-click its name in the list.
 
-> [!WARNING]
-> **A page cannot be deleted yet**
-> This is true for popups too. **Ctrl+Z** takes back one you have just added. Later, give it another name and use it for something else.
+## Copy, reorder and delete screens
+
+In Design, right-click a page or popup in the **Screens** list or on the canvas. The same commands are under **Screen** in the main menu.
+
+- **Duplicate** puts the copy right after the original. It gets new IDs, and its buttons keep their links. In a copied popup, the button that closes the original closes the copy. Links that lead to the original stay with it.
+- **Order.** Drag a row in the list. Pages stay among the pages and popups among the popups. The pages have the same order in the GDL file.
+- **Delete** removes the screen with its controls, their links and every link that leads to it. The line at the bottom says how many links went. **Ctrl+Z** brings everything back in one step.
+
+If you delete the start page, the first page left becomes the start page. The last page cannot be deleted.
 
 ## Object ID and Control ID
 

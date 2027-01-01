@@ -101,7 +101,9 @@ public partial class EditorWindow
                 new Command("NewPage", () => AddScreen(false), Edit),
                 new Command("NewPopup", () => AddScreen(true), Edit),
                 null,
-                new Command("RenameScreen", () => { session.Select(null); Rename(); }, () => Edit() && screenList.CanRename(session.ActiveScreen)) { Name = () => Loc.T("RenameAction") },
+                new Command("RenameScreen", () => { session.Select(null); Rename(); }, () => Edit() && screenList.CanRename(session.ActiveScreen)) { Name = () => Loc.T("RenameAction"), OtherKey = "F2" },
+                new Command("DuplicateScreen", DuplicateScreen, () => Edit() && screenList.CanCopy(session.ActiveScreen)) { Name = () => Loc.T("DuplicateAction") },
+                new Command("DeleteScreen", DeleteScreen, () => Edit() && screenList.CanDelete(session.ActiveScreen)) { Name = () => Loc.T("DeleteAction") },
                 new Command("MakeStartPage", () => session.SetStartPage(), () => Edit() && screenList.CanStart(session.ActiveScreen)),
                 new Command("ArrangeScreens", () => { session.ArrangeScreens(); Fit(); }, () => Linking() && session.Screens.Count > 1),
                 .. ProjectSetup.Current.Special is { } special ? [null, new Command(special.Id, () => session.ToggleSpecialScreen(), Edit) { Name = () => special.Name, On = () => screenList.SpecialOn }] : Array.Empty<Command?>()]),
@@ -114,7 +116,7 @@ public partial class EditorWindow
                 null,
                 .. LayerStateCommands.Create(() => session, Open),
                 null,
-                new Command("RenameLayer", Rename, () => Edit() && layerList.CanRename) { Name = () => Loc.T("RenameAction") },
+                new Command("RenameLayer", Rename, () => Edit() && layerList.CanRename) { Name = () => Loc.T("RenameAction"), OtherKey = "F2" },
                 new Command("EditText", () => EditText(session.Selection!), () => Edit() && session.Selected.Count == 1 && session.HasText(session.Selection)) { OtherKey = "Enter" }
             ]),
             new CommandMenu("ViewMenu",
@@ -175,13 +177,16 @@ public partial class EditorWindow
     // key did nothing here. repeat: the key is held down; a switch turns once for a press. Public for the tests.
     public bool EditKey(Key key, ModifierKeys modifiers, bool repeat = false)
     {
-        if (RowDragging) { if (key == Key.Escape) EndRowDrag(); return true; }
+        if (RowDragging || ScreenDragging) { if (key == Key.Escape) { EndRowDrag(); EndScreenDrag(); } return true; }
         bool typing = Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase;
+        if (key == Key.Back && modifiers == ModifierKeys.None && !typing) key = Key.Delete;  // as in Figma: whatever Delete does (05-134)
         if (tool is not null && !typing) { if (key == Key.Escape) FinishTool(commit: false); return true; }
         if (commands.Values.FirstOrDefault(command => command.Has(key, modifiers)) is { } command)
             return (!typing || command.WhileTyping) && (repeat && command.On is not null || command.Run());
         // Held down it would open again what it has just closed
         if (key == Key.Enter && modifiers == ModifierKeys.None && !typing && !repeat && CanvasHasKeys) return commands["EditText"].Run();
+        // One key for both names, as in Windows (05-134): the layer's, with nothing selected the screen's
+        if (key == Key.F2 && modifiers == ModifierKeys.None && !typing && !repeat) return commands[session.Selection is null ? "RenameScreen" : "RenameLayer"].Run();
         if (typing || WelcomeOpen || modifiers is not (ModifierKeys.None or ModifierKeys.Shift) || !session.CanEdit || session.Selection is null) return false;
         int step = modifiers == ModifierKeys.Shift ? 10 : 1;
         (int dx, int dy) = key switch
@@ -204,10 +209,12 @@ public partial class EditorWindow
 
     private Point Middle => new(Surface.ActualWidth / 2, Surface.ActualHeight / 2);
 
-    // The name is typed over in the right panel's head, so the panel has to be there
+    // The name is typed over in its row of the list, as in Figma (05-134). With no row in sight it is in the right panel's
+    // head, so that panel has to be there.
     private void Rename()
     {
         ChooseTool(ToolChoice.Move);  // the canvas tool has its touch panels there
+        if (session.Selection is { } layer ? NameRow(LayerRows, layer) : NameRow(ScreenRows, session.ActiveScreen)) return;
         ShowInspectorPanel();
         UpdateLayout();
         InspectorCard.EditName();

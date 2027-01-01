@@ -37,7 +37,34 @@ public sealed class ScreenList(EditorSession session, bool popupsOpen = true)
         session.AddScreen(popup);
     }
 
+    // ---------- The drag (05-134) ----------
+
+    // The gap nearest to the one asked for where this screen may stand: pages among the pages, popups under their group.
+    // Gaps are counted over all rows, 0 above the first one.
+    public int GapFor(string key, int gap)
+    {
+        var (first, count) = Kin(key);
+        return Math.Clamp(gap, first, first + count);
+    }
+
+    public void Drop(string key, int gap)
+    {
+        var (first, _) = Kin(key);
+        int from = session.Screens.Where(screen => screen.Kind == session.Screen(key).Kind).TakeWhile(screen => screen.Key != key).Count();
+        int to = GapFor(key, gap) - first;
+        session.ReorderScreen(key, to > from ? to - 1 : to);  // it leaves its own row first
+    }
+
+    private (int First, int Count) Kin(string key)
+    {
+        bool popup = session.Screen(key).Kind == ScreenKind.Popup;
+        int pages = session.Screens.Count(screen => screen.Kind == ScreenKind.Page);
+        return popup ? (pages + 1, session.Screens.Count(screen => screen.Kind == ScreenKind.Popup)) : (0, pages);
+    }
+
     public bool CanStart(string key) => session.CanEdit && session.Screen(key).Kind == ScreenKind.Page && !session.IsStart(key);
     public bool CanRename(string key) => session.CanEdit && session.Screen(key).Kind != ScreenKind.Special;
+    public bool CanCopy(string key) => session.CanCopyScreen(key);
+    public bool CanDelete(string key) => session.CanDeleteScreen(key);
     public bool SpecialOn => session.Screens.Any(screen => screen.Kind == ScreenKind.Special);
 }

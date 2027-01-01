@@ -57,7 +57,13 @@ Check [TextTests.cs](../../desktop/CoreTests/TextTests.cs) and [CanvasTextTests.
 ### layer-menu
 
 Each group of the Layer menu declares its texts in both languages, lines, keys and conditions in its own file: [AlignmentCommands.cs](../../desktop/Windows/AlignmentCommands.cs), [SpacingCommands.cs](../../desktop/Windows/SpacingCommands.cs), [SizeCommands.cs](../../desktop/Windows/SizeCommands.cs), [TidyCommands.cs](../../desktop/Windows/TidyCommands.cs), [TurnCommands.cs](../../desktop/Windows/TurnCommands.cs), [OrderCommands.cs](../../desktop/Windows/OrderCommands.cs) and [LayerStateCommands.cs](../../desktop/Windows/LayerStateCommands.cs) for groups, lock and hide. `EditorWindow.SetupCommands` in [EditorWindow.Commands.cs](../../desktop/Windows/EditorWindow.Commands.cs) connects them, [Loc.cs](../../desktop/Windows/Loc.cs) lists their `Texts` in `Parts`.
-Shared checks are in [CommandChecks.cs](../../desktop/Tests/CommandChecks.cs). Run `./dev.ps1 test canvas`.
+The right-click menu of the canvas takes the same commands in [EditorWindow.CanvasMenu.cs](../../desktop/Windows/EditorWindow.CanvasMenu.cs); what it selects is `CanvasInput.Menu`.
+Shared checks are in [CommandChecks.cs](../../desktop/Tests/CommandChecks.cs). Run `./dev.ps1 test canvas`, for the menu of the canvas [CanvasMenuTests.cs](../../desktop/Tests/CanvasMenuTests.cs).
+
+### screens
+
+A page or popup deleted, copied or put elsewhere in the list: [Document.Screens.cs](../../desktop/Core/Model/Document.Screens.cs), entered from `EditorSession` and by the agent's `deleteScreen`, `duplicateScreen` and `reorderScreen`. The list is [ScreenList.cs](../../desktop/Core/Panels/ScreenList.cs), its drag [EditorWindow.ScreenRows.cs](../../desktop/Windows/EditorWindow.ScreenRows.cs), names typed in the rows [EditorWindow.Rows.cs](../../desktop/Windows/EditorWindow.Rows.cs).
+Check [ScreenTests.cs](../../desktop/CoreTests/ScreenTests.cs) with `./dev.ps1 test core`, and the order of pages in GDL with `./dev.ps1 test export`. Expected behaviour is in [05-134 (RU)](../history/05-134-canvas-menu-and-names.md).
 
 ### resize
 

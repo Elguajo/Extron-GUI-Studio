@@ -18,9 +18,13 @@ public partial class EditorWindow
     {
         rowDrag = null;
         if (!session.CanEdit || e.OriginalSource is not DependencyObject at) return;
-        // The nearest button: the lock and the eye have a click of their own
-        while (at is not null and not Button) at = VisualTreeHelper.GetParent(at);
-        if (at is Button { DataContext: SideRow { Key: { } key }, TemplatedParent: not Button }) rowDrag = (key, e.GetPosition(LayerRows), false);
+        // The nearest button: the lock and the eye have a click of their own, and so has a name being typed
+        while (at is not null and not (Button or TextBox)) at = VisualTreeHelper.GetParent(at);
+        if (at is Button { DataContext: SideRow { Key: { } key }, TemplatedParent: not Button })
+        {
+            if (e.ClickCount == 2 && Keyboard.Modifiers == ModifierKeys.None && layerList.CanRename && session.IsSelected(key)) e.Handled = NameRow(LayerRows, key);
+            else rowDrag = (key, e.GetPosition(LayerRows), false);
+        }
     }
 
     private void LayerRowMove(object sender, MouseEventArgs e)
@@ -98,13 +102,19 @@ public partial class EditorWindow
     {
         if (rowDrag is not { Moved: true } drag || !LayerRows.IsMouseCaptured) return;
         if (LayerScroll is not { } scroll) return;
+        if (ScrollAtEdge(scroll)) DragRow(drag.Key, Mouse.GetPosition(LayerRows));
+    }
+
+    // The nearer the mouse is to the edge, or the farther beyond it, the faster
+    private static bool ScrollAtEdge(ScrollViewer scroll)
+    {
         double y = Mouse.GetPosition(scroll).Y;
         const double edge = 24;
         double by = y < edge ? y - edge : y > scroll.ViewportHeight - edge ? y - scroll.ViewportHeight + edge : 0;
-        if (by == 0) return;
+        if (by == 0) return false;
         scroll.ScrollToVerticalOffset(scroll.VerticalOffset + Math.Clamp(by / 2, -18, 18));
         scroll.UpdateLayout();
-        DragRow(drag.Key, Mouse.GetPosition(LayerRows));
+        return true;
     }
 
     private void SayLocked() => Say(Loc.Format("LockedTip", commands["LockLayer"].Hint));

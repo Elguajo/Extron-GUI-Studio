@@ -56,6 +56,7 @@ public partial class EditorWindow
         ScreenRows.SizeChanged += (_, _) => SizeLists();
         ScreensHeadRow.SizeChanged += (_, _) => SizeLists();
         LayersHead.SizeChanged += (_, _) => SizeLists();
+        LayerRows.IsVisibleChanged += (_, _) => { if (session is not null) SeePickedRow(); };
         LabelLists();
         ShowListHeads();
     }

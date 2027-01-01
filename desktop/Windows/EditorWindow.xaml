@@ -172,6 +172,10 @@
         <!-- The layer belongs to a group (05-076) -->
         <Border x:Name="GroupBar" Width="2" CornerRadius="1" Margin="-5,7,0,7" HorizontalAlignment="Left" Background="{DynamicResource Dim}" Visibility="Collapsed"/>
         <TextBlock x:Name="RowName" Grid.Column="1" Margin="8,0,0,0" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <!-- Its name typed over in its place (05-134) -->
+        <Border x:Name="NameFrame" Grid.Column="1" Margin="3,4,4,4" Padding="4,0,2,0" CornerRadius="4" BorderThickness="1" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Accent}" Visibility="Collapsed">
+         <TextBox x:Name="NameBox" Style="{DynamicResource EditValue}" Tag="name" Text="{Binding Name, Mode=OneWay}" ContextMenu="{x:Null}" AutomationProperties.Name="{local:T RenameAction}"/>
+        </Border>
         <StackPanel x:Name="Toggles" Grid.Column="2" Orientation="Horizontal" Visibility="Collapsed">
          <Button x:Name="LockToggle" Style="{StaticResource RowToggle}" Tag="{StaticResource IconUnlocked}" Click="LayerLockClick" ToolTip="{local:T LockLayer}" AutomationProperties.Name="{local:T LockLayer}"/>
          <Button x:Name="HideToggle" Style="{StaticResource RowToggle}" Tag="{StaticResource IconShown}" Click="LayerHideClick" ToolTip="{local:T HideLayer}" AutomationProperties.Name="{local:T HideLayer}"/>
@@ -189,6 +193,10 @@
        <DataTrigger Binding="{Binding Row.Selected}" Value="True">
         <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentSoft}"/>
         <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentLine}"/>
+       </DataTrigger>
+       <DataTrigger Binding="{Binding Naming}" Value="True">
+        <Setter TargetName="NameFrame" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="RowName" Property="Visibility" Value="Hidden"/>
        </DataTrigger>
        <DataTrigger Binding="{Binding Row.Grouped}" Value="True"><Setter TargetName="GroupBar" Property="Visibility" Value="Visible"/></DataTrigger>
        <DataTrigger Binding="{Binding Row.Layer}" Value="True"><Setter TargetName="Toggles" Property="Visibility" Value="Visible"/></DataTrigger>
@@ -867,6 +875,8 @@
   <GeometryGroup x:Key="IconNewPopup"><PathGeometry Figures="M13.5,7 V3 H2.5 V12 H7.5 M5,5.5 H9.5 V8.5 H5 Z M12,9.5 V14.5 M9.5,12 H14.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconRenameLayer"><PathGeometry Figures="M3,13 L3.5,10.5 L10.5,3.5 L12.5,5.5 L5.5,12.5 Z M9,5 L11,7"/></GeometryGroup>
   <GeometryGroup x:Key="IconRenameScreen"><PathGeometry Figures="M7,12.5 H2.5 V3 H13.5 V5.5 M8.5,11.5 L13,7 L14.5,8.5 L10,13 L8,13.5 Z"/></GeometryGroup>
+  <GeometryGroup x:Key="IconDuplicateScreen"><PathGeometry Figures="M5.5,5.5 H14 V13 H5.5 Z M2.5,10.5 V3 H11"/></GeometryGroup>
+  <GeometryGroup x:Key="IconDeleteScreen"><PathGeometry Figures="M13.5,7 V3 H2.5 V12 H7.5 M10,10 L14,14 M14,10 L10,14"/></GeometryGroup>
   <GeometryGroup x:Key="IconDesign"><RectangleGeometry Rect="2.5,2.5,6.5,6.5" RadiusX="1" RadiusY="1"/><EllipseGeometry Center="10.5,10.5" RadiusX="3.5" RadiusY="3.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconLogic"><PathGeometry Figures="M2,3 H6.5 V7 H2 Z M9.5,9 H14 V13 H9.5 Z M4.25,7 V11 H9.5"/></GeometryGroup>
   <GeometryGroup x:Key="IconTry"><PathGeometry Figures="M5,3 L12.5,8 L5,13 Z"/></GeometryGroup>
@@ -1468,11 +1478,16 @@
       <ToggleButton x:Name="ScreensHead" Style="{StaticResource ListHead}" Checked="ListHeadToggled" Unchecked="ListHeadToggled"/>
      </DockPanel>
      <ScrollViewer x:Name="ScreensScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <ItemsControl x:Name="ScreenRows" VerticalAlignment="Top">
+      <Grid VerticalAlignment="Top">
+      <ItemsControl x:Name="ScreenRows" VerticalAlignment="Top" PreviewMouseLeftButtonDown="ScreenRowDown" PreviewMouseMove="ScreenRowMove"
+                    PreviewMouseLeftButtonUp="ScreenRowUp" LostMouseCapture="ScreenRowLost">
        <ItemsControl.ItemTemplate>
         <DataTemplate><Button Style="{StaticResource SideRow}" Click="ScreenRowClick" MouseRightButtonUp="ScreenMenu" AutomationProperties.Name="{Binding Name}"/></DataTemplate>
        </ItemsControl.ItemTemplate>
       </ItemsControl>
+      <!-- Where the dragged page or popup will stand (05-134) -->
+      <Border x:Name="ScreenMark" Height="2" VerticalAlignment="Top" CornerRadius="1" Background="{DynamicResource Accent}" IsHitTestVisible="False" Visibility="Collapsed"/>
+      </Grid>
      </ScrollViewer>
     </DockPanel>
 

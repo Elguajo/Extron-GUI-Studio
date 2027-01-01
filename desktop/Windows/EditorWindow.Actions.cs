@@ -90,6 +90,21 @@ public partial class EditorWindow
         FocusScreen();
     }
 
+    private void DuplicateScreen()
+    {
+        session.DuplicateScreen(session.ActiveScreen);
+        FocusScreen();
+    }
+
+    // Links from other screens go too, and those are out of sight: the line below counts them and names the way back
+    private void DeleteScreen()
+    {
+        string name = session.Screen(session.ActiveScreen).Name;
+        int links = session.DeleteScreen(session.ActiveScreen);
+        FocusScreen();
+        Say(Loc.Format(links == 0 ? "ScreenDeleted" : "ScreenDeletedLinks", name, links, commands["Undo"].Keys), 6);
+    }
+
     private void PanelMenuClick(object sender, RoutedEventArgs e)
     {
         if (session.CanEdit) PanelMenu().IsOpen = true;
@@ -113,8 +128,10 @@ public partial class EditorWindow
         FocusScreen();
         var menu = Menu(this);
         menu.Placement = PlacementMode.MousePoint;
-        Item(menu, "MakeStartPage");
         Item(menu, "RenameScreen");
+        Item(menu, "DuplicateScreen");
+        Item(menu, "MakeStartPage");
+        Item(menu, "DeleteScreen");
         menu.IsOpen = true;
         e.Handled = true;
     }

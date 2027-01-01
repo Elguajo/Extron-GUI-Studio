@@ -34,7 +34,20 @@ Both **Esc** and **Enter** keep what you typed. **Ctrl+Z** then takes back the w
 - **With the Label tool** a click on a label edits it. Drag to draw a new label over it.
 - **An empty label stays**, because the control system may fill it. Delete it if you do not need it.
 
-**Edit text** is also in the **Layer** menu and in the menu of a row in the layer list.
+**Edit text** is also in the **Layer** menu and in the right-click menu of the control, on the canvas and in the list.
+
+## Right-click on the canvas
+
+In Design the right button opens a menu for what is under the mouse.
+
+- **On a control** it selects the control and offers to copy, rename, lock or delete it. If several controls are selected, they all stay selected.
+- **Select layer** lists everything at that point, from front to back. This is how you reach a control under another one, or a locked one.
+- **Paste here** puts the top left corner of what you copied under the mouse.
+- **On an empty place of a screen** the menu is for the screen. You can [copy or delete the screen](logic-and-try.md#copy-reorder-and-delete-screens) there. Between the screens the menu adds a page or a popup.
+
+## Rename
+
+Double-click a name in the **Layers** or **Screens** list, or press **F2**. With nothing selected, **F2** renames the screen. **Enter** or a click elsewhere keeps the new name, **Esc** brings the old one back. While the list is folded, the name opens in the inspector.
 
 ## Select several controls
 
@@ -51,7 +64,7 @@ Controls snap to the screen and to their neighbors while you drag. [Adjust align
 - **Alt+drag** pulls out a copy, and the original stays. The copy gets IDs of its own and keeps the links.
 - **Ctrl+D** makes a copy a little aside. Right after a copy it repeats the same step: hold **Alt**, drag a button 100 pixels to the right, then press **Ctrl+D** for the third and the fourth.
 - **To another screen.** Drag a control from one screen to the other. It keeps its name, IDs and links.
-- **Delete** removes the selected controls.
+- **Delete** or **Backspace** removes the selected controls.
 
 ## Cut, copy and paste
 
@@ -77,7 +90,7 @@ A group cannot contain another group: together they become one. Groups exist onl
 
 ## Order, lock and hide layers
 
-The **Layers** list shows the controls of the screen from front to back.
+The **Layers** list shows the controls of the screen from front to back. A control you select on the canvas comes into view in the list.
 
 - **Order.** Drag a row up or down. A line shows where it will stand. Several selected rows go together. **Esc** cancels.
 - **Lock.** Point at a row and click the lock, or press **Ctrl+2**. **Ctrl+Alt+2** unlocks everything on the screen. The canvas then passes over the control, so a background stays in place while you work on top of it. You can still select it in the list and change its name, look and order.

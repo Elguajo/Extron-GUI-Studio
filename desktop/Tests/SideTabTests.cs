@@ -67,8 +67,11 @@ internal static partial class Program
         window.Session.Select("open-audio");
         Settle();
         Check(left.IsVisible && !right.IsVisible, "side tabs: a selection does not change the tab");
+        // With the list in sight the name is typed in its row (05-134)
+        Part<System.Windows.Controls.Primitives.ToggleButton>("LayersHead").IsChecked = false;
         window.CommandOf("RenameLayer").Run();
         Settle();
+        Part<System.Windows.Controls.Primitives.ToggleButton>("LayersHead").IsChecked = true;
         Check(right.IsVisible && !left.IsVisible, "side tabs: a command that needs the inspector brings it forward");
         Check(window.CommandOf("InspectorBar").On!() && !window.CommandOf("LayersBar").On!(), "side tabs: the menu ticks the panel that is seen");
         window.CommandOf("LayersBar").Run();

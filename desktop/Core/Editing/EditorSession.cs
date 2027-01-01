@@ -252,6 +252,10 @@ public sealed partial class EditorSession
     // What the mouse takes: in Design it passes over a locked layer to the one behind it. Logic takes it, for its links.
     public string? PickAt(ScreenView screen, double x, double y) => HitTest(screen, x, y, locked: Mode == EditorMode.Logic);
 
+    // All that lies at a point, the front one first. A locked layer too: the canvas menu is where it can be taken (05-134).
+    public static IReadOnlyList<LayerView> LayersAt(ScreenView screen, double x, double y) =>
+        [.. screen.Layers.Reverse().Where(layer => !layer.Hidden && layer.Contains(x, y))];
+
     public void Select(string? key)
     {
         if (key is not null) ActiveScreen = (OwnerOf(key) ?? throw new InvalidOperationException($"Unknown layer '{key}'.")).Key;
@@ -489,6 +493,47 @@ public sealed partial class EditorSession
         Selected = [];
         ActiveScreen = added.Key;
         Commit(history.Apply(_ => added.Document));
+    }
+
+    // ---------- A page or popup deleted, copied, put elsewhere in the list (05-134) ----------
+
+    public bool CanDeleteScreen(string key) => CanCopyScreen(key) && (Screen(key).Kind == ScreenKind.Popup || Screens.Count(screen => screen.Kind == ScreenKind.Page) > 1);
+    public bool CanCopyScreen(string key) => CanEdit && !Blank && Screen(key).Kind != ScreenKind.Special;
+
+    // How many links went with it. When it is the screen shown, the next one of its kind is shown, or the one before.
+    public int DeleteScreen(string key)
+    {
+        RequireEdit();
+        var deleted = Document.DeleteScreen(key);
+        if (ActiveScreen == key)
+        {
+            var kin = Screens.Where(screen => screen.Kind == Screen(key).Kind).Select(screen => screen.Key).ToList();
+            int at = kin.IndexOf(key);
+            Selected = [];
+            // The last popup leaves the start page
+            ActiveScreen = kin.Count == 1 ? deleted.Document.Behavior!.StartPage : kin[at + 1 < kin.Count ? at + 1 : at - 1];
+        }
+        Commit(history.Apply(_ => deleted.Document));
+        return deleted.Links;
+    }
+
+    public string DuplicateScreen(string key)
+    {
+        RequireEdit();
+        var added = (Document.Behavior is null ? Document.WithLinks([]) : Document).DuplicateScreen(key);
+        Selected = [];
+        ActiveScreen = added.Key;
+        Commit(history.Apply(_ => added.Document));
+        return added.Key;
+    }
+
+    // index: among the pages or among the popups
+    public void ReorderScreen(string key, int index)
+    {
+        RequireEdit();
+        if (Document.Behavior is null) return;
+        var ordered = Document.ReorderScreen(key, index);
+        if (!ReferenceEquals(ordered, Document)) Commit(history.Apply(_ => ordered));
     }
 
     private (Document Document, string Key) WithNewScreen(bool popup)

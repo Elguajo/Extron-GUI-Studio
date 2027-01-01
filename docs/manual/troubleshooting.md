@@ -12,7 +12,7 @@ Studio can export the pages of a TLP Pro 1025M project, without popups. The dial
 
 ## I cannot delete a page
 
-Studio cannot delete pages and popups yet. **Ctrl+Z** takes back one you have just added. Later, rename it and use it for something else.
+Switch to Design and right-click the page in the **Screens** list. **Delete** is dimmed for the last page: a project needs one. Add another page first. [Copy, reorder and delete screens](logic-and-try.md#copy-reorder-and-delete-screens) explains what happens to the links.
 
 ## I cannot copy or paste a control
 

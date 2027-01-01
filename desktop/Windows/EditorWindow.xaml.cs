@@ -33,6 +33,13 @@ public sealed class SideRow(PanelRow row, System.Windows.Media.Geometry icon) : 
 
     public string? Key => Row.Key;
     public string Name => Row.Name;
+    // The name is being typed over in the row itself (05-134)
+    public bool Naming
+    {
+        get => naming;
+        internal set { naming = value; PropertyChanged?.Invoke(this, new(nameof(Naming))); }
+    }
+    private bool naming;
     public bool Selected => Row.Selected;
     public Thickness Indent => new(8 + Row.Level * 20, 0, 4, 0);
     public Visibility TwistVisibility => Row.Open is null ? Visibility.Collapsed : Visibility.Visible;
@@ -215,6 +222,7 @@ public partial class EditorWindow : Window
             ? Loc.Format("PanelButtonTipSpecial", PanelModel, session.Size.Width, session.Size.Height, special) : Loc.Format("PanelButtonTip", PanelModel, session.Size.Width, session.Size.Height);
         ShowRows(ScreenRows, screenList.Rows(), ScreenIcon);
         ShowLayerRows();
+        SeePickedRow();
         ShowListHeads();
         ShowFoundLayers();
 
@@ -640,6 +648,7 @@ public partial class EditorWindow : Window
         }
         if (session.Trying && session.Pressed is not null) session.TryRelease();
         Surface.ReleaseMouseCapture();
+        if (e.ChangedButton == MouseButton.Right && CanvasMenu(e.GetPosition(Surface)) is { } menu) menu.IsOpen = true;
     }
 
     private void SurfaceLeave(object sender, MouseEventArgs e)

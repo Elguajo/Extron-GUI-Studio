@@ -83,6 +83,26 @@ internal static partial class Program
             session.LinksFrom(second) is [{ Target: "audio", Action: LinkAction.Navigate, Key: not "to-audio" }], "a second paste is a copy: IDs and links of its own");
         Check(session.Undo() && session.Undo() && session.Undo() && !session.CanUndo && session.Document.Serialize() == audio.Serialize(), "cut and each paste are one undo step");
 
+        // At the mouse (05-134): the corner of the frame stands there, and the whole of it stays inside the screen
+        session.Select("open-audio");
+        clip = LayerClip.Read(session.CopySelection().Write())!;
+        var whole = session.Document.Serialize();
+        var stood = session.RectOf("open-audio");
+        session.PasteHere(clip, 40.4, 30.6);
+        bool there = session.RectOf(session.Selection!) == stood with { X = 40, Y = 31 };
+        session.PasteHere(clip, 40.4, 30.6);
+        Check(there && session.RectOf(session.Selection!) == stood with { X = 40 + Document.CopyShift, Y = 31 + Document.CopyShift }, "paste here: at the mouse, the second one beside the first");
+        session.PasteHere(clip, session.Size.Width - 1, -5);
+        Check(session.RectOf(session.Selection!) == stood with { X = session.Size.Width - stood.Width, Y = 0 }, "paste here: at the edge it stays inside the screen");
+        for (int i = 0; i < 3; i++) session.Undo();
+        session.Lock(["open-audio"], true);
+        var at = EditorSession.LayersAt(session.Screen(session.ActiveScreen), stood.X + 1, stood.Y + 1);
+        bool locked = at.Any(layer => layer.Key == "open-audio") && session.PickAt(session.Screen(session.ActiveScreen), stood.X + 1, stood.Y + 1) != "open-audio";
+        session.Undo();
+        session.Hide(["open-audio"], true);
+        bool hidden = EditorSession.LayersAt(session.Screen(session.ActiveScreen), stood.X + 1, stood.Y + 1).All(layer => layer.Key != "open-audio");
+        Check(locked && hidden && session.Undo() && session.Document.Serialize() == whole, "layers at a point: a locked one is among them, a hidden one is not");
+
         // The clipboard refused: nothing is lost
         session.Select("open-audio");
         try { session.CutSelection(_ => throw new IOException()); } catch (IOException) { }

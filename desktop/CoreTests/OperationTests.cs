@@ -73,6 +73,9 @@ internal static partial class Program
             """[{"op":"addControl","screen":"audio","kind":"gauge","x":0,"y":0,"width":10,"height":10}]""",
             """[{"op":"addControl","screen":"audio","kind":"button","x":0,"y":0,"width":0,"height":10}]""",
             """[{"op":"addControl","screen":"hall","kind":"button","x":0,"y":0,"width":10,"height":10}]""");
+        Same("screen deleted", EditorMode.Design, s => s.DeleteScreen("audio"), """[{"op":"deleteScreen","screen":"audio"}]""");
+        Same("screen copied", EditorMode.Design, s => s.DuplicateScreen("volume"), """[{"op":"duplicateScreen","screen":"volume"}]""");
+        Same("screen order", EditorMode.Design, s => s.ReorderScreen("audio", 0), """[{"op":"reorderScreen","screen":"audio","index":0}]""");
         Same("size", EditorMode.Design, s => s.SetRect("open-audio", new PixelRect(10, 20, 300, 90)),
             """[{"op":"setRect","layer":"open-audio","x":10,"y":20,"width":300,"height":90}]""",
             """[{"op":"setRect","layer":"open-audio","x":10,"y":20,"width":0,"height":90}]""",

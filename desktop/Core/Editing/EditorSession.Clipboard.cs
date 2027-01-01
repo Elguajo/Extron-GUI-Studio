@@ -38,13 +38,26 @@ public sealed partial class EditorSession
         RequireEdit();
         var frame = clip.Bounds;
         var (x, y) = middle ?? (Size.Width / 2.0, Size.Height / 2.0);
-        double dx = Within(x, frame.Width, Size.Width) - frame.X, dy = Within(y, frame.Height, Size.Height) - frame.Y;
+        PasteTo(clip, x - frame.Width / 2, y - frame.Height / 2);
+    }
+
+    // The top left corner at a point of the screen shown, as Figma's Paste here (05-134), moved back into the screen
+    public void PasteHere(LayerClip clip, double x, double y)
+    {
+        RequireEdit();
+        PasteTo(clip, x, y);
+    }
+
+    private void PasteTo(LayerClip clip, double left, double top)
+    {
+        var frame = clip.Bounds;
+        double dx = Within(left, frame.Width, Size.Width) - frame.X, dy = Within(top, frame.Height, Size.Height) - frame.Y;
         var taken = Screen(ActiveScreen).Layers.Select(layer => layer.Rect).ToHashSet();
         var first = LayerClip.RectOf(clip.Layers[0]);
         while (taken.Contains(first with { X = first.X + dx, Y = first.Y + dy })) (dx, dy) = (dx + Document.CopyShift, dy + Document.CopyShift);
         Put(clip, [ActiveScreen], dx, dy);
 
-        static double Within(double middle, double length, int room) => length >= room ? 0 : Math.Clamp(Math.Round(middle - length / 2), 0, room - length);
+        static double Within(double start, double length, int room) => length >= room ? 0 : Math.Clamp(Math.Round(start), 0, room - length);
     }
 
     public void PasteInPlace(LayerClip clip)

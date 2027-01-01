@@ -2,6 +2,12 @@
 
 [Этап 05](../DEVELOPMENT_ROADMAP.ru.md#этап-05-шаги) · При подготовке [0.5.4](05-140-dev-release-0-5-4.md) две проверки из `python -m unittest discover -s tools` падали и без новых правок. Готово, когда причины устранены и набор проходит.
 
+## 2027-01-01 · Проверки tools в CI
+
+- По решению владельца. [community.yml](../../.github/workflows/community.yml) запускает в задании `core` все `tools/test_*.py`, прежде только `test_context.py`. Новая проверка подключается сама по имени файла. Ollama, `gh` и сеть им не нужны.
+- **Проверено.** [CI на `8e74399`](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/53135552735) прошёл: 32 проверки без пропусков, `jsonschema` на сервере есть.
+- **Следствие.** CI теперь покраснеет, если разделы Release Notes или Roadmap перерастут предел `community.py` или их переименуют.
+
 ## 2027-01-01 · Внесено в main
 
 - По решению владельца. [CI на `7ff6eb8`](https://github.com/Elguajo/Extron-GUI-Studio/actions/runs/53133989287) прошёл. Эти проверки он не запускает, они пройдены локально.

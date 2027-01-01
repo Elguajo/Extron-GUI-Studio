@@ -132,6 +132,32 @@ internal static partial class Program
             Check(AppSettings.Current.KeyByClick == on && AppSettings.Load(AppSettings.DefaultPath).KeyByClick == on && AppSettings.Current.DottedGrid == dots, $"settings: a click sets the key object, switched {(on ? "on" : "off")} and kept");
         }
 
+        // 05-137: what turns a switch without a click, as a screen reader does, is kept too
+        window.CommandOf("SettingsCommand").Run();
+        foreach (var (name, read) in new (string, Func<AppSettings, bool>)[]
+        {
+            ("GridSwitch", s => s.DottedGrid), ("HoverSwitch", s => s.HoverOutline), ("KeyClickSwitch", s => s.KeyByClick),
+            ("NotesSwitch", s => s.ToolNotes), ("ReopenSwitch", s => s.ReopenLast), ("StatusGrid", s => s.DottedGrid)
+        })
+        {
+            bool was = read(AppSettings.Current);
+            Turn(name);
+            Check(read(AppSettings.Current) == !was && read(AppSettings.Load(AppSettings.DefaultPath)) == !was, $"switches: {name} turned without a click is kept");
+            Turn(name);
+            Check(read(AppSettings.Current) == was && read(AppSettings.Load(AppSettings.DefaultPath)) == was, $"switches: {name} turned back");
+        }
+        window.ShowSettings(false);
+        var outline = window.CommandOf("OutlineView");
+        Turn("StatusOutline");
+        Check(outline.On!() == true, "switches: the outline view turned without a click is shown");
+        window.CommandOf("LogicCommand").Run();
+        bool dimmed = !Part<ToggleButton>("StatusOutline").IsEnabled;
+        window.CommandOf("DesignCommand").Run();
+        Check(dimmed && outline.On!() == true && Part<ToggleButton>("StatusOutline").IsChecked == true, "switches: Logic dims the outline view and does not turn it off");
+        Turn("StatusOutline");
+        Check(outline.On!() == false, "switches: the outline view turned back");
+        void Turn(string name) => ((System.Windows.Automation.Provider.IToggleProvider)new System.Windows.Automation.Peers.ToggleButtonAutomationPeer(Part<ToggleButton>(name))).Toggle();
+
         // A message stays through an edit and goes by itself
         window.Say("Copied: 8101\nmore");
         session.Select(null);

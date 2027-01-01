@@ -1680,10 +1680,10 @@
      <Button x:Name="StatusKeys" Style="{StaticResource StatusButton}" Padding="6,0" Click="StatusKeysClick" AutomationProperties.Name="{local:T ShortcutsTitle}">
       <Path Style="{StaticResource Icon}" Data="{StaticResource IconKeys}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
      </Button>
-     <ToggleButton x:Name="StatusGrid" Style="{StaticResource StatusToggle}" Click="StatusGridClick" AutomationProperties.Name="{local:T DottedGrid}">
+     <ToggleButton x:Name="StatusGrid" Style="{StaticResource StatusToggle}" Checked="StatusGridToggled" Unchecked="StatusGridToggled" AutomationProperties.Name="{local:T DottedGrid}">
       <Path Style="{StaticResource Icon}" Data="{StaticResource IconDots}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
      </ToggleButton>
-     <ToggleButton x:Name="StatusOutline" Style="{StaticResource StatusToggle}" Click="StatusOutlineClick" AutomationProperties.Name="{local:T OutlineView}">
+     <ToggleButton x:Name="StatusOutline" Style="{StaticResource StatusToggle}" Checked="StatusOutlineToggled" Unchecked="StatusOutlineToggled" AutomationProperties.Name="{local:T OutlineView}">
       <Path Style="{StaticResource Icon}" Data="{StaticResource IconOutlineView}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
      </ToggleButton>
      <StackPanel x:Name="ZoomBar" Orientation="Horizontal" AutomationProperties.Name="{local:T ZoomBarName}">
@@ -1845,26 +1845,26 @@
         <StackPanel><TextBlock Text="{local:T Theme}"/><TextBlock Style="{StaticResource SettingHint}" Text="{local:T ThemeTip}"/></StackPanel>
        </DockPanel>
        <DockPanel Style="{StaticResource SettingRow}">
-        <ToggleButton x:Name="NotesSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="SettingClick" VerticalAlignment="Center" AutomationProperties.Name="{local:T ToolNotes}"/>
+        <ToggleButton x:Name="NotesSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Checked="SettingToggled" Unchecked="SettingToggled" VerticalAlignment="Center" AutomationProperties.Name="{local:T ToolNotes}"/>
         <StackPanel><TextBlock Text="{local:T ToolNotes}"/><TextBlock Style="{StaticResource SettingHint}" Text="{local:T ToolNotesTip}"/></StackPanel>
        </DockPanel>
        <DockPanel Style="{StaticResource SettingRow}">
-        <ToggleButton x:Name="ReopenSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="SettingClick" VerticalAlignment="Center" AutomationProperties.Name="{local:T ReopenLast}"/>
+        <ToggleButton x:Name="ReopenSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Checked="SettingToggled" Unchecked="SettingToggled" VerticalAlignment="Center" AutomationProperties.Name="{local:T ReopenLast}"/>
         <StackPanel><TextBlock Text="{local:T ReopenLast}"/><TextBlock Style="{StaticResource SettingHint}" Text="{local:T ReopenLastTip}"/></StackPanel>
        </DockPanel>
       </StackPanel>
       <StackPanel x:Name="CanvasPane" Margin="0,0,10,0" Visibility="Collapsed">
        <TextBlock Text="{local:T CanvasTab}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,18"/>
        <DockPanel Style="{StaticResource SettingRow}">
-        <ToggleButton x:Name="GridSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="SettingClick" VerticalAlignment="Center" AutomationProperties.Name="{local:T DottedGrid}"/>
+        <ToggleButton x:Name="GridSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Checked="SettingToggled" Unchecked="SettingToggled" VerticalAlignment="Center" AutomationProperties.Name="{local:T DottedGrid}"/>
         <StackPanel><TextBlock Text="{local:T DottedGrid}"/><TextBlock Style="{StaticResource SettingHint}" Text="{local:T DottedGridTip}"/></StackPanel>
        </DockPanel>
        <DockPanel Style="{StaticResource SettingRow}">
-        <ToggleButton x:Name="HoverSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="SettingClick" VerticalAlignment="Center" AutomationProperties.Name="{local:T HoverOutline}"/>
+        <ToggleButton x:Name="HoverSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Checked="SettingToggled" Unchecked="SettingToggled" VerticalAlignment="Center" AutomationProperties.Name="{local:T HoverOutline}"/>
         <StackPanel><TextBlock Text="{local:T HoverOutline}"/><TextBlock Style="{StaticResource SettingHint}" Text="{local:T HoverOutlineTip}"/></StackPanel>
        </DockPanel>
        <DockPanel Style="{StaticResource SettingRow}">
-        <ToggleButton x:Name="KeyClickSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Click="SettingClick" VerticalAlignment="Center" AutomationProperties.Name="{local:T KeyByClick}"/>
+        <ToggleButton x:Name="KeyClickSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Checked="SettingToggled" Unchecked="SettingToggled" VerticalAlignment="Center" AutomationProperties.Name="{local:T KeyByClick}"/>
         <StackPanel><TextBlock Text="{local:T KeyByClick}"/><TextBlock Style="{StaticResource SettingHint}" Text="{local:T KeyByClickTip}"/></StackPanel>
        </DockPanel>
       </StackPanel>

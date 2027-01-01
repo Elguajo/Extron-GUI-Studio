@@ -394,8 +394,10 @@ public partial class EditorWindow : Window
         Theme.Apply(settings.Theme);
     }
 
-    private void SettingClick(object sender, RoutedEventArgs e)
+    // Not by Click: a screen reader turns a switch without one (05-137)
+    private void SettingToggled(object sender, RoutedEventArgs e)
     {
+        if (updating) return;
         settings.DottedGrid = GridSwitch.IsChecked == true;
         settings.HoverOutline = HoverSwitch.IsChecked == true;
         settings.KeyByClick = KeyClickSwitch.IsChecked == true;

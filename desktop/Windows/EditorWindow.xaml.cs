@@ -85,6 +85,7 @@ public partial class EditorWindow : Window
         InitializeComponent();
         AboutName.Text = Edition.Name;
         SetupWords();
+        SetupTouchpad();
         SetupTools();
         SetupCommands();
         SetupKeys();

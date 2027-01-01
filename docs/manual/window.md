@@ -34,8 +34,8 @@ To look through the project itself, press **Ctrl+F** or click the magnifier abov
 
 | To | Do this |
 | --- | --- |
-| Move the view | Hold **Space** and drag, or press **H** |
-| Zoom | Turn the wheel: the spot under the mouse stays in place. Or **Ctrl+=** and **Ctrl+-** |
+| Move the view | Hold **Space** and drag, or press **H**. On a touchpad slide two fingers |
+| Zoom | Turn the wheel or pinch on a touchpad: the spot under the mouse stays in place. Or **Ctrl+=** and **Ctrl+-** |
 | See everything | **Ctrl+0** |
 | See real pixels | **Ctrl+1** |
 | Show or hide the dot grid | **Ctrl+'** |

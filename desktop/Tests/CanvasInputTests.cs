@@ -94,6 +94,8 @@ internal static partial class Program
         CheckPanFrames();
         CheckZoomGlide();
         CheckZoomFrames();
+        CheckWheelTurn();
+        CheckTouchpad();
     }
 
     static void CheckPanFrames()
@@ -248,7 +250,7 @@ internal static partial class Program
 
         window.View = new Camera(.5, 40, 60);
         window.Wheel(30, mouse);
-        Check(Near(window.View.Scale, .5 * Math.Exp(.0375)), "zoom: a part of a turn, as a touchpad sends, is taken at once");
+        Check(Near(window.View.Scale, .5 * Math.Exp(.0375)), "zoom: a part of a turn, as Ctrl with two fingers sends, is taken at once");
 
         window.View = new Camera(.5, 40, 60);
         window.Wheel(120, mouse);
@@ -266,6 +268,102 @@ internal static partial class Program
         window.Release();
         var (heldX, heldY) = window.View.ToWorld(mouse.X + 80, mouse.Y + 30);
         Check(Near(window.View.Scale, .5 * Math.Exp(.15)) && Math.Abs(heldX - worldX) < .001 && Math.Abs(heldY - worldY) < .001, "zoom: the field dragged during a zoom stays under the hand");
+        window.Close();
+    }
+
+    // Whose the turn of a wheel is, by its size and time alone (05-135)
+    static void CheckWheelTurn()
+    {
+        var turns = new WheelTurn();
+        Check(new[] { 1000, 1030, 1060, 2000 }.All(time => !turns.Fingers(-120, time)) && !turns.Fingers(240, 2020), "touchpad: whole notches are a mouse's wheel");
+        // As it was measured: the speed of a stroke passes a whole notch on its way
+        Check(new[] { 3, 7, 13, 120, 240, 103, 26, 3 }.Select((delta, i) => turns.Fingers(delta, 5000 + i * 8)).All(one => one) && !turns.Mistook, "touchpad: small parts are fingers, a whole notch among them too");
+        Check(!turns.Fingers(120, 5400), "touchpad: a notch some time after the stroke is the wheel again");
+        Check(!turns.Fingers(120, 9000) && turns.Fingers(103, 9008) && turns.Mistook && turns.Fingers(99, 9016) && !turns.Mistook, "touchpad: a stroke that begins with a whole notch is seen by its second part, once");
+        Check(!turns.Fingers(120, 12000) && turns.Fingers(3, 12200) && !turns.Mistook, "touchpad: a notch long before a stroke stays the wheel's");
+        Check(turns.Fingers(120, 15000, sideways: true), "touchpad: sideways is never a zoom");
+        Check(!turns.Fingers(120, int.MaxValue) && turns.Fingers(3, int.MinValue + 5) && turns.Mistook && turns.Fingers(120, int.MinValue + 13), "touchpad: the clock of Windows may run over");
+        turns.Forget();
+        Check(!turns.Fingers(120, int.MinValue + 20), "touchpad: after a pinch it is told anew");
+    }
+
+    static void CheckTouchpad()
+    {
+        var window = new EditorWindow(Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json"));
+        window.Show();
+        var surface = (SkiaSurface)window.FindName("Surface");
+        surface.PreviewMouseMove += (_, e) => e.Handled = true;
+        var mouse = new Point(300, 200);
+        int time = 1000;
+        var start = new Camera(.5, 40, 60);
+        bool Near(Camera at, double scale, double x, double y) => Math.Abs(at.Scale - scale) < 1e-9 && Math.Abs(at.X - x) < 1e-6 && Math.Abs(at.Y - y) < 1e-6;
+        void Stroke(params int[] parts) { time += 1000; foreach (int part in parts) window.Turn(part, ModifierKeys.None, time += 8, mouse); }
+
+        window.View = start;
+        Stroke(6, 30, 120, 84);
+        Check(Near(window.View, .5, 40, 260) && !window.Zooming, $"touchpad: two fingers move the field down at once, the zoom stays ({window.View})");
+        Stroke(-12, -12);
+        Check(Near(window.View, .5, 40, 240), "touchpad: and back up");
+        time += 1000;
+        window.Sideways(36, time += 8, mouse);
+        window.Turn(-12, ModifierKeys.None, time += 2, mouse);
+        window.Sideways(24, time += 6, mouse);
+        Check(Near(window.View, .5, -10, 230), $"touchpad: to the right the view goes right, aslant both ways count ({window.View})");
+
+        window.View = start;
+        Stroke(120, 84);
+        Check(Near(window.View, .5, 40, 230) && !window.Zooming, $"touchpad: a stroke that begins with a whole notch does not zoom, and nothing of it is lost ({window.View})");
+
+        surface.RaiseEvent(new MouseWheelEventArgs(Mouse.PrimaryDevice, time + 1000, 18) { RoutedEvent = Mouse.MouseWheelEvent });
+        Check(Near(window.View, .5, 40, 245), "touchpad: the canvas takes the stroke itself");
+
+        window.View = start;
+        window.Turn(120, ModifierKeys.Control, time += 2000, mouse);
+        window.Turn(120, ModifierKeys.Control, time += 25, mouse);
+        var loop = new DispatcherFrame();
+        var timeout = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
+        void Stand(object? sender, EventArgs e) => loop.Continue = window.Zooming;
+        timeout.Tick += (_, _) => loop.Continue = false;
+        CompositionTarget.Rendering += Stand;
+        timeout.Start();
+        Dispatcher.PushFrame(loop);
+        timeout.Stop();
+        CompositionTarget.Rendering -= Stand;
+        var (x, y) = window.View.ToWorld(mouse.X, mouse.Y);
+        var (beforeX, beforeY) = start.ToWorld(mouse.X, mouse.Y);
+        Check(Math.Abs(window.View.Scale - .5 * Math.Exp(.3)) < 1e-9 && Math.Abs(x - beforeX) < 1e-6 && Math.Abs(y - beforeY) < 1e-6, "touchpad: a pinch zooms about the mouse");
+        var pinched = window.View;
+        window.Turn(12, ModifierKeys.None, time += 10, mouse);
+        Check(Near(window.View, pinched.Scale, pinched.X, pinched.Y + 10), "touchpad: the fingers move the field right after a pinch, and the pinch stays");
+
+        // Windows says whose the turn is, whatever its size
+        window.View = start;
+        window.Turn(120, ModifierKeys.None, time += 1000, mouse, touchpad: true);
+        window.Turn(12, ModifierKeys.None, time += 8, mouse, touchpad: true);
+        Check(Near(window.View, .5, 40, 170) && !window.Zooming, $"touchpad: named by Windows, a whole notch of the fingers moves the field, once ({window.View})");
+        window.View = start;
+        window.Turn(30, ModifierKeys.None, time += 8, mouse, touchpad: false);
+        Check(Math.Abs(window.View.Scale - .5 * Math.Exp(.0375)) < 1e-9, "touchpad: named by Windows, a mouse with a fine wheel zooms");
+
+        // What stands under the still mouse is another layer now
+        var session = window.Session;
+        var rect = session.RectOf("open-audio");
+        window.View = start;
+        var above = start.ToView(rect.X + rect.Width / 2, rect.Y - 30);
+        mouse = new Point(above.X, above.Y);
+        window.PointAt(mouse);
+        bool none = surface.Cursor is null && window.Hovered is null;
+        Stroke(-36);
+        Check(none && window.Hovered == "open-audio", $"touchpad: the layer that came under the mouse is the one pointed at ({window.Hovered})");
+        session.Select("open-audio");
+        var held = window.View;
+        window.StartDrag("open-audio", Grip.None, mouse);
+        window.DragTo(mouse + new Vector(20, 0), ModifierKeys.Alt);
+        Stroke(-60);
+        window.Sideways(60, time += 8, mouse);
+        window.Release();
+        Check(window.View == held && session.RectOf("open-audio") == rect with { X = rect.X + 40 }, $"touchpad: the field waits while a layer is held ({session.RectOf("open-audio")})");
+        session.Undo();  // or the window asks whether to save
         window.Close();
     }
 }

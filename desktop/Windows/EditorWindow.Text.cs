@@ -7,6 +7,7 @@ namespace Editor.Windows;
 public partial class EditorWindow
 {
     private CanvasText words = null!;
+    private System.Windows.Controls.Canvas wordsLayer = null!;
     public CanvasText Words => words;  // for the tests
 
     private void SetupWords()
@@ -14,6 +15,7 @@ public partial class EditorWindow
         // Right over the canvas and under the panels, which may cover a part of the words
         var layer = new System.Windows.Controls.Canvas { ClipToBounds = true };
         Workspace.Children.Insert(Workspace.Children.IndexOf(Surface) + 1, layer);
+        wordsLayer = layer;
         words = new(layer, () => session, () => camera, () => Surface.Focus());
         fields.Words = words;
         // The wheel and its button move the view here too

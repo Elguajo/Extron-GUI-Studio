@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Input;
 using System.Windows.Media;
 using Editor.Canvas;
 
@@ -15,10 +14,8 @@ public partial class EditorWindow
     // For the tests, which wait until it stands
     public bool Zooming => zoom.Moving;
 
-    // A touchpad and a fine wheel send parts of a turn, many a second: those are smooth as they come
-    private void SurfaceWheel(object sender, MouseWheelEventArgs e) => Wheel(e.Delta, e.GetPosition(Surface));
-
-    // Public for the tests, which cannot place the mouse
+    // A whole notch glides, a part of one, with Ctrl held, is smooth as it comes. Whose the turn is, EditorWindow.Touchpad
+    // tells. Public for the tests, which cannot place the mouse
     public void Wheel(int delta, Point at) => ZoomAt(Math.Exp(delta / 120.0 * 0.15), at, glide: zoom.Moving || delta % 120 == 0);
 
     private void ZoomIn(object sender, RoutedEventArgs e) => ZoomAt(1.25, Middle);

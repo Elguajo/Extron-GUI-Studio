@@ -2,6 +2,83 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
+## 0.5.4 · Key object, canvas menu and touchpad · Unreleased
+
+**Dev v0.5.4-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.4-preview) · [Build from source](README.md#run-from-source)
+
+Line up a row by the one button that must not move. Right-click the canvas for the commands you need there, and move around it with two fingers.
+
+With 0.5.2 or 0.5.3 installed, choose **Update available** in the title bar. From 0.5.1 or earlier, run the installer once. The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### Arrange by a key object
+
+Select several controls and **Alt+click** the one that is already in the right place. It gets a thick frame and stays, while alignment, gaps and equal sizes follow it.
+
+![Four sound sources stand at different heights; Alt+click makes the third one the key object, and Align top brings the others to it](docs/screenshots/studio-demo-key-object.gif)
+
+- **Release it** with another **Alt+click** or a click on its name in the Control Panel.
+- **Prefer a plain click?** Turn on **Settings → Canvas → Click sets the key object**.
+- **Same size** now always takes the size of the control you selected first. After you dragged a group it could take another one's.
+
+To try it, open the Restaurant sample, go to **Hall audio** and select the four sound sources.
+
+[Details and tests](docs/history/05-136-key-object.md) · [Manual](docs/manual/arrange.md#key-object)
+
+### Right-click on the canvas
+
+In Design the right button opens a menu for the control or the screen under the mouse. **Select layer** lists everything at that point, so you can reach a control that lies under another one. **Paste here** puts the copy where you clicked.
+
+- **Rename in the list.** Double-click a layer or a screen, or press **F2**.
+- **Backspace** deletes, as **Delete** does.
+- **The Layers list** scrolls to the control you select on the canvas.
+
+[Details and tests](docs/history/05-134-canvas-menu-and-names.md) · [Manual](docs/manual/design.md#right-click-on-the-canvas)
+
+### Copy, reorder and delete screens
+
+Right-click a page or a popup to duplicate or delete it, or drag its row to change the order. A deleted screen takes the links that lead to it along, and the line at the bottom says how many. **Ctrl+Z** brings everything back in one step. The pages keep the order of the list in the GDL file.
+
+[Manual](docs/manual/logic-and-try.md#copy-reorder-and-delete-screens)
+
+### Two fingers on a touchpad
+
+Slide two fingers to move the canvas in any direction, and pinch to zoom at the pointer. The mouse wheel zooms as before. This needs a precision touchpad. An older one may still zoom when you slide.
+
+[Details and tests](docs/history/05-135-touchpad.md)
+
+### Selecting and copying
+
+- **The selection frame** takes every control it touches, even by a corner. Before, it had to cover a control whole. A card behind other controls joins them only when the frame covers all of it. [Details](docs/history/05-138-marquee-touch.md)
+- **Hold Alt over a control**, and a second arrow under the pointer says that a drag will copy it. [Details](docs/history/05-139-copy-cursor.md)
+
+### Fixed
+
+- A setting, the grid or the outline view switched by a screen reader or another assistive program is now kept. Before, only the switch changed. [Details](docs/history/05-137-switches-without-click.md)
+- A tool you move with the keyboard keeps its place under the keys when another window takes the keyboard. [Details](docs/history/05-130-toolbar-focus.md)
+- **AI agents** can delete, duplicate and reorder screens, and arrange layers by a key object, through the [MCP server](desktop/Mcp/).
+
+### Checked for this release
+
+The editor passed 3,928 checks, and both reference GDL files matched their expected hashes. Projects keep the format of 0.5.3: 25 projects edited in both versions came out the same, and each version opens the files of the other, with copied and reordered pages too. The new animation comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-140-dev-release-0-5-4.md)
+
+Still open: the canvas menu, the new selection frame and the copy pointer with a physical mouse, other touchpads and Windows 10, a second monitor and 150% scaling, Verify and Save and Build in GUI Designer of a project with several pages, a clean Windows without .NET and a physical panel.
+
+### Every change since 0.5.3
+
+| Change | Commit |
+| --- | --- |
+| Key object for alignment, gaps and size | [60870c1](https://github.com/Elguajo/Extron-GUI-Studio/commit/60870c1) |
+| Menu on the canvas, names typed in the lists, screens deleted, copied and reordered | [2f43379](https://github.com/Elguajo/Extron-GUI-Studio/commit/2f43379), [666615e](https://github.com/Elguajo/Extron-GUI-Studio/commit/666615e) |
+| Two fingers move the canvas, a pinch zooms | [17bec10](https://github.com/Elguajo/Extron-GUI-Studio/commit/17bec10) |
+| The selection frame takes what it touches | [8136aa5](https://github.com/Elguajo/Extron-GUI-Studio/commit/8136aa5) |
+| Alt over a layer shows that a drag will copy it | [63656fc](https://github.com/Elguajo/Extron-GUI-Studio/commit/63656fc) |
+| A switch turned without a click is kept | [78dc121](https://github.com/Elguajo/Extron-GUI-Studio/commit/78dc121) |
+| A moved tool keeps the keyboard | [4798ad7](https://github.com/Elguajo/Extron-GUI-Studio/commit/4798ad7) |
+| Outside Windows: of two copies saved at once under one name none is lost | [f4bc2b7](https://github.com/Elguajo/Extron-GUI-Studio/commit/f4bc2b7) |
+| Animations in place of stills on the site, in the README and the manual | [d6d549e](https://github.com/Elguajo/Extron-GUI-Studio/commit/d6d549e), [895a662](https://github.com/Elguajo/Extron-GUI-Studio/commit/895a662) |
+| Steadier checks, not in the editor | [79cde3c](https://github.com/Elguajo/Extron-GUI-Studio/commit/79cde3c), [1c6e089](https://github.com/Elguajo/Extron-GUI-Studio/commit/1c6e089) |
+| Plans, not in the editor: ruler guides, shared features of Studio and Jilo, GUI Designer parity | [257b7ce](https://github.com/Elguajo/Extron-GUI-Studio/commit/257b7ce), [de1abd4](https://github.com/Elguajo/Extron-GUI-Studio/commit/de1abd4), [f687621](https://github.com/Elguajo/Extron-GUI-Studio/commit/f687621) |
+
 ## 0.5.3 · Rotate, search and workspaces · 2026-12-31
 
 **Dev v0.5.3-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.3-preview) · [Build from source](README.md#run-from-source)

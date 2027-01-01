@@ -46,7 +46,7 @@ Every project has its own tab, with its own undo history and view. The plus open
 
 ## Design
 
-Draw buttons, labels, shapes and sliders. Double-click a button or a label to type its text on the canvas. Edit position, text, colors and the Normal, Feedback and Pressed states in the inspector. Select several layers with **Shift** or a marquee and move, copy or reorder them together. **Ctrl+G** keeps them as a group. Paste them on another screen, in another project tab or on every page: a control you cut keeps its Extron IDs, and a copy gets its own where they are taken.
+Draw buttons, labels, shapes and sliders. Double-click a button or a label to type its text on the canvas. Edit position, text, colors and the Normal, Feedback and Pressed states in the inspector. Select several layers with **Shift** or a frame that touches them and move, copy or reorder them together. **Ctrl+G** keeps them as a group. Paste them on another screen, in another project tab or on every page: a control you cut keeps its Extron IDs, and a copy gets its own where they are taken. Right-click the canvas for a menu of what is under the mouse, and press **F2** to rename it in the list.
 
 Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Press **Alt** after the drag has started to move freely. Hold it before the drag to pull out a copy, then press **Ctrl+D** for the next one at the same distance.
 
@@ -56,7 +56,7 @@ Drag a row in the layer list to change what stands in front. Lock a background w
 <img src="docs/screenshots/studio-demo-groups.gif" alt="The volume controls become one group: one click selects them all and they move together" width="80%" />
 </div>
 
-The Control Panel under the menu shows the colors, text and font size of what you selected. The states of a button are in the inspector on the right: click Normal, Feedback or Pressed to see the button in that state on the canvas. With nothing selected, it lists the controls of the screen by type, and a click selects all of one type. With one selected, the first tool selects every control on the screen that looks the same. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. Drag a corner or a side of the frame to resize them together. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
+The Control Panel under the menu shows the colors, text and font size of what you selected. The states of a button are in the inspector on the right: click Normal, Feedback or Pressed to see the button in that state on the canvas. With nothing selected, it lists the controls of the screen by type, and a click selects all of one type. With one selected, the first tool selects every control on the screen that looks the same. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. **Alt+click** one of them, and it stays in place while the others follow it. Drag a corner or a side of the frame to resize them together. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
 
 <div align="center">
 <img src="docs/screenshots/studio-demo-align.gif" alt="Four sound sources stand at different heights; Align top in the Control Panel brings them into one row" width="80%" />
@@ -117,7 +117,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.5.3-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.3-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.5.4-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.4-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |
@@ -163,6 +163,8 @@ The restaurant is made up. [Boardroom](editions/ExtronStudio/samples/Boardroom.j
 | **Ctrl+X** · **Ctrl+C** · **Ctrl+V** | Cut · copy · paste |
 | **Ctrl+Shift+V** · **Ctrl+Alt+Shift+V** | Paste in place · on all pages |
 | **Alt+drag** | Pull out a copy |
+| **Alt+click** a selected control | Set or release the key object |
+| **F2** · **Right click** | Rename · menu of what is under the mouse |
 | **Ctrl+G** · **Ctrl+Shift+G** | Group · ungroup |
 | **Ctrl+2** · **Ctrl+3** | Lock · hide, with **Alt** unlock all · show all |
 | **Ctrl+Z** · **Ctrl+Shift+Z** | Undo · redo |
@@ -170,6 +172,7 @@ The restaurant is made up. [Boardroom](editions/ExtronStudio/samples/Boardroom.j
 | **Ctrl+Tab** · **Ctrl+Shift+Tab** · **Ctrl+W** | Next · previous · close tab |
 | **Ctrl+K** · **F10** · **Ctrl+/** | Find a command · open the menu · all shortcuts |
 | **Ctrl+=** · **Ctrl+-** · **Ctrl+0** · **Ctrl+1** | Zoom in · out · fit everything · 100% |
+| Two fingers · pinch on a touchpad | Move the canvas · zoom |
 | **Ctrl+Y** | Outline view on and off |
 | **Ctrl+\\** · **Ctrl+'** | Canvas only · dot grid |
 | **Ctrl+Alt+0** | Put the panels back |

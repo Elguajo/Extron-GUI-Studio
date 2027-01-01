@@ -25,6 +25,8 @@
     <Resource Include="$(EditionFolder)app.ico" Link="Edition/app.ico" />
     <EmbeddedResource Include="InstallUpdate.ps1" LogicalName="InstallUpdate.ps1" />
     <EmbeddedResource Include="$(EditionFolder)update.pub" LogicalName="update.pub" Condition="Exists('$(EditionFolder)update.pub')" />
+    <!-- What's new shows it. It belongs to the repository's own product: another edition built here goes without -->
+    <EmbeddedResource Include="../../RELEASE_NOTES.md" LogicalName="RELEASE_NOTES.md" Condition="Exists('../../RELEASE_NOTES.md') And ('$(RepositoryEdition)' == '' Or '$(RepositoryEdition)' == '$(Edition)')" />
     <EmbeddedResource Include="$(EditionFolder)edition.json" LogicalName="edition.json" />
     <ProjectReference Include="../Canvas/Editor.Canvas.csproj" />
     <Resource Include="$(EditionFolder)icons/*.ico" LinkBase="Edition/icons" />

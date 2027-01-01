@@ -123,6 +123,10 @@ internal static partial class Program
         foreach (string tab in new[] { "AppIconTab", "CanvasTab", "GeneralTab" }) { Part<RadioButton>(tab).IsChecked = true; Measure(tab, window); }
         window.ShowSettings(false);
         window.ShowAbout(true); Measure("about", window); window.ShowAbout(false);
+        var notes = ReleaseNotes.All;
+        ReleaseNotes.All = ReleaseNotes.Read(NotesSample);
+        window.ShowWhatsNew(true); Measure("what's new", window); window.ShowWhatsNew(false);
+        ReleaseNotes.All = notes;
         window.CommandOf("SideTabs").Run(); Measure("tabs", window); window.CommandOf("SideTabs").Run();
 
         var shortcuts = window.ShortcutsWindow();

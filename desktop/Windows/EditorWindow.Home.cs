@@ -31,7 +31,7 @@ public partial class EditorWindow
         HomeButton.Click += (_, _) => RunFromMenu(commands["StartScreen"]);
         HomePanels.ItemsSource = Edition.Presets.Select(panel => Outline(panel.Key, panel.Size, false, true,
             Loc.Format("NewFor", Edition.PresetName(panel.Key), Measure(panel.Size)))).ToList();
-        HomeVersion.Text = $"{Edition.Name} {AppVersion}";
+        LabelVersion();
         (HomeAsList.IsChecked, HomeAsGrid.IsChecked) = (settings.HomeList, !settings.HomeList);
         ShowHomeView();
         HomeSearch.TextChanged += (_, _) => ShowFiles();
@@ -51,6 +51,7 @@ public partial class EditorWindow
     {
         HomePanels.ItemsSource = Edition.Presets.Select(panel => Outline(panel.Key, panel.Size, false, true,
             Loc.Format("NewFor", Edition.PresetName(panel.Key), Measure(panel.Size)))).ToList();
+        LabelVersion();
         foreach (var file in homeFiles.Values) file.Tell();
         if (WelcomeOpen) ShowFiles();
     }

@@ -205,6 +205,12 @@ internal static partial class Program
             window.ShowAbout(true);
             Clean("About");
             window.ShowAbout(false);
+            var notes = ReleaseNotes.All;
+            ReleaseNotes.All = ReleaseNotes.Read(NotesSample);
+            window.ShowWhatsNew(true);
+            Clean("What's new");
+            window.ShowWhatsNew(false);
+            ReleaseNotes.All = notes;
             string dialogLeft = "none";
             window.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
             {

@@ -54,7 +54,7 @@ internal static partial class Program
         ["--lists"] = (_, dir) => { CheckListHeads(dir); CheckRowNames(dir); },
         ["--scroll"] = (_, dir) => CheckScroll(dir),
         ["--status"] = (_, dir) => { CheckStatusLine(dir); CheckRowHover(dir); CheckLayerRows(dir); },
-        ["--top"] = (_, dir) => { CheckTopBar(dir); CheckAbout(); },
+        ["--top"] = (_, dir) => { CheckTopBar(dir); CheckAbout(); CheckWhatsNew(); },
         ["--tabs"] = (_, dir) => { CheckTabs(dir); CheckNewCanvas(dir); },
         ["--home"] = (_, dir) => { CheckHome(dir); CheckHomeFiles(dir); },
         ["--control"] = (_, dir) => { CheckControlBar(dir); CheckFieldDragWindow(); },

@@ -5,7 +5,7 @@ The first installer with this feature must be installed manually. Source builds,
 ## Release checklist
 
 1. Keep the existing public key in `editions/<Edition>/update.pub`. The installer build embeds this file. A missing key disables checks. The signing account holds the private key outside the repository in `%LOCALAPPDATA%\EditorReleaseKeys\<Edition>.dpapi`, protected by Windows for the current user. Protect the account and only sign trusted builds. The initial installer still needs a trusted distribution channel. These signatures do not provide Windows Authenticode or SmartScreen reputation.
-2. Build the product's own NSIS installer. Use increasing three-part versions. Stable accepts plain numbers and Dev accepts `-preview` or `-dev`, optionally followed by a numeric revision such as `-dev.2`. Changing the suffix alone does not advance the revision. Finish any EXE signing before generating the feed.
+2. Finish the version's section in `RELEASE_NOTES.md` first: the build takes the file along and **What's new** shows that section. Without one it shows the last release. Then build the product's own NSIS installer. Use increasing three-part versions. Stable accepts plain numbers and Dev accepts `-preview` or `-dev`, optionally followed by a numeric revision such as `-dev.2`. Changing the suffix alone does not advance the revision. Finish any EXE signing before generating the feed.
 3. From the repository root run the matching command with the actual tag and installer path. Use PowerShell 7.4 or later.
 
 ```powershell

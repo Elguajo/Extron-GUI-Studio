@@ -342,7 +342,7 @@ public partial class EditorWindow : Window
         (GeneralTab.IsChecked == true ? GeneralTab : CanvasTab.IsChecked == true ? CanvasTab : KeysTab.IsChecked == true ? KeysTab : AppIconTab).Focus();
     }
 
-    // Settings and About: over the editor, which waits
+    // Settings, About and What's new: over the editor, which waits
     private void ShowLayer(Grid layer, System.Windows.Media.ScaleTransform scale, bool show)
     {
         layer.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
@@ -526,6 +526,8 @@ public partial class EditorWindow : Window
         if (PaletteOpen) { e.Handled = PaletteKey(key, modifiers); return; }
         // Tab and Enter go to its links
         if (AboutOpen) { if (key == Key.Escape) { ShowAbout(false); e.Handled = true; } return; }
+        // The other keys scroll it
+        if (WhatsNewOpen) { if (key == Key.Escape) { ShowWhatsNew(false); e.Handled = true; } return; }
         if (!SettingsOpen && !Gesture && CustomizeKey(key, modifiers)) { e.Handled = true; return; }
         // An open menu reads its own keys: the arrows would move the layer
         if (MenuOpen || MainMenuItem.IsKeyboardFocusWithin)
@@ -563,7 +565,7 @@ public partial class EditorWindow : Window
             // Held for the canvas, Alt does not open the window's own menu, which would take the next key
             if (pointer is not null) e.Handled = true;
         }
-        if ((choice.HandHeld || (!SettingsOpen && !AboutOpen && !WelcomeOpen)) && ToolKey(e.Key, down: false)) e.Handled = true;
+        if ((choice.HandHeld || (!SettingsOpen && !AboutOpen && !WhatsNewOpen && !WelcomeOpen)) && ToolKey(e.Key, down: false)) e.Handled = true;
     }
 
     private void CommitGeometry(Action change)

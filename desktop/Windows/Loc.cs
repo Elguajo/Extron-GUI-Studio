@@ -117,6 +117,9 @@ public sealed class Loc : INotifyPropertyChanged
         // {0} is PopkaStudio, a link
         ["AboutCredit"] = ("Based on {0} by PopaSpinka and contributors.",
             "Основано на {0} от PopaSpinka и участников."),
+        ["WhatsNew"] = ("What's new", "Что нового"),
+        ["WhatsNewVersion"] = ("Version {0}", "Версия {0}"),
+        ["WhatsNewAll"] = ("All release notes", "Все описания выпусков"),
         ["AboutSite"] = ("Website", "Сайт"),
         ["MitLicense"] = ("MIT license", "Лицензия MIT"),
         ["Minimize"] = ("Minimize", "Свернуть окно"),

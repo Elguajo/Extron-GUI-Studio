@@ -274,9 +274,14 @@ internal static partial class Program
         Check(On() == "Order | AlignX AlignY | SendToBack | SpaceVertical", "toolbar: a tool moves along it");
 
         // The keyboard does the same
-        window.ToolOf("GroupOrder")!.Focus();
+        Hold(window, window.ToolOf("GroupOrder")!);
         bool moved = window.CustomizeKey(Key.Down, ModifierKeys.Control) && On().StartsWith("AlignX | Order | AlignY", StringComparison.Ordinal);
         Check(moved && (FocusManager.GetFocusedElement(window) as Button)?.DataContext is "GroupOrder", "toolbar: Ctrl+Down moves a tool, the keyboard stays on it");
+        // Another window may take the keyboard at any moment (05-130): the window goes on with the tool it had
+        Keyboard.ClearFocus();
+        bool returned = window.CustomizeKey(Key.Up, ModifierKeys.Control) && On().StartsWith("Order | AlignX", StringComparison.Ordinal);
+        Keyboard.ClearFocus();
+        Check(returned && window.CustomizeKey(Key.Down, ModifierKeys.Control) && On().StartsWith("AlignX | Order | AlignY", StringComparison.Ordinal), "toolbar: a tool still moves after another window took the keyboard");
         int layers = w.Screen("home").Layers.Count;
         Check(window.CustomizeKey(Key.Delete, ModifierKeys.None) && On() == "AlignX AlignY | SendToBack | SpaceVertical" && w.Selection == "mute" && w.Screen("home").Layers.Count == layers, "toolbar: Delete takes the tool off, not the layer");
         void Turn() { window.StartArrange(At(bar).TopLeft + new Vector(20, 12)); window.EndArrange(); }
@@ -381,7 +386,7 @@ internal static partial class Program
         window.PlaceSection("States", 0);
         Rect layout = At(Chip("Layout"));
         Check(window.DropAt(new(layout.X + 40, layout.Y + 4)) == 2 && window.DropAt(new(layout.X + 40, layout.Bottom - 4)) == 3 && window.DropAt(new(space.ActualWidth / 2, 300)) is null, "sections: a dragged one lands before the one whose upper half it is over");
-        Chip("Appearance").Focus();
+        Hold(window, Chip("Appearance"));
         Check(window.CustomizeKey(Key.Up, ModifierKeys.Control) && (FocusManager.GetFocusedElement(window) as Button)?.DataContext is "Appearance" && window.CustomizeKey(Key.Escape, ModifierKeys.None) && !window.Customizing,
             "sections: the keyboard moves one, Esc closes the list");
         window.UpdateLayout();
@@ -436,6 +441,13 @@ internal static partial class Program
         Loc.Instance.Language = "en";
         window.CustomizeSections(false);
         window.Close();
+    }
+
+    // The element the window keeps the keyboard on. Focus() alone fails while another window takes the keyboard (05-130)
+    private static void Hold(Window window, UIElement element)
+    {
+        FocusManager.SetFocusedElement(window, element);
+        element.Focus();
     }
 
     private static (EditorWindow, AppSettings) FillingWindow(bool keep = false, IReadOnlyList<string>? tools = null)

@@ -337,13 +337,13 @@ internal static partial class Program
         search.Text = "";
         Button Line(string id) => list.Children.OfType<Button>().First(line => Equals(line.DataContext, id));
         string? Focused() => (FocusManager.GetFocusedElement(window) as Button)?.DataContext as string;
-        Line("font").Focus();
+        Hold(window, Line("font"));
         Click(Line("font"));
         bool off = Focused() == "font" && !Chips().Contains("font", StringComparison.Ordinal);
         Click(Line("font"));
         Check(off && Focused() == "font" && Chips().EndsWith("command:DottedGrid font", StringComparison.Ordinal), "customize: a line switched off and on keeps the keyboard");
         window.PlaceOnBar("font", 8);
-        search.Focus();
+        Hold(window, search);
         var stops = new List<string>();
         for (int i = 0; i < 3; i++)
         {

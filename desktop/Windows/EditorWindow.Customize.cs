@@ -203,7 +203,10 @@ public partial class EditorWindow
         string? focused = place is null ? null : ItemAt(focus!);
         of.Make(items);
         ShowBarList();
-        if (focused is not null) place!.Children.OfType<Button>().FirstOrDefault(button => ItemAt(button) == focused)?.Focus();
+        if (focused is null || place!.Children.OfType<Button>().FirstOrDefault(button => ItemAt(button) == focused) is not { } same) return;
+        // Focus() does nothing while another window takes the keyboard: the window remembers the item by itself (05-130)
+        FocusManager.SetFocusedElement(this, same);
+        same.Focus();
     }
 
     private void MakeChips(Panel host, IReadOnlyList<string> items)
@@ -368,7 +371,8 @@ public partial class EditorWindow
         if (filling is not { } of) return key == Key.Escape && !fields.Typing && ControlStrip.CloseList();
         if (barDragging) { if (key == Key.Escape) CancelBarDrag(); return true; }
         if (key == Key.Escape && modifiers == ModifierKeys.None && !fields.Typing) { Customize(false); return true; }
-        if (Keyboard.FocusedElement is not Button button) return false;
+        // Another window may just have taken the keyboard: then the item this one remembers, as ShowFilling does (05-130)
+        if ((Keyboard.FocusedElement ?? FocusManager.GetFocusedElement(this)) is not Button button) return false;
         bool chip = button.Parent == of.Host;
         if (!chip && button.Parent != CustomizeList)
             // Done and Reset are pressed with the space bar, which is otherwise the hand

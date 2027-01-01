@@ -24,9 +24,10 @@ jobs:
       - name: Test the core without WPF
         run: dotnet run --project desktop/CoreTests -c Release
       - name: Check developer navigation
-        run: |
-          python3 -m unittest discover -s tools -p test_context.py
-          python3 tools/context.py check
+        run: python3 tools/context.py check
+      # Every tools/test_*.py, a new one joins by its name (05-141). They need no Ollama, gh or network.
+      - name: Test the repository tools
+        run: python3 -m unittest discover -s tools -v
   # The Figma plugin is not part of the editor, so it has a job of its own (06-010).
   figma:
     runs-on: ubuntu-latest

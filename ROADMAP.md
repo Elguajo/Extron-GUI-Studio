@@ -40,6 +40,16 @@ An AI assistant is an exploration for a possible 3.0. The [MCP command server](d
 
 **Figma plugin, an idea for later.** Move selected objects from Figma to Studio in one click and send a screen back as editable layers, much as [Overlord](https://battleaxe.co/overlord) moves shapes between apps. Object IDs, Control IDs and links should survive the round trip. It needs the images of stage 06 and the import work of stage 08, so it does not change the order above. [Outline in Russian](docs/DEVELOPMENT_ROADMAP.ru.md#идея-плагин-для-figma)
 
+## Shared plans for Studio and Jilo
+
+Every general-purpose Studio feature should also be available in Jilo. We build it once in Studio and check the same user workflow in both applications. Each product ships independently.
+
+- **Design** — Auto Layout, constraints, adaptive layouts for different panel sizes, reusable components, variants and inherited styles.
+- **Logic and Try** — visual programming with nodes, simulated devices and support for multiple manufacturers through separate integrations.
+- **Creation and sharing** — generate editable interfaces from text and find components and extensions in a marketplace.
+
+These are [long-term goals with example checks (RU)](docs/DEVELOPMENT_ROADMAP.ru.md#общие-возможности-studio-и-jilo). GDL export, Extron IDs and GCP/IPCP integration stay specific to Studio.
+
 ## Independent GDL export
 
 The [stages 04–09 plan](docs/DEVELOPMENT_ROADMAP.ru.md#независимый-экспорт-gdl) starts with [Home on the TLP Pro 1025M](docs/history/04-015-native-home.md). Native export already works without a kit for the pages of a TLP Pro 1025M project. Popups are refused until their part of stage 06. We plan to extend coverage to controls, resources, pages and popups, compare previews and test edits to existing GDL files. We will retire ExporterKit from the editor once each supported profile passes editing, Verify, Save and Build, and reopening in GUI Designer. The goal is to create editable files on Windows without installing GUI Designer or supplying a donor project.

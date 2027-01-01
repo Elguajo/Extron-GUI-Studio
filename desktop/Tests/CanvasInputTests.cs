@@ -103,11 +103,20 @@ internal static partial class Program
         var surface = (SkiaSurface)window.FindName("Surface");
         // Keep physical mouse movement out of the scripted drag while the dispatcher runs.
         surface.PreviewMouseMove += (_, e) => e.Handled = true;
-        window.View = new Camera(.5, 40, 60);
         window.ToolKey(Key.H, down: true);
-        window.Press(new Point(300, 300), ModifierKeys.None);
-        window.DragTo(new Point(320, 290), ModifierKeys.None);
-        var loop = new DispatcherFrame();
+        void Pan()
+        {
+            window.View = new Camera(.5, 40, 60);
+            window.Press(new Point(300, 300), ModifierKeys.None);
+            window.DragTo(new Point(320, 290), ModifierKeys.None);
+        }
+        // A window that takes the mouse ends the pan where the pointer was
+        Pan();
+        surface.ReleaseMouseCapture();
+        window.DragTo(new Point(295, 305), ModifierKeys.None);
+        window.Release();
+        var lost = window.View;
+        DispatcherFrame loop = null!;
         var timeout = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
         timeout.Tick += (_, _) => loop.Continue = false;
         bool intermediate = false;
@@ -116,11 +125,18 @@ internal static partial class Program
             intermediate |= window.View.X is > 40 and < 60;
             if (window.View.X == 60) loop.Continue = false;
         }
-        CompositionTarget.Rendering += Observe;
-        timeout.Start();
-        Dispatcher.PushFrame(loop);
-        timeout.Stop();
-        CompositionTarget.Rendering -= Observe;
+        // While the frames run another program's window may take the mouse too (05-130): then the pan is made again
+        for (int i = 0; i < 5 && (i == 0 || !surface.IsMouseCaptured); i++)
+        {
+            intermediate = false;
+            loop = new DispatcherFrame();
+            Pan();
+            CompositionTarget.Rendering += Observe;
+            timeout.Start();
+            Dispatcher.PushFrame(loop);
+            timeout.Stop();
+            CompositionTarget.Rendering -= Observe;
+        }
         var settled = window.View;
         window.DragTo(new Point(295, 305), ModifierKeys.None);
         window.Release();
@@ -140,6 +156,7 @@ internal static partial class Program
         bool stopped = captured && !surface.IsMouseCaptured && Math.Abs(window.View.X - released.X - delta.X) < .001 &&
             Math.Abs(window.View.Y - released.Y - delta.Y) < .001;
         window.Close();
+        Check(lost == new Camera(.5, 60, 50), "Pan ends at the pointer when another window takes the mouse");
         Check(intermediate && settled == new Camera(.5, 60, 50), "Pan eases into the pointer position across frames");
         Check(released == new Camera(.5, 35, 65), "Pan reverses and stops exactly on release");
         Check(stopped, "Middle pan uses the release position even without a final move");

@@ -19,7 +19,7 @@
 
 <br />
 
-<img src="docs/screenshots/studio-editor-light.png" alt="Hall audio screen of the Restaurant sample in Design: sound sources, volume and zones on the canvas, screens and layers on the left, position and states of the selected Mute button on the right" width="100%" />
+<img src="docs/screenshots/studio-demo-modes.gif" alt="The Restaurant sample in Studio: a button selected in Design, the map of all screens in Logic, then Try opens the Audio page and moves the volume slider" width="100%" />
 
 </div>
 
@@ -35,13 +35,13 @@ Extron GUI Designer defines the format of a TouchLink Pro project: its controls,
 The house at the top left opens the Home page. Each project is a card with its start page: search by name or folder, star the ones you need often, make a copy or rename one. Drop project files from Explorer into the window to open them. Four examples are there too.
 
 <div align="center">
-<img src="docs/screenshots/studio-projects-light.png" alt="The Home page with recent projects as cards, starred projects on the left and new projects by touch panel" width="80%" />
+<img src="docs/screenshots/studio-demo-projects.gif" alt="The Home page with recent projects as cards: typing in the search leaves the Lobby project, clearing it brings all of them back" width="80%" />
 </div>
 
 Every project has its own tab, with its own undo history and view. The plus opens an empty canvas. Choose a touch panel on the right, or draw a canvas of any size and choose the panel later.
 
 <div align="center">
-<img src="docs/screenshots/studio-draw-canvas-light.png" alt="Three projects in tabs; a canvas of 480 × 300 pixels is being drawn on the empty field, and the touch panels are listed on the right" width="80%" />
+<img src="docs/screenshots/studio-demo-tabs.gif" alt="The plus opens a new tab with an empty field, and a canvas is drawn on it with the mouse" width="80%" />
 </div>
 
 ## Design
@@ -53,13 +53,13 @@ Edges and centers snap to the screen and to neighboring controls. Equal gaps sho
 Drag a row in the layer list to change what stands in front. Lock a background with **Ctrl+2** so the canvas passes over it, or hide a layer with **Ctrl+3**.
 
 <div align="center">
-<img src="docs/screenshots/studio-grouped-light.png" alt="The volume controls of the Hall audio screen selected as one group; a line marks their rows in the layer list" width="80%" />
+<img src="docs/screenshots/studio-demo-groups.gif" alt="The volume controls become one group: one click selects them all and they move together" width="80%" />
 </div>
 
 The Control Panel under the menu shows the colors, text and font size of what you selected. The states of a button are in the inspector on the right: click Normal, Feedback or Pressed to see the button in that state on the canvas. With nothing selected, it lists the controls of the screen by type, and a click selects all of one type. With one selected, the first tool selects every control on the screen that looks the same. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. Drag a corner or a side of the frame to resize them together. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
 
 <div align="center">
-<img src="docs/screenshots/studio-selection-light.png" alt="Four sound sources selected on the Restaurant panel, with a point on each corner of the frame around them; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels" width="80%" />
+<img src="docs/screenshots/studio-demo-align.gif" alt="Four sound sources stand at different heights; Align top in the Control Panel brings them into one row" width="80%" />
 </div>
 
 The toolbar on the left gives the selected controls the same size, tidies them up into a row, a column or a grid, copies the appearance of one control to others and changes the layer order. Click **…** under its tools to choose which of them stand there. The inspector has the same **…** for its sections, and beside **Rotation** it turns the selection by 90° or flips it. The toolbar and the side panels dock at either edge or float, dragged by the dots at the top. Drag a side panel past the edge of the Studio window, and it gets its own window for a second monitor. Drop one side panel on the other and they share one place as tabs. **Window → Workspace** keeps a panel layout under a name. Drag the inner edge of a side panel to change its width.
@@ -71,7 +71,7 @@ Every command is in one menu behind the Studio icon. Press **Ctrl+K** to find a 
 </div>
 
 <div align="center">
-<img src="docs/screenshots/studio-snapping-light.png" alt="Stage mics snaps into line with the buttons beside it; guides mark the shared edges and two equal gaps of 12 pixels" width="80%" />
+<img src="docs/screenshots/studio-demo-snapping.gif" alt="Stage mics is dragged back into line with the buttons beside it; guides mark the shared edges and equal gaps" width="80%" />
 </div>
 
 Press **Ctrl+Y** to see the screen in lines and press it again to bring the colors back. A button under a shape shows up, and a click on its line selects it.
@@ -81,7 +81,7 @@ Press **Ctrl+Y** to see the screen in lines and press it again to bring the colo
 
 All pages and popups sit side by side, and every link is an arrow. Press **L** and drag from a button, or from several selected ones, to a screen. Let go on the empty canvas to add a new page or popup. Select a button and only its arrows stay bright. Click an arrow and press **Delete** to remove it, or drag its end to another screen. **Ctrl+C** and **Ctrl+V** give the links of one button to others. Drag a screen by its name to arrange the map, and press **Ctrl+K** to find a screen or a Control ID. Object ID, Control ID and the Studio JSON are in the same panel.
 
-<img src="docs/screenshots/studio-restaurant-logic-light.png" alt="Logic with Home, Hall audio, Terrace audio and Video wall; the arrow of the selected Audio button is bright, the others are pale, and the inspector shows Press to Hall audio for the selected button" width="100%" />
+<img src="docs/screenshots/studio-demo-logic.gif" alt="Logic: with the Link tool an arrow is dragged from the Audio button to the Audio screen" width="100%" />
 
 ## Try
 

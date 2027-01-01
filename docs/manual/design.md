@@ -67,7 +67,7 @@ A pasted control keeps its Object ID and Control ID while they are free, and get
 
 **Ctrl+G** makes the selected controls a group: a click on one selects and moves them all. **Ctrl+Shift+G** takes the group apart.
 
-![The volume controls of the Hall audio screen selected as one group; a line marks their rows in the layer list](../screenshots/studio-grouped-light.png)
+![The volume controls become one group: one click selects them all and they move together](../screenshots/studio-demo-groups.gif)
 
 - **One control inside.** Hold **Ctrl** and click it, or double-click it. Another double-click [edits its text](#edit-text-on-the-canvas). The next click inside the group takes one control too. Click elsewhere to leave the group.
 - **In the list.** A line marks the rows of grouped controls. A click on a row selects that control alone.
@@ -118,7 +118,7 @@ A button has three states. Each has its own text, fill and text color under **St
 
 Click **Normal**, **Feedback** or **Pressed** in the inspector to see the button in that state on the canvas. The name of the state shown is highlighted. A click in a field of a state shows it too, so you see the color or text you are changing. With several buttons selected, all of them show it.
 
-![The Mute button on the Restaurant panel in its gold Feedback colors; the name Feedback is highlighted in the inspector](../screenshots/studio-button-states-light.png)
+![Clicking Feedback, Pressed and Normal in the inspector shows the Mute button in each state on the canvas](../screenshots/studio-demo-states.gif)
 
 This only changes the view, not the project. The button returns to Normal when you select something else, open Logic or start Try.
 

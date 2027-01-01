@@ -78,12 +78,15 @@ const more = [
     <div class="container-page mt-12 sm:mt-14">
       <figure class="content-max reveal reveal-on-load" style="--delay: 320ms">
         <div class="hero-shot-frame">
-          <img
-            src={url('media/studio-selection-light.png')}
-            width="1920"
-            height="1085"
-            alt="The Studio window in Design with four sound sources selected on the Hall audio screen and a point on each corner of the frame around them. The tools that align and space them stand above the canvas."
-          />
+          <picture>
+            <source srcset={url('media/studio-demo-window-still.png')} media="(prefers-reduced-motion: reduce)" />
+            <img
+              src={url('media/studio-demo-window.gif')}
+              width="1280"
+              height="741"
+              alt="The Studio window in Design. Four sound sources on the Hall audio screen stand at different heights; Align top above the canvas brings them into one row."
+            />
+          </picture>
         </div>
         <figcaption class="figure-caption">Restaurant sample in Design</figcaption>
       </figure>
@@ -400,11 +403,12 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-side-tabs-light.png"
-          size={[1715, 993]}
-          area={[970, 48, 745, 540]}
-          phone={[1255, 48, 460, 380]}
-          alt="Pages and layers and the inspector share one panel at the right edge, each behind its tab. The inspector is in front and shows the selected Mute button."
+          src="studio-demo-side-tabs.gif"
+          still="studio-demo-side-tabs-still.png"
+          size={[745, 540]}
+          area={[0, 0, 745, 540]}
+          phone={[285, 0, 460, 380]}
+          alt="Pages and layers joins the inspector in one panel at the right edge, each behind its tab. A click on a tab brings its panel to the front, and the panels part again."
         />
       </figure>
     </section>
@@ -432,11 +436,12 @@ const more = [
       </div>
       <figure class="feature-shot reveal" style="--delay: 100ms">
         <Crop
-          src="studio-control-panel-light.png"
-          size={[1715, 993]}
-          area={[347, 48, 994, 540]}
-          phone={[876, 168, 452, 420]}
-          alt="The Control Panel being arranged: its sections stand as chips above the canvas, with the list of sections and a search on the right."
+          src="studio-demo-control-panel.gif"
+          still="studio-demo-control-panel-still.png"
+          size={[994, 540]}
+          area={[0, 0, 994, 540]}
+          phone={[529, 120, 452, 420]}
+          alt="The Control Panel opens to be arranged: its sections stand as chips above the canvas, with the list of sections and a search on the right."
         />
       </figure>
       <ul class="feature-points reveal">

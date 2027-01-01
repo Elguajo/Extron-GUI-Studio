@@ -12,7 +12,7 @@ A locked control does not move, turn or change its size. [Unlock it](design.md#o
 
 ## Alignment
 
-![Four sound sources selected on the Restaurant panel; the Control Panel shows the buttons that align and space them, and the inspector shows a gap of 12 pixels](../screenshots/studio-selection-light.png)
+![Four sound sources stand at different heights; Align top in the Control Panel brings them into one row](../screenshots/studio-demo-align.gif)
 
 Several controls line up with each other: the frame around them stays, and each control goes to its edge or center.
 
@@ -38,7 +38,7 @@ A dash under **Gaps** means that the gaps differ or the controls overlap in that
 
 ### Even rows and grids
 
-![Four sound sources in an even row: a pink ring in the middle of each button and a pink bar in each gap](../screenshots/studio-smart-row-light.png)
+![A row of four sound sources: dragging a pink bar changes all the gaps, dragging a ring moves a button to another place in the row](../screenshots/studio-demo-even-rows.gif)
 
 When the selected controls stand in a row, a column or a grid with even gaps, pink handles appear on them while the mouse is over the selection:
 
@@ -53,7 +53,7 @@ No handles? The gaps differ, or one of the controls is locked or hidden. **Tidy 
 
 **X** and **Y** give the top left corner of the control, in pixels from the top left corner of the screen. With several controls they give the corner of the frame around them.
 
-![Stage mics snaps into line with the buttons beside it; guides mark the shared edges and two equal gaps of 12 pixels](../screenshots/studio-snapping-light.png)
+![Stage mics is dragged back into line with the buttons beside it; guides mark the shared edges and equal gaps](../screenshots/studio-demo-snapping.gif)
 
 | To | Do this |
 | --- | --- |
@@ -105,7 +105,7 @@ A dimmed button would change nothing. A single shape, for example, looks the sam
 
 ### Example: turn a volume row into a fader
 
-![Three steps side by side: minus, slider and plus in a row; the same turned into a column with minus on top; the column flipped, plus on top and the level rising from the bottom](../screenshots/studio-turn-light.png)
+![The volume row turns into a column and is flipped, so that plus is on top and the level rises from the bottom](../screenshots/studio-demo-turn.gif)
 
 <!-- steps -->
 

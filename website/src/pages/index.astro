@@ -174,15 +174,18 @@ const faqs = [
       <div class="reveal reveal-on-load content-max" style="--delay: 360ms">
         <div class="hero-shot-tilt" id="hero-shot-tilt">
           <div class="hero-shot-frame">
-            <img
-              src={url('media/studio-editor-light.png')}
-              width="1920"
-              height="1085"
-              alt="Hall audio screen of the Restaurant sample in Design: sound sources, volume and zones on the canvas, screens and layers on the left, position and states of the selected Mute button on the right"
-            />
+            <picture>
+              <source srcset={url('media/studio-demo-modes-still.png')} media="(prefers-reduced-motion: reduce)" />
+              <img
+                src={url('media/studio-demo-modes.gif')}
+                width="1280"
+                height="723"
+                alt="The Restaurant sample in Studio: a button selected in Design, the map of all screens in Logic, then Try opens the Audio page and moves the volume slider"
+              />
+            </picture>
           </div>
         </div>
-        <p class="hero-caption">Restaurant sample in Design · Studio 0.5.3, light theme</p>
+        <p class="hero-caption">Restaurant sample in Design, Logic and Try · Studio 0.5.3, light theme</p>
       </div>
     </div>
   </section>

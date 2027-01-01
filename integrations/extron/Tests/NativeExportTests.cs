@@ -229,6 +229,15 @@ internal static partial class Program
         }
         Check(Start(audio) == Pages(file)[0].ObjectId && Start(audio.WithStartPage(second)) == Pages(file)[1].ObjectId, "the start page of the project is the default page of the GDL");
 
+        // 05-134: the list of screens is the list of pages in the GDL
+        var (was, sorted) = (Pages(file), Pages(NativeHomeExport.CreateFile(audio.ReorderScreen(second, 0), FixedId)));
+        Check(sorted.Select(page => (page.Name, page.ObjectId)).SequenceEqual(new[] { was[1], was[0], was[2] }.Select(page => (page.Name, page.ObjectId))) && Start(audio.ReorderScreen(second, 0)) == was[0].ObjectId,
+            "pages in another order: the GDL follows, Object IDs and the default page stay");
+        var twin = Pages(NativeHomeExport.CreateFile(audio.DuplicateScreen(second).Document, FixedId));
+        Check(twin.Count == 4 && twin[2].Name == "Audio copy" && twin.Select(page => page.ObjectId).Distinct().Count() == 4, "a copy of a page is in the GDL right after it with an Object ID of its own");
+        var fewer = audio.DeleteScreen(first);
+        Check(fewer.Links == 2 && Pages(NativeHomeExport.CreateFile(fewer.Document, FixedId)) is [{ Name: "Audio" } only, _] && Start(fewer.Document) == only.ObjectId, "the start page deleted: the next one is the default page of the GDL");
+
         void Refused(Document document, string reason, string says)
         {
             try { NativeHomeExport.CreateFile(document); Check(false, $"{says} is refused"); }

@@ -2,7 +2,7 @@
 
 Place controls to the pixel, turn a row into a column and keep the gaps even.
 
-Everything on this page works in **Design** on the controls you selected. Click one, **Shift+click** to add more, or draw a frame around them. There are three places to work, and they give the same result:
+Everything on this page works in **Design** on the controls you selected. Click one, **Shift+click** to add more, or draw a frame that touches them. There are three places to work, and they give the same result:
 
 - **The inspector** on the right, for exact numbers.
 - **The canvas**, for the mouse.

@@ -51,7 +51,7 @@ Double-click a name in the **Layers** or **Screens** list, or press **F2**. With
 
 ## Select several controls
 
-**Shift+click** adds a control to the selection. Or draw a frame around them. A value you change goes to all of them.
+**Shift+click** adds a control to the selection. Or press on an empty place and draw a frame: it selects every control it touches, even by a corner. A shape behind other controls, such as a card, is selected together with them only when the frame covers it whole. A value you change goes to all of them.
 
 To take all buttons or labels of a screen, select nothing first. The Control Panel then counts the controls of each type, and a click on **Buttons** selects them all. To take only the controls that look the same, select one of them and click the first tool on the Control Panel, **Select similar**.
 

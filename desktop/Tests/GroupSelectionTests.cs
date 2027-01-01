@@ -147,7 +147,7 @@ internal static partial class Program
                 "ending a pending click without a pointer release keeps the group and document");
         }
 
-        // The frame: whole layers only, either direction, at any zoom
+        // The frame: a touched layer is enough (05-138), either direction, at any zoom; the card behind them only whole
         var target = LayerGeometry.Bounds([mute, volume])!.Value;
         foreach (double scale in new[] { 0.5, 2.0 })
         {
@@ -163,7 +163,22 @@ internal static partial class Program
             window.Press(View(-20, target.Bottom + 3), ModifierKeys.None);
             window.DragTo(View(target.Right - 3, target.Y + 3), ModifierKeys.None);
             window.Release();
-            Check(w.Selection is null, $"layers the frame only touches stay out at {scale:P0}");
+            Check(w.Selected.Order().SequenceEqual(["mute", "volume"]), $"a frame that only touches Mute and Volume selects both at {scale:P0}");
+            string[] Framed(double x, double y)
+            {
+                window.Press(View(-20, target.Y - 20), ModifierKeys.None);
+                window.DragTo(View(x, y), ModifierKeys.None);
+                window.Release();
+                return [.. w.Selected.Order()];
+            }
+            var card = w.RectOf("card");
+            Check(Framed(mute.X, mute.Y + 5).SequenceEqual(["card"]) && Framed(mute.X + 1, mute.Y + 5).SequenceEqual(["mute"]),
+                $"the card alone is taken by a part, with a button on it caught it gives way, an edge is not enough at {scale:P0}");
+            window.Press(View(-20, card.Y - 5), ModifierKeys.None);
+            window.DragTo(View(card.Right + 5, card.Bottom + 5), ModifierKeys.None);
+            window.Release();
+            Check(w.Selected.Count == 4, $"covered whole the card is taken with what is on it at {scale:P0}");
+            w.Select(null);
         }
         var view = window.View = new Camera(1, 0, 0);
         w.Select("title");
@@ -183,6 +198,15 @@ internal static partial class Program
         w.StopTry();
         Click(new(-20, 10));
         Check(w.Selection is null, "a click on empty space clears the selection");
+
+        // Only a shape gives way: a button with a label on it is taken together with the label
+        var stacked = new EditorSession(Document.Create("landscape", "Stacked"));
+        string button = stacked.AddLayer("button", new(200, 200, 200, 80)), label = stacked.AddLayer("label", new(210, 210, 60, 60));
+        using (var frame = new MarqueeTool(stacked, new Camera(1, 0, 0), 150, 150, false))
+        {
+            frame.Update(new Camera(1, 0, 0), 240, 240);
+            Check(frame.Keys.SequenceEqual([button, label]), "a button touched with the label on it: both are taken");
+        }
 
         // Keys and the list
         window.EditKey(Key.A, ModifierKeys.Control);

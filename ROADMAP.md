@@ -45,6 +45,9 @@ An AI assistant is an exploration for a possible 3.0. The [MCP command server](d
 Every general-purpose Studio feature should also be available in Jilo. We build it once in Studio and check the same user workflow in both applications. Each product ships independently.
 
 - **Design** — Auto Layout, constraints, adaptive layouts for different panel sizes, reusable components, variants and inherited styles.
+- **[Guides](docs/reference/DESIGN_TOOLS.ru.md#ручные-направляющие)** — press Shift + R to toggle rulers. Drag from the top ruler for a horizontal guide or the left ruler for a vertical one. Drop it on a screen to keep it local or outside to align objects across screens. Right-click anywhere on the canvas and choose Add guide → Horizontal or Vertical to place one at the pointer.
+  - Drag to see the coordinate or double-click to enter an exact value. Hold Alt while moving objects to bypass snapping. Lock guides to prevent movement or hide them independently of rulers.
+  - Press Delete on a selected guide or drag it back to the ruler. Ctrl + Z undoes edits. Guides stay in the project and are hidden in Try and excluded from GDL export.
 - **Logic and Try** — visual programming with nodes, simulated devices and support for multiple manufacturers through separate integrations.
 - **Creation and sharing** — generate editable interfaces from text and find components and extensions in a marketplace.
 

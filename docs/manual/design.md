@@ -61,7 +61,7 @@ Controls snap to the screen and to their neighbors while you drag. [Adjust align
 
 ## Duplicate, move and delete
 
-- **Alt+drag** pulls out a copy, and the original stays. The copy gets IDs of its own and keeps the links.
+- **Alt+drag** pulls out a copy, and the original stays. Hold **Alt** over a control: a second arrow under the pointer says that a drag will copy it. The copy gets IDs of its own and keeps the links.
 - **Ctrl+D** makes a copy a little aside. Right after a copy it repeats the same step: hold **Alt**, drag a button 100 pixels to the right, then press **Ctrl+D** for the third and the fourth.
 - **To another screen.** Drag a control from one screen to the other. It keeps its name, IDs and links.
 - **Delete** or **Backspace** removes the selected controls.

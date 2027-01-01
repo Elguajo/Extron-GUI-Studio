@@ -124,7 +124,7 @@ public partial class EditorWindow : Window
         Surface.SizeChanged += (_, _) => { if (fitted) Fit(); };
         PreviewKeyDown += KeyPressed;
         PreviewKeyUp += KeyReleased;
-        Deactivated += (_, _) => LetHandGo();
+        Deactivated += (_, _) => { LetHandGo(); ShowAlt(ModifierKeys.None); };
         // Another window took the mouse mid-drag: the drag ends where it is, as one step; other gestures are dropped
         Surface.LostMouseCapture += (_, _) => { EndTool(commit: tool?.CommitOnLostCapture == true); EndPan(); Surface.Invalidate(); };
         Closed += (_, _) =>
@@ -519,6 +519,7 @@ public partial class EditorWindow : Window
             e.Handled = true;
             return;
         }
+        if (key is Key.LeftAlt or Key.RightAlt) ShowAlt(modifiers);
         // A panel is being dragged: the keys wait until it is let go
         if (sideDrag is not null) { e.Handled = true; return; }
         if (RowDragging) { e.Handled = EditKey(key, modifiers); return; }
@@ -556,6 +557,12 @@ public partial class EditorWindow : Window
     private void KeyReleased(object sender, KeyEventArgs e)
     {
         ChangeModifiers(Keyboard.Modifiers);
+        if ((e.Key == Key.System ? e.SystemKey : e.Key) is Key.LeftAlt or Key.RightAlt)
+        {
+            ShowAlt(Keyboard.Modifiers);
+            // Held for the canvas, Alt does not open the window's own menu, which would take the next key
+            if (pointer is not null) e.Handled = true;
+        }
         if ((choice.HandHeld || (!SettingsOpen && !AboutOpen && !WelcomeOpen)) && ToolKey(e.Key, down: false)) e.Handled = true;
     }
 
@@ -595,6 +602,7 @@ public partial class EditorWindow : Window
         if (press.Canvas) { PressCanvas(at); return; }
         BeginTool(press.Tool);
         if (press.Tool is not null) heldFrom = at;
+        if (press.Tool is MoveResizeTool { Copies: true }) Surface.Cursor = CopyCursor.Shown;
         if (press.Pan) StartPan(at);
         clickedFrom = press.Pan && ActiveTool == ToolChoice.Move ? at : null;
         if (press.FocusScreen) FocusScreen();
@@ -625,13 +633,27 @@ public partial class EditorWindow : Window
         }
         if (tool is not null) { DragTo(at, Keyboard.Modifiers); return; }
         if (ActiveTool != ToolChoice.Move) return;
-        var under = CanvasInput.Hover(session, camera, at.X, at.Y, Outlines);
-        Surface.Cursor = under.Link is not null ? Cursors.Hand : SmartCursor(under.Smart) ?? GripCursor(under.Grip);
+        var under = ShowCursor(at, Keyboard.Modifiers);
         if (under.Layer != hover || under.Link != hoverLink || pointsNear || HandlesNear(at))
         {
             (hover, hoverLink) = (under.Layer, under.Link);
             Surface.Invalidate();
         }
+    }
+
+    // The cursor says what a press would do here
+    private HoverResult ShowCursor(Point at, ModifierKeys modifiers)
+    {
+        var under = CanvasInput.Hover(session, camera, at.X, at.Y, Outlines, modifiers.HasFlag(ModifierKeys.Alt));
+        Surface.Cursor = under.Link is not null ? Cursors.Hand : under.Copies ? CopyCursor.Shown : SmartCursor(under.Smart) ?? GripCursor(under.Grip);
+        return under;
+    }
+
+    // Alt went down or up over the canvas, the mouse standing still. A gesture keeps its cursor: whether it copies was
+    // settled by the press. Public for the tests, which have no keyboard.
+    public void ShowAlt(ModifierKeys modifiers)
+    {
+        if (pointer is { } at && tool is null && panFrom is null && !session.Trying && ActiveTool == ToolChoice.Move) ShowCursor(at, modifiers);
     }
 
     private void SurfaceUp(object sender, MouseButtonEventArgs e)
@@ -714,6 +736,7 @@ public partial class EditorWindow : Window
             ended.Dispose();
             Surface.ReleaseMouseCapture();
             Surface.Invalidate();
+            if (ended is MoveResizeTool { Copies: true }) ShowAlt(Keyboard.Modifiers);  // Alt may be up by now
         }
     }
 

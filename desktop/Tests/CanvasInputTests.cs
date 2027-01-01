@@ -91,11 +91,60 @@ internal static partial class Program
         Check(Over(end.Value.X, end.Value.Y) == Cursors.Cross, "a chosen tool keeps its own cursor over an arrow's end");
         window.Close();
 
+        CheckCopyCursor();
         CheckPanFrames();
         CheckZoomGlide();
         CheckZoomFrames();
         CheckWheelTurn();
         CheckTouchpad();
+    }
+
+    // 05-139: Alt over a layer shows a second arrow, wherever a drag would pull out a copy
+    static void CheckCopyCursor()
+    {
+        var window = new EditorWindow { View = new Camera(1, 0, 0) };
+        var w = window.Session;
+        var surface = (FrameworkElement)window.FindName("Surface");
+        var copy = CopyCursor.Shown;
+        var mute = w.RectOf("mute");
+        Point middle = new(mute.X + mute.Width / 2, mute.Y + mute.Height / 2), side = new(mute.Right, middle.Y), empty = new(-30, -30);
+        string document = w.Document.Serialize();
+        Cursor? Alt(Point at, bool down = true)
+        {
+            window.PointAt(at);
+            window.ShowAlt(down ? ModifierKeys.Alt : ModifierKeys.None);
+            return surface.Cursor;
+        }
+        Check(copy != Cursors.Arrow && copy == CopyCursor.Shown, "copy cursor: made of the arrow of Windows, once");
+        Check(Alt(middle) == copy && Alt(middle, down: false) is null, "copy cursor: Alt over a layer shows it with the mouse standing still, let go it is the arrow again");
+        Check(Alt(empty) is null, "copy cursor: nothing to copy beside the layers");
+        w.Select("mute");
+        Check(Alt(middle) == copy && Alt(side) == Cursors.SizeWE, "copy cursor: over a selected layer too, its side still resizes");
+        w.SelectMany(["mute", "volume"]);
+        Check(Alt(middle) == copy && Alt(middle, down: false) == Cursors.Hand, "copy cursor: over the ring of an even row, which without Alt changes the order");
+        w.Select("mute");
+
+        Alt(middle, down: false);
+        window.Press(middle, ModifierKeys.Alt);
+        window.DragTo(middle + new Vector(40, 0), ModifierKeys.Alt);
+        bool held = surface.Cursor == copy;
+        window.DragTo(middle + new Vector(60, 0), ModifierKeys.None);
+        window.ShowAlt(ModifierKeys.None);
+        Check(held && surface.Cursor == copy, "copy cursor: it stays while the copy is dragged, Alt let go or not");
+        window.EditKey(Key.Escape, ModifierKeys.None);
+        Check(surface.Cursor is null && w.Document.Serialize() == document, "copy cursor: gone with the gesture when Alt is up");
+        window.Press(middle, ModifierKeys.None);
+        window.DragTo(middle + new Vector(40, 0), ModifierKeys.Alt);
+        window.ShowAlt(ModifierKeys.Alt);
+        Check(surface.Cursor is null, "copy cursor: Alt pressed on the way only stops snapping and shows no copy");
+        window.EditKey(Key.Escape, ModifierKeys.None);
+
+        window.ToolKey(Key.B, down: true);
+        Check(Alt(middle) == Cursors.Cross, "copy cursor: a chosen tool keeps its own");
+        window.ToolKey(Key.V, down: true);
+        w.SetMode(EditorMode.Logic);
+        Check(Alt(middle) != copy, "copy cursor: Logic copies nothing");
+        window.Close();
     }
 
     static void CheckPanFrames()

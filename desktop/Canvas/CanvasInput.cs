@@ -8,7 +8,8 @@ namespace Editor.Canvas;
 public readonly record struct PressResult(ICanvasTool? Tool = null, bool Pan = false, bool FocusScreen = false, bool Canvas = false, string? Text = null);
 
 // What lies under the mouse while no button is down: a link's end or line, else a layer, and the selected layer's grip.
-public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip, SmartHandle? Smart = null);
+// Copies: with Alt held a drag from here pulls out a copy (05-139).
+public readonly record struct HoverResult(string? Layer, string? Link, Grip Grip, SmartHandle? Smart = null, bool Copies = false);
 
 // What the right button was pressed on (05-134): the point in the pixels of the screen shown, null beside it, and all the
 // layers there, the front one first. Own: the menu is the selection's. Screen null: between the screens.
@@ -86,11 +87,14 @@ public static class CanvasInput
         return hit is { } at ? (at.Screen, session.PickAt(at.Screen, at.X, at.Y)) : null;
     }
 
-    public static HoverResult Hover(EditorSession session, Camera camera, double x, double y, OutlineLook? outlines = null)
+    public static HoverResult Hover(EditorSession session, Camera camera, double x, double y, OutlineLook? outlines = null, bool alt = false)
     {
         var link = LinkCurves.EndAt(session, camera, x, y) ?? LinkCurves.LineAt(session, camera, x, y);
         var layer = link is null ? Under(session, camera, x, y, outlines)?.Key : null;
         var grip = SceneLayout.GripAt(session, camera, x, y);
-        return new(layer, link, grip, link is null && grip == Grip.None ? SmartHandles.At(session, camera, x, y) : null);
+        var smart = link is null && grip == Grip.None ? SmartHandles.At(session, camera, x, y) : null;
+        // As in Press: with Alt the ring is the layer under it
+        if (alt && smart is { Axis: null }) smart = null;
+        return new(layer, link, grip, smart, Copies: alt && session.CanEdit && layer is not null && grip == Grip.None && smart is null);
     }
 }

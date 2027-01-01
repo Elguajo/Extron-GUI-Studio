@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Editor.Core.Panels;
 
 namespace Editor.Windows;
@@ -69,7 +70,7 @@ public partial class EditorWindow
         TintFrame(window);
         window.PreviewKeyDown += KeyPressed;
         window.PreviewKeyUp += KeyReleased;
-        window.Deactivated += (_, _) => LetHandGo();
+        window.Deactivated += (_, _) => { LetHandGo(); ShowAlt(ModifierKeys.None); };
         window.Resized += () => KeepOwn(FrontOf(window));
         window.MonitorsChanged += () => StandOwn(FrontOf(window));
         window.Returned += () => { if (FrontOf(window) is { } card) DetachSide(card.Name, false); };

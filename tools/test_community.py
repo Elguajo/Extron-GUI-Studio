@@ -26,6 +26,28 @@ class CommunityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "No section Gone"):
             community.part(text, ("Gone",))
 
+    def test_week(self):
+        log = ("\x012027-01-02 05-141: second\n\ntools/a.py\n\x012027-01-02 05-141: first\n\ntools/b.py\n"
+               "\x012027-01-02 05-141: record\n\ndocs/history/05-141.md\ndocs/CURRENT.md\n"
+               "\x012027-01-01 No number\n\nREADME.md\n")
+        self.assertEqual(community.week(log, 1000).splitlines(), [
+            "4 commits, 1 that only change the development history are not listed",
+            "2027-01-02", "- 05-141: second; first", "2027-01-01", "- no task: No number"])
+        self.assertEqual(community.week("", 100), "0 commits")
+
+    def test_busy_week_fits_and_says_what_is_short(self):
+        log = "".join(f"\x012027-01-0{1 + n % 7} 05-{n % 10:03}: change number {n} of a busy week\n\na.py\n" for n in range(600))
+        with patch.object(community.subprocess, "check_output", return_value=log), \
+             patch.object(community, "github_week", return_value="none"):
+            docs = community.sources("weekly")
+        text = docs["git log (last seven days)"]
+        self.assertLessEqual(sum(map(len, docs.values())), community.LIMIT)
+        listed = text.count("change number")
+        self.assertEqual(listed + sum(map(int, community.re.findall(r"and (\d+) more", text))), 600)
+        self.assertLess(listed, 600)
+        with self.assertRaisesRegex(ValueError, "too many tasks"):
+            community.week(log, 500)
+
     def test_remote_or_missing_model_never_gets_prompt(self):
         for models in ([], [{"name": "qwen3:8b", "remote_host": "remote"}]):
             with patch.object(community, "api", return_value={"models": models}) as api:
@@ -44,7 +66,7 @@ class CommunityTests(unittest.TestCase):
     def test_github_facts_degrade_without_gh(self):
         with patch.object(community.subprocess, "check_output", side_effect=FileNotFoundError("gh")):
             facts = community.github_week("2026-12-13")
-        self.assertEqual(facts.count("unavailable"), 3)
+        self.assertEqual(facts.count("unavailable"), 4)
         self.assertIn("merged pull requests:", facts)
 
     def test_skill_copies_match(self):

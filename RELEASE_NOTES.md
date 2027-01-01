@@ -2,6 +2,16 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
+## 0.5.5 · What's new in the editor · Unreleased
+
+Read what changed in your version without leaving Studio.
+
+### What's new
+
+Click the version at the bottom left of the Home page, or choose **Help → What's new** in the main menu. The window opens at the version you have, and the ones before it are in the list on the left. The notes are in English in both languages of the editor.
+
+[Details and tests](docs/history/05-142-whats-new.md) · [Manual](docs/manual/projects.md#the-home-page)
+
 ## 0.5.4 · Key object, canvas menu and touchpad · 2027-01-01
 
 **Dev v0.5.4-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.4-preview) · [Build from source](README.md#run-from-source)

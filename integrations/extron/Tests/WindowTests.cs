@@ -23,6 +23,8 @@ internal static partial class Program
     static void CheckExtronWindows(Document home, string dir)
     {
         CheckExtronTexts();
+        Check(ReleaseNotes.All.Count > 0, "what's new: the build of Studio has its release notes");
+        CheckOwnNotes();
         CheckIds(home, dir);
         CheckWrongIds(home);
         CheckStudioRules(home);

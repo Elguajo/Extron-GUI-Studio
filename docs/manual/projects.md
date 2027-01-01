@@ -16,6 +16,8 @@ Studio starts on the Home page. The house at the top left brings you back to it 
 - **Order and panel.** Above the projects choose the last opened, the last edited or the name, and the projects of one panel.
 - **Grid or list.** The two buttons on the right switch the view. The list also shows the folder and the panel.
 
+The version at the bottom left opens **What's new**: what changed in the Studio you have and in the versions before it. It is also under **Help** in the main menu.
+
 You can also drag project files from Explorer into the window. Each opens in its own tab.
 
 ### Copy or rename a project

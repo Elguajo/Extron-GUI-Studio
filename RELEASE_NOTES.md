@@ -2,7 +2,7 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.5.4 · Key object, canvas menu and touchpad · Unreleased
+## 0.5.4 · Key object, canvas menu and touchpad · 2027-01-01
 
 **Dev v0.5.4-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.4-preview) · [Build from source](README.md#run-from-source)
 

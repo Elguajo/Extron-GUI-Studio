@@ -15,11 +15,11 @@ internal static partial class Program
         string settingsPath = Path.Combine(settingsDir.FullName, "settings.json");
         Environment.SetEnvironmentVariable("JILO_SETTINGS", settingsPath);
         var fresh = AppSettings.Load(settingsPath);
-        Check(fresh.Language == "en" && fresh.DottedGrid && fresh.HoverOutline && !fresh.ToolNotes && !fresh.ReopenLast && fresh.AppIcon == AppIcons.Default,
+        Check(fresh.Language == "en" && fresh.DottedGrid && fresh.HoverOutline && !fresh.KeyByClick && !fresh.ToolNotes && !fresh.ReopenLast && fresh.AppIcon == AppIcons.Default,
             "settings default to English, dotted grid and hover outline on");
-        new AppSettings { Language = "ru", DottedGrid = false, ReopenLast = true, LastProject = "C:\\x.json", AppIcon = "Jilo" }.Save(settingsPath);
+        new AppSettings { Language = "ru", DottedGrid = false, KeyByClick = true, ReopenLast = true, LastProject = "C:\\x.json", AppIcon = "Jilo" }.Save(settingsPath);
         var kept = AppSettings.Load(settingsPath);
-        Check(kept.Language == "ru" && !kept.DottedGrid && kept.ReopenLast && kept.LastProject == "C:\\x.json" &&
+        Check(kept.Language == "ru" && !kept.DottedGrid && kept.KeyByClick && kept.ReopenLast && kept.LastProject == "C:\\x.json" &&
             kept.AppIcon == "Jilo" && !File.Exists(settingsPath + ".tmp"), "settings survive a restart");
         File.WriteAllText(settingsPath, "{\"Language\":\"ru\"}");
         Check(AppSettings.Load(settingsPath).AppIcon == AppIcons.Default, "old settings get the default app icon");

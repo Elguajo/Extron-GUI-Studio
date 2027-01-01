@@ -26,13 +26,14 @@ public partial class EditorWindow
     private object?[] CanvasEntries(MenuSpot spot)
     {
         Command Of(string id) => commands[id];
+        string? under = spot.Layers.FirstOrDefault(layer => session.IsSelected(layer.Key))?.Key ?? session.Selection;
         var paste = new Command("PasteHere", () => PasteLayers(clip => session.PasteHere(clip, spot.At!.Value.X, spot.At.Value.Y)), () => spot.At is not null && Of("PasteLayers").Can);
         // One layer that a click takes anyway needs no list
         object?[] choose = spot.Layers.Count > (spot.Own ? 1 : 0) ? [new CommandMenu("SelectLayerMenu", [.. spot.Layers.Select(LayerLine)]), null] : [];
         if (spot.Own) return
         [
             Of("CutLayers"), Of("CopyLayers"), paste, Of("DuplicateAction"), null,
-            Of("CopyLook"), Of("PasteLook"), null,
+            Of("CopyLook"), Of("PasteLook"), KeyObjectCommand.Create(() => session, () => true, _ => under), null,
             .. choose,
             Of("EditText"), Of("RenameLayer"), null,
             Of("GroupLayers"), Of("UngroupLayers"), Of("LockLayer"), Of("HideLayer"), null,

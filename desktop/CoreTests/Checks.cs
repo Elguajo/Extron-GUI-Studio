@@ -71,6 +71,7 @@ internal static partial class Program
         CheckAlignment(doc, dir);
         CheckTurns(doc);
         CheckSpacing(doc, dir);
+        CheckKeyObject(doc);
         CheckFractions(doc);
         CheckSmartSelection();
         CheckWindowPlace();

@@ -69,7 +69,7 @@ public sealed class MarqueeTool : ICanvasTool
     public void Commit()
     {
         if (!IsCurrent || (!Active && shift)) return;
-        session.SelectMany(Active ? Keys : []);
+        session.SelectTogether(Active ? Keys : []);
     }
 
     public void Dispose() { }

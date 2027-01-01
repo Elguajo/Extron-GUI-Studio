@@ -2,7 +2,7 @@ using Editor.Core.Model;
 
 namespace Editor.Windows;
 
-// The width, the height or both of the layer chosen first, for all selected (05-058)
+// The width, the height or both of the key object or else the layer chosen first, for all selected (05-058)
 internal static class SizeCommands
 {
     internal static readonly Dictionary<string, (string En, string Ru)> Texts = new()

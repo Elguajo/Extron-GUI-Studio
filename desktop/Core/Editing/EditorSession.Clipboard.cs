@@ -120,15 +120,15 @@ public sealed partial class EditorSession
         return Selected.Count > 0 && Selected.Count < group.Count && Selected.All(group.Contains) ? [key] : group;
     }
 
-    public void Pick(string key, bool alone = false) => SelectMany(Reach(key, alone), key);
+    public void Pick(string key, bool alone = false) => SelectTogether(Reach(key, alone), key);
 
     // Shift+click with the group in mind: all of it comes in or goes out
     public void TogglePick(string key, bool alone = false)
     {
         var reach = Reach(key, alone);
         if (IsSelected(key)) SelectMany(Selected.Where(other => !reach.Contains(other)).ToList());
-        else if (Selection is null || OwnerOf(key)?.Key != OwnerOf(Selection)?.Key) SelectMany(reach, key);
-        else SelectMany([.. Selected, .. reach], key);
+        else if (Selection is null || OwnerOf(key)?.Key != OwnerOf(Selection)?.Key) SelectTogether(reach, key);
+        else SelectTogether([.. Selected, .. reach], key);
     }
 
     // False when the selection is one whole group already

@@ -10,8 +10,9 @@ internal static partial class Program
     {
         var names = EditorCommands.Operations.Select(op => op.Name).ToList();
         Check(names.Count == names.Distinct().Count() && EditorCommands.Operations.All(op =>
-                op.Parameters["required"]!.AsArray().Count == op.Parameters["properties"]!.AsObject().Count),
-            "agent catalog: unique names, every field described and required");
+                op.Parameters["properties"]!.AsObject().All(field => op.Parameters["required"]!.AsArray().Any(name => name!.GetValue<string>() == field.Key)
+                    != field.Value!["description"]!.GetValue<string>().StartsWith("Optional: ", StringComparison.Ordinal))),
+            "agent catalog: unique names, every field described, and required unless it says it is optional");
 
         string sample = Path.Combine(AppContext.BaseDirectory, "Versions", "audio-v2.json");
         var audio = Document.Read(File.ReadAllText(sample));

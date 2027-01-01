@@ -238,16 +238,27 @@ internal static partial class Program
         Check(w.SelectedLayers.All(layer => layer.Data["font"]!["size"]!.GetValue<int>() == 18) && w.Undo() && !w.CanUndo, "control panel: one font size for a button and a label, one undo step");
         Type(Field("geometry", "Y"), "300");
         Check(w.RectOf("mute").Y == 300 && w.RectOf("title").Y == 300 && Field("geometry", "Y").Text == "300" && w.Undo(), "control panel: one Y for several layers");
+        w.Select(null);  // Mute was among those selected and would stay the first (05-136)
         w.SelectMany(["volume", "mute"]);
         Check(((string)Named("same", "Width").ToolTip).Contains("Volume", StringComparison.Ordinal), "control panel: the same size names the layer it goes by");
         Click(Named("same", "Width"));
         Check(w.RectOf("mute").Width == 440 && Field("geometry", "W").Text == "440" && w.Undo() && !w.CanUndo, "control panel: = W gives the width of the first layer");
+        // 05-136: the key object stands before the buttons of alignment, its size is the one taken
+        Button KeyName() => Inside<Button>(window.ControlPanel.BarContent("align")).First();
+        Settle();
+        Check(KeyName().Visibility == Visibility.Collapsed, "control panel: no key object, no button for it");
+        w.ToggleKeyObject("mute");
+        Settle();
+        Check(KeyName().Visibility == Visibility.Visible && ((string)KeyName().ToolTip).StartsWith("Key object: Mute.", StringComparison.Ordinal) && Inside<TextBlock>(KeyName()).Any(text => text.Text == "Mute"), "control panel: the key object is named");
+        Check((string)Named("same", "Width").ToolTip == "Width as Mute", "control panel: the same size goes by the key object");
+        Click(KeyName());
+        Check(w.KeyObject is null && KeyName().Visibility == Visibility.Collapsed && !w.CanUndo, "control panel: a click on it releases it");
         w.SelectMany(["title", "mute", "volume"]);
         Type(Field("gap", "gapX"), "10");
         Check(w.SelectionGap(LayerAxis.Horizontal) == 10 && w.Undo(), "control panel: the gap in pixels");
 
         // 05-057: GUI Designer's buttons side by side. By the selection, by the screen as one group, the gaps
-        Check(string.Join(" ", new[] { "align", "toscreen", "gap" }.Select(item => Inside<Button>(window.ControlPanel.BarContent(item)).Count())) == "6 6 8", "control panel: six buttons by the selection, six by the screen, four for the gaps each way");
+        Check(string.Join(" ", new[] { "align", "toscreen", "gap" }.Select(item => Inside<Button>(window.ControlPanel.BarContent(item)).Count(button => button.Visibility == Visibility.Visible))) == "6 6 8", "control panel: six buttons by the selection, six by the screen, four for the gaps each way");
         w.SelectMany(["mute", "volume"]);
         Click(Named("align", "Align left"));
         Check(w.RectOf("volume").X == 112 && w.Undo(), "control panel: align by the selection");

@@ -124,6 +124,13 @@ internal static partial class Program
         other.IsChecked = dots;
         Click(other);
         Check(AppSettings.Current.DottedGrid == dots && grid.IsChecked == dots, "status bar: the grid's button follows Settings");
+        var keyClick = Part<ToggleButton>("KeyClickSwitch");
+        foreach (bool on in new[] { true, false })
+        {
+            keyClick.IsChecked = on;
+            Click(keyClick);
+            Check(AppSettings.Current.KeyByClick == on && AppSettings.Load(AppSettings.DefaultPath).KeyByClick == on && AppSettings.Current.DottedGrid == dots, $"settings: a click sets the key object, switched {(on ? "on" : "off")} and kept");
+        }
 
         // A message stays through an edit and goes by itself
         window.Say("Copied: 8101\nmore");

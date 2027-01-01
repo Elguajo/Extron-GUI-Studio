@@ -59,6 +59,7 @@ To see only what you changed, click **Show my own** in the list. To go back to t
 | **Ctrl+]**, **Ctrl+[** | One step forward, back |
 | **Ctrl+Shift+]**, **Ctrl+Shift+[** | To the front, to the back |
 | **Ctrl+G**, **Ctrl+Shift+G** | Group, ungroup |
+| **Alt+click** a selected control | Set or release the [key object](arrange.md#key-object) |
 | **Ctrl+click**, or a double click | Select one control inside a group |
 | **Ctrl+2**, **Ctrl+Alt+2** | Lock or unlock, unlock all |
 | **Ctrl+3**, **Ctrl+Alt+3** | Hide or show, show all |

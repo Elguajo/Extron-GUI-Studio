@@ -105,6 +105,7 @@ public sealed class MoveResizeTool : ICanvasTool
         Dispose();
         if (pressAction == SelectionAction.MoveOrToggle) session.TogglePick(Key);
         else if (pressAction == SelectionAction.MoveOrSelect) session.Pick(Key);
+        else if (pressAction == SelectionAction.MoveOrKey) session.ToggleKeyObject(Key);
     }
 
     public void Commit()

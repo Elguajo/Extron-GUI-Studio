@@ -5,7 +5,7 @@ using SkiaSharp;
 namespace Editor.Canvas;
 
 // A pink bar pulled along its axis: every gap that way becomes the one held, as wide as it was plus the way of the mouse
-// (05-106). The first layer stays. Shift goes by 10 px; at 0 the layers touch and come no closer.
+// (05-106). The first layer stays, or the key object: a bar before it is pulled the other way (05-136). Shift goes by 10 px; at 0 the layers touch and come no closer.
 public sealed class SmartGapTool : ICanvasTool
 {
     private const int Far = 10;
@@ -15,6 +15,7 @@ public sealed class SmartGapTool : ICanvasTool
     private readonly SmartHandle held;
     private readonly LayerAxis axis;
     private readonly double start;
+    private readonly int way = 1;
     private readonly double from;
     private double last;
 
@@ -30,6 +31,8 @@ public sealed class SmartGapTool : ICanvasTool
         axis = held.Axis!.Value;
         start = Gap = smart.Layout.GapAfter(held.Slot, axis)!.Value;
         from = last = axis == LayerAxis.Horizontal ? x : y;
+        if (session.KeyObject is { } key && Side(smart.FrameAt(held.Slot)) < Side(smart.FrameOf(key))) way = -1;
+        double Side(PixelRect rect) => axis == LayerAxis.Horizontal ? rect.X : rect.Y;
     }
 
     public bool IsCurrent => ReferenceEquals(session.Smart, smart);
@@ -41,7 +44,7 @@ public sealed class SmartGapTool : ICanvasTool
     {
         last = at;
         if (!IsCurrent || (Preview is null && Math.Abs(at - from) < MoveResizeTool.Threshold)) return false;
-        double by = (at - from) / camera.Scale;
+        double by = way * (at - from) / camera.Scale;
         int step = shift ? (int)Math.Round(by / Far, MidpointRounding.AwayFromZero) * Far : (int)Math.Round(by, MidpointRounding.AwayFromZero);
         double gap = Math.Clamp(start + step, 0, axis == LayerAxis.Horizontal ? session.Size.Width : session.Size.Height);
         if (Preview is not null && gap == Gap) return false;
@@ -52,7 +55,7 @@ public sealed class SmartGapTool : ICanvasTool
     }
 
     private IReadOnlyDictionary<string, PixelRect> Rects => Gap == start
-        ? session.SelectedLayers.ToDictionary(layer => layer.Key, layer => layer.Rect) : smart.Spaced(axis, Gap);
+        ? session.SelectedLayers.ToDictionary(layer => layer.Key, layer => layer.Rect) : smart.Spaced(axis, Gap, session.KeyObject);
 
     // As a move: a lost mouse keeps what is seen
     public bool CommitOnLostCapture => true;

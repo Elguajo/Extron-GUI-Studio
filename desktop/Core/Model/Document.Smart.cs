@@ -44,8 +44,19 @@ public sealed class SmartSelection
     internal Dictionary<string, PixelRect> Places(IReadOnlyList<int> order, (LayerAxis, double)? gap = null) =>
         order.Zip(Layout.Lay(order, gap)).SelectMany(pair => Put(pair.First, pair.Second)).ToDictionary(StringComparer.Ordinal);
 
-    // Every layer with another gap on one axis, for the canvas and the document alike
-    public IReadOnlyDictionary<string, PixelRect> Spaced(LayerAxis axis, double gap) => Places(Layout.Order, (axis, gap));
+    // The object a layer belongs to
+    public PixelRect FrameOf(string key) => frames[Units([key])[0]];
+
+    // Every layer with another gap on one axis, for the canvas and the document alike. The first object stays, or the one
+    // with the key object (05-136).
+    public IReadOnlyDictionary<string, PixelRect> Spaced(LayerAxis axis, double gap, string? keyObject = null)
+    {
+        var places = Places(Layout.Order, (axis, gap));
+        if (keyObject is null) return places;
+        var from = units[Units([keyObject])[0]][keyObject];
+        var to = places[keyObject];
+        return places.ToDictionary(pair => pair.Key, pair => pair.Value with { X = pair.Value.X + from.X - to.X, Y = pair.Value.Y + from.Y - to.Y }, StringComparer.Ordinal);
+    }
 
     // How much of the way of a held side its own object takes, when others between it and the end that stays grow too:
     // one half with one more of its size. So the side keeps to the mouse. far: the right or the bottom side.
@@ -103,14 +114,14 @@ public sealed partial class Document
     private SmartSelection Even(IReadOnlyCollection<string> layerKeys) => SmartOf(layerKeys)
         ?? throw new InvalidOperationException("The layers do not stand in an even row, column or grid. Tidy them up first.");
 
-    // One gap everywhere on the axis; the first layer stays
-    public Document SpaceEvenly(IReadOnlyCollection<string> layerKeys, LayerAxis axis, double gap)
+    // One gap everywhere on the axis; the first layer or the key object stays
+    public Document SpaceEvenly(IReadOnlyCollection<string> layerKeys, LayerAxis axis, double gap, string? keyObject = null)
     {
         var smart = Even(layerKeys);
         int most = axis == LayerAxis.Horizontal ? Size.Width : Size.Height;
         if (gap < 0 || gap > most) throw new InvalidOperationException($"The gap must be a number of pixels from 0 to {most}.");
         if (smart.Layout.GapAfter(0, axis) is null) throw new InvalidOperationException("The layers have no gaps that way.");
-        return Settled(smart.Spaced(axis, gap));
+        return Settled(smart.Spaced(axis, gap, keyObject));
     }
 
     // Some of them put together before another one, or behind it; the rest make room and the gaps stay

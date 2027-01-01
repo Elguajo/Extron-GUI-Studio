@@ -36,6 +36,7 @@ public static class ShortcutList
         ("FixedHand", "ToolsName", [["KeySpace"]]),
         ("FixedAdd", "EditMenu", [["Shift", "KeyClick"]]),
         ("FixedCopy", "EditMenu", [["Alt", "KeyDrag"]]),
+        ("FixedKey", "LayerMenu", [["Alt", "KeyClick"]]),
         ("FixedInside", "LayerMenu", [["Ctrl", "KeyClick"]]),
         ("FixedNudge", "EditMenu", [["KeyArrows"]]),
         ("FixedNudgeFar", "EditMenu", [["Shift", "KeyArrows"]])

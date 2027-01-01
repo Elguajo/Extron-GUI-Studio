@@ -207,6 +207,17 @@ internal static partial class Program
             [.. strangers.Select(keys => $$"""[{"op":"stepGaps","layers":{{keys}},"axis":"horizontal","by":7}]"""),
                 $$"""[{"op":"stepGaps","layers":{{trio}},"axis":"diagonal","by":7}]""", $$"""[{"op":"stepGaps","layers":{{trio}},"axis":"horizontal","by":1281}]""",
                 $$"""[{"op":"stepGaps","layers":{{trio}},"axis":"horizontal"}]""", """[{"op":"stepGaps","layers":["open-audio"],"axis":"horizontal","by":7}]"""]);
+        // 05-136: the same with a key object
+        EditorSession Keyed(EditorSession s) { Trio(s).ToggleKeyObject(label); return s; }
+        string[] WithKey(string rest) => [$$"""[{{{rest}},"layers":{{trio}},"keyObject":"close-volume"}]""", $$"""[{{{rest}},"layers":{{trio}},"keyObject":3}]"""];
+        Same("align by a key object", EditorMode.Design, s => Keyed(s).AlignSelection(LayerAlign.Right),
+            $$"""[{"op":"alignLayers","layers":{{trio}},"align":"right","keyObject":"{{label}}"}]""", WithKey("\"op\":\"alignLayers\",\"align\":\"right\""));
+        Same("equal gaps round a key object", EditorMode.Design, s => Keyed(s).SpaceSelection(LayerAxis.Horizontal),
+            $$"""[{"op":"distributeLayers","layers":{{trio}},"axis":"horizontal","keyObject":"{{label}}"}]""", WithKey("\"op\":\"distributeLayers\",\"axis\":\"horizontal\""));
+        Same("a gap round a key object", EditorMode.Design, s => Keyed(s).SpaceSelection(LayerAxis.Vertical, 16),
+            $$"""[{"op":"spaceLayers","layers":{{trio}},"axis":"vertical","gap":16,"keyObject":"{{label}}"}]""", WithKey("\"op\":\"spaceLayers\",\"axis\":\"vertical\",\"gap\":16"));
+        Same("larger gaps round a key object", EditorMode.Design, s => Keyed(s).StepSelectionGaps(LayerAxis.Horizontal, 7),
+            $$"""[{"op":"stepGaps","layers":{{trio}},"axis":"horizontal","by":7,"keyObject":"{{label}}"}]""", WithKey("\"op\":\"stepGaps\",\"axis\":\"horizontal\",\"by\":7"));
         // 05-037: what the Control Panel does to several layers
         Same("group align to the screen", EditorMode.Design, s => Group(s).AlignSelection(LayerAlign.Right, toScreen: true),
             $$"""[{"op":"alignLayersToScreen","layers":{{pair}},"align":"right"}]""",

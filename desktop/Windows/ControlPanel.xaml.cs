@@ -262,7 +262,7 @@ public partial class ControlPanel : Card
         "radius" => ValueField(to, "IconRadius", Loc.T("Bar.radius"), 34, () => "native.radius"),
         "range" => ValueField(to, "IconMin", Loc.T("MinKey"), 44, () => "min") + ValueField(to, "IconMax", Loc.T("MaxKey"), 44, () => "max"),
         // By the selection, then by the page or popup, side by side as in GUI Designer (05-057)
-        "align" => IconCommands(to, "AlignLeft", "AlignHorizontalCenter", "AlignRight", "AlignTop", "AlignVerticalCenter", "AlignBottom"),
+        "align" => AlignContent(to),
         "toscreen" => IconCommands(to, "ScreenLeft", "ScreenHorizontalCenter", "ScreenRight", "ScreenTop", "ScreenVerticalCenter", "ScreenBottom"),
         "gap" => GapContent(to),
         "same" => SameContent(to),
@@ -500,6 +500,23 @@ public partial class ControlPanel : Card
     private Action TextContent(StackPanel to) =>
         ValueField(to, "IconLabel", () => Loc.T("Bar.text"), 130, () => "text", null, out _);
 
+    // The key object stands before the buttons that go by it (05-136)
+    private Action AlignContent(StackPanel to)
+    {
+        var name = new TextBlock { MaxWidth = 110, Margin = new(5, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        var key = BarButton(to, new StackPanel { Orientation = Orientation.Horizontal, Children = { BarIcon("IconKeyObject"), name } },
+            () => { if (session.KeyObject is { } one) session.ToggleKeyObject(one); });
+        key.Tag = "on";
+        var show = IconCommands(to, "AlignLeft", "AlignHorizontalCenter", "AlignRight", "AlignTop", "AlignVerticalCenter", "AlignBottom");
+        return () =>
+        {
+            key.Visibility = session.KeyObject is null ? Visibility.Collapsed : Visibility.Visible;
+            name.Text = session.Layer(session.KeyObject)?.Name ?? "";
+            Tell(key, Loc.Format("KeyObjectTip", name.Text));
+            show();
+        };
+    }
+
     // As GUI Designer's toolbar (05-057): equal, more, less, none; beside them the gap itself, which it does not show
     private Action GapContent(StackPanel to)
     {
@@ -520,7 +537,7 @@ public partial class ControlPanel : Card
         var (width, height) = (Same("IconSameWidth", LayerAxis.Horizontal), Same("IconSameHeight", LayerAxis.Vertical));
         return () =>
         {
-            string first = session.Layer(session.Selected[0])?.Name ?? "";
+            string first = session.Layer(session.SizeSample)?.Name ?? "";
             Tell(width, Loc.Format("SameWidthTip", first));
             Tell(height, Loc.Format("SameHeightTip", first));
             width.IsEnabled = height.IsEnabled = session.CanMatch;

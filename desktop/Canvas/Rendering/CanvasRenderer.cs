@@ -587,11 +587,12 @@ public static class CanvasRenderer
         using var thin = new SKPaint { Color = Palette.Frame, IsStroke = true, IsAntialias = true };
         foreach (var layer in layers) Outline(canvas, ToView(camera, p, drag?.RectOf(layer) ?? layer.Rect), ThinLine, thin);
         Outline(canvas, frame, FrameLine);
+        if (session.KeyObject is { } key && LayerRect(session, camera, placed, key, drag) is { } own) Outline(canvas, own, KeyLine);
         if (!session.CanEdit || session.SelectionLocked) return;
         if (session.Marked.Count == 0) FramePoints.Draw(canvas, frame, camera.Scale, pointer);
         // Only the marked ones can be stretched now (05-106)
-        else foreach (var own in SmartHandles.MarkedFrames(session, drag?.Rects()))
-            FramePoints.Draw(canvas, ToView(camera, p, own), camera.Scale, pointer);
+        else foreach (var one in SmartHandles.MarkedFrames(session, drag?.Rects()))
+            FramePoints.Draw(canvas, ToView(camera, p, one), camera.Scale, pointer);
     }
 
     private static Placed? PageOfSelection(EditorSession session, IReadOnlyList<Placed> placed, DragPreview? drag)
@@ -614,7 +615,8 @@ public static class CanvasRenderer
     }
 
     // The lines of the frames in view pixels. The thin one stays a single pixel of the screen up to 150 %.
-    public const float FrameLine = 1.5f, ThinLine = .9f;
+    // The thick one is the key object's (05-136).
+    public const float FrameLine = 1.5f, ThinLine = .9f, KeyLine = 3;
 
     // One line that covers whole pixels of the screen: between them it would blur into two pale ones
     public static void Outline(SKCanvas canvas, SKRect rect, float width)

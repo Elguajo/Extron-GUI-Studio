@@ -112,6 +112,7 @@ public partial class EditorWindow
                 new CommandMenu("AddMenu", [.. ToolCatalog.All.Where(tool => tool.Mode == EditorMode.Design).Select(tool =>
                     new Command("Add" + tool.Title, () => TakeTool(tool.Name), () => Open() && CanTake(tool)) { Name = () => Loc.T("Kind." + tool.Name) })]),
                 null,
+                KeyObjectCommand.Create(() => session, Open, one => one.KeyObject ?? one.Selection),
                 alignment.Selection, alignment.Screen, spacing, size, tidy, turn, order,
                 null,
                 .. LayerStateCommands.Create(() => session, Open),

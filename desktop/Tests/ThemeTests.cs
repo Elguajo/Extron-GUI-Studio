@@ -59,8 +59,8 @@ internal static partial class Program
                     var row = Enumerable.Range(0, 30).Select(x => bitmap.GetPixel(x, 50)).Where(pixel => pixel.Alpha > 0).ToList();
                     return row.All(pixel => Near(pixel, "#4C8DFF") && pixel.Alpha > 250) ? row.Count : 0;
                 }
-                int thin = Solid(CanvasRenderer.ThinLine), thick = Solid(CanvasRenderer.FrameLine);
-                Check(thin > 0 && thick > thin, $"theme: at {scale:0.##} the frames are sharp, hover {thin} px, selection {thick} px");
+                int thin = Solid(CanvasRenderer.ThinLine), thick = Solid(CanvasRenderer.FrameLine), key = Solid(CanvasRenderer.KeyLine);
+                Check(thin > 0 && thick > thin && key > thick, $"theme: at {scale:0.##} the frames are sharp, hover {thin} px, selection {thick} px, key object {key} px");
             }
             var line = Wpf(one[6]);
             double button = contrast(line, Color.FromRgb(0x28, 0x42, 0x66)), page = contrast(line, Colors.White);

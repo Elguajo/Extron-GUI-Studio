@@ -259,8 +259,8 @@ public sealed class Loc : INotifyPropertyChanged
         ["Bar.connect"] = ("New link", "Новая связь"),
         ["Bar.ids"] = ("IDs", "Идентификаторы"),
         ["EveryLayerTip"] = ("{0} of every selected layer", "{0} каждого выбранного слоя"),
-        ["SameWidthTip"] = ("Width as {0}, chosen first", "Ширина как у «{0}», выбран первым"),
-        ["SameHeightTip"] = ("Height as {0}, chosen first", "Высота как у «{0}», выбран первым"),
+        ["SameWidthTip"] = ("Width as {0}", "Ширина как у «{0}»"),
+        ["SameHeightTip"] = ("Height as {0}", "Высота как у «{0}»"),
         ["ProjectColorsTip"] = ("Colors of the project", "Цвета проекта"),
         ["CopyValueTip"] = ("Copy {0}", "Скопировать {0}"),
         // The vertical toolbar and the properties (05-046)
@@ -497,6 +497,7 @@ public sealed class Loc : INotifyPropertyChanged
     [
         Common,
         AlignmentCommands.Texts,
+        KeyObjectCommand.Texts,
         SpacingCommands.Texts,
         SizeCommands.Texts,
         TidyCommands.Texts,

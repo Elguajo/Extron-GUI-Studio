@@ -44,7 +44,7 @@ public sealed partial class EditorSession
 
     private IReadOnlyList<string> Taken => Marked is { Count: > 0 } some ? some : Selected;
 
-    public void SpaceSmart(LayerAxis axis, double gap) => Set(d => d.SpaceEvenly(Selected, axis, gap));
+    public void SpaceSmart(LayerAxis axis, double gap) => Set(d => d.SpaceEvenly(Selected, axis, gap, KeyObject));
 
     // A grid has a gap between its columns and one between its lines. Read as one long row it had none, and a number typed
     // in the inspector pulled it apart like stairs.

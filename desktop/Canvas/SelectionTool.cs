@@ -3,15 +3,18 @@ using Editor.Core.Editing;
 namespace Editor.Canvas;
 
 // MoveOrToggle and MoveOrSelect: a drag moves the whole selection, so what the click means waits for a release
-// without a movement: with Shift it takes the layer out, without it leaves only this layer selected (Figma).
-public enum SelectionAction { None, Move, MoveOrToggle, MoveOrSelect, Marquee, Pan, FocusScreen, MoveScreen, Text }
+// without a movement: with Shift it takes the layer out, without it leaves only this layer selected (Figma). MoveOrKey:
+// with Alt the layer becomes the key object (05-136), by the user's choice without Alt too, as in Illustrator.
+public enum SelectionAction { None, Move, MoveOrToggle, MoveOrSelect, MoveOrKey, Marquee, Pan, FocusScreen, MoveScreen, Text }
 
 // Resolve a press after the active tool and resize handles have had first refusal.
 // alone: Ctrl is held, so a grouped layer is taken without its group.
+// keyByClick: a click that would leave fewer selected chooses the key object instead; with Ctrl it still leaves one.
 // Only the window controls pointer capture and the available viewport.
 public static class SelectionTool
 {
-    public static SelectionAction Press(EditorSession session, Camera camera, double x, double y, bool doubleClick, bool shift = false, bool alone = false, OutlineLook? outlines = null)
+    public static SelectionAction Press(EditorSession session, Camera camera, double x, double y, bool doubleClick, bool shift = false, bool alone = false, OutlineLook? outlines = null,
+        bool alt = false, bool keyByClick = false)
     {
         if (session.Trying) return SelectionAction.None;
         if (CanvasInput.Under(session, camera, x, y, outlines) is not { } spot)
@@ -59,7 +62,8 @@ public static class SelectionTool
         // Its words are typed where they stand, as in Figma (05-118)
         if (doubleClick && !shift && session.HasText(key)) return SelectionAction.Text;
         bool several = session.Selected.Count > 1;
+        bool byKey = several && !shift && (alt || keyByClick && !alone && session.Reach(key).Count < session.Selected.Count);
         session.SelectMany(session.Selected, key);  // the held layer leads the group
-        return shift ? SelectionAction.MoveOrToggle : several ? SelectionAction.MoveOrSelect : SelectionAction.Move;
+        return shift ? SelectionAction.MoveOrToggle : byKey ? SelectionAction.MoveOrKey : several ? SelectionAction.MoveOrSelect : SelectionAction.Move;
     }
 }

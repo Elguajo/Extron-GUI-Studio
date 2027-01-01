@@ -323,6 +323,7 @@ public partial class EditorWindow : Window
         ThemeLight.IsChecked = Theme.IsLight;
         GridSwitch.IsChecked = settings.DottedGrid;
         HoverSwitch.IsChecked = settings.HoverOutline;
+        KeyClickSwitch.IsChecked = settings.KeyByClick;
         NotesSwitch.IsChecked = settings.ToolNotes;
         ReopenSwitch.IsChecked = settings.ReopenLast;
         updating = false;
@@ -397,6 +398,7 @@ public partial class EditorWindow : Window
     {
         settings.DottedGrid = GridSwitch.IsChecked == true;
         settings.HoverOutline = HoverSwitch.IsChecked == true;
+        settings.KeyByClick = KeyClickSwitch.IsChecked == true;
         settings.ToolNotes = NotesSwitch.IsChecked == true;
         settings.ReopenLast = ReopenSwitch.IsChecked == true;
         settings.Save();
@@ -587,7 +589,7 @@ public partial class EditorWindow : Window
     public void Press(Point at, ModifierKeys modifiers, bool twice = false)
     {
         words.Finish();  // the click that leaves the words does its own work too
-        var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt), modifiers.HasFlag(ModifierKeys.Control), Outlines);
+        var press = CanvasInput.Press(session, camera, ActiveTool, at.X, at.Y, twice, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Alt), modifiers.HasFlag(ModifierKeys.Control), Outlines, settings.KeyByClick);
         if (press.Canvas) { PressCanvas(at); return; }
         BeginTool(press.Tool);
         if (press.Tool is not null) heldFrom = at;

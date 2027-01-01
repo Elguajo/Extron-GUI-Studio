@@ -25,11 +25,28 @@ Several controls line up with each other: the frame around them stays, and each 
 - **To the screen.** The commands under **Align to screen** move the whole selection as one piece to an edge or the center of the screen.
 - **With the mouse.** Drag a control near another one. It snaps to edges and centers, and a guide shows what it lines up with.
 
+### Key object
+
+One of the selected controls can stay where it is while the others are arranged by it. This is the **key object**. It has a thick frame, and its name stands before the alignment buttons in the Control Panel.
+
+- **Set it.** Select several controls, then **Alt+click** one of them, or right-click it and choose **Make key object**.
+- **Release it.** **Alt+click** it again, or click its name in the Control Panel.
+- **With a plain click.** Turn on **Click sets the key object** in **Settings** › **Canvas**, as in Illustrator. Then **Ctrl+click** leaves one control selected.
+
+| Command | With a key object |
+| --- | --- |
+| Alignment | The others line up with it |
+| Gaps | The others move to or away from it |
+| **Same width**, **Same height**, **Same size** | It gives the size |
+| **Align to screen**, **Tidy up** | It changes nothing |
+
+The key object is not saved with the project. It is gone once the control is no longer selected.
+
 ## Gaps
 
 | To | Do this |
 | --- | --- |
-| Share the gaps out equally | **Ctrl+Alt+H** across, **Ctrl+Alt+V** down. The first and the last control stay |
+| Share the gaps out equally | **Ctrl+Alt+H** across, **Ctrl+Alt+V** down. The first and the last control stay, or the [key object](#key-object) |
 | Set an exact gap | Type it under **Gaps** in the inspector: **Across** or **Down** |
 | Make them larger or smaller | **Increase** and **Decrease** under **Gaps** in the **Layer** menu: 1 pixel, with **Shift** 10 |
 | Put scattered controls in order | **Tidy up**: into a row, a column or a grid |
@@ -42,7 +59,7 @@ A dash under **Gaps** means that the gaps differ or the controls overlap in that
 
 When the selected controls stand in a row, a column or a grid with even gaps, pink handles appear on them while the mouse is over the selection:
 
-- **Drag a bar** between two controls to change all gaps in that direction. The first control stays. A number shows the gap in pixels, **Shift** goes by 10.
+- **Drag a bar** between two controls to change all gaps in that direction. The first control stays, or the [key object](#key-object). A number shows the gap in pixels, **Shift** goes by 10.
 - **Drag a ring** in the middle of a control to put it in another place. A blue line shows where it goes, and the others make room. Hold **Ctrl** to swap it with the control under the mouse.
 - **Click a ring** to mark one control, **Shift+click** to mark more. Then **Delete**, **Ctrl+D**, **Ctrl+X** and **Ctrl+C** take only the marked ones: the rest close up, and a copy goes right after them. **Esc** clears the marks.
 - **Resize a marked control.** Drag its side or corner: the others make room and the gaps stay. Several marked controls grow or shrink together. **Shift** keeps the proportions, **Alt** resizes from the center. While something is marked, the frame around all of them cannot be dragged.
@@ -73,7 +90,7 @@ No handles? The gaps differ, or one of the controls is locked or hidden. **Tidy 
 | Resize with the mouse | Drag a side or a corner |
 | Keep the proportions | Hold **Shift** while you drag |
 | Resize from the center | Hold **Alt** while you drag |
-| Make several the same | **Same width**, **Same height** or **Same size**. The control you selected first gives the size |
+| Make several the same | **Same width**, **Same height** or **Same size**. The [key object](#key-object) gives the size, without one the control you selected first. In a frame you drew it is the top left one |
 
 The font keeps its size when you resize a control.
 

@@ -547,15 +547,17 @@ public sealed partial class Document
     }
 
     // Figma's alignment by selection (05-010): two or more layers of one screen line up inside their common frame;
-    // a single layer lines up with its screen, as Figma aligns one layer to its parent frame. No key object yet (its
-    // gesture is open, docs/reference/DESIGN_TOOLS.ru.md). Size, keys, IDs and links stay. A group already in line
+    // a single layer lines up with its screen, as Figma aligns one layer to its parent frame. Size, keys, IDs and links stay. A group already in line
     // comes back as this document, so the editor adds no undo step.
     // toScreen: the layers go to the screen's edge or centre as one group and keep their places to each other, as GUI
     // Designer's Align Page and Figma's Shift+click (05-057; until then each layer went there by itself)
-    public Document AlignLayers(IReadOnlyCollection<string> layerKeys, LayerAlign align, bool toScreen = false)
+    // keyObject (05-136): one of them, which stays: here and below the others are arranged by it, as Illustrator's key object.
+    // By the screen all of them go together, so there it says nothing.
+    public Document AlignLayers(IReadOnlyCollection<string> layerKeys, LayerAlign align, bool toScreen = false, string? keyObject = null)
     {
         var rects = GroupRects(layerKeys);
-        var frame = toScreen || rects.Count == 1 ? new PixelRect(0, 0, Size.Width, Size.Height) : LayerGeometry.Bounds(rects.Values)!.Value;
+        var own = keyObject is null ? (PixelRect?)null : RectIn(rects, keyObject);
+        var frame = !toScreen && own is { } held ? held : toScreen || rects.Count == 1 ? new PixelRect(0, 0, Size.Width, Size.Height) : LayerGeometry.Bounds(rects.Values)!.Value;
         if (!toScreen) return Placed(rects, rects.Values.Select(rect => LayerGeometry.Align(rect, frame, align)));
         var group = LayerGeometry.Bounds(rects.Values)!.Value;
         var there = LayerGeometry.Align(group, frame, align);
@@ -563,24 +565,24 @@ public sealed partial class Document
     }
 
     // Equal gaps along one axis (05-010). Without a gap the outer layers hold the common frame and the ones between
-    // them move, so it takes three; with a gap the first layer stays, as no key object can be chosen yet.
-    public Document SpaceLayers(IReadOnlyCollection<string> layerKeys, LayerAxis axis, double? gap = null)
+    // them move, so it takes three; with a gap the first layer stays. With a key object the gaps are the same and it stays.
+    public Document SpaceLayers(IReadOnlyCollection<string> layerKeys, LayerAxis axis, double? gap = null, string? keyObject = null)
     {
         var rects = GroupRects(layerKeys);
         int least = gap is null ? 3 : 2, most = axis == LayerAxis.Horizontal ? Size.Width : Size.Height;
         if (rects.Count < least) throw new InvalidOperationException($"Equal spacing needs at least {least} layers.");
         if (gap < 0 || gap > most) throw new InvalidOperationException($"The gap must be a number of pixels from 0 to {most}.");
-        return Placed(rects, LayerGeometry.Space([.. rects.Values], axis, gap));
+        return Placed(rects, Around(rects, LayerGeometry.Space([.. rects.Values], axis, gap), keyObject));
     }
 
-    // GUI Designer's Increase and Decrease (05-057): every gap by so many pixels, the first layer stays
-    public Document StepGaps(IReadOnlyCollection<string> layerKeys, LayerAxis axis, double by)
+    // GUI Designer's Increase and Decrease (05-057): every gap by so many pixels, the first layer or the key object stays
+    public Document StepGaps(IReadOnlyCollection<string> layerKeys, LayerAxis axis, double by, string? keyObject = null)
     {
         var rects = GroupRects(layerKeys);
         int most = axis == LayerAxis.Horizontal ? Size.Width : Size.Height;
         if (rects.Count < 2) throw new InvalidOperationException("A gap needs at least 2 layers.");
         if (by < -most || by > most) throw new InvalidOperationException($"The step must be a number of pixels from -{most} to {most}.");
-        return Placed(rects, LayerGeometry.StepGaps([.. rects.Values], axis, by));
+        return Placed(rects, Around(rects, LayerGeometry.StepGaps([.. rects.Values], axis, by), keyObject));
     }
 
     // A row, a column or a grid of scattered layers (05-058)
@@ -607,11 +609,23 @@ public sealed partial class Document
     {
         var rects = GroupRects(layerKeys);
         if (rects.Count < 2) throw new InvalidOperationException("The same size needs at least 2 layers.");
-        if (!rects.TryGetValue(like, out var model)) throw new InvalidOperationException($"Layer '{like}' is not one of the layers given.");
+        var model = RectIn(rects, like);
         return Placed(rects, rects.Values.Select(rect => rect with
         {
             Width = axis == LayerAxis.Vertical ? rect.Width : model.Width, Height = axis == LayerAxis.Horizontal ? rect.Height : model.Height
         }));
+    }
+
+    private static PixelRect RectIn(OrderedDictionary<string, PixelRect> rects, string key) =>
+        rects.TryGetValue(key, out var rect) ? rect : throw new InvalidOperationException($"Layer '{key}' is not one of the layers given.");
+
+    // The new places moved together so that the key object is where it was
+    private static IEnumerable<PixelRect> Around(OrderedDictionary<string, PixelRect> rects, IReadOnlyList<PixelRect> places, string? keyObject)
+    {
+        if (keyObject is null) return places;
+        var from = RectIn(rects, keyObject);
+        var to = places[rects.IndexOf(keyObject)];
+        return places.Select(rect => rect with { X = rect.X + from.X - to.X, Y = rect.Y + from.Y - to.Y });
     }
 
     // The group's rects in document order

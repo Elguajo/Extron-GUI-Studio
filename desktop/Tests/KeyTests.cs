@@ -92,7 +92,7 @@ internal static partial class Program
             Check(built > 5 && built < window.KeyRows.Count, "Settings › Keys: the rows out of view are not built");
             var scroll = Below<ScrollViewer>(list).First();
             Check(Math.Abs(scroll.ExtentHeight / (32 * window.KeyRows.Count) - 1) < 0.03 && scroll.ScrollableHeight > 0, $"Settings › Keys: the scroll bar knows every row ({scroll.ExtentHeight:0} for {window.KeyRows.Count})");
-            // Another program's window may take the keyboard while the rows are laid out (05-133): then the step is made again
+            // Another program's window may take the keyboard while the rows are laid out (05-132): then the step is made again
             bool taken = false;
             window.Deactivated += (_, _) => taken = true;
             bool Kept(Action<Button> step)

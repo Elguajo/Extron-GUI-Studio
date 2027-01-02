@@ -254,14 +254,19 @@ public static class LayerGeometry
     public static IReadOnlyList<PixelRect> Turn(IReadOnlyList<PixelRect> rects, LayerTurn turn)
     {
         if (Bounds(rects) is not { } frame) return rects;
+        return [.. rects.Select(rect => Turn(rect, frame, turn))];
+    }
+
+    internal static PixelRect Turn(PixelRect rect, PixelRect frame, LayerTurn turn)
+    {
         double aside = Math.Truncate((frame.Width - frame.Height) / 2);
-        return [.. rects.Select(rect => turn switch
+        return turn switch
         {
             LayerTurn.Right => new PixelRect(frame.X + aside + frame.Bottom - rect.Bottom, frame.Y - aside + rect.X - frame.X, rect.Height, rect.Width),
             LayerTurn.FlipHorizontal => rect with { X = frame.X + frame.Right - rect.Right },
             LayerTurn.FlipVertical => rect with { Y = frame.Y + frame.Bottom - rect.Bottom },
             _ => throw new ArgumentOutOfRangeException(nameof(turn))
-        })];
+        };
     }
 
     // Several layers stretched with their common frame (05-061), places and sizes alike. In whole pixels equal sizes stay

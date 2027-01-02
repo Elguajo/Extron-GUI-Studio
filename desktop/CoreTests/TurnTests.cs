@@ -77,6 +77,16 @@ internal static partial class Program
         Reject(() => home.TurnLayers([], right), "a turn without layers");
         Check(home.Serialize() == untouched, "turning leaves the source document alone");
 
+        // The command's availability must agree with the actual edit on a dense selection before and after nudging.
+        var dense = new EditorSession(LargeProject(3, 1000));
+        dense.SelectMany(dense.Screens[0].Layers.Select(layer => layer.Key).ToArray());
+        bool MatchesTurn() => new[] { right, across, down }.All(turn =>
+            dense.CanTurn(turn) == !ReferenceEquals(dense.Document.TurnLayers(dense.Selected, turn), dense.Document));
+        bool denseBefore = MatchesTurn();
+        dense.Nudge(1, -1);
+        Check(denseBefore && MatchesTurn() && dense.Undo() && MatchesTurn(),
+            "turn availability: 1000 selected layers agree with the actual edit after a nudge and undo");
+
         Document Edited(string key, Action<JsonNode> change)
         {
             var json = JsonNode.Parse(untouched)!;

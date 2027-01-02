@@ -125,14 +125,16 @@ public partial class InspectorPanel : Border
     // Logic shows the code (Dev Mode), Design the properties
     public bool CodeShown => Visibility == Visibility.Visible && CodeBody.Visibility == Visibility.Visible;
 
-    private static void ShowSections(ObservableCollection<InspectorSectionSlot> slots, IReadOnlyList<InspectorSection> sections)
+    private static IReadOnlyList<InspectorSection> ShowSections(ObservableCollection<InspectorSectionSlot> slots, IReadOnlyList<InspectorSection> sections)
     {
+        var shown = new InspectorSection[sections.Count];
         for (int i = 0; i < sections.Count; i++)
         {
             if (i == slots.Count) slots.Add(new());
-            slots[i].Update(sections[i]);
+            shown[i] = slots[i].Update(sections[i]);
         }
         while (slots.Count > sections.Count) slots.RemoveAt(slots.Count - 1);
+        return shown;
     }
 
     internal IReadOnlyList<string> SectionItems => PanelSections.Shown(settings.SectionOrder, settings.SectionsHidden);
@@ -141,10 +143,10 @@ public partial class InspectorPanel : Border
     private void ShowProperties(IReadOnlyList<InspectorSection> sections)
     {
         sections = Arranged(sections);
-        Sections = sections;
+        Sections = inspector.Shown && inspector.ShowsProperties
+            ? ShowLayout(PropSections, propertyLayouts, sections, "PropertySection")
+            : sections;
         MarkShownState();
-        if (inspector.Shown && inspector.ShowsProperties)
-            ShowLayout(PropSections, propertyLayouts, sections, "PropertySection");
     }
 
     // The state of a button on the canvas (05-079): its name stands out. The panels are not renewed, so
@@ -183,7 +185,7 @@ public partial class InspectorPanel : Border
         return new(key, slots, view);
     }
 
-    private static void ShowLayout(StackPanel host, List<InspectorLayout> layouts, IReadOnlyList<InspectorSection> sections, string template)
+    private static IReadOnlyList<InspectorSection> ShowLayout(StackPanel host, List<InspectorLayout> layouts, IReadOnlyList<InspectorSection> sections, string template)
     {
         // Different layer kinds need different rows. Keep a few recently used arrangements of controls alive,
         // and bind their fields to the new selection instead of rebuilding the WPF templates on every switch.
@@ -193,7 +195,7 @@ public partial class InspectorPanel : Border
         if (layout is null) layout = CreateLayout(host, key, template);
         else layouts.Remove(layout);
         layouts.Add(layout);
-        ShowSections(layout.Slots, sections);
+        var shown = ShowSections(layout.Slots, sections);
         if (previous != layout)
         {
             if (previous is not null) previous.View.Visibility = Visibility.Collapsed;
@@ -204,6 +206,7 @@ public partial class InspectorPanel : Border
             host.Children.Remove(layouts[0].View);
             layouts.RemoveAt(0);
         }
+        return shown;
     }
 
     // Realize one arrangement of fields for each control kind when a project opens. The first selection

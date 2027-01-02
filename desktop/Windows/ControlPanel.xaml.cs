@@ -146,15 +146,21 @@ public partial class ControlPanel : Card
         }
         for (int i = 0; i < items.Count; i++)
             items[i].Line.Visibility = i == 0 || (items[i].IsCommand && items[i - 1].IsCommand) ? Visibility.Collapsed : Visibility.Visible;
-        // A word that just changed deep inside does not make its section measure anew by itself: the old width would send
-        // it behind "…" for nothing
-        UpdateLayout();
+        // The nested type captions need their visibility applied before measuring the compact row.
+        var byKind = items.Find(item => item.Id == "kinds");
+        if (byKind is not null) UpdateLayout();
         if (ActualWidth <= 0) { barStays = [.. items.Select(_ => true)]; PlaceItems(); return; }
         var free = new Size(double.PositiveInfinity, double.PositiveInfinity);
-        foreach (var item in items) item.Content.Measure(free);
+        // Measure the changed sections themselves. Updating layout here also lays out the inspector and layer list
+        // before the window has finished responding to the selection.
+        foreach (var item in items)
+        {
+            item.Content.InvalidateMeasure();
+            item.Content.Measure(free);
+        }
         double room = ActualWidth - Padding.Left - Padding.Right
             - (CustomizeButton.Visibility == Visibility.Visible ? 2 * MoreWidth : 0);
-        if (items.Find(item => item.Id == "kinds") is { } byKind && items.Sum(item => item.Width) > room)
+        if (byKind is not null && items.Sum(item => item.Width) > room)
         {
             ShowKindWords(false);
             UpdateLayout();

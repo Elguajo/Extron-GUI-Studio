@@ -161,6 +161,11 @@
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="Button">
+      <ControlTemplate.Resources>
+       <DataTemplate x:Key="RowNameEditor">
+        <TextBox x:Name="NameBox" Style="{DynamicResource EditValue}" Tag="name" Text="{Binding Name, Mode=OneWay}" ContextMenu="{x:Null}" AutomationProperties.Name="{local:T RenameAction}"/>
+       </DataTemplate>
+      </ControlTemplate.Resources>
       <Border x:Name="B" Height="34" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="{Binding Indent}">
        <Grid>
         <Grid.ColumnDefinitions>
@@ -174,7 +179,7 @@
         <TextBlock x:Name="RowName" Grid.Column="1" Margin="8,0,0,0" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
         <!-- Its name typed over in its place (05-134) -->
         <Border x:Name="NameFrame" Grid.Column="1" Margin="3,4,4,4" Padding="4,0,2,0" CornerRadius="4" BorderThickness="1" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Accent}" Visibility="Collapsed">
-         <TextBox x:Name="NameBox" Style="{DynamicResource EditValue}" Tag="name" Text="{Binding Name, Mode=OneWay}" ContextMenu="{x:Null}" AutomationProperties.Name="{local:T RenameAction}"/>
+         <ContentPresenter x:Name="NameEditor"/>
         </Border>
         <StackPanel x:Name="Toggles" Grid.Column="2" Orientation="Horizontal" Visibility="Collapsed">
          <Button x:Name="LockToggle" Style="{StaticResource RowToggle}" Tag="{StaticResource IconUnlocked}" Click="LayerLockClick" ToolTip="{local:T LockLayer}" AutomationProperties.Name="{local:T LockLayer}"/>
@@ -196,6 +201,8 @@
        </DataTrigger>
        <DataTrigger Binding="{Binding Naming}" Value="True">
         <Setter TargetName="NameFrame" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="NameEditor" Property="Content" Value="{Binding}"/>
+        <Setter TargetName="NameEditor" Property="ContentTemplate" Value="{StaticResource RowNameEditor}"/>
         <Setter TargetName="RowName" Property="Visibility" Value="Hidden"/>
        </DataTrigger>
        <DataTrigger Binding="{Binding Row.Grouped}" Value="True"><Setter TargetName="GroupBar" Property="Visibility" Value="Visible"/></DataTrigger>
@@ -1549,7 +1556,7 @@
       <ItemsControl x:Name="LayerRows" VerticalAlignment="Top" PreviewMouseLeftButtonDown="LayerRowDown" PreviewMouseMove="LayerRowMove"
                     PreviewMouseLeftButtonUp="LayerRowUp" LostMouseCapture="LayerRowLost"
                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
-                    VirtualizingPanel.ScrollUnit="Pixel">
+                    VirtualizingPanel.CacheLength="0" VirtualizingPanel.ScrollUnit="Pixel">
        <ItemsControl.Template>
         <ControlTemplate TargetType="ItemsControl">
          <ScrollViewer x:Name="LayerScroll" CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

@@ -16,6 +16,7 @@ internal static partial class Program
     // (beginGesture) and per series of edits with the same key within 1.5 s; Try stays outside the history.
     static void CheckHistory(Document home)
     {
+        CheckPageMoves(home);
         var mutePress = new VisualLink("mute-home", "mute", ControlEvent.Press, LinkAction.Navigate, "home");
         var linked = home.WithLinks([mutePress]);
         string original = linked.Serialize();
@@ -165,6 +166,55 @@ internal static partial class Program
         while (many.Undo()) steps++;
         Check(steps == 200 && Rect(many.Current, "mute")[0] == 117, "history keeps the last 200 steps");
         Reject(() => many.EndGesture(), "end without a gesture");
+    }
+
+    static void CheckPageMoves(Document home)
+    {
+        var session = new EditorSession(home, new ManualClock());
+        var keys = session.Screens[0].Layers.Select(layer => layer.Key).ToArray();
+        var original = home.Serialize();
+        session.SelectMany(keys);
+        session.Nudge(5, -2);
+        var first = session.Document;
+        session.Nudge(-2, 7);
+        var moved = session.Document;
+        // Exercise the ordinary one-layer operation as an independent reference.
+        var expected = keys.Aggregate(home, (doc, key) => doc.MoveLayer(key, 3, 5));
+        Check(session.Screens[0].Layers.All(layer => Pixels.Read(layer.Data["rect"]!.AsArray()) == layer.Rect) &&
+            Document.Read(moved.Serialize()).Serialize() == expected.Serialize(), "full screen move: public views and reopened copy agree with individual moves");
+        Check(session.Undo() && !session.CanUndo && session.Document.Serialize() == original &&
+            session.Redo() && session.Document.Serialize() == expected.Serialize(), "full screen move: repeated arrows undo and redo together");
+        session.Layer(keys[0])!.Data["name"] = "detached";
+        Check(moved.MoveLayer(keys[0], 1, 0).Serialize() == expected.MoveLayer(keys[0], 1, 0).Serialize() &&
+            home.Serialize() == original && first.Serialize() == keys.Aggregate(home, (doc, key) => doc.MoveLayer(key, 5, -2)).Serialize(),
+            "full screen move: a later edit leaves older versions intact");
+        var back = new EditorSession(home);
+        back.SelectMany(keys);
+        back.Nudge(9, 0);
+        back.Nudge(-9, 0);
+        Check(!back.Edited && back.Document.Serialize() == original && back.Layer(keys[0])!.Rect == new EditorSession(home).Layer(keys[0])!.Rect,
+            "full screen move: returning to the starting point is clean");
+
+        var fractional = home.MoveLayers(keys, .125, -.125).MoveLayers(keys, .125, -.125);
+        var separate = keys.Aggregate(home, (doc, key) => doc.MoveLayer(key, .125, -.125).MoveLayer(key, .125, -.125));
+        Check(fractional.Serialize() == separate.Serialize(), "full screen move: fractional steps are rounded separately");
+        try
+        {
+            fractional.MoveLayers(keys, double.PositiveInfinity, 0);
+            Check(false, "an overflowing move must fail immediately");
+        }
+        catch (OverflowException)
+        {
+            Check(fractional.Serialize() == separate.Serialize(), "full screen move: overflow leaves the previous step unchanged");
+        }
+        var two = LargeProject(2, 50);
+        var both = new EditorSession(two);
+        var top = both.Screens[0].Layers.Select(layer => layer.Key).ToArray();
+        var bottom = both.Screens[1].Layers.Select(layer => layer.Key).ToArray();
+        var across = two.MoveLayers(top, 2, 0).MoveLayers(bottom, 0, 4);
+        var reference = bottom.Aggregate(top.Aggregate(two, (doc, key) => doc.MoveLayer(key, 2, 0)),
+            (doc, key) => doc.MoveLayer(key, 0, 4));
+        Check(across.Serialize() == reference.Serialize(), "full screen move: switching screens preserves the previous translation");
     }
 
     static Document Edit(Document document, Action<JsonObject> change)

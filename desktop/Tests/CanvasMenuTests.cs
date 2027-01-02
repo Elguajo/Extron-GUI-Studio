@@ -161,6 +161,8 @@ internal static partial class Program
 
             // The name in the row
             TextBox? Open(ItemsControl rows) => Below<TextBox>(rows).FirstOrDefault(box => box is { Name: "NameBox", IsVisible: true });
+            int NameEditors(ItemsControl rows) => Below<TextBox>(rows).Count(box => box.Name == "NameBox");
+            Check(NameEditors(layers) == 0 && NameEditors(screens) == 0, "row names: no editing fields are created for rows at rest");
             void Press(TextBox box, Key key) => box.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(box)!, 0, key) { RoutedEvent = Keyboard.PreviewKeyDownEvent });
             void Type(TextBox box, string text) => box.SetCurrentValue(TextBox.TextProperty, text);
             session.Select(keys[150]);
@@ -171,11 +173,11 @@ internal static partial class Program
                 return;
             }
             string name = session.Layer(keys[150])!.Name, before = session.Document.Serialize();
-            Check(box.Text == name && box.SelectedText == name && Seen(keys[150]), "row name: F2 opens the name in its row, all of it selected");
+            Check(box.Text == name && box.SelectedText == name && Seen(keys[150]) && NameEditors(layers) == 1, "row name: F2 opens the only editing field in its row, all of it selected");
             Type(box, "Lost");
             Press(box, Key.Escape);
             Settle();
-            Check(Open(layers) is null && session.Document.Serialize() == before, "row name: Esc leaves the name as it was");
+            Check(NameEditors(layers) == 0 && session.Document.Serialize() == before, "row name: Esc leaves the name as it was and removes the editing field");
             window.EditKey(Key.F2, ModifierKeys.None);
             Settle();
             Check(Open(layers)!.Text == name, "row name: opened again it has the name, not what was typed");

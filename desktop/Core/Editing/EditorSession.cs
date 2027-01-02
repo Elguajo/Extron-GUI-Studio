@@ -16,10 +16,18 @@ public sealed record LayerView(string Key, string Kind, string Name, double X, d
     // until a caller requests that copy, avoiding a second full layer clone on every move.
     public JsonObject Data
     {
-        get => Source is null ? supplied : Copies.GetValue(this, view => view.supplied.DeepClone().AsObject());
+        get => Source is null && !Translated ? supplied : Copies.GetValue(this, view =>
+        {
+            var data = view.supplied.DeepClone().AsObject();
+            if (view.Translated) data["rect"] = Pixels.Write(view.Rect);
+            return data;
+        });
         init => (supplied, Look) = (value, new());
     }
-    internal JsonObject ReadData => Copies.TryGetValue(this, out var copy) ? copy : supplied;
+    internal bool Translated { get; init; }
+    internal JsonObject ReadData => Translated ? Data : Properties;
+    // Appearance and control properties only. Position comes from Rect.
+    internal JsonObject Properties => Copies.TryGetValue(this, out var copy) ? copy : supplied;
 
     // The same object as long as nothing but the layer's place has changed (05-019)
     internal Appearance Look { get; init; } = new();
@@ -755,8 +763,10 @@ public sealed partial class EditorSession
     public bool CanTurn(LayerTurn turn)
     {
         if (!CanPlace || Selected.Count == 0) return false;
-        PixelRect[] rects = [.. SelectedLayers.Select(layer => layer.Rect)];
-        return !LayerGeometry.Turn(rects, turn).SequenceEqual(rects) || SelectedLayers.Any(layer => Document.TurnedFields(layer.ReadData, turn).Any());
+        var selection = Now;
+        var frame = selection.Bounds!.Value;
+        return selection.Rects.Any(rect => LayerGeometry.Turn(rect, frame, turn) != rect) ||
+            selection.Layers.Any(layer => Document.TurnedFields(layer.ReadData, turn).Any());
     }
 
     // Equal gaps by selection (05-010): shared out inside the common frame, or a given number of pixels. One undo step.
@@ -945,6 +955,18 @@ public sealed partial class EditorSession
     // the canvas keeps the pictures of the other pages. The list itself is always new, a tool sees by it that the document changed.
     private static List<ScreenView> Read(Document document, IReadOnlyList<ScreenView> before, bool geometryOnly = false)
     {
+        if (geometryOnly && document.Placement is { } move)
+        {
+            var screens = before.ToList();
+            int index = screens.FindIndex(screen => screen.Key == move.Screen);
+            var old = screens[index];
+            var rects = move.Rects.Span;
+            var changed = new LayerView[old.Layers.Count];
+            for (int i = 0; i < changed.Length; i++)
+                changed[i] = old.Layers[i] with { X = rects[i].X, Y = rects[i].Y, Source = null, Translated = true };
+            screens[index] = old with { Layers = Array.AsReadOnly(changed), Source = null };
+            return screens;
+        }
         var known = new Lazy<Dictionary<string, LayerView>>(() =>
         {
             var layers = new Dictionary<string, LayerView>(StringComparer.Ordinal);
@@ -979,7 +1001,7 @@ public sealed partial class EditorSession
             if (same is not null && !geometryOnly && JsonNode.DeepEquals(same.ReadData, layer)) return same with { Source = layer };
             var rect = layer["rect"] is JsonArray { Count: 4 } sides ? Pixels.Read(sides) : default;
             if (same is not null && geometryOnly)
-                return same with { X = rect.X, Y = rect.Y, Width = rect.Width, Height = rect.Height, Data = layer, Source = layer, Look = same.Look };
+                return same with { X = rect.X, Y = rect.Y, Width = rect.Width, Height = rect.Height, Data = layer, Source = layer, Translated = false, Look = same.Look };
             return new LayerView(own, layer["kind"]?.GetValue<string>() ?? "",
                 layer["name"]?.GetValue<string>() ?? "", rect.X, rect.Y, rect.Width, rect.Height, layer) { Source = layer };
         }).ToList();

@@ -106,6 +106,7 @@ public static class LayerPainters
     // What of the session the layers' look depends on besides the ScreenView itself.
     internal static string State(EditorSession session, ScreenView screen)
     {
+        if (!session.Trying && session.ShownState == "normal" && session.TextEdited is null) return "";
         var state = new System.Text.StringBuilder();
         foreach (var layer in screen.Layers)
             if (Kinds.TryGetValue(layer.Kind, out var painter) && painter.Live is { } live) state.Append(live(session, layer));
@@ -147,32 +148,55 @@ public static class LayerPainters
 
     private static void Label(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect) => TextOf(session, layer)?.Draw(canvas, rect);
 
+    private sealed record ShapeInk(float Radius, bool Ellipse, SKColor Fill, float Thickness, SKColor? Stroke);
+
     private static void Shape(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
     {
-        var native = layer.ReadData["native"] as JsonObject;
-        float radius = Number(native?["radius"]);
-        bool ellipse = native?["shape"]?.GetValue<string>() == "ellipse";
-        using var paint = new SKPaint { Color = Color(layer.ReadData["fillColor"]) ?? SKColors.Gray, IsAntialias = true };
-        if (ellipse) canvas.DrawOval(rect, paint); else canvas.DrawRoundRect(rect, radius, radius, paint);
-        float thickness = Number(native?["thickness"]);
-        if (thickness > 0 && Color(native?["strokeColor"]) is { Alpha: > 0 } stroke)
+        if (layer.Look.Drawn is not ShapeInk ink)
         {
-            using var line = new SKPaint { Color = stroke, IsStroke = true, StrokeWidth = thickness, IsAntialias = true };
-            var inner = CanvasRenderer.Inflate(rect, -thickness / 2);
-            if (ellipse) canvas.DrawOval(inner, line); else canvas.DrawRoundRect(inner, radius, radius, line);
+            var native = layer.ReadData["native"] as JsonObject;
+            layer.Look.Drawn = ink = new ShapeInk(Number(native?["radius"]), native?["shape"]?.GetValue<string>() == "ellipse",
+                Color(layer.ReadData["fillColor"]) ?? SKColors.Gray, Number(native?["thickness"]), Color(native?["strokeColor"]));
+        }
+        using var paint = new SKPaint { Color = ink.Fill, IsAntialias = true };
+        if (ink.Ellipse) canvas.DrawOval(rect, paint); else canvas.DrawRoundRect(rect, ink.Radius, ink.Radius, paint);
+        if (ink.Thickness > 0 && ink.Stroke is { Alpha: > 0 } stroke)
+        {
+            paint.Color = stroke;
+            paint.IsStroke = true;
+            paint.StrokeWidth = ink.Thickness;
+            var inner = CanvasRenderer.Inflate(rect, -ink.Thickness / 2);
+            if (ink.Ellipse) canvas.DrawOval(inner, paint); else canvas.DrawRoundRect(inner, ink.Radius, ink.Radius, paint);
         }
     }
 
     private readonly record struct SliderParts(SKRect Bar, SKRect Filled, SKRect Thumb, float Radius, bool Round);
 
+    private sealed record SliderInk(string Orientation, float Track, float Radius, float ThumbWidth, float ThumbHeight, bool Round,
+        SKColor Back, SKColor Fill, SKColor Knob);
+
+    private static SliderInk InkOfSlider(LayerView layer)
+    {
+        if (layer.Look.Drawn is not SliderInk ink)
+        {
+            var native = layer.ReadData["native"] as JsonObject;
+            float track = Number(native?["trackWidth"], 12);
+            layer.Look.Drawn = ink = new SliderInk(Text(layer.ReadData["orientation"]) ?? "left-to-right", track,
+                Number(native?["radius"], track / 2), Number(native?["thumbWidth"], 26), Number(native?["thumbHeight"], 26),
+                Text(native?["thumbType"]) == "ellipse", Color(native?["trackColor"]) ?? SKColors.DimGray,
+                Color(layer.ReadData["fillColor"]) ?? Palette.Level, Color(native?["thumbColor"]) ?? SKColors.White);
+        }
+        return ink;
+    }
+
     private static SliderParts PartsOf(EditorSession session, LayerView layer, SKRect rect)
     {
-        var native = layer.ReadData["native"] as JsonObject;
-        string orientation = Text(layer.ReadData["orientation"]) ?? "left-to-right";
+        var ink = InkOfSlider(layer);
+        string orientation = ink.Orientation;
         bool vertical = orientation is "bottom-to-top" or "top-to-bottom";
         double t = session.SliderValue(layer.Key);
-        float track = Number(native?["trackWidth"], 12), radius = Number(native?["radius"], track / 2);
-        float tw = Number(native?["thumbWidth"], 26), th = Number(native?["thumbHeight"], 26);
+        float track = ink.Track, radius = ink.Radius;
+        float tw = ink.ThumbWidth, th = ink.ThumbHeight;
         var bar = vertical
             ? SKRect.Create(rect.MidX - track / 2, rect.Top, track, rect.Height)
             : SKRect.Create(rect.Left, rect.MidY - track / 2, rect.Width, track);
@@ -183,20 +207,20 @@ public static class LayerPainters
             ? (orientation == "top-to-bottom" ? new SKRect(bar.Left, bar.Top, bar.Right, at) : new SKRect(bar.Left, at, bar.Right, bar.Bottom))
             : (orientation == "right-to-left" ? new SKRect(at, bar.Top, bar.Right, bar.Bottom) : new SKRect(bar.Left, bar.Top, at, bar.Bottom));
         var thumb = vertical ? SKRect.Create(rect.MidX - tw / 2, at - th / 2, tw, th) : SKRect.Create(at - tw / 2, rect.MidY - th / 2, tw, th);
-        return new(bar, filled, thumb, radius, Text(native?["thumbType"]) == "ellipse");
+        return new(bar, filled, thumb, radius, ink.Round);
     }
 
     // GUI Designer's slider: a track, the filled part up to the value and the thumb (E-030 defaults in the sample).
     private static void Slider(SKCanvas canvas, EditorSession session, LayerView layer, SKRect rect)
     {
-        var native = layer.ReadData["native"] as JsonObject;
+        var ink = InkOfSlider(layer);
         var (bar, filled, thumb, radius, round) = PartsOf(session, layer, rect);
-        using var back = new SKPaint { Color = Color(native?["trackColor"]) ?? SKColors.DimGray, IsAntialias = true };
-        canvas.DrawRoundRect(bar, radius, radius, back);
-        using var fill = new SKPaint { Color = Color(layer.ReadData["fillColor"]) ?? Palette.Level, IsAntialias = true };
-        canvas.DrawRoundRect(filled, radius, radius, fill);
-        using var knob = new SKPaint { Color = Color(native?["thumbColor"]) ?? SKColors.White, IsAntialias = true };
-        if (round) canvas.DrawOval(thumb, knob); else canvas.DrawRect(thumb, knob);
+        using var paint = new SKPaint { Color = ink.Back, IsAntialias = true };
+        canvas.DrawRoundRect(bar, radius, radius, paint);
+        paint.Color = ink.Fill;
+        canvas.DrawRoundRect(filled, radius, radius, paint);
+        paint.Color = ink.Knob;
+        if (round) canvas.DrawOval(thumb, paint); else canvas.DrawRect(thumb, paint);
     }
 
     private static void Unknown(SKCanvas canvas, SKRect rect)

@@ -10,7 +10,39 @@ namespace Editor.Core.Model;
 public sealed partial class Document
 {
     private readonly JsonObject frame;          // the document as in the file, with no layer in it
-    private readonly JsonObject[][] layers;     // of each screen in the order of ScreensOf, back to front
+    private readonly JsonObject[][] original;     // of each screen in the order of ScreensOf, back to front
+
+    // Repeated full-screen translations share the same immutable source, never a chain of documents.
+    // Draft edits, saving and general queries see regular layer nodes, materialized once on demand.
+    private readonly Lazy<JsonObject[][]>? translated;
+    private JsonObject[][] layers => translated?.Value ?? original;
+    private readonly (string Screen, int Index, PixelRect[] Rects)? placement;
+    internal (string Screen, ReadOnlyMemory<PixelRect> Rects)? Placement =>
+        placement is { } move ? (move.Screen, move.Rects) : null;
+
+    private Document(Document source, int index, string screen, PixelRect[] rects)
+        : this(source.frame, source.original, source.Size, source.Behavior)
+    {
+        Project5 = source.Project5;
+        placement = (screen, index, rects);
+        translated = new(() =>
+        {
+            var draft = new Draft(this, original);
+            var page = draft.Screens[index];
+            for (int i = 0; i < rects.Length; i++)
+            {
+                Place(page.Edit(i), rects[i]);
+            }
+            return [.. draft.Screens.Select(s => s.Finish())];
+        });
+    }
+
+    private static void Place(JsonObject layer, PixelRect position)
+    {
+        var rect = layer["rect"]!.AsArray();
+        rect[0] = Pixels.Node(position.X);
+        rect[1] = Pixels.Node(position.Y);
+    }
 
     // What an edit made. The version it began with was checked, so only what is new here is.
     private Document(Draft draft)
@@ -18,7 +50,7 @@ public sealed partial class Document
         var from = draft.From;
         Project5 = from.Project5;
         frame = draft.Frame;
-        layers = [.. draft.Screens.Select(screen => screen.Finish())];
+        original = [.. draft.Screens.Select(screen => screen.Finish())];
         bool framed = !ReferenceEquals(frame, from.frame);
         Size = framed ? SizeOf(frame) : from.Size;
         var added = Added(from).ToList();
@@ -32,7 +64,7 @@ public sealed partial class Document
 
     // Parts that were checked already
     private Document(JsonObject frame, JsonObject[][] layers, CanvasSize size, BehaviorGraph? behavior) =>
-        (this.frame, this.layers, Size, Behavior) = (frame, layers, size, behavior);
+        (this.frame, original, Size, Behavior) = (frame, layers, size, behavior);
 
     private static CanvasSize SizeOf(JsonObject frame) =>
         frame["canvas"] is { } canvas ? DocumentRules.Canvas(canvas) : DocumentRules.Preset(frame["profile"]?.GetValue<string>());
@@ -61,10 +93,17 @@ public sealed partial class Document
     public JsonObject Snapshot()
     {
         var whole = frame.DeepClone().AsObject();
-        foreach (var (screen, list) in ScreensOf(whole).Zip(layers))
+        int screenIndex = 0;
+        foreach (var (screen, list) in ScreensOf(whole).Zip(original))
         {
             var into = screen["layers"]!.AsArray();
-            foreach (var layer in list) into.Add(layer.DeepClone());
+            for (int i = 0; i < list.Length; i++)
+            {
+                var copy = list[i].DeepClone().AsObject();
+                if (placement is { } move && move.Index == screenIndex) Place(copy, move.Rects[i]);
+                into.Add(copy);
+            }
+            screenIndex++;
         }
         return whole;
     }
@@ -97,11 +136,23 @@ public sealed partial class Document
 
     public string Serialize() => Envelope().ToJsonString();
 
-    internal bool SameAs(Document other) => ReferenceEquals(this, other) ||
-        ((Project5?.SameAs(other.Project5) ?? other.Project5 is null) &&
+    internal bool SameAs(Document other)
+    {
+        if (ReferenceEquals(this, other)) return true;
+        // Checking the dirty flag against a separately loaded file should not build 1000 layer copies.
+        if (placement is { } move && other.placement is null && move.Index < other.original.Length &&
+            other.original[move.Index] is { Length: > 0 } list && list[0]["rect"] is JsonArray { Count: 4 } rect &&
+            (Pixels.TryRead(rect[0], out var x) && x != move.Rects[0].X || Pixels.TryRead(rect[1], out var y) && y != move.Rects[0].Y))
+            return false;
+        if (placement is null && other.placement.HasValue) return other.SameAs(this);
+        if (ReferenceEquals(original, other.original) && ReferenceEquals(frame, other.frame) &&
+            ReferenceEquals(Project5, other.Project5) && (placement.HasValue || other.placement.HasValue))
+            return placement is { } a && other.placement is { } b && a.Index == b.Index && a.Rects.AsSpan().SequenceEqual(b.Rects);
+        return ((Project5?.SameAs(other.Project5) ?? other.Project5 is null) &&
          (Behavior is null) == (other.Behavior is null) && Same(frame, other.frame) && layers.Length == other.layers.Length &&
             layers.Zip(other.layers).All(two => ReferenceEquals(two.First, two.Second) ||
                 (two.First.Length == two.Second.Length && two.First.Zip(two.Second).All(pair => Same(pair.First, pair.Second)))));
+    }
 
     private static bool Same(JsonObject one, JsonObject other) => ReferenceEquals(one, other) || JsonNode.DeepEquals(one, other);
 
@@ -118,7 +169,10 @@ public sealed partial class Document
 
     // How much this version holds in memory that the other one does not, in layers (EditHistory). A link or a screen
     // is counted as one, though it takes less.
-    internal int Apart(Document other) => Added(other).Count() + (ReferenceEquals(frame, other.frame) ? 0 : layers.Length + (Behavior?.Links.Count ?? 0));
+    internal int Apart(Document other) =>
+        ReferenceEquals(original, other.original) && (placement.HasValue || other.placement.HasValue)
+            ? placement?.Rects.Length ?? other.placement!.Value.Rects.Length
+            : Added(other).Count() + (ReferenceEquals(frame, other.frame) ? 0 : layers.Length + (Behavior?.Links.Count ?? 0));
 
     // The same elements on the same screens, so the links stand as they stood
     private bool SameKeys(Document other) => layers.Zip(other.layers).All(two => ReferenceEquals(two.First, two.Second) ||
@@ -150,11 +204,11 @@ public sealed partial class Document
         private List<JsonObject> nodes;
         private readonly List<DraftScreen> screens;
 
-        public Draft(Document from)
+        public Draft(Document from, JsonObject[][]? source = null)
         {
             From = from;
             nodes = ScreensOf(from.frame);
-            screens = [.. from.layers.Select(list => new DraftScreen(this, list))];
+            screens = [.. (source ?? from.layers).Select(list => new DraftScreen(this, list))];
         }
 
         public Document From { get; }
@@ -164,7 +218,8 @@ public sealed partial class Document
         public DraftScreen Screen(string key) => screens.Find(screen => screen.Key == key)
             ?? throw new InvalidOperationException($"Unknown screen '{key}'.");
 
-        public JsonObject NodeOf(DraftScreen screen) => nodes[screens.IndexOf(screen)];
+        public int IndexOf(DraftScreen screen) => screens.IndexOf(screen);
+        public JsonObject NodeOf(DraftScreen screen) => nodes[IndexOf(screen)];
 
         public JsonObject EditFrame()
         {

@@ -33,15 +33,22 @@ public partial class EditorWindow
         fields.Finish();
         if (rows == LayerRows) SeeRow(index);
         rows.UpdateLayout();
-        if (NameBox(rows, index) is not { } box) return false;
         EndNaming();
         named = (SideRow)rows.Items[index];
-        box.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
         named.Naming = true;
         rows.UpdateLayout();
-        box.LostKeyboardFocus += NameLeft;
-        if (box.Focus()) return true;
-        box.LostKeyboardFocus -= NameLeft;
+        if (NameBox(rows, index) is not { } box)
+        {
+            EndNaming();
+            return false;
+        }
+        box.GetBindingExpression(TextBox.TextProperty)?.UpdateTarget();
+        if (box.Focus())
+        {
+            // FieldEditor hooks focus loss during Focus. Let it read the name before removing the editor.
+            box.LostKeyboardFocus += NameLeft;
+            return true;
+        }
         EndNaming();
         return false;
     }
@@ -54,8 +61,10 @@ public partial class EditorWindow
     }
 
     private static TextBox? NameBox(ItemsControl rows, int index) =>
-        rows.ItemContainerGenerator.ContainerFromIndex(index) is { } row && VisualTreeHelper.GetChildrenCount(row) > 0 && VisualTreeHelper.GetChild(row, 0) is Button button
-            ? button.Template.FindName("NameBox", button) as TextBox : null;
+        rows.ItemContainerGenerator.ContainerFromIndex(index) is { } row && VisualTreeHelper.GetChildrenCount(row) > 0 &&
+        VisualTreeHelper.GetChild(row, 0) is Button button &&
+        button.Template.FindName("NameEditor", button) is ContentPresenter editor
+            ? editor.ContentTemplate?.FindName("NameBox", editor) as TextBox : null;
 
     private void NameLeft(object sender, KeyboardFocusChangedEventArgs e)
     {
@@ -78,6 +87,11 @@ public partial class EditorWindow
         if (session.Selection == seenRow || !LayerRows.IsVisible) return;  // a list that is away catches up when it is back
         seenRow = session.Selection;
         if (seenRow is null || LayerRows.IsMouseOver || RowDragging) return;
+        if (LayerScroll is { ScrollableHeight: > 0 } && IndexOf(LayerRows, seenRow) is >= 0 and var live)
+        {
+            SeeRow(live);
+            return;
+        }
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
             if (session.Selection is { } key && key == seenRow && LayerRows.IsVisible && IndexOf(LayerRows, key) is >= 0 and var index) SeeRow(index);

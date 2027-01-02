@@ -38,6 +38,8 @@ public static class Pixels
     // Whole numbers are written as before, without a point
     internal static JsonArray Write(PixelRect rect) => new(Node(rect.X), Node(rect.Y), Node(rect.Width), Node(rect.Height));
 
-    internal static JsonNode Node(double value) => !(Math.Abs(value) <= Farthest) ? throw new OverflowException($"{value.ToString(CultureInfo.InvariantCulture)} pixels is too far.")
-        : value == Math.Floor(value) ? JsonValue.Create((int)value) : JsonValue.Create(value);
+    internal static double Checked(double value) => !(Math.Abs(value) <= Farthest) ? throw new OverflowException($"{value.ToString(CultureInfo.InvariantCulture)} pixels is too far.")
+        : value;
+
+    internal static JsonNode Node(double value) => Checked(value) == Math.Floor(value) ? JsonValue.Create((int)value) : JsonValue.Create(value);
 }

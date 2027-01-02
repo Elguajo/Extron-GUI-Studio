@@ -52,7 +52,7 @@ public sealed partial class Document
             DocumentRules.Validate(data);
             Behavior = new BehaviorGraph(data);
         }
-        (frame, layers) = Split(data);
+        (frame, original) = Split(data);
     }
 
     // An empty project: one start page, no special screen, popups, resources or links.
@@ -412,8 +412,36 @@ public sealed partial class Document
     // The layers of one screen shift together or not at all.
     public Document MoveLayers(IReadOnlyCollection<string> layerKeys, double dx, double dy)
     {
-        var draft = new Draft(this);
+        var draft = new Draft(this, original);
         var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
+        if (indexes.Count == owner.Layers.Count && indexes.Count > 1 &&
+            (placement is null || placement.Value.Index == draft.IndexOf(owner)))
+        {
+            var rects = new PixelRect[indexes.Count];
+            bool atOrigin = true;
+            for (int i = 0; i < rects.Length; i++)
+            {
+                var layer = owner.Layers[i];
+                if ((dx, dy) != (0, 0)) RequireUnlocked(layer);
+                if (layer["rect"] is not JsonArray { Count: 4 } sides)
+                    throw new InvalidDataException($"Layer '{layer["key"]}' has no rect.");
+                var start = Pixels.Read(sides);
+                var current = placement?.Rects[i] ?? start;
+                rects[i] = current with
+                {
+                    X = Pixels.Checked(Pixels.Round(current.X + dx)),
+                    Y = Pixels.Checked(Pixels.Round(current.Y + dy))
+                };
+                atOrigin &= rects[i] == start;
+            }
+            if (atOrigin) return new Document(frame, original, Size, Behavior) { Project5 = Project5 };
+            return new Document(this, draft.IndexOf(owner), owner.Key, rects);
+        }
+        if (placement.HasValue)
+        {
+            draft = new Draft(this);
+            (owner, indexes) = FindGroup(draft.Screens, layerKeys);
+        }
         foreach (int index in indexes)
         {
             var layer = owner.Edit(index);

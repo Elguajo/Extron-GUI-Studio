@@ -70,6 +70,39 @@ internal static partial class Program
             Check(wrong.Count == 0, $"{kind.Key}: a new or edited one looks as it does after the file is read {string.Join(", ", wrong)}".TrimEnd());
         }
 
+        // A painter keeps the unchanged appearance through a move, then reads it again after a property edit.
+        var dense = new EditorSession(LargeProject(3, 1000));
+        var keys = dense.Screens[0].Layers.Select(layer => layer.Key).ToArray();
+        dense.SelectMany(keys);
+        static byte[] Frame(EditorSession session)
+        {
+            using var bitmap = new SKBitmap(960, 640);
+            using var canvas = new SKCanvas(bitmap);
+            canvas.Scale(1.35f);
+            CanvasRenderer.Draw(canvas, session, new Camera(.5, 25, 25), null, frames: false);
+            return bitmap.Bytes;
+        }
+        _ = Frame(dense);
+        dense.Nudge(1, -1);
+        bool movedFrame = Frame(dense).SequenceEqual(Frame(new EditorSession(Document.Read(dense.Document.Serialize()))));
+        string shape = dense.Screens[0].Layers.First(layer => layer.Kind == "shape").Key;
+        string slider = dense.Screens[0].Layers.First(layer => layer.Kind == "slider").Key;
+        dense.EditProperty(shape, "fillColor", "#A1B2C3");
+        dense.Select(slider);
+        dense.TurnSelection(LayerTurn.Right);
+        Check(movedFrame && Frame(dense).SequenceEqual(Frame(new EditorSession(Document.Read(dense.Document.Serialize())))),
+            "dense canvas: cached appearance after nudge and property edits matches a freshly opened document at fractional scale");
+
+        var slot = new InspectorSectionSlot();
+        var position = new FieldPair("X", "10", "Y", "20");
+        slot.Update(new("Position", [position]));
+        var refreshed = slot.Update(new("Position", [new FieldPair("X", "30", "Y", "40")]));
+        Check(ReferenceEquals(position, refreshed.Rows[0]) && position.LeftValue == "30" && position.RightValue == "40",
+            "inspector: switching layers updates the visible position fields");
+        var renamed = new FieldPair("X", "30", "Y", "40") { LeftTip = "A different property" };
+        Check(ReferenceEquals(renamed, slot.Update(new("Position", [renamed])).Rows[0]),
+            "inspector: different field metadata replaces the binding");
+
         var window = new EditorWindow();
         var layers = (ItemsControl)window.FindName("LayerRows");
         Check(ControlCatalog.All.All(kind => window.FindName(kind.Title + "Tool") is RadioButton { IsEnabled: true } && window.CommandOf("Add" + kind.Title).Can), "the bottom bar and the menu offer every control the catalog has");

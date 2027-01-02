@@ -11,6 +11,8 @@ public sealed class TurnRow(IReadOnlyList<Command> commands, Action<Command> run
 {
     public IReadOnlyList<Command> Commands => commands;
     public void Run(Command command) => run(command);
+    internal bool SameCommands(TurnRow next) => run == next.Runner && Commands.SequenceEqual(next.Commands);
+    private Action<Command> Runner => run;
 
     // After an edit that renews the numbers alone: a square stretched into a bar can be turned
     public event Action? Changed;
@@ -51,8 +53,9 @@ public sealed class TurnButtons : UniformGrid
                 Children.Add(made);
             }
             var button = (Button)Children[i];
-            button.IsEnabled = command.Can;
-            Tip.Set(button, command.Text, command.Keys, command.Can ? "" : $" · {Loc.T("LooksSame")}");
+            bool can = command.Can;
+            button.IsEnabled = can;
+            Tip.Set(button, command.Text, command.Keys, can ? "" : $" · {Loc.T("LooksSame")}");
             AutomationProperties.SetName(button, command.Text);
         }
     }

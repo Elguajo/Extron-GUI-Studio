@@ -30,7 +30,7 @@ internal sealed class InspectorSectionSlot : INotifyPropertyChanged
     public override string ToString() => Title;  // for a screen reader, as the slot's row below
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public void Update(InspectorSection section)
+    public InspectorSection Update(InspectorSection section)
     {
         if (Title != section.Title)
         {
@@ -43,6 +43,7 @@ internal sealed class InspectorSectionSlot : INotifyPropertyChanged
             else Rows[i].Value = section.Rows[i];
         }
         while (Rows.Count > section.Rows.Count) Rows.RemoveAt(Rows.Count - 1);
+        return section with { Rows = Rows.Select(row => row.Value).ToArray() };
     }
 }
 
@@ -64,6 +65,13 @@ internal sealed class InspectorRowSlot(object value) : INotifyPropertyChanged
         set
         {
             if (ReferenceEquals(current, value)) return;
+            if (current is FieldPair pair && value is FieldPair next && pair.TakeValues(next)) return;
+            if (current is ColorRow color && value is ColorRow nextColor && color.TakeValues(nextColor)) return;
+            if (current is TurnRow turn && value is TurnRow nextTurn && turn.SameCommands(nextTurn))
+            {
+                turn.Refresh();
+                return;
+            }
             current = value;
             PropertyChanged?.Invoke(this, new(nameof(Value)));
         }
@@ -88,7 +96,16 @@ public sealed record FieldPair(string LeftKey, string LeftValue, string? RightKe
     public bool Equals(FieldPair? other) => ReferenceEquals(this, other);
     public override int GetHashCode() => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
 
-    public void UpdateValues(string left, string right)
+    internal bool TakeValues(FieldPair next)
+    {
+        if (LeftKey != next.LeftKey || RightKey != next.RightKey || Wide != next.Wide ||
+            LeftProperty != next.LeftProperty || RightProperty != next.RightProperty ||
+            LeftTip != next.LeftTip || LeftName != next.LeftName) return false;
+        UpdateValues(next.LeftValue, next.RightValue);
+        return true;
+    }
+
+    public void UpdateValues(string left, string? right)
     {
         if (LeftValue != left)
         {
@@ -135,6 +152,18 @@ public sealed record ColorRow(string? Label, Swatch First, Swatch? Second = null
     }
     private bool shown;
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    internal bool TakeValues(ColorRow next)
+    {
+        if (Label != next.Label || State != next.State || !Same(First, next.First) || !Same(Second, next.Second)) return false;
+        Shown = next.Shown;
+        return true;
+
+        static bool Same(Swatch? a, Swatch? b) =>
+            a == b || (a is not null && b is not null && a.Hex == b.Hex && a.Opacity == b.Opacity &&
+                a.Tip == b.Tip && a.Property == b.Property && a.Brush is SolidColorBrush first &&
+                b.Brush is SolidColorBrush second && first.Color == second.Color && first.Opacity == second.Opacity);
+    }
 
     // It changes, so it is itself, as a FieldPair is
     public bool Equals(ColorRow? other) => ReferenceEquals(this, other);

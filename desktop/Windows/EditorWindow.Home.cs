@@ -59,6 +59,7 @@ public partial class EditorWindow
     public void ShowWelcome()
     {
         fields.Finish();
+        ShowPalette(false);
         bool fresh = !WelcomeOpen;
         Workspace.Visibility = Visibility.Collapsed;
         WelcomeLayer.Visibility = Visibility.Visible;

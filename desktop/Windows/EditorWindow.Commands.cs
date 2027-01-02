@@ -54,7 +54,7 @@ public partial class EditorWindow
 
         Command[] added = [.. Integration.Current.SelectMany(one => one.Commands(this))];
         mainMenu = new("MainMenu", [
-            new Command("FindCommand", () => ShowPalette(true), Always, new Shortcut(Key.K, ctrl)) { WhileTyping = true, Icon = "IconFind" },
+            new Command("FindCommand", () => ShowPalette(true), Always, new Shortcut(Key.K, ctrl)) { Name = () => Loc.T(WelcomeOpen ? "HomeSearch" : "FindCommand"), WhileTyping = true, Icon = "IconFind" },
             null,
             // What the work is for: seen as soon as the menu opens, not inside File (05-045)
             .. added.Length > 0 ? [.. added, null] : Array.Empty<Command?>(),

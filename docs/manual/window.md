@@ -19,7 +19,7 @@ What stands where in Studio, and how to arrange it your way.
 
 ## Find a command, a screen or a control
 
-Press **Ctrl+K** and type a part of its name. The list also shows the keys of each command, so you learn them as you go. For a control you can type its Control ID, such as `8101`: **Enter** selects it and brings its screen into view. [Keyboard shortcuts](shortcuts.md) has them all.
+Press **Ctrl+K** and type a part of its name. The list also shows the keys of each command, so you learn them as you go. For a control you can type its Control ID, such as `8101`: **Enter** selects it and brings its screen into view. [Keyboard shortcuts](shortcuts.md) has them all. On the [Home page](projects.md#the-home-page) **Ctrl+K** searches your projects instead.
 
 ![The search with 8102 typed in: it found the Audio button on the Home page](../screenshots/studio-find-light.png)
 

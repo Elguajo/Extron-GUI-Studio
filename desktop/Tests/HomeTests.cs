@@ -91,8 +91,20 @@ internal static partial class Program
         int colours = pixels.Chunk(4).Select(p => (p[0], p[1], p[2])).Distinct().Count();
         Check(colours > 3, $"home page: the picture has the page's own controls ({colours} colours)");
 
-        // The search
+        // The search: the only one here, the command search of the canvas waits (05-148)
         var search = Part<TextBox>("HomeSearch");
+        double Room() => Part<FrameworkElement>("TopTabs").ActualWidth;
+        double room = Room();
+        search.Text = "door";
+        Check(!Seen("FindButton") && window.CommandOf("FindCommand") is { Text: "Search projects", Keys: "Ctrl+K" } && window.EditKey(Key.K, ModifierKeys.Control) && !window.PaletteOpen &&
+            FocusManager.GetFocusedElement(window) == search && search.SelectedText == "door", "home page: Ctrl+K leads to the search of projects, the one in the top bar is away");
+        window.NewCanvas();
+        Settle();
+        Check(Seen("FindButton") && Room() == room && window.CommandOf("FindCommand").Text == "Find a command…" && window.EditKey(Key.K, ModifierKeys.Control) && window.PaletteOpen, "home page: over a project it is back, the tabs keep their place");
+        window.ShowWelcome();
+        window.CloseTab(window.Projects.Single());
+        Settle();
+        Check(!window.PaletteOpen && !Seen("FindButton") && window.FoundCommands.Count == 0 && search.Text == "", "home page: it closes the command search");
         search.Text = "hilton do";
         Check(Shown() == "Door" && Part<TextBlock>("HomeTitle").Text == "Search results" && !Seen("HomeHint"), "home page: the search finds by the name and the folder");
         search.Text = "audio";

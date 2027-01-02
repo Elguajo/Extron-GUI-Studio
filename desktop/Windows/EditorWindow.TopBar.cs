@@ -87,6 +87,8 @@ public partial class EditorWindow
         RedoButton.IsEnabled = commands["Redo"].Can;
         PanelsButton.IsEnabled = commands["LayersBar"].Can;
         HomeButton.Tag = WelcomeOpen ? "on" : null;
+        // The home page has its own search. Hidden and not collapsed: the tabs keep their place
+        FindButton.Visibility = WelcomeOpen ? Visibility.Hidden : Visibility.Visible;
         ShowTabs();
         UpdateControlBar();
     }
@@ -162,6 +164,8 @@ public partial class EditorWindow
 
     public void ShowPalette(bool show)
     {
+        // One search on the home page: the key leads to the projects (05-148)
+        if (show && WelcomeOpen) { HomeSearch.Focus(); HomeSearch.SelectAll(); return; }
         if (show == PaletteOpen) return;
         if (show) Surface.Focus();  // applies a field still being typed into
         Palette.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
@@ -191,7 +195,7 @@ public partial class EditorWindow
     // Screens by name, controls by name, Control ID or the screen they are on. A choice shows it on the canvas.
     private List<FoundCommand> Places(string[] words)
     {
-        if (WelcomeOpen || session.Blank || session.Trying) return [];
+        if (session.Blank || session.Trying) return [];
         bool Fits(params string?[] texts) => words.All(word => texts.Any(text => text?.Contains(word, StringComparison.CurrentCultureIgnoreCase) == true));
         FoundCommand Place(string name, string path, string id, Action show) => new(new Command("Place", () => { show(); FocusScreen(); }, () => true) { Name = () => name, OtherKey = id }, path);
         var screens = session.Screens.Where(screen => Fits(screen.Name)).Select(screen => Place(screen.Name, Loc.Of(screen), "", () => { session.Select(null); session.ShowScreen(screen.Key); }));

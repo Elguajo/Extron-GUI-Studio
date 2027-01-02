@@ -10,7 +10,7 @@ Studio starts on the Home page. The house at the top left brings you back to it 
 
 - **Recents** shows the last 24 projects with their start page and the time of the last change.
 - **Starred** keeps the projects you need often. Point at a project and click the star.
-- **Search projects** looks in the names and folders of recent projects, starred projects and examples. **Enter** opens the first one found.
+- **Search projects**, or **Ctrl+K**, looks in the names and folders of recent projects, starred projects and examples. **Enter** opens the first one found.
 - **New project.** Click **TLP Pro 1025M** or **TLP Pro 300M**. Studio asks for a file name at the first save.
 - **Examples** holds four finished projects: **Home**, **Audio**, **Restaurant** and **Boardroom**.
 - **Order and panel.** Above the projects choose the last opened, the last edited or the name, and the projects of one panel.

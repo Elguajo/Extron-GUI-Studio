@@ -89,7 +89,7 @@ To see only what you changed, click **Show my own** in the list. To go back to t
 | **Ctrl+Y**, **Ctrl+Shift+O** | Outline view, in Design |
 | **Ctrl+\\** | Canvas only |
 | **Ctrl+Alt+0** | Put the panels back |
-| **Ctrl+K** | Find a command, a screen or a control |
+| **Ctrl+K** | Find a command, a screen or a control. On the Home page, search projects |
 | **Ctrl+F** | Find screens and layers in the left panel |
 | **F10** | Open the main menu |
 | **Ctrl+/** | All keyboard shortcuts |

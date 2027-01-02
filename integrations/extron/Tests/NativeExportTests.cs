@@ -233,7 +233,8 @@ internal static partial class Program
         var (was, sorted) = (Pages(file), Pages(NativeHomeExport.CreateFile(audio.ReorderScreen(second, 0), FixedId)));
         Check(sorted.Select(page => (page.Name, page.ObjectId)).SequenceEqual(new[] { was[1], was[0], was[2] }.Select(page => (page.Name, page.ObjectId))) && Start(audio.ReorderScreen(second, 0)) == was[0].ObjectId,
             "pages in another order: the GDL follows, Object IDs and the default page stay");
-        var twin = Pages(NativeHomeExport.CreateFile(audio.DuplicateScreen(second).Document, FixedId));
+        var duplicated = audio.DuplicateScreen(second).Document;
+        var twin = Pages(NativeHomeExport.CreateFile(duplicated, FixedId));
         Check(twin.Count == 4 && twin[2].Name == "Audio copy" && twin.Select(page => page.ObjectId).Distinct().Count() == 4, "a copy of a page is in the GDL right after it with an Object ID of its own");
         var fewer = audio.DeleteScreen(first);
         Check(fewer.Links == 2 && Pages(NativeHomeExport.CreateFile(fewer.Document, FixedId)) is [{ Name: "Audio" } only, _] && Start(fewer.Document) == only.ObjectId, "the start page deleted: the next one is the default page of the GDL");
@@ -253,8 +254,13 @@ internal static partial class Program
 
         var folder = Environment.GetEnvironmentVariable("EXTRON_STUDIO_NATIVE_OUT");
         if (string.IsNullOrWhiteSpace(folder)) return;
-        var r = NativeHomeExport.ExportGdl(audio, Path.Combine(folder, "Two-rooms.gdl"));
-        Console.WriteLine($"SAVED {r.Path} {r.ProjectId} {r.Sha256} {r.Controls} controls");
+        foreach (var (name, project) in new[] {
+            ("Two-rooms", audio), ("Reordered", audio.ReorderScreen(second, 0)),
+            ("Duplicated", duplicated), ("Deleted", fewer.Document) })
+        {
+            var r = NativeHomeExport.ExportGdl(project, Path.Combine(folder, name + ".gdl"));
+            Console.WriteLine($"SAVED {r.Path} {r.ProjectId} {r.Sha256} {r.Controls} controls");
+        }
     }
 
     // 05-001: the Export window's own path, for one-page layouts of any number and order of controls, with no kit.

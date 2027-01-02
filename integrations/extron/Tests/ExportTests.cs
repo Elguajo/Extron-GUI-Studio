@@ -120,6 +120,13 @@ internal static partial class Program
         StudioExporter.ExportExui(Document.Read(Envelope(b)), packageB);
         Verify(StudioExporter.ConvertExui(packageB, Path.Combine(dir, "B.gdl"), registry),
             "1F7E9B6684D97083AAE84F32837BF6D83A2A2311B8D28F06CB6B42A1562F375C");
+        var evidence = Environment.GetEnvironmentVariable("EXTRON_STUDIO_AB_OUT");
+        if (!string.IsNullOrWhiteSpace(evidence))
+        {
+            Directory.CreateDirectory(evidence);
+            foreach (string name in new[] { "A.gdl", "B.gdl" })
+                File.Copy(Path.Combine(dir, name), Path.Combine(evidence, name));
+        }
     }
 
     // The project with the panel and the numbers where versions 1 to 3 had them

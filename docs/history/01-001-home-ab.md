@@ -2,6 +2,13 @@
 
 [Этап 01](../DEVELOPMENT_ROADMAP.ru.md#этап-01-проверить-экспорт-редактируемого-gdl) · Получить исходные Snapshot Home для A/B на TLP Pro 1025M, проверить редактирование копий, повторное открытие, Verify и Save and Build без ошибок и предупреждений. Адаптер проверяется отдельно.
 
+## 2027-01-02 · [Этап 05](../DEVELOPMENT_ROADMAP.ru.md#этап-05-шаги) · Копии Home A/B для GUI Designer
+
+- Codex, самопроверка на базе `e77c730`. В [проверках экспорта](../development/TESTING.md) добавлен выбор каталога `EXTRON_STUDIO_AB_OUT`. Без реестра ExporterKit A/B пропускаются. С реестром и `--export` получено 272 PASS, 0 SKIP, по 71 проверке каждого варианта. Лог `build/qa-05-ab-final.log`.
+- В `build/qa-05-ab` SHA-256 совпадают с эталонами A (`9A01A4AB…`) и B (`1F7E9B66…`). Чтение ProjectGCP подтвердило Home 100/100, Card 101/0, Title 102/0, Mute 103/8101 и Volume 104/8102 в обоих файлах.
+- GPT-6.2 Sol проверил копии в GUI Designer 1.28.0.7. На Home доступны Shape, Label, Button и Slider. Снимки Normal `build/qa-e032/Home-A.png` и `Home-B.png` совпадают (SHA-256 `11D0FE1C…`). У Mute различимы Normal, Feedback, Pressed. В B после открытия Feedback показывает Audio Muted на фоне `#B23952`.
+- В A сдвинут Title с X=112 на 132, в B — Volume с X=330 на 350. Оба Verify дали 0 ошибок и 0 предупреждений, выполнены Save and Build и повторное открытие. В обеих копиях есть ProjectGCP и .tgz4 с правильными CRC. Codex сверил порядок, геометрию и ID по `build/qa-e032/ab-rects.log`. Изменились только заданные координаты. Ожидается приёмка владельцем вместе с [06-011](06-011-pages-export.md).
+
 ## 2026-12-15 · Отложено · Проверка в GUI Designer
 
 - [Адаптер 01-003](../../studio/extron/README.ru.md) воспроизвёл оба файла, CLI дал 71/71 для каждого. Snapshot, правки, Verify и сборка остаются открытыми.

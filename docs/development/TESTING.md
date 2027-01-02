@@ -20,3 +20,8 @@ The common editor is checked on the neutral edition `editions/Jilo`, which has n
 For a defect, show the failing example first, then run the same case after the fix. Include a control case that already worked. For pointer, focus or DPI changes, also test in the published window. Record the Windows scale separately from the canvas zoom.
 
 [Kit comparison and A/B](../../CONTRIBUTING.md#full-export-checks) have additional prerequisites. Automated output checks, manual GUI Designer acceptance and physical panel testing are separate results. Mark unavailable checks as untested.
+
+For a GUI Designer run, set the following optional environment variables to fresh output directories before running `--export`. Open copies so the generated files remain available for comparison.
+
+- `EXTRON_STUDIO_NATIVE_OUT` keeps the native examples, including `Two-rooms.gdl`, `Reordered.gdl`, `Duplicated.gdl` and `Deleted.gdl`. Each variation starts from the same three-page project.
+- `EXTRON_STUDIO_AB_OUT` keeps `A.gdl` and `B.gdl` after both kit checks pass. This requires `EXTRON_STUDIO_DONORS`. Existing files are never overwritten.

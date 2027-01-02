@@ -37,6 +37,8 @@ internal static class ExtronTexts
             "В GUI Designer это поле ID. По этому номеру к контролу обращается Global Configurator"),
         ["objectIdTip"] = ("The internal number in GDL. Studio gives it, it cannot be changed", "Внутренний номер в GDL. Его выдаёт Studio, изменить нельзя"),
         ["Filter"] = ("Studio project (*.sgdl, *.studio.json)|*.sgdl;*.json;*.jilo", "Проект Studio (*.sgdl, *.studio.json)|*.sgdl;*.json;*.jilo"),
+        ["LayerNumbers"] = ("Control ID in the Layers list", "Control ID в списке слоёв"),
+        ["LayerNumbersTip"] = ("The Control ID of a button or a slider beside its name", "Control ID кнопки или ползунка рядом с именем"),
         ["SaveFilter"] = ("Studio project (*.sgdl)|*.sgdl", "Проект Studio (*.sgdl)|*.sgdl"),
         // The export: its command and its window
         ["ExportCommand"] = ("Export GDL…", "Экспорт в GDL…"),

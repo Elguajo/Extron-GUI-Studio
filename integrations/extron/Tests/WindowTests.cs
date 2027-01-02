@@ -123,6 +123,20 @@ internal static partial class Program
             Button Named(string item, string tip) => Inside<Button>(window.ControlPanel.BarContent(item)).First(button => ((string)button.ToolTip).StartsWith(tip, StringComparison.Ordinal));
             const string control = "integrations.extron.ids.controlId";
 
+            // 05-145: the Control ID in the list of layers, while Settings say so
+            string Listed() { Settle(); return string.Join(" ", ((ItemsControl)window.FindName("LayerRows")).Items.Cast<SideRow>().Select(row => $"{row.Key}:{row.Note}")); }
+            var numbers = (ToggleButton)window.FindName("NumbersSwitch");
+            string listed = Listed();
+            window.CommandOf("SettingsCommand").Run();
+            bool offered = ((FrameworkElement)window.FindName("NumbersRow")).Visibility == Visibility.Visible && numbers.IsChecked == true;
+            numbers.IsChecked = false;
+            string without = Listed();
+            numbers.IsChecked = true;
+            window.ShowSettings(false);
+            Check(listed == "volume:8102 mute:8101 title: card:" && offered && without == "volume: mute: title: card:" && Listed() == listed, $"layer list: the Control IDs of a button and a slider, switched off and on in Settings ({listed} | {without})");
+            w.EditProperty("mute", control, "8200");
+            Check(Listed().Contains("mute:8200") && w.Undo() && Listed() == listed, "layer list: a Control ID typed anew is there at once, and so is its undo");
+
             // Design: the Control ID alone, a field; the Object ID once the user puts its section there
             w.Select("mute");
             Settle();

@@ -73,6 +73,8 @@ internal static partial class Program
         var extended = SgdlProject.From(Changed(p => { p["extensions"] = JsonNode.Parse("""{"org.example.review":{"notes":[1,[2,null],"Да"]}}"""); p["screens"]![0]!["later"] = 7; }));
         Check(SgdlProject.Read(extended.WithStyle("primary", "fill", "#445566").Write()).Snapshot() is var kept && kept["extensions"]!.ToJsonString() == extended.Snapshot()["extensions"]!.ToJsonString() && kept["screens"]![0]!["later"]!.GetValue<int>() == 7,
             "sgdl: fields this Studio does not know survive an edit and a save");
+        var grouped = Changed(p => (Placed(p)["group"], Placed(p)["groupName"]) = ("group-1", "Зал"));
+        Check(JsonNode.DeepEquals(SgdlProject.Read(SgdlProject.From(grouped).Write()).Snapshot(), grouped), "sgdl: a group and its name survive a save");
         Check(SgdlProject.From(Changed(p => p["screens"]![0]!["controls"]!.AsArray().Add(JsonNode.Parse("""{"id":"level","name":"Level","rect":[0,0,9,9],"type":"slider","min":0,"max":100,"fill":"#FFFFFF80"}"""))))
             .Control("level") is var level && level["trackColor"]!.ToString() == "#808080" && level["thumbWidth"]!.GetValue<int>() == 16 && level["fill"]!.ToString() == "#FFFFFF80", "sgdl: a control of its own takes the defaults of its type");
 

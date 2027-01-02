@@ -67,8 +67,9 @@ public partial class InspectorPanel : Border
             case { Subject: InspectorSubject.Layers }:
                 // How many, the frame around them and, for buttons, their states
                 PropsIcon.Data = Glyph("IconGroup");
-                PropsTitle.Text = Loc.Format("SelectedLayers", state.Count);
-                PropsKind.Text = state.Screen.Name;
+                string many = Loc.Format("SelectedLayers", state.Count);
+                PropsTitle.Text = state.Group ?? many;
+                PropsKind.Text = state.Group is null ? state.Screen.Name : $"{many} · {state.Screen.Name}";
                 ShowProperties(Inspector.Group(state.Bounds!.Value, session.SelectionGap(LayerAxis.Horizontal), session.SelectionGap(LayerAxis.Vertical), new(session), session.SelectionLocked, Turn()));
                 ShowCode([], []);
                 BehaviorTitle.Text = Loc.T("BehaviorHead");
@@ -102,7 +103,7 @@ public partial class InspectorPanel : Border
         BehaviorRows.ItemsSource = state.Behavior.Select(entry => new BehaviorRow(
             (entry.SourceName is { } from ? $"{from} · " : "") + EditorWindow.Describe(entry.Step), entry.Source, entry.LinkKey)).ToList();
         BehaviorNote.Text = state.Hint == BehaviorHint.None ? "" : Loc.T(state.Hint.ToString());
-        PropsTitle.Tag = state.CanRename ? "name" : null;
+        PropsTitle.Tag = state.CanRename ? state.Group is null ? "name" : InspectorModel.GroupName : null;
         PropertiesBody.Visibility = Show(inspector.ShowsProperties && !arranging);
         SectionsRoom.Visibility = Show(arranging);
         SectionsMore.Visibility = Show(inspector.ShowsProperties);

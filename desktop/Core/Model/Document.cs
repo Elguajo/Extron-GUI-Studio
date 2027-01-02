@@ -369,6 +369,7 @@ public sealed partial class Document
             keys.Add(copyKey);
             copy["key"] = copyKey;
             copy["name"] = $"{copy["name"]?.GetValue<string>()} copy";
+            if (DocumentRules.GroupNameOf(copy) is { } called) copy[DocumentRules.GroupName] = $"{called} copy";
             numbers.Give(copy);
             copy.Remove(DocumentRules.Locked);  // a copy is made to be put somewhere
             if (copy["rect"] is JsonArray { Count: 4 } rect)

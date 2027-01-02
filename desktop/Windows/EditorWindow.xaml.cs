@@ -27,12 +27,32 @@ public sealed class SideRow(PanelRow row, System.Windows.Media.Geometry icon) : 
     internal void Take(PanelRow row, System.Windows.Media.Geometry icon)
     {
         if (ReferenceEquals(Row, row)) return;
+        var (was, drawn) = (Row, Icon);
         (Row, Icon) = (row, icon);
-        PropertyChanged?.Invoke(this, new(null));  // all of it
+        // Only what differs: another page gives every row in sight another layer, and each binding told costs time (05-145)
+        Tell(nameof(Row));
+        if (!ReferenceEquals(drawn, icon)) Tell(nameof(Icon));
+        bool head = (was.Group is null) != (row.Group is null);
+        if (was.Name != row.Name) Tell(nameof(Name));
+        if (was.Name != row.Name || head) Tell(nameof(Spoken));
+        if (head) { Tell(nameof(NameField)); Tell(nameof(FoldVisibility)); }
+        if (was.Note != row.Note) Tell(nameof(Note));
+        if ((was.Note is null) != (row.Note is null)) Tell(nameof(NoteVisibility));
+        if (was.Gutter != row.Gutter || was.Level != row.Level) Tell(nameof(Indent));
+        if (head || was.Open != row.Open) { Tell(nameof(TwistVisibility)); Tell(nameof(TwistAngle)); }
+        if (was.Key != row.Key) Tell(nameof(Key));
+        if (was.Selected != row.Selected) Tell(nameof(Selected));
     }
+
+    private void Tell(string property) => PropertyChanged?.Invoke(this, new(property));
 
     public string? Key => Row.Key;
     public string Name => Row.Name;
+    public string NameField => Row.Group is null ? "name" : InspectorModel.GroupName;  // what typing over the name changes
+    public string Spoken => Row.Group is null ? Name : Loc.Format("GroupRow", Name);
+    public string? Note => Row.Note;
+    public Visibility NoteVisibility => Row.Note is null ? Visibility.Collapsed : Visibility.Visible;
+    public Visibility FoldVisibility => Row.Group is null ? Visibility.Collapsed : Visibility.Visible;
     // The name is being typed over in the row itself (05-134)
     public bool Naming
     {
@@ -41,11 +61,11 @@ public sealed class SideRow(PanelRow row, System.Windows.Media.Geometry icon) : 
     }
     private bool naming;
     public bool Selected => Row.Selected;
-    public Thickness Indent => new(8 + Row.Level * 20, 0, 4, 0);
-    public Visibility TwistVisibility => Row.Open is null ? Visibility.Collapsed : Visibility.Visible;
+    public Thickness Indent => new(9 + (Row.Gutter ? 12 : 0) + Row.Level * 20, 0, 5, 0);
+    public Visibility TwistVisibility => Row.Open is null || Row.Group is not null ? Visibility.Collapsed : Visibility.Visible;
     public double TwistAngle => Row.Open == false ? -90 : 0;
     // What a screen reader says for the row: the list asks each item for it. The house on the start page has no words.
-    public override string ToString() => Row.Kind == "start" ? $"{Name}, {Loc.T("StartPageNote")}" : Name;
+    public override string ToString() => Row.Kind == "start" ? $"{Name}, {Loc.T("StartPageNote")}" : Spoken;
 }
 
 public partial class EditorWindow : Window
@@ -280,7 +300,7 @@ public partial class EditorWindow : Window
         while (layerRows.Count > rows.Count) layerRows.RemoveAt(layerRows.Count - 1);
         LayerRows.ItemsSource ??= layerRows;
         // The mouse did not move, but another layer may stand under it now, or none
-        if (LayerRows.IsMouseOver) hover = (Mouse.DirectlyOver as FrameworkElement)?.DataContext is SideRow { Key: { } key } && session.Layer(key) is not null ? key : null;
+        if (LayerRows.IsMouseOver && !RowDragging) hover = (Mouse.DirectlyOver as FrameworkElement)?.DataContext is SideRow row && LayerUnder(row) is { } key && session.Layer(key) is not null ? key : null;
     }
 
     private void StateShown()
@@ -326,6 +346,8 @@ public partial class EditorWindow : Window
         KeyClickSwitch.IsChecked = settings.KeyByClick;
         NotesSwitch.IsChecked = settings.ToolNotes;
         ReopenSwitch.IsChecked = settings.ReopenLast;
+        NumbersSwitch.IsChecked = settings.LayerNumbers;
+        NumbersRow.Visibility = ControlBar.EditedNumber is null ? Visibility.Collapsed : Visibility.Visible;  // none to show
         updating = false;
         ShowSettings(true);
     }
@@ -403,7 +425,9 @@ public partial class EditorWindow : Window
         settings.KeyByClick = KeyClickSwitch.IsChecked == true;
         settings.ToolNotes = NotesSwitch.IsChecked == true;
         settings.ReopenLast = ReopenSwitch.IsChecked == true;
+        settings.LayerNumbers = layerList.Numbers = NumbersSwitch.IsChecked == true;
         settings.Save();
+        ShowLayerRows();
         UpdateStatus();
         Surface.Invalidate();
     }
@@ -967,13 +991,15 @@ public partial class EditorWindow : Window
 
     private void LayerRowClick(object sender, RoutedEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is SideRow { Key: { } key }) PickLayer(key, Keyboard.Modifiers);
+        if ((sender as FrameworkElement)?.DataContext is not SideRow row) return;
+        if (row.Key is { } key) PickLayer(key, Keyboard.Modifiers);
+        else if (row.Row.Group is { } group) PickGroup(group, Keyboard.Modifiers);
     }
 
     // A row under the mouse frames its layer on the canvas, as in Figma (05-066)
     private void LayerRowEnter(object sender, MouseEventArgs e)
     {
-        if ((sender as FrameworkElement)?.DataContext is not SideRow { Key: { } key }) return;
+        if (RowDragging || (sender as FrameworkElement)?.DataContext is not SideRow row || LayerUnder(row) is not { } key) return;
         (hover, hoverLink) = (key, null);
         Surface.Invalidate();
     }
@@ -983,6 +1009,15 @@ public partial class EditorWindow : Window
         if (hover is null) return;
         hover = null;
         Surface.Invalidate();
+    }
+
+    // The head of a group frames all of it: the canvas frames the group of a layer
+    private string? LayerUnder(SideRow row) => row.Key ?? layerList.LayersOf(row.Row).LastOrDefault();
+
+    public void PickGroup(string group, ModifierKeys modifiers)
+    {
+        layerList.PickGroup(group, modifiers.HasFlag(ModifierKeys.Shift), modifiers.HasFlag(ModifierKeys.Control));
+        ShowLayerRows();  // in Logic it only folds
     }
 
     public void PickLayer(string key, ModifierKeys modifiers) =>

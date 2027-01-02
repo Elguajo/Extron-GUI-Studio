@@ -16,6 +16,9 @@ internal static partial class Program
         CheckLockAndHide(home, dir);
         CheckClipboard(home, dir);
         CheckGroups(home, dir);
+        CheckGroupRows(home);
+        CheckGroupNames(home, dir);
+        CheckRowSwipe(home);
     }
 
     static string Stack(EditorSession session) => string.Join(" ", session.Screen(session.ActiveScreen).Layers.Select(layer => layer.Key));

@@ -37,6 +37,7 @@ public sealed class AppSettings
     public bool KeyByClick { get; set; }               // a click on one of several selected layers makes it the key object, as in Illustrator
     public bool OutlineHidden { get; set; }            // the outline view shows hidden layers too
     public bool OutlineBounds { get; set; }            // and the place of a layer whose form is another one
+    public bool LayerNumbers { get; set; } = true;      // the number of a control beside its name in the list, where the program gives one
     public bool ToolNotes { get; set; }                // a tooltip says what a tool does, not only its name and key
     public bool ReopenLast { get; set; }
     public List<string> RecentProjects { get; set; } = [];

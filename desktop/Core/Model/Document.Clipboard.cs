@@ -188,7 +188,31 @@ public sealed partial class Document
         string? now = DocumentRules.GroupOf(owner.Layers[indexes[0]]);
         if (now is not null && owner.Layers.Count(layer => DocumentRules.GroupOf(layer) == now) == indexes.Count && indexes.All(index => DocumentRules.GroupOf(owner.Layers[index]) == now)) return this;
         string group = NextGroup(GroupKeys(draft.Screens));
-        foreach (int index in indexes) owner.Edit(index)[DocumentRules.Group] = group;
+        // A named group taken whole lends its name to the one it becomes a part of, unless there are two such names
+        var names = indexes.Select(index => owner.Layers[index]).Where(layer => DocumentRules.GroupOf(layer) is not null).GroupBy(layer => DocumentRules.GroupOf(layer)!)
+            .Where(whole => whole.Count() == owner.Layers.Count(layer => DocumentRules.GroupOf(layer) == whole.Key)).Select(whole => DocumentRules.GroupNameOf(whole.First())).OfType<string>().ToList();
+        foreach (int index in indexes)
+        {
+            var layer = owner.Edit(index);
+            layer[DocumentRules.Group] = group;
+            if (names is [var name]) layer[DocumentRules.GroupName] = name; else layer.Remove(DocumentRules.GroupName);
+        }
+        return new Document(draft);
+    }
+
+    // The name of the one group the layers belong to, for all of it. The name it has by its key is not written down.
+    public Document NameGroup(IReadOnlyCollection<string> layerKeys, string name)
+    {
+        name = name.Trim();
+        if (name.Length == 0) throw new InvalidOperationException("Enter a name for the group.");
+        var draft = new Draft(this);
+        var (owner, indexes) = FindGroup(draft.Screens, layerKeys);
+        if (indexes.Select(index => DocumentRules.GroupOf(owner.Layers[index])).Distinct().ToList() is not [{ } group]) throw new InvalidOperationException("The layers are not in one group.");
+        string? given = name == DocumentRules.TitleOf(group) ? null : name;
+        var members = Enumerable.Range(0, owner.Layers.Count).Where(i => DocumentRules.GroupOf(owner.Layers[i]) == group && DocumentRules.GroupNameOf(owner.Layers[i]) != given).ToList();
+        if (members.Count == 0) return this;
+        foreach (int i in members)
+            if (given is null) owner.Edit(i).Remove(DocumentRules.GroupName); else owner.Edit(i)[DocumentRules.GroupName] = given;
         return new Document(draft);
     }
 
@@ -200,7 +224,12 @@ public sealed partial class Document
         var gone = indexes.Select(index => DocumentRules.GroupOf(owner.Layers[index])).OfType<string>().ToHashSet(StringComparer.Ordinal);
         if (gone.Count == 0) return this;
         for (int i = 0; i < owner.Layers.Count; i++)
-            if (DocumentRules.GroupOf(owner.Layers[i]) is { } group && gone.Contains(group)) owner.Edit(i).Remove(DocumentRules.Group);
+            if (DocumentRules.GroupOf(owner.Layers[i]) is { } group && gone.Contains(group))
+            {
+                var layer = owner.Edit(i);
+                layer.Remove(DocumentRules.Group);
+                layer.Remove(DocumentRules.GroupName);
+            }
         return new Document(draft);
     }
 
@@ -217,7 +246,12 @@ public sealed partial class Document
             string group = used.Contains(members.Key) ? NextGroup(used) : members.Key;
             bool several = members.Count() > 1;
             foreach (var copy in members.ToList())
-                if (several) copy[DocumentRules.Group] = group; else copy.Remove(DocumentRules.Group);
+                if (several) copy[DocumentRules.Group] = group;
+                else
+                {
+                    copy.Remove(DocumentRules.Group);
+                    copy.Remove(DocumentRules.GroupName);
+                }
             if (several) used.Add(group);
         }
     }

@@ -23,6 +23,8 @@ internal static partial class Program
             window.UpdateLayout();
             CheckRowDrag(window);
             CheckRowToggles(window);
+            CheckRowSwipes(window);
+            CheckGroupRow(window);
         }
         finally { window.Close(); }
         // Not shown: a shown window that takes the mouse is told where the real one is, and a click becomes a drag
@@ -169,6 +171,98 @@ internal static partial class Program
         Check(session.SelectionHidden && session.Undo() && !session.CanUndo, "Ctrl+3 hides the selection");
         session.Select(null);
         Check(!window.CommandOf("LockLayer").Can && !window.CommandOf("HideLayer").Can, "nothing selected: nothing to lock or hide");
+    }
+
+    // 05-145: the lock or the eye held down and drawn over the rows
+    static void CheckRowSwipes(EditorWindow window)
+    {
+        var session = window.Session;
+        var list = (ItemsControl)window.FindName("LayerRows");
+        window.UpdateLayout();
+        double height = list.ActualHeight / list.Items.Count;
+        Point Row(double row) => new(180, (row + .5) * height);
+        string document = session.Document.Serialize();
+        string Locked() => string.Join(" ", list.Items.Cast<SideRow>().Where(row => row.Row.Locked).Select(row => row.Key));
+        string Hidden() => string.Join(" ", list.Items.Cast<SideRow>().Where(row => row.Row.Hidden).Select(row => row.Key));
+
+        session.Select("title");
+        window.SwipeRows(0, false, Row(1));
+        window.SwipeRows(0, false, Row(2));
+        Check(window.RowDragging && Locked() == "volume mute title" && session.Document.Serialize() == document, "row swipe: the locks of the rows passed close at once, the document waits");
+        window.EditKey(Key.Escape, ModifierKeys.None);
+        window.EndSwipe();
+        Check(!window.RowDragging && Locked() == "" && !session.CanUndo, "row swipe: Esc opens them again");
+        window.SwipeRows(0, false, Row(3));
+        window.EndSwipe();
+        Check(Locked() == "volume mute title card" && session.Selection == "title" && session.Undo() && !session.CanUndo && Locked() == "" && session.Document.Serialize() == document, "row swipe: four layers locked, one undo step, the selection stays");
+        window.SwipeRows(3, true, Row(-5));
+        window.EndSwipe();
+        Check(Hidden() == "volume mute title card" && session.Undo() && !session.CanUndo, "row swipe: the eye too, upwards and past the end of the list");
+        session.SetMode(EditorMode.Logic);
+        window.SwipeRows(0, false, Row(2));
+        Check(!window.RowDragging, "row swipe: not in Logic");
+        session.SetMode(EditorMode.Design);
+    }
+
+    // 05-145: the head of a group in the list
+    static void CheckGroupRow(EditorWindow window)
+    {
+        var session = window.Session;
+        var list = (ItemsControl)window.FindName("LayerRows");
+        string Look() { window.UpdateLayout(); return string.Join(" ", list.Items.Cast<SideRow>().Select(row => (row.Selected ? "*" : "") + (row.Key ?? (row.Row.Open == true ? "+" : "-")))); }
+        Button View(int row) => (Button)VisualTreeHelper.GetChild(list.ItemContainerGenerator.ContainerFromIndex(row), 0);
+        Button Twist(int row) { var view = View(row); return (Button)view.Template.FindName("FoldToggle", view); }
+        void Click(Button button) { button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, button)); window.UpdateLayout(); }
+
+        session.SelectMany(["card", "mute"]);
+        session.GroupSelection();
+        session.Select("volume");
+        bool open = Look() == "*volume + mute title card";
+        Check(open && Twist(1).Visibility == Visibility.Visible && Twist(0).Visibility == Visibility.Collapsed && (string)Twist(1).ToolTip == Loc.T("FoldGroup") &&
+            System.Windows.Automation.AutomationProperties.GetName(View(1)) == Loc.Format("GroupRow", "Group 1"), $"group row: a twist at the head alone, and a name for a screen reader ({Look()})");
+        Click(Twist(1));
+        Check(Look() == "*volume - title" && (string)Twist(1).ToolTip == Loc.T("UnfoldGroup") && session.Selection == "volume", "group row: the twist folds the group and leaves the selection");
+        Click(View(1));
+        Check(Look() == "volume *- title" && session.Selected.Count == 2, "group row: a click on the head takes the group");
+        Click(Twist(1));
+        // One block: no gap to the next row but a seam, and the text of a row does not move when it joins
+        FrameworkElement Part(int row, string name) => (FrameworkElement)View(row).Template.FindName(name, View(row));
+        double Top(int row, string name) => Part(row, name).TranslatePoint(new(), list).Y;
+        double seam = Top(2, "B") - Top(1, "B") - Part(1, "B").ActualHeight, text = Top(1, "RowName");
+        var (head, below) = (((Border)Part(1, "B")).CornerRadius, ((Border)Part(2, "B")).CornerRadius);
+        session.Select("volume");
+        window.UpdateLayout();
+        Check(seam is > 0 and < 2 && head == new CornerRadius(7, 7, 0, 0) && below == new CornerRadius(0, 0, 7, 7) && Math.Abs(Top(1, "RowName") - text) < 0.01 && ((Border)Part(1, "B")).CornerRadius == new CornerRadius(7),
+            $"group row: the head and the layer under it are one block when the group is taken (seam {seam:0.##}, text {text:0.##} and {Top(1, "RowName"):0.##})");
+        Click(Twist(1));
+        Click(View(1));
+        var toggle = (Button)View(1).Template.FindName("LockToggle", View(1));
+        Click(toggle);
+        Check(session.Layer("card")!.Locked && session.Layer("mute")!.Locked && session.Undo(), "group row: its lock is for all of it");
+        session.Select("mute");
+        Check(Look() == "volume + *mute title card", "group row: one layer of it selected opens it");
+        session.SetMode(EditorMode.Logic);
+        Click(View(1));
+        Check(Look() == "volume *- title" && session.Selection == "mute", "group row: in Logic a click on the head folds it");
+        session.SetMode(EditorMode.Design);
+        // Its name, typed over in the row (F2, the menu and a double click come here) and in the inspector
+        Click(View(1));
+        bool can = window.CommandOf("RenameLayer").Can;
+        if (can && window.NameGroup(session.SelectedGroup!) && View(1).Template.FindName("NameEditor", View(1)) is ContentPresenter editor && editor.ContentTemplate?.FindName("NameBox", editor) is TextBox box && box.IsKeyboardFocused)
+        {
+            bool all = box.Text == "Group 1" && box.SelectedText == "Group 1";
+            box.Text = "Sound";
+            ((UIElement)window.FindName("Surface")).Focus();
+            window.UpdateLayout();
+            Check(all && ((SideRow)list.Items[1]).Name == "Sound" && !((SideRow)list.Items[1]).Naming && session.Layer("card")!.Name == "Card" && window.InspectorCard.Line?.StartsWith("Sound | ") == true,
+                $"group row: its name is typed over in the list ({((SideRow)list.Items[1]).Name}, {window.InspectorCard.Line})");
+            Check(session.Undo() && Look() == "volume *- title" && ((SideRow)list.Items[1]).Name == "Group 1", "group row: one undo brings the name back");
+        }
+        else Console.WriteLine("SKIP group row: another program has the keyboard, the name was not typed");
+        Check(can, "group row: a whole group can be renamed");
+        session.Select("mute");
+        Click(Twist(1));
+        Check(session.Undo() && !session.CanUndo && Look() == "volume *mute title card", "group row: undone, the rows are the layers");
     }
 
     static void CheckAltCopy(EditorWindow window)

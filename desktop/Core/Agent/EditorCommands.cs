@@ -91,6 +91,8 @@ public static class EditorCommands
             Schema(("layers", "array", LayersField), ("hidden", "boolean", "true: hide; false: show."))),
         new("groupLayers", "Makes two or more layers of one screen a group that is taken together on the canvas. Only for the work in the editor: their order and keys stay as they were.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField))),
+        new("nameGroup", "Names the group the given layers belong to. Only for the work in the editor.", CommandEffect.Edit,
+            Schema(("layers", "array", LayersField), ("name", "string", "The name, not empty."))),
         new("ungroupLayers", "Takes apart every group the given layers belong to; the layers stay.", CommandEffect.Edit,
             Schema(("layers", "array", LayersField))),
         new("copyLayersToScreens", "Copies layers of one screen to the same place on other screens, in front, with new IDs and the same links; a button that hides the popup it lies on hides the copy's popup. Result: keys, screen by screen, back to front.", CommandEffect.Edit,
@@ -256,6 +258,8 @@ public static class EditorCommands
                 return (document.HideLayers(Texts(op, "layers"), Flag(op, "hidden")), Done());
             case "groupLayers":
                 return (document.GroupLayers(Texts(op, "layers")), Done());
+            case "nameGroup":
+                return (document.NameGroup(Texts(op, "layers"), Text(op, "name")), Done());
             case "ungroupLayers":
                 return (document.UngroupLayers(Texts(op, "layers")), Done());
             case "copyLayersToScreens":
@@ -359,6 +363,7 @@ public static class EditorCommands
                 if (layer[Integrations.Field] is { } kept) item[Integrations.Field] = kept.DeepClone();
                 foreach (string flag in new[] { DocumentRules.Locked, DocumentRules.Hidden }) if (DocumentRules.Is(layer, flag)) item[flag] = true;
                 if (DocumentRules.GroupOf(layer) is { } group) item["group"] = group;
+                if (DocumentRules.GroupNameOf(layer) is { } called) item["groupName"] = called;
                 layers.Add(item);
             }
             var shown = new JsonObject { ["key"] = page["key"]?.DeepClone(), ["name"] = page["name"]?.DeepClone(), ["kind"] = kind };

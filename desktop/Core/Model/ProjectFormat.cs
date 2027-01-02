@@ -7,7 +7,7 @@ namespace Editor.Core.Model;
 public static class ProjectFormat
 {
     // The marks of the work on the canvas: nothing of them is for a device
-    public static IReadOnlyList<string> Marks { get; } = [DocumentRules.Locked, DocumentRules.Hidden, DocumentRules.Group];
+    public static IReadOnlyList<string> Marks { get; } = [DocumentRules.Locked, DocumentRules.Hidden, DocumentRules.Group, DocumentRules.GroupName];
 
     // Where a screen stands on the canvas, on its page
     public const string Place = DocumentRules.Place;

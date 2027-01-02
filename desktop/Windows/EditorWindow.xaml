@@ -163,34 +163,41 @@
      <ControlTemplate TargetType="Button">
       <ControlTemplate.Resources>
        <DataTemplate x:Key="RowNameEditor">
-        <TextBox x:Name="NameBox" Style="{DynamicResource EditValue}" Tag="name" Text="{Binding Name, Mode=OneWay}" ContextMenu="{x:Null}" AutomationProperties.Name="{local:T RenameAction}"/>
+        <TextBox x:Name="NameBox" Style="{DynamicResource EditValue}" Tag="{Binding NameField}" Text="{Binding Name, Mode=OneWay}" ContextMenu="{x:Null}" AutomationProperties.Name="{local:T RenameAction}"/>
        </DataTemplate>
       </ControlTemplate.Resources>
-      <Border x:Name="B" Height="34" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7" Padding="{Binding Indent}">
-       <Grid>
+      <Grid Height="34">
+       <!-- The highlight is apart from what the row holds: it joins the next one and nothing moves (05-145) -->
+       <Border x:Name="B" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="7"/>
+       <Grid Margin="{Binding Indent}">
         <Grid.ColumnDefinitions>
          <ColumnDefinition Width="22"/>
          <ColumnDefinition Width="*"/>
          <ColumnDefinition Width="Auto"/>
+         <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-        <Path Style="{StaticResource Icon}" Data="{Binding Icon}" Stroke="{DynamicResource Dim}" HorizontalAlignment="Left"/>
-        <!-- The layer belongs to a group (05-076) -->
-        <Border x:Name="GroupBar" Width="2" CornerRadius="1" Margin="-5,7,0,7" HorizontalAlignment="Left" Background="{DynamicResource Dim}" Visibility="Collapsed"/>
+        <Path x:Name="RowIcon" Style="{StaticResource Icon}" Data="{Binding Icon}" Stroke="{DynamicResource Dim}" HorizontalAlignment="Left"/>
+        <!-- The number of a control, and the twist of a group of layers before its icon (05-145) -->
+        <TextBlock x:Name="RowNote" Grid.Column="2" Margin="6,0,2,0" Text="{Binding Note}" Visibility="{Binding NoteVisibility}" FontSize="11" Foreground="{DynamicResource Dim}" VerticalAlignment="Center"/>
+        <Button x:Name="FoldToggle" Margin="-21,0,0,0" HorizontalAlignment="Left" Style="{StaticResource RowToggle}" Tag="{StaticResource IconChevron}" Visibility="{Binding FoldVisibility}" Click="GroupFoldClick"
+                ToolTip="{local:T FoldGroup}" AutomationProperties.Name="{local:T FoldGroup}" RenderTransformOrigin="0.5,0.5">
+         <Button.RenderTransform><RotateTransform Angle="{Binding TwistAngle}"/></Button.RenderTransform>
+        </Button>
         <TextBlock x:Name="RowName" Grid.Column="1" Margin="8,0,0,0" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
         <!-- Its name typed over in its place (05-134) -->
         <Border x:Name="NameFrame" Grid.Column="1" Margin="3,4,4,4" Padding="4,0,2,0" CornerRadius="4" BorderThickness="1" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Accent}" Visibility="Collapsed">
          <ContentPresenter x:Name="NameEditor"/>
         </Border>
-        <StackPanel x:Name="Toggles" Grid.Column="2" Orientation="Horizontal" Visibility="Collapsed">
+        <StackPanel x:Name="Toggles" Grid.Column="3" Orientation="Horizontal" Visibility="Collapsed">
          <Button x:Name="LockToggle" Style="{StaticResource RowToggle}" Tag="{StaticResource IconUnlocked}" Click="LayerLockClick" ToolTip="{local:T LockLayer}" AutomationProperties.Name="{local:T LockLayer}"/>
          <Button x:Name="HideToggle" Style="{StaticResource RowToggle}" Tag="{StaticResource IconShown}" Click="LayerHideClick" ToolTip="{local:T HideLayer}" AutomationProperties.Name="{local:T HideLayer}"/>
         </StackPanel>
-        <Path x:Name="Twist" Grid.Column="2" Style="{StaticResource Icon}" Data="{StaticResource IconChevron}" Stroke="{DynamicResource Dim}" Margin="0,0,6,0"
+        <Path x:Name="Twist" Grid.Column="3" Style="{StaticResource Icon}" Data="{StaticResource IconChevron}" Stroke="{DynamicResource Dim}" Margin="0,0,6,0"
               Visibility="{Binding TwistVisibility}" RenderTransformOrigin="0.5,0.5">
          <Path.RenderTransform><RotateTransform Angle="{Binding TwistAngle}"/></Path.RenderTransform>
         </Path>
        </Grid>
-      </Border>
+      </Grid>
       <ControlTemplate.Triggers>
        <Trigger Property="IsMouseOver" Value="True">
         <Setter TargetName="B" Property="Background" Value="{DynamicResource Panel2}"/>
@@ -198,14 +205,36 @@
        <DataTrigger Binding="{Binding Row.Selected}" Value="True">
         <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentSoft}"/>
         <Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource AccentLine}"/>
+        <Setter TargetName="RowIcon" Property="Stroke" Value="{DynamicResource Text}"/>
        </DataTrigger>
+       <!-- Selected rows one under another are one block with a thin seam (05-145). -->
+       <DataTrigger Binding="{Binding Row.Pale}" Value="True">
+        <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentPale}"/>
+        <Setter TargetName="RowIcon" Property="Stroke" Value="{DynamicResource Dim}"/>
+       </DataTrigger>
+       <DataTrigger Binding="{Binding Row.JoinsUp}" Value="True">
+        <Setter TargetName="B" Property="CornerRadius" Value="0,0,7,7"/>
+        <Setter TargetName="B" Property="BorderThickness" Value="1,0,1,1"/>
+       </DataTrigger>
+       <DataTrigger Binding="{Binding Row.JoinsDown}" Value="True">
+        <Setter TargetName="B" Property="Margin" Value="0,0,0,-1"/>
+        <Setter TargetName="B" Property="CornerRadius" Value="7,7,0,0"/>
+        <Setter TargetName="B" Property="BorderThickness" Value="1,1,1,0"/>
+       </DataTrigger>
+       <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+         <Condition Binding="{Binding Row.JoinsUp}" Value="True"/>
+         <Condition Binding="{Binding Row.JoinsDown}" Value="True"/>
+        </MultiDataTrigger.Conditions>
+        <Setter TargetName="B" Property="CornerRadius" Value="0"/>
+        <Setter TargetName="B" Property="BorderThickness" Value="1,0"/>
+       </MultiDataTrigger>
        <DataTrigger Binding="{Binding Naming}" Value="True">
         <Setter TargetName="NameFrame" Property="Visibility" Value="Visible"/>
         <Setter TargetName="NameEditor" Property="Content" Value="{Binding}"/>
         <Setter TargetName="NameEditor" Property="ContentTemplate" Value="{StaticResource RowNameEditor}"/>
         <Setter TargetName="RowName" Property="Visibility" Value="Hidden"/>
        </DataTrigger>
-       <DataTrigger Binding="{Binding Row.Grouped}" Value="True"><Setter TargetName="GroupBar" Property="Visibility" Value="Visible"/></DataTrigger>
        <DataTrigger Binding="{Binding Row.Layer}" Value="True"><Setter TargetName="Toggles" Property="Visibility" Value="Visible"/></DataTrigger>
        <MultiDataTrigger>
         <MultiDataTrigger.Conditions>
@@ -215,6 +244,10 @@
         <Setter TargetName="LockToggle" Property="Visibility" Value="Visible"/>
         <Setter TargetName="HideToggle" Property="Visibility" Value="Visible"/>
        </MultiDataTrigger>
+       <DataTrigger Binding="{Binding Row.Open}" Value="False">
+        <Setter TargetName="FoldToggle" Property="ToolTip" Value="{local:T UnfoldGroup}"/>
+        <Setter TargetName="FoldToggle" Property="AutomationProperties.Name" Value="{local:T UnfoldGroup}"/>
+       </DataTrigger>
        <DataTrigger Binding="{Binding Row.Locked}" Value="True">
         <Setter TargetName="LockToggle" Property="Visibility" Value="Visible"/>
         <Setter TargetName="LockToggle" Property="Tag" Value="{StaticResource IconLockLayer}"/>
@@ -1568,7 +1601,7 @@
         <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
        </ItemsControl.ItemsPanel>
        <ItemsControl.ItemTemplate>
-        <DataTemplate><Button Style="{StaticResource SideRow}" Click="LayerRowClick" MouseEnter="LayerRowEnter" MouseLeave="LayerRowLeave" MouseRightButtonUp="LayerMenu" AutomationProperties.Name="{Binding Name}"/></DataTemplate>
+        <DataTemplate><Button Style="{StaticResource SideRow}" Click="LayerRowClick" MouseEnter="LayerRowEnter" MouseLeave="LayerRowLeave" MouseRightButtonUp="LayerMenu" AutomationProperties.Name="{Binding Spoken}"/></DataTemplate>
        </ItemsControl.ItemTemplate>
       </ItemsControl>
       <!-- Where the dragged layers will stand (05-069) -->
@@ -1878,6 +1911,10 @@
        <DockPanel Style="{StaticResource SettingRow}">
         <ToggleButton x:Name="NotesSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Checked="SettingToggled" Unchecked="SettingToggled" VerticalAlignment="Center" AutomationProperties.Name="{local:T ToolNotes}"/>
         <StackPanel><TextBlock Text="{local:T ToolNotes}"/><TextBlock Style="{StaticResource SettingHint}" Text="{local:T ToolNotesTip}"/></StackPanel>
+       </DockPanel>
+       <DockPanel x:Name="NumbersRow" Style="{StaticResource SettingRow}">
+        <ToggleButton x:Name="NumbersSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Checked="SettingToggled" Unchecked="SettingToggled" VerticalAlignment="Center" AutomationProperties.Name="{local:T LayerNumbers}"/>
+        <StackPanel><TextBlock Text="{local:T LayerNumbers}"/><TextBlock Style="{StaticResource SettingHint}" Text="{local:T LayerNumbersTip}"/></StackPanel>
        </DockPanel>
        <DockPanel Style="{StaticResource SettingRow}">
         <ToggleButton x:Name="ReopenSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}" Checked="SettingToggled" Unchecked="SettingToggled" VerticalAlignment="Center" AutomationProperties.Name="{local:T ReopenLast}"/>

@@ -216,7 +216,7 @@ public partial class EditorWindow
     private void Rename()
     {
         ChooseTool(ToolChoice.Move);  // the canvas tool has its touch panels there
-        if (session.Selection is { } layer ? NameRow(LayerRows, layer) : NameRow(ScreenRows, session.ActiveScreen)) return;
+        if (session.SelectedGroup is { } group ? NameGroup(group) : session.Selection is { } layer ? NameRow(LayerRows, layer) : NameRow(ScreenRows, session.ActiveScreen)) return;
         ShowInspectorPanel();
         UpdateLayout();
         InspectorCard.EditName();

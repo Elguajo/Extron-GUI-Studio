@@ -166,7 +166,7 @@ public partial class EditorWindow
     {
         if (session is not null) { session.Changed -= SessionChanged; session.StateShown -= StateShown; }
         session = fresh;
-        layerList = new(session);
+        layerList = new(session) { Numbers = settings.LayerNumbers };
         inspector = new(session);
         screenList = new(session, screenList?.PopupsOpen ?? true);
         status = new(session);

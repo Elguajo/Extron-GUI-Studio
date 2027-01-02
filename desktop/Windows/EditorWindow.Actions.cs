@@ -138,12 +138,13 @@ public partial class EditorWindow
 
     private void LayerMenu(object sender, MouseButtonEventArgs e)
     {
-        if (!session.CanEdit || sender is not FrameworkElement { DataContext: SideRow { Key: { } key } } element) return;
-        layerList.Hold(key);
+        if (!session.CanEdit || sender is not FrameworkElement { DataContext: SideRow row }) return;
+        layerList.Hold(row.Row);
         var menu = Menu(this);
         menu.Placement = PlacementMode.MousePoint;
-        Item(menu, "EditText");
+        if (row.Key is not null) Item(menu, "EditText");
         Item(menu, "RenameLayer");
+        if (row.Key is null) Item(menu, "UngroupLayers");
         Item(menu, "LockLayer");
         Item(menu, "HideLayer");
         Item(menu, "DuplicateAction");

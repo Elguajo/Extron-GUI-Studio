@@ -36,6 +36,9 @@ internal static partial class DocumentRules
 
     // The same for layers taken together on the canvas (05-076)
     public const string Group = "group";
+    // What the user called the group (05-145), the same on each of its layers, so a copy carries it along. Without the
+    // field the group is named by its key: a project whose groups were not renamed is written as before.
+    public const string GroupName = "groupName";
 
     // Where the user put a screen on the canvas (05-084)
     public const string Place = "place";
@@ -48,6 +51,11 @@ internal static partial class DocumentRules
     }
 
     public static string? GroupOf(JsonNode? layer) => Text(layer, Group);
+
+    // "group-16" is "Group 16"
+    public static string TitleOf(string group) => group.StartsWith("group-", StringComparison.Ordinal) ? "Group " + group["group-".Length..] : group;
+
+    public static string? GroupNameOf(JsonNode? layer) => Text(layer, GroupName);
 
     public static bool Is(JsonNode? layer, string flag) => layer?[flag] is JsonValue value && value.GetValueKind() == JsonValueKind.True;
 
@@ -64,6 +72,7 @@ internal static partial class DocumentRules
             if (layer.TryGetPropertyValue(flag, out var value) && value?.GetValueKind() is not (JsonValueKind.True or JsonValueKind.False))
                 throw new InvalidDataException($"'{flag}' of layer '{layer["key"]}' is not true or false.");
         if (layer.ContainsKey(Group) && !IsKey(GroupOf(layer))) throw new InvalidDataException($"'{Group}' of layer '{layer["key"]}' is not a key.");
+        if (layer.ContainsKey(GroupName) && string.IsNullOrWhiteSpace(GroupNameOf(layer))) throw new InvalidDataException($"'{GroupName}' of layer '{layer["key"]}' is not a name.");
     }
 
     [GeneratedRegex("^[A-Za-z][A-Za-z0-9]{0,99}$")]

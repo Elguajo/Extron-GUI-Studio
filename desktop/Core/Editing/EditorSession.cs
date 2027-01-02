@@ -43,6 +43,7 @@ public sealed record LayerView(string Key, string Kind, string Name, double X, d
     public bool Free => !Locked && !Hidden;
     // The layers of a screen with the same one are taken together (05-076)
     public string? Group { get; } = DocumentRules.GroupOf(Data);
+    public string? GroupName { get; } = DocumentRules.GroupNameOf(Data);
 
     public bool Contains(double x, double y) => x >= X && y >= Y && x < X + Width && y < Y + Height;
 
@@ -65,6 +66,10 @@ internal sealed class Appearance
 {
     // What the canvas prepared to draw the layer with
     public object? Drawn { get; set; }
+
+    // The number beside its name in the list of layers, empty without one: reading it for a whole page at every switch
+    // of pages took as long as the switch itself (05-145)
+    public string? Number { get; set; }
 
     private int? hash;
     // One that was compared and looks the same, always an earlier one: each edit gives its layer a new look, and nothing

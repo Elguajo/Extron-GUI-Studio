@@ -137,7 +137,7 @@ internal static partial class Program
         foreach (var (name, read) in new (string, Func<AppSettings, bool>)[]
         {
             ("GridSwitch", s => s.DottedGrid), ("HoverSwitch", s => s.HoverOutline), ("KeyClickSwitch", s => s.KeyByClick),
-            ("NotesSwitch", s => s.ToolNotes), ("ReopenSwitch", s => s.ReopenLast), ("StatusGrid", s => s.DottedGrid)
+            ("NotesSwitch", s => s.ToolNotes), ("ReopenSwitch", s => s.ReopenLast), ("NumbersSwitch", s => s.LayerNumbers), ("StatusGrid", s => s.DottedGrid)
         })
         {
             bool was = read(AppSettings.Current);

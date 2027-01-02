@@ -126,7 +126,7 @@ public sealed partial class Document
     // decision of 25.12.2026): hiding is for the work on the canvas.
     public Document ForPanel()
     {
-        static bool Marked(JsonObject layer) => layer.ContainsKey(DocumentRules.Locked) || layer.ContainsKey(DocumentRules.Hidden) || layer.ContainsKey(DocumentRules.Group);
+        static bool Marked(JsonObject layer) => ProjectFormat.Marks.Any(layer.ContainsKey);
         if (!layers.Any(list => list.Any(Marked)) && !ScreensOf(frame).Any(screen => screen["page"]!.AsObject().ContainsKey(DocumentRules.Place))) return this;
         var draft = new Draft(this);
         foreach (var screen in draft.Screens)
@@ -136,9 +136,7 @@ public sealed partial class Document
                 if (Marked(screen.Layers[i]))
                 {
                     var layer = screen.Edit(i);
-                    layer.Remove(DocumentRules.Locked);
-                    layer.Remove(DocumentRules.Hidden);
-                    layer.Remove(DocumentRules.Group);
+                    foreach (string mark in ProjectFormat.Marks) layer.Remove(mark);
                 }
         return new Document(draft);
     }

@@ -103,6 +103,10 @@ public sealed partial class EditorSession
 
     // ---------- Groups (05-076) ----------
 
+    // Groups folded to one row in the list of layers (05-145). A view of the project, as the screen shown: it lives as long
+    // as the project is open and is neither saved nor undone.
+    internal HashSet<string> FoldedGroups { get; } = new(StringComparer.Ordinal);
+
     // The layers of its screen grouped with this one, itself among them; alone without a group
     public IReadOnlyList<string> GroupOf(string key)
     {
@@ -132,9 +136,24 @@ public sealed partial class EditorSession
     }
 
     // False when the selection is one whole group already
-    public bool CanGroup => CanEdit && Selected.Count > 1 && !(Layer(Selection)!.Group is not null && GroupOf(Selection!) is var group && group.Count == Selected.Count && group.All(IsSelected));
+    public bool CanGroup => CanEdit && Selected.Count > 1 && SelectedGroup is null;
     public bool CanUngroup => CanEdit && Selected.Any(key => GroupOf(key).Count > 1);
-    public void GroupSelection() { if (CanGroup) Set(d => d.GroupLayers(Selected)); }
+    public void GroupSelection()
+    {
+        if (!CanGroup) return;
+        // The new group may get the name of one that is gone: it starts open
+        FoldedGroups.IntersectWith(Screens.SelectMany(screen => screen.Layers).Select(layer => layer.Group).OfType<string>());
+        Set(d => d.GroupLayers(Selected));
+    }
+    // The group that is the whole selection (05-145), null for a part of one or more than one
+    public string? SelectedGroup => Selected.Count > 1 && Layer(Selection)?.Group is { } group && GroupOf(Selection!) is var all && all.Count == Selected.Count && all.All(IsSelected) ? group : null;
+    public string GroupName(string group) => NameOf(group, Screens.SelectMany(screen => screen.Layers).Where(layer => layer.Group == group));
+    internal static string NameOf(string group, IEnumerable<LayerView> layers) => layers.Select(layer => layer.GroupName).FirstOrDefault(name => name is not null) ?? DocumentRules.TitleOf(group);
+    public void NameGroup(string name)
+    {
+        if (SelectedGroup is not null) Set(d => d.NameGroup(Selected, name));
+    }
+
     public void UngroupSelection() { if (CanUngroup) Set(d => d.UngroupLayers(Selected)); }
 
     // ---------- Everything locked or hidden back at once (05-075) ----------

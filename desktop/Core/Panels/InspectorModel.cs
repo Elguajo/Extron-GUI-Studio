@@ -14,7 +14,7 @@ public sealed record BehaviorEntry(BehaviorStep Step, string? LinkKey = null, st
 
 // What the right card shows. Layer is null for several layers and for a screen; Bounds frames what is selected.
 public sealed record InspectorState(InspectorSubject Subject, ScreenView Screen, LayerView? Layer, int Count, PixelRect? Bounds, bool Start,
-    bool HasBehavior, IReadOnlyList<BehaviorEntry> Behavior, BehaviorHint Hint, bool CanRename);
+    bool HasBehavior, IReadOnlyList<BehaviorEntry> Behavior, BehaviorHint Hint, bool CanRename, string? Group = null);
 
 // A field being typed into: whose it is and what it said before
 public sealed record FieldEdit(string Key, string Field, bool Screen, string Original);
@@ -25,6 +25,8 @@ public sealed class InspectorModel(EditorSession session)
 {
     // The fields of several layers: the gap between them on each axis
     public const string GapX = "gapX", GapY = "gapY";
+    // The name of the group that is selected (05-145)
+    public const string GroupName = DocumentRules.GroupName;
 
     public bool Shown => !session.Trying && !session.Blank;
     public bool ShowsProperties => session.Mode == EditorMode.Design;
@@ -41,7 +43,8 @@ public sealed class InspectorModel(EditorSession session)
                 all.Count == 0 ? BehaviorHint.NoActions : BehaviorHint.None, false);
         }
         if (session.Selected.Count > 1)
-            return new(InspectorSubject.Layers, screen, null, session.Selected.Count, session.SelectionBounds, false, false, [], BehaviorHint.None, false);
+            return new(InspectorSubject.Layers, screen, null, session.Selected.Count, session.SelectionBounds, false, false, [], BehaviorHint.None,
+                session.CanEdit && session.SelectedGroup is not null, session.SelectedGroup is { } group ? session.GroupName(group) : null);
         if (session.Layer(session.Selection) is { } layer)
         {
             bool button = ControlCatalog.RunsLinks(layer.Kind);
@@ -75,6 +78,7 @@ public sealed class InspectorModel(EditorSession session)
     {
         if (!session.CanEdit || edit.Original == text) return;
         if (edit.Field is GapX or GapY) session.SpaceSelection(edit.Field == GapX ? LayerAxis.Horizontal : LayerAxis.Vertical, PixelText.Read(text));
+        else if (edit.Field == GroupName) session.NameGroup(text);
         else if (session.Selected.Count > 1) session.EditSelection(edit.Field, text);
         else session.EditProperty(edit.Key, edit.Field, text, edit.Screen);
     }

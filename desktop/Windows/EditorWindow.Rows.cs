@@ -27,9 +27,14 @@ public partial class EditorWindow
 
     // The field is the inspector's own (EditValue): Enter and leaving apply the name, Esc brings the former one back.
     // False: the row is not in sight, folded away or behind the other panel. Public for the tests.
-    public bool NameRow(ItemsControl rows, string key)
+    public bool NameRow(ItemsControl rows, string key) => NameRow(rows, IndexOf(rows, key));
+
+    // The head of a group in the layer list (05-145)
+    public bool NameGroup(string group) => NameRow(LayerRows, LayerRows.Items.Cast<SideRow>().ToList().FindIndex(row => row.Row.Group == group));
+
+    private bool NameRow(ItemsControl rows, int index)
     {
-        if (!rows.IsVisible || IndexOf(rows, key) is not (>= 0 and var index)) return false;
+        if (!rows.IsVisible || index < 0) return false;
         fields.Finish();
         if (rows == LayerRows) SeeRow(index);
         rows.UpdateLayout();
@@ -94,7 +99,7 @@ public partial class EditorWindow
         }
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
-            if (session.Selection is { } key && key == seenRow && LayerRows.IsVisible && IndexOf(LayerRows, key) is >= 0 and var index) SeeRow(index);
+            if (session.Selection is { } key && key == seenRow && LayerRows.IsVisible && layerList.RowOf(key) is >= 0 and var index) SeeRow(index);
         });
     }
 

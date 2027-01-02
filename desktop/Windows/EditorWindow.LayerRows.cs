@@ -3,45 +3,64 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Editor.Core.Panels;
 
 namespace Editor.Windows;
 
-// The rows of the layer list under the mouse: dragged to another place in the stack (05-069), locked and hidden (05-071)
+// The rows of the layer list under the mouse: dragged to another place in the stack (05-069), locked and hidden (05-071),
+// one by one or several drawn over, and the head of a group (05-145)
 public partial class EditorWindow
 {
-    private (string Key, Point From, bool Moved)? rowDrag;
+    private (PanelRow Row, Point From, bool Moved)? rowDrag;
+    private (int Row, bool Hide)? pressedToggle;  // a lock or an eye held down
     private DispatcherTimer? rowScroll;  // while a drag is near the edge of a long list
 
-    public bool RowDragging => rowDrag is { Moved: true };
+    public bool RowDragging => rowDrag is { Moved: true } || layerList?.Swiping == true;
 
     private void LayerRowDown(object sender, MouseButtonEventArgs e)
     {
         rowDrag = null;
+        pressedToggle = null;
         if (!session.CanEdit || e.OriginalSource is not DependencyObject at) return;
         // The nearest button: the lock and the eye have a click of their own, and so has a name being typed
         while (at is not null and not (Button or TextBox)) at = VisualTreeHelper.GetParent(at);
-        if (at is Button { DataContext: SideRow { Key: { } key }, TemplatedParent: not Button })
+        if (at is not Button { DataContext: SideRow row } button) return;
+        if (button.TemplatedParent is Button)
         {
-            if (e.ClickCount == 2 && Keyboard.Modifiers == ModifierKeys.None && layerList.CanRename && session.IsSelected(key)) e.Handled = NameRow(LayerRows, key);
-            else rowDrag = (key, e.GetPosition(LayerRows), false);
+            if (button.Name is "LockToggle" or "HideToggle") pressedToggle = (LayerRows.Items.IndexOf(row), button.Name == "HideToggle");
         }
+        else if (row.Key is { } key && e.ClickCount == 2 && Keyboard.Modifiers == ModifierKeys.None && layerList.CanRename && session.IsSelected(key)) e.Handled = NameRow(LayerRows, key);
+        else if (row.Row.Group is { } group && e.ClickCount == 2 && Keyboard.Modifiers == ModifierKeys.None && session.SelectedGroup == group) e.Handled = NameGroup(group);
+        else rowDrag = (row.Row, e.GetPosition(LayerRows), false);
     }
 
     private void LayerRowMove(object sender, MouseEventArgs e)
     {
+        if (pressedToggle is { } toggle)
+        {
+            if (e.LeftButton != MouseButtonState.Pressed) { EndRowDrag(); return; }
+            var over = e.GetPosition(LayerRows);
+            // On its own row it is still a click
+            if (!layerList.Swiping && RowAt(over) == toggle.Row) return;
+            if (!layerList.Swiping) LayerRows.CaptureMouse();
+            SwipeRows(toggle.Row, toggle.Hide, over);
+            e.Handled = true;
+            return;
+        }
         if (rowDrag is not { } drag) return;
         if (e.LeftButton != MouseButtonState.Pressed) { EndRowDrag(); return; }
         var at = e.GetPosition(LayerRows);
         if (!drag.Moved && (at - drag.From).Length < DragThreshold) return;
         if (!drag.Moved) LayerRows.CaptureMouse();  // from the row, so letting go is no click
-        DragRow(drag.Key, at);
+        DragRow(drag.Row, at);
         e.Handled = true;
     }
 
     private void LayerRowUp(object sender, MouseButtonEventArgs e)
     {
-        if (!RowDragging) { rowDrag = null; return; }
-        DropRow(e.GetPosition(LayerRows));
+        if (!RowDragging) { rowDrag = null; pressedToggle = null; return; }
+        if (layerList.Swiping) EndSwipe();
+        else DropRow(e.GetPosition(LayerRows));
         e.Handled = true;
     }
 
@@ -52,15 +71,17 @@ public partial class EditorWindow
     }
 
     // The drag past its threshold, at a point of the list. Public with DropRow for the tests, which have no mouse.
-    public void DragRow(string key, Point at)
+    public void DragRow(string key, Point at) => DragRow(layerList.Rows().First(row => row.Key == key), at);
+
+    public void DragRow(PanelRow dragged, Point at)
     {
         if (!session.CanEdit) return;
         if (!RowDragging)
         {
-            rowDrag = (key, at, true);
-            layerList.Hold(key);  // a row outside the selection goes alone
+            rowDrag = (dragged, at, true);
+            layerList.Hold(dragged);  // a row outside the selection goes alone
             hover = null;
-            rowScroll = new(TimeSpan.FromMilliseconds(30), DispatcherPriority.Input, (_, _) => ScrollRows(), Dispatcher);
+            ScrollWhileHeld();
         }
         int? gap = RowGap(at);
         LayerMark.Visibility = gap is null ? Visibility.Collapsed : Visibility.Visible;
@@ -79,8 +100,37 @@ public partial class EditorWindow
         if (gap is { } row) layerList.Drop(row);
     }
 
+    private void ScrollWhileHeld() => rowScroll = new(TimeSpan.FromMilliseconds(30), DispatcherPriority.Input, (_, _) => ScrollRows(), Dispatcher);
+
+    // The lock or the eye of a row held down and drawn to a point of the list. Public with EndSwipe for the tests.
+    public void SwipeRows(int from, bool hide, Point at)
+    {
+        if (!session.CanEdit) return;
+        if (!layerList.Swiping)
+        {
+            pressedToggle = (from, hide);
+            layerList.BeginSwipe(from, hide);
+            hover = null;
+            ScrollWhileHeld();
+        }
+        layerList.SwipeTo(RowAt(at));
+        ShowLayerRows();
+    }
+
+    public void EndSwipe()
+    {
+        layerList.EndSwipe(keep: true);
+        EndRowDrag();
+    }
+
     private void EndRowDrag()
     {
+        if (layerList.Swiping)
+        {
+            layerList.EndSwipe(keep: false);
+            ShowLayerRows();
+        }
+        pressedToggle = null;
         rowDrag = null;
         rowScroll?.Stop();
         rowScroll = null;
@@ -98,11 +148,15 @@ public partial class EditorWindow
     private int? RowGap(Point at) => RowHeight <= 0 || at.X < -24 || at.X > LayerRows.ActualWidth + 24 ? null
         : (int)Math.Clamp(Math.Round((at.Y + (LayerScroll?.VerticalOffset ?? 0)) / RowHeight), 0, LayerRows.Items.Count);
 
+    private int RowAt(Point at) => RowHeight <= 0 ? 0
+        : (int)Math.Clamp(Math.Floor((at.Y + (LayerScroll?.VerticalOffset ?? 0)) / RowHeight), 0, LayerRows.Items.Count - 1);
+
     private void ScrollRows()
     {
-        if (rowDrag is not { Moved: true } drag || !LayerRows.IsMouseCaptured) return;
-        if (LayerScroll is not { } scroll) return;
-        if (ScrollAtEdge(scroll)) DragRow(drag.Key, Mouse.GetPosition(LayerRows));
+        if (!RowDragging || !LayerRows.IsMouseCaptured || LayerScroll is not { } scroll || !ScrollAtEdge(scroll)) return;
+        var at = Mouse.GetPosition(LayerRows);
+        if (layerList.Swiping) SwipeRows(pressedToggle!.Value.Row, pressedToggle.Value.Hide, at);
+        else if (rowDrag is { } drag) DragRow(drag.Row, at);
     }
 
     // The nearer the mouse is to the edge, or the farther beyond it, the faster
@@ -122,9 +176,18 @@ public partial class EditorWindow
     private void LayerLockClick(object sender, RoutedEventArgs e) => RowToggle(sender, e, layerList.ToggleLock);
     private void LayerHideClick(object sender, RoutedEventArgs e) => RowToggle(sender, e, layerList.ToggleHidden);
 
-    private void RowToggle(object sender, RoutedEventArgs e, Action<string> toggle)
+    // The twist of a group: in Logic too, where the list is as long
+    private void GroupFoldClick(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (sender is not FrameworkElement { DataContext: SideRow { Row.Group: { } group } }) return;
+        layerList.Fold(group);
+        ShowLayerRows();
+    }
+
+    private void RowToggle(object sender, RoutedEventArgs e, Action<PanelRow> toggle)
     {
         e.Handled = true;  // the row is not picked
-        if (session.CanEdit && sender is FrameworkElement { DataContext: SideRow { Key: { } key } }) toggle(key);
+        if (session.CanEdit && sender is FrameworkElement { DataContext: SideRow row }) toggle(row.Row);
     }
 }

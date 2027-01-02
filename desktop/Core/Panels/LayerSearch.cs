@@ -140,7 +140,7 @@ public sealed class LayerSearch(EditorSession session)
         .Select(role => ControlCatalog.TextField(layer.Kind, role)).OfType<string>().Distinct()
         .Select(field => LayerView.At(layer.ReadData, field)).OfType<string>().Select(words => words.ReplaceLineEndings(" "));
 
-    private static string NumberAt(LayerView layer, string path)
+    internal static string NumberAt(LayerView layer, string path)
     {
         System.Text.Json.Nodes.JsonNode? at = layer.ReadData;
         foreach (string part in path.Split('.')) at = (at as System.Text.Json.Nodes.JsonObject)?[part];

@@ -13,7 +13,7 @@ namespace Editor.Windows;
 internal static class PanelItems
 {
     // The pictures of a control's kind and of a screen, for the lists and the inspector's head
-    public static string IconOfKind(string kind) => "Icon" + (ControlCatalog.Find(kind)?.Title ?? "Unknown");
+    public static string IconOfKind(string kind) => kind == "group" ? "IconGroupLayers" : "Icon" + (ControlCatalog.Find(kind)?.Title ?? "Unknown");
     public static string IconOfScreen(string kind) => kind switch
     {
         "start" => "IconHome",

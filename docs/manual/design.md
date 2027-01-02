@@ -83,7 +83,9 @@ A pasted control keeps its Object ID and Control ID while they are free, and get
 ![The volume controls become one group: one click selects them all and they move together](../screenshots/studio-demo-groups.gif)
 
 - **One control inside.** Hold **Ctrl** and click it, or double-click it. Another double-click [edits its text](#edit-text-on-the-canvas). The next click inside the group takes one control too. Click elsewhere to leave the group.
-- **In the list.** A line marks the rows of grouped controls. A click on a row selects that control alone.
+- **In the list.** The group has a row of its own: **Group 1**, **Group 2** and so on. A click on it selects the whole group, and its lock and eye act on every control inside. A click on a row below it selects that control alone.
+- **Collapse the group** with the arrow before its icon, and the list gets shorter. Drag the row to move the group forward or back. Selecting one control of a collapsed group on the canvas opens it again. Groups are open when you open a project.
+- **Name the group.** Double-click its row, or select the group and press **F2**. The name also stands at the top of the inspector, where you can change it too. It is saved in the project.
 - **Copies** of a group are a new group.
 
 A group cannot contain another group: together they become one. Groups exist only in Studio. They change neither the order of the layers nor the GDL file.
@@ -95,6 +97,8 @@ The **Layers** list shows the controls of the screen from front to back. A contr
 - **Order.** Drag a row up or down. A line shows where it will stand. Several selected rows go together. **Esc** cancels.
 - **Lock.** Point at a row and click the lock, or press **Ctrl+2**. **Ctrl+Alt+2** unlocks everything on the screen. The canvas then passes over the control, so a background stays in place while you work on top of it. You can still select it in the list and change its name, look and order.
 - **Hide.** Click the eye, or press **Ctrl+3**. **Ctrl+Alt+3** shows everything on the screen again. A hidden control is not drawn and cannot be pressed in Try.
+- **Several rows at once.** Press a lock or an eye, hold the button and drag over other rows. Each of them gets what the first one got: starting on a locked row unlocks them. Release to finish, or press **Esc** to leave everything as it was. One **Ctrl+Z** undoes the whole move.
+- **Control ID.** The list shows the Control ID of a button or a slider beside its name. Turn this off in **Settings** › **General** › **Control ID in the Layers list**.
 
 Both are saved with the project.
 

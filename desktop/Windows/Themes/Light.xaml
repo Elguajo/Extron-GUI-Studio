@@ -21,6 +21,7 @@
  <SolidColorBrush x:Key="Accent" Color="#4143F6"/>
  <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
  <SolidColorBrush x:Key="AccentSoft" Color="#144143F6"/>
+ <SolidColorBrush x:Key="AccentPale" Color="#0A4143F6"/>
  <SolidColorBrush x:Key="AccentLine" Color="#734143F6"/>
  <SolidColorBrush x:Key="AccentText" Color="#4143F6"/>
  <SolidColorBrush x:Key="SwitchOff" Color="#8E8F9C"/>

@@ -8,6 +8,14 @@ On 18.12.2026 the ESP32 firmware, boards, web editor and WASM engine were remove
 
 The look of the [documentation site](../docs-site/README.md) follows [docs.orchestrator.inc](https://docs.orchestrator.inc/). Its styles are adapted from [Agent Orchestrator](https://github.com/OrchestratorInc/agent-orchestrator), Copyright 2026 Untrivial, [Apache License 2.0](../docs-site/src/styles/docs.LICENSE.txt). It uses the Geist and Geist Mono fonts by Vercel, [SIL OFL 1.1](../docs-site/src/assets/fonts/OFL.txt).
 
+## Icons of the website and the documentation
+
+Most interface icons of the [main website](../website/README.md) and the [documentation site](../docs-site/README.md) are from [Lucide](https://lucide.dev), Copyright Lucide Icons and Contributors, ISC License. Some of them come from Feather, Copyright Cole Bemis, MIT License. Each site publishes the [full text](../website/public/licenses/lucide.txt) as `licenses/lucide.txt`. The GitHub and Windows marks are trademarks of their owners and only name the services they link to.
+
+## Fonts of the website
+
+The [main website](../website/README.md) uses [Inter](https://github.com/rsms/inter), Copyright 2016 The Inter Project Authors, and [Caveat](https://github.com/googlefonts/caveat), Copyright 2014 The Caveat Project Authors. Both are under the SIL Open Font License 1.1. The site publishes the full texts as [`licenses/inter.txt`](../website/public/licenses/inter.txt) and [`licenses/caveat.txt`](../website/public/licenses/caveat.txt).
+
 ## Original PopkaStudio credits
 
 ![About](screenshots/about.png)

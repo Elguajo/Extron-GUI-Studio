@@ -21,4 +21,4 @@ The manual and the developer guides are a [site of their own](../docs-site/READM
 
 ## Credits
 
-Most icons are from [Lucide](https://lucide.dev), under the [ISC and MIT licenses](public/licenses/lucide.txt) that the site publishes as `licenses/lucide.txt`. Keep that file when adding or replacing icons.
+Most icons are from [Lucide](https://lucide.dev), under the [ISC and MIT licenses](public/licenses/lucide.txt) that the site publishes as `licenses/lucide.txt`. Keep that file when adding or replacing icons. The fonts are [Inter](public/licenses/inter.txt) and [Caveat](public/licenses/caveat.txt), both under the SIL Open Font License 1.1. Their texts are published in `licenses/` too.

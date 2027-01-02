@@ -28,11 +28,25 @@ Studio 0.5.1 and earlier require a manual update. Save your work, close Studio a
 
 ### Built-in updates
 
-In versions with built-in updates, Studio checks GitHub for a newer version on your channel at startup and every six hours. You can keep working offline. When there is a newer version, a download icon with a dot appears on the Home page, across from the version at the bottom left.
+In versions with built-in updates, Studio checks GitHub for a newer version on your channel at startup and every six hours. You can keep working offline. When there is a newer version, a download icon with a dot appears on the Home page, across from the version at the bottom left. Point at it, and it opens into **Update**.
 
-1. Point at the icon, and it opens into **Update**. Click it to download the installer. You can keep working: a ring, or a line under the word while you point at it, shows the progress.
-2. When the dot is back, Studio has downloaded and verified the update. Click **Update** again to restart and install it. Close any other instances of Studio first.
+![The Home page: at the bottom of the left side stand the version and, across from it, the open Update button](../screenshots/studio-update-home-light.png)
+
+1. Click **Update** to download the installer. You can keep working, also in an open project.
+2. Wait for the dot to come back: Studio has then downloaded and verified the update. Close any other instances of Studio and click **Update** again to restart and install it.
 3. Save changes when prompted. **Cancel** keeps the editor open and stops installation. If you close Studio normally, you will need to download the update again.
+
+The button shows how far the update is:
+
+![The button in three states, at rest and under the mouse: an icon with a dot and a blue Update, a ring and Update over a growing line, then the icon with a dot and the blue Update again](../screenshots/studio-update-states-light.png)
+
+| State | What a click does |
+| --- | --- |
+| Update found | Downloads the installer |
+| Downloading | Nothing, the ring and the line show how much is done |
+| Ready to install | Restarts Studio and installs the update |
+
+The first and the last state look the same. Keep the mouse on the button for a moment: the tooltip names the new version and says what a click will do. While the button is open, only the number of your version stands beside it. With the keyboard, move to the button with **Tab** and press **Enter**.
 
 In Studio 0.5.5 and earlier the button is in the title bar: **Update available**, then **Update and restart**.
 

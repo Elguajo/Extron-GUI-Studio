@@ -96,7 +96,7 @@ internal static partial class Program
         catch (InvalidDataException) { refused = true; }
         Check(refused && !Directory.EnumerateFiles(cache).Any(), "updates: corrupt file removed");
         server.Setup[0]--;
-        var window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false };
+        var window = new EditorWindow(null) { ShowActivated = false, ShowInTaskbar = false, Width = 1200, Height = 760 };
         var button = (Button)window.FindName("UpdateButton");
         Check(button.Visibility == Visibility.Collapsed, "updates: no button before a verified offer");
         window.SetupUpdates(service);
@@ -124,7 +124,7 @@ internal static partial class Program
             var clock = System.Diagnostics.Stopwatch.StartNew();
             Wait(() => clock.ElapsedMilliseconds > 300);  // it slides for 140 ms
         }
-        // EDITOR_SHOTS names a folder for pictures of the home page's side
+        // EDITOR_SHOTS names a folder for pictures of the home page and of the bottom of its side
         void Shot(string name)
         {
             if (Environment.GetEnvironmentVariable("EDITOR_SHOTS") is not { Length: > 0 } to) return;
@@ -137,12 +137,22 @@ internal static partial class Program
                         Loc.Instance.Language = language;
                         Turn(open);
                         window.UpdateLayout();
-                        var side = (FrameworkElement)window.FindName("HomeSide");
-                        var image = new RenderTargetBitmap((int)side.ActualWidth * 2, (int)side.ActualHeight * 2, 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
-                        image.Render(side);
-                        var png = new PngBitmapEncoder { Frames = { BitmapFrame.Create(new CroppedBitmap(image, new(0, image.PixelHeight - 120, image.PixelWidth, 120))) } };
-                        using var stream = File.Create(Path.Combine(to, $"update-{theme}-{language}-{name}-{(open ? "open" : "closed")}.png"));
-                        png.Save(stream);
+                        BitmapSource Picture(string part)
+                        {
+                            var seen = (FrameworkElement)window.FindName(part);
+                            var image = new RenderTargetBitmap((int)seen.ActualWidth * 2, (int)seen.ActualHeight * 2, 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                            image.Render(seen);
+                            return image;
+                        }
+                        void Save(BitmapSource image, string what)
+                        {
+                            var png = new PngBitmapEncoder { Frames = { BitmapFrame.Create(image) } };
+                            using var stream = File.Create(Path.Combine(to, $"{what}-{theme}-{language}-{name}-{(open ? "open" : "closed")}.png"));
+                            png.Save(stream);
+                        }
+                        var side = Picture("HomeSide");
+                        Save(new CroppedBitmap(side, new(0, side.PixelHeight - 120, side.PixelWidth, 120)), "update");
+                        if (name == "available") Save(Picture("TopRoot"), "home");
                     }
             Theme.Apply(Theme.Default);
             Loc.Instance.Language = "en";

@@ -60,4 +60,4 @@ The site can move to its own domain. Build it with `DOCS_SITE` and `DOCS_BASE`, 
 
 ## Credits
 
-The look follows [docs.orchestrator.inc](https://docs.orchestrator.inc/). The styles are adapted from [Agent Orchestrator](https://github.com/OrchestratorInc/agent-orchestrator), Copyright 2026 Untrivial, under the [Apache License 2.0](src/styles/docs.LICENSE.txt). The layout of the Changelog follows [Elaris](https://www.elarisbrowser.com/changelog), with styles of our own. The Geist fonts are under the [SIL Open Font License](src/assets/fonts/OFL.txt).
+The look follows [docs.orchestrator.inc](https://docs.orchestrator.inc/). The styles are adapted from [Agent Orchestrator](https://github.com/OrchestratorInc/agent-orchestrator), Copyright 2026 Untrivial, under the [Apache License 2.0](src/styles/docs.LICENSE.txt). The layout of the Changelog follows [Elaris](https://www.elarisbrowser.com/changelog), with styles of our own. The Geist fonts are under the [SIL Open Font License](src/assets/fonts/OFL.txt). Most icons are from [Lucide](https://lucide.dev), under the [ISC and MIT licenses](public/licenses/lucide.txt) that the site publishes as `licenses/lucide.txt`.

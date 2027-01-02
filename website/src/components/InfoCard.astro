@@ -1,5 +1,6 @@
 ---
 // A card with an icon or a short label, a title, a text and one link.
+// The icons of the site are mostly from Lucide (lucide.dev), ISC and MIT: public/licenses/lucide.txt
 const { id, icon = '', label = '', title, href, action, delay = 0 } = Astro.props;
 ---
 <li id={id} class="benefit-card info-card reveal flex flex-col p-7 sm:p-9" style={`--delay: ${delay}ms`}>

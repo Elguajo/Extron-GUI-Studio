@@ -18,3 +18,7 @@ Open the base path `/Extron-GUI-Studio/` on the local server. The Markdown pages
 Every page has its own description for search results and link previews. Descriptions of the Markdown pages are in `src/lib/content.mjs`, and the build stops if one is missing. The preview picture is `docs/screenshots/studio-social-card.png`, drawn from `scripts/social-card.html`.
 
 The manual and the developer guides are a [site of their own](../docs-site/README.md). The Website workflow builds both, puts the documentation under `docs/`, checks the links and deploys only `website/dist`. Pull requests run the same build without publishing. The local server of this project has no `docs/` pages. Files outside the generated site stay in the repository. GitHub Pages must use GitHub Actions as its publishing source.
+
+## Credits
+
+Most icons are from [Lucide](https://lucide.dev), under the [ISC and MIT licenses](public/licenses/lucide.txt) that the site publishes as `licenses/lucide.txt`. Keep that file when adding or replacing icons.

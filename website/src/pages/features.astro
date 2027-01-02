@@ -11,12 +11,16 @@ import { repo, studioVersion, url } from '../lib/content.mjs';
 const more = [
   { id: 'arrange', title: 'Align, space and resize', text: 'Line up a group or place it on the screen, resize it by its frame, set the gaps, and tidy controls into a row, column or grid. Select every control with the same look in one click, or copy the look to others.' },
   { id: 'menu', title: 'Find any command', text: 'Press Ctrl+K, type its name and press Enter. A screen or a Control ID works too. Ctrl+/ lists every shortcut, and Settings changes any of them.' },
+  { id: 'screens', title: 'Copy and reorder screens', text: 'Right-click a page or a popup to duplicate or delete it, or drag its row. The pages keep that order in the GDL file.' },
+  { id: 'numbers', title: 'Fields that count', text: 'Type 1280/4 as the width and get 320. Drag the letter of a field to change its value.' },
+  { id: 'checks', title: 'Wrong IDs and dead ends', text: 'The status line counts repeated Control IDs and screens that no link leads to. Click the number to see them.' },
   { id: 'clipboard', title: 'Copy, group and lock', text: 'Paste controls on another screen, in another tab or on every page. Group them to move together, and lock a background so it stays in place.' },
-  { id: 'whats-new', title: 'What changed', text: 'Click the version on the Home page to read the notes of your version and the ones before it.' },
+  { id: 'whats-new', title: 'What changed', text: 'Click the version on the Home page to read the notes of your version and the ones before it. New versions install from the title bar.' },
+  { id: 'workspaces', title: 'Workspaces', text: 'Keep one layout of the panels for a laptop and another for two monitors, and switch between them by name.' },
   { id: 'files', title: 'One .sgdl file', text: 'Screens, links and Extron IDs are saved together. Projects in .studio.json still open.' },
   { id: 'recovery', title: 'Recovery after a crash', text: 'Studio keeps a draft two seconds after a change and offers it back at the next start.' },
   { id: 'language', title: 'English and Russian', text: 'Choose the language of the editor in Settings.' },
-  { id: 'canvas', title: 'A smooth canvas', text: 'Panning the Audio sample runs at 60 frames per second on a 60 Hz display.', href: url('blog/canvas/'), action: 'How it was measured →' },
+  { id: 'canvas', title: 'A smooth canvas', text: 'Panning the Audio sample runs at 60 frames per second on a 60 Hz display. On a touchpad slide two fingers to move and pinch to zoom.', href: url('blog/canvas/'), action: 'How it was measured →' },
 ];
 ---
 
@@ -206,7 +210,25 @@ const more = [
       </figure>
     </section>
 
-    <section id="groups" class="feature is-flipped content-max" aria-labelledby="groups-heading">
+    <section id="canvas-menu" class="feature is-flipped content-max" aria-labelledby="canvas-menu-heading">
+      <div class="feature-copy reveal">
+        <NewIn version="0.5.4" />
+        <h2 id="canvas-menu-heading"><span>Right-click the canvas.</span> Reach what lies beneath.</h2>
+        <p><strong>Select layer</strong> lists everything under the pointer, covered and locked controls too. <strong>Paste here</strong> puts a copy where you clicked.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-demo-canvas-menu.gif"
+          still="studio-demo-canvas-menu-still.png"
+          size={[890, 620]}
+          area={[0, 0, 890, 620]}
+          phone={[210, 130, 680, 490]}
+          alt="A right click on the Radio button opens a menu. Select layer lists Radio and the Panel behind it, and a click on Panel selects that card."
+        />
+      </figure>
+    </section>
+
+    <section id="groups" class="feature content-max" aria-labelledby="groups-heading">
       <div class="feature-copy reveal">
         <NewIn version="0.4.0" />
         <h2 id="groups-heading"><span>Group controls.</span> Move them as one.</h2>
@@ -224,7 +246,7 @@ const more = [
       </figure>
     </section>
 
-    <section id="layers" class="feature content-max" aria-labelledby="layers-heading">
+    <section id="layers" class="feature is-flipped content-max" aria-labelledby="layers-heading">
       <div class="feature-copy reveal">
         <NewIn version="0.5.5" />
         <h2 id="layers-heading"><span>Name a group.</span> Fold it away.</h2>
@@ -238,6 +260,24 @@ const more = [
           area={[0, 0, 880, 650]}
           phone={[0, 0, 460, 430]}
           alt="In the Layers list a group of volume controls is named Volume and folds into one row. One drag over the locks then locks the five layers below it."
+        />
+      </figure>
+    </section>
+
+    <section id="find" class="feature content-max" aria-labelledby="find-heading">
+      <div class="feature-copy reveal">
+        <NewIn version="0.5.3" />
+        <h2 id="find-heading"><span>Find a control.</span> On any screen.</h2>
+        <p>Press <kbd>Ctrl</kbd>+<kbd>F</kbd> and type its name, the text on it or its Control ID. Choose <strong>All screens</strong>, and one click opens the right one.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-demo-find.gif"
+          still="studio-demo-find-still.png"
+          size={[890, 640]}
+          area={[0, 0, 890, 640]}
+          phone={[0, 0, 460, 430]}
+          alt="The word jazz typed in the search finds the Dinner jazz button on two screens. A click on the first result opens Hall audio with that button selected."
         />
       </figure>
     </section>

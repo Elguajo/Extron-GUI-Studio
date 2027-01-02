@@ -25,6 +25,8 @@ Press **Ctrl+K** and type a part of its name. The list also shows the keys of ea
 
 To look through the project itself, press **Ctrl+F** or click the magnifier above the screens. The search takes the place of the two lists. It finds screens and controls by name, by the text on them and by Control ID.
 
+![With All screens chosen, the word jazz in the search finds the Dinner jazz button on two screens, and a click opens the first one](../screenshots/studio-demo-find.gif)
+
 - **Enter** goes to the next result, **Shift+Enter** to the previous one. A click on a result selects it and brings it into view.
 - Click **This screen** to look on all screens.
 - The button beside the field leaves one kind of control, matches case or finds whole words only.

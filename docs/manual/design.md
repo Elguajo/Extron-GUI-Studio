@@ -40,6 +40,8 @@ Both **Esc** and **Enter** keep what you typed. **Ctrl+Z** then takes back the w
 
 In Design the right button opens a menu for what is under the mouse.
 
+![A right click on the Radio button, then Select layer: the list has Radio and the Panel behind it, and a click takes the Panel](../screenshots/studio-demo-canvas-menu.gif)
+
 - **On a control** it selects the control and offers to copy, rename, lock or delete it. If several controls are selected, they all stay selected.
 - **Select layer** lists everything at that point, from front to back. This is how you reach a control under another one, or a locked one.
 - **Paste here** puts the top left corner of what you copied under the mouse.

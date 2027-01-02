@@ -946,6 +946,7 @@
   <GeometryGroup x:Key="IconCanvasOnly"><PathGeometry Figures="M9.5,6.5 L13.5,2.5 M10,2.5 H13.5 V6 M6.5,9.5 L2.5,13.5 M2.5,10 V13.5 H6"/></GeometryGroup>
   <GeometryGroup x:Key="IconResetBars"><PathGeometry Figures="M4.2,5 A5,5 0 1 1 3,8.5 M4,2 V5.2 H7.2"/></GeometryGroup>
   <GeometryGroup x:Key="IconWebsite"><EllipseGeometry Center="8,8" RadiusX="6" RadiusY="6"/><PathGeometry Figures="M2,8 H14 M8,2 C5,5 5,11 8,14 C11,11 11,5 8,2"/></GeometryGroup>
+  <GeometryGroup x:Key="IconUpdate"><PathGeometry Figures="M8,2.5 V10 M4.8,7 L8,10.2 L11.2,7 M3,13.5 H13"/></GeometryGroup>
   <Geometry x:Key="IconWhatsNew">M8,2 L9.7,6.3 L14,8 L9.7,9.7 L8,14 L6.3,9.7 L2,8 L6.3,6.3 Z</Geometry>
   <GeometryGroup x:Key="IconReportProblem"><PathGeometry Figures="M2.5,3 H13.5 V11 H8 L5,13.5 V11 H2.5 Z M8,5 V7.5 M8,9 V9.01"/></GeometryGroup>
   <GeometryGroup x:Key="IconAbout"><EllipseGeometry Center="8,8" RadiusX="6" RadiusY="6"/><PathGeometry Figures="M8,7.5 V11 M8,5 V5.01"/></GeometryGroup>
@@ -1379,6 +1380,19 @@
     </Setter.Value>
    </Setter>
   </Style>
+  <!-- The update beside the version: its colours follow what it can do, so the code sets them -->
+  <Style x:Key="UpdatePlate" TargetType="Button">
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FocusVisualStyle" Value="{StaticResource FocusLine}"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border Height="28" CornerRadius="6" Background="{TemplateBinding Background}"><ContentPresenter/></Border>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
   <Style x:Key="TextLink" TargetType="Hyperlink">
    <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
    <Setter Property="TextDecorations" Value="{x:Null}"/>
@@ -1406,7 +1420,6 @@
      <MenuItem x:Name="MainMenuItem" Style="{StaticResource MenuIcon}" ToolTip="{local:T MainMenu}" AutomationProperties.Name="{local:T MainMenu}"/>
     </Menu>
     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
-     <Button x:Name="UpdateButton" Visibility="Collapsed" Style="{StaticResource Flat}" Background="{DynamicResource Panel2}" Height="26" Padding="8,0" Margin="0,0,8,0" AutomationProperties.Name="{local:T UpdateAvailable}"/>
      <Button x:Name="MinimizeButton" Style="{StaticResource WindowButton}" ToolTip="{local:T Minimize}" AutomationProperties.Name="{local:T Minimize}">&#xE921;</Button>
      <Button x:Name="MaximizeButton" Style="{StaticResource WindowButton}"/>
      <Button x:Name="CloseButton" Style="{StaticResource WindowButton}" Tag="close" ToolTip="{local:T CloseWindow}" AutomationProperties.Name="{local:T CloseWindow}">&#xE8BB;</Button>
@@ -1773,10 +1786,34 @@
      </Border>
      <RadioButton x:Name="HomeRecent" DockPanel.Dock="Top" Style="{StaticResource NavItem}" GroupName="HomeFiles" IsChecked="True" Tag="{StaticResource IconRecent}" Content="{local:T Recent}"/>
      <RadioButton x:Name="HomeExamples" DockPanel.Dock="Top" Style="{StaticResource NavItem}" GroupName="HomeFiles" Tag="{StaticResource IconExamples}" Content="{local:T Samples}"/>
-     <Button x:Name="HomeVersion" DockPanel.Dock="Bottom" Style="{StaticResource VersionPlate}" Padding="7,0" HorizontalAlignment="Left" Margin="0,12,0,0" Click="HomeVersionClick"
-             ToolTip="{local:T WhatsNew}" local:Tip.Side="Above">
-      <TextBlock x:Name="HomeVersionText" FontSize="12" TextTrimming="CharacterEllipsis"/>
-     </Button>
+     <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" local:Tip.Side="Above">
+      <!-- A newer version (05-147): an icon with a dot, which opens into the word under the mouse. EditorWindow.Updates.cs -->
+      <Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource UpdatePlate}" Visibility="Collapsed" Margin="8,0,0,0">
+       <Grid>
+        <StackPanel Orientation="Horizontal">
+         <Grid Width="28" Height="28">
+          <Path x:Name="UpdateIcon" Style="{StaticResource Icon}" Data="{StaticResource IconUpdate}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+          <Ellipse x:Name="UpdateDot" Width="7" Height="7" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0" Fill="{DynamicResource Accent}"/>
+          <Grid x:Name="UpdateRing" Width="14" Height="14" Visibility="Collapsed">
+           <Ellipse Stroke="{DynamicResource Line2}" StrokeThickness="1.6"/>
+           <Ellipse x:Name="UpdateArc" Stroke="{DynamicResource Accent}" StrokeThickness="1.6" RenderTransformOrigin="0.5,0.5">
+            <Ellipse.RenderTransform><RotateTransform Angle="-90"/></Ellipse.RenderTransform>
+           </Ellipse>
+          </Grid>
+         </Grid>
+         <Border x:Name="UpdateLabel" Width="0" ClipToBounds="True">
+          <TextBlock x:Name="UpdateText" Text="{local:T Update}" FontWeight="SemiBold" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="0,0,10,0"/>
+         </Border>
+        </StackPanel>
+        <Border x:Name="UpdateLine" Height="2" CornerRadius="1" VerticalAlignment="Bottom" Margin="6,0,6,1" Background="{DynamicResource Accent}" Visibility="Collapsed">
+         <Border.RenderTransform><ScaleTransform x:Name="UpdateLineScale" ScaleX="0"/></Border.RenderTransform>
+        </Border>
+       </Grid>
+      </Button>
+      <Button x:Name="HomeVersion" Style="{StaticResource VersionPlate}" Padding="7,0" HorizontalAlignment="Left" Click="HomeVersionClick" ToolTip="{local:T WhatsNew}">
+       <TextBlock x:Name="HomeVersionText" FontSize="12" TextTrimming="CharacterEllipsis"/>
+      </Button>
+     </DockPanel>
      <DockPanel x:Name="StarredPart" Margin="0,14,0,0" Visibility="Collapsed">
       <TextBlock DockPanel.Dock="Top" Style="{StaticResource H3}" Text="{local:T Starred}" Margin="8,0,0,6"/>
       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">

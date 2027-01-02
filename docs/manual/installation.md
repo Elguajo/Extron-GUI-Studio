@@ -28,11 +28,13 @@ Studio 0.5.1 and earlier require a manual update. Save your work, close Studio a
 
 ### Built-in updates
 
-In versions with built-in updates, Studio checks GitHub for a newer version on your channel at startup and every six hours. You can keep working offline. If there is no update, the title bar stays unchanged.
+In versions with built-in updates, Studio checks GitHub for a newer version on your channel at startup and every six hours. You can keep working offline. When there is a newer version, a download icon with a dot appears on the Home page, across from the version at the bottom left.
 
-1. Select **Update available** in the title bar to download the installer. You can keep editing while the percentage changes.
-2. After Studio verifies the download, select **Update and restart**. Close any other instances of Studio first.
+1. Point at the icon, and it opens into **Update**. Click it to download the installer. You can keep working: a ring, or a line under the word while you point at it, shows the progress.
+2. When the dot is back, Studio has downloaded and verified the update. Click **Update** again to restart and install it. Close any other instances of Studio first.
 3. Save changes when prompted. **Cancel** keeps the editor open and stops installation. If you close Studio normally, you will need to download the update again.
+
+In Studio 0.5.5 and earlier the button is in the title bar: **Update available**, then **Update and restart**.
 
 Studio reopens saved project files that are still available. If an update fails, you can download the installer manually. Builds run directly from the source do not check for updates.
 

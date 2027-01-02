@@ -5,7 +5,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Editor.Windows;
 
@@ -16,13 +18,25 @@ internal static partial class Program
         internal string Feed = "";
         internal byte[] Setup = [1, 2, 3, 4];
         internal Uri? Requested;
+        internal TaskCompletionSource? Hold;  // the setup stops after its half until this is set
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             Requested = request.RequestUri!;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = Requested.AbsolutePath.EndsWith(".json") ? new StringContent(Feed) : new ByteArrayContent(Setup)
+                Content = Requested.AbsolutePath.EndsWith(".json") ? new StringContent(Feed) : Hold is { } hold ? new StreamContent(new HalfStream(Setup, hold.Task)) : new ByteArrayContent(Setup)
             });
+        }
+    }
+
+    private sealed class HalfStream(byte[] data, Task hold) : MemoryStream(data)
+    {
+        public override bool CanSeek => false;  // or its length is asked for
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken token = default)
+        {
+            if (Position == 0) return Read(buffer.Span[..2]);
+            await hold.WaitAsync(token);
+            return Read(buffer.Span);
         }
     }
 
@@ -93,12 +107,74 @@ internal static partial class Program
             while (!done() && clock.Elapsed.TotalSeconds < 5)
                 window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
         }
-        Wait(() => button.IsVisible);
-        Check(button.IsVisible && button.IsEnabled, "updates: available in title bar");
-        window.Dispatcher.InvokeAsync(() => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)));
-        window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
-        Wait(() => button.IsEnabled);
-        Check(button.IsEnabled && Equals(button.Content, Loc.T("UpdateRestart")), "updates: ready only after verification");
+        var label = (FrameworkElement)window.FindName("UpdateLabel");
+        var word = (TextBlock)window.FindName("UpdateText");
+        var version = (TextBlock)window.FindName("HomeVersionText");
+        bool Seen(string name) => ((UIElement)window.FindName(name)).IsVisible;
+        bool Whole()
+        {
+            var free = new TextBlock { Text = word.Text, FontFamily = word.FontFamily, FontSize = word.FontSize, FontWeight = word.FontWeight, Padding = word.Padding };
+            free.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return label.ActualWidth > free.DesiredSize.Width - 1;
+        }
+        bool Painted(string key) => Equals(button.Background, window.FindResource(key));
+        void Turn(bool open)
+        {
+            window.OpenUpdate(open);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            Wait(() => clock.ElapsedMilliseconds > 300);  // it slides for 140 ms
+        }
+        // EDITOR_SHOTS names a folder for pictures of the home page's side
+        void Shot(string name)
+        {
+            if (Environment.GetEnvironmentVariable("EDITOR_SHOTS") is not { Length: > 0 } to) return;
+            Directory.CreateDirectory(to);
+            foreach (string theme in Theme.Names)
+                foreach (string language in Loc.Languages)
+                    foreach (bool open in new[] { false, true })
+                    {
+                        Theme.Apply(theme);
+                        Loc.Instance.Language = language;
+                        Turn(open);
+                        window.UpdateLayout();
+                        var side = (FrameworkElement)window.FindName("HomeSide");
+                        var image = new RenderTargetBitmap((int)side.ActualWidth * 2, (int)side.ActualHeight * 2, 192, 192, System.Windows.Media.PixelFormats.Pbgra32);
+                        image.Render(side);
+                        var png = new PngBitmapEncoder { Frames = { BitmapFrame.Create(new CroppedBitmap(image, new(0, image.PixelHeight - 120, image.PixelWidth, 120))) } };
+                        using var stream = File.Create(Path.Combine(to, $"update-{theme}-{language}-{name}-{(open ? "open" : "closed")}.png"));
+                        png.Save(stream);
+                    }
+            Theme.Apply(Theme.Default);
+            Loc.Instance.Language = "en";
+            Turn(false);
+        }
+        window.ShowWelcome();
+        Wait(() => button.IsVisible && button.ActualWidth > 0);
+        string whole = $"{Edition.Name} {EditorWindow.AppVersion}";
+        Check(button.IsVisible && Math.Abs(button.ActualWidth - 28) < 1 && Seen("UpdateDot") && !Seen("UpdateRing") && version.Text == whole, "updates: an icon with a dot beside the version");
+        Turn(true);
+        Check(Painted("Accent") && word.Text == Loc.T("Update") && Whole() && !Seen("UpdateDot") && version.Text == EditorWindow.AppVersion, "updates: under the mouse it opens into the word, the version gives its name's place");
+        Turn(false);
+        Check(Math.Abs(button.ActualWidth - 28) < 1 && version.Text == whole, "updates: without the mouse it is the icon again");
+        Shot("available");
+        server.Hold = new();
+        void Click() => button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        window.Dispatcher.InvokeAsync(Click);
+        Wait(() => AutomationProperties.GetName(button) == Loc.Format("UpdateProgress", 50));
+        Check(Seen("UpdateRing") && !Seen("UpdateDot") && !Seen("UpdateIcon"), "updates: closed, a ring shows the download");
+        Turn(true);
+        Check(Painted("Panel2") && Seen("UpdateLine") && Seen("UpdateIcon") && !Seen("UpdateRing") &&
+            ((System.Windows.Media.ScaleTransform)window.FindName("UpdateLineScale")).ScaleX == 0.5, "updates: open, a line under the word shows the download");
+        Click();
+        Check(AutomationProperties.GetName(button) == Loc.Format("UpdateProgress", 50) && window.IsVisible, "updates: a click during the download does nothing");
+        Shot("loading");
+        Turn(true);
+        server.Hold.SetResult();
+        Wait(() => AutomationProperties.GetName(button) == Loc.T("UpdateRestart"));
+        Check(AutomationProperties.GetName(button) == Loc.T("UpdateRestart") && Painted("Accent") && !Seen("UpdateLine"), "updates: ready only after verification");
+        Turn(false);
+        Check(Seen("UpdateDot") && !Seen("UpdateRing"), "updates: ready, the icon has its dot again");
+        Shot("ready");
         string downloads = Path.Combine(Path.GetDirectoryName(AppSettings.DefaultPath)!, "Updates");
         Check(Directory.EnumerateFiles(downloads, "*.exe", SearchOption.AllDirectories).Count() == 1, "updates: verified installer staged");
         window.CreateProject(Path.Combine(dir, "Update" + product.Extension), product.Presets.FirstOrDefault()?.Key ?? "portrait");

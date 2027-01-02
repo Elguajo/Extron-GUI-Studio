@@ -23,4 +23,4 @@ Use `-Initialize` only once for a new edition. Both existing editions already ha
 
 ## Jilo download notice for the first release
 
-Install this version once using Jilo Setup. For later releases, choose **Update available** in the title bar, keep working while Jilo downloads the installer, then choose **Update and restart**. Save your projects when prompted. **Cancel** keeps your work open. Builds launched from a ZIP or from source still require manual updates.
+Install this version once using Jilo Setup. For later releases, click the download icon beside the version at the bottom left of the Home page, keep working while Jilo downloads the installer, then click **Update** again to restart. Save your projects when prompted. **Cancel** keeps your work open. Builds launched from a ZIP or from source still require manual updates.

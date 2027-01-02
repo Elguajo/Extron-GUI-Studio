@@ -19,7 +19,7 @@ public partial class EditorWindow
     private void LabelVersion()
     {
         string version = $"{Edition.Name} {AppVersion}";
-        HomeVersionText.Text = version;
+        HomeVersionText.Text = updateOpen ? AppVersion : version;  // beside the open Update there is room for the number alone
         // Without notes it is only the version
         HomeVersion.IsEnabled = Notes is not null;
         AutomationProperties.SetName(HomeVersion, Notes is null ? version : $"{version}, {Loc.T("WhatsNew")}");

@@ -41,7 +41,6 @@ public partial class EditorWindow
         MaximizeButton.Click += (_, _) => ToggleMaximized();
         CloseButton.Click += (_, _) => Close();
         SizeChanged += (_, _) => FindText.Visibility = ActualWidth < 760 ? Visibility.Collapsed : Visibility.Visible;
-        UpdateButton.SizeChanged += (_, _) => Dispatcher.InvokeAsync(FitTabs, System.Windows.Threading.DispatcherPriority.Loaded);
         TopBar.SizeChanged += (_, _) => FitTabs();
         TopTools.SizeChanged += (_, _) => FitTabs();
         FindButton.SizeChanged += (_, _) => FitTabs();

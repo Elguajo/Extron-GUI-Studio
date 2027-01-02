@@ -50,10 +50,14 @@ Draw buttons, labels, shapes and sliders. Double-click a button or a label to ty
 
 Edges and centers snap to the screen and to neighboring controls. Equal gaps show their size. Press **Alt** after the drag has started to move freely. Hold it before the drag to pull out a copy, then press **Ctrl+D** for the next one at the same distance.
 
-Drag a row in the layer list to change what stands in front. Lock a background with **Ctrl+2** so the canvas passes over it, or hide a layer with **Ctrl+3**.
+Drag a row in the layer list to change what stands in front. Lock a background with **Ctrl+2** so the canvas passes over it, or hide a layer with **Ctrl+3**. Hold a lock or an eye and drag over other rows to change them too. A group has its own row: name it with a double click and fold it with the arrow.
 
 <div align="center">
 <img src="docs/screenshots/studio-demo-groups.gif" alt="The volume controls become one group: one click selects them all and they move together" width="80%" />
+</div>
+
+<div align="center">
+<img src="docs/screenshots/studio-demo-layers.gif" alt="A group of volume controls is named Volume and folds into one row, then one drag over the locks locks the five layers below it" width="80%" />
 </div>
 
 The Control Panel under the menu shows the colors, text and font size of what you selected. The states of a button are in the inspector on the right: click Normal, Feedback or Pressed to see the button in that state on the canvas. With nothing selected, it lists the controls of the screen by type, and a click selects all of one type. With one selected, the first tool selects every control on the screen that looks the same. With several controls selected, one value goes to all of them, and the panel shows the alignment tools you know from GUI Designer: align the controls to each other or to the screen, and make the gaps equal, larger, smaller or none. **Alt+click** one of them, and it stays in place while the others follow it. Drag a corner or a side of the frame to resize them together. Click **☰** to choose what stands there and in what order. The button beside it closes the panel.
@@ -117,7 +121,7 @@ Studio runs on Windows x64. There is no stable release yet.
 
 | Option | You need | How |
 | :-- | :-- | :-- |
-| **Dev v0.5.4-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.4-preview). It includes the .NET Desktop Runtime. |
+| **Dev v0.5.5-preview** | Windows x64 | Download the [installer](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.5-preview). It includes the .NET Desktop Runtime. |
 | **Preview build** | [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) and a GitHub account | Open the latest successful [build on `main`](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain+is%3Asuccess), download the artifact (kept for seven days), extract it and run `Extron.Studio.exe`. |
 | **From source** | Git and [.NET 10 SDK x64](https://dotnet.microsoft.com/download/dotnet/10.0) | Run the commands below. |
 | **Your own installer** | .NET 10 SDK, PowerShell 7 and NSIS 3.13 | Follow the [installer guide (RU)](desktop/Installer/README.ru.md). |

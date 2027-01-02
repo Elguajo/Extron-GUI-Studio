@@ -88,6 +88,8 @@ A pasted control keeps its Object ID and Control ID while they are free, and get
 - **Name the group.** Double-click its row, or select the group and press **F2**. The name also stands at the top of the inspector, where you can change it too. It is saved in the project.
 - **Copies** of a group are a new group.
 
+![A group of volume controls is named Volume and folds into one row, then one drag over the locks locks the five layers below it](../screenshots/studio-demo-layers.gif)
+
 A group cannot contain another group: together they become one. Groups exist only in Studio. They change neither the order of the layers nor the GDL file.
 
 ## Order, lock and hide layers

@@ -2,15 +2,71 @@
 
 [Home](README.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md) · [GitHub Releases](https://github.com/Elguajo/Extron-GUI-Studio/releases)
 
-## 0.5.5 · What's new in the editor · Unreleased
+## 0.5.5 · Named groups and What's new · 2027-01-02
 
-Read what changed in your version without leaving Studio.
+**Dev v0.5.5-preview for Windows x64** · [Installer and checksums](https://github.com/Elguajo/Extron-GUI-Studio/releases/tag/v0.5.5-preview) · [Build from source](README.md#run-from-source)
+
+Give a group a name and fold it into one row. Lock or hide several layers with one drag, and read what changed in your version without leaving Studio.
+
+With 0.5.2 or later installed, choose **Update available** in the title bar. From 0.5.1 or earlier, run the installer once. The installer is unsigned and includes .NET Desktop Runtime 10.0.16. This is a Dev release for testing.
+
+### Groups in the Layers list
+
+A group has a row of its own above its controls. Click it to select the whole group, or drag it to move the group forward or back.
+
+![A group of volume controls is named Volume and folds into one row, then one drag over the locks locks the five layers below it](docs/screenshots/studio-demo-layers.gif)
+
+- **Name it.** Double-click the row or press **F2**. Until then it is called **Group 1**, **Group 2** and so on. The name also stands at the top of the inspector.
+- **Fold it** with the arrow. Select one of its controls on the canvas, and the group opens again.
+- **Lock or hide the whole group** with the lock and the eye in its row.
+
+The name is saved in the project and never reaches the GDL file. Studio 0.5.4 opens such a project and keeps the name when it saves, though it does not show it.
+
+To try it, open the Restaurant sample, go to **Hall audio**, select the volume controls and press **Ctrl+G**.
+
+[Details and tests](docs/history/05-145-layer-groups.md) · [Manual](docs/manual/design.md#group-controls)
+
+### Lock and hide with one drag
+
+Press a lock or an eye, hold the button and drag over other rows. Each of them gets what the first one got. One **Ctrl+Z** takes it all back.
+
+[Manual](docs/manual/design.md#order-lock-and-hide-layers)
+
+### Control ID in the list
+
+A button or a slider shows its Control ID beside its name. Turn this off in **Settings → General → Control ID in the Layers list**.
 
 ### What's new
 
 Click the version at the bottom left of the Home page, or choose **Help → What's new** in the main menu. The window opens at the version you have, and the ones before it are in the list on the left. The notes are in English in both languages of the editor.
 
 [Details and tests](docs/history/05-142-whats-new.md) · [Manual](docs/manual/projects.md#the-home-page)
+
+### Better
+
+- **Selected rows** that stand together join into one block, and the controls of a selected group are paler than its row.
+- **Moving every layer of a large screen** takes about half the time. With 1,000 layers a step took 40 ms and now takes 23 ms. [Measurements](docs/reference/PERFORMANCE.ru.md)
+- **AI agents** can name a group through the [MCP server](desktop/Mcp/).
+
+### Checked for this release
+
+The editor passed 4,035 checks, and both reference GDL files matched their expected hashes. Projects keep the format of 0.5.4 with one optional field for the name of a group, and each version opens the files of the other. The new animation comes from the code of this release. [Windows and Linux CI](https://github.com/Elguajo/Extron-GUI-Studio/actions/workflows/community.yml?query=branch%3Amain) runs on every commit. [Release record](docs/history/05-146-dev-release-0-5-5.md)
+
+Switching between screens of 1,000 layers became slower: 13–15 ms in the median instead of 10.
+
+Still open: a second monitor and 150% scaling, Verify and Save and Build in GUI Designer of a project with several pages, a clean Windows without .NET and a physical panel.
+
+### Every change since 0.5.4
+
+| Change | Commit |
+| --- | --- |
+| Group rows with names, drags over locks and eyes, joined selection | [1e48afc](https://github.com/Elguajo/Extron-GUI-Studio/commit/1e48afc) |
+| Control ID in the list and the group name in `.sgdl` | [889a945](https://github.com/Elguajo/Extron-GUI-Studio/commit/889a945) |
+| What's new | [a7a16f6](https://github.com/Elguajo/Extron-GUI-Studio/commit/a7a16f6), [e77c730](https://github.com/Elguajo/Extron-GUI-Studio/commit/e77c730) |
+| Faster moves and selection on large screens | [3e87a9c](https://github.com/Elguajo/Extron-GUI-Studio/commit/3e87a9c) |
+| Licenses of the icons and fonts on both sites | [a143116](https://github.com/Elguajo/Extron-GUI-Studio/commit/a143116) |
+| Repository tools and their checks, not in the editor | [a3bf846](https://github.com/Elguajo/Extron-GUI-Studio/commit/a3bf846), [8e74399](https://github.com/Elguajo/Extron-GUI-Studio/commit/8e74399), [7d65b81](https://github.com/Elguajo/Extron-GUI-Studio/commit/7d65b81) |
+| GDL research files, not in the editor | [477d6a6](https://github.com/Elguajo/Extron-GUI-Studio/commit/477d6a6) |
 
 ## 0.5.4 · Key object, canvas menu and touchpad · 2027-01-01
 

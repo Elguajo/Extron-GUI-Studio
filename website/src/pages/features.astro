@@ -12,6 +12,7 @@ const more = [
   { id: 'arrange', title: 'Align, space and resize', text: 'Line up a group or place it on the screen, resize it by its frame, set the gaps, and tidy controls into a row, column or grid. Select every control with the same look in one click, or copy the look to others.' },
   { id: 'menu', title: 'Find any command', text: 'Press Ctrl+K, type its name and press Enter. A screen or a Control ID works too. Ctrl+/ lists every shortcut, and Settings changes any of them.' },
   { id: 'clipboard', title: 'Copy, group and lock', text: 'Paste controls on another screen, in another tab or on every page. Group them to move together, and lock a background so it stays in place.' },
+  { id: 'whats-new', title: 'What changed', text: 'Click the version on the Home page to read the notes of your version and the ones before it.' },
   { id: 'files', title: 'One .sgdl file', text: 'Screens, links and Extron IDs are saved together. Projects in .studio.json still open.' },
   { id: 'recovery', title: 'Recovery after a crash', text: 'Studio keeps a draft two seconds after a change and offers it back at the next start.' },
   { id: 'language', title: 'English and Russian', text: 'Choose the language of the editor in Settings.' },
@@ -223,7 +224,25 @@ const more = [
       </figure>
     </section>
 
-    <section id="states" class="feature content-max" aria-labelledby="states-heading">
+    <section id="layers" class="feature content-max" aria-labelledby="layers-heading">
+      <div class="feature-copy reveal">
+        <NewIn version="0.5.5" />
+        <h2 id="layers-heading"><span>Name a group.</span> Fold it away.</h2>
+        <p>A group takes one row in the Layers list. Hold a lock or an eye and drag down to lock or hide several layers at once.</p>
+      </div>
+      <figure class="feature-shot reveal" style="--delay: 100ms">
+        <Crop
+          src="studio-demo-layers.gif"
+          still="studio-demo-layers-still.png"
+          size={[880, 650]}
+          area={[0, 0, 880, 650]}
+          phone={[0, 0, 460, 430]}
+          alt="In the Layers list a group of volume controls is named Volume and folds into one row. One drag over the locks then locks the five layers below it."
+        />
+      </figure>
+    </section>
+
+    <section id="states" class="feature is-flipped content-max" aria-labelledby="states-heading">
       <div class="feature-copy reveal">
         <NewIn version="0.4.1" />
         <h2 id="states-heading"><span>See every state.</span> Without a panel.</h2>
